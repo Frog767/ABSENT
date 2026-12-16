@@ -12,6 +12,23 @@
 .notice{bottom:32%;max-width:90%}.bar button[data-i="4"]{display:none}
 .voicebox{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}.voicebox button{font-size:13px;padding:6px 12px;min-height:38px}.voicebox small{margin-right:auto;letter-spacing:.08em}
 @media(max-height:500px){#stick{width:105px;bottom:12px}.bar{bottom:12px}.notice{bottom:8%;max-width:30%;font-size:12px}.story .panel{max-height:100%}}
+ .dial{height:50px;background:repeating-linear-gradient(90deg,#92aca6 0 1px,transparent 1px 12px);border-block:1px solid #95ad9f70;position:relative}.dial i{position:absolute;top:-5px;height:60px;width:4px;background:#ffc479;box-shadow:0 0 14px #fb7}
+#ui.map .choices{grid-template-columns:repeat(2,1fr)}#ui.map .choices button:last-child{grid-column:1/-1}
+#ui.map .choices button{font:13px monospace;padding:11px}
+#ui.map .choices button.primary{background:#192d2d;color:#efece2}
+#ui.story .panel{background:linear-gradient(135deg,#101c1dfc,#0c161af5);border-top:1px solid #ffc587}
+@media(max-width:540px){.hud{max-width:73%;padding:8px 10px}.hud small{font-size:10px}.bar{bottom:max(24px,env(safe-area-inset-bottom))}}
+#ui.menu{background:linear-gradient(90deg,#050e12ed 0%,#08171ad6 24%,#06131819 72%);padding-left:7vw}
+.brand h1{font-weight:400;text-shadow:0 5px 32px #03080a;letter-spacing:.135em}
+.brand .choices button{border:0;border-bottom:1px solid #d6c9ac51;border-radius:0;background:#07141777;padding:14px 18px;letter-spacing:.035em}
+.brand .choices .primary{background:#efbe88;color:#0d2023}
+.brand .choices button:hover{background:#fff1cc;color:#111c1c}
+.brand .tag{color:#c9d2cc}
+.pause{display:flex;gap:6px}.pause br{display:none}.pause button{background:#0d1c20de;border:1px solid #e7d4b060}
+.hud{border-left:2px solid #ffbe78;background:linear-gradient(100deg,#061618ee,#081a20bd);border-radius:3px}
+@media(max-width:650px){#ui.menu{padding-left:6vw;background:linear-gradient(0deg,#061014fa,#071419d9 35%,transparent 78%)}.pause{display:grid}.brand h1{font-size:13vw}.brand p{font-size:18px}.tag{font-size:9px}.brand .choices{max-width:238px}}
+@media(pointer:coarse){.shortcut{display:none}}
+@media(max-height:500px){#ui.menu{padding-bottom:4vh;justify-content:center}.brand h1{font-size:40px}.brand .choices button{padding:8px 15px}.brand p{margin:10px 0}}
 </style></head><body><canvas id="world"></canvas><canvas id="fx"></canvas><div id="shade"></div><div id="stick" aria-label="Movement joystick" hidden><div id="nub"></div></div><main id="ui"></main>
 <script>
 'use strict'
@@ -19,10 +36,10 @@ const $=id=>document.getElementById(id),ui=$('ui'),W=$('world'),F=$('fx'),c=F.ge
 if(!gl){ui.innerHTML='<section class="panel">3D graphics unavailable. Open this file in a browser with WebGL enabled.</section>';throw Error('WebGL unavailable')}
 const prog=gl.createProgram()
 function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
-shader(gl.VERTEX_SHADER,`attribute vec3 pos,col;uniform vec4 cam,eye;uniform vec2 tilt;varying vec3 color,world;varying float depth;
+shader(gl.VERTEX_SHADER,`attribute vec3 pos,col;uniform vec4 cam,eye;uniform vec2 tilt;uniform float mirror;varying vec3 color,world;varying float depth;
 void main(){
  vec2 d=pos.xy-cam.xy;float a=dot(d,vec2(eye.x,-eye.y)),b=dot(d,eye.yx);
- float h=pos.z-eye.z;
+ float h=mix(pos.z,.26-pos.z,mirror)-eye.z;
  float z=eye.w-b*tilt.x-h*tilt.y;
  float q=h*tilt.x-b*tilt.y;
  world=pos;color=col;depth=z;
@@ -30,27 +47,65 @@ void main(){
  else gl_Position=vec4(a*cam.z,q*cam.w,z*.012,1.);
 }`)
 shader(gl.FRAGMENT_SHADER,`precision highp float;
-varying vec3 color,world;varying float depth;uniform vec4 eye;uniform float phase,scenery;
-float hash(vec2 p){return fract(sin(dot(p,vec2(41.73,19.13)))*4153.63);}
+varying vec3 color,world;varying float depth;
+uniform vec4 eye,cam;uniform vec2 pixels,hero;uniform float phase,scenery,dusk,mirror,wet;
+uniform sampler2D reflection;
+float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+float noise(vec2 p){
+ vec2 f=fract(p),u=f*f*(3.-2.*f),i=floor(p);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),u.x),u.y);
+}
 void main(){
- if(eye.w>0. && scenery>.5 && depth<eye.w-.48 && world.z>.31)discard;
- vec2 p=world.xy;
- float h=world.z;
- vec3 base=color*vec3(.71,.82,.92);
- float grain=hash(floor((p+vec2(.6,1.)*h)*66.));
- base*=.93+.11*grain;
- vec2 block=abs(p)-8.;
- float pool=max(0.,1.-length(block)/5.);
- float road=max(0.,1.-length(abs(p)-vec2(2.3,4.))/3.4);
- base+=vec3(.32,.17,.04)*pool*pool+vec3(.16,.09,.02)*road*road;
- if(h<.15){
-   vec2 uv=abs(p.x)<abs(p.y)?p:p.yx;
-   float puddle=smoothstep(.3,.8,sin(uv.y*3.+sin(uv.x*7.))*.42+sin(uv.x*4.+uv.y)*.46+grain*.22);
-   if(abs(uv.x)<2.8)base+=puddle*(vec3(.072,.1,.125)+vec3(.22,.13,.04)*road)*(.78+.22*sin(uv.y*80.+phase*3.));
+ vec2 p=world.xy;float h=world.z;
+ if(mirror>.5 && h<.22)discard;
+ if(eye.w>0. && scenery>.5 && depth<eye.w-.46 && h>.32 && length(p-hero)<5.)discard;
+ vec3 mist=mix(vec3(.44,.54,.555),vec3(.27,.29,.39),dusk);
+ vec3 sky=mix(vec3(.13,.225,.29),vec3(.044,.063,.16),dusk);
+ vec3 amber=vec3(1.,.55,.24);
+ vec2 uv=p+vec2(.57,1.)*h;
+ float grain=hash(floor(uv*75.));
+ float cloud=noise(uv*1.12);
+ float dark=1.-dusk*.5;
+ vec3 base=color*mix(vec3(.79,.885,.95),vec3(.51,.54,.72),dusk)*(.935+.115*grain);
+ if(scenery>2.5){
+   vec2 coord=vec2(atan(p.x,p.y)*5.,h*.14);
+   float n=noise(coord+phase*.014)*.6+noise(coord*3.2+phase*.019)*.29+noise(coord*8.)*.11;
+   float level=clamp(h*.047+n*.27,0.,1.);
+   vec3 sunset=vec3(.99,.57,.34)*exp(-abs(h-5.)*.15)*(.27+.35*dusk)*smoothstep(-20.,25.,p.x);
+   gl_FragColor=vec4(mix(mist,sky,level)+sunset+(n-.5)*.19,1.);return;
  }
- if(color.r>.73&&color.g>.48)base+=vec3(.24,.16,.04);
- float fog=smoothstep(3.,eye.w>0.?34.:27.,depth);
- gl_FragColor=vec4(mix(base,vec3(.36,.47,.48),fog),1.);
+ vec2 b=abs(p)-8.;
+ float wall=max(abs(b.x),abs(b.y));
+ float pool=max(0.,1.-length(b)/5.);
+ float light=length(vec2(abs(p.x)-2.32,min(abs(p.y-4.),abs(p.y+4.))));
+ light=min(light,length(vec2(abs(p.x-20.5)-5.5,p.y-2.47)));
+ float lamp=exp(-light*light*.25);
+ base+=amber*(.35*pool*pool+.245*lamp);
+ if(h<.235){
+  float ao=smoothstep(3.1,4.95,wall);
+  if(wall>3.)base*=.57+.43*ao;
+  vec2 uvRoad=abs(p.x)<abs(p.y)?p:p.yx;
+  if(abs(uvRoad.x)<3.02 && h>.115){
+   float patch=noise(uvRoad*vec2(.84,.47))+noise(uvRoad*4.)*.26+grain*.064;
+   float puddle=smoothstep(.51,.76,patch);
+   float streak=sin(uvRoad.y*91.+phase*3.+uvRoad.x*12.);
+   float rip=noise(uvRoad*vec2(23.,51.)+vec2(0,phase*1.5))-.5;
+   vec2 sampleAt=gl_FragCoord.xy/pixels+vec2(rip*.006,rip*.019+streak*.0016);
+   vec3 reflected=texture2D(reflection,sampleAt).rgb;
+   base*=.69+.23*grain+.24*cloud;
+   base=mix(base,reflected,wet*(.11+.38*puddle)*smoothstep(.5,6.,depth));
+   base+=amber*lamp*(.07+.15*puddle)*(1.+rip);
+   base+=vec3(.04,.054,.061)*puddle*(.8+rip);
+  }else base*=.78+.24*cloud+.08*grain;
+  float r=length((p-hero)*vec2(1.15,.78));
+  base*=.48+.52*smoothstep(.05,.83,r);
+  if(wall<2.9&&h>.185)base*=.72+.28*smoothstep(0.,.66,2.9-wall);
+ }else{
+  base*=.8+.2*smoothstep(.12,.7,h);
+  if(color.r>.73&&color.g>.48&&color.b<.65)base+=amber*(.31+.34*dusk);
+ }
+ float fog=smoothstep(2.,eye.w>0.?39.:30.,depth);
+ gl_FragColor=vec4(mix(base,mist,fog*.97),1.);
 }`)
 gl.linkProgram(prog);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(.36,.47,.48,1)
 const loc=n=>gl.getUniformLocation(prog,n),cam=loc('cam'),tilt=loc('tilt')
@@ -75,7 +130,39 @@ for(let i=-30;i<31;i++){if(Math.abs(i)>3){for(let a of [-1,1]){slab(a*2.79,i,.13
 for(let j=0;j<8;j++)slab(rand()*5.5-2.75,i+rand(),.125,.05+rand()*.4,.02+rand()*.12,rand()<.5?0x465257:0x303a3d)}
 for(let a of [-1,1])for(let j=-2;j<3;j++)slab(j*.85,3.65*a,.14,.4,1,0xa1aba3)
 }
-for(let i=0;i<550;i++){let x=rand()*55-27,z=rand()*55-27;if(Math.max(Math.abs(x),Math.abs(z))<15.5||Math.min(Math.abs(x),Math.abs(z))<3.8)continue;let h=(x+z>0?1.5+rand()*2.3:3+rand()*8);box(x,z,0,.26,.26,h*.5,0x3a3029);for(let j=0;j<4;j++)cone(x,z,h*(.2+.16*j),h*(.23-j*.036),h*.41,[0x16352f,0x204337,0x2c4a3e,0x3d5847][j])}
+// Sky band and layered ridges
+for(let j=0;j<64;j++){
+ const a=(i,h,r=35)=>[Math.cos(i*Math.PI/32)*r,Math.sin(i*Math.PI/32)*r,h]
+ quad(a(j,-6),a(j+1,-6),a(j+1,80),a(j,80),0xcccccc)
+}
+const heavens=mesh()
+for(let i=0;i<100;i++){
+ const a=i*.06283,r=31+rand()*4
+ cone(39*Math.sin(a),39*Math.cos(a),-2,4+rand()*3,6+rand()*9,0x354946,8)
+}
+for(let i=0;i<435;i++){
+ let x=rand()*60-30,z=rand()*60-30
+ if(Math.max(Math.abs(x),Math.abs(z))<15.65||Math.min(Math.abs(x),Math.abs(z))<3.8||x>12&&Math.abs(z)<12)continue
+ let h=3.6+rand()*8
+ cylinder(x,z,0,.14,h*.86,0x4c3930,6,.05)
+ if(rand()<.78){
+ for(let j=0;j<6;j++){
+  let r=h*(.21-j*.027),y=h*(.18+j*.125)
+  let k=[0x132d29,0x18382f,0x244538,0x305443,0x395c4b,0x486453][j]
+  for(let l=0;l<9;l++){
+   let t=l*.698+j*3.7
+   let a=(d,off,u)=>[x+Math.cos(t+off)*d,z+Math.sin(t+off)*d,y+u]
+   tri(a(r*(.7+rand()*.53),0,-rand()*r*.38),a(.52*r,-.8,.15*r),a(0,0,h*.29),k,.6+.4*rand())
+  }
+  cone(x,z,y,r*.76,h*.288,k,7)
+ }
+ }else{
+ for(let j=0;j<8;j++){
+ let a=j*2.4,r=rand()*h*.22,l=x+Math.sin(a)*r,m=z+Math.cos(a)*r,y=h*(.55+rand()*.38)
+ beam([x,z,h*.38],[l,m,y],.055,0x4a3529)
+ cone(l,m,y,h*.16,h*.165,j%2?0x996536:0xaa4f23,7);cone(l,m,y,h*.16,-h*.126,0x76442a,7)
+ }}
+}
 for(let [x,z] of [[-3.5,-4],[3.5,4],[-3.5,12],[3.5,-12]]){
 box(x,z,.1,.11,.11,4.4,0x233538);box(x-Math.sign(x)*.6,z,4.44,1.3,.1,.12,0x384447);let a=x-Math.sign(x)*1.18;box(a,z,4.35,.48,.35,.12,0xffcf80);lights.push([a,z,4.34])}
 for(let x=-24;x<=24;x+=12){box(x,-13,0,.18,.18,6,0x463c31);box(x,-13,5.6,.16,2.2,.13,0x40332e);for(let z of [-13.9,-12.1])for(let j=0;j<12;j++){let p=j=>[x+j,z,5.7-.62*Math.sin(j*Math.PI/12)];beam(p(j),p(j+1),.026,0x202929)}}
@@ -133,6 +220,129 @@ for(let [x,z] of [[-4,4],[4,-4]]){
  box(x,z,2.31,1.5,.09,.28,0x246453);box(x,z,2.04,.09,1.36,.26,0x286654)
  for(let i=-5;i<6;i++){box(x+i*.1,z+.05,2.4,.05,.02,.1,0xe5d6ae);box(x+.05,z+i*.1,2.13,.02,.05,.09,0xe5d6ae)}
 }
+// Route 9, an eastbound extension of the old county road.
+const depot=[20.7,-4.1,'BUS'],stop=[17.8,4.45,'STOP'],boxNine=[26,4.6,'PANEL'],post=[-12.6,-4.7,'POST'],points=[...sites,stop,depot,boxNine,post]
+function cylinder(x,z,y,r,h,k,n=12,top=r){
+ function pt(i,a,t){return [x+Math.cos(i*6.283185/n)*a,z+Math.sin(i*6.283185/n)*a,y+t]}
+ for(let i=0;i<n;i++){
+ let a=pt(i,top,h),b=pt(i+1,top,h)
+ quad(pt(i,r,0),pt(i+1,r,0),b,a,k,.73+.2*Math.sin(i*6.28/n))
+ tri(a,b,[x,z,y+h],k)
+ }}
+function wheel(x,z,y,r){
+ for(let i=0;i<16;i++){
+ let a=i*Math.PI/8,b=a+Math.PI/8
+ for(let j of [-1,1]){
+ const p=(t,m,u)=>[x+u*j,z+r*m*Math.cos(t),y+r*m*Math.sin(t)]
+ quad(p(a,1,0),p(b,1,0),p(b,1,.14),p(a,1,.14),0x121922,.75+.25*Math.sin(a))
+ quad(p(a,1,.14),p(b,1,.14),p(b,.55,.14),p(a,.55,.14),0x222529)
+ tri(p(a,.56,.15),p(b,.56,.15),p(a,0,.15),i%2?0x626567:0x878c86)
+ }}}
+function marker(x,z){
+ cylinder(x,z,.12,.32,.065,0x251f1e);cylinder(x,z,.18,.226,.55,0xff6332,8,.056);cylinder(x,z,.41,.159,.109,0xffeaba,8,.124)
+}
+function shelter(x,z){
+ for(let a of [-1.9,1.9])for(let b of [-.82,.82])cylinder(x+a,z+b,.1,.065,2.9,0x3a514e)
+ box(x,z,2.84,4.6,2.28,.18,0x486562);box(x,z-.97,2.77,3.93,.065,.07,0xffcf87)
+ for(let j=0;j<9;j++)box(x,z+.88,.28+j*.255,4,.1,.22,0x715746)
+ for(let i of [-1,1])box(x+i*1.4,z+.4,.14,.18,.64,.47,0x394747)
+ for(let i=0;i<4;i++)box(x,z+.09+i*.15,.59,3.57,.13,.09,0xb88351)
+ box(x+.8,z+.78,1,1.1,.04,1.45,0xded0ad)
+ for(let j=0;j<10;j++)box(x+.8,z+.746,1.27+j*.1,.76,.025,.026,j==9?0xb0361f:0x475555)
+}
+box(21,0,.105,14,21,.009,0x4a5351)
+shelter(18,5.73)
+for(let i=0;i<6;i++){box(14.5+i*2.5,-7,.13,.075,6,0,0xcab58d);box(14.5+i*2.5,8.7,.13,.075,4.6,0,0xcab58d)}
+// County bus. Slatted grille, divided windows, stop lights, livery and mirrors.
+{
+ const x=22.5,z=-7.9
+ const B=(a,b,y,w,l,h,k)=>box(x+a,z+b,y,w,l,h,k)
+ B(0,0,.48,2.45,7.4,1.22,0xe2982f);B(0,0,1.67,2.38,7.24,1.12,0x213a44)
+ B(0,0,2.78,2.52,7.48,.33,0xe5a437);B(0,0,3.1,2.39,7.37,.13,0xffd68d)
+ B(0,4.14,.54,2.06,1,.88,0xcf8027);B(0,4.66,.67,1.1,.05,.7,0x1b2120)
+ B(0,4.68,.47,2.49,.16,.22,0x4c4843)
+ for(let j=0;j<6;j++)B(0,4.71,.73+j*.105,1,.04,.03,0xc7b796)
+ for(let a of [-1,1]){
+  for(let b of [-2.4,2.66])wheel(x+1.22*a,z+b,.634,.52)
+  for(let j=0;j<=7;j++)B(a*1.19,-3.54+j*1.01,1.6,.1,.1,1.26,0xffb640)
+  for(let h of [.67,1.25,1.58,2.42])B(a*1.236,0,h,.047,7.31,.076,0x222422)
+  for(let j=0;j<7;j++){B(a*.77,-3+j,1.6,.54,.26,.7,0x46504a);B(a*1.257,-3+j,1.12,.12,.033,.07,0xffd36d)}
+  B(a*.812,4.67,1.04,.38,.06,.22,0xffd882);B(a*.98,3.76,2.85,.31,.1,.17,0xff4233)
+  B(a*1.38,3.36,2.29,.49,.07,.055,0x252c2f);B(a*1.58,3.36,1.94,.18,.13,.4,0x262e30)
+  B(a*1.03,-3.71,.93,.2,.07,.31,0xb12020)
+  beam([x+a*.1,z+3.66,1.7],[x+a*1.02,z+3.66,2.18],.023,0x202322)
+ }
+ B(0,3.66,1.68,.065,.09,1.14,0xd4b78d);B(0,3.76,2.85,1.42,.07,.18,0x242728)
+ B(0,4.78,.52,.42,.05,.155,0xd3cda7)
+}
+for(let j=0;j<5;j++)marker(26+j*.4,-3+j*1.43)
+for(let j=0;j<3;j++){
+ let x=28.2+.16*j,z=-2.7+j*2.65
+ for(let b of [-1,1])box(x,z+.9*b,.12,.25,.19,1.1,0x252c29)
+ for(let a=-5;a<=5;a++)box(x,z+a*.23,.74,.29,.23,.45,a%2?0xd75633:0xd5d7c8)
+}
+box(26,5.87,.14,1.46,.75,1.83,0x5a6b64)
+for(let a of [-1,1]){
+ box(26+a*.33,5.46,.29,.59,.09,1.48,0x33463f)
+ for(let j=0;j<4;j++)box(26+a*.33,5.39,.49+j*.22,.44,.048,.045,0x73867b)
+ box(26+a*.33,5.39,1.54,.13,.07,.09,0xfa752e)
+}
+for(let j=0;j<2;j++){
+ let x=15+j*11
+ cylinder(x,4,.11,.088,5,0x394950)
+ box(x,3.2,5,.14,1.8,.14,0x26393f);box(x,2.47,4.91,.55,.63,.12,0xffdb8f)
+ lights.push([x,2.47,4.9])
+}
+for(let j=0;j<3;j++){
+ let x=-13.2+j*.53
+ box(x,-5.25,.11,.085,.09,1.09,0x60432c)
+ box(x,-5.25,1.12,.455,.68,.34,j===1?0xac4332:0x3f5c5f)
+ box(x,-4.89,1.22,.31,.025,.052,0x242629)
+}
+for(let j=0;j<43;j++){
+ let x=rand()*39-12,z=rand()*5.26-2.6
+ box(x,z,.151,.145,.209,0,0xbbaf91)
+ for(let b=0;b<3;b++)box(x,z+b*.035,.152,.115,.014,0,0x777067)
+}
+// Elevated water tank at the eastern treeline
+for(let a of [-1,1])for(let b of [-1,1]){
+ cylinder(19+1.78*a,-14+b*1.78,0,.108,10,0x514d42)
+ for(let i=1;i<10;i+=3){
+ beam([19+1.78*a,-14+b*1.78,i],[19-1.78*a,-14+b*1.78,i+3],.052,0x6a5645)
+ beam([19+1.78*a,-14+b*1.78,i],[19+1.78*a,-14-b*1.78,i+3],.052,0x6a5645)
+ }}
+cylinder(19,-14,8,.73,2,0x764839,20,3);cylinder(19,-14,10,3,3.8,0xb3a389,20)
+for(let h of [10,11.2,12.6,13.8])cylinder(19,-14,h,3.05,.13,0x483d35,20)
+cone(19,-14,13.9,3.4,1.34,0x6f4637,20)
+for(let x of [-10,-5,8,14,22])for(let z of [14,-14]){
+ if(x>13&&z>0)continue
+ for(let j=0;j<3;j++)box(x+j*.64,z,.23,.5,.64,.79,0x314b42)
+}
+// Glass, awnings and room fixtures.
+for(let [x,z,n,k] of sites){
+ for(let j of [-1,1]){
+  for(let i=0;i<4;i++){
+   box(x+j*2.84,z-2.2+i*1.4,.83,.065,1.25,1.35,0x415653)
+   box(x+j*2.80,z-2.2+i*1.4,.93,.055,1.11,1.15,0x81938d)
+   box(x+j*2.76,z-2.2+i*1.4,1.53,.05,1.11,.044,0x3d4542)
+  }
+  box(x+j*2.85,z,.35,.088,5.5,.45,k)
+  box(x+j*2.85,z,2.24,.117,5.55,.25,k)
+ }
+ for(let j=0;j<5;j++)box(x-1.74+.12*j,z-1.81,1.225,.075,.083,.1+j*.036,j%2?k:0xf0dbb3)
+ box(x+.03,z-2.6,2.32,2.3,.17,.065,0xffebb8)
+ for(let j=0;j<4;j++){
+  let a=x+1.99,b=z-1.36+j*.19
+  box(a,b,.22,.526,.074,1.06,0x644735)
+ }
+ if(n==='DINER'){
+  for(let j of [-1,1])for(let r of [1,1.37]){
+   cylinder(x+1.58*j,z+r,1.055,.11,.018,0xf9dcbc)
+   cylinder(x+1.58*j,z+r,1.075,.068,.116,0xcdb79c)
+   cylinder(x+1.58*j,z+r,1.192,.059,.003,0x543a28)
+  }
+ }
+}
 let land=mesh()
 const buildings=sites.map(([x,z,name,k],idx)=>{
 box(x,z,.21,6.1,6.1,3.3,0x899185)
@@ -153,6 +363,25 @@ const letters={D:'6535556',I:'7222227',N:'5577755',E:'7446447',R:'6556655',C:'34
 letters.D='6555556'
 for(let i=0;i<name.length;i++)for(let j=0;j<7;j++)for(let b=0;b<3;b++)
  if(+letters[name[i]][j]&(4>>b))box(x+(i*4+b-name.length*2+1)*.19,z+3.005,4.86-j*.155,.16,.05,.135,0xffce7b)
+if(idx===0){
+ for(let j=-9;j<=9;j++){
+  let a=x+j*.344
+  let fabric=j%2?0xe1c9a4:0xb43724
+  quad([a-.172,z+3.14,2.91],[a+.172,z+3.14,2.91],[a+.172,z+3.87,2.55],[a-.172,z+3.87,2.55],fabric)
+  box(a,z+3.87,2.424,.34,.038,.13,fabric)
+ }
+ for(let j=-12;j<=12;j++)box(x+j*.195,z+3.013,3.834,.064,.05,.064,0xffaf54)
+}
+if(idx===1){
+ for(let j of [-1,1]){box(x+3.34,z+j*1.5,1.65,.14,1.18,.305,0xfe603d);box(x+3.34,z+j*1.5,1.21,.14,.305,1.18,0xfe603d)}
+}
+if(idx===2){
+ for(let j=0;j<11;j++)box(x+3.31,z, .25+.225*j,.07,4.77,.194,j%2?0x636762:0x757770)
+ for(let j of [-1,0,1])box(x+3.36,z+j,1.846,.08,.78,.3,0x2a3b41)
+}
+if(idx===3){
+ for(let i=-2;i<3;i++)for(let j=0;j<3;j++)box(x+i,z+3.245,1+j*.47,.83,.08,.065,0x3a4341)
+}
 return mesh()})
 let g=null,mode='menu',cw,ch,scale,ca,sa,cx,cz,ratio,quality=1,sound=true,ac,wind,keys={},path=[],msg='',until=0,actions=[],clock=0,autosave=0,walking=false,blocked=false
 const slot='absent-day-zero-01',paint=[0xf4a24b,0x83cacc,0xc96b68],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),copy=o=>JSON.parse(JSON.stringify(o)),safe=s=>String(s).replace(/[<>&"']/g,'')
@@ -186,6 +415,7 @@ window.addEventListener('resize',()=>release())
 window.addEventListener('pagehide',()=>{release();silence()})
 window.addEventListener('visibilitychange',()=>{if(document.hidden){release();keys={};silence();if(mode==='play')pack()}})
 const cast=[["June", "Can you come by? I’m at the diner. Dad’s truck is parked outside. Same dent, same stupid bumper sticker. We sold that truck after the funeral."], ["Ellis", "My wife works dispatch. I can get a message through."], ["June", "He won’t tell me whose that is."], ["Ellis", "I’m Ellis."], ["June", "Take the relay key. I’ll stay here."], ["June", "Here. Take the relay key. I’ll wait for you."], ["June", "If I’m still at the diner, who signed him in?"], ["Ellis", "Dispatch found a call from the missing bus."], ["June", "That’s Dad. He always got the words wrong."], ["June", "That’s my handwriting."], ["Dad", "Keep the porch light on."], ["June", "There’s a message. Do you want me to play it?"], ["June", "We can take people in. Or we can keep this place quiet."]]
+cast.push(...[["June", "Listen. That's the bus turning over. Nobody's driven it since the road washed out."], ["June", "If you see a dog with a blue collar, that's Penny. She used to ride up front."], ["Ellis", "Red switch under the dash. You want the last call, not the live channel."], ["Nora", "This is Nora, county dispatch. I heard you on the radio. Please tell me you can still hear me."], ["Nora", "Unit nine, if you can hear me, give me two clicks. Anybody?"], ["Dad", "Penny, down. Stay with the bus. I'll be back before the lights come on."], ["Nora", "There's a woman in the pump house. I can light the way out for her, or keep this line open. I can't do both."], ["June", "I know what he sounds like. I also know who needs us right now."], ["Nora", "She's out. I can see her waving. Tell whoever turned those lights on, she made it."], ["Dad", "June? You were six. There was a mouse in the kitchen. We slept in the truck that night."], ["June", "I never told anybody about that mouse."], ["Nora", "That's my voice on the tape. That's my call sign. But I didn't work yesterday."], ["June", "Penny's asleep under the counter. She still smells like the seats on that bus."], ["Nora", "We can get her to your clinic. Keep that door open for us."], ["June", "The bridge is gone. Look at the clock in that photo. It hasn't happened yet."], ["June", "Leave the light on for her, okay? She hates the dark."]])
 const synth=window.speechSynthesis
 let linePlayer=null,session=0
 function playCast(lines){
@@ -266,13 +496,13 @@ function linesFor(t,s){
  default:return []
  }
 }
-function show(m,html,buttons=[]){look=null;release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.2</div>':'')+'</section>'}
+function show(m,html,buttons=[]){look=null;release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">THE SECOND SHIFT  +  LAST STOP &nbsp; / &nbsp; 0.3</div>':'')+'</section>'}
 ui.onclick=e=>{let i=e.target.dataset.i;if(i!==undefined){audio();note(332,.1,.03);actions[+i]?.()}}
-function menu(){g=null;let s=read();show('menu','<small>Chapter one &nbsp; / &nbsp; The second shift</small><h1>ABSENT</h1><p>Some things never return.</p>',[...(s&&!s.dead?[['Continue · '+s.name,()=>{g=s;play()}]]:[]),['New story',create],['Controls & settings',settings]])}
+function menu(){g=null;let s=read();show('menu','<small>Blackwater County &nbsp; / &nbsp; Day zero</small><h1>ABSENT</h1><p>Some things never return.</p>',[...(s&&!s.dead?[['Continue · '+s.name,()=>{g=s;play()}]]:[]),['New story',create],['Controls & settings',settings]])}
 function create(){show('setup','<small>Day zero · Blackwater County</small><h2>Before the rain</h2><label>First name<input id="name" value="Alex" maxlength="16"></label><label>Morning shift<select id="job"><option>Mechanic</option><option>Paramedic</option></select></label><label>Jacket<select id="coat"><option>Ochre</option><option>Sea glass</option><option>Rust</option></select></label><label>Campaign<select id="diff"><option>Story · Retry after a loss</option><option>Survival · Permanent death and succession</option></select></label><p>'+(read()?'Starting replaces the current local campaign.':'Progress saves in this browser when storage is available.')+'</p>',[['Start the morning',start],['Back',menu]])}
-function start(){let job=$('job').selectedIndex;yaw=Math.PI;pitch=.35;facing=yaw;g={name:safe($('name').value).trim()||'Alex',job,coat:$('coat').selectedIndex,hard:!!$('diff').selectedIndex,p:job?[8,-6]:[-8,10],e:[3,0],hp:3,kits:job?1:0,parts:job?0:1,loot:[false,false,false,false],stage:0,quiet:false,trust:0,events:[],noise:0,grace:0,t:0,legacy:false,rest:false};save();talk('07:12 · '+(job?'County clinic':'Bell’s garage'),'The second shift',job?'Your replacement is late. Three overnight calls, all from empty houses. You tuck a dressing into your bag. The phone rings again.':'You finish a repair on the school bus and pocket a spare fuse. The driver never shows. As you wipe your hands, the phone rings.',[['Pick up',()=>talk('June · Your sister','“Can you come by?”','“I’m at the diner. Dad’s truck is parked outside. Same dent, same stupid bumper sticker.” She pauses. “We sold that truck after the funeral.”',[['Head to the diner',play]])]])}
-function talk(k,t,s,b){
- const lines=linesFor(t,s)
+function start(){gaitAngle=Math.PI;let job=$('job').selectedIndex;yaw=Math.PI;pitch=.35;facing=yaw;g={name:safe($('name').value).trim()||'Alex',job,coat:$('coat').selectedIndex,hard:!!$('diff').selectedIndex,p:job?[8,-6]:[-8,10],e:[3,0],hp:3,kits:job?1:0,parts:job?0:1,loot:[false,false,false,false],stage:0,quiet:false,trust:0,events:[],noise:0,grace:0,t:0,legacy:false,rest:false};save();talk('07:12 · '+(job?'County clinic':'Bell’s garage'),'The second shift',job?'Your replacement is late. Three overnight calls, all from empty houses. You tuck a dressing into your bag. The phone rings again.':'You finish a repair on the school bus and pocket a spare fuse. The driver never shows. As you wipe your hands, the phone rings.',[['Pick up',()=>talk('June · Your sister','“Can you come by?”','“I’m at the diner. Dad’s truck is parked outside. Same dent, same stupid bumper sticker.” She pauses. “We sold that truck after the funeral.”',[['Head to the diner',play]])]])}
+function talk(k,t,s,b,custom){
+ const lines=custom||linesFor(t,s)
  for(const [role,line] of lines)if(!s.includes(line)&&!t.includes(line)&&t!=='“Can you come by?”')s+=' <br>'+role+' · “'+line+'”'
  const status=()=>!sound?'Sound off':voiceOn?'Dialogue on':'Dialogue muted'
  const controls=lines.length?'<div class="voicebox"><small id="voiceStatus">'+status()+'</small>'+(sound?'<button data-i="'+b.length+'">Replay</button><button id="voiceToggle" data-i="'+(b.length+1)+'">'+(voiceOn?'Mute':'Unmute')+'</button>':'')+'</div>':''
@@ -282,38 +512,147 @@ function talk(k,t,s,b){
 }
 function settings(){show('settings','<small>Field guide</small><h2>How to play</h2><p>Drag the left stick in the direction you want to move. Swipe to look around or use Q and R to turn. V switches view. Push farther for speed. Release to stop. Follow the amber marker or choose a dotted route from Map. Use the right buttons to sneak, call out and interact.</p><p>WASD or arrows move across the screen. E interacts, C toggles quiet steps, Space calls out and Esc pauses. Running draws attention. If caught, break free or retreat. Treat injuries from the pack.</p>',[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],['Back',()=>g?pack():menu()]])}
 window.addEventListener('pagehide',()=>{if(g&&!g.dead)save()});
+function scene(title,body,ids,buttons){
+ const lines=ids.map(i=>cast[i])
+ const names=lines.map(l=>l[0])
+ talk('Last Stop  /  '+[...new Set(names)].join(' & '),title,body,buttons,lines)
+}
+function setStage(stage,event){
+ g.stage=stage;g.events.push(event);g.grace=5;play()
+}
+function beginNight(){
+ scene('The last service','June turns the radio down. A diesel engine coughs beyond the eastern trees. Stay until dusk to follow it. Your shelter will be ready when you leave.',[13,14],[
+ ['Stay until dusk · Start chapter two',()=>{
+ g.night=true;g.since=g.t;g.hp=3;g.e=[12,-2];g.quiet=true
+ g.broadcast??=g.events.some(s=>s.includes('broadcast the message'))
+ setStage(5,'At dusk you heard the missing school bus beyond the trees.')
+ }],['Keep exploring this morning',play]])
+}
+function eastAction(i){
+ if(i===7){
+  if(g.photo)return notice('The empty envelope is addressed to June.')
+  g.photo=true;g.events.push('The old mailbox contained a photograph of the county bridge.');save()
+  return scene('Return to sender','Inside a damp envelope, the county bridge lies broken in the river. On the back someone has drawn a radio dial with a mark at 91.7.',[27],[['Keep the photograph',play]])
+ }
+ if(i===4&&g.stage===5)return scene('A blue collar','A dog is wedged under the seat. Her tag says PENNY. A brass key hangs beside it. Across the road, something is listening.',[g.open?15:28],[
+ ['Wait quietly for Penny',()=>{g.dog=[18,4.5];g.trust++;setStage(6,'You let Penny approach in her own time. She brought you the bus key.')}],
+ ['Take the spare under the bench · Make noise',()=>{g.noise=8;g.e=[16,1];setStage(6,'The bench scraped the pavement. Penny stayed behind.')}]
+ ])
+ if(i===4&&g.stage>5&&!g.dog)return talk('Route 9 · Rain shelter','Still waiting','Penny lifts her head. The traffic has gone quiet.',[['Bring her along',()=>{g.dog=[18,4.5];g.events.push('You returned for Penny.');play()}],['Leave her here',play]])
+ if(i===5&&g.stage===6)return scene('The driver’s seat',g.open?'Ellis left a red tab on the recorder. You recognise his handwriting.':'The passenger list is blank except for a paw print. Three stations still have power.',[18],[
+ ['Tune the receiver',()=>tune(0)],['Step away',play]])
+ if(i===6&&g.stage===7)return panelChoice()
+ if(i===6&&g.stage===8)return conclude()
+ if(i===0&&g.stage===9)return returnHome()
+ if(i===0&&g.stage===10)return talk('Four Corners · After hours','Under the awning','June keeps a chair by the door. A few hours of quiet are yours.',[['Rest and recover',()=>{g.hp=3;g.e=[20,4];g.grace=6;play()}],['Go back outside',play]])
+ if(i>=4){
+ notice(i===4?'An old bus timetable. The last departure is circled.':i===5?'The door is locked. Check the stop after dusk.':'The last circuit connects to the bus radio.')
+ return
+ }
+}
+function tune(n){
+ const f=['88.3','91.7','99.1','104.5'][n]
+ const hint=g.photo?'Your photo is marked 91.7.':g.open?'Ellis marked the second preset in red.':g.dog?'Penny pricks her ears at the second station.':'Listen for a familiar voice.'
+ const words=['A weather report repeats the same four seconds.','A man whistles. Then a dog barks, close to the microphone.','A woman is arguing with someone you can’t hear.','Static. In the gaps, a school bell.']
+ note([143,298,390,188][n],.26)
+ show('radio','<small>County dispatch · Bus 09</small><h2>'+f+' FM</h2><div class="dial"><i style="left:'+(10+n*26)+'%"></i></div><p>'+words[n]+'</p><p>'+hint+'</p>',[
+ ['Listen',()=>{if(n===1)return scene('The missing minute','A blue light appears on the roadside panel. Dispatch is waiting for a reply.',[g.broadcast?16:17],[['Follow the cable to the panel',()=>setStage(7,'You found Dad’s voice on 91.7 FM.')]])
+ if(n===2)return scene('Crossed lines','The caller reads out a date. It matches the one on the diner recording.',[24],[['Return to the dial',()=>{g.crossed=true;save();tune(n)}]])
+ notice('No reply.');tune((n+1)%4)}],
+ ['◀  Previous station',()=>tune((n+3)%4)],['Next station  ▶',()=>tune((n+1)%4)],['Get out',play]])
+}
+function panelChoice(){
+ const bonus=g.tape&&g.parts>0
+ scene('One good circuit','The floodlights and recorder share a fuse. '+(bonus?'The clinic clue revealed a bypass. Your spare fuse fits.':g.tape?'There’s a second socket. Check the garage for a spare fuse.':'The other socket has no label.'),[19,20],[
+ ['Light the road for the woman',()=>decide('road')],
+ ['Keep Dad on the line',()=>decide('line')],
+ ...(bonus?[['Use the spare fuse · Power both',()=>decide('both')]]:[]),['Check the town first',play]])
+}
+function decide(result){
+ g.result=result
+ if(result==='both')g.parts--
+ g.stage=8
+ g.events.push(result==='both'?'The archived recording and a spare fuse let you save both circuits.':result==='line'?'You kept the line open. The road went dark.':'You lit the road. The recording stopped.')
+ save();conclude()
+}
+function conclude(){
+ const rescue=g.result!=='line',message=g.result!=='road'
+ scene('What came through',rescue?'Footsteps crackle through the dispatch radio.':'The last window of the pump house goes dark. No one answers Nora.',[...(rescue?[21]:[]),...(message?[22]:[])],[['Return to June',()=>setStage(9,'You brought the dispatch report back towards the diner.')]])
+}
+function returnHome(){
+ const help=g.result!=='line'
+ const clips=[...(g.result!=='road'?[23]:[]),...(g.camp==='Clinic'&&help?[26]:[]),...(g.dog?[25]:[])]
+ const body=(help?g.camp==='Clinic'?'June clears a bed. A woman with a split lip curls up in a borrowed coat.':'Nora takes the woman to the fire station. Two mugs of tea wait for you in the diner.':'June moves the radio away from the window. Neither of you says the woman’s name.')+(g.crossed?' The second tape is still running. It has started recording this conversation.':' A bus ticket slips from the radio. It is stamped with tomorrow’s date.')
+ scene(g.result==='both'?'The extra seat':help?'A light on the road':'The kitchen mouse',body,clips,[['End chapter two · Stay in town',()=>{g.trust+=help?1:-1;setStage(10,'June remembers the night you chose '+(help?'the road.':'the voice.'))}],['Review the connections',review]])
+}
+function advanceDog(dt){
+ if(!g.dog)return
+ let a=g.dog,b=g.p,d=dist(a,b)
+ if(d>1.45)step(a,(b[0]-a[0])*dt*4.9/d,(b[1]-a[1])*dt*4.9/d)
+ if(d>5.5){for(let [x,z] of [[1,0],[-1,0],[0,1],[0,-1]])if(clear(b[0]+x,b[1]+z)){g.dog=[b[0]+x,b[1]+z];break}}
+}
+
 const goals=['Meet June at the diner','Find a fuse at the garage','Restore power at the relay','Take the call at the diner','Explore the crossroads']
-function goal(){return [0,2,3,0,-1][g.stage]}
-function nearby(){return sites.findIndex(s=>dist(s,g.p)<3.3)}
-function verb(){let i=nearby();if(i<0)return 'Guide';if(i===goal())return ['Talk to June','Take fuse','Power up','Answer'][g.stage];return [g.stage==4&&!g.camp?'Shelter':'Rest','First aid','Search','Radio'][i]}
+goals.push('Find Penny at the bus stop','Check the bus radio','Reach the road panel','Listen to dispatch','Get home to June','Explore after dark')
+function objective(){return g.stage===4?(g.camp?'Return to June for Last Stop':'Set up shelter at the diner'):goals[g.stage]}
+function goal(){return [0,2,3,0,0,4,5,6,6,0,-1][g.stage]}
+function nearby(){
+ const i=sites.findIndex(([x,z])=>Math.abs(g.p[0]-x)<2.7&&Math.abs(g.p[1]-z)<3.32)
+ if(i>=0)return i
+ return points.findIndex((p,j)=>j>3&&dist(p,g.p)<2.26)
+}
+function verb(){let i=nearby();if(i<0)return 'Guide'
+ if(i===goal())return ['Talk to June','Take fuse','Power up','Answer',g.camp?'Last Stop':'Shelter','Penny','Receiver','Panel','Listen','June'][g.stage]
+ if(i>=4)return ['Bus stop','Bus','Panel','Mail'][i-4]
+ return ['Diner','First aid','Search','Radio'][i]}
 let lastHUD=''
-function hud(){let h='<div class="hud"><small>Day 0 · '+time()+' &nbsp; '+(g.stage==4?'Aftermath':'')+'</small><br>'+goals[g.stage]+'<div>'+g.name+' &nbsp; '+('♥'.repeat(g.hp)+'♡'.repeat(3-g.hp))+' · '+(g.quiet?'Quiet':'Running')+(g.noise>0?' · Heard!':'')+'</div></div><div class="pause"><button data-i="0">Pack</button><br><button data-i="4">Map</button></div><div class="bar"><button data-i="1">'+(g.quiet?'Run':'Sneak')+'</button><button data-i="2">Call out</button><button class="primary" data-i="3">'+verb()+' [E]</button><button data-i="4">Map</button></div>'+(until>clock?'<div class="notice">'+msg+'</div>':'');if(h!==lastHUD){ui.innerHTML=h;lastHUD=h}}
-function time(){let n=432+Math.floor(g.t/6)+(g.rest?120:0);return String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function hud(){let h='<div class="hud"><small>Day 0 · '+time()+' &nbsp; '+(g.night?'Last Stop':g.stage==4?'Aftermath':'')+'</small><br>'+objective()+'<div>'+g.name+' &nbsp; '+('♥'.repeat(g.hp)+'♡'.repeat(3-g.hp))+' · '+(g.quiet?'Quiet':'Running')+(g.noise>0?' · Heard!':'')+'</div></div><div class="pause"><button data-i="0">Pack</button><br><button data-i="4">Map</button></div><div class="bar"><button data-i="1">'+(g.quiet?'Run':'Sneak')+'</button><button data-i="2">Call out</button><button class="primary" data-i="3">'+verb()+'<span class="shortcut"> [E]</span></button><button data-i="4">Map</button></div>'+(until>clock?'<div class="notice">'+msg+'</div>':'');if(h!==lastHUD){ui.innerHTML=h;lastHUD=h}}
+function time(){let n=g.night?1112+Math.floor((g.t-g.since)/6):432+Math.floor(g.t/6)+(g.rest?120:0);return String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function play(){look=null;silence();release();pad.hidden=false;mode='play';ui.className='';lastHUD='';path=[];keys={};actions=[pack,sneak,call,interact,map];save();if(blocked)notice('Local saves unavailable in this browser');hud()}
 function sneak(){g.quiet=!g.quiet}
 function call(){g.noise=4;note(540,.8);notice('Your voice carries across the street.')}
-function map(){show('map','<small>County map · Route guide</small><h2>Four Corners</h2><p>Pick a place to mark a dotted route. Use the stick or keys to follow it.</p>',[...sites.map(([x,z,n],i)=>[n+' · '+Math.round(dist(g.p,[x,z]))+' m'+(i===goal()?' · Objective':''),()=>{play();route(x,z+1)}]),['Return',play]])}
-function pack(){show('pack','<small>'+g.name+' · '+(g.hard?'Survival':'Story')+'</small><h2>'+goals[g.stage]+'</h2><p>Health '+g.hp+'/3 · Dressings '+g.kits+' · Fuses '+g.parts+'<br>Diner power '+(g.camp||(g.power?'on':'off'))+' · '+(g.legacy?'Carrying the previous shift’s pack':'June is '+(g.trust>0?'close to you':g.trust<0?'guarded':'uncertain'))+'</p>',[['Resume',play],['Use dressing',g.hp<3&&g.kits?()=>{g.hp++;g.kits--;play()}:null],['Review choices',review],['Controls & settings',settings],['Save and exit',()=>{save();menu()}]])}
+function chart(){
+ const w=720,h=420,X=x=>Math.round((x+16)*15.65),Z=z=>Math.round((z+15)*14)
+ const rows=points.map(([x,z,n],i)=>{
+  let u=X(x),v=Z(z),highlight=goal()===i,ink=highlight?'#ffc888':'#c2d3c7'
+  if(i===7) v-=24
+  return '<g fill="'+ink+'">'+(i<4?'<rect x="'+(u-46)+'" y="'+(v-42)+'" width="92" height="84" fill="#3d504b" stroke="'+ink+'" rx="3"/><path stroke="#f6bb77" stroke-width="4" d="M'+(u-10)+' '+(v+42)+'h20"/>':'<circle cx="'+u+'" cy="'+v+'" r="6"/>')+'<text font-weight="bold" x="'+u+'" y="'+(v+(i<4?6:i==7?-13:27))+'">'+n+'</text></g>'
+ }).join('')
+ const x=X(g.p[0]),z=Z(g.p[1]),angle=-(third?yaw:Math.PI/4)*180/Math.PI
+ return '<svg aria-label="Town map with player heading" viewBox="0 0 720 420" style="display:block;width:100%;margin-bottom:12px;font:18px monospace;text-anchor:middle;background:#182a29"><defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#293d39"/></pattern></defs><rect width="100%" height="100%" fill="url(#grid)"/><path d="M0 210H720M250 0V420" stroke="#4d5d57" stroke-width="70"/><path d="M0 210H720M250 0V420" stroke="#c8bb90" fill="none" stroke-dasharray="12 10"/>'+rows+'<circle r="15" fill="#103233" stroke="#8addde" cx="'+x+'" cy="'+z+'"/><path fill="#93fbf8" transform="translate('+x+' '+z+') rotate('+angle+')" d="M0 -13L9 9L0 5L-9 9Z"/></svg>'
+}
+function map(){
+ show('map','<small>Four Corners · Select a walking route</small><h2>County Road 9</h2>'+chart(),
+ [...points.map(([x,z,n],i)=>[(i===goal()?'◆ ':'')+n+' · '+Math.round(dist(g.p,[x,z]))+' m',()=>{play();route(x,z+(i<4?1:0));notice('Follow the dotted line to '+n)}]),['Return',play]])
+}
+
+function pack(){show('pack','<small>'+g.name+' · '+(g.hard?'Survival':'Story')+'</small><h2>'+objective()+'</h2><p>Health '+g.hp+'/3 · Dressings '+g.kits+' · Fuses '+g.parts+'<br>Diner power '+(g.camp||(g.power?'on':'off'))+' · '+(g.legacy?'Carrying the previous shift’s pack':'June is '+(g.trust>0?'close to you':g.trust<0?'guarded':'uncertain'))+'</p>',[['Resume',play],['Use dressing',g.hp<3&&g.kits?()=>{g.hp++;g.kits--;play()}:null],['Review choices',review],['Controls & settings',settings],['Save and exit',()=>{save();menu()}]])}
 function review(){talk('Discovered consequences','What carried over',g.events.join('<br><br>')||'No connections discovered yet.',[['Back to pack',pack]])}
-function interact(){let i=nearby();if(i<0){let target=sites[goal()]||sites.slice().sort((a,b)=>dist(a,g.p)-dist(b,g.p))[0];route(target[0],target[1]+1);return notice(target[2]+' · Follow the dots to the gold doorway')}
+function interact(){let i=nearby()
+if(i===0&&g.stage===4&&g.camp)return beginNight()
+if(i>=4||i===0&&g.stage>=9)return eastAction(i)
+if(i===0&&g.night)return notice('June is listening to dispatch. Check your map.')
+if(i<0){let target=points[goal()]||sites.slice().sort((a,b)=>dist(a,g.p)-dist(b,g.p))[0];route(target[0],target[1]+(sites.includes(target)?1:0));return notice(target[2]+' · Follow the dots')}
 if(i==0&&g.stage==0)return talk('June · Red Pine Diner','A voice at the back door','A man is knocking, holding a folded bus timetable. “My wife works dispatch. I can get a message through.” June points to the blood on his cuff. “He won’t tell me whose that is.” The lights fail.',[['Let him in and give him a seat',()=>choice(true)],['Keep the door shut. Stay with June.',()=>choice(false)]])
 if(i==0&&g.stage==3&&!g.rest)return talk('Diner · Power restored','One message waiting','The machine blinks beside the heater. You can listen now or wait two hours in the warmth. Rest restores one heart and the stranger outside moves to the garage.',[['Listen now',ending],['Rest together for two hours',()=>{g.rest=true;g.hp=Math.min(3,g.hp+1);g.e=[-5,6];g.events.push('You stayed by the heater until the street cleared.');save();ending()}],['Leave the diner',play]])
 if(i==0&&g.stage==3)return ending()
 if(i==0&&g.stage==4&&!g.camp)return talk('Aftermath · Your first shelter','What should this place become?','June has one working circuit and a cupboard of supplies. How should she use them?',[["Open a first-aid station · Gain two dressings",()=>camp('Clinic')],['Keep a quiet refuge · Recover fully',()=>camp('Refuge')],['Decide later',play]])
 if(i==0){if(g.rest)return notice('You’ve already rested here.');if(!g.power)return notice('No heat. Restore the relay first.');if(dist(g.p,g.e)<5)return notice('Too close to danger to rest.');return talk('Shelter · Diner','Wait out the downpour?','Skip two hours by the heater and recover one heart. The stranger in the street will move on to the garage. The recorded call stays on the machine.',[['Rest two hours',()=>{g.rest=true;g.hp=Math.min(3,g.hp+1);g.e=[-5,6];g.events.push('The heater bought you two hours of rest.');play()}],['Stay awake',play]])}
 if(i===3&&g.power&&g.loot[1]&&!g.tape){g.tape=true;g.events.push('The clinic slip led to a second recording at the relay.');save();return talk('Relay archive · Channel two','The other June','There’s a channel number on the back of the intake slip. You turn the dial. June’s voice comes through, clear and close. “If I’m still at the diner, who signed him in?”',[['Keep listening to the rain',play]])}
+if(i===2&&g.night&&!g.extraFuse&&g.tape&&!g.parts&&!g.result){g.extraFuse=true;g.parts++;save();return notice('Found a spare fuse in the bus repair kit.')}
 if(i===3){if(g.stage===2&&g.parts){g.parts--;g.power=true;g.stage=3;g.events.push('The relay brought the diner’s heater and answering machine back to life.');note(220,2);play();notice('Power restored · A message is waiting.');return}return notice(g.power?'The relay hums.':'The diner holds the relay key.')}
 if(g.loot[i])return notice('Already searched.');g.loot[i]=true;if(i===1){g.kits+=2;g.events.push('You found a clinic intake slip dated tomorrow.');save();return talk('Clinic · Two dressings recovered','A carbon copy','On the bottom sheet of the intake pad you find an impression. “Bell, Edward. Driver. Brought in by June.” The date is tomorrow. Edward was the name of June’s father.',[['Keep the slip',play]])}else{g.parts++;if(g.stage===1)g.stage=2;notice('Spare fuse recovered')}note(465);save()}
 function camp(type){g.camp=type;if(type==='Clinic')g.kits+=2;else g.hp=3;g.events.push('June turned the diner into a '+type.toLowerCase()+'.');play();notice('Shelter established · '+type)}
 function choice(open){g.open=open;g.trust=open?-1:1;g.stage=g.parts?2:1;g.events.push(open?'You offered the stranger shelter. June keeps her distance.':'You stayed with June. She handed you the relay key herself.');save();note(196,2);note(293,2);talk('⋈  A choice will echo',open?'“I’m Ellis.”':'The knocking stops.',(open?'He writes a number on a napkin. June steps away.':'June squeezes your hand. Through the glass, the man disappears into the rain.')+' Outside, a figure drags itself towards a car alarm. June gives you the relay key. '+(g.parts?'Your spare fuse should fit.':'Find a fuse at the garage first.'),[['Step back into the rain',play]])}
 function ending(){let text=g.open?'Ellis has reached dispatch. His wife plays a recorded call from the missing bus. In the background, June’s father is singing the wrong words to the same old song.':'June has spent the morning tracing the number on the machine. The call came from the bus depot. The message is in the voice of June’s father. “Keep the porch light on.”'
 talk('07:11 · Recorded message',g.open?'The wrong words':'The porch light',text+(g.legacy?' Robin recognises the voice from the clinic.':'')+' The recording is dated tomorrow.'+(g.tape?' June reads the slip twice. “That’s my handwriting.”':''),[['Share the recording over the radio',()=>finish(true)],['Keep it in the family',()=>finish(false)]])}
-function finish(b){g.stage=4;g.events.push(g.open?'Ellis made contact with dispatch because you let him inside.':'June traced the call while you were away because you stood by her.',b?'You broadcast the message. Other families heard it too.':'The recording stayed inside the diner.');save();note(146,3);note(220,3);talk('Chapter one complete · '+(g.legacy?'Legacy':'Day zero'),b?'An open frequency':'Just us',b?'One by one, voices crackle through the speaker. Six people recognise the voice. Each gives a different name.':'You pull the plug. For a while there’s only rain. Then the disconnected phone rings.',[['Continue exploring',play],['Review the consequences',review],['Return to title',menu]])}
+function finish(b){g.broadcast=b;g.stage=4;g.events.push(g.open?'Ellis made contact with dispatch because you let him inside.':'June traced the call while you were away because you stood by her.',b?'You broadcast the message. Other families heard it too.':'The recording stayed inside the diner.');save();note(146,3);note(220,3);talk('Chapter one complete · '+(g.legacy?'Legacy':'Day zero'),b?'An open frequency':'Just us',b?'One by one, voices crackle through the speaker. Six people recognise the voice. Each gives a different name.':'You pull the plug. For a while there’s only rain. Then the disconnected phone rings.',[['Continue exploring',play],['Review the consequences',review],['Return to title',menu]])}
 function hurt(){g.hp--;g.grace=4;g.noise=0;note(73,.6);if(g.hp){save();return talk('Contact · One heart lost','A hand on your sleeve','You tear free. There’s a cut on your shoulder. You have a few seconds before it catches up.',[['Retreat quietly',()=>{g.quiet=true;play()}],['Shove it back',()=>{g.e=[0,-4];g.noise=2;play()}]])}
 if(!g.hard){g.hp=3;g.p=[-8,-6];g.e=[4,0];save();return talk('Story mode','Try again','Resume at the diner with your choices intact.',[['Retry',play]])}
 if(!g.legacy){let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.hp=3;g.p=[8,-6];g.e=[0,1];g.events.push(old+' died. Robin took up the unfinished errand.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. June is still waiting for answers.',[['Continue as Robin',play]])}
 g.dead=true;save();talk('Survival · Final loss','The line goes quiet','There is nobody left to carry the message.',[['Return to title',menu]])}
-function clear(x,z){if(Math.max(Math.abs(x),Math.abs(z))>14)return false
+function clear(x,z){if(x< -14||x>27.7||Math.abs(z)>14||x>14&&Math.abs(z)>10.9)return false
+if((x>20.98&&x<24.04&&z< -2.9)||(x>15.73&&x<20.3&&z>5.26&&z<6.99)||(Math.abs(x-26)<1&&Math.abs(z-5.87)<.75))return false
 if(Math.abs(x+1.55)<1.17&&Math.abs(z+12)<2.2||Math.abs(x-1.65)<1.17&&Math.abs(z-12)<2.2)return false
 for(let [a,b] of sites){let dx=Math.abs(x-a),dz=z-b;if(dx<3.35&&dz>-3.35&&dz<3.35&&(dx>2.42||dx>1.26&&dz>-.36&&dz<2.46||dz<-1.35||dz>2.46&&dx>.94))return false}return true}
 function step(p,x,z){if(clear(p[0]+x,p[1]))p[0]+=x;if(clear(p[0],p[1]+z))p[1]+=z}
@@ -322,7 +661,7 @@ let point=p=>p.map(n=>Math.round(n*2)/2),id=p=>p.join(),q=[point(g.p)],from=new 
 for(let i=0;i<q.length;i++){let a=q[i];if(dist(a,[x,z])<dist(best,[x,z]))best=a;if(dist(best,[x,z])<.3)break
 for(let [u,w] of [[.5,0],[0,.5],[-.5,0],[0,-.5]]){let b=[a[0]+u,a[1]+w];if(!from.has(id(b))&&clear(...b)){from.set(id(b),a);q.push(b)}}}
 path=[];while(best){path.unshift(best);best=from.get(id(best))}}
-function update(dt){g.t+=dt;g.grace-=dt;g.noise-=dt;let p=g.p,x=+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),z=+(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0),dx=z+x,dz=z-x
+function update(dt){advanceDog(dt);g.t+=dt;g.grace-=dt;g.noise-=dt;let p=g.p,x=+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),z=+(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0),dx=z+x,dz=z-x
 let speed=1
 if(!x&&!z){dx=stick.y+stick.x;dz=stick.y-stick.x;speed=Math.min(1,Math.hypot(stick.x,stick.y))}
 if(third)yaw+=dt*2.25*((keys.r?1:0)-(keys.q?1:0))
@@ -333,7 +672,28 @@ while(path.length&&dist(p,path[0])<.65)path.shift()
 let len=Math.hypot(dx,dz);walking=len>0;if(len){let a=dt*speed*(g.quiet?2.5:5)/len;step(p,dx*a,dz*a)}
 if(g.stage&&g.grace<=0){let e=g.e,d=dist(e,p);if(d<(g.noise>0?24:g.quiet?2.2:walking?10:4)){step(e,(p[0]-e[0])*dt*1.65/(d||1),(p[1]-e[1])*dt*1.65/(d||1));if(d<.9)return hurt()}else{let t=g.t*.28;step(e,(Math.cos(t)*3-e[0])*dt*.36,(Math.sin(t)*3-e[1])*dt*.36)}}
 if(clock>autosave){save();autosave=clock+3}hud()}
-function resize(){cw=innerWidth;ch=innerHeight;ratio=Math.min(1.7,devicePixelRatio)*quality;for(let el of [W,F]){el.width=cw*ratio;el.height=ch*ratio}gl.viewport(0,0,W.width,W.height);c.setTransform(ratio,0,0,ratio,0,0)}
+// Half-resolution planar reflection. Bind a separate blank texture during the mirror pass.
+const glass=gl.createTexture(),blank=gl.createTexture(),target=gl.createFramebuffer(),zbuf=gl.createRenderbuffer()
+function texture(t,w,h){
+ gl.bindTexture(gl.TEXTURE_2D,t)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
+}
+let rw=0,rh=0,reflectOK=false
+function allocate(){
+ rw=Math.max(1,Math.floor(W.width*.42));rh=Math.max(1,Math.floor(W.height*.42))
+ texture(blank,1,1);texture(glass,rw,rh)
+ gl.bindFramebuffer(gl.FRAMEBUFFER,target)
+ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,glass,0)
+ gl.bindRenderbuffer(gl.RENDERBUFFER,zbuf)
+ gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,rw,rh)
+ gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,zbuf)
+ reflectOK=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null)
+}
+function resize(){cw=innerWidth;ch=innerHeight;ratio=Math.min(1.7,devicePixelRatio)*quality;for(let el of [W,F]){el.width=cw*ratio;el.height=ch*ratio}allocate();gl.viewport(0,0,W.width,W.height);c.setTransform(ratio,0,0,ratio,0,0)}
 window.onresize=resize;resize()
 let third=true,yaw=Math.PI,pitch=.35,facing=Math.PI,look=null,offset=0,eyeY=0,co=0,si=0
 try{third=localStorage.getItem('absent-view')!=='iso'}catch{}
@@ -353,48 +713,132 @@ function project(x,z,h=0){
 }
 onkeydown=e=>{let k=e.key.toLowerCase();if(mode!='play'){if(k=='escape'&&mode=='pack')play();return}if(e.repeat)return;keys[k]=1;if(k==='v')toggleView();if(k=='e')interact();if(k=='c')sneak();if(k==' ')call();if(k=='escape')pack();if(k=='m')map()}
 onkeyup=e=>delete keys[e.key.toLowerCase()];onblur=()=>{release();silence();if(mode=='play')pack()}
+// Tapered sections around an animated skeleton. Local forward is negative z.
+function limb(a,b,r,s,k,n=8){
+ let dx=b[0]-a[0],dz=b[1]-a[1],dy=b[2]-a[2],len=Math.hypot(dx,dz,dy)||1
+ dx/=len;dz/=len;dy/=len
+ let t=Math.hypot(dz,dy)||1,ax=0,az=dy/t,ay=-dz/t
+ if(!dy&&!dz){az=1;ay=0}
+ let bx=ay*dz-az*dy,bz=az*dx,by=-ay*dx
+ function vertex(p,w,i){
+  let x=Math.cos(i*2*Math.PI/n)*w,y=Math.sin(i*2*Math.PI/n)*w
+  return [p[0]+x*ax+y*bx,p[1]+x*az+y*bz,p[2]+x*ay+y*by]
+ }
+ for(let i=0;i<n;i++){
+ let A=vertex(a,r,i),B=vertex(a,r,i+1),C=vertex(b,s,i+1),D=vertex(b,s,i)
+ quad(A,B,C,D,k,.78+Math.cos(i*2*Math.PI/n)*.17)
+ tri(b,C,D,k,.93);tri(a,A,B,k,.63)
+ }}
+function oval(x,z,y,w,d,h,k,n=9){
+ function at(i,t){let u=i*6.283185/n;return [x+w*Math.cos(u)*Math.cos(t),z+d*Math.sin(u)*Math.cos(t),y+h*Math.sin(t)]}
+ for(let j=0;j<4;j++){
+ let a=(j-2)*.7854,b=a+.7854
+ for(let i=0;i<n;i++)quad(at(i,a),at(i+1,a),at(i+1,b),at(i,b),k,.52+j*.132+Math.cos(i*6.283/n)*.083)
+ }}
+function turnMesh(start,x,z,angle,level=0){
+ let sin=Math.sin(angle),cos=Math.cos(angle)
+ for(let i=start;i<v.length;i+=6){let a=v[i],b=v[i+1];v[i]=x+a*cos+b*sin;v[i+1]=z-a*sin+b*cos;v[i+2]+=level}
+}
 function person([x,z],k,m,walker=false,angle=0,hero=false){
- let sin=Math.sin(angle),cos=Math.cos(angle),t=clock*(walker?6:g.quiet?8:12),stride=m?Math.sin(t):0
- const bounce=m?.038*Math.abs(Math.cos(t)):.007*Math.sin(clock*2.5)
- const start=v.length,skin=walker?0x94a28b:0xd99a72
- const part=(a,b,h,w,d,l,color)=>box(a,b,h+bounce,w,d,l,color)
- cone(0,0,.249,.42,.001,0x293030,12)
+ let t=clock*(walker?5:g.quiet?7:10.5),stride=m?Math.sin(t):0,duck=hero&&g.quiet?.14:0
+ let base=m?.034*Math.abs(Math.cos(t)):.007*Math.sin(clock*2.6),b=base-duck,lean=walker?-.158:duck?-.09:0
+ const start=v.length,skin=walker?0x94a28b:0xd0a07d,hair=walker?0x39332d:0x472e21
+ const B=(a,z,h,w,d,l,color)=>box(a,z,h+b,w,d,l,color)
+ let y=(Math.min(Math.abs(x),Math.abs(z))<3.7?.14:.19)
+ cone(0,0,.025,.39,.001,0x242827,14)
  for(let j of [-1,1]){
-  let a=j*.128,b=stride*j*.19,lift=m?Math.max(0,Math.cos(t)*j)*.105:0
-  part(a,b*.45,.63,.202,.235,.37,0x354151)
-  part(a,b,.35+lift,.178,.175,.34,0x283645)
-  part(a,b-.044,.24+lift,.19,.296,.154,0x302927)
-  part(a,b-.044,.226+lift,.196,.301,.04,0x191e23)
-  part(a*2.42,-b*.55,1.2,.167,.21,.321,k)
-  part(a*2.47,-b-.042,.99,.142,.166,.27,k)
-  part(a*2.47,-b-.07,.945,.145,.17,.084,0x273335)
-  part(a*2.47,-b-.07,.856,.123,.13,.111,skin)
+  let a=j*.114,step=stride*j*.286,lift=m?Math.max(0,Math.cos(t)*j)*.125:0
+  let hip=[a,0,.832+b],knee=[a*1.1,step*.4-.067-duck,.476+lift*.3+b*.55],foot=[a,step,.143+lift]
+  limb(hip,knee,.119,.09,0x394450);limb(knee,foot,.098,.067,0x303a44)
+  oval(...knee,.098,.099,.1,0x38414b)
+  box(a*1.76,knee[1]*.61,.596+b,.057,.158,.164,0x444954)
+  box(a*1.76,knee[1]*.61,.723+b,.067,.17,.041,0x535963)
+  oval(a,step-.052,.09+lift,.092,.158,.082,0x392c26)
+  box(a,step-.052,.02+lift,.166,.276,.042,0x181f20)
+  limb(foot,[a,step,.217+lift],.092,.083,0x44382e)
+  let shoulder=[j*.222,lean,1.349+b],elbow=[j*.306,-step*.73+.069+lean,1.09+b],hand=[j*.3,-step-.11+lean,.89+b]
+  if(walker){elbow[1]=-.36;hand[1]=-.51;hand[2]=1.17+.2*j+stride*.07}
+  oval(...shoulder,.112,.123,.106,k)
+  limb(shoulder,elbow,.113,.085,k);limb(elbow,hand,.09,.067,k)
+  oval(...elbow,.089,.092,.088,k)
+  oval(...hand,.064,.068,.076,hero?0x372f25:skin)
  }
- part(0,0,.93,.49,.32,.56,k);part(0,0,.945,.502,.33,.053,0x3c3930)
- part(0,0,1.34,.54,.34,.18,k);part(0,0,1.5,.37,.31,.1,0x434342)
- part(0,-.02,1.55,.294,.29,.34,skin);part(0,.051,1.63,.32,.21,.25,0x322722)
- part(0,-.02,1.82,.33,.325,.12,0x392d25)
- for(let j of [-1,1])part(j*.075,-.17,1.72,.045,.02,.027,0x392c27)
+ oval(0,0,.861+b,.224,.16,.157,0x303a44)
+ oval(0,lean*.54,1.139+b,.256,.176,.372,k,12)
+ oval(0,lean,1.337+b,.28,.188,.157,k,12)
+ B(0,0,.904,.426,.296,.05,0x433b31)
+ B(0,lean-.18,1.167,.016,.02,.278,0x4a4033)
+ let nz=lean*1.5
+ limb([0,lean,1.411+b],[0,nz,1.58+b],.089,.079,skin)
+ oval(0,nz,1.653+b,.14,.139,.186,skin)
+ oval(0,nz+.04,1.723+b,.149,.151,.136,hair)
+ oval(0,nz-.133,1.63+b,.026,.031,.034,skin,6)
+ for(let j of [-1,1]){
+  B(j*.05,nz-.134,1.662,.03,.012,.013,0x31271f)
+  B(j*.057,nz-.134,1.693,.066,.018,.014,hair)
+ }
+ B(0,nz-.129,1.576,.06,.017,.009,0x855548)
  if(hero){
-  part(0,.052,1.431,.51,.399,.145,k);part(0,.17,1.387,.39,.19,.17,0x564f40)
-  for(let j of [-1,1])part(j*.16,.023,1.012,.064,.421,.534,0x31342c)
-  part(0,.228,1.015,.414,.231,.458,0x484c36);part(0,.35,1.046,.348,.064,.242,0x707356)
-  part(0,.36,1.32,.413,.056,.09,0x969275);part(0,.389,1.351,.326,.017,.018,0xe4bb78)
-  for(let j of [-1,1]){part(j*.127,.39,1.212,.04,.02,.176,0x343735);part(j*.127,.409,1.245,.05,.02,.043,0xa69778)}
-  part(-.24,.245,1.038,.09,.11,.221,0x758d92);part(-.24,.245,1.25,.068,.09,.042,0x242d32)
-  part(0,0,1.816,.352,.351,.119,0x263736);part(0,-.176,1.817,.334,.193,.027,0x384644)
- }
- for(let i=start;i<v.length;i+=6){let a=v[i],b=v[i+1];v[i]=x+a*cos+b*sin;v[i+1]=z-a*sin+b*cos}
+  oval(0,lean+.067,1.426+b,.25,.197,.1,k)
+  oval(0,lean+.136,1.367+b,.212,.14,.13,0x765238)
+  for(let j of [-1,1]){
+   B(j*.155,lean,1.158,.055,.399,.298,0x38372f)
+   B(j*.155,lean-.2,1.298,.068,.023,.056,0x998456)
+  }
+  B(0,.217+lean,.993,.371,.2,.377,0x454733)
+  oval(0,.212+lean,1.346+b,.199,.139,.092,0x777652)
+  B(0,.342+lean,1.01,.31,.074,.202,0x6b7054)
+  B(0,.381+lean,1.174,.304,.029,.041,0x8b8761)
+  B(0,.4+lean,1.107,.071,.013,.06,0xc69357)
+  for(let j of [-1,1]){B(j*.124,.363+lean,1.214,.038,.031,.177,0x383b31);B(j*.124,.391+lean,1.249,.047,.019,.05,0xc5b691)}
+  cylinder(-.213,.236+lean,1.016+b,.059,.21,0x6d939b);cylinder(-.213,.236+lean,1.226+b,.04,.047,0x1b2828)
+  oval(0,nz,1.78+b,.169,.178,.115,0x293e3c)
+  oval(0,nz-.153,1.738+b,.166,.133,.021,0x273234)
+ }else if(k===0x99a2ce)oval(0,nz+.16,1.556+b,.13,.097,.227,hair)
+ turnMesh(start,x,z,angle,y)
+}
+function penny(x,z,angle,m){
+ const start=v.length,k=0xb56b38,white=0xe2ceb1
+ oval(0,0,.48,.168,.385,.195,k)
+ oval(0,-.2,.55,.148,.14,.196,white)
+ oval(0,-.33,.736,.146,.149,.151,k)
+ oval(0,-.469,.698,.099,.121,.074,white)
+ oval(0,-.57,.71,.05,.04,.039,0x211e17)
+ cylinder(0,-.266,.596,.166,.066,0x208ab9)
+ for(let j of [-1,1]){
+  oval(.122*j,-.3,.74,.066,.083,.139,0x5f3525)
+  oval(.072*j,-.46,.767,.022,.023,.024,0x251d1a)
+  for(let a of [-1,1]){
+   let stride=m?Math.sin(clock*11)*j*a*.13:0
+   limb([j*.1,a*.223,.45],[j*.11,a*.238+stride,.043],.071,.037,k)
+   oval(j*.11,a*.238+stride-.035,.04,.06,.082,.042,white)
+  }}
+ limb([0,.28,.49],[.13*Math.sin(clock*6),.568,.652],.056,.024,k)
+ turnMesh(start,x,z,angle,.166)
 }
 function glow(x,y,r,color){let a=c.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,color);a.addColorStop(1,'transparent');c.fillStyle=a;c.fillRect(x-r,y-r,r*2,r*2)}
 function text(s,x,y,size,col='#fff2d5'){c.fillStyle=col;c.font='bold '+size+'px monospace';c.textAlign='center';c.fillText(s,x,y)}
 let dynamic=gl.createBuffer(),last=performance.now()
+let gaitAngle=0,stepAt=0
 function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;if(mode=='play')update(dt)
-let home=!g,portrait=cw<650;sa=home?.39:.615;ca=Math.sqrt(1-sa*sa);scale=home?Math.min(cw/(portrait?12:19),ch/10.5):Math.min(cw/12,ch/10,78)
-if(home){let r=(portrait?0:.20)*cw/scale*.7071;let b=portrait?2.4:-1.8;cx=-8-r+b+.28*Math.sin(clock*.12);cz=-8+r+b}else{cx=g.p[0]-.7;cz=g.p[1]-.7}
+let home=!g,portrait=cw<650;
+if(g){
+ const gap=facing-gaitAngle
+ gaitAngle+=Math.atan2(Math.sin(gap),Math.cos(gap))*Math.min(1,dt*14)
+ if(walking&&mode==='play'&&clock>stepAt){
+  note(nearby()>=0?104:77,.13,g.quiet?.029:.056)
+  stepAt=clock+(g.quiet?.46:.313)
+ }
+}
+sa=home?.39:.615;ca=Math.sqrt(1-sa*sa);scale=home?Math.min(cw/(portrait?12:19),ch/10.5):Math.min(cw/12,ch/10,78)
+if(home){cx=-1.75;cz=-1;sa=portrait?.21:.13;ca=Math.sqrt(1-sa*sa)}else{cx=g.p[0]-.7;cz=g.p[1]-.7}
 let follow=third&&!home
 co=Math.cos(follow?yaw:Math.PI/4);si=Math.sin(follow?yaw:Math.PI/4);offset=0;eyeY=0
-if(follow){
+if(home){
+  let angle=(portrait?.69:.99)+Math.sin(clock*.085)*.06
+  co=Math.cos(angle);si=Math.sin(angle);offset=4.3;eyeY=portrait?1.78:1.48;scale=Math.min(ch*.91,cw*1.21)
+ }
+ if(follow){
  cx=g.p[0];cz=g.p[1];sa=Math.sin(pitch);ca=Math.cos(pitch);eyeY=1.42
  offset=4.1;scale=Math.min(ch*.89,cw*1.04)
  for(let r=.65;r<4.1;r+=.1){
@@ -403,26 +847,62 @@ if(follow){
  }
 }
 gl.uniform4f(loc('eye'),co,si,eyeY,offset);gl.uniform1f(loc('phase'),clock)
-gl.uniform4f(cam,cx,cz,2*scale/cw,2*scale/ch);gl.uniform2f(tilt,ca,sa);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(loc("scenery"),1);draw(land)
+gl.uniform4f(cam,cx,cz,2*scale/cw,2*scale/ch);gl.uniform2f(tilt,ca,sa);gl.uniform2f(loc('pixels'),W.width,W.height);gl.uniform2f(loc('hero'),...(g?g.p:[99,99]))
+let night=g?.night?1:home?.64:0
+gl.uniform1f(loc('dusk'),night)
+gl.clearColor(.44-night*.17,.54-night*.25,.555-night*.165,1)
+let reflect=reflectOK&&quality===1&&offset>0
+function backdrop(m){
+ gl.uniform1f(loc('mirror'),m);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+ if(offset){gl.uniform1f(loc('scenery'),3);draw(heavens)}
+ gl.uniform1f(loc('scenery'),1);draw(land)
+ gl.uniform1f(loc('scenery'),0)
+}
+
 let roof=sites.map(([x,z],i)=>{
  let hide=!home&&(follow?Math.max(Math.abs(x-cx),Math.abs(z-cz))<3.63||Math.max(Math.abs(x-cx-si*offset*ca),Math.abs(z-cz-co*offset*ca))<3.6:(Math.abs(x-cx)<4.7&&Math.abs(z-cz)<4.7||Math.abs((x-cx)-(z-cz))<6.3&&x+z-cx-cz>0&&x+z-cx-cz<8.7))
- if(!hide){gl.uniform1f(loc('scenery'),0);draw(buildings[i])};return !hide})
-gl.uniform1f(loc("scenery"),0);if(!home){person(g.p,paint[g.coat],walking&&mode=='play',false,facing,true);if(g.stage)person(g.e,0x825456,true,true,Math.atan2(g.e[0]-g.p[0],g.e[1]-g.p[1]));if(!roof[0])person([-9.4,-8.5],0x99a2ce,false,false,Math.PI);if(g.open&&!roof[0])person([-6.6,-8.5],0x679479,false,false,Math.PI);if(g.camp)box(-8,-9.94,1.42,.65,.44,.4,g.camp=='Clinic'?0xe55949:0x77a49b);if(g.power)box(-8,-10,2.1,3,.1,.18,0xffc16e)
+ return !hide})
+if(reflect){
+ gl.bindFramebuffer(gl.FRAMEBUFFER,target);gl.viewport(0,0,rw,rh)
+ gl.bindTexture(gl.TEXTURE_2D,blank);backdrop(1)
+ buildings.forEach((o,i)=>{if(roof[i])draw(o)})
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W.width,W.height)
+}
+gl.bindTexture(gl.TEXTURE_2D,reflect?glass:blank)
+gl.uniform1f(loc('wet'),reflect?1:0)
+backdrop(0);buildings.forEach((o,i)=>{if(roof[i])draw(o)})
+
+gl.uniform1f(loc("scenery"),0);if(!home){person(g.p,paint[g.coat],walking&&mode=='play',false,gaitAngle,true);if(g.stage)person(g.e,0x825456,true,true,Math.atan2(g.e[0]-g.p[0],g.e[1]-g.p[1]));if(!roof[0])person([-9.4,-8.5],0x99a2ce,false,false,Math.PI);if(g.open&&!roof[0])person([-6.6,-8.5],0x679479,false,false,Math.PI);if(g.camp)box(-8,-9.94,1.42,.65,.44,.4,g.camp=='Clinic'?0xe55949:0x77a49b);if(g.power)box(-8,-10,2.1,3,.1,.18,0xffc16e)
+if(g.dog){let d=g.dog;penny(...d,Math.atan2(d[0]-g.p[0],d[1]-g.p[1]),dist(g.p,d)>1.45)}
+else penny(18,4.98,.25,false)
+if(g.result&&g.result!=='line')for(let j=0;j<6;j++)box(15+j*2.4,3.27,.16,.51,.23,.12,0xffdf85)
+if(!roof[0]&&g.camp){
+ for(let j=0;j<3;j++)box(-9+j*.43,-10,1.24,.37,.33,.24,g.camp==='Clinic'?0xe9dfd2:0xb6844a)
+}
 gl.bindBuffer(gl.ARRAY_BUFFER,dynamic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.DYNAMIC_DRAW);draw({b:dynamic,n:v.length/6});v=[]}
 c.clearRect(0,0,cw,ch)
 for(let [x,z,h] of lights){let [a,b,r]=project(x,z,h);if(r&&r<420)glow(a,b,r*.89,'#ffd38985')}
-if(follow){
+if(follow||home){
  let sky=c.createLinearGradient(0,0,0,ch*.33)
  sky.addColorStop(0,'#1a354665');sky.addColorStop(1,'#a0b7b400')
  c.fillStyle=sky;c.fillRect(0,0,cw,ch*.33)
 }
-if(!home&&mode=='play'){if(path.length){c.fillStyle='#ffda96';for(let i=0;i<path.length;i+=2){let [x,y]=project(...path[i],.32);c.fillRect(x-2,y-2,4,4)}}
+if(g?.night){
+ let blink=.5+.5*Math.sin(clock*4)
+ let [a,b,r]=project(26,5.38,1.58);if(r>0&&r<370)glow(a,b,r*.4,'rgba(255,75,31,'+(.33+.28*blink)+')')
+}
+if(!home&&mode=='play'){if(path.length){c.fillStyle='#ffda96';for(let i=0;i<path.length;i+=2){let [x,y]=project(...path[i],.32);if(x>=0&&y>=0){c.beginPath();c.arc(x,y,3.5,0,Math.PI*2);c.fill()}}}
 let i=goal();if(i>=0){
- let [x,z,n]=sites[i],dx=x-g.p[0],dz=z+3-g.p[1],ang=Math.atan2(dx*co-dz*si,-dx*si-dz*co)
+ let [x,z,n]=points[i],dx=x-g.p[0],dz=z+(i<4?3:0)-g.p[1],ang=Math.atan2(dx*co-dz*si,-dx*si-dz*co)
  let u=cw*.5,w=ch<500?106:Math.min(142,ch*.18)
  c.fillStyle='#112021ed';c.fillRect(u-69,w-18,138,28);c.save();c.translate(u-53,w-4);c.rotate(ang);text('↑',0,6,20,'#ffbd82');c.restore();text(n+' '+Math.round(Math.hypot(dx,dz))+'m',u+7,w,13,'#ffc385')
 }
-if(g.stage&&dist(g.e,g.p)<10){let [a,b]=project(...g.e,2.25);text('!',a,b,21,'#ff744b')}}
-let rain=home?.6:g.rest?.12:g.stage>=1&&g.stage<3?1:.35;if(wind)wind.gain.value=linePlayer&&!linePlayer.paused?.012:.025+rain*.05;c.strokeStyle='#c0e9ef38';c.lineWidth=.85;c.beginPath();for(let i=1;i<cw*rain*.65;i++){let y=(i*347.94+clock*(380+i%9*21))%(ch+32),x=(i*143.7-y*.25+cw*2)%cw;c.moveTo(x,y);c.lineTo(x-3,y+13)}c.stroke();requestAnimationFrame(frame)}
+if(g.stage&&dist(g.e,g.p)<10){
+ let [a,b]=project(...g.e,2.25)
+ if((a<0||b<0||a>cw||b>ch)&&dist(g.e,g.p)<5){a=cw/2;b=ch*.73;text('DANGER BEHIND',a,b,13,'#ffaf84')}
+ else text('!',a,b,21,'#ff744b')
+}}
+let indoors=g&&sites.some(s=>Math.abs(s[0]-g.p[0])<2.84&&Math.abs(s[1]-g.p[1])<2.84)
+let rain=indoors?0:home?.53:g.night?.23:g.rest?.12:g.stage>=1&&g.stage<3?1:.35;if(wind)wind.gain.value=linePlayer&&!linePlayer.paused?.012:.025+rain*.05;c.strokeStyle='#c0e9ef38';c.lineWidth=.85;c.beginPath();for(let i=1;i<cw*rain*.65;i++){let y=(i*347.94+clock*(380+i%9*21))%(ch+32),x=(i*143.7-y*.25+cw*2)%cw;c.moveTo(x,y);c.lineTo(x-3,y+13)}c.stroke();requestAnimationFrame(frame)}
 menu();requestAnimationFrame(frame)
 </script></body></html>

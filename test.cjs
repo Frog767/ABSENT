@@ -72,3 +72,25 @@ toggleView()
 if(third)throw Error('view toggle')
 `)
 console.log('Cast and camera checks passed')
+// A saved day-zero survivor should enter the second chapter without losing the pack.
+run(`
+third=true;for(let choice=0;choice<3;choice++){
+ create();start();actions[0]();actions[0]();g.p=[-8,-7];g.stage=4;g.camp=choice?'Clinic':'Refuge';g.power=true;g.events=['You broadcast the message.'];g.open=!!choice;g.tape=choice===2;g.parts=choice===2?1:0
+ save();menu();actions[0]();interact();actions[0]()
+ if(!g.night||!g.broadcast||goal()!=4)throw Error('legacy save')
+ function visit(i){
+ let target=points[i];route(target[0],target[1]+(i<4?1:0));constRoute()
+ if(nearby()!==i||mode!=='play')throw Error('at '+g.p+' expected '+i+' found '+nearby()+' '+mode)
+ interact()
+ }
+ visit(4);actions[0]()
+ if(!g.dog)throw Error('penny')
+ visit(5);actions[0]();actions[2]();actions[2]();actions[0]();actions[0]();actions[1]();actions[0]();actions[0]()
+ if(!g.crossed||g.stage!==7)throw Error('dial')
+ visit(6);actions[choice]();actions[0]()
+ if(g.stage!==9||g.result!==['road','line','both'][choice])throw Error('ending mismatch')
+ visit(0);actions[0]()
+ if(read().stage!==10)throw Error('chapter 2 not saved')
+}
+`)
+console.log('All three Last Stop branches passed')
