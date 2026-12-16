@@ -1,4 +1,4 @@
-# ABSENT 0.3 · Last Stop
+# ABSENT 0.4 · Blackwater County
 
 A short, standalone third-person survival mystery with optional isometric view. The rain has just started in Blackwater County. Your sister has seen a truck that disappeared after your father’s funeral.
 
@@ -8,7 +8,28 @@ A short, standalone third-person survival mystery with optional isometric view. 
 
 Keep the voices folder beside index.html. Open index.html in a modern desktop browser with WebGL enabled. All assets are included. No build, installation or network connection is required. On phones, opening a hosted copy in the browser is preferable to a file preview.
 
-Drag the lower-left joystick in the direction you want to travel. Push farther to speed up and let go to stop. Use the lower-right buttons to interact, sneak or call out. Guide or Map draws a dotted route for you to follow manually. Enter through the amber threshold and use the highlighted action. Drag on the scenery with a second finger or mouse to look around. Q and R rotate the camera. Press V or use Controls & settings to change view. Arrow keys or WASD move relative to the camera. E interacts, M opens the map, C changes pace, Space calls out and Escape opens the pack. Keep quiet to avoid drawing attention. The pack contains dressings, the choice review and settings.
+## Getting around
+
+Move with the left joystick or WASD. Drag the scene to look around. Q and R turn the camera. Under **Pack → Controls & settings**, change the chase distance from 2.8 to 7 metres or switch to isometric. Desktop shortcuts are +, − and V. The camera moves closer near buildings.
+
+| Action | Touch | Keyboard |
+| --- | --- | --- |
+| Sprint | Tap Sprint, then move. Tap Walk to stop sprinting. | Hold Shift |
+| Crouch | Sneak / Stand | C |
+| Strike nearby infected | Strike | F |
+| Dodge in your movement direction or backstep at rest | Dodge | X |
+| Interact or guide | Amber button | E |
+| Pack | Pack | Escape |
+| Routes | Map | M |
+| Attract attention | Pack → Provisions & call | Space |
+
+Watch the green stamina bar. Running, dodging and striking drain it. Break sight and move quietly to lose pursuers. Above 75% hunger or thirst, recovery slows. Open Provisions to eat and drink.
+
+## County trips
+
+Choose **Map → County** at the crossroads. Outside town, Map opens the county directly. Set a compass destination or use Travel now to skip the journey. Time and thirst advance. Find the amber crate and approach a walking survivor at each named stop. Try talking to Cal near the diner before heading to South Mill. County encounters are text only. To return to the main story, travel to Four Corners.
+
+The 5 km × 5 km world generates nearby 64 m cells as you move. There are nine named stops. Outlying terrain uses repeated woodland and roadside layouts. Only the central buildings have story interiors. Infected are simulated around the player and repopulate on long journeys. The existing two chapters are still set around the original junction.
 
 A new story replaces one browser-local save. Changing browser, URL or device may separate progress. Storage for local files depends on browser settings. Story mode returns you to the diner after a loss. Survival passes the pack to one successor before a final loss. After chapter one, return to the diner to choose a shelter role. Explore the clinic and powered relay for an optional clue.
 
