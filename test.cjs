@@ -15,19 +15,19 @@ function constRoute(){
  pad.onpointerdown(event(50,50))
  for(let [x,z] of plan){
   for(let j=0;j<30&&dist(g.p,[x,z])>.06&&mode==='play';j++){
-   const a=x-g.p[0],b=z-g.p[1],r=32/Math.hypot(a-b,b+a)
-   pad.onpointermove(event(50+(a-b)*r,50+(a+b)*r));update(.03)
+   const a=x-g.p[0],b=z-g.p[1],r=32/Math.hypot(a,b)
+   pad.onpointermove(event(50-a*r,50-b*r));update(.03)
   }
  }
  pad.onpointerup(event(50,50))
 }
 function event(x,y,id=1){return {pointerId:id,clientX:x,clientY:y,preventDefault:()=>{},button:0}}
 pad.onpointerdown(event(50,50));update(.03);if(walking)throw Error('dead zone')
-pad.onpointermove(event(82,50));update(.03);if(g.p[0]<=0||g.p[1]>=0)throw Error('direction')
+pad.onpointermove(event(82,50));update(.03);if(g.p[0]>=0||Math.abs(g.p[1])>.001)throw Error('direction')
 pad.onpointerup(event(82,50,2));if(!stick.x)throw Error('second touch')
 pad.onpointercancel(event(82,50));update(.03);if(walking)throw Error('cancel')
 pad.onpointerdown(event(50,0));pack();play();update(.03);if(walking)throw Error('pause')
-route(-8,-7);update(.03);if(walking||F.onpointerdown)throw Error('unrequested movement')`)
+route(-8,-7);update(.03);if(walking)throw Error('unrequested movement')`)
 if(!spoken[0].text.includes('diner'))throw Error('missing phone dialogue')
 for(let job of [0,1])for(let open of [0,1])for(let broadcast of [0,1]){
 run('create();$("job").selectedIndex='+job+';start();actions[0]();actions[0]();sneak()')
@@ -49,3 +49,26 @@ const count=spoken.length
 run('say([["June","Test"]])')
 if(spoken.length!==count)throw Error('mute')
 console.log('Checks passed')
+ctx.Audio=class{pause(){this.paused=true}play(){this.paused=false;return Promise.resolve()}}
+run(`
+voiceSetting()
+for(const [role,line] of cast){
+ playCast([[role,line]])
+ if(linePlayer.src!=='voices/'+cast.findIndex(a=>a[1]===line)+'.mp3')throw Error('clip')
+}
+create();start();actions[0]()
+if(linePlayer.src!=='voices/0.mp3')throw Error('opening')
+actions[0]()
+if(!linePlayer.paused)throw Error('skip')
+g.p=[-8,-7];interact()
+if(linePlayer.src!=='voices/1.mp3')throw Error('Ellis')
+linePlayer.onended()
+if(linePlayer.src!=='voices/2.mp3')throw Error('June')
+actions[0]();actions[0]()
+const initial=yaw
+F.onpointerdown(event(0,0,7));F.onpointermove(event(100,0,7));F.onpointerup(event(100,0,7))
+if(yaw===initial||look!==null)throw Error('camera')
+toggleView()
+if(third)throw Error('view toggle')
+`)
+console.log('Cast and camera checks passed')
