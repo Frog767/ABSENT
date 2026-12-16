@@ -5,7 +5,7 @@ All 73 selections are planned. A checkbox means the feature passes its release t
 ## Creative commitments
 
 - Start on Day Zero in a fictional American county. Open quietly from the player’s chosen occupation. Keep the origin of an evolving infection uncertain. Seed different evolution paths and rare discoveries per campaign.
-- Use isometric 3D and stylised realism. Design for desktop first with touch controls, readable text and adjustable rendering. Let environmental audio carry quiet scenes. Reserve music for emotional turns.
+- Default to third-person 3D and retain the isometric option and stylised realism. Design for desktop first with touch controls, readable text and adjustable rendering. Let environmental audio carry quiet scenes. Reserve music for emotional turns.
 - Mix a custom lead with established playable survivors. Give major characters memories, agency, loyalties and contextual conversations. Allow minor survivors to gain that depth. Let tone, silence, witnesses and broken promises matter. Balance horror with affection, humour and hope.
 - Link authored chapters to a changing simulation. Use a restrained butterfly cue, delayed consequences and optional spoiler-safe chapter reviews. Require consent for time skips and resolve emergencies first. Show what changed during the gap. Let play continue after narrative endings.
 - Keep familiar landmarks and vary events, interiors, scarcity and factions. Track recently seen events, retire resolved stories and let places change while the player is away. Routine work runs automatically. Skills develop through practice and teaching.
@@ -28,7 +28,11 @@ A short, complete first chapter around a crossroads. Two occupations, four acces
 
 **Release checks** — Finish both openings. Walk through the same choice twice with different outcomes. Reload mid-chapter without losing inventory, trust or world state. Verify Story retry and Survival succession. Test touch and keyboard, portrait and landscape, audio off, and a no-network launch. Block release on a broken route, lost save or unreadable choice.
 
-## 0.2 · A different account
+## 0.2 · Camera and cast update
+
+Third-person controls and three neural character voices are in the prototype. Verify phone performance, camera clearance and subtitle pacing before signing off.
+
+## 0.2 follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.
 
