@@ -40,6 +40,8 @@ jobs:
                 assert ev('g.run')
                 tap('Sneak')
                 assert ev('g.quiet&&!g.run')
+                tap('Dodge')
+                page.wait_for_function('g.cool<=0')
                 tap('Strike')
                 assert ev('g.noise>0')
                 tap('Pack')
@@ -51,6 +53,11 @@ jobs:
               if w!=844:
                 ev('()=>{travel(2);actions[1]();g.grace=500;pitch=.16;yaw=here().x>g.p[0]?3.92:2.36;gaitAngle=facing=yaw}')
                 snap('hill')
+              if w==844:
+                ev('()=>{g.hp=1;hurt()}')
+                page.wait_for_timeout(500)
+                ev('()=>{actions[0]();g.p=traveler();trade()}')
+                snap('trade')
               assert not errors,errors
               print('PASS',w,flush=True)
               page.close()

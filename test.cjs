@@ -132,3 +132,13 @@ for(let i=1;i<districts.length;i++){
 travel(0);actions[1]();if(dist(g.p,[0,0])||clear(2501,0))throw Error('boundary')
 `)
 console.log('County streaming, supplies, movement, stealth and combat passed')
+run(`
+g.p=traveler();if(!canTalk())throw Error('Cal')
+interact();actions[0]();actions[0]()
+if(!g.deals[0])throw Error('Cal water')
+travel(3);actions[1]();g.p=traveler();let before=g.kits
+trade();actions[0]();actions[0]()
+if(g.kits-before!==3||!read().deals[3])throw Error('Ruth')
+g.hp=1;hurt();if(!g.foes)throw Error('respawn')
+`)
+console.log('Linked encounters passed')

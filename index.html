@@ -29,8 +29,8 @@
 @media(max-width:650px){#ui.menu{padding-left:6vw;background:linear-gradient(0deg,#061014fa,#071419d9 35%,transparent 78%)}.pause{display:grid}.brand h1{font-size:13vw}.brand p{font-size:18px}.tag{font-size:9px}.brand .choices{max-width:238px}}
 @media(pointer:coarse){.shortcut{display:none}}
 @media(max-height:500px){#ui.menu{padding-bottom:4vh;justify-content:center}.brand h1{font-size:40px}.brand .choices button{padding:8px 15px}.brand p{margin:10px 0}}
- .notice{pointer-events:none!important;bottom:49%}.panel{touch-action:pan-y}
-@media(max-height:500px){.bar button{min-height:36px}.bar .primary{min-height:40px}.bar{gap:4px}.notice{left:50%;bottom:12%}}
+ .notice{pointer-events:none!important;bottom:69%;font-size:13px}.panel{touch-action:pan-y}
+@media(max-height:500px){.bar button{min-height:36px}.bar .primary{min-height:40px}.bar{gap:4px}.notice{left:auto;bottom:8%}}
 </style></head><body><canvas id="world"></canvas><canvas id="fx"></canvas><div id="shade"></div><div id="stick" aria-label="Movement joystick" hidden><div id="nub"></div></div><main id="ui"></main>
 <script>
 'use strict'
@@ -86,8 +86,8 @@ void main(){
  if(h<.235){
   float ao=smoothstep(3.1,4.95,wall);
   if(wall>3.)base*=.57+.43*ao;
-  vec2 uvRoad=abs(p.x)<abs(p.y)?p:p.yx;
-  if(abs(uvRoad.x)<3.02 && h>.115){
+  vec2 gridRoad=abs(mod(p+128.,256.)-128.);vec2 uvRoad=gridRoad.x<gridRoad.y?p:p.yx;
+  if(abs(mod(uvRoad.x+128.,256.)-128.)<3.02 && h>.115){
    float patch=noise(uvRoad*vec2(.84,.47))+noise(uvRoad*4.)*.26+grain*.064;
    float puddle=smoothstep(.51,.76,patch);
    float streak=sin(uvRoad.y*91.+phase*3.+uvRoad.x*12.);
@@ -106,7 +106,7 @@ void main(){
   base*=.8+.2*smoothstep(.12,.7,h);
   if(color.r>.73&&color.g>.48&&color.b<.65)base+=amber*(.31+.34*dusk);
  }
- float fog=smoothstep(2.,eye.w>0.?39.:30.,depth);
+ float fog=smoothstep(2.,eye.w>0.?48.:30.,depth);
  vec3 grade=mix(base,mist,fog*.97);
  float gray=dot(grade,vec3(.25,.62,.13));
  grade=mix(vec3(gray),grade,.81)*1.09-.04;
@@ -541,7 +541,7 @@ function eastAction(i){
  }
  if(i===4&&g.stage===5)return scene('A blue collar','A dog is wedged under the seat. Her tag says PENNY. A brass key hangs beside it. Across the road, something is listening.',[g.open?15:28],[
  ['Wait quietly for Penny',()=>{g.dog=[18,4.5];g.trust++;setStage(6,'You let Penny approach in her own time. She brought you the bus key.')}],
- ['Take the spare under the bench · Make noise',()=>{g.noise=8;g.e=[16,1];setStage(6,'The bench scraped the pavement. Penny stayed behind.')}]
+ ['Take the spare under the bench · Make noise',()=>{pulse();g.noise=8;disperse(16,1);setStage(6,'The bench scraped the pavement. Penny stayed behind.')}]
  ])
  if(i===4&&g.stage>5&&!g.dog)return talk('Route 9 · Rain shelter','Still waiting','Penny lifts her head. The traffic has gone quiet.',[['Bring her along',()=>{g.dog=[18,4.5];g.events.push('You returned for Penny.');play()}],['Leave her here',play]])
  if(i===5&&g.stage===6)return scene('The driver’s seat',g.open?'Ellis left a red tab on the recorder. You recognise his handwriting.':'The passenger list is blank except for a paw print. Three stations still have power.',[18],[
@@ -549,7 +549,7 @@ function eastAction(i){
  if(i===6&&g.stage===7)return panelChoice()
  if(i===6&&g.stage===8)return conclude()
  if(i===0&&g.stage===9)return returnHome()
- if(i===0&&g.stage===10)return talk('Four Corners · After hours','Under the awning','June keeps a chair by the door. A few hours of quiet are yours.',[['Rest and recover',()=>{g.hp=3;g.e=[20,4];g.grace=6;play()}],['Go back outside',play]])
+ if(i===0&&g.stage===10)return talk('Four Corners · After hours','Under the awning','June keeps a chair by the door. A few hours of quiet are yours.',[['Rest and recover',()=>{g.hp=3;disperse(20,4);g.grace=6;play()}],['Go back outside',play]])
  if(i>=4){
  notice(i===4?'An old bus timetable. The last departure is circled.':i===5?'The door is locked. Check the stop after dusk.':'The last circuit connects to the bus radio.')
  return
@@ -606,7 +606,7 @@ function nearby(){
  if(i>=0)return i
  return points.findIndex((p,j)=>j>3&&dist(p,g.p)<2.26)
 }
-function verb(){if(dist(g.p,[0,0])>38&&!atBox())return 'County';if(atBox())return 'Search crate';let i=nearby();if(i<0)return 'Guide'
+function verb(){if(!atBox()&&canTalk())return "Talk";if(dist(g.p,[0,0])>38&&!atBox())return 'County';if(atBox())return 'Search crate';let i=nearby();if(i<0)return 'Guide'
  if(i===goal())return ['Talk to June','Take fuse','Power up','Answer',g.camp?'Last Stop':'Shelter','Penny','Receiver','Panel','Listen','June'][g.stage]
  if(i>=4)return ['Bus stop','Bus','Panel','Mail'][i-4]
  return ['Diner','First aid','Search','Radio'][i]}
@@ -626,23 +626,23 @@ function chart(){
  const x=X(g.p[0]),z=Z(g.p[1]),angle=-(third?yaw:Math.PI/4)*180/Math.PI
  return '<svg aria-label="Town map with player heading" viewBox="0 0 720 420" style="display:block;width:100%;margin-bottom:12px;font:18px monospace;text-anchor:middle;background:#182a29"><defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#293d39"/></pattern></defs><rect width="100%" height="100%" fill="url(#grid)"/><path d="M0 210H720M250 0V420" stroke="#4d5d57" stroke-width="70"/><path d="M0 210H720M250 0V420" stroke="#c8bb90" fill="none" stroke-dasharray="12 10"/>'+rows+'<circle r="15" fill="#103233" stroke="#8addde" cx="'+x+'" cy="'+z+'"/><path fill="#93fbf8" transform="translate('+x+' '+z+') rotate('+angle+')" d="M0 -13L9 9L0 5L-9 9Z"/></svg>'
 }
-function map(){
+function map(){if(dist(g.p,[0,0])>38)return county();
  show('map','<small>Four Corners · Select a walking route</small><h2>County Road 9</h2>'+chart(),
  [['County · 25 km²',county],...points.map(([x,z,n],i)=>[(i===goal()?'◆ ':'')+n+' · '+Math.round(dist(g.p,[x,z]))+' m',()=>{g.pin=null;play();route(x,z+(i<4?1:0));notice('Follow the dotted line to '+n)}]),['Return',play]])
 }
 
 function pack(){show('pack','<small>'+g.name+' · '+(g.hard?'Survival':'Story')+'</small><h2>'+objective()+'</h2><p>Health '+g.hp+'/3 · Dressings '+g.kits+' · Fuses '+g.parts+'<br>Diner power '+(g.camp||(g.power?'on':'off'))+' · '+(g.legacy?'Carrying the previous shift’s pack':'June is '+(g.trust>0?'close to you':g.trust<0?'guarded':'uncertain'))+'</p>',[['Resume',play],['Use dressing',g.hp<3&&g.kits?()=>{g.hp++;g.kits--;play()}:null],['Review choices',review],['Controls & settings',settings],['Provisions & call',supplies],['County map',county],['Save and exit',()=>{save();menu()}]])}
 function review(){talk('Discovered consequences','What carried over',g.events.join('<br><br>')||'No connections discovered yet.',[['Back to pack',pack]])}
-function interact(){if(atBox())return searchBox();if(dist(g.p,[0,0])>38)return county();g.pin=null;let i=nearby()
+function interact(){if(atBox())return searchBox();if(canTalk())return trade();if(dist(g.p,[0,0])>38)return county();g.pin=null;let i=nearby()
 if(i===0&&g.stage===4&&g.camp)return beginNight()
 if(i>=4||i===0&&g.stage>=9)return eastAction(i)
 if(i===0&&g.night)return notice('June is listening to dispatch. Check your map.')
 if(i<0){let target=points[goal()]||sites.slice().sort((a,b)=>dist(a,g.p)-dist(b,g.p))[0];route(target[0],target[1]+(sites.includes(target)?1:0));return notice(target[2]+' · Follow the dots')}
 if(i==0&&g.stage==0)return talk('June · Red Pine Diner','A voice at the back door','A man is knocking, holding a folded bus timetable. “My wife works dispatch. I can get a message through.” June points to the blood on his cuff. “He won’t tell me whose that is.” The lights fail.',[['Let him in and give him a seat',()=>choice(true)],['Keep the door shut. Stay with June.',()=>choice(false)]])
-if(i==0&&g.stage==3&&!g.rest)return talk('Diner · Power restored','One message waiting','The machine blinks beside the heater. You can listen now or wait two hours in the warmth. Rest restores one heart and the stranger outside moves to the garage.',[['Listen now',ending],['Rest together for two hours',()=>{g.rest=true;g.hp=Math.min(3,g.hp+1);g.e=[-5,6];g.events.push('You stayed by the heater until the street cleared.');save();ending()}],['Leave the diner',play]])
+if(i==0&&g.stage==3&&!g.rest)return talk('Diner · Power restored','One message waiting','The machine blinks beside the heater. You can listen now or wait two hours in the warmth. Rest restores one heart and the stranger outside moves to the garage.',[['Listen now',ending],['Rest together for two hours',()=>{g.rest=true;g.hp=Math.min(3,g.hp+1);disperse(-5,6);g.events.push('You stayed by the heater until the street cleared.');save();ending()}],['Leave the diner',play]])
 if(i==0&&g.stage==3)return ending()
 if(i==0&&g.stage==4&&!g.camp)return talk('Aftermath · Your first shelter','What should this place become?','June has one working circuit and a cupboard of supplies. How should she use them?',[["Open a first-aid station · Gain two dressings",()=>camp('Clinic')],['Keep a quiet refuge · Recover fully',()=>camp('Refuge')],['Decide later',play]])
-if(i==0){if(g.rest)return notice('You’ve already rested here.');if(!g.power)return notice('No heat. Restore the relay first.');if(dist(g.p,g.e)<5)return notice('Too close to danger to rest.');return talk('Shelter · Diner','Wait out the downpour?','Skip two hours by the heater and recover one heart. The stranger in the street will move on to the garage. The recorded call stays on the machine.',[['Rest two hours',()=>{g.rest=true;g.hp=Math.min(3,g.hp+1);g.e=[-5,6];g.events.push('The heater bought you two hours of rest.');play()}],['Stay awake',play]])}
+if(i==0){if(g.rest)return notice('You’ve already rested here.');if(!g.power)return notice('No heat. Restore the relay first.');if(g.foes.some(f=>f.hp&&dist(g.p,f.p)<5))return notice('Too close to danger to rest.');return talk('Shelter · Diner','Wait out the downpour?','Skip two hours by the heater and recover one heart. The stranger in the street will move on to the garage. The recorded call stays on the machine.',[['Rest two hours',()=>{g.rest=true;g.hp=Math.min(3,g.hp+1);disperse(-5,6);g.events.push('The heater bought you two hours of rest.');play()}],['Stay awake',play]])}
 if(i===3&&g.power&&g.loot[1]&&!g.tape){g.tape=true;g.events.push('The clinic slip led to a second recording at the relay.');save();return talk('Relay archive · Channel two','The other June','There’s a channel number on the back of the intake slip. You turn the dial. June’s voice comes through, clear and close. “If I’m still at the diner, who signed him in?”',[['Keep listening to the rain',play]])}
 if(i===2&&g.night&&!g.extraFuse&&g.tape&&!g.parts&&!g.result){g.extraFuse=true;g.parts++;save();return notice('Found a spare fuse in the bus repair kit.')}
 if(i===3){if(g.stage===2&&g.parts){g.parts--;g.power=true;g.stage=3;g.events.push('The relay brought the diner’s heater and answering machine back to life.');note(220,2);play();notice('Power restored · A message is waiting.');return}return notice(g.power?'The relay hums.':'The diner holds the relay key.')}
@@ -653,8 +653,8 @@ function ending(){let text=g.open?'Ellis has reached dispatch. His wife plays a 
 talk('07:11 · Recorded message',g.open?'The wrong words':'The porch light',text+(g.legacy?' Robin recognises the voice from the clinic.':'')+' The recording is dated tomorrow.'+(g.tape?' June reads the slip twice. “That’s my handwriting.”':''),[['Share the recording over the radio',()=>finish(true)],['Keep it in the family',()=>finish(false)]])}
 function finish(b){g.broadcast=b;g.stage=4;g.events.push(g.open?'Ellis made contact with dispatch because you let him inside.':'June traced the call while you were away because you stood by her.',b?'You broadcast the message. Other families heard it too.':'The recording stayed inside the diner.');save();note(146,3);note(220,3);talk('Chapter one complete · '+(g.legacy?'Legacy':'Day zero'),b?'An open frequency':'Just us',b?'One by one, voices crackle through the speaker. Six people recognise the voice. Each gives a different name.':'You pull the plug. For a while there’s only rain. Then the disconnected phone rings.',[['Continue exploring',play],['Review the consequences',review],['Return to title',menu]])}
 function hurt(){g.run=false;g.hp--;g.grace=4;g.noise=0;note(73,.6);if(g.hp){save();return talk('Contact · One heart lost','A hand on your sleeve','You tear free. There’s a cut on your shoulder. You have a few seconds before it catches up.',[['Retreat quietly',()=>{g.quiet=true;play()}],['Shove it back',()=>{for(let f of g.foes)if(dist(f.p,g.p)<2)f.wait=3;pulse();play()}]])}
-if(!g.hard){g.hp=3;g.foes=null;g.p=[-8,-6];g.e=[4,0];save();return talk('Story mode','Try again','Resume at the diner with your choices intact.',[['Retry',play]])}
-if(!g.legacy){let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.hp=3;g.foes=null;g.p=[8,-6];g.e=[0,1];g.events.push(old+' died. Robin took up the unfinished errand.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. June is still waiting for answers.',[['Continue as Robin',play]])}
+if(!g.hard){g.hp=3;g.p=[-8,-6];spawn();g.e=[4,0];save();return talk('Story mode','Try again','Resume at the diner with your choices intact.',[['Retry',play]])}
+if(!g.legacy){let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.hp=3;g.p=[8,-6];spawn();g.e=[0,1];g.events.push(old+' died. Robin took up the unfinished errand.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. June is still waiting for answers.',[['Continue as Robin',play]])}
 g.dead=true;save();talk('Survival · Final loss','The line goes quiet','There is nobody left to carry the message.',[['Return to title',menu]])}
 function clear(x,z){if(Math.max(Math.abs(x),Math.abs(z))>2500)return false
  let tile=cells.get(Math.round(x/64)+','+Math.round(z/64))
@@ -902,10 +902,10 @@ if(g?.night){
 if(!home&&mode=='play'){if(path.length){c.fillStyle='#ffda96';for(let i=0;i<path.length;i+=2){let [x,y]=project(...path[i],.32);if(x>=0&&y>=0){c.beginPath();c.arc(x,y,3.5,0,Math.PI*2);c.fill()}}}
 let i=goal(),mark=g.pin!=null?districts[g.pin]:dist(g.p,[0,0])>38?[...crate(),g.found[here().key]?'CACHE ✓':'CACHE']:points[i]
  if(g.pin!=null&&dist(g.p,mark)<4)g.pin=null
- c.fillStyle='#0d1718';c.fillRect(18,93,109,7);c.fillStyle=g.stam<22?'#ed7353':'#85d2b0';c.fillRect(20,95,g.stam*1.05,3)
+ c.fillStyle='#0d1718';c.fillRect(18,103,109,7);c.fillStyle=g.stam<22?'#ed7353':'#85d2b0';c.fillRect(20,105,g.stam*1.05,3)
  if(mark){
  let [x,z,n]=mark,dx=x-g.p[0],dz=z+(mark===points[i]&&i<4?3:0)-g.p[1],ang=Math.atan2(dx*co-dz*si,-dx*si-dz*co)
- let u=cw*.5,w=ch<500?106:Math.min(142,ch*.18)
+ let u=cw*.5,w=ch<500?124:Math.max(132,Math.min(154,ch*.18))
  c.fillStyle='#112021ed';c.fillRect(u-82,w-18,164,28);c.save();c.translate(u-53,w-4);c.rotate(ang);text('↑',0,6,20,'#ffbd82');c.restore();text(n+' '+Math.round(Math.hypot(dx,dz))+'m',u+7,w,13,'#ffc385')
 }
 for(let f of g.foes)if(f.hp&&dist(f.p,g.p)<11){
@@ -956,6 +956,45 @@ function buildCell(i,j){
  let a=X+rand()*64-32,b=Z+rand()*64-32
  if(Math.min(Math.abs(a-X),Math.abs(b-Z))<3.2)continue
  cone(a,b,-.04,rand()*.75,.1+rand()*.55,rand()<.5?0x47513c:0x272f24,4)
+ }
+ let side=Math.sign(x-X)
+ for(let n=-2;n<=2;n++){
+  let b=Z+n*13
+  box(X-4.2,b,0,.19,.19,6.8,0x493529)
+  box(X-4.2,b,6.2,2,.12,.15,0x382b24)
+  for(let r of [-1,1]){
+   let a=X-4.2+r*.78
+   beam([a,b,6.38],[a,b+6.5,5.96],.018,0x171915)
+   beam([a,b+6.5,5.96],[a,b+13,6.38],.018,0x171915)
+  }
+ }
+ if(site>0||hash(i-5,j)>.6){
+ car(X+side*1.7,Z+9,[0x764033,0x555f52,0x817c67,0x454853][kind]);hard(X+side*1.7,Z+9,1.91,4)
+ for(let n=0;n<4;n++){
+ let a=X+side*(4.6+n*.4),b=Z+5.5-n*.36
+ cone(a,b,.12,.23,.67,0xb64c24);cone(a,b,.4,.14,.21,0xcccac4);box(a,b,.11,.54,.54,.05,0x272827)
+ }
+ }
+ if(site>0){
+ box(x,z,.015,10,8,.085,0x544e41)
+ for(let n=0;n<18;n++){
+ let a=x+side*(6+rand()*7),b=z-5+rand()*18,h=6+rand()*11
+ cylinder(a,b,0,.18,h*.8,0x4f4030,6,.07);hard(a,b,.3,.3)
+ for(let k=0;k<5;k++)cone(a,b,h*(.16+k*.135),h*(.24-k*.026),h*.42,0x172b24+k*0x060606,8)
+ }
+ for(let n=-3;n<4;n++){
+ let a=x+side*4.25,b=z+n*1.75
+ box(a,b,0,.13,.13,1.38,0x523e2d)
+ for(let k of [.45,.95])box(a,b,k,.06,1.8,.13,0x83634a)
+ }
+ hard(x+side*4.25,z,.1,12)
+ for(let n=0;n<6;n++){
+ let a=x+side*3,b=z+rand()*3
+ box(a,b,.14,.72,.74,.5+rand()*.45,0x64553d)
+ }
+ box(x,z-3,3.82,12,.14,.13,0x433930)
+ box(x,z-3,3.98,12.6,2,.18,0x6d3c2f)
+ for(let k of [-1,1])box(x+k*2.4,z-3,3.67,1.3,.32,.12,0xffcc75)
  }
  if(kind===0){
  for(let n=-3;n<=3;n++){cylinder(x+n*2,Z+18,0,.11,2,0x523925,6);cone(x+n*2,Z+18,1,1.35,2.2,0x605428);hard(x+n*2,Z+18,.3,.3)}
@@ -1012,12 +1051,12 @@ function searchBox(){
 }
 function county(){
  let pins=districts.map(([x,z,n],i)=>'<circle fill="#ffc381" cx="'+(150+x*.06)+'" cy="'+(150+z*.06)+'" r="9"/><text text-anchor="middle" x="'+(150+x*.06)+'" y="'+(154+z*.06)+'">'+(i+1)+'</text>').join('')
- show('county','<small>Blackwater · 5 × 5 km · North up</small><h2>County routes</h2><svg viewBox="0 0 300 300" style="display:block;margin:auto;width:min(100%,31vh);font:bold 11px monospace;background:#213735"><defs><pattern id="roads" width="15.36" height="15.36" patternUnits="userSpaceOnUse" x="150" y="150"><path d="M0 15.36V0H15.36" fill="none" stroke="#59716a"/></pattern></defs><rect width="300" height="300" fill="url(#roads)"/>'+pins+'<circle cx="'+(150+g.p[0]*.06)+'" cy="'+(150+g.p[1]*.06)+'" r="5" fill="#64faff" stroke="black"/></svg><p>Blue marks your position. Travel advances the clock and increases thirst. Find the amber supply crate at each stop.</p>',[['Back',play],['Local map',map],...districts.map(([x,z,n],i)=>[(i+1)+' · '+n+' · '+(dist(g.p,[x,z])/1000).toFixed(2)+' km'+(g.found[here([x,z]).key]?' ✓':''),()=>travel(i)])])
+ show('county','<small>Blackwater · 5 × 5 km · North up</small><h2>County routes</h2><svg viewBox="0 0 300 300" style="display:block;margin:auto;width:min(100%,31vh);font:bold 11px monospace;background:#213735"><defs><pattern id="roads" width="15.36" height="15.36" patternUnits="userSpaceOnUse" x="150" y="150"><path d="M0 15.36V0H15.36" fill="none" stroke="#59716a"/></pattern></defs><rect width="300" height="300" fill="url(#roads)"/>'+pins+'<circle cx="'+(150+g.p[0]*.06)+'" cy="'+(150+g.p[1]*.06)+'" r="5" fill="#64faff" stroke="black"/></svg><p>Blue marks your position. Travel advances the clock and increases thirst. Find the amber supply crate at each stop.</p>',[['Back',play],['Four Corners',()=>travel(0)],...districts.map(([x,z,n],i)=>[(i+1)+' · '+n+' · '+(dist(g.p,[x,z])/1000).toFixed(2)+' km'+(g.found[here([x,z]).key]?' ✓':''),()=>travel(i)])])
 }
 function travel(i){
  let [x,z,n]=districts[i],p=[x,z],d=dist(g.p,p)
  talk('County routes',n,'Mark a walking destination or skip '+Math.ceil(d/90)+' minutes of travel. You can return to Four Corners at any time.',[['Mark on compass',()=>{g.pin=i;play()}],['Travel now',()=>{
- g.t+=Math.ceil(d/90)*6;g.thirst=Math.min(100,g.thirst+d*.008);g.p=p;g.pin=null;g.grace=7;g.foes=null;g.noise=0
+ g.t+=Math.ceil(d/90)*6;g.thirst=Math.min(100,g.thirst+d*.008);g.p=p;cx=x;cz=z;stream();g.pin=null;g.grace=7;g.foes=null;g.noise=0
  if(g.dog)g.dog=[x+1,z];yaw=Math.PI;play();notice(n+' · Find the amber crate')
  }],['Cancel',county]])
 }
@@ -1025,14 +1064,14 @@ let boom=4.1,breath=0
 try{boom=Math.max(2.8,Math.min(7,Number(localStorage.getItem('absent-boom'))||4.1))}catch{}
 function zoom(d){boom=Math.max(2.8,Math.min(7,Math.round((boom+d)*10)/10));try{localStorage.setItem('absent-boom',boom)}catch{};notice('Camera · '+boom.toFixed(1)+' m')}
 function prepare(){
- g.stam??=100;g.thirst??=0;g.hunger??=0;g.food??=1;g.water??=1;g.found??={};g.swing??=0;g.evade??=0;g.cool??=0;g.tired??=0
+ g.deals??={};g.stam??=100;g.thirst??=0;g.hunger??=0;g.food??=1;g.water??=1;g.found??={};g.swing??=0;g.evade??=0;g.cool??=0;g.tired??=0
  if(!g.foes)spawn()
 }
 function spawn(){
  let [x,z]=g.p,local=Math.hypot(x,z)<26
  let spots=local?[[3,-2],[-14,14],[24,-10],[9,17]]:[[x+9,z-6],[x-12,z+8],[x+14,z+12],[x-16,z-15]]
  g.foes=spots.map(([a,b],i)=>{
- let p=clear(a,b)?[a,b]:[Math.round(x/64)*64,Math.round(z/64)*64-9]
+ let p=clear(a,b)?[a,b]:[Math.round(x/64)*64,Math.max(-2499,Math.round(z/64)*64-9)]
  return {p,home:p.slice(),angle:i*1.7,hp:2,wait:0,alert:0,seen:null,id:i}})
 }
 function sight(a,b){
@@ -1113,12 +1152,55 @@ function actors(){
  }
  let local=here()
  if(local.site>=0){
- let p=local.site===0?[-4.35,0+Math.sin(t*.55)*3]:[local.x+2,local.z-1+phase*1.5]
+ let p=traveler(local)
  if(dist(p,g.p)<21)person(p,0x8a7557,true,false,Math.cos(local.site===0?t*.55:t)>0?Math.PI:0)
  }
 }
 function supplies(){
  show('supplies','<small>Provisions</small><h2>Time to breathe</h2><p>Hunger '+Math.floor(g.hunger)+'% · Thirst '+Math.floor(g.thirst)+'%<br>Above 75% you recover stamina more slowly. Check amber crates for supplies.</p>',[['Drink · '+g.water,g.water?()=>{g.water--;g.thirst=Math.max(0,g.thirst-65);play()}:null],['Eat · '+g.food,g.food?()=>{g.food--;g.hunger=Math.max(0,g.hunger-65);play()}:null],['Call out',()=>{play();call()}],['Back',pack]])
+}
+
+const visitors=[
+ ['Cal','My sister took the mill road with no water. Can you spare a bottle?'],
+ ['Mae','We have apples. We need clean dressings before the truck comes back.'],
+ ['Otis','They buried the dispatch log here. The mill crew will trade for it.'],
+ ['Ruth','Cal always said he’d find a way to get through. Did he send you?'],
+ ['Sol','I’m running a night clinic. Two bottles for a dressing.'],
+ ['Kit','Leave a meal on the platform and I’ll give you the spare fuse.'],
+ ['Amos','I hauled those cards here. Give me the ledger and I can tell you who signed.'],
+ ['Dee','My radio went quiet yesterday. If you can spare water, I can spare a meal.'],
+ ['Len','One meal. That’s all I need to walk home.']
+]
+function traveler(o=here()){
+ if(o.site<0)return null
+ let t=g.t*.67
+ return o.site===0?[-4.35,Math.sin(t*.55)*3]:[o.x+2,o.z-1+Math.sin(t)*1.5]
+}
+function canTalk(){
+ let p=traveler()
+ return p&&dist(g.p,p)<2.05&&sight(g.p,p)&&nearby()<0
+}
+function trade(){
+ let i=here().site,[name,line]=visitors[i],a=g.deals
+ let [cost,n,label,item,amount]=[
+ ['water',1,'Send water to South Mill','trust',1],
+ ['kits',1,'Trade for three meals','food',3],
+ ['food',1,'Leave a meal for the log','ledger',1],
+ [a[0]?null:'water',1,a[0]?'Deliver Cal’s water':'Share water','kits',a[0]?3:1],
+ ['kits',1,'Trade for water','water',2],
+ ['food',1,'Trade for a fuse','parts',1],
+ ['ledger',1,'Show the dispatch log','trust',1],
+ ['water',1,'Trade for a meal','food',1],
+ ['food',1,'Help Len home','kits',1]][i]
+ let offer=!cost||g[cost]>=n
+ let detail=i===6?'The signature is June’s. The date is next Thursday.':i===3&&a[0]?'Ruth recognises the dent in Cal’s flask. She empties her first-aid bag into your pack.':label+'.'
+ talk(districts[i][2],name,a[i]?detail:line+(offer?'':' You need '+({ledger:'the Signal Hill log',water:'water',kits:'a dressing',food:'food'})[cost]+'.'),[
+ ...(!a[i]&&offer?[[label,()=>{if(cost)g[cost]-=n;g[item]=(g[item]||0)+amount;a[i]=true;g.events.push(name+' · '+detail);save();trade()}]]:[]),['Leave',play]])
+}
+function disperse(x,z){
+ let f=g.foes.find(o=>o.hp)
+ if(f){f.home=[x,z];f.p=[x,z];f.alert=0}
+ g.grace=6
 }
 
 menu();requestAnimationFrame(frame)

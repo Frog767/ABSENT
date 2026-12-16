@@ -36,6 +36,10 @@ Third-person controls and three neural character voices are in the prototype. Ve
 
 The playable second chapter adds a voluntary time jump, an eastern bus turnout, Penny, a tunable receiver, three outcomes and a fourth voice. The town map shows heading and routes. The graphics update adds a new character model, more roadside detail and wet road reflections. The full simulation goals below remain open.
 
+## 0.4 · Blackwater County
+
+A 25 km² streamed county connects nine named stops. Camera distance, sprint, stealth, pursuit, close combat, provisions, mobile controls and linked survivor encounters have a first implementation. Next priorities are more varied terrain and interiors, stronger obstacle navigation, more survivor routines, combat feedback and physical phone profiling.
+
 ## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.
