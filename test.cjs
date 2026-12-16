@@ -2,14 +2,37 @@ const fs=require('fs'),vm=require('vm')
 const src=fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]
 const noop=()=>true, fake=new Proxy({createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]||noop})
 const elements={},data={}
-const ctx={window:{addEventListener:noop},document:{getElementById:id=>elements[id]??={getContext:()=>fake,value:'Lee',selectedIndex:0}},console,performance,innerWidth:1000,innerHeight:650,devicePixelRatio:1,onblur:null,onkeydown:null,onkeyup:null,onresize:null,requestAnimationFrame:noop,localStorage:{setItem:(k,v)=>data[k]=v,getItem:k=>data[k]}}
+const ctx={window:{addEventListener:noop},document:{getElementById:id=>elements[id]??={style:{},setPointerCapture:noop,getBoundingClientRect:()=>({left:0,top:0,width:100,height:100}),getContext:()=>fake,value:'Lee',selectedIndex:0}},console,performance,innerWidth:1000,innerHeight:650,devicePixelRatio:1,onblur:null,onkeydown:null,onkeyup:null,onresize:null,requestAnimationFrame:noop,localStorage:{setItem:(k,v)=>data[k]=v,getItem:k=>data[k]}}
+const spoken=[]
+ctx.SpeechSynthesisUtterance=class{constructor(text){if(!text)throw Error('empty speech');this.text=text}}
+ctx.window.speechSynthesis={getVoices:()=>[{name:'Samantha',lang:'en-US'},{name:'Daniel',lang:'en-US'}],speak:u=>spoken.push(u),cancel:noop}
 vm.createContext(ctx)
 vm.runInContext(src,ctx)
 function run(s){return vm.runInContext(s,ctx)}
+run(`create();start();actions[0]();actions[0]();g.p=[0,0];
+function constRoute(){
+ const plan=path.slice()
+ pad.onpointerdown(event(50,50))
+ for(let [x,z] of plan){
+  for(let j=0;j<30&&dist(g.p,[x,z])>.06&&mode==='play';j++){
+   const a=x-g.p[0],b=z-g.p[1],r=32/Math.hypot(a-b,b+a)
+   pad.onpointermove(event(50+(a-b)*r,50+(a+b)*r));update(.03)
+  }
+ }
+ pad.onpointerup(event(50,50))
+}
+function event(x,y,id=1){return {pointerId:id,clientX:x,clientY:y,preventDefault:()=>{},button:0}}
+pad.onpointerdown(event(50,50));update(.03);if(walking)throw Error('dead zone')
+pad.onpointermove(event(82,50));update(.03);if(g.p[0]<=0||g.p[1]>=0)throw Error('direction')
+pad.onpointerup(event(82,50,2));if(!stick.x)throw Error('second touch')
+pad.onpointercancel(event(82,50));update(.03);if(walking)throw Error('cancel')
+pad.onpointerdown(event(50,0));pack();play();update(.03);if(walking)throw Error('pause')
+route(-8,-7);update(.03);if(walking||F.onpointerdown)throw Error('unrequested movement')`)
+if(!spoken[0].text.includes('diner'))throw Error('missing phone dialogue')
 for(let job of [0,1])for(let open of [0,1])for(let broadcast of [0,1]){
 run('create();$("job").selectedIndex='+job+';start();actions[0]();actions[0]();sneak()')
 for(let i of [0,...(job?[2]:[]),3,0]){
-run('route(sites['+i+'][0],sites['+i+'][1]+1);for(let t=0;t<1500&&path.length&&mode=="play";t++)update(.03)')
+run('route(sites['+i+'][0],sites['+i+'][1]+1);constRoute()')
 console.log(i,run('[g.p,mode,g.stage,g.hp,verb()]'))
 if(run('nearby()')!==i||run('mode')!=='play')throw Error('route')
 if(run('g.stage')===0)run('interact();actions['+open+']();actions[0]();save();menu();actions[0]()')
@@ -20,4 +43,9 @@ run('interact();actions['+open+']();if(!g.camp)throw Error("shelter")');
 if(run('g.stage!=4||g.power!==true||g.events.length<4'))throw Error('ending')
 }
 run('g.hp=1;hurt();actions[0]();if(g.hp!=3)throw Error("retry");g.hard=true;g.hp=1;hurt();actions[0]();if(!g.legacy)throw Error("legacy");g.hp=1;hurt();if(!read().dead)throw Error("death")')
+if(!spoken.find(u=>u.voice.name==='Daniel'))throw Error('casting')
+run('voiceSetting()')
+const count=spoken.length
+run('say([["June","Test"]])')
+if(spoken.length!==count)throw Error('mute')
 console.log('Checks passed')
