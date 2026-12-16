@@ -1,0 +1,176 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>ABSENT • The second shift</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e191d;color:#f2eee2;font:16px/1.45 Arial,sans-serif;overflow:hidden;touch-action:none;user-select:none}canvas,#shade,#ui{position:fixed;inset:0;width:100%;height:100%}#shade{pointer-events:none;background:radial-gradient(ellipse,transparent 44%,#05111b88)}#ui{pointer-events:none;padding:max(18px,env(safe-area-inset-top)) 5vw max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center}#ui>*{pointer-events:auto}#ui.menu{background:linear-gradient(90deg,#071216f5,#071216bb 31%,transparent 80%)}h1{font:normal clamp(48px,7.5vw,120px)/1 Georgia;letter-spacing:.17em;margin:18px 0 24px}h2{font:normal clamp(28px,4vw,44px)/1.06 Georgia;margin:10px 0 18px}p{color:#d0d9d4;margin:10px 0 20px;max-width:48ch}small,.k{font: bold 11px/1.5 monospace;letter-spacing:.17em;text-transform:uppercase;color:#ffbd82}button,input,select{color:inherit;background:#172729ea;border:1px solid #78918c70;border-radius:3px;padding:13px 17px;font:inherit;cursor:pointer;min-height:45px;touch-action:manipulation}button:hover,button:focus-visible{background:#365050;outline:1px solid #ffbf88}button.primary{background:#edb37d;color:#172325;font-weight:bold}button.primary:hover{background:#ffd1a6}button:disabled{opacity:.48}input,select{width:100%;margin:4px 0 10px;user-select:text}label{font-size:13px;color:#c4d3cc}option{background:#122022}.panel{width:min(510px,100%);max-height:94%;overflow:auto;touch-action:pan-y;padding:clamp(16px,3vw,32px);background:#0c191bf5;border-top:2px solid #e6aa77;box-shadow:0 12px 60px #0007}.choices{display:grid;gap:7px}.choices button{text-align:left}.row{display:flex;gap:7px;flex-wrap:wrap}.brand{width:fit-content}.brand .choices{max-width:255px}.brand p{font:italic 20px Georgia;color:#c5cdca;margin-bottom:36px}.tag{margin-top:28px;color:#a7b6b4;font:11px monospace;letter-spacing:.15em}.hud{position:absolute;top:max(14px,env(safe-area-inset-top));left:3%;max-width:70%;background:#091719d9;padding:12px 15px;border-left:2px solid #edb37d;font-size:14px}.hud div{font-size:12px;color:#c3d3d1;margin-top:4px}.pause{position:absolute;right:3%;top:max(14px,env(safe-area-inset-top))}.bar{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));right:3%;left:3%;display:flex;justify-content:center;gap:6px;pointer-events:none!important}.bar button{pointer-events:auto;font-size:14px;padding:10px}.bar .primary{min-width:115px}.notice{position:absolute;bottom:17%;align-self:center;background:#0c181cf2;padding:10px 16px;border-radius:3px;pointer-events:none!important;text-align:center}#ui.story{justify-content:flex-end;align-items:center;background:linear-gradient(transparent 28%,#091315a8)}.story .panel{width:min(690px,100%)}.story p{max-width:none;font:18px/1.45 Georgia}.story h2{font-size:27px;margin-bottom:12px}.story button{padding:10px 14px}.story .choices{gap:5px}
+@media(max-width:650px){#ui.menu{background:linear-gradient(0deg,#071216f7 2%,#071216cc 39%,transparent 89%);justify-content:flex-end;padding-bottom:7vh}h1{font-size:11vw}.brand p{font-size:17px;margin-bottom:24px}.bar button{font-size:12px;padding:7px}.hud{font-size:13px}.story p{font-size:16px}.panel{font-size:14px}.tag{margin-top:18px}}@media(max-height:530px){h1{font-size:43px;margin:8px 0}.brand p{margin:10px 0}.tag{display:none}.panel{padding:14px}p{margin:7px 0}.bar button{min-height:38px}.story p{font-size:15px}.story h2{font-size:22px}.hud{padding:5px 10px}}
+</style></head><body><canvas id="world"></canvas><canvas id="fx"></canvas><div id="shade"></div><main id="ui"></main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),ui=$('ui'),W=$('world'),F=$('fx'),c=F.getContext('2d'),gl=W.getContext('webgl',{antialias:true,alpha:false})
+if(!gl){ui.innerHTML='<section class="panel">3D graphics unavailable. Open this file in a browser with WebGL enabled.</section>';throw Error('WebGL unavailable')}
+const prog=gl.createProgram()
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
+shader(gl.VERTEX_SHADER,`attribute vec3 pos,col;uniform vec4 cam;uniform vec2 tilt;varying vec3 color;void main(){
+vec2 d=pos.xy-cam.xy;float a=(d.x-d.y)*.7071,b=(d.x+d.y)*.7071;
+gl_Position=vec4(a*cam.z,(pos.z*tilt.x-b*tilt.y)*cam.w,-(b*tilt.x+pos.z*tilt.y)*.012,1.);
+vec2 block=abs(pos.xy)-8.;
+float pool=max(0.,1.-length(block)/5.);
+float road=max(0.,1.-length(abs(pos.xy)-vec2(2.3,4.))/3.4);
+vec3 base=col*vec3(.74,.83,.94);
+base+=vec3(.32,.17,.04)*pool*pool+vec3(.16,.09,.02)*road*road;
+if(col.r>.73 && col.g>.48) base+=vec3(.24,.16,.04);
+color=mix(base,vec3(.36,.47,.48),smoothstep(3.,26.,-b)*.9);}`)
+shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 color;void main(){gl_FragColor=vec4(color,1.);}')
+gl.linkProgram(prog);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(.28,.38,.4,1)
+const loc=n=>gl.getUniformLocation(prog,n),cam=loc('cam'),tilt=loc('tilt')
+let v=[],seed=3145,rand=()=>((seed=seed*16807%2147483647)/2147483647)
+function tri(a,b,d,k,f=1){for(let p of [a,b,d])v.push(...p,(k>>16)*f/255,((k>>8)&255)*f/255,(k&255)*f/255)}
+function quad(a,b,d,e,k,f){tri(a,b,d,k,f);tri(a,d,e,k,f)}
+function box(x,z,y,w,l,h,k){
+let A=[x-w/2,z-l/2,y],B=[x+w/2,z-l/2,y],D=[x+w/2,z+l/2,y],E=[x-w/2,z+l/2,y],up=p=>[p[0],p[1],p[2]+h],a=up(A),b=up(B),d=up(D),e=up(E)
+quad(a,b,d,e,k);if(h){quad(E,D,d,e,k,.81);quad(B,D,d,b,k,.61)}
+}
+function cone(x,z,y,r,h,k,n=8){let at=i=>[x+r*Math.cos(i*6.283185/n),z+r*Math.sin(i*6.283185/n),y];for(let i=0;i<n;i++)tri(at(i),at(i+1),[x,z,y+h],k,.72+.21*Math.sin((i+.5)*6.28/n))}
+function beam(a,b,w,k){for(let i=0;i<3;i++){let f=(p,s)=>p.map((q,j)=>q+(i==j?s*w:0));quad(f(a,-1),f(b,-1),f(b,1),f(a,1),k)}}
+function mesh(){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);let n=v.length/6;v=[];return {b,n}}
+function draw(o){gl.bindBuffer(gl.ARRAY_BUFFER,o.b);for(let [i,name] of ['pos','col'].entries()){let a=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,i*12)}gl.drawArrays(gl.TRIANGLES,0,o.n)}
+const sites=[[-8,-8,'DINER',0xb45438],[8,-8,'CLINIC',0x4e8081],[-8,8,'GARAGE',0x996843],[8,8,'RELAY',0x5d7166]],lights=[]
+box(0,0,-.1,80,80,.09,0x374b43)
+for(let i=0;i<4200;i++){let x=rand()*62-31,z=rand()*62-31;box(x,z,0,rand()*.55,rand()*.3,rand()*.09,rand()<.5?0x49594a:0x243f38)}
+for(let t=0;t<2;t++){
+let slab=(x,z,y,w,l,k)=>t?box(z,x,y,l,w,0,k):box(x,z,y,w,l,0,k)
+slab(0,0,.11,7.6,65,0x717874);slab(0,0,.12,6,65,0x353e43)
+for(let i=-30;i<31;i++){if(Math.abs(i)>3){for(let a of [-1,1]){slab(a*2.79,i,.13,.047,.94,0x9daba4);slab(a*.09,i,.13,.054,.94,0xce9c58);slab(a*3.41,i,.116,.74,.96,0x656c68)}}
+for(let j=0;j<8;j++)slab(rand()*5.5-2.75,i+rand(),.125,.05+rand()*.4,.02+rand()*.12,rand()<.5?0x465257:0x303a3d)}
+for(let a of [-1,1])for(let j=-2;j<3;j++)slab(j*.85,3.65*a,.14,.4,1,0xa1aba3)
+}
+for(let i=0;i<550;i++){let x=rand()*55-27,z=rand()*55-27;if(Math.max(Math.abs(x),Math.abs(z))<15.5||Math.min(Math.abs(x),Math.abs(z))<3.8)continue;let h=(x+z>0?1.5+rand()*2.3:3+rand()*8);box(x,z,0,.26,.26,h*.5,0x3a3029);for(let j=0;j<4;j++)cone(x,z,h*(.2+.16*j),h*(.23-j*.036),h*.41,[0x16352f,0x204337,0x2c4a3e,0x3d5847][j])}
+for(let [x,z] of [[-3.5,-4],[3.5,4],[-3.5,12],[3.5,-12]]){
+box(x,z,.1,.11,.11,4.4,0x233538);box(x-Math.sign(x)*.6,z,4.44,1.3,.1,.12,0x384447);let a=x-Math.sign(x)*1.18;box(a,z,4.35,.48,.35,.12,0xffcf80);lights.push([a,z,4.34])}
+for(let x=-24;x<=24;x+=12){box(x,-13,0,.18,.18,6,0x463c31);box(x,-13,5.6,.16,2.2,.13,0x40332e);for(let z of [-13.9,-12.1])for(let j=0;j<12;j++){let p=j=>[x+j,z,5.7-.62*Math.sin(j*Math.PI/12)];beam(p(j),p(j+1),.026,0x202929)}}
+function car(x,z,k){box(x,z,.22,1.85,3.9,.65,k);box(x,z-.18,.85,1.62,2.27,.62,0x23343b);box(x,z-.18,1.46,1.73,2.35,.11,k);for(let i of [-1,1]){for(let j of [-1,1]){box(x+.84*i,z+j*1.25,.12,.3,.62,.56,0x1c2425);box(x+i*.79,z-.18+j*1.09,.86,.1,.1,.65,k)}box(x+i*.63,z+1.96,.6,.37,.05,.2,0xf1c985)}box(x,z+1.97,.3,1.8,.09,.11,0x889090)}
+car(-1.55,-12,0x914d38);car(1.65,12,0x748b8a)
+for(let [x,z] of sites){box(x,z,.1,8.6,8.6,.08,0x686f69);box(x,z,.18,6,6,.03,0x9a8b76);for(let i=-2;i<3;i++){box(x+i,z,.214,.02,6,0,0x60594c);box(x,z+i,.214,6,.02,0,0x60594c)}
+box(x,z-2.8,.2,6,.22,2.3,0x8c988b);box(x-2.8,z,.2,.22,6,2.3,0x70827a);box(x,z-2,.2,4,.7,.91,0x5f4536);box(x,z-2,1.1,4.2,.85,.12,0xd2b891);box(x+1,z-2,1.22,.65,.4,.5,0x243536);box(x+1,z-1.78,1.4,.36,.04,.15,0xffbc66)}
+for(let j of [-1,1]){box(8+j*.87,5,0,.13,.14,10,0x485959);for(let i=3;i<10;i+=2)beam([8+j*.87,5,i],[8-j*.87,5,i+2],.06,0x83483d)}
+box(8,5,10,.12,.14,2,0xd9c6ac);box(8,5,12,.2,.2,.22,0xff3827)
+for(let [x,z,n,k] of sites){
+let B=(a,b,y,w,l,h,col)=>box(x+a,z+b,y,w,l,h,col)
+for(let side of [-1,1]){
+ B(side*2.93,0,.22,.14,6,.32,k);B(side*1.96,2.93,.22,2,.14,.32,k);B(side*1.03,2.93,.22,.11,.16,.84,0xffc582)
+}
+B(0,2.79,.225,1.85,.52,.02,0xe7a366)
+for(let j=-2;j<=2;j++)B(j, -2.65,1.42,.79,.09,.64,j%2?k:0xd8ceac)
+if(n==='DINER'){
+ for(let i of [-1,1]){
+ B(i*2.16,1.12,.24,.92,1.95,.45,0xa83c2e);B(i*2.58,1.12,.6,.13,1.95,.63,0xb54232)
+ B(i*1.6,1.12,.24,.15,.15,.75,0x363c3c);B(i*1.6,1.12,.96,.79,1.48,.08,0xf3d8ac);B(i*1.6,1.13,1.04,.14,.14,.22,0xe2e6d9)}
+ for(let j=-1;j<=1;j++){B(j*.9,-.98,.25,.12,.12,.44,0x413d37);B(j*.9,-.98,.69,.42,.42,.12,0xc65439)}
+}else if(n==='GARAGE'){
+ for(let i=0;i<4;i++){B(-2.15,.32,.24+i*.27,.92,.93,.23,0x212930);B(-2.15,.32,.48+i*.27,.49,.52,.03,0x55606a)}
+ B(2,1,.25,1.1,1.6,1.1,0x9f3c34);for(let j=0;j<3;j++)B(2,1.82,.48+j*.32,.79,.04,.06,0xc2bfa1)
+ for(let i=0;i<7;i++)B(-1.7+i*.52,-2.48,1.32,.2,.22,.34,i%2?0xd39137:0x495659)
+}else if(n==='CLINIC'){
+ for(let i of [-1,1]){B(i*2,.8,.23,1.17,2.34,.51,0x658d8e);B(i*2,.8,.74,1.23,2.32,.22,0xcdded6);B(i*2,.02,.96,.88,.57,.12,0xffffff)}
+ B(0,-2.54,1.31,.25,.09,.85,0xac3a33);B(0,-2.54,1.62,.8,.09,.25,0xac3a33)
+}else{
+ for(let i of [-1,1]){B(i*2.16,.45,.23,.93,1.62,1.89,0x38434c);for(let j=0;j<6;j++){B(i*2.16,1.29,.52+j*.25,.8,.08,.12,0x1b2323);B(i*2.33,1.34,.52+j*.25,.12,.05,.06,j%2?0xf2bf51:0x64ccb8)}}
+}}
+let land=mesh()
+const buildings=sites.map(([x,z,name,k],idx)=>{
+box(x,z,.21,6.1,6.1,3.3,0x899185)
+for(let i=-2;i<=2;i++){for(let t=0;t<2;t++){let part=(a,b,y,w,d,h,col)=>t?box(x+b,z+a,y,d,w,h,col):box(x+a,z+b,y,w,d,h,col)
+part(i,3.07,.9,.95,.12,1.88,0x354544);part(i,3.15,1.04,.83,.06,1.59,idx==0||i%2?0xf7b56d:0x53808a);part(i,3.2,2.22,.92,.02,.07,0x46433a);part(i,3.2,.5,.99,.06,.22,k)
+}}
+box(x,z+3.24,.22,1.24,.17,2.56,0x293a38);box(x,z+3.35,1,.94,.1,1.62,0xd29c62);box(x,z+3.42,1.38,.99,.05,.08,0x403c34)
+box(x,z,2.9,6.95,7.1,.33,k);box(x,z,3.25,7,7.13,.085,0xfec285);box(x,z,3.38,6.82,6.85,.32,k);box(x,z,3.71,6.5,6.54,.05,0x505d5a)
+box(x-1.6,z-1,3.77,1.5,1.4,.65,0x81908a);for(let j=0;j<5;j++)box(x-1.6,z-1.5+j*.22,4.43,1.2,.1,.02,0x364444)
+box(x,z+2.85,3.75,4.95,.23,1.32,0x233334);box(x,z+2.9,5.05,5,.28,.08,k)
+return mesh()})
+let g=null,mode='menu',cw,ch,scale,ca,sa,cx,cz,ratio,quality=1,sound=true,ac,wind,keys={},path=[],msg='',until=0,actions=[],clock=0,autosave=0,walking=false,blocked=false
+const slot='absent-day-zero-01',paint=[0xf4a24b,0x83cacc,0xc96b68],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),copy=o=>JSON.parse(JSON.stringify(o)),safe=s=>String(s).replace(/[<>&"']/g,'')
+function read(){try{return JSON.parse(localStorage.getItem(slot))}catch{return null}}
+function save(){try{localStorage.setItem(slot,JSON.stringify(g))}catch{blocked=true}}
+function notice(s){msg=s;until=clock+3.6}
+function audio(){try{if(!ac){ac=new AudioContext();let n=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;let source=ac.createBufferSource(),filter=ac.createBiquadFilter();filter.frequency.value=900;wind=ac.createGain();wind.gain.value=.04;source.buffer=n;source.loop=true;source.connect(filter).connect(wind).connect(ac.destination);source.start()}if(sound)ac.resume();else ac.suspend()}catch{}}
+function note(f,d=.4,vol=.055){if(!ac||!sound)return;let o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f;o.connect(a).connect(ac.destination);a.gain.setValueAtTime(vol,ac.currentTime);a.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}
+function show(m,html,buttons=[]){mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.1</div>':'')+'</section>'}
+ui.onclick=e=>{let i=e.target.dataset.i;if(i!==undefined){audio();note(332,.1,.03);actions[+i]?.()}}
+function menu(){g=null;let s=read();show('menu','<small>Chapter one &nbsp; / &nbsp; The second shift</small><h1>ABSENT</h1><p>Some things never return.</p>',[...(s&&!s.dead?[['Continue · '+s.name,()=>{g=s;play()}]]:[]),['New story',create],['Controls & settings',settings]])}
+function create(){show('setup','<small>Day zero · Blackwater County</small><h2>Before the rain</h2><label>First name<input id="name" value="Alex" maxlength="16"></label><label>Morning shift<select id="job"><option>Mechanic</option><option>Paramedic</option></select></label><label>Jacket<select id="coat"><option>Ochre</option><option>Sea glass</option><option>Rust</option></select></label><label>Campaign<select id="diff"><option>Story · Retry after a loss</option><option>Survival · Permanent death and succession</option></select></label><p>'+(read()?'Starting replaces the current local campaign.':'Progress saves in this browser when storage is available.')+'</p>',[['Start the morning',start],['Back',menu]])}
+function start(){let job=$('job').selectedIndex;g={name:safe($('name').value).trim()||'Alex',job,coat:$('coat').selectedIndex,hard:!!$('diff').selectedIndex,p:job?[8,-6]:[-8,10],e:[3,0],hp:3,kits:job?1:0,parts:job?0:1,loot:[false,false,false,false],stage:0,quiet:false,trust:0,events:[],noise:0,grace:0,t:0,legacy:false,rest:false};save();talk('07:12 · '+(job?'County clinic':'Bell’s garage'),'The second shift',job?'Your replacement is late. Three overnight calls, all from empty houses. You tuck a dressing into your bag. The phone rings again.':'You finish a repair on the school bus and pocket a spare fuse. The driver never shows. As you wipe your hands, the phone rings.',[['Pick up',()=>talk('June · Your sister','“Can you come by?”','“I’m at the diner. Dad’s truck is parked outside. Same dent, same stupid bumper sticker.” She pauses. “We sold that truck after the funeral.”',[['Head to the diner',play]])]])}
+function talk(k,t,s,b){show('story','<small>'+k+'</small><h2>'+t+'</h2><p>'+s+'</p>',b)}
+function settings(){show('settings','<small>Field guide</small><h2>How to play</h2><p>Click or tap the ground to walk. Follow the amber marker, then use the action button near it. Tap a location on the map to walk there.</p><p>WASD or arrows move across the screen. E interacts, C toggles quiet steps, Space calls out and Esc pauses. Running draws attention. If caught, break free or retreat. Treat injuries from the pack.</p>',[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],['Back',()=>g?pack():menu()]])}
+window.addEventListener('pagehide',()=>{if(g&&!g.dead)save()});
+const goals=['Meet June at the diner','Find a fuse at the garage','Restore power at the relay','Take the call at the diner','Explore the crossroads']
+function goal(){return [0,2,3,0,-1][g.stage]}
+function nearby(){return sites.findIndex(s=>dist(s,g.p)<3.3)}
+function verb(){let i=nearby();if(i<0)return 'Map';if(i===goal())return ['Talk to June','Take fuse','Power up','Answer'][g.stage];return [g.stage==4&&!g.camp?'Shelter':'Rest','First aid','Search','Radio'][i]}
+let lastHUD=''
+function hud(){let h='<div class="hud"><small>Day 0 · '+time()+' &nbsp; '+(g.stage==4?'Aftermath':'')+'</small><br>'+goals[g.stage]+'<div>'+g.name+' &nbsp; '+('♥'.repeat(g.hp)+'♡'.repeat(3-g.hp))+' · '+(g.quiet?'Quiet':'Running')+(g.noise>0?' · Heard!':'')+'</div></div><button class="pause" data-i="0">Pack</button><div class="bar"><button data-i="1">'+(g.quiet?'Run':'Sneak')+'</button><button data-i="2">Call out</button><button class="primary" data-i="3">'+verb()+' [E]</button><button data-i="4">Map</button></div>'+(until>clock?'<div class="notice">'+msg+'</div>':'');if(h!==lastHUD){ui.innerHTML=h;lastHUD=h}}
+function time(){let n=432+Math.floor(g.t/6)+(g.rest?120:0);return String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function play(){mode='play';ui.className='';lastHUD='';path=[];keys={};actions=[pack,sneak,call,interact,map];save();if(blocked)notice('Local saves unavailable in this browser');hud()}
+function sneak(){g.quiet=!g.quiet}
+function call(){g.noise=4;note(540,.8);notice('Your voice carries across the street.')}
+function map(){show('map','<small>County map · Tap to walk</small><h2>Four Corners</h2><p>Roads meet between the four buildings. You can change course at any time.</p>',[...sites.map(([x,z,n],i)=>[n+' · '+Math.round(dist(g.p,[x,z]))+' m'+(i===goal()?' · Objective':''),()=>{play();route(x,z+1)}]),['Return',play]])}
+function pack(){show('pack','<small>'+g.name+' · '+(g.hard?'Survival':'Story')+'</small><h2>'+goals[g.stage]+'</h2><p>Health '+g.hp+'/3 · Dressings '+g.kits+' · Fuses '+g.parts+'<br>Diner power '+(g.camp||(g.power?'on':'off'))+' · '+(g.legacy?'Carrying the previous shift’s pack':'June is '+(g.trust>0?'close to you':g.trust<0?'guarded':'uncertain'))+'</p>',[['Resume',play],['Use dressing',g.hp<3&&g.kits?()=>{g.hp++;g.kits--;play()}:null],['Review choices',review],['Controls & settings',settings],['Save and exit',()=>{save();menu()}]])}
+function review(){talk('Discovered consequences','What carried over',g.events.join('<br><br>')||'No connections discovered yet.',[['Back to pack',pack]])}
+function interact(){let i=nearby();if(i<0)return map()
+if(i==0&&g.stage==0)return talk('June · Red Pine Diner','A voice at the back door','A man is knocking, holding a folded bus timetable. “My wife works dispatch. I can get a message through.” June points to the blood on his cuff. “He won’t tell me whose that is.” The lights fail.',[['Let him in and give him a seat',()=>choice(true)],['Keep the door shut. Stay with June.',()=>choice(false)]])
+if(i==0&&g.stage==3&&!g.rest)return talk('Diner · Power restored','One message waiting','The machine blinks beside the heater. You can listen now or wait two hours in the warmth. Rest restores one heart and the stranger outside moves to the garage.',[['Listen now',ending],['Rest together for two hours',()=>{g.rest=true;g.hp=Math.min(3,g.hp+1);g.e=[-5,6];g.events.push('You stayed by the heater until the street cleared.');save();ending()}],['Leave the diner',play]])
+if(i==0&&g.stage==3)return ending()
+if(i==0&&g.stage==4&&!g.camp)return talk('Aftermath · Your first shelter','What should this place become?','June has one working circuit and a cupboard of supplies. How should she use them?',[["Open a first-aid station · Gain two dressings",()=>camp('Clinic')],['Keep a quiet refuge · Recover fully',()=>camp('Refuge')],['Decide later',play]])
+if(i==0){if(g.rest)return notice('You’ve already rested here.');if(!g.power)return notice('No heat. Restore the relay first.');if(dist(g.p,g.e)<5)return notice('Too close to danger to rest.');return talk('Shelter · Diner','Wait out the downpour?','Skip two hours by the heater and recover one heart. The stranger in the street will move on to the garage. The recorded call stays on the machine.',[['Rest two hours',()=>{g.rest=true;g.hp=Math.min(3,g.hp+1);g.e=[-5,6];g.events.push('The heater bought you two hours of rest.');play()}],['Stay awake',play]])}
+if(i===3&&g.power&&g.loot[1]&&!g.tape){g.tape=true;g.events.push('The clinic slip led to a second recording at the relay.');save();return talk('Relay archive · Channel two','The other June','There’s a channel number on the back of the intake slip. You turn the dial. June’s voice comes through, clear and close. “If I’m still at the diner, who signed him in?”',[['Keep listening to the rain',play]])}
+if(i===3){if(g.stage===2&&g.parts){g.parts--;g.power=true;g.stage=3;g.events.push('The relay brought the diner’s heater and answering machine back to life.');note(220,2);play();notice('Power restored · A message is waiting.');return}return notice(g.power?'The relay hums.':'The diner holds the relay key.')}
+if(g.loot[i])return notice('Already searched.');g.loot[i]=true;if(i===1){g.kits+=2;g.events.push('You found a clinic intake slip dated tomorrow.');save();return talk('Clinic · Two dressings recovered','A carbon copy','On the bottom sheet of the intake pad you find an impression. “Bell, Edward. Driver. Brought in by June.” The date is tomorrow. Edward was the name of June’s father.',[['Keep the slip',play]])}else{g.parts++;if(g.stage===1)g.stage=2;notice('Spare fuse recovered')}note(465);save()}
+function camp(type){g.camp=type;if(type==='Clinic')g.kits+=2;else g.hp=3;g.events.push('June turned the diner into a '+type.toLowerCase()+'.');play();notice('Shelter established · '+type)}
+function choice(open){g.open=open;g.trust=open?-1:1;g.stage=g.parts?2:1;g.events.push(open?'You offered the stranger shelter. June keeps her distance.':'You stayed with June. She handed you the relay key herself.');save();note(196,2);note(293,2);talk('⋈  A choice will echo',open?'“I’m Ellis.”':'The knocking stops.',(open?'He writes a number on a napkin. June steps away.':'June squeezes your hand. Through the glass, the man disappears into the rain.')+' Outside, a figure drags itself towards a car alarm. June gives you the relay key. '+(g.parts?'Your spare fuse should fit.':'Find a fuse at the garage first.'),[['Step back into the rain',play]])}
+function ending(){let text=g.open?'Ellis has reached dispatch. His wife plays a recorded call from the missing bus. In the background, June’s father is singing the wrong words to the same old song.':'June has spent the morning tracing the number on the machine. The call came from the bus depot. The message is in the voice of June’s father. “Keep the porch light on.”'
+talk('07:11 · Recorded message',g.open?'The wrong words':'The porch light',text+(g.legacy?' Robin recognises the voice from the clinic.':'')+' The recording is dated tomorrow.'+(g.tape?' June reads the slip twice. “That’s my handwriting.”':''),[['Share the recording over the radio',()=>finish(true)],['Keep it in the family',()=>finish(false)]])}
+function finish(b){g.stage=4;g.events.push(g.open?'Ellis made contact with dispatch because you let him inside.':'June traced the call while you were away because you stood by her.',b?'You broadcast the message. Other families heard it too.':'The recording stayed inside the diner.');save();note(146,3);note(220,3);talk('Chapter one complete · '+(g.legacy?'Legacy':'Day zero'),b?'An open frequency':'Just us',b?'One by one, voices crackle through the speaker. Six people recognise the voice. Each gives a different name.':'You pull the plug. For a while there’s only rain. Then the disconnected phone rings.',[['Continue exploring',play],['Review the consequences',review],['Return to title',menu]])}
+function hurt(){g.hp--;g.grace=4;g.noise=0;note(73,.6);if(g.hp){save();return talk('Contact · One heart lost','A hand on your sleeve','You tear free. There’s a cut on your shoulder. You have a few seconds before it catches up.',[['Retreat quietly',()=>{g.quiet=true;play()}],['Shove it back',()=>{g.e=[0,-4];g.noise=2;play()}]])}
+if(!g.hard){g.hp=3;g.p=[-8,-6];g.e=[4,0];save();return talk('Story mode','Try again','Resume at the diner with your choices intact.',[['Retry',play]])}
+if(!g.legacy){let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.hp=3;g.p=[8,-6];g.e=[0,1];g.events.push(old+' died. Robin took up the unfinished errand.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. June is still waiting for answers.',[['Continue as Robin',play]])}
+g.dead=true;save();talk('Survival · Final loss','The line goes quiet','There is nobody left to carry the message.',[['Return to title',menu]])}
+function clear(x,z){if(Math.max(Math.abs(x),Math.abs(z))>14)return false
+if(Math.abs(x+1.55)<1.17&&Math.abs(z+12)<2.2||Math.abs(x-1.65)<1.17&&Math.abs(z-12)<2.2)return false
+for(let [a,b] of sites){let dx=Math.abs(x-a),dz=z-b;if(dx<3.35&&dz>-3.35&&dz<3.35&&(dx>2.42||dx>1.26&&dz>-.36&&dz<2.46||dz<-1.35||dz>2.46&&dx>.94))return false}return true}
+function step(p,x,z){if(clear(p[0]+x,p[1]))p[0]+=x;if(clear(p[0],p[1]+z))p[1]+=z}
+function route(x,z){for(let s of sites)if(dist(s,[x,z])<3.6){x=s[0];z=s[1]+1}
+let point=p=>p.map(n=>Math.round(n*2)/2),id=p=>p.join(),q=[point(g.p)],from=new Map([[id(q[0]),null]]),best=q[0]
+for(let i=0;i<q.length;i++){let a=q[i];if(dist(a,[x,z])<dist(best,[x,z]))best=a;if(dist(best,[x,z])<.3)break
+for(let [u,w] of [[.5,0],[0,.5],[-.5,0],[0,-.5]]){let b=[a[0]+u,a[1]+w];if(!from.has(id(b))&&clear(...b)){from.set(id(b),a);q.push(b)}}}
+path=[];while(best){path.unshift(best);best=from.get(id(best))}}
+function update(dt){g.t+=dt;g.grace-=dt;g.noise-=dt;let p=g.p,x=+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),z=+(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0),dx=z+x,dz=z-x
+if(x||z)path=[];else if(path.length){let b=path[0];dx=b[0]-p[0];dz=b[1]-p[1];if(dist(p,b)<.12){p[0]=b[0];p[1]=b[1];path.shift();dx=dz=0}}
+let len=Math.hypot(dx,dz);walking=len>0;if(len){let a=Math.min(1,dt*(g.quiet?2.5:5)/len);step(p,dx*a,dz*a)}
+if(g.stage&&g.grace<=0){let e=g.e,d=dist(e,p);if(d<(g.noise>0?24:g.quiet?2.2:walking?10:4)){step(e,(p[0]-e[0])*dt*1.65/(d||1),(p[1]-e[1])*dt*1.65/(d||1));if(d<.9)return hurt()}else{let t=g.t*.28;step(e,(Math.cos(t)*3-e[0])*dt*.36,(Math.sin(t)*3-e[1])*dt*.36)}}
+if(clock>autosave){save();autosave=clock+3}hud()}
+function resize(){cw=innerWidth;ch=innerHeight;ratio=Math.min(1.7,devicePixelRatio)*quality;for(let el of [W,F]){el.width=cw*ratio;el.height=ch*ratio}gl.viewport(0,0,W.width,W.height);c.setTransform(ratio,0,0,ratio,0,0)}
+window.onresize=resize;resize()
+function project(x,z,h=0){return [cw/2+(x-z)*.7071*scale,ch/2+((x+z)*.7071*sa-h*ca)*scale].map((v,i)=>v-(i?(cx+cz)*sa:cx-cz)*.7071*scale)}
+F.onpointerdown=e=>{if(mode!=='play')return;let a=(e.clientX-cw/2)/scale,b=(e.clientY-ch/2)/scale/sa;route(cx+(a+b)*.7071,cz+(b-a)*.7071)}
+onkeydown=e=>{let k=e.key.toLowerCase();if(mode!='play'){if(k=='escape'&&mode=='pack')play();return}if(e.repeat)return;keys[k]=1;if(k=='e')interact();if(k=='c')sneak();if(k==' ')call();if(k=='escape')pack();if(k=='m')map()}
+onkeyup=e=>delete keys[e.key.toLowerCase()];onblur=()=>{if(mode=='play')pack()}
+function person([x,z],k,m,walker=false){let a=m?Math.sin(12*clock)*.19:0;cone(x,z,.24,.56,.008,0x243032,10)
+for(let j of [-1,1]){box(x+.125*j,z+a*j,.24,.197,.21,.55,0x27303a);box(x+.125*j,z+.07+a*j,.23,.21,.32,.16,0x202326);box(x+.31*j,z-a*j+(walker?.3:0),walker?1:.82,.15,walker?.75:.19,walker?.18:.52,k)}
+box(x,z,.72,.51,.37,.68,k);box(x,z+.04,1.4,.37,.36,.4,walker?0x9d9c84:0xe1ac82);box(x,z,1.73,.405,.398,.16,0x392e2a);box(x,z-.14,1.55,.41,.12,.26,0x392e2a);if(!walker)box(x,z+.21,1.23,.54,.08,.13,0xeee6c6)}
+function glow(x,y,r,color){let a=c.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,color);a.addColorStop(1,'transparent');c.fillStyle=a;c.fillRect(x-r,y-r,r*2,r*2)}
+function text(s,x,y,size,col='#fff2d5'){c.fillStyle=col;c.font='bold '+size+'px monospace';c.textAlign='center';c.fillText(s,x,y)}
+let dynamic=gl.createBuffer(),last=performance.now()
+function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;if(mode=='play')update(dt)
+let home=!g,portrait=cw<650;sa=home?.39:.615;ca=Math.sqrt(1-sa*sa);scale=home?Math.min(cw/(portrait?12:19),ch/10.5):Math.min(cw/12,ch/10,78)
+if(home){let r=(portrait?0:.20)*cw/scale*.7071;let b=portrait?2.4:-1.8;cx=-8-r+b+.28*Math.sin(clock*.12);cz=-8+r+b}else{cx=g.p[0]-.7;cz=g.p[1]-.7}
+gl.uniform4f(cam,cx,cz,2*scale/cw,2*scale/ch);gl.uniform2f(tilt,ca,sa);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);draw(land)
+let roof=sites.map(([x,z],i)=>{let hide=!home&&(Math.abs(x-cx)<4.7&&Math.abs(z-cz)<4.7||Math.abs((x-cx)-(z-cz))<6.3&&x+z-cx-cz>0&&x+z-cx-cz<8.7);if(!hide)draw(buildings[i]);return !hide})
+if(!home){person(g.p,paint[g.coat],walking&&mode=='play');if(g.stage)person(g.e,0x825456,true,true);if(!roof[0])person([-9.4,-8.5],0x99a2ce,false);if(g.open&&!roof[0])person([-6.6,-8.5],0x679479,false);if(g.camp)box(-8,-9.94,1.42,.65,.44,.4,g.camp=='Clinic'?0xe55949:0x77a49b);if(g.power)box(-8,-10,2.1,3,.1,.18,0xffc16e)
+gl.bindBuffer(gl.ARRAY_BUFFER,dynamic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.DYNAMIC_DRAW);draw({b:dynamic,n:v.length/6});v=[]}
+c.clearRect(0,0,cw,ch)
+for(let [x,z,h] of lights){glow(...project(x,z,h),scale*1.15,'#ffd389a6');glow(...project(x,z,.15),scale*1.85,'#ffb85832')}
+sites.forEach(([x,z,n],i)=>{if(!roof[i])return;let [a,b]=project(x,z+3.03,4.4);c.save();c.translate(a,b);c.transform(.7071,.7071*sa,0,ca,0,0);c.shadowColor='#ff612d';c.shadowBlur=11;text(n.split('').join(' '),0,.24*scale,scale*.76,'#ffd19e');c.restore();if(i===0)glow(...project(x,z+3.5,1.6),scale*2.8,'#ff9a463c')})
+if(!home&&mode=='play'){if(path.length){c.fillStyle='#ffda96';for(let i=0;i<path.length;i+=2){let [x,y]=project(...path[i],.32);c.fillRect(x-2,y-2,4,4)}}
+let [x,y]=project(...g.p,2.18);text('▼',x,y,15);let i=goal();if(i>=0){let s=sites[i],[u,w]=project(s[0],s[1]+2,roof[i]?5.7:2.5);u=Math.max(54,Math.min(cw-54,u));w=Math.max(125,Math.min(ch-96,w));c.fillStyle='#112021ef';c.fillRect(u-44,w-17,88,25);text('◆ '+s[2],u,w,13,'#ffc385')}
+if(g.stage&&dist(g.e,g.p)<10)text('!',...project(...g.e,2.25),21,'#ff744b')}
+let rain=home?.6:g.rest?.12:g.stage>=1&&g.stage<3?1:.35;if(wind)wind.gain.value=.025+rain*.05;c.strokeStyle='#c0e9ef38';c.lineWidth=.85;c.beginPath();for(let i=1;i<cw*rain*.65;i++){let y=(i*347.94+clock*(380+i%9*21))%(ch+32),x=(i*143.7-y*.25+cw*2)%cw;c.moveTo(x,y);c.lineTo(x-3,y+13)}c.stroke();requestAnimationFrame(frame)}
+menu();requestAnimationFrame(frame)
+</script></body></html>

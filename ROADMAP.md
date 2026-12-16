@@ -1,0 +1,123 @@
+# ABSENT · Development roadmap
+
+All 73 selections are planned. A checkbox means the feature passes its release test in a shipped build. Early demonstrations stay unchecked until then. Versions indicate proposed order, with no fixed dates.
+
+## Creative commitments
+
+- Start on Day Zero in a fictional American county. Open quietly from the player’s chosen occupation. Keep the origin of an evolving infection uncertain. Seed different evolution paths and rare discoveries per campaign.
+- Use isometric 3D and stylised realism. Design for desktop first with touch controls, readable text and adjustable rendering. Let environmental audio carry quiet scenes. Reserve music for emotional turns.
+- Mix a custom lead with established playable survivors. Give major characters memories, agency, loyalties and contextual conversations. Allow minor survivors to gain that depth. Let tone, silence, witnesses and broken promises matter. Balance horror with affection, humour and hope.
+- Link authored chapters to a changing simulation. Use a restrained butterfly cue, delayed consequences and optional spoiler-safe chapter reviews. Require consent for time skips and resolve emergencies first. Show what changed during the gap. Let play continue after narrative endings.
+- Keep familiar landmarks and vary events, interiors, scarcity and factions. Track recently seen events, retire resolved stories and let places change while the player is away. Routine work runs automatically. Skills develop through practice and teaching.
+- Keep combat dangerous and consequential. Let players avoid it. Support reloadable Story mode and irreversible Survival saves with playable succession and inherited history. Communities can grow from a camp into independent societies or fall apart. Leadership stays optional. Judge actions through individual values.
+- Ship single-player first. Separate world data from display and input. Keep stable survivor IDs and versioned saves for future co-op.
+
+## 0.1 · One rainy morning
+
+A short, complete first chapter around a crossroads. Two occupations, four accessible interiors, one recurring relationship, a shelter upgrade, an infected encounter and two ways the final call can play out. Build the chapter before expanding the map.
+
+- [ ] **Character customisation** — Choose a name, jacket and starting occupation.
+- [ ] **Enterable buildings** — Walk inside each marked location and see the roof lift.
+- [ ] **Hidden butterfly effects** — Carry an early decision through a save and reveal its effect later.
+- [ ] **Nonviolent resolutions** — Finish the chapter without fighting.
+- [ ] **Stealth mechanics** — Move quietly past an infected survivor.
+- [ ] **Sound-based detection** — Draw attention by running or calling out.
+- [ ] **Cinematic conversations** — Frame the speaker and keep choices readable on touchscreens.
+- [ ] **Dynamic weather effects** — Transition between drizzle and a heavier shower.
+- [ ] **Offline play** — Complete a downloaded game with the network switched off.
+
+**Release checks** — Finish both openings. Walk through the same choice twice with different outcomes. Reload mid-chapter without losing inventory, trust or world state. Verify Story retry and Survival succession. Test touch and keyboard, portrait and landscape, audio off, and a no-network launch. Block release on a broken route, lost save or unreadable choice.
+
+## 0.2 · A different account
+
+Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.
+
+- [ ] **Secret storylines** — Unlock a side story by connecting two clues.
+- [ ] **Unreliable narrators** — Let evidence contradict a witness.
+- [ ] **Multiple narrative endings** — Carry different chapter outcomes into continuing play.
+- [ ] **Unsolved mysteries** — Leave at least one clue open to interpretation.
+- [ ] **Living radio network** — Update broadcasts as local events change.
+- [ ] **Personal secrets** — Let a disclosure change a relationship.
+- [ ] **Independent NPC ambitions** — A survivor pursues a goal while off screen.
+- [ ] **Conflicting loyalties** — A promise to one person strains another bond.
+- [ ] **Dynamic human encounters** — Vary the encounter with witnesses and reputation.
+- [ ] **Procedural character histories** — Generate consistent memories from a campaign seed.
+- [ ] **Interactive world map** — Track discovered places and changed routes.
+- [ ] **Spatial audio** — Locate an unseen source using headphones, with visual equivalents.
+- [ ] **Minimal HUD mode** — Hide routine information while keeping danger legible.
+
+## 0.3 · Staying alive
+
+Run a three-day expedition. Check recovery, stealth, scarce supplies and accessibility across both difficulties.
+
+- [ ] **Detailed injury system** — Track wound location, treatment and recovery.
+- [ ] **Mental health simulation** — Give stress, grief and support gradual effects.
+- [ ] **Food spoilage** — Track storage and elapsed time.
+- [ ] **Water purification** — Distinguish safe water and untreated supplies.
+- [ ] **Clothing system** — Simulate weather exposure and wear.
+- [ ] **Automatic routine management** — Handle routine needs with consent and available supplies.
+- [ ] **Survivor exhaustion** — Balance sleep, travel and rest.
+- [ ] **Scent tracking** — Give specialised infected a distinct tracking behaviour.
+- [ ] **Environmental threats** — Make a damaged location change route choices.
+- [ ] **Combat injuries and trauma** — Carry consequences into later scenes.
+- [ ] **Rare infected encounters** — Vary behaviour across campaign seeds.
+- [ ] **Custom difficulty settings** — Expose independent survival and accessibility options.
+
+## 0.4 · A place to stay
+
+Run a settlement through a shortage and leadership dispute, then leave it to govern itself.
+
+- [ ] **Animal companions** — Build trust and track needs.
+- [ ] **Romantic relationships** — Develop mutual adult relationships over time.
+- [ ] **Funerals and memorials** — Preserve memories after a death.
+- [ ] **Birthdays and celebrations** — Recognise milestones during quiet periods.
+- [ ] **Mentorship** — Teach skills through shared work.
+- [ ] **Farming and agriculture** — Plan crops and harvests.
+- [ ] **Livestock** — Balance feed and production.
+- [ ] **Electricity restoration** — Prioritise services with limited power.
+- [ ] **Trade networks** — Respond to shortages in nearby towns.
+- [ ] **Settler occupations** — Assign duties by skill and preference.
+- [ ] **Community laws** — Show different reactions to community rules.
+- [ ] **Elections and leadership changes** — Transfer leadership without ending play.
+- [ ] **Faction diplomacy** — Carry agreements across settlements.
+- [ ] **Settlement architectural expansion** — Expand living and working space.
+- [ ] **Community rebellions** — Let deep grievances cause a split.
+
+## 0.5 · The county changes
+
+Return to the same town after a season and verify that damage, resources and residents agree with the recap.
+
+- [ ] **Underground locations** — Connect a basement route to the street.
+- [ ] **Environmental destruction** — Keep changed structures across saves.
+- [ ] **Seasonal changes** — Alter scenery, food and travel.
+- [ ] **Dynamic wildlife** — Move populations in response to disturbance.
+- [ ] **Flooding and natural disasters** — Change routes and recovery priorities.
+- [ ] **Hunting and fishing** — Tie food availability to local populations.
+- [ ] **Vehicle maintenance** — Carry wear and fuel between journeys.
+
+## 0.6 · Public playtesting
+
+Test accessibility, save migration and recovery on desktop and mobile. Keep external reporting optional.
+
+- [ ] **Character-specific musical themes** — Change a motif as a relationship develops.
+- [ ] **Voice-acted major characters** — Record original performances and verify subtitle timing.
+- [ ] **Photo mode** — Pause safely and hide overlays.
+- [ ] **Original opening cinematics** — Match the introduction to the chosen start.
+- [ ] **Campaign statistics** — Keep a private end-of-chapter record.
+- [ ] **Jam bug reporting** — Offer voluntary recording after consent.
+- [ ] **Cloud saves** — Resolve conflicting saves without silent overwrites.
+- [ ] **Automatic game updates** — Offer updates at a safe checkpoint with rollback.
+- [ ] **Game soundtrack** — Release original tracks with credits.
+- [ ] **Community feedback system** — Accept opt-in feedback with a build identifier.
+
+## 1.0 and beyond · Legacy and shared worlds
+
+Validate long campaigns before opening creation tools and cooperative sessions. Co-op needs a separately hosted service.
+
+- [ ] **Family formation** — Track households and kinship through succession.
+- [ ] **Generational campaigns** — Follow descendants through changing communities.
+- [ ] **Time capsule system** — Find traces of previous survivors.
+- [ ] **New Game Plus** — Offer new conditions after an ending.
+- [ ] **Mod support** — Version and validate content packs.
+- [ ] **Scenario editor** — Export and replay a custom start.
+- [ ] **Future co-op** — Test two players reconnecting to the same world.
