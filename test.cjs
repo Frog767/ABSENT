@@ -94,3 +94,20 @@ third=true;for(let choice=0;choice<3;choice++){
 }
 `)
 console.log('All three Last Stop branches passed')
+run(`
+create();start();actions[0]();actions[0]()
+g.p=[-8,-7];g.stage=4;g.camp='Refuge';g.power=true;g.events=[];g.open=false
+interact();actions[1]()
+if(g.night||g.stage!==4)throw Error('unwanted time skip')
+interact();actions[0]()
+if(!g.night||g.broadcast)throw Error('private radio')
+map();if(!chart().includes('BUS'))throw Error('map')
+play()
+g.p=points[7].slice(0,2);interact();actions[0]()
+if(!read().photo)throw Error('post clue')
+g.p=points[4].slice(0,2);interact();actions[1]()
+if(g.dog||!g.noise||g.stage!==6)throw Error('spare key')
+interact();actions[0]()
+if(!read().dog)throw Error('second chance')
+`)
+console.log('Map, time skip, mailbox and spare key checks passed')

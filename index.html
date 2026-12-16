@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>ABSENT • The second shift</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>ABSENT • The Second Shift + Last Stop</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0e191d;color:#f2eee2;font:16px/1.45 Arial,sans-serif;overflow:hidden;touch-action:none;user-select:none}canvas,#shade,#ui{position:fixed;inset:0;width:100%;height:100%}#shade{pointer-events:none;background:radial-gradient(ellipse,transparent 44%,#05111b88)}#ui{pointer-events:none;padding:max(18px,env(safe-area-inset-top)) 5vw max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center}#ui>*{pointer-events:auto}#ui.menu{background:linear-gradient(90deg,#071216f5,#071216bb 31%,transparent 80%)}h1{font:normal clamp(48px,7.5vw,120px)/1 Georgia;letter-spacing:.17em;margin:18px 0 24px}h2{font:normal clamp(28px,4vw,44px)/1.06 Georgia;margin:10px 0 18px}p{color:#d0d9d4;margin:10px 0 20px;max-width:48ch}small,.k{font: bold 11px/1.5 monospace;letter-spacing:.17em;text-transform:uppercase;color:#ffbd82}button,input,select{color:inherit;background:#172729ea;border:1px solid #78918c70;border-radius:3px;padding:13px 17px;font:inherit;cursor:pointer;min-height:45px;touch-action:manipulation}button:hover,button:focus-visible{background:#365050;outline:1px solid #ffbf88}button.primary{background:#edb37d;color:#172325;font-weight:bold}button.primary:hover{background:#ffd1a6}button:disabled{opacity:.48}input,select{width:100%;margin:4px 0 10px;user-select:text}label{font-size:13px;color:#c4d3cc}option{background:#122022}.panel{width:min(510px,100%);max-height:94%;overflow:auto;touch-action:pan-y;padding:clamp(16px,3vw,32px);background:#0c191bf5;border-top:2px solid #e6aa77;box-shadow:0 12px 60px #0007}.choices{display:grid;gap:7px}.choices button{text-align:left}.row{display:flex;gap:7px;flex-wrap:wrap}.brand{width:fit-content}.brand .choices{max-width:255px}.brand p{font:italic 20px Georgia;color:#c5cdca;margin-bottom:36px}.tag{margin-top:28px;color:#a7b6b4;font:11px monospace;letter-spacing:.15em}.hud{position:absolute;top:max(14px,env(safe-area-inset-top));left:3%;max-width:70%;background:#091719d9;padding:12px 15px;border-left:2px solid #edb37d;font-size:14px}.hud div{font-size:12px;color:#c3d3d1;margin-top:4px}.pause{position:absolute;right:3%;top:max(14px,env(safe-area-inset-top))}.bar{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));right:3%;left:3%;display:flex;justify-content:center;gap:6px;pointer-events:none!important}.bar button{pointer-events:auto;font-size:14px;padding:10px}.bar .primary{min-width:115px}.notice{position:absolute;bottom:17%;align-self:center;background:#0c181cf2;padding:10px 16px;border-radius:3px;pointer-events:none!important;text-align:center}#ui.story{justify-content:flex-end;align-items:center;background:linear-gradient(transparent 28%,#091315a8)}.story .panel{width:min(690px,100%)}.story p{max-width:none;font:18px/1.45 Georgia}.story h2{font-size:27px;margin-bottom:12px}.story button{padding:10px 14px}.story .choices{gap:5px}
 @media(max-width:650px){#ui.menu{background:linear-gradient(0deg,#071216f7 2%,#071216cc 39%,transparent 89%);justify-content:flex-end;padding-bottom:7vh}h1{font-size:11vw}.brand p{font-size:17px;margin-bottom:24px}.bar button{font-size:12px;padding:7px}.hud{font-size:13px}.story p{font-size:16px}.panel{font-size:14px}.tag{margin-top:18px}}@media(max-height:530px){h1{font-size:43px;margin:8px 0}.brand p{margin:10px 0}.tag{display:none}.panel{padding:14px}p{margin:7px 0}.bar button{min-height:38px}.story p{font-size:15px}.story h2{font-size:22px}.hud{padding:5px 10px}}
@@ -121,6 +121,12 @@ function beam(a,b,w,k){for(let i=0;i<3;i++){let f=(p,s)=>p.map((q,j)=>q+(i==j?s*
 function mesh(){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);let n=v.length/6;v=[];return {b,n}}
 function draw(o){gl.bindBuffer(gl.ARRAY_BUFFER,o.b);for(let [i,name] of ['pos','col'].entries()){let a=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,i*12)}gl.drawArrays(gl.TRIANGLES,0,o.n)}
 const sites=[[-8,-8,'DINER',0xb45438],[8,-8,'CLINIC',0x4e8081],[-8,8,'GARAGE',0x996843],[8,8,'RELAY',0x5d7166]],lights=[]
+// Sky band and layered ridges
+for(let j=0;j<64;j++){
+ const a=(i,h,r=35)=>[Math.cos(i*Math.PI/32)*r,Math.sin(i*Math.PI/32)*r,h]
+ quad(a(j,-6),a(j+1,-6),a(j+1,80),a(j,80),0xcccccc)
+}
+const heavens=mesh()
 box(0,0,-.1,80,80,.09,0x374b43)
 for(let i=0;i<4200;i++){let x=rand()*62-31,z=rand()*62-31;box(x,z,0,rand()*.55,rand()*.3,rand()*.09,rand()<.5?0x49594a:0x243f38)}
 for(let t=0;t<2;t++){
@@ -130,12 +136,7 @@ for(let i=-30;i<31;i++){if(Math.abs(i)>3){for(let a of [-1,1]){slab(a*2.79,i,.13
 for(let j=0;j<8;j++)slab(rand()*5.5-2.75,i+rand(),.125,.05+rand()*.4,.02+rand()*.12,rand()<.5?0x465257:0x303a3d)}
 for(let a of [-1,1])for(let j=-2;j<3;j++)slab(j*.85,3.65*a,.14,.4,1,0xa1aba3)
 }
-// Sky band and layered ridges
-for(let j=0;j<64;j++){
- const a=(i,h,r=35)=>[Math.cos(i*Math.PI/32)*r,Math.sin(i*Math.PI/32)*r,h]
- quad(a(j,-6),a(j+1,-6),a(j+1,80),a(j,80),0xcccccc)
-}
-const heavens=mesh()
+
 for(let i=0;i<100;i++){
  const a=i*.06283,r=31+rand()*4
  cone(39*Math.sin(a),39*Math.cos(a),-2,4+rand()*3,6+rand()*9,0x354946,8)

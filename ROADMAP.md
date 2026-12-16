@@ -32,7 +32,11 @@ A short, complete first chapter around a crossroads. Two occupations, four acces
 
 Third-person controls and three neural character voices are in the prototype. Verify phone performance, camera clearance and subtitle pacing before signing off.
 
-## 0.2 follow-up · A different account
+## 0.3 · Last Stop
+
+The playable second chapter adds a voluntary time jump, an eastern bus turnout, Penny, a tunable receiver, three outcomes and a fourth voice. The town map shows heading and routes. The graphics update adds a new character model, more roadside detail and wet road reflections. The full simulation goals below remain open.
+
+## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.
 
@@ -50,7 +54,7 @@ Replay the chapter from another perspective. Confirm that secrets survive loadin
 - [ ] **Spatial audio** — Locate an unseen source using headphones, with visual equivalents.
 - [ ] **Minimal HUD mode** — Hide routine information while keeping danger legible.
 
-## 0.3 · Staying alive
+## After Last Stop · Staying alive
 
 Run a three-day expedition. Check recovery, stealth, scarce supplies and accessibility across both difficulties.
 

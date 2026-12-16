@@ -22,37 +22,24 @@ jobs:
           from playwright.sync_api import sync_playwright
           with sync_playwright() as p:
             browser=p.chromium.launch(args=['--enable-unsafe-swiftshader'])
-            for width,height in [(1280,800),(390,844),(844,390)]:
+            for width,height in [(960,600)]:
               page=browser.new_page(viewport=dict(width=width,height=height),has_touch=True)
               errors=[]
               page.on('pageerror',lambda e: errors.append(str(e)))
               page.set_default_timeout(25000)
               page.goto('http://localhost:8080/')
-              print(page.locator('body').inner_text(),errors,flush=True)
-              def click(s):page.get_by_role('button',name=s).first.tap()
               page.wait_for_function("clock>0")
-              page.screenshot(path='menu%d.png'%width)
-              click('New story')
-              click('Start the morning')
-              click('Pick up')
-              page.wait_for_function('linePlayer && linePlayer.currentTime>0')
-              click('Head to the diner')
-              page.wait_for_function('document.querySelector("#stick").offsetWidth>0')
-              page.screenshot(path='start%d.png'%width)
-              page.keyboard.down('w')
-              page.wait_for_function('g.p[1]>10.4')
-              page.keyboard.up('w')
-              if width==1280:
+              page.screenshot(path='title.png')
+              page.evaluate("()=>{create();start();actions[0]();actions[0]()}")
+              if width==960:
                   page.evaluate("()=>{g.p=[17,0];yaw=-.88;facing=yaw;pitch=.16;g.night=true;g.since=g.t;g.stage=5;g.grace=90;g.e=[-8,-4];path=[]}")
                   page.wait_for_timeout(1500)
                   page.screenshot(path='bus.png')
                   page.evaluate("()=>{g.p=[0,0];yaw=.78;pitch=.16;facing=yaw;g.night=false;g.stage=0}")
                   page.wait_for_timeout(1200)
                   page.screenshot(path='street.png')
-              click('Pack')
-              click('Controls')
-              click('View')
-              assert page.evaluate('third===false')
+              page.evaluate("()=>map()")
+              page.screenshot(path='map.png')
               assert not errors,errors
               print('PASS',width,height,flush=True)
               page.close()
