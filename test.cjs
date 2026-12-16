@@ -16,7 +16,9 @@ function constRoute(){
  for(let [x,z] of plan){
   for(let j=0;j<30&&dist(g.p,[x,z])>.06&&mode==='play';j++){
    const a=x-g.p[0],b=z-g.p[1],r=32/Math.hypot(a,b)
+   if(g.foes.some(f=>f.hp&&dist(f.p,g.p)<1.95)&&!g.cool&&g.stam>14){fight();g.quiet=true}
    pad.onpointermove(event(50-a*r,50-b*r));update(.03)
+   if(mode==="story"&&g.hp<3&&g.grace===4){actions[1]();g.quiet=true;pad.onpointerdown(event(50,50))}
   }
  }
  pad.onpointerup(event(50,50))
@@ -111,3 +113,22 @@ interact();actions[0]()
 if(!read().dog)throw Error('second chance')
 `)
 console.log('Map, time skip, mailbox and spare key checks passed')
+run(`
+create();start();actions[0]();actions[0]()
+zoom(12);if(boom!==7)throw Error('zoom')
+zoom(-12);if(boom!==2.8)throw Error('zoom min')
+g.p=[0,0];g.quiet=false;sprint();if(pace()<6)throw Error('run')
+keys.w=true;update(.05);keys={};if(g.stam===100)throw Error('drain')
+sneak();if(pace()>2||g.run)throw Error('quiet')
+if(sight([-8,-7],[-12,-7]))throw Error('see through wall')
+g.foes[0].p=[0,1];fight();if(!g.foes[0].wait)throw Error('strike')
+g.cool=0;fight();if(g.foes[0].hp)throw Error('down')
+g.cool=0;dodge();if(!g.evade)throw Error('dodge')
+for(let i=1;i<districts.length;i++){
+ travel(i);actions[1]();cx=g.p[0];cz=g.p[1];stream()
+ if(cells.size!==9||here().site!==i||!clear(...g.p)||!clear(...crate()))throw Error('stream '+i)
+ g.p=crate();interact();actions[0]();if(!read().found[here().key])throw Error('crate')
+}
+travel(0);actions[1]();if(dist(g.p,[0,0])||clear(2501,0))throw Error('boundary')
+`)
+console.log('County streaming, supplies, movement, stealth and combat passed')

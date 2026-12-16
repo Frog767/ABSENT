@@ -1,0 +1,62 @@
+name: County browser tests
+on:
+  push:
+    branches: [county-04]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node test.cjs
+      - run: |
+          pip install playwright
+          python -m playwright install chromium
+          python -m http.server 8080 &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+            browser=p.chromium.launch(args=['--enable-unsafe-swiftshader'])
+            for w,h in [(390,844),(844,390),(1000,640)]:
+              page=browser.new_page(viewport=dict(width=w,height=h),has_touch=True)
+              errors=[]
+              page.on('pageerror',lambda e: errors.append(str(e)))
+              page.set_default_timeout(45000)
+              page.goto('http://localhost:8080/')
+              ev=page.evaluate
+              def tap(name):page.get_by_role('button',name=name).first.tap()
+              def snap(n):
+                page.wait_for_timeout(900)
+                page.screenshot(path=n+str(w)+'.png')
+              page.wait_for_function('clock>0')
+              ev('()=>{create();start();actions[0]();actions[0]();g.grace=500;g.p=[0,0];yaw=.78;pitch=.18;gaitAngle=facing=yaw}')
+              snap('town')
+              if w==390:
+                tap('Sprint')
+                assert ev('g.run')
+                tap('Sneak')
+                assert ev('g.quiet&&!g.run')
+                tap('Strike')
+                assert ev('g.noise>0')
+                tap('Pack')
+                tap('Controls')
+                tap('Camera +')
+                assert ev('boom>4.1')
+                ev('()=>{play();county()}')
+                snap('county')
+              if w!=844:
+                ev('()=>{travel(2);actions[1]();g.grace=500;pitch=.16;yaw=here().x>g.p[0]?3.92:2.36;gaitAngle=facing=yaw}')
+                snap('hill')
+              assert not errors,errors
+              print('PASS',w,flush=True)
+              page.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: '*.png'
