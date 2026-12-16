@@ -121,8 +121,8 @@ g.p=[0,0];g.quiet=false;sprint();if(pace()<6)throw Error('run')
 keys.w=true;update(.05);keys={};if(g.stam===100)throw Error('drain')
 sneak();if(pace()>2||g.run)throw Error('quiet')
 if(sight([-8,-7],[-12,-7]))throw Error('see through wall')
-g.foes[0].p=[0,1];fight();if(!g.foes[0].wait)throw Error('strike')
-g.cool=0;fight();if(g.foes[0].hp)throw Error('down')
+g.foes[0].p=[0,1];fight();for(let i=0;i<6;i++)update(.02);if(!g.foes[0].wait)throw Error('strike')
+fight();for(let i=0;i<18;i++)update(.02);if(g.foes[0].hp)throw Error('down')
 g.cool=0;dodge();if(!g.evade)throw Error('dodge')
 for(let i=1;i<districts.length;i++){
  travel(i);actions[1]();cx=g.p[0];cz=g.p[1];stream()
@@ -159,3 +159,27 @@ for(let x of [-2500,0,2500])for(let z of [-2500,0,2500]){
 }
 `)
 console.log('Edges and traveler interactions passed')
+run(`
+const priorSave=JSON.stringify(read())
+function ticks(n){for(let i=0;i<n&&mode==='play';i++)update(.02)}
+for(let n of [1,3]){
+ training(n)
+ let first=null
+ for(let j=0;j<800&&mode==='play';j++){update(.02);if(g.hp<3&&!first)first=g.t}
+ console.log('Stationary vs',n,'first contact',first,'end',g.t)
+ if(!first||mode!=='result'||g.hp!==0)throw Error('pressure')
+}
+training(1);while(!g.foes[0].wind&&g.t<5)ticks(1)
+if(!g.foes[0].wind)throw Error('no tell')
+fight();ticks(7);fight();ticks(55)
+if(mode!=='result'||g.hp!==3||g.hits!==2)throw Error('counter')
+training(3);ticks(44);keys.s=1;keys.shift=1;ticks(85)
+console.log('Breakaway',g.p, g.hp, g.foes.map(f=>dist(f.p,g.p)))
+if(g.hp!==3||g.p[1]<9)throw Error('escape')
+training(1);g.p=[-8,-3.5];let pursuer=g.foes[0];pursuer.p=[-4,-8];pursuer.seen=g.p.slice()
+keys.w=1;ticks(50);keys={};ticks(50)
+console.log('Diner escape',g.p,g.hp,pursuer.p)
+if(nearby()!==0||g.hp!==3)throw Error('diner')
+save();if(JSON.stringify(read())!==priorSave)throw Error('drill save')
+`)
+console.log('Encounter checks passed')
