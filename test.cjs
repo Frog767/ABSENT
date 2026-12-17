@@ -817,3 +817,133 @@ run(`{
  if(fail.length||results.length!==72)throw Error('door group pursuit')
  console.log('All 72 group pursuits through the four town entrances passed')
 }`)
+
+run(`{
+ for(const hz of [40,60,90])for(const quiet of [false,true]){
+  create(true);start(true)
+  g.p=[8,-7.2];g.quiet=quiet
+  g.foes.forEach((f,i)=>{
+   f.p=[[3.6,-7.2],[12.4,-7.2],[1,-7.2],[1,-7.95]][i]
+   f.home=f.p.slice()
+   f.angle=Math.PI;f.alert=f.wait=0
+  })
+  interact()
+  for(let i=0;i<hz*.58;i++)update(1/hz)
+  const marks=g.foes.map(f=>!!f.checking)
+  if(marks.some((x,j)=>x!==(!quiet&&j<2)))throw Error('wall attenuation')
+  if(!quiet){
+   interact();g.quiet=true;g.p=[8.35,-8.4]
+   for(let i=0;i<hz*.75;i++)update(1/hz)
+   if(g.foes.slice(0,2).some(f=>dist(f.seen,[8,-7.2])>.001))throw Error('silent location leaked')
+  }
+ }
+}`)
+
+run(`{
+ function chooseOption(pattern){
+  const opts=[...ui.innerHTML.matchAll(/data-i="(\\d+)">([^<]+)/g)]
+  const idx=opts.find(o=>pattern.test(o[2]))
+  if(!idx||!actions[idx[1]])throw Error(pattern+' unavailable '+mode+' '+ui.innerHTML.slice(0,320))
+  actions[idx[1]]()
+ }
+ for(let job of [0,1]){
+  create(true);$('job').selectedIndex=job;start(true)
+  // Skip the walk to the garage to isolate resources from random encounters.
+  g.p=[-8,9]
+  interact()
+  for(let j=0;j<95&&mode==='play';j++)update(.02)
+  chooseOption(/Take scrap/);chooseOption(/Take scrap/);chooseOption(/Take fuse/);chooseOption(/Leave/)
+  g.p=[-8,-7.1];interact();chooseOption(/Fit rain/);chooseOption(/Search pantry/)
+  while(g.free.stock[0].food)chooseOption(/Take tinned/)
+  while(g.free.stock[0].water)chooseOption(/Take clean/)
+  chooseOption(/Back to diner/)
+  for(let n=0;n<9;n++){
+   if(g.free.lastRun!==dayNumber()&&g.food)chooseOption(/Give June a meal/)
+   chooseOption(/Shared locker/)
+   while(g.free.store.food)chooseOption(/Take tinned/)
+   while(g.free.store.water)chooseOption(/Take clean/)
+   chooseOption(/Back to diner/)
+   if(g.hunger>=63&&g.food){pack();chooseOption(/Eat/);interact()}
+   if(g.thirst>=50&&g.water){pack();chooseOption(/Drink/);interact()}
+   chooseOption(/Sleep 8/)
+   save();menu();actions[0]();interact()
+  }
+  if(dayNumber()!==4||g.stage||g.dead||g.free.nextRain<=g.free.minutes)throw Error('3 days')
+ }
+}`)
+console.log('Muffled group hearing, silent repositioning and both jobs surviving three days with nine reloads passed')
+
+run(`{
+ const savedStory=JSON.stringify(read())
+ for(let run=0;run<36;run++){
+  create(true);start(true)
+  const slots=g.free.rounds
+  if(new Set(slots).size!==9)throw Error('visitor permutation')
+  const visits=slots.map(()=>0)
+  for(let day=1;day<=9;day++){
+   const today=slots.map((_,i)=>onRounds(i,day))
+   if(today.filter(Boolean).length!==5)throw Error('crowded county')
+   today.forEach((here,i)=>{
+    if(here)visits[i]++
+    else if(!onRounds(i,day+1))throw Error('missed trade for two days')
+   })
+  }
+  if(visits.some(n=>n!==5))throw Error('shift imbalance')
+ }
+ g.free.rounds=[0,1,2,6,3,4,5,7,8];g.water=1
+ const travelTo=i=>{
+  g.foes.forEach(f=>f.hp=0);travel(i);actions[1]()
+  if(here().site!==i)throw Error('travel failed')
+ }
+ g.p=traveler();interact();actions[0]();actions[0]()
+ if(!g.deals[0]||g.water)throw Error('Cal not met')
+ travelTo(3)
+ const site=here()
+ g.p=crate()
+ if(traveler()||canTalk()||fieldVerb()!=='Crate')throw Error('ghost trader')
+ trade()
+ if(mode!=='play')throw Error('empty trade')
+ searchBox()
+ if(!ui.innerHTML.includes('Back tomorrow. — Ruth'))throw Error('missed note')
+ actions[0]()
+ if(!g.found[site.key]||!g.events.at(-1).includes('Ruth'))throw Error('missing cache')
+ const savedOrder=String(g.free.rounds)
+ menu();actions[0]()
+ if(traveler()||String(g.free.rounds)!==savedOrder)throw Error('reload changed shift')
+ travelTo(0);travelTo(3)
+ if(traveler())throw Error('travel rerolled site')
+ g.free.minutes=1439.99;advanceField(.02);save();menu();actions[0]()
+ if(traveler()||!onRounds(3))throw Error('arrival in full view')
+ g.p=[320,1024];advanceField(.02);g.p=[256,1024]
+ if(!traveler())throw Error('new shift missing')
+ g.p=traveler();let count=g.kits
+ interact();actions[0]();actions[0]()
+ if(!g.deals[3]||g.kits-count!==3)throw Error('lost Cal delivery')
+ menu();actions[0]();g.p=traveler();interact();actions.at(-1)()
+ if(g.kits-count!==3)throw Error('duplicate aid')
+ g.free.minutes=2879.99;advanceField(.02)
+ if(!traveler())throw Error('departed in front of player')
+ travelTo(0);travelTo(3)
+ if(traveler())throw Error('late departure')
+ g.free.minutes=432;g.free.rounds=null
+ prepare()
+ if(!traveler()||!g.deals[3]||!g.found[site.key])throw Error('visitor save migration')
+ for(let i=0;i<9;i++){
+  travelTo(i)
+  for(let day=1;day<=9;day++){
+   g.free.minutes=(day-1)*1440+432
+   const p=traveler()
+   if(!!p!==onRounds(i,day))throw Error('wrong person at '+i)
+   if(p){
+    g.p=p
+    if(!clear(...p)||!canTalk()||atBox())throw Error('masked encounter '+i)
+   }
+  }
+ }
+ if(JSON.stringify(read())!==savedStory)throw Error('visitor wrote story')
+ for(let t of [0,240,1200,1440])if(fieldDusk(t)!==1)throw Error('night')
+ for(let t of [432,720,1065])if(fieldDusk(t)!==0)throw Error('day')
+ for(let t of [360,1110])if(Math.abs(fieldDusk(t)-.5)>.001)throw Error('twilight')
+ menu()
+}`)
+console.log('Saved visitor rotations, quiet stops, midnight continuity, delayed Cal/Ruth trade and dusk passed')

@@ -300,6 +300,29 @@ jobs:
               tap('Take dressing')
               tap('Leave')
               assert ev("mode==='play' && g.kits===1 && g.free.stock[1].kits===2 && !read() && gl.getError()===0")
+              if w==390:
+                ev('''()=>{
+                  g.foes.forEach(f=>f.hp=0);g.free.rounds=[0,1,2,6,3,4,5,7,8]
+                  g.deals[0]=true;travel(3);actions[1]();g.p=crate()
+                  g.free.minutes=1110;g.foes.forEach(f=>f.wait=10)
+                  yaw=0;g.p[1]+=1.5;paintStep(20)
+                }''')
+                assert ev("!traveler() && !canTalk() && fieldVerb()==='Crate'")
+                snap('quiet')
+                tap('Crate')
+                ev("()=>{for(let j=0;j<15;j++)paintStep(105)}")
+                assert ev("ui.innerHTML.includes('Back tomorrow. — Ruth')")
+                tap('Take supplies')
+                ev('''()=>{
+                  travel(0);actions[1]();advanceField(480);g.foes.forEach(f=>f.hp=0)
+                  travel(3);actions[1]();g.p=traveler();g.p[1]+=1.15
+                  g.foes.forEach(f=>f.wait=10);paintStep(20)
+                }''')
+                assert ev("canTalk() && !atBox() && g.found[here().key]")
+                snap('return')
+                tap('Talk')
+                tap('Deliver Cal')
+                assert ev("g.deals[3] && read(wildSlot).deals[3] && gl.getError()===0")
               ev("()=>{localStorage.setItem(slot,JSON.stringify({name:'Test'}));menu()}")
               assert ev("""()=>Array.from(document.querySelectorAll('.brand button')).every(b=>{
                 const r=b.getBoundingClientRect()
