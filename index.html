@@ -501,7 +501,7 @@ function linesFor(t,s){
  default:return []
  }
 }
-function show(m,html,buttons=[]){look=null;release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">THE SECOND SHIFT  +  LAST STOP &nbsp; / &nbsp; 0.5 · AFTERSHOCK</div>':'')+'</section>'}
+function show(m,html,buttons=[]){look=null;release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">THE SECOND SHIFT  +  LAST STOP &nbsp; / &nbsp; 0.5.1 · AFTERSHOCK</div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6].includes(id))return
@@ -618,7 +618,7 @@ function verb(){if(g.drill)return 'Restart';if(!atBox()&&canTalk())return "Talk"
 let lastHUD=''
 function hud(){let h='<div class="hud"><small>Day 0 · '+time()+' &nbsp; '+(g.night?'Last Stop':g.stage==4?'Aftermath':'')+'</small><br>'+objective()+'<div>'+g.name+' &nbsp; '+('♥'.repeat(g.hp)+'♡'.repeat(3-g.hp))+' · '+(g.quiet?'Sneaking':running()?'Sprint':'Walk')+(g.noise>0?' · Heard!':'')+'</div></div><div class="pause"><button data-i="0">Pack</button><br><button data-i="4">Map</button></div><div class="bar"><button data-i="1">'+(g.quiet?'Stand':'Sneak')+'</button><button data-i="2">'+(g.run?'Walk':'Sprint')+'</button><button data-i="6">Dodge</button><button data-i="5" style="background:#71382e">Strike</button><button class="primary" data-i="3">'+verb()+'<span class="shortcut"> [E]</span></button><button data-i="4">Map</button></div>'+(until>clock?'<div class="notice">'+msg+'</div>':'');if(h!==lastHUD){ui.innerHTML=h;lastHUD=h}}
 function time(){let n=g.night?1112+Math.floor((g.t-g.since)/6):432+Math.floor(g.t/6)+(g.rest?120:0);return String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
-function play(){prepare();walking=false;g.speed=0;look=null;silence();release();pad.hidden=false;mode='play';ui.className='';lastHUD='';path=[];keys={};actions=[pack,sneak,sprint,interact,map,fight,dodge];save();if(blocked)notice('Local saves unavailable in this browser');hud()}
+function play(){followDistance=0;prepare();walking=false;g.speed=0;look=null;silence();release();pad.hidden=false;mode='play';ui.className='';lastHUD='';path=[];keys={};actions=[pack,sneak,sprint,interact,map,fight,dodge];save();if(blocked)notice('Local saves unavailable in this browser');hud()}
 function sneak(){g.run=false;g.quiet=!g.quiet}
 function call(){pulse();g.noise=4;note(540,.8);notice('Your voice carries across the street.')}
 function chart(){
@@ -677,12 +677,14 @@ let point=p=>p.map(n=>Math.round(n*2)/2),id=p=>p.join(),q=[point(g.p)],from=new 
 for(let i=0;i<q.length;i++){let a=q[i];if(dist(a,[x,z])<dist(best,[x,z]))best=a;if(dist(best,[x,z])<.3)break
 for(let [u,w] of [[.5,0],[0,.5],[-.5,0],[0,-.5]]){let b=[a[0]+u,a[1]+w];if(Math.abs(b[0])<52&&Math.abs(b[1])<52&&!from.has(id(b))&&clear(...b)){from.set(id(b),a);q.push(b)}}}
 path=[];while(best){path.unshift(best);best=from.get(id(best))}}
-function update(dt){advanceDog(dt);g.t+=dt;g.grace-=dt;g.noise-=dt;let p=g.p,x=+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),z=+(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0),dx=z+x,dz=z-x
+function readDirection(){let p=g.p,x=+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),z=+(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0),dx=z+x,dz=z-x
 let speed=1
 if(!x&&!z){dx=stick.y+stick.x;dz=stick.y-stick.x;speed=Math.min(1,Math.hypot(stick.x,stick.y))}
-if(third)yaw+=dt*2.25*((keys.r?1:0)-(keys.q?1:0))
+
 let angle=third?yaw:Math.PI/4,rx=(dx-dz)*.5,rz=(dx+dz)*.5
 dx=rx*Math.cos(angle)+rz*Math.sin(angle);dz=-rx*Math.sin(angle)+rz*Math.cos(angle)
+return {dx,dz,speed}}
+function update(dt){advanceDog(dt);g.t+=dt;g.grace-=dt;g.noise-=dt;if(third)yaw+=dt*2.25*((keys.r?1:0)-(keys.q?1:0));let p=g.p,{dx,dz,speed}=readDirection()
 if(speed&&Math.hypot(dx,dz)>.001){g.moveAngle=Math.atan2(-dx,-dz);if(g.swing<.12)facing=g.moveAngle}
 while(path.length&&dist(p,path[0])<.65)path.shift()
 let len=Math.hypot(dx,dz),old=p.slice()
@@ -862,7 +864,7 @@ function penny(x,z,angle,m){
 function glow(x,y,r,color){let a=c.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,color);a.addColorStop(1,'transparent');c.fillStyle=a;c.fillRect(x-r,y-r,r*2,r*2)}
 function text(s,x,y,size,col='#fff2d5'){c.fillStyle=col;c.font='bold '+size+'px monospace';c.textAlign='center';c.fillText(s,x,y)}
 let dynamic=gl.createBuffer(),last=performance.now()
-let gaitAngle=0,stepAt=0
+let gaitAngle=0,stepAt=0,followDistance=0
 function frame(now){let dt=Math.max(0,Math.min(.115,(now-last)/1000));last=now;clock+=dt
  let slices=Math.ceil(dt/.025)
  for(let n=0;n<slices&&mode==='play';n++)update(dt/slices)
@@ -890,6 +892,9 @@ if(home){
   let x=cx+si*r*ca,z=cz+co*r*ca
   if(sites.some(([a,b])=>Math.max(Math.abs(a-x),Math.abs(b-z))<3.22&&Math.max(Math.abs(a-cx),Math.abs(b-cz))>3.3)){offset=Math.max(2.3,r-.1);break}
  }
+ // Retract at once near walls and ease back out after corners.
+ if(followDistance>0&&offset>followDistance)offset=followDistance+(offset-followDistance)*(1-Math.exp(-dt*8))
+ followDistance=offset
 }
 stream();gl.uniform4f(loc('eye'),co,si,eyeY,offset);gl.uniform1f(loc('phase'),clock)
 gl.uniform4f(cam,cx,cz,2*scale/cw,2*scale/ch);gl.uniform2f(tilt,ca,sa);gl.uniform2f(loc('pixels'),W.width,W.height);gl.uniform2f(loc('hero'),...(g?g.p:[99,99]))
@@ -1141,7 +1146,7 @@ function targetForStrike(){
  return choice
 }
 function fight(){
- if(g.cool>.001){g.queue='strike';g.buffer=.32;return}
+ if(g.cool>.001){g.queue='strike';g.buffer=.41;return}
  if(g.stam<11)return notice('Catch your breath')
  let f=targetForStrike()
  g.chain=(g.chain||0)+1;g.swing=.34;g.cool=.355;g.stam-=11;g.run=false;g.quiet=false
@@ -1160,11 +1165,13 @@ function connect(){
  if(!f.hp)f.fall=.51
  note(62,.2,.13);note(174,.075,.04)
 }
-function dodge(){
- if(g.evade||g.swing>.245){g.queue='dodge';g.buffer=.22;return}
+function dodge(queued=false){
+ const {dx,dz}=readDirection()
+ let a=queued?g.dodgeDir:Math.hypot(dx,dz)>.001?Math.atan2(-dx,-dz):facing+Math.PI
+ if(g.evade||g.swing>.245){g.dodgeDir=a;g.queue='dodge';g.buffer=.31;return}
  if(g.stam<18)return notice('Catch your breath')
  g.queue=null;g.swing=0;g.impact=false;g.stam-=18;g.cool=.31;g.evade=.27;g.run=false
- let a=walking?(g.moveAngle??facing):facing+Math.PI
+
  g.dash=[-Math.sin(a),-Math.cos(a)]
 }
 function running(){return !g.quiet&&(g.run||keys.shift)&&g.stam>1&&!g.tired}
@@ -1248,7 +1255,7 @@ function live(dt){
  for(let k of ['cool','swing','evade','tired','flash','wound','buffer'])g[k]=Math.max(0,(g[k]||0)-dt)
  if(g.impact&&g.swing<=.245)connect()
  if(g.queue&&g.buffer>0){
-  if(g.queue==='dodge'&&!g.evade&&g.swing<=.245)dodge()
+  if(g.queue==='dodge'&&!g.evade&&g.swing<=.245)dodge(true)
   else if(!g.cool)fight()
  }
  if(g.evade)step(g.p,g.dash[0]*dt*7.6,g.dash[1]*dt*7.6)
@@ -1256,7 +1263,7 @@ function live(dt){
  if(walking&&running()){g.stam=Math.max(0,g.stam-15*dt);if(g.stam<=2){g.tired=2;g.run=false;notice('Out of breath')}}
  else if(!g.cool)g.stam=Math.min(100,g.stam+dt*(Math.max(g.hunger,g.thirst)>75?5:15))
  if(g.stam<25&&clock>breath){note(89,.25,.024);breath=clock+.73}
- if(dist(g.p,g.foes[0].home)>54)spawn()
+ if(!g.drill&&dist(g.p,g.foes[0].home)>54)spawn()
  for(let f of g.foes){infected(f,dt);if(mode!=='play')return}
  if(g.drill&&g.foes.every(f=>!f.hp)&&g.foes.every(f=>!f.fall))score(true)
 }
