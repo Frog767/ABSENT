@@ -72,6 +72,12 @@ A search near the diner could finish close to a patrol point on the other side o
 
 Next, check pursuit when one attacker loses sight at a corner and another can still see the player. A 60 Hz simulation with one infected starting eight metres ahead measured 7.6 steps per second for the runner (variant 1). During a successful charge, all four variants moved 0.38–0.46 m before the bite while their leg cycle stayed still. For the next animation pass, tune stride length for speed and animate the lunge and recovery without changing collision timing. Keep the clean Breakaway and Hush routes and the full sprint dodge intact. On a physical phone, check the Dodge cue and the feel of releasing the stick before Counter.
 
+## 0.6.5 · Pursuit
+
+Infected now take longer strides at speed and step through a rush. Their arms and torso load, reach and settle independently of collision timing. A runner covering 4.18 m/s now takes about 3.8 steps per second, down from 7.6. When the first direction of a search is blocked, the infected tries the other side and then straight ahead. The diner test compares two hidden positions while a second infected has a clear view. Only the witness changes its route.
+
+Next, check group pursuit at the bus and how runners rejoin after a missed flank. The existing timing tests cover dodging, a clean counter, body clearance and withdrawal. Keep those timings and the no-kill drills intact. In the portrait Chromium capture, the backpack hid much of a head-on rush. The warning ring and Dodge cue remained visible. Check an offset approach and physical phone performance next.
+
 ## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.

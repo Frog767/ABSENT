@@ -1,4 +1,4 @@
-# ABSENT 0.6.4 · Low Light
+# ABSENT 0.6.5 · Low Light
 
 A short, standalone third-person survival mystery with optional isometric view. The rain has just started in Blackwater County. Your sister has seen a truck that disappeared after your father’s funeral.
 
@@ -37,7 +37,7 @@ You need room to get sideways. An early dodge or a backstep can keep you safe, b
 
 ## Low Light
 
-The original low-poly characters now use a 13-bone skeleton with joint blending. Their stride follows the distance they cover. Watch for the limp when injured, the raised guard at close range and the change in posture before a rush. Nearby infected may investigate a disturbance together. Some curve around you while they have a clear view. Once you break sight, stay quiet and change direction as they investigate your last position.
+The original low-poly characters now use a 13-bone skeleton with joint blending. The faster infected take longer strides. Watch their shoulders draw back and their knees bend just before a rush. A missed lunge leaves them leaning forward as they recover. Watch for the limp when injured, the raised guard at close range and the uneven gait of the slower infected. Nearby infected may investigate a disturbance together. Some curve around you while they have a clear view. Once you break sight, stay quiet and change direction. An infected searching your last position can check the other side of a corner if a wall blocks its first sweep.
 
 ## Getting around
 
