@@ -1,4 +1,4 @@
-# ABSENT 0.7 · Open survival
+# ABSENT 0.7.1 · Open survival
 
 A third-person survival game set in Blackwater County, with an optional isometric view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -13,6 +13,7 @@ Keep the voices folder beside index.html. Open index.html in a modern desktop br
 Start at Red Pine Diner. You can stay with June or go straight out into the county. The town map offers walking routes when you want them. The original voiced mystery has its own **New story** and **Continue story** options. Each mode has a separate local save. A new run replaces only its own slot.
 
 - Tap **Diner → Search pantry**. Take what you need. Individual items stay gone, including after a reload. Search seven other locations in town. Heavier packs burn through sprint stamina faster. Put spare items in the shared locker.
+- In the field, stand still and tap **Search** or **Crate**. Rummaging takes about three quarters of a second. **Sneak** first to open things more quietly at half speed. The infected can hear a latch through a nearby wall and come to the place they heard it. Move, attack or tap **Stop** to cancel. The diner pantry is instant. The inventory panel pauses the world.
 - Give June a bottle or a meal. She chooses a run based on your injuries, the locker and the rain filter. She goes out once a day and returns after 90 game minutes. Check the locker and the journal. Helping her again improves the return. Her trips are simulated offscreen.
 - Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
 - One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
@@ -78,7 +79,7 @@ Watch the green stamina bar. Running, dodging, shoving and striking drain it. Br
 
 ## County trips
 
-Choose **Map → County** at the crossroads. Outside town, Map opens the county directly. Set a compass destination or use Travel now to skip the journey. Time and thirst advance. Find the amber crate and approach a walking survivor at each named stop. Try talking to Cal near the diner before heading to South Mill. County encounters are text only. To return to the main story, travel to Four Corners.
+Choose **Map → County** at the crossroads. Outside town, Map opens the county directly. Set a compass destination or use Travel now to skip the journey. Time and thirst advance. In open survival, break contact before skipping a journey. Find the amber crate and approach a walking survivor at each named stop. Try talking to Cal near the diner before heading to South Mill. County encounters are text only. Travel to Four Corners to get back to town.
 
 The 5 km × 5 km world generates nearby 64 m cells as you move. There are nine named stops. Outlying terrain uses repeated woodland and roadside layouts. Only the central buildings have story interiors. Infected are simulated around the player and repopulate on long journeys. The existing two chapters are still set around the original junction.
 
@@ -98,6 +99,6 @@ Upload the extracted files to the root of the chosen repository, keeping index.h
 
 ## Development
 
-The single HTML entry point contains styles, procedural geometry, GLSL shaders, narrative state, movement, sound and input. Run `node test.cjs` from this folder for eight story combinations, travel, reload, shelter, death and all three Last Stop outcomes. Survival tests cover local stock, June’s delayed return, the filter, sleep and isolated saves. Additional checks cover the skeleton, attack reach, stamina, visibility, walls and drill save isolation. The footwork tests include a 120 ms lead between steering and dodging, queued counters in both camera modes, and infected finding their way back through the diner entrance after a search. The test harness simulates pointer input and stubs browser, speech and rendering APIs. Test in real browsers before a public release, especially mobile Safari, small-screen controls, WebGL availability, storage, sound and performance.
+The single HTML entry point contains styles, procedural geometry, GLSL shaders, narrative state, movement, sound and input. Run `node test.cjs` from this folder for eight story combinations, travel, reload, shelter, death and all three Last Stop outcomes. Survival tests cover local stock, June’s delayed return, the filter, sleep, noise, interrupted searches and isolated saves. Group tests cover three infected entering or leaving all four buildings at three frame rates. Additional checks cover the skeleton, attack reach, stamina, visibility, walls and drill save isolation. The footwork tests include a 120 ms lead between steering and dodging, queued counters in both camera modes, and infected finding their way back through the diner entrance after a search. The test harness simulates pointer input and stubs browser, speech and rendering APIs. Test in real browsers before a public release, especially mobile Safari, small-screen controls, WebGL availability, storage, sound and performance.
 
 ROADMAP.md tracks the full 73 selections. The optional story covers two short chapters around a crossroads and a bus turnout. The infected encounter uses evasion and a shove. The cast uses 29 bundled MP3s generated with Kokoro-82M v1.0 through kokoro-onnx. June, Ellis, Dad and Nora have voiced lines. Replay and mute are available in dialogue. Device speech is a fallback if a clip cannot play. Narration and player choices remain text. No account, cloud save, multiplayer or external reporting is active.

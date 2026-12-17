@@ -95,7 +95,13 @@ Blindside adds two opposing rushes. Its original warning graphics were retired i
 
 The diner, eight persistent loot sites, shared locker, rain filter, June’s supply runs, time skips and succession work independently of chapter flags. Keep the open survival slot separate from the existing story. No timed button changes, enemy symbols, rear warnings, hit markers or stone reticles. Keep the sidestep counter available on Strike. The 29 voiced story lines stay in the optional campaign.
 
-Next, check pursuit around groups and how departure and return feel at the diner. For lighting, preserve the silhouette of a wind-up in the rain and show wear on searched locations. For audio, verify snarl direction after camera turns. June’s trips currently use an offscreen clock. Test the two saves on physical iOS hardware when available.
+## 0.7.1 · Searching by ear
+
+Searching away from the diner leaves the clock running until the container opens. A quiet search takes longer. A loud latch can draw multiple infected, even through a nearby wall. Interrupt with movement or a combat action. Search state is transient and cannot survive a save. Open survival blocks fast travel in close pursuit. The title adapts to both save slots on short screens.
+
+The Node suite covers interruption, hand pose, hearing, a search turning into pursuit and 72 group approaches to doorways. The separate three-day simulation included both occupations and a reload after every rest. The character models, map bounds, engine, camera and voice files are unchanged.
+
+Next, check how departure and return feel at the diner. For lighting, preserve the silhouette of a wind-up in the rain and show wear on searched locations. For audio, verify snarl direction after camera turns. June’s trips currently use an offscreen clock. Test the two saves on physical iOS hardware when available.
 
 ## Follow-up · A different account
 
