@@ -1,4 +1,4 @@
-# ABSENT 0.6.3 · Low Light
+# ABSENT 0.6.4 · Low Light
 
 A short, standalone third-person survival mystery with optional isometric view. The rain has just started in Blackwater County. Your sister has seen a truck that disappeared after your father’s funeral.
 
@@ -24,9 +24,9 @@ The same trick works during the story. Choose **Sneak** and aim the camera, or p
 
 ### Sidestep and counter
 
-Try **Street drills → One infected**. Watch for the ↔ inside the red ring. Hold left or right and tap Dodge as the infected commits to its rush. Release the stick, then tap the gold **Counter** button where Strike normally sits. On a keyboard, use A or D with X, release the movement key and press F. A clean counter can drop the attacker in one hit.
+Try **Street drills → One infected**. Walk towards an infected or let it approach. When **Dodge** lights up and ↔ appears, push the stick sideways across the rush and tap **Dodge**. Release the stick, then tap the gold **Counter** button where Strike normally sits. On a keyboard, use A or D with X, release the movement key and press F. A clean counter can drop the attacker in one hit.
 
-You need room to get sideways. An early dodge or a backstep can keep you safe, but neither earns a counter. Walls and other infected can block your return strike. A short step back after punching lets you keep facing your opponent. Sprint to turn away immediately.
+You need room to get sideways. An early dodge or a backstep can keep you safe, but neither earns a counter. Walls and other infected can block your return strike. At walking pace your character faces a nearby attacker as it winds up, without turning the camera. The sidestep counts the ground you covered while moving the stick before tapping Dodge. Release the stick before tapping Strike to queue a counter during the dodge. Keep holding a direction to aim the strike yourself. Sprint to turn away and take a full-length dodge.
 
 ### Combat and movement
 
@@ -80,6 +80,6 @@ Upload the extracted files to the root of the chosen repository, keeping index.h
 
 ## Development
 
-The single HTML entry point contains styles, procedural geometry, GLSL shaders, narrative state, movement, sound and input. Run `node test.cjs` from this folder for eight story combinations, travel, reload, shelter, death and all three Last Stop outcomes. Additional checks cover the skeleton, attack reach, stamina, visibility, walls and drill save isolation. The test harness simulates pointer input and stubs browser, speech and rendering APIs. Test in real browsers before a public release, especially mobile Safari, small-screen controls, WebGL availability, storage, sound and performance.
+The single HTML entry point contains styles, procedural geometry, GLSL shaders, narrative state, movement, sound and input. Run `node test.cjs` from this folder for eight story combinations, travel, reload, shelter, death and all three Last Stop outcomes. Additional checks cover the skeleton, attack reach, stamina, visibility, walls and drill save isolation. The footwork tests include a 120 ms lead between steering and dodging, queued counters in both camera modes, and infected finding their way back through the diner entrance after a search. The test harness simulates pointer input and stubs browser, speech and rendering APIs. Test in real browsers before a public release, especially mobile Safari, small-screen controls, WebGL availability, storage, sound and performance.
 
 ROADMAP.md tracks the full 73 selections. This prototype covers two short chapters around a crossroads and a bus turnout. The infected encounter uses evasion and a shove. The cast uses 29 bundled MP3s generated with Kokoro-82M v1.0 through kokoro-onnx. June, Ellis, Dad and Nora have voiced lines. Replay and mute are available in dialogue. Device speech is a fallback if a clip cannot play. Narration and player choices remain text. No account, cloud save, multiplayer or external reporting is active.

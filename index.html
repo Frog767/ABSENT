@@ -32,6 +32,7 @@
  .notice{pointer-events:none!important;bottom:69%;font-size:13px}.panel{touch-action:pan-y}
 @media(max-height:500px){.bar button{min-height:36px}.bar .primary{min-height:40px}.bar{gap:4px}.notice{left:auto;bottom:8%}}
 #strike{background:#71382e}
+#dodge.timing{background:#873e2f;color:#fff6df;box-shadow:inset 0 0 0 2px #ffbf7e,0 0 12px #df663472}
 #strike.opening{background:#ffd28a;color:#172325;box-shadow:0 0 13px #ffc67385;font-weight:700}
 .bar button span{pointer-events:none}
 .bar .recovering{box-shadow:inset 0 -3px #b4d7d4ab}
@@ -554,7 +555,7 @@ function linesFor(t,s){
  default:return []
  }
 }
-function show(m,html,buttons=[]){look=null;release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">THE SECOND SHIFT  +  LAST STOP &nbsp; / &nbsp; 0.6.3 · LOW LIGHT</div>':'')+'</section>'}
+function show(m,html,buttons=[]){look=null;release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">THE SECOND SHIFT  +  LAST STOP &nbsp; / &nbsp; 0.6.4 · LOW LIGHT</div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8].includes(id))return
@@ -573,7 +574,7 @@ function talk(k,t,s,b,custom){
  actions.push(()=>{if(!voiceOn)voiceSetting();$('voiceToggle').textContent='Mute';$('voiceStatus').textContent=status();playCast(lines)},()=>{voiceSetting();$('voiceToggle').textContent=voiceOn?'Mute':'Unmute';$('voiceStatus').textContent=status();playCast(lines)})
  playCast(lines)
 }
-function settings(){show('settings','<small>Field guide</small><h2>How to play</h2><p>Drag the left stick in the direction you want to move. Swipe to look around or use Q and R to turn. V switches view. Push farther for speed. Release to stop. Follow the amber marker or choose a dotted route from Map. Use the right buttons to sneak, call out and interact.</p><p>WASD or arrows move across the screen. E interacts, C toggles quiet steps. While sneaking, aim with the camera or stick and tap Throw stone (T). A question mark means an infected is investigating. Space calls out and Esc pauses. Shift sprints, F strikes, G shoves, X dodges. Aim a strike or shove with the stick or movement keys. Dodge sideways at ↔, release the stick and tap Counter while it glows. Z changes shoulder. Use + and − to zoom. Sprinting attracts infected. Search gold crates for supplies. If caught, break free or retreat. Treat injuries from the pack.</p>',[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+boom.toFixed(1)+' m',()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],['Back',()=>g?pack():menu()]])}
+function settings(){show('settings','<small>Field guide</small><h2>How to play</h2><p>Drag the left stick in the direction you want to move. Swipe to look around or use Q and R to turn. V switches view. Push farther for speed. Release to stop. Follow the amber marker or choose a dotted route from Map. Use the right buttons to sneak, call out and interact.</p><p>WASD or arrows move across the screen. E interacts, C toggles quiet steps. While sneaking, aim with the camera or stick and tap Throw stone (T). A question mark means an infected is investigating. Space calls out and Esc pauses. Shift sprints, F strikes, G shoves, X dodges. Aim a strike or shove with the stick or movement keys. When Dodge lights up, step sideways across the rush and tap Dodge. Release the stick and tap Counter while it glows. Sprint for a full escape instead. Z changes shoulder. Use + and − to zoom. Sprinting attracts infected. Search gold crates for supplies. If caught, break free or retreat. Treat injuries from the pack.</p>',[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+boom.toFixed(1)+' m',()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],['Back',()=>g?pack():menu()]])}
 window.addEventListener('pagehide',()=>{if(g&&!g.dead)save()});
 function scene(title,body,ids,buttons){
  const lines=ids.map(i=>cast[i])
@@ -700,6 +701,7 @@ function hud(){
   if(stoneButton.textContent!==caption)stoneButton.textContent=caption
   stoneButton.disabled=!!readyIn
  }
+ const timed=g.stam>=18&&!g.evade&&g.swing<=.245&&!(g.brace>.23)&&g.foes.some(canSlip)
  const opening=g.stam>=11&&!g.impact&&g.foes.some(f=>f.exposed>g.t)&&!!counterTarget(aimInput())
  for(const [key,cost] of combatKeys){
   const button=$(key)
@@ -708,7 +710,7 @@ function hud(){
    const label=counter?'Counter':'Strike'
    if(button.textContent!==label)button.textContent=label
   }
-  const state=g.stam<cost?'spent':counter?'opening':g.queue===key?'queued':
+  const state=g.stam<cost?'spent':key==='dodge'&&timed?'timing':counter?'opening':g.queue===key?'queued':
    (key==='dodge'?g.evade||g.swing>.245||g.brace>.23:g.cool)?'recovering':''
   if(button.className!==state)button.className=state
  }
@@ -893,14 +895,26 @@ function update(dt){
   g.ready=false
  }
  advanceDog(dt);g.t+=dt;g.grace-=dt;g.noise-=dt;if(third)yaw+=dt*2.25*((keys.r?1:0)-(keys.q?1:0));let p=g.p,{dx,dz,speed}=readDirection()
-// Keep the shoulders on the last opponent for a short retreat. Never steer the camera.
+// Keep a loaded attack in view while stepping off its line. The camera and
+// stick remain independent. Explicit attack directions always take priority.
+const turnFree=g.swing<.12&&!g.brace&&(!g.stone||g.t>g.stone.start)
+let guard=null
+if(turnFree&&!running()&&!g.quiet){
+ if(g.guardUntil>g.t)guard=g.foes.find(f=>f.id===g.focusId&&f.hp&&dist(f.p,p)<3.25&&sight(p,f.p))
+ if(!guard&&!g.evade){
+  let nearest=1.87
+  for(const f of g.foes){
+   if(!f.hp||!(f.wind||f.charge))continue
+   const d=dist(f.p,p)
+   if(d<nearest&&reachClear(f)){guard=f;nearest=d}
+  }
+ }
+}
+if(guard)facing=Math.atan2(p[0]-guard.p[0],p[1]-guard.p[1])
 if(speed&&Math.hypot(dx,dz)>.001){
  g.moveAngle=Math.atan2(-dx,-dz)
  if(running()||g.quiet)g.guardUntil=0
- if(g.swing<.12&&!g.brace&&!g.evade&&(!g.stone||g.t>g.stone.start)){
-  const threat=g.guardUntil>g.t&&g.foes.find(f=>f.id===g.focusId&&f.hp&&dist(f.p,p)<3.25&&sight(p,f.p))
-  facing=threat?Math.atan2(p[0]-threat.p[0],p[1]-threat.p[1]):g.moveAngle
- }
+ if(turnFree&&!guard&&!g.evade)facing=g.moveAngle
 }
 while(path.length&&dist(p,path[0])<.65)path.shift()
 let len=Math.hypot(dx,dz),old=p.slice()
@@ -918,7 +932,11 @@ let len=Math.hypot(dx,dz),old=p.slice()
  g.guard=(g.guard||0)+((g.swing||g.cool||g.foes.some(f=>f.hp&&f.alert&&dist(f.p,g.p)<3.25)?1:0)-(g.guard||0))*Math.min(1,dt*12)
  g.blend=(g.blend||0)+((walking?Math.min(1,moved/(dt*1.55)):0)-(g.blend||0))*Math.min(1,dt*17)
  g.low=(g.low||0)+((g.quiet?1:0)-(g.low||0))*Math.min(1,dt*13)
-live(dt);if(mode!=="play")return;if(clock>autosave){save();autosave=clock+3}hud()}
+live(dt);if(mode!=="play")return
+ // Integrate turns with the same short substeps as collisions, even on slow frames.
+ const rate=g.swing||g.brace?39:guard||g.evade?21:16
+ gaitAngle+=angleGap(facing,gaitAngle)*(1-Math.exp(-dt*rate))
+ if(clock>autosave){save();autosave=clock+3}hud()}
 // Half-resolution planar reflection. Bind a separate blank texture during the mirror pass.
 const glass=gl.createTexture(),blank=gl.createTexture(),target=gl.createFramebuffer(),zbuf=gl.createRenderbuffer()
 function texture(t,w,h){
@@ -1123,6 +1141,12 @@ function poseRig(hero,foe,m,x,angle){
  const lateral=hero&&g.dash?g.dash[0]*Math.cos(angle)-g.dash[1]*Math.sin(angle):0
  const forward=hero&&g.dash?-g.dash[0]*Math.sin(angle)-g.dash[1]*Math.cos(angle):0
  let side=foe?.hp?.11*Math.sin(t*.5+foe.id):pend*.036+lateral*roll*.24-strafe*blend*.082
+ if(hero){
+  // Load the outside leg, then let the shoulders settle over it on landing.
+  const landing=ease(1-Math.abs((g.evade||0)-.065)/.065)
+  side-=lateral*landing*.21
+  lean+=forward*roll*.15
+ }
  let h=.912-.025*blend*Math.cos(2*t)-low*.305-.265*roll-.11*recoil-.08*stagger-.18*stumble-.05*heavy+(limp?Math.min(0,pend)*.08:0)+Math.sin(time*2.6+x)*.005
  let hip=rotateJoint([.032*pend,0,h],pend*.115+strafe*blend*.19,0,side*.18)
  let spine=rotateJoint(atBone(hip,0,-lean*.088,.195),-.18*pend+(.54*hit+.16*heavy)*hand+.38*releaseArm-.33*castBack,lean,side)
@@ -1142,11 +1166,16 @@ function poseRig(hero,foe,m,x,angle){
   const lead=j===hand?-1:1,plant=hero?Math.min(.215,(g.plant||0)*.4)*hit:0
   const arc=hero&&g.evade?Math.sin((1-g.evade/.27)*Math.PI*2):0
   // Reach into a punch with the opposite foot. Load one leg at a time during a dodge.
-  const transfer=roll*.16*j,raised=Math.max(0,j*arc)*.13
+  const leadSide=hero?g.dashLead||1:1
+  const phase=j*leadSide
+  const transfer=roll*phase*.23
+  const raised=Math.max(0,phase*arc)*.15
   // Project planted steps onto the actual slide, including wall deflections.
   let rail=Math.abs(strafe)*blend
-  let foot=[j*(.115+.071*rail)+transfer*Math.abs(lateral)+footZ*strafe*.39,
-    footZ*travel+lead*plant-transfer*forward+j*.105*rail,.112+lift+raised]
+  // Stagger the rear foot so the ankles clear each other in a side shuffle.
+  const shuffle=footZ*strafe
+  let foot=[j*(.115+.079*rail)+transfer*lateral+shuffle*(j*shuffle<0?.42:.85),
+    footZ*travel+lead*plant-transfer*forward+j*.125*rail,.112+lift+raised]
   let [thigh,shin,end]=solveChain(atBone(hip,.1*j,0,0),foot,[j*.19,-1,0],.437)
   bones[leg]=thigh;bones[leg+1]=shin;bones[leg+2]=rotateJoint(end,-.07*j+.21*strafe*blend,-lift*1.1*travel)
   let shoulder=atBone(spine,j*.222,0,.192)
@@ -1236,10 +1265,7 @@ function frame(now){let dt=Math.max(0,Math.min(.115,(now-last)/1000));last=now;c
  let slices=Math.ceil(dt/.025)
  for(let n=0;n<slices&&mode==='play';n++)update(dt/slices)
 let home=!g,portrait=cw<650;
-if(g){
- const gap=facing-gaitAngle
- gaitAngle+=Math.atan2(Math.sin(gap),Math.cos(gap))*Math.min(1,dt*(g.swing||g.brace?36:14))
-}
+
 sa=home?.39:.615;ca=Math.sqrt(1-sa*sa);scale=home?Math.min(cw/(portrait?12:19),ch/10.5):Math.min(cw/12,ch/10,78)
 if(home){cx=-1.75;cz=-1;sa=portrait?.21:.13;ca=Math.sqrt(1-sa*sa)}else{cx=g.p[0]-.7;cz=g.p[1]-.7}
 let follow=third&&!home
@@ -1332,9 +1358,19 @@ let i=goal(),mark=g.infiltrate?[8,-5.9,'CLINIC']:g.escape?[-8,-5.9,'DINER']:g.pi
 }
 stoneMarker()
 if(g.wound>0){c.strokeStyle='rgba(192,39,22,'+g.wound+')';c.lineWidth=38;c.strokeRect(0,0,cw,ch)}
-if(g.flash>0){c.strokeStyle='#ffdc99';c.lineWidth=2;for(let j=0;j<4;j++){
- let x=j%2?1:-1,y=j<2?1:-1;c.beginPath();c.moveTo(cw/2+x*6,ch/2+y*6);c.lineTo(cw/2+x*14,ch/2+y*14);c.stroke()
-}}
+if(g.flash>0&&g.contact){
+ const [x,y,r]=project(...g.contact,1.42)
+ if(r>0){
+  const progress=1-g.flash/.15
+  c.save();c.globalAlpha=1-progress*progress
+  c.strokeStyle=g.counter?'#ffae47':'#ffe5ac';c.lineWidth=2.5
+  for(const u of [-1,1])for(const v of [-1,1]){
+   const a=4+progress*13,b=a+8
+   c.beginPath();c.moveTo(x+u*a,y+v*a);c.lineTo(x+u*b,y+v*b);c.stroke()
+  }
+  c.restore()
+ }
+}
 for(let f of g.foes)if(f.hp&&dist(f.p,g.p)<11){
  let [a,b]=project(...f.p,2.25)
  if(a<0||b<0||a>cw||b>ch){if(f.alert&&dist(f.p,g.p)<6){
@@ -1347,7 +1383,7 @@ for(let f of g.foes)if(f.hp&&dist(f.p,g.p)<11){
   }}
  else if(f.wind||f.charge){
   c.beginPath();c.strokeStyle='#ff563b';c.lineWidth=3;c.arc(a,b,10+26*(f.wind||0),0,6.284);c.stroke()
-  const timing=f.wind>0&&f.wind<=.22
+  const timing=canSlip(f)
   text(timing?'↔':'!',a,b+6,18,timing?'#ffd28a':'#ffe3b6')
  }else if(f.exposed>g.t){
   c.beginPath();c.strokeStyle='#ffd28a';c.lineWidth=3;c.arc(a,b,10,-Math.PI/2,-Math.PI/2+6.283*(f.exposed-g.t)/.59);c.stroke()
@@ -1507,7 +1543,7 @@ try{boom=Math.max(2.8,Math.min(7,Number(localStorage.getItem('absent-boom'))||4.
 function zoom(d){boom=Math.max(2.8,Math.min(7,Math.round((boom+d)*10)/10));try{localStorage.setItem('absent-boom',boom)}catch{};notice('Camera · '+boom.toFixed(1)+' m')}
 function resetMotion(){
  g.stone=null;g.stoneReady=0;g.noise=0;g.lure=null;g.evade=g.swing=g.cool=g.brace=g.plant=g.buffer=g.guardUntil=0
- g.wound=g.flash=g.blend=g.jog=g.speed=0
+ g.contact=null;g.wound=g.flash=g.blend=g.jog=g.speed=0
  g.palms=g.impact=g.counter=false
  g.queue=g.lock=g.focusId=null
 }
@@ -1586,6 +1622,16 @@ function targetForStrike(aim=null){
  }
  return choice
 }
+// A queued strike may recover one step before the rush enters counter range.
+// Only wait for the closing attacker if the player has no other valid target.
+function closingCounter(){
+ return g.foes.some(f=>{
+  if(!f.hp||!(f.exposed>g.t&&f.charge>0))return false
+  const x=f.p[0]-g.p[0],z=f.p[1]-g.p[1]
+  const travel=4.6*Math.min(.06,f.charge)
+  return Math.hypot(x-Math.sin(f.angle)*travel,z-Math.cos(f.angle)*travel)<=2.34&&reachClear(f)
+ })
+}
 function fight(aim=aimInput()){
  if(g.cool>.001)return bufferAction('strike',aim)
  if(g.stam<11)return notice('Catch your breath')
@@ -1610,7 +1656,7 @@ function connect(){
  g.focusId=f.id;g.guardUntil=g.t+.92
  f.checking=false;f.search=null;f.exposed=f.slip=0
  f.hp=counter?0:f.hp-1;f.wait=.54;f.force=counter?32:18;f.wind=0;f.charge=0;f.push=[dx/d,dz/d];f.recoil=.22
- f.alert=6;f.seen=g.p.slice();g.flash=.105;g.hits=(g.hits||0)+1
+ f.alert=6;f.seen=g.p.slice();g.contact=f.p.slice();g.flash=.15;g.hits=(g.hits||0)+1
  if(!f.hp)f.fall=.51
  note(62,.14,.09);fx('impact',f)
 }
@@ -1633,19 +1679,36 @@ function repel(){
   fx('impact',f)
  }
 }
+function canSlip(f){
+ return f.hp>0&&((f.wind>0&&f.wind<=.22)||f.charge>.075)&&dist(g.p,f.p)<1.8&&reachClear(f)
+}
 function dodge(queued=false){
  const {dx,dz}=readDirection()
  let a=queued?g.dodgeDir:Math.hypot(dx,dz)>.001?Math.atan2(-dx,-dz):facing+Math.PI
  if(g.evade||g.swing>.245||g.brace>.23){g.dodgeDir=a;return bufferAction('dodge',a)}
  if(g.stam<18)return notice('Catch your breath')
+ const planted=!running()&&!g.quiet
  g.queue=null;g.swing=g.brace=0;g.impact=g.palms=false;g.stam-=18;g.cool=.31;g.evade=.27;g.run=false
 
  g.dash=[-Math.sin(a),-Math.cos(a)]
+ // Keep the leading leg consistent as the body twists to face the attacker.
+ const sideAtStart=Math.sin(gaitAngle-a)
+ g.dashLead=Math.abs(sideAtStart)>.4?Math.sign(sideAtStart):Math.cos(gaitAngle-a)>=0?1:-1
+ g.dashLength=2.02
+ let closest=1.8
  for(const f of g.foes){
-  if(!f.hp||!((f.wind>0&&f.wind<=.22)||f.charge>.075))continue
-  if(dist(g.p,f.p)<1.8&&Math.abs(Math.sin(a-f.angle))>.78&&reachClear(f)){
+  if(canSlip(f)&&Math.abs(Math.sin(a-f.angle))>.78){
    f.slip=g.t+.37
    f.from=g.p.slice()
+   // Count the sideways step already taken between moving the stick and
+   // tapping Dodge. Keep a sprint escape full length and never add reach.
+   const dx=g.p[0]-f.p[0],dz=g.p[1]-f.p[1],d=Math.hypot(dx,dz)
+   if(planted&&d<closest){
+    const across=dx*Math.cos(f.angle)-dz*Math.sin(f.angle)
+    const side=g.dash[0]*Math.cos(f.angle)-g.dash[1]*Math.sin(f.angle)
+    g.dashLength=2.02-Math.min(.5,Math.max(0,across*side))
+    g.focusId=f.id;g.guardUntil=g.t+.36;closest=d
+   }
   }
  }
 }
@@ -1708,7 +1771,9 @@ function infected(f,dt){
  else f.alert=Math.max(0,f.alert-dt)
  if(!prior&&f.alert){fx('snarl',f);f.react=.25}
  if(!f.alert){
-  if(f.checking&&dist(f.p,f.home)>3.2){f.returning=true;f.way=null}
+  // A search can finish a metre from home with a solid wall in between.
+  // Use the doorway route before switching back to a wandering patrol.
+  if(prior&&(dist(f.p,f.home)>3.2||!sight(f.p,f.home))){f.returning=true;f.way=null}
   f.checking=false;f.search=null
  }else f.returning=false
  if(f.react>0){
@@ -1780,13 +1845,14 @@ function infected(f,dt){
  let old=f.p.slice()
  let vx=-Math.sin(heading),vz=-Math.cos(heading)
  // Step to an open shoulder when an ally is already taking the direct line.
- if(sees&&d>1.25){
+ if((sees&&d>1.25)||f.returning){
   for(const h of g.foes){
    if(h===f||!h.hp)continue
    const a=h.p[0]-f.p[0],b=h.p[1]-f.p[1]
    const ahead=vx*a+vz*b,cross=vz*a-vx*b
    if(ahead<=0||ahead>1.24||Math.abs(cross)>.64)continue
-   const side=Math.abs(cross)<.025?(f.id%2?1:-1):-Math.sign(cross)
+   // A shared local side sends two head-on patrols to opposite sides of the door.
+   const side=Math.abs(cross)<.025?(f.returning?1:f.id%2?1:-1):-Math.sign(cross)
    const slip=side*(.64-Math.abs(cross))*1.9,mag=Math.hypot(1,slip)
    const ax=(vx+vz*slip)/mag,az=(vz-vx*slip)/mag
    if(clear(f.p[0]+ax*.26,f.p[1]+az*.26)){vx=ax;vz=az}
@@ -1804,7 +1870,7 @@ function live(dt){
  const before=g.evade
  if(before>0&&g.dash){
   const curve=u=>u*(1.55-.55*u)
-  const travel=2.02*(curve(1-Math.max(0,before-dt)/.27)-curve(1-before/.27))
+  const travel=(g.dashLength??2.02)*(curve(1-Math.max(0,before-dt)/.27)-curve(1-before/.27))
   movePlayer(g.dash[0]*travel,g.dash[1]*travel)
  }
  const advanceTime=Math.min(dt,Math.max(0,g.swing-.245))
@@ -1825,8 +1891,12 @@ function live(dt){
   if(g.queue==='dodge'){
    if(!g.evade&&g.swing<=.245&&g.brace<=.23){g.queue=null;dodge(true)}
   }else if(!g.cool){
-   const action=g.queue==='shove'?shove:fight
-   g.queue=null;action(g.queuedAim??null)
+   if(g.queue==='strike'&&g.queuedAim==null&&g.buffer>.035&&closingCounter()&&!counterTarget(null)&&!targetForStrike()){
+    g.buffer=Math.min(g.buffer,.085)
+   }else{
+    const action=g.queue==='shove'?shove:fight
+    g.queue=null;action(g.queuedAim??null)
+   }
   }
  }
  g.thirst=Math.min(100,g.thirst+dt*.16);g.hunger=Math.min(100,g.hunger+dt*.095)

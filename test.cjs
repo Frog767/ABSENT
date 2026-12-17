@@ -414,3 +414,117 @@ for(const hz of [40,60,90]){
 menu()
 `)
 console.log('Both lookouts searched and returned to patrol at 40, 60 and 90 Hz')
+
+run(`
+third=true;cx=cz=0;stream()
+for(const hz of [40,60,90,120])for(const side of [-1,1])for(const sprinting of [true,false]){
+ training(1)
+ const f=g.foes[0]
+ for(let i=0;i<hz*3&&!(f.wind>0&&f.wind<=.22);i++)update(1/hz)
+ if($('dodge').className!=='timing')throw Error('missing dodge cue')
+ if(sprinting)sprint()
+ // Fingers need not touch the stick and Dodge in the same frame.
+ pad.onpointerdown(event(50+32*side,50))
+ for(let j=0;j<Math.round(hz*.12);j++)update(1/hz)
+ if(!sprinting&&Math.abs(facing)>.4)throw Error('guard turned away')
+ const startX=g.p[0]
+ ui.onpointerdown({button:0,target:{dataset:{i:'6'}},preventDefault(){}})
+ pad.onpointerup(event(50+32*side,50))
+ if($('dodge').className==='timing')throw Error('stale timing cue')
+ for(let i=0;i<hz*.4;i++){
+  update(1/hz)
+  const pose=poseRig(true,null,false,g.p[0],gaitAngle)
+  if(!pose.flat(2).every(Number.isFinite)||pose[5][0][2]<.09||pose[8][0][2]<.09)throw Error('invalid dodge pose')
+ }
+ if(sprinting){
+  if(Math.abs((g.p[0]-startX)*side-2.02)>.001)throw Error('short sprint escape')
+  continue
+ }
+ const to=Math.atan2(g.p[0]-f.p[0],g.p[1]-f.p[1])
+ if(Math.abs(angleGap(gaitAngle,to))>.09||yaw!==0||g.hp!==3)throw Error('missed guard turn')
+ if(Math.abs(g.p[0]*side-2.02)>.001||$('strike').textContent!=='Counter')throw Error('stick lead overshot counter '+hz)
+ const contact=f.p.slice()
+ fight()
+ for(let i=0;i<hz*.2;i++)update(1/hz)
+ if(!g.flash||!g.contact||dist(g.contact,contact)>.001||g.counters!==1)throw Error('impact not at target')
+}
+training(1);g.foes[0].wind=.16;g.foes[0].p=[0,-1.25];g.stam=17;hud()
+if($('dodge').className!=='spent')throw Error('unaffordable dodge cue')
+g.stam=100;g.p=[-4.5,-8];g.foes[0].p=[-6,-8];hud()
+if($('dodge').className==='timing')throw Error('cue through wall')
+menu()
+if(JSON.stringify(read())!==priorSave)throw Error('sidestep wrote campaign')
+`)
+console.log('Two-thumb timing, planted sidesteps, guard turns, sprint distance and impact placement passed')
+
+run(`
+third=true;cx=cz=0;stream()
+for(let id=0;id<4;id++)for(let x of [-4,-12]){
+ training(1)
+ g.p=[19,0];g.quiet=true
+ const f=g.foes[0]
+ f.id=id;f.home=[x,-9];f.p=f.home.slice();f.alert=0;f.sound=[-8,-7]
+ let searched=false,exited=false,home=false
+ for(let j=0;j<1550;j++){
+  update(.02)
+  if(!clear(...f.p))throw Error('patrol crossed wall')
+  if(f.search&&dist(f.p,[-8,-7])<.65)searched=true
+  if(searched&&!f.alert&&f.p[1]>-4.65)exited=true
+  if(exited&&!f.returning&&dist(f.p,f.home)<.8){home=true;break}
+ }
+ if(!home)throw Error('stranded inside diner '+id+' '+x)
+}
+menu()
+`)
+console.log('All four infected returned through the diner door to both sides of the building')
+
+run(`
+for(const hz of [40,60,90])for(const side of [-1,1])for(const perspective of [true,false]){
+ training(1)
+ third=perspective
+ const angle=third?0:Math.PI/4,f=g.foes[0]
+ f.p=[-Math.sin(angle)*3,-Math.cos(angle)*3];f.angle=angle+Math.PI
+ for(let i=0;i<hz*3&&!canSlip(f);i++)update(1/hz)
+ pad.onpointerdown(event(50+side*32,50));dodge();pad.onpointerup(event(50+side*32,50))
+ fight()
+ for(let i=0;i<hz*1.2&&mode==='play';i++)update(1/hz)
+ if(mode!=='result'||g.hp!==3||g.counters!==1||g.hits!==1)throw Error('early buffered counter '+hz)
+}
+third=true
+pinFoes([[2.36,0],[-1.15,0]])
+const closing=g.foes[0]
+closing.wait=0;closing.exposed=g.t+.59;closing.charge=.1;closing.angle=Math.PI/2
+g.cool=.01;fight();update(.02)
+if(!g.impact||g.lock!==1)throw Error('queued strike ignored available opponent')
+pinFoes([[2.36,0]])
+const rushing=g.foes[0]
+rushing.wait=0;rushing.exposed=g.t+.59;rushing.charge=.1;rushing.angle=Math.PI/2
+g.cool=.01;fight(Math.PI/2);update(.02)
+if(!g.impact||g.attackDir!==Math.PI/2||g.queue)throw Error('delayed explicit direction')
+menu()
+`)
+console.log('Buffered counters in both camera modes and immediate target selection passed')
+
+run(`
+for(const hz of [40,60,90]){
+ training(2);g.p=[19,0];g.quiet=true
+ const inside=[-8,-7],outside=[-8,-3]
+ g.foes.forEach((f,i)=>{
+  f.home=i?inside:outside;f.p=(i?outside:inside).slice()
+  f.alert=.01;f.checking=true;f.angle=i?0:Math.PI;f.seen=f.p.slice()
+ })
+ const reached=new Set()
+ for(let i=0;i<8*hz&&reached.size<2;i++){
+  update(1/hz)
+  if(dist(g.foes[0].p,g.foes[1].p)<.6799)throw Error('patrol overlap')
+  for(const f of g.foes){
+   if(!clear(...f.p))throw Error('patrol clipped door')
+   if(dist(f.home,f.p)<.76)reached.add(f.id)
+  }
+ }
+ if(reached.size!==2)throw Error('head-on patrols jammed at diner door')
+}
+menu()
+if(JSON.stringify(read())!==priorSave)throw Error('patrol checks affected campaign')
+`)
+console.log('Opposing patrols passed through the same doorway without crossing bodies')

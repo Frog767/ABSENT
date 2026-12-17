@@ -64,6 +64,14 @@ The clinic stealth drill and the campaign share a stone distraction. The landing
 
 Keep the one-throw route from the starting camera viable. For the next pursuit pass, check how infected resume their patrol after a search, especially near a blocked corner or a crowded doorway. On a phone, check whether the green aiming arc is easy to see in the rain and whether the thumb can reach Throw stone while moving.
 
+## 0.6.4 · Footwork
+
+A player walking sideways into a timed dodge could end up just beyond counter range. Sidesteps now account for movement across the rush. The fighter turns towards the threat independently of the camera. Dodge lights up during the timing window, the outside leg leads the step, and a strike flashes where it lands. A queued, unaimed strike can wait briefly for a missed rush to enter reach. Other available targets and explicit directions take priority.
+
+A search near the diner could finish close to a patrol point on the other side of a solid wall. The infected now path back through the door. The single-infected regression covers both sides of the diner and all four variants. Two returning infected used to deadlock when perfectly aligned in that doorway. They now pass on opposite sides. The test checks both destinations and body clearance at 40, 60 and 90 Hz.
+
+Next, check pursuit when one attacker loses sight at a corner and another can still see the player. A 60 Hz simulation with one infected starting eight metres ahead measured 7.6 steps per second for the runner (variant 1). During a successful charge, all four variants moved 0.38–0.46 m before the bite while their leg cycle stayed still. For the next animation pass, tune stride length for speed and animate the lunge and recovery without changing collision timing. Keep the clean Breakaway and Hush routes and the full sprint dodge intact. On a physical phone, check the Dodge cue and the feel of releasing the stick before Counter.
+
 ## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.
