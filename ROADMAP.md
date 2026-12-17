@@ -6,7 +6,7 @@ All 73 selections are planned. A checkbox means the feature passes its release t
 
 - Lead with open survival, where community needs, exploration and lasting consequences drive play. Use physical reactions and sound for combat. Keep the original voiced story available separately.
 - Start the optional story on Day Zero in a fictional American county. Open quietly from the player’s chosen occupation. Keep the origin of an evolving infection uncertain. Seed different evolution paths and rare discoveries per campaign.
-- Default to third-person 3D and retain the isometric option and stylised realism. Design for desktop first with touch controls, readable text and adjustable rendering. Let environmental audio carry quiet scenes. Reserve music for emotional turns.
+- Design for phones first. Start fresh touch survival runs in isometric 3D. Keep third person, desktop controls, readable text and adjustable rendering. Respect prior camera choices. Let environmental audio carry quiet scenes. Reserve music for emotional turns.
 - Mix a custom lead with established playable survivors. Give major characters memories, agency, loyalties and contextual conversations. Allow minor survivors to gain that depth. Let tone, silence, witnesses and broken promises matter. Balance horror with affection, humour and hope.
 - Link authored chapters to a changing simulation. Use a restrained butterfly cue, delayed consequences and optional spoiler-safe chapter reviews. Require consent for time skips and resolve emergencies first. Show what changed during the gap. Let play continue after narrative endings.
 - Keep familiar landmarks and vary events, interiors, scarcity and factions. Track recently seen events, retire resolved stories and let places change while the player is away. Routine work runs automatically. Skills develop through practice and teaching.
@@ -120,6 +120,12 @@ The four town businesses have weathering below the roofline, taped notices and r
 Terrain generation writes directly into a reusable Float32Array before each WebGL upload. A local comparison with 0.7.2 matched 460 terrain uploads byte for byte. To repeat the timing check, use Node with a stub WebGL context, alternate the camera between (0,0) and (-512,0), then between (31,0) and (33,0). Call stream after each move. Exclude the first five calls and compare medians of 56 calls per case in the same process. Observed approximately 22 to 4 ms for travel and 7 to 1 ms for boundary crossings. This measures CPU work and excludes real GPU upload time, rendering and phone thermal limits.
 
 Next, measure real scrolling and camera movement during county transitions when a physical phone is available. Keep the county mostly quiet. For audio, verify snarl direction after camera turns. June’s trips currently use an offscreen clock. Test the two saves on physical iOS hardware when available.
+
+## 0.8 · Field Kit
+
+New mobile survival runs support an overhead start, pinch zoom and one-touch camera switching. Field packs show needs, load and individual wounds. Decide which injury to treat when dressings are scarce. Keep both old local slots and the optional story. The installable web app caches its game and 29 voice clips under the project path.
+
+Before marking offline play complete, verify a full offline run, cold start and audio interruptions on a physical iPhone. Check portrait and landscape safe areas, including transitions from Safari to a separate Home Screen installation. Preserve scoped caching when adding sounds. Keep combat feedback physical and encounters sparse.
 
 ## Follow-up · A different account
 

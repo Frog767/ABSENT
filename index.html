@@ -1,4 +1,12 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>ABSENT • The Second Shift + Last Stop</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>ABSENT · Blackwater County</title>
+<meta name="theme-color" content="#09171b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ABSENT">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./app-180.png">
+<link rel="icon" href="./app-192.png">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0e191d;color:#f2eee2;font:16px/1.45 Arial,sans-serif;overflow:hidden;touch-action:none;user-select:none}canvas,#shade,#ui{position:fixed;inset:0;width:100%;height:100%}#shade{pointer-events:none;background:radial-gradient(ellipse,transparent 44%,#05111b88)}#ui{pointer-events:none;padding:max(18px,env(safe-area-inset-top)) 5vw max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center}#ui>*{pointer-events:auto}#ui.menu{background:linear-gradient(90deg,#071216f5,#071216bb 31%,transparent 80%)}h1{font:normal clamp(48px,7.5vw,120px)/1 Georgia;letter-spacing:.17em;margin:18px 0 24px}h2{font:normal clamp(28px,4vw,44px)/1.06 Georgia;margin:10px 0 18px}p{color:#d0d9d4;margin:10px 0 20px;max-width:48ch}small,.k{font: bold 11px/1.5 monospace;letter-spacing:.17em;text-transform:uppercase;color:#ffbd82}button,input,select{color:inherit;background:#172729ea;border:1px solid #78918c70;border-radius:3px;padding:13px 17px;font:inherit;cursor:pointer;min-height:45px;touch-action:manipulation}button:hover,button:focus-visible{background:#365050;outline:1px solid #ffbf88}button.primary{background:#edb37d;color:#172325;font-weight:bold}button.primary:hover{background:#ffd1a6}button:disabled{opacity:.48}input,select{width:100%;margin:4px 0 10px;user-select:text}label{font-size:13px;color:#c4d3cc}option{background:#122022}.panel{width:min(510px,100%);max-height:94%;overflow:auto;touch-action:pan-y;padding:clamp(16px,3vw,32px);background:#0c191bf5;border-top:2px solid #e6aa77;box-shadow:0 12px 60px #0007}.choices{display:grid;gap:7px}.choices button{text-align:left}.row{display:flex;gap:7px;flex-wrap:wrap}.brand{width:fit-content}.brand .choices{max-width:255px}.brand p{font:italic 20px Georgia;color:#c5cdca;margin-bottom:36px}.tag{margin-top:28px;color:#a7b6b4;font:11px monospace;letter-spacing:.15em}.hud{position:absolute;top:max(14px,env(safe-area-inset-top));left:3%;max-width:70%;background:#091719d9;padding:12px 15px;border-left:2px solid #edb37d;font-size:14px}.hud div{font-size:12px;color:#c3d3d1;margin-top:4px}.pause{position:absolute;right:3%;top:max(14px,env(safe-area-inset-top))}.bar{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));right:3%;left:3%;display:flex;justify-content:center;gap:6px;pointer-events:none!important}.bar button{pointer-events:auto;font-size:14px;padding:10px}.bar .primary{min-width:115px}.notice{position:absolute;bottom:17%;align-self:center;background:#0c181cf2;padding:10px 16px;border-radius:3px;pointer-events:none!important;text-align:center}#ui.story{justify-content:flex-end;align-items:center;background:linear-gradient(transparent 28%,#091315a8)}.story .panel{width:min(690px,100%)}.story p{max-width:none;font:18px/1.45 Georgia}.story h2{font-size:27px;margin-bottom:12px}.story button{padding:10px 14px}.story .choices{gap:5px}
 @media(max-width:650px){#ui.menu{background:linear-gradient(0deg,#071216f7 2%,#071216cc 39%,transparent 89%);justify-content:flex-end;padding-bottom:7vh}h1{font-size:11vw}.brand p{font-size:17px;margin-bottom:24px}.bar button{font-size:12px;padding:7px}.hud{font-size:13px}.story p{font-size:16px}.panel{font-size:14px}.tag{margin-top:18px}}@media(max-height:530px){h1{font-size:43px;margin:8px 0}.brand p{margin:10px 0}.tag{display:none}.panel{padding:14px}p{margin:7px 0}.bar button{min-height:38px}.story p{font-size:15px}.story h2{font-size:22px}.hud{padding:5px 10px}}
@@ -47,6 +55,56 @@
 #toss[hidden]{display:none}
 #toss:disabled{opacity:.78}
 @media(max-height:500px){#toss{min-height:36px}}
+/* Leave room for the notch and the Home indicator on both orientations. */
+:root{--safe-l:max(3vw,env(safe-area-inset-left));--safe-r:max(3vw,env(safe-area-inset-right));--safe-b:max(14px,env(safe-area-inset-bottom));--safe-t:max(12px,env(safe-area-inset-top))}
+#ui{padding:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l)}
+#ui.menu{padding-left:max(6vw,env(safe-area-inset-left))}
+.brand .tag{margin-top:18px;line-height:1.65;font-size:10px;letter-spacing:.11em}
+#offline{display:block;color:#a0c4b4;letter-spacing:.09em}
+.hud{top:var(--safe-t);left:var(--safe-l);pointer-events:none!important}
+.pause{top:var(--safe-t);right:var(--safe-r);gap:5px}
+.pause button{padding:8px 11px;font-size:13px;min-height:44px;min-width:48px}
+.hud .breath{height:4px;background:#314440;margin-top:6px;max-width:144px}
+#stamina{display:block;width:100%;height:100%;background:#85d2b0;transform-origin:left}
+#stick{bottom:var(--safe-b);left:max(4vw,env(safe-area-inset-left))}
+.bar{bottom:var(--safe-b);right:var(--safe-r)}
+@media(pointer:coarse){
+ #name,select{font-size:16px}
+ .bar button{font-size:13px;min-height:46px;padding:5px}
+ #toss{min-height:44px}
+ .bar{gap:7px}
+ .bar button:active,.pause button:active{filter:brightness(1.38)}
+ .bar button:focus:not(:focus-visible){outline:none}
+ .panel{max-height:100%;overscroll-behavior:contain}
+ .hud{font-size:12px;max-width:min(58%,270px)}
+ button{-webkit-tap-highlight-color:transparent}
+}
+@media(max-width:600px){.pause{display:flex;flex-direction:column}.hud{max-width:64%}.pause button{font-size:12px}}
+@media(max-height:450px){.pause{flex-direction:row}.hud{max-width:45%}.bar{gap:5px}.bar button{min-height:42px}.pause button{padding:6px 9px}
+ #stick{bottom:var(--safe-b)}.notice{bottom:var(--safe-b);left:50%;max-width:26%}
+}
+#ui.pack,#ui.care,#ui.loot,#ui.locker{align-items:center;background:#07141755}
+.pack .panel,.care .panel,.loot .panel,.locker .panel{background:#101e20fa;border-top:2px solid #bd8853}
+.pack .choices,.care .choices{grid-template-columns:1fr 1fr}
+.pack .choices button,.care .choices button{padding:11px 12px;font-size:14px;min-height:46px}
+.statuses{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.statuses span{color:#c8d5ce;font:12px monospace}
+.statuses b{color:#fff3df;display:block;font:20px Georgia;margin:6px 0}
+.statuses i{display:block;height:4px;background:#314442}
+.statuses em{display:block;height:100%;background:#84c1a9}
+.statuses .low em{background:#e88765}
+.pockets{display:grid;grid-template-columns:1fr 1fr;gap:6px 15px;margin:12px 0 18px}
+.pockets div{border-bottom:1px solid #e8d8c31f;padding:4px 0;color:#d1ded7;font-size:13px}
+.pockets b{float:right;font:15px monospace;color:#ffca92}
+.injuries{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.injuries svg{width:30%;min-width:82px;max-height:190px}
+.injuries p{font-size:14px;margin:7px 0}
+.injuries strong{color:#f6aa82}
+@media(max-height:500px) and (min-width:620px){
+ .pack .panel,.care .panel{width:min(780px,100%);display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:start}
+ .pack .panel>*,.care .panel>*{grid-column:1}.pack .panel>.choices,.care .panel>.choices{grid-column:2;grid-row:1/9}
+ .statuses,.pockets{margin:6px 0}.pack h2,.care h2{font-size:28px;margin:3px 0}
+}
 </style></head><body><canvas id="world"></canvas><canvas id="fx"></canvas><div id="shade"></div><div id="stick" aria-label="Movement joystick" hidden><div id="nub"></div></div><main id="ui"></main>
 <script>
 'use strict'
@@ -511,6 +569,45 @@ return mesh()})
 let g=null,mode='menu',cw,ch,scale,ca,sa,cx,cz,ratio,quality=1,sound=true,ac,wind,keys={},path=[],msg='',until=0,actions=[],clock=0,autosave=0,walking=false,blocked=false
 const slot='absent-day-zero-01',paint=[0xf4a24b,0x83cacc,0xc96b68],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),copy=o=>JSON.parse(JSON.stringify(o)),safe=s=>String(s).replace(/[<>&"']/g,'')
 const wildSlot='absent-blackwater-free-01'
+// New touch survival saves can start overhead without changing older campaigns.
+const touchDevice=typeof navigator!=='undefined'&&navigator.maxTouchPoints>0
+let manualView=null,isoScale=1,offlineStatus=''
+try{
+ manualView=localStorage.getItem('absent-view')
+ isoScale=Math.max(.72,Math.min(1.85,Number(localStorage.getItem('absent-iso-zoom'))||1))
+}catch{}
+function offlineMessage(s){
+ offlineStatus=s
+ const node=$('offline')
+ if(node)node.textContent=s
+}
+async function prepareOffline(){
+ if(typeof navigator==='undefined'||!navigator.serviceWorker||location.protocol==='file:')return
+ offlineMessage('Preparing offline play…')
+ try{
+  await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
+  await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,45000))])
+  offlineMessage('Ready offline')
+ }catch{offlineMessage('Offline copy unavailable')}
+}
+const fingers=new Map()
+let pinch=0
+function dropCameraTouches(){
+ fingers.clear();pinch=0;look=null
+}
+function fingerGap(){
+ const [a,b]=fingers.values()
+ return Math.hypot(a.x-b.x,a.y-b.y)
+}
+function saveIsoScale(){try{localStorage.setItem('absent-iso-zoom',String(isoScale))}catch{}}
+function changeIsoScale(value){
+ isoScale=Math.max(.72,Math.min(1.85,value))
+}
+function touchView(){
+ toggleView()
+ hud()
+}
+
 function read(key=slot){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
 function save(){if(g?.drill)return;try{localStorage.setItem(g.free?wildSlot:slot,JSON.stringify(g))}catch{blocked=true}}
 function notice(s){msg=s;until=clock+3.6}
@@ -567,8 +664,8 @@ pad.onpointerdown=e=>{
 pad.onpointermove=drag
 pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=release
 pad.oncontextmenu=e=>e.preventDefault()
-window.addEventListener('resize',()=>release())
-window.addEventListener('pagehide',()=>{release();silence()})
+window.addEventListener('resize',()=>{release();dropCameraTouches()})
+window.addEventListener('pagehide',()=>{release();dropCameraTouches();silence()})
 window.addEventListener('visibilitychange',()=>{if(document.hidden){release();keys={};silence();if(mode==='play')pack()}})
 const cast=[["June", "Can you come by? I’m at the diner. Dad’s truck is parked outside. Same dent, same stupid bumper sticker. We sold that truck after the funeral."], ["Ellis", "My wife works dispatch. I can get a message through."], ["June", "He won’t tell me whose that is."], ["Ellis", "I’m Ellis."], ["June", "Take the relay key. I’ll stay here."], ["June", "Here. Take the relay key. I’ll wait for you."], ["June", "If I’m still at the diner, who signed him in?"], ["Ellis", "Dispatch found a call from the missing bus."], ["June", "That’s Dad. He always got the words wrong."], ["June", "That’s my handwriting."], ["Dad", "Keep the porch light on."], ["June", "There’s a message. Do you want me to play it?"], ["June", "We can take people in. Or we can keep this place quiet."]]
 cast.push(...[["June", "Listen. That's the bus turning over. Nobody's driven it since the road washed out."], ["June", "If you see a dog with a blue collar, that's Penny. She used to ride up front."], ["Ellis", "Red switch under the dash. You want the last call, not the live channel."], ["Nora", "This is Nora, county dispatch. I heard you on the radio. Please tell me you can still hear me."], ["Nora", "Unit nine, if you can hear me, give me two clicks. Anybody?"], ["Dad", "Penny, down. Stay with the bus. I'll be back before the lights come on."], ["Nora", "There's a woman in the pump house. I can light the way out for her, or keep this line open. I can't do both."], ["June", "I know what he sounds like. I also know who needs us right now."], ["Nora", "She's out. I can see her waving. Tell whoever turned those lights on, she made it."], ["Dad", "June? You were six. There was a mouse in the kitchen. We slept in the truck that night."], ["June", "I never told anybody about that mouse."], ["Nora", "That's my voice on the tape. That's my call sign. But I didn't work yesterday."], ["June", "Penny's asleep under the counter. She still smells like the seats on that bus."], ["Nora", "We can get her to your clinic. Keep that door open for us."], ["June", "The bridge is gone. Look at the clock in that photo. It hasn't happened yet."], ["June", "Leave the light on for her, okay? She hates the dark."]])
@@ -652,14 +749,15 @@ function linesFor(t,s){
  default:return []
  }
 }
-function show(m,html,buttons=[]){scouting=null;look=null;release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.7.4 · OPEN SURVIVAL</div>':'')+'</section>'}
+function show(m,html,buttons=[]){scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.8 · FIELD KIT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
- if(mode!=='play'||e.button!==0||![1,2,5,6,7,8].includes(id))return
+ if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
  e.preventDefault();audio();actions[id]();hud()
 }
-ui.onclick=e=>{let i=e.target.closest('button')?.dataset.i;if(mode==='play'&&e.detail&&[1,2,5,6,7,8].includes(+i))return;if(i!==undefined){audio();note(332,.1,.03);actions[+i]?.()}}
+ui.onclick=e=>{let i=e.target.closest('button')?.dataset.i;if(mode==='play'&&e.detail&&[1,2,5,6,7,8,9].includes(+i))return;if(i!==undefined){audio();note(332,.1,.03);actions[+i]?.()}}
 function menu(){
+ if(g?.free?.overhead&&!manualView)third=true
  g=null
  const wild=read(wildSlot),s=read()
  show('menu','<small>Blackwater County</small><h1>ABSENT</h1><p>Some things never return.</p>',[
@@ -667,11 +765,11 @@ function menu(){
  ...(s&&!s.dead?[['Continue story · '+safe(s.name),()=>{g=s;play()}]]:[]),
  ['New survival',()=>create(true)],['Street drills',practice],['New story',()=>create()],['Controls & settings',settings]])
 }
-function create(free=false){show('setup','<small>Blackwater County</small><h2>'+(free?'Open survival':'Before the rain')+'</h2><label>First name<input id="name" value="Alex" maxlength="16"></label><label>Morning shift<select id="job"><option>Mechanic</option><option>Paramedic</option></select></label><label>Jacket<select id="coat"><option>Ochre</option><option>Sea glass</option><option>Rust</option></select></label>'+(free?'<p>June has the diner. You have one bag. Search the town, share supplies or head out alone. After one death Robin can carry on. Your story save stays separate.</p>':'<label>Campaign<select id="diff"><option>Story · Retry after a loss</option><option>Survival · Permanent death and succession</option></select></label>')+'<p>'+(read(free?wildSlot:slot)?'Starting replaces your '+(free?'survival':'story')+' save.':'Progress saves in this browser.')+'</p>',[[free?'Move in':'Start the morning',()=>start(free)],['Back',menu]])}
+function create(free=false){show('setup','<small>Blackwater County</small><h2>'+(free?'Open survival':'Before the rain')+'</h2><label>First name<input id="name" value="Alex" maxlength="16"></label><label>Morning shift<select id="job"><option>Mechanic</option><option>Paramedic</option></select></label><label>Jacket<select id="coat"><option>Ochre</option><option>Sea glass</option><option>Rust</option></select></label>'+(free?'<p>June has the diner. You have one bag. Pinch to zoom overhead or tap View for the other camera. Search the town, share supplies or head out alone. After one death Robin can carry on. Your story save stays separate.</p>':'<label>Campaign<select id="diff"><option>Story · Retry after a loss</option><option>Survival · Permanent death and succession</option></select></label>')+'<p>'+(read(free?wildSlot:slot)?'Starting replaces your '+(free?'survival':'story')+' save.':'Progress saves in this browser.')+'</p>',[[free?'Move in':'Start the morning',()=>start(free)],['Back',menu]])}
 function start(free=false){gaitAngle=Math.PI;let job=$('job').selectedIndex;yaw=Math.PI;pitch=.35;facing=yaw;g={name:safe($('name').value).trim()||'Alex',job,coat:$('coat').selectedIndex,hard:free||!!$('diff').selectedIndex,p:job?[8,-6]:[-8,10],e:[3,0],hp:3,kits:job?1:0,parts:job?0:1,loot:[false,false,false,false],stage:0,quiet:false,trust:0,events:[],noise:0,grace:0,t:0,legacy:false,rest:false}
  if(free){
   g.p=[-8,-7.1];g.grace=6
-  g.free={rounds:visitorRounds(),minutes:432,stock:{},store:{water:0,food:0,kits:0,parts:0,scrap:0},nextRain:1080}
+  g.free={overhead:touchDevice&&!manualView,injuries:[],rounds:visitorRounds(),minutes:432,stock:{},store:{water:0,food:0,kits:0,parts:0,scrap:0},nextRain:1080}
   g.scrap=0;g.quiet=true;until=0
   return play()
  }
@@ -685,7 +783,7 @@ function talk(k,t,s,b,custom){
  actions.push(()=>{if(!voiceOn)voiceSetting();$('voiceToggle').textContent='Mute';$('voiceStatus').textContent=status();playCast(lines)},()=>{voiceSetting();$('voiceToggle').textContent=voiceOn?'Mute':'Unmute';$('voiceStatus').textContent=status();playCast(lines)})
  playCast(lines)
 }
-function settings(){show('settings','<small>Field guide</small><h2>How to play</h2><p>Drag the left stick in the direction you want to move. Swipe to look around or use Q and R to turn. V switches view. Push farther for speed. Release to stop. Choose a dotted route from Map. Use the right buttons to sneak, call out and interact.</p><p>WASD or arrows move across the screen. E interacts, C toggles quiet steps. While sneaking, aim with the camera or stick and tap Throw stone (T). Space calls out and Esc pauses. Shift sprints, F strikes, G shoves, X dodges. Aim a strike or shove with the stick or movement keys. Watch their shoulders. When they plant a foot and lean in, dodge sideways, let go of the stick and strike as they stumble. Sprint for a full escape instead. Z changes shoulder. Use + and − to zoom. Sprinting attracts infected. Search gold crates for supplies. In open survival, stand still while searching. Sneaking takes longer but makes less noise. Move or fight to stop. If caught, break free or retreat. Treat injuries from the pack.</p>',[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+boom.toFixed(1)+' m',()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],['Back',()=>g?pack():menu()]])}
+function settings(){show('settings','<small>Field guide</small><h2>How to play</h2><p>Drag the left stick to move. In survival tap View to change cameras. Pinch the isometric scene with two fingers to zoom. Open Pack for supplies and First aid. Swipe to look around or use Q and R to turn. V switches view. Push farther for speed. Release to stop. Choose a dotted route from Map. Use the right buttons to sneak, call out and interact.</p><p>WASD or arrows move across the screen. E interacts, C toggles quiet steps. While sneaking, aim with the camera or stick and tap Throw stone (T). Space calls out and Esc pauses. Shift sprints, F strikes, G shoves, X dodges. Aim a strike or shove with the stick or movement keys. Watch their shoulders. When they plant a foot and lean in, dodge sideways, let go of the stick and strike as they stumble. Sprint for a full escape instead. Z changes shoulder. Use + and − to zoom. Sprinting attracts infected. Search gold crates for supplies. In open survival, stand still while searching. Sneaking takes longer but makes less noise. Move or fight to stop. If caught, break free or retreat. Treat injuries from the pack.</p>',[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+(third?boom.toFixed(1)+' m':Math.round(isoScale*100)+'%'),()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],['Back',()=>g?pack():menu()]])}
 window.addEventListener('pagehide',()=>{if(g&&!g.dead)save()});
 function scene(title,body,ids,buttons){
  const lines=ids.map(i=>cast[i])
@@ -769,7 +867,7 @@ function advanceDog(dt){
 
 const goals=['Meet June at the diner','Find a fuse at the garage','Restore power at the relay','Take the call at the diner','Explore the crossroads']
 goals.push('Find Penny at the bus stop','Check the bus radio','Reach the road panel','Listen to dispatch','Get home to June','Explore after dark')
-function objective(){if(g.free)return [g.hunger>=70?'Hungry':'',g.thirst>=70?'Thirsty':'',heavy()?'Heavy pack':''].filter(Boolean).join(' · ');if(g.blindside)return 'Slip both rushes';if(g.infiltrate)return g.ready?'Throw a stone · Slip inside':'Reach the clinic unseen';if(g.escape)return g.ready?'Move to start · Reach the diner':'Reach the diner door';if(g.drill)return 'Practice · '+g.foes.filter(f=>f.hp).length+' left';return g.stage===4?(g.camp?'Return to June for Last Stop':'Set up shelter at the diner'):goals[g.stage]}
+function objective(){if(g.free)return [g.hp<3?'Wounded':'',g.hunger>=70?'Hungry':'',g.thirst>=70?'Thirsty':'',heavy()?'Heavy pack':''].filter(Boolean).join(' · ');if(g.blindside)return 'Slip both rushes';if(g.infiltrate)return g.ready?'Throw a stone · Slip inside':'Reach the clinic unseen';if(g.escape)return g.ready?'Move to start · Reach the diner':'Reach the diner door';if(g.drill)return 'Practice · '+g.foes.filter(f=>f.hp).length+' left';return g.stage===4?(g.camp?'Return to June for Last Stop':'Set up shelter at the diner'):goals[g.stage]}
 function goal(){if(g.free)return -1;return [0,2,3,0,0,4,5,6,6,0,-1][g.stage]}
 function nearby(){
  const i=sites.findIndex(([x,z])=>Math.abs(g.p[0]-x)<2.7&&Math.abs(g.p[1]-z)<3.32)
@@ -785,8 +883,8 @@ const combatKeys=[['strike',11],['dodge',18],['shove',24]]
 function hud(){
  // Keep touch targets mounted while the clock, objective or stamina changes.
  if(!lastHUD)ui.innerHTML=`
-  <div class="hud"><small id="watch"></small><br><span id="task"></span><div id="condition"></div></div>
-  <div class="pause"><button data-i="0">Pack</button><br><button data-i="4">Map</button></div>
+  <div class="hud"><small id="watch"></small><br><span id="task"></span><div id="condition"></div><div class="breath"><i id="stamina"></i></div></div>
+  <div class="pause"><button data-i="0">Pack</button><br><button data-i="4">Map</button>${g.free?'<button data-i="9" id="swapView">View</button>':''}</div>
   <div class="bar">
    <button id="toss" data-i="8" hidden>Throw stone</button>
    <button data-i="1" id="stance"></button><button data-i="2" id="pace"></button>
@@ -803,6 +901,9 @@ function hud(){
   $('verb').textContent=action;$('toast').hidden=!toast;$('toast').textContent=toast
   lastHUD=label
  }
+ const energy=$('stamina')
+ energy.style.transform='scaleX('+Math.max(0,g.stam/100)+')'
+ energy.style.background=g.stam<22?'#ed7353':'#85d2b0'
  const stoneButton=$('toss')
  if(stoneButton.hidden!==!g.quiet)stoneButton.hidden=!g.quiet
  if(g.quiet){
@@ -819,7 +920,8 @@ function hud(){
  }
 }
 function time(){let n=g.free?Math.floor(g.free.minutes):g.night?1112+Math.floor((g.t-g.since)/6):432+Math.floor(g.t/6)+(g.rest?120:0);return String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
-function play(){followDistance=0;prepare();walking=false;g.speed=0;look=null;silence();release();pad.hidden=false;mode='play';ui.className='';lastHUD='';path=[];keys={};actions=[pack,sneak,sprint,interact,map,fight,dodge,shove,toss];save();if(blocked)notice('Local saves unavailable in this browser');hud()}
+function play(){followDistance=0;prepare();if(g.free?.overhead&&!manualView)third=false
+ walking=false;g.speed=0;dropCameraTouches();silence();release();pad.hidden=false;mode='play';ui.className='';lastHUD='';path=[];keys={};actions=[pack,sneak,sprint,interact,map,fight,dodge,shove,toss,touchView];save();if(blocked)notice('Local saves unavailable in this browser');hud()}
 function sneak(){g.run=false;g.quiet=!g.quiet}
 // Resolve against the same obstructions as movement. A throw cannot pass
 // through a wall, and a blocked throw spends no cooldown.
@@ -895,14 +997,14 @@ function choice(open){g.open=open;g.trust=open?-1:1;g.stage=g.parts?2:1;g.events
 function ending(){let text=g.open?'Ellis has reached dispatch. His wife plays a recorded call from the missing bus. In the background, June’s father is singing the wrong words to the same old song.':'June has spent the morning tracing the number on the machine. The call came from the bus depot. The message is in the voice of June’s father. “Keep the porch light on.”'
 talk('07:11 · Recorded message',g.open?'The wrong words':'The porch light',text+(g.legacy?' Robin recognises the voice from the clinic.':'')+' The recording is dated tomorrow.'+(g.tape?' June reads the slip twice. “That’s my handwriting.”':''),[['Share the recording over the radio',()=>finish(true)],['Keep it in the family',()=>finish(false)]])}
 function finish(b){g.broadcast=b;g.stage=4;g.events.push(g.open?'Ellis made contact with dispatch because you let him inside.':'June traced the call while you were away because you stood by her.',b?'You broadcast the message. Other families heard it too.':'The recording stayed inside the diner.');save();note(146,3);note(220,3);talk('Chapter one complete · '+(g.legacy?'Legacy':'Day zero'),b?'An open frequency':'Just us',b?'One by one, voices crackle through the speaker. Six people recognise the voice. Each gives a different name.':'You pull the plug. For a while there’s only rain. Then the disconnected phone rings.',[['Continue exploring',play],['Review the consequences',review],['Return to title',menu]])}
-function hurt(){
+function hurt(attacker){
  scouting=null
  g.run=false;g.hp--;g.grace=g.foes.filter(f=>f.hp&&dist(f.p,g.p)<2.75).length>1?.84:1.45;g.noise=0;g.wound=.42;note(57,.47,.11)
- if(g.hp){save();return}
+ if(g.hp){if(g.free)recordWound(attacker);save();return}
  if(g.drill)return score(false)
  g.grace=4;resetMotion();g.stam=100
 if(!g.hard){g.hp=3;g.p=[-8,-6];spawn();g.e=[4,0];save();return talk('Story mode','Try again','Resume at the diner with your choices intact.',[['Retry',play]])}
-if(!g.legacy){let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.hp=3;g.p=[8,-6];spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
+if(!g.legacy){if(g.free)g.free.injuries=[];let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.hp=3;g.p=[8,-6];spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
 g.dead=true;save();talk('Survival · Final loss','The line goes quiet',g.free?'You survived into day '+dayNumber()+'. The diner falls silent.':'There is nobody left to carry the message.',[['Return to title',menu]])}
 function clear(x,z){if(Math.max(Math.abs(x),Math.abs(z))>2500)return false
  let tile=cells.get(Math.round(x/64)+','+Math.round(z/64))
@@ -1048,14 +1150,38 @@ function swapSide(){
 }
 let third=true,yaw=Math.PI,pitch=.35,facing=Math.PI,look=null,offset=0,eyeY=0,co=0,si=0
 try{third=localStorage.getItem('absent-view')!=='iso'}catch{}
-function toggleView(){third=!third;look=null;try{localStorage.setItem('absent-view',third?'third':'iso')}catch{};notice(third?'Third person · Drag to look':'Isometric')}
-F.onpointerdown=e=>{if(mode!=='play'||!third||look||e.button!==0)return;F.setPointerCapture(e.pointerId);look={id:e.pointerId,x:e.clientX,y:e.clientY}}
+function toggleView(){third=!third;dropCameraTouches();manualView=third?'third':'iso';try{localStorage.setItem('absent-view',third?'third':'iso')}catch{};notice(third?'Third person · Drag to look':'Isometric')}
+F.onpointerdown=e=>{
+ if(mode!=='play'||e.button!==0)return
+ if(!third){
+  if(fingers.size>=2)return
+  F.setPointerCapture(e.pointerId)
+  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+  if(fingers.size===2)pinch=fingerGap()
+  return
+ }
+ if(look)return
+ F.setPointerCapture(e.pointerId);look={id:e.pointerId,x:e.clientX,y:e.clientY}
+}
 F.onpointermove=e=>{
+ if(!third){
+  if(!fingers.has(e.pointerId))return
+  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+  if(fingers.size===2){
+   const distance=fingerGap()
+   if(pinch>12&&distance>12)changeIsoScale(isoScale*distance/pinch)
+   pinch=distance
+  }
+  return
+ }
  if(!look||e.pointerId!==look.id)return
  yaw-=(e.clientX-look.x)*.007;pitch=Math.max(.08,Math.min(.91,pitch+(e.clientY-look.y)*.005))
  look.x=e.clientX;look.y=e.clientY
 }
-F.onpointerup=F.onlostpointercapture=F.onpointercancel=e=>{if(look?.id===e.pointerId)look=null}
+F.onpointerup=F.onlostpointercapture=F.onpointercancel=e=>{
+ if(fingers.delete(e.pointerId)){if(pinch)saveIsoScale();pinch=0}
+ if(look?.id===e.pointerId)look=null
+}
 function project(x,z,h=0){
  let a=(x-cx)*co-(z-cz)*si,b=(x-cx)*si+(z-cz)*co
  let d=offset?offset-b*ca-(h-eyeY)*sa:1
@@ -1219,7 +1345,7 @@ function poseRig(hero,foe,m,x,angle){
  const shovePose=hero?ease(Math.min((.38-(g.brace||0))/.11,(g.brace||0)/.27)):0
  const gait=hero?angleGap(g.travelAngle??angle,angle):foe?angleGap(foe.stepAngle??angle,angle):0
  const strafe=Math.sin(gait),travel=Math.cos(gait)
- const pend=Math.sin(t)*blend,stagger=hero?g.wound||0:0,limp=hero&&g.hp===1
+ const pend=Math.sin(t)*blend,stagger=hero?g.wound||0:0,limp=hero&&(g.hp===1||hurtPart('leg'))
  let lean=(foe?.id===1?.42:foe?.id===2?.12:foe?.id===3?.34:foe?.hp?.23:.04)+low*.44+roll*.41+run*.28+hit*.24+shovePose*.33-recoil*.5-stagger*.4
  if(foe)lean+=.4*drive-.23*load-.25*run
  lean+=.26*stumble+.12*heavy+.46*reach
@@ -1421,7 +1547,7 @@ function frame(now){let dt=Math.max(0,Math.min(.115,(now-last)/1000));last=now;c
  for(let n=0;n<slices&&mode==='play';n++)update(dt/slices)
 let home=!g,portrait=cw<650;
 
-sa=home?.39:.615;ca=Math.sqrt(1-sa*sa);scale=home?Math.min(cw/(portrait?12:19),ch/10.5):Math.min(cw/12,ch/10,78)
+sa=home?.39:.615;ca=Math.sqrt(1-sa*sa);scale=home?Math.min(cw/(portrait?12:19),ch/10.5):Math.min(cw/12,ch/10,78)*isoScale
 if(home){cx=-1.75;cz=-1;sa=portrait?.21:.13;ca=Math.sqrt(1-sa*sa)}else{cx=g.p[0]-.7;cz=g.p[1]-.7}
 let follow=third&&!home
 co=Math.cos(follow?yaw:Math.PI/4);si=Math.sin(follow?yaw:Math.PI/4);offset=0;eyeY=0
@@ -1524,7 +1650,6 @@ if(g?.night){
 if(!home&&mode=='play'){if(path.length){c.fillStyle='#ffda96';for(let i=0;i<path.length;i+=2){let [x,y]=project(...path[i],.32);if(x>=0&&y>=0){c.beginPath();c.arc(x,y,3.5,0,Math.PI*2);c.fill()}}}
 let i=goal(),mark=g.infiltrate?[8,-5.9,'CLINIC']:g.escape?[-8,-5.9,'DINER']:g.pin!=null?districts[g.pin]:g.free?null:dist(g.p,[0,0])>38?[...crate(),g.found[here().key]?'CACHE ✓':'CACHE']:points[i]
  if(g.pin!=null&&dist(g.p,mark)<4)g.pin=null
- c.fillStyle='#0d1718';c.fillRect(18,103,109,7);c.fillStyle=g.stam<22?'#ed7353':'#85d2b0';c.fillRect(20,105,g.stam*1.05,3)
  if(mark&&(!g.drill||g.escape||g.infiltrate)){
  let [x,z,n]=mark,dx=x-g.p[0],dz=z+(mark===points[i]&&i<4?3:0)-g.p[1],ang=Math.atan2(dx*co-dz*si,-dx*si-dz*co)
  let u=cw*.5,w=ch<500?124:Math.max(132,Math.min(154,ch*.18))
@@ -1699,7 +1824,11 @@ function travel(i){
 }
 let boom=4.1,breath=0
 try{boom=Math.max(2.8,Math.min(7,Number(localStorage.getItem('absent-boom'))||4.1))}catch{}
-function zoom(d){boom=Math.max(2.8,Math.min(7,Math.round((boom+d)*10)/10));try{localStorage.setItem('absent-boom',boom)}catch{};notice('Camera · '+boom.toFixed(1)+' m')}
+function zoom(d){
+ if(!third){
+  changeIsoScale(isoScale-d*.25);saveIsoScale();notice('Zoom · '+Math.round(isoScale*100)+'%');return
+ }
+ boom=Math.max(2.8,Math.min(7,Math.round((boom+d)*10)/10));try{localStorage.setItem('absent-boom',boom)}catch{};notice('Camera · '+boom.toFixed(1)+' m')}
 function resetMotion(){
  scouting=null
  g.stone=null;g.stoneReady=0;g.noise=0;g.lure=null;g.evade=g.swing=g.cool=g.brace=g.plant=g.buffer=g.guardUntil=0
@@ -1708,6 +1837,7 @@ function resetMotion(){
  g.queue=g.lock=g.focusId=null
 }
 function prepare(){
+ if(g.free)wounds()
  if(g.free&&!g.free.rounds){
   // Preserve the person beside the player when upgrading an older save.
   const i=here().site
@@ -1887,7 +2017,7 @@ function dodge(queued=false){
  }
 }
 function running(){return !g.quiet&&(g.run||keys.shift)&&g.stam>1&&!g.tired}
-function pace(){return g.quiet?1.9:running()?6.6:3.45}
+function pace(){return (g.quiet?1.9:running()?6.6:3.45)*(hurtPart('leg')?.8:1)}
 // Find a detour to the last observation rather than reading a hidden player's position.
 function detour(a,b){
  const open=[{p:a,n:0}],used=new Set()
@@ -1993,7 +2123,7 @@ function infected(f,dt){
    f.exposed=g.t+.59;f.slip=0;g.focusId=f.id;g.guardUntil=g.t+.76
   }
   if(along>.25&&across<.57&&x*x+z*z<1.15**2&&g.grace<=0&&!g.evade&&reachClear(f)){
-   f.exposed=f.slip=f.charge=0;f.wait=.94;hurt();return
+   f.exposed=f.slip=f.charge=0;f.wait=.94;hurt(f);return
   }
   if(!f.charge)f.wait=.68
   return
@@ -2107,7 +2237,7 @@ function live(dt){
  if(g.free)advanceField(dt,walking&&running()?1.6:1)
  else{g.thirst=Math.min(100,g.thirst+dt*.16);g.hunger=Math.min(100,g.hunger+dt*.095)}
  if(walking&&running()){g.stam=Math.max(0,g.stam-(g.free&&heavy()?25:15)*dt);if(g.stam<=2){g.tired=2;g.run=false;notice('Out of breath')}}
- else if(!g.cool)g.stam=Math.min(100,g.stam+dt*(Math.max(g.hunger,g.thirst)>75?5:15))
+ else if(!g.cool)g.stam=Math.min(100,g.stam+dt*(Math.max(g.hunger,g.thirst)>75?5:15)*(hurtPart('ribs')?.6:1))
  if(g.stam<25&&clock>breath){note(89,.25,.024);breath=clock+.73}
  if(!g.drill&&dist(g.p,g.foes[0].home)>54)spawn()
  for(let f of g.foes){
@@ -2269,7 +2399,59 @@ function fieldDusk(minutes){
  return 1-ease((h-315)/90)+ease((h-1065)/90)
 }
 function dayNumber(){return 1+Math.floor(g.free.minutes/1440)}
-function heavy(){return g.food+g.water+g.kits+g.parts+2*g.scrap>9}
+// One lasting wound per lost health point. Old saves have no injury history.
+const woundTypes={
+ leg:['Lower leg','Shorter strides while moving.'],
+ arm:['Forearm','Searching containers takes longer.'],
+ ribs:['Ribs','Stamina returns more slowly.'],
+ old:['Old wound','No additional penalty.']
+}
+function hurtPart(key){return g.free?.injuries?.includes(key)}
+function wounds(){
+ const list=g.free.injuries??=[]
+ list.length=Math.min(list.length,3-g.hp)
+ while(list.length<3-g.hp)list.push('old')
+ return list
+}
+function recordWound(attacker){
+ // Crouching exposes the legs. A hit from behind catches the ribs.
+ const rear=attacker&&(attacker.p[0]-g.p[0])*Math.sin(facing)+(attacker.p[1]-g.p[1])*Math.cos(facing)>0
+ const part=g.quiet?'leg':rear?'ribs':'arm'
+ const injured=wounds()
+ injured[injured.length-1]=part
+ fieldLog(woundTypes[part][0]+' injured.')
+}
+function dress(index){
+ const list=wounds()
+ if(g.kits<1||!list[index]||g.hp>=3)return
+ const [part]=list.splice(index,1)
+ g.kits--;g.hp++
+ fieldLog('Used a dressing on '+woundTypes[part][0].toLowerCase()+'.')
+ save();firstAid()
+}
+function firstAid(){
+ const list=wounds()
+ const ink=part=>list.includes(part)?'#ed906a':'#749b91'
+ const body='<svg viewBox="0 0 104 204" role="img" aria-label="Injuries highlighted on body">'+
+ '<circle cx="52" cy="20" r="15" fill="#749b91"/>'+
+ '<path fill="'+ink('ribs')+'" d="M30 42L46 36H58L74 42L68 88L72 108H32L36 88Z"/>'+
+ '<path fill="'+ink('arm')+'" d="M27 44L16 50L5 113L16 116L28 78ZM77 44L88 50L99 113L88 116L76 78Z"/>'+
+ '<path fill="'+ink('leg')+'" d="M33 112H50L46 195H27L32 184ZM54 112H71L72 184L77 195H58Z"/></svg>'
+ const notes=list.map(k=>'<p><strong>'+woundTypes[k][0]+'</strong><br>'+woundTypes[k][1]+'</p>').join('')
+ show('care','<small>First aid · '+g.kits+' dressings</small><h2>Condition</h2><div class="injuries">'+body+'<div>'+(notes||'<p>No open wounds.</p>')+
+ (list.length&&!g.kits?'<p>Check the clinic or a supply crate.</p>':'')+'</div></div>',[
+ ['Back to pack',pack],['Resume',play],...list.map((k,i)=>['Dress '+woundTypes[k][0].toLowerCase(),g.kits?()=>dress(i):null])])
+}
+function loadUnits(){return g.food+g.water+g.kits+g.parts+2*g.scrap}
+function meter(name,level,label,low){
+ return '<span class="'+(low?'low':'')+'">'+name+'<b>'+label+'</b><i><em style="width:'+Math.round(level)+'%"></em></i></span>'
+}
+function fieldSummary(){
+ const meters=meter('Health',g.hp*100/3,g.hp+'/3',g.hp<3)+meter('Hunger',g.hunger,Math.floor(g.hunger)+'%',g.hunger>70)+meter('Thirst',g.thirst,Math.floor(g.thirst)+'%',g.thirst>70)
+ const items=Object.entries(goods).map(([k,name])=>'<div><b>'+g[k]+'</b>'+name+'</div>').join('')
+ return '<div class="statuses">'+meters+'</div><small>Load '+loadUnits()+' / 9'+(heavy()?' · Heavy':'')+'</small><div class="pockets">'+items+'</div>'
+}
+function heavy(){return loadUnits()>9}
 function inventory(bag){
  return Object.entries(goods).filter(([k])=>bag[k]).map(([k,n])=>n+' × '+bag[k]).join(' · ')||'Empty'
 }
@@ -2311,7 +2493,7 @@ function startSearch(i){
  if(i<0?g.found[here().key]:g.free.stock[i]&&!Object.values(g.free.stock[i]).some(Boolean))
   return i<0?searchBox():rummage(i)
  const quiet=g.quiet
- scouting={i,origin:g.p.slice(),start:g.t,seconds:quiet?1.45:.72,quiet}
+ scouting={i,origin:g.p.slice(),start:g.t,seconds:(quiet?1.45:.72)*(hurtPart('arm')?1.5:1),quiet}
  g.run=false
 }
 function checkSearch(){
@@ -2356,10 +2538,10 @@ function fieldAction(){
 }
 function fieldPack(){
  const b=g.free
- show('pack','<small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>Field pack</h2><p>Health '+g.hp+'/3 · Hunger '+Math.floor(g.hunger)+'% · Thirst '+Math.floor(g.thirst)+'%</p><p>'+inventory(g)+(heavy()?'<br>Heavy load · Sprinting drains stamina faster.':'')+'</p><p>'+(b.trip?'June is out for supplies.':'June is at Red Pine Diner.')+'</p>',[
+ show('pack','<small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>Field pack</h2>'+fieldSummary()+'<p>'+(heavy()?'Heavy load drains sprint stamina faster. ':'')+(b.trip?'June is out for supplies.':'June is at the diner.')+'</p>',[
  ['Resume',play],['Eat',g.food&&g.hunger>=1?()=>{g.food--;g.hunger=Math.max(0,g.hunger-65);play()}:null],
  ['Drink',g.water&&g.thirst>=1?()=>{g.water--;g.thirst=Math.max(0,g.thirst-65);play()}:null],
- ['Use dressing',g.kits&&g.hp<3?()=>{g.hp++;g.kits--;play()}:null],
+ ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],
  ['Call out',()=>{play();call()}],['Journal',()=>show('journal','<small>Last 100 entries</small><h2>Field notes</h2><p>'+(g.events.slice().reverse().join('<br><br>')||'No entries yet.')+'</p>',[['Back',pack]])],
  ['Controls & settings',settings],['Save and exit',()=>{save();menu()}]])
 }
@@ -2544,5 +2726,5 @@ function disperse(x,z){
  g.grace=6
 }
 
-menu();requestAnimationFrame(frame)
+menu();prepareOffline();requestAnimationFrame(frame)
 </script></body></html>

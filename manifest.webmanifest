@@ -1,0 +1,15 @@
+{
+  "name": "ABSENT · Blackwater County",
+  "short_name": "ABSENT",
+  "description": "Survive a rain-soaked county. Scavenge, treat wounds and decide who to trust.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#09171b",
+  "theme_color": "#09171b",
+  "icons": [
+    {"src":"app-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"app-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}

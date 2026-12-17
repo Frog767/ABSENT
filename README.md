@@ -1,12 +1,20 @@
-# ABSENT 0.7.4 · Open survival
+# ABSENT 0.8 · Field Kit
 
-A third-person survival game set in Blackwater County, with an optional isometric view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
+A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
 [Play ABSENT](https://frog767.github.io/ABSENT/)
 
 ## Play
 
-Keep the voices folder beside index.html. Open index.html in a modern desktop browser with WebGL enabled. All assets are included. No build, installation or network connection is required. On phones, opening a hosted copy in the browser is preferable to a file preview.
+Open the [hosted game](https://frog767.github.io/ABSENT/) in a WebGL browser. On an iPhone, use Safari’s Share menu, choose **Add to Home Screen**, enable **Open as Web App** if offered and tap **Add**. Launch the new icon online. Wait for **Ready offline** on the title screen in portrait. The game stores a local copy including all 29 voice clips. Reconnect to receive updates or restore evicted files.
+
+Each browser or installed app may have its own saves. Continue an existing run where you started it. Clearing site data can erase both the game cache and progress. To play a downloaded copy on desktop, keep the voices folder beside index.html and open index.html directly.
+
+## Field Kit
+
+- New touch survival runs open in isometric view unless you already chose a camera. Use the left stick to move. Spread two fingers over the scene to zoom in or pinch to zoom out. Use **View** for third person and drag the world to look around. Camera preference and overhead zoom are saved locally.
+- Check **Pack** for health, hunger, thirst and supplies. Above nine load units, sprinting burns more stamina. Scrap counts double. The thin bar below your name shows stamina.
+- A hit while crouching can slow your stride. A hit from behind while upright slows stamina recovery. A forearm wound slows searches. Under **Pack → First aid**, decide which wound to dress. Each treatment consumes one dressing and restores one health point. Wounds from older saves have no added penalty. A successor keeps the pack and starts healthy.
 
 ## New survival
 
@@ -105,10 +113,10 @@ The map shows your position in blue and the next destination in amber. If the ra
 
 ## GitHub Pages
 
-Upload the extracted files to the root of the chosen repository, keeping index.html at the top level. Select the branch and root folder as the Pages publishing source. The game uses no credentials, external services or paid assets.
+Upload the extracted files to the root of the chosen repository, keeping index.html, sw.js, manifest.webmanifest, the three app PNGs and the voices folder together at the top level. Offline installation requires HTTPS or localhost. Bump the cache version in sw.js when changing the bundled sounds or icons. Online navigation refreshes the HTML. Select the branch and root folder as the Pages publishing source. The game uses no credentials, external services or paid assets.
 
 ## Development
 
-The single HTML entry point contains styles, procedural geometry, GLSL shaders, narrative state, movement, sound and input. Run `node test.cjs` from this folder for eight story combinations, travel, reload, shelter, death and all three Last Stop outcomes. Survival tests cover local stock, June’s delayed return, the filter, sleep, noise, interrupted searches and isolated saves. Group tests cover three infected entering or leaving all four buildings at three frame rates. Further checks cover visitor rotation, revisits after midnight, saved deals, dawn and dusk, cabinet stock, terrain buffer reuse and interaction visibility at three camera distances. Additional checks cover the skeleton, attack reach, stamina, visibility, walls and drill save isolation. The footwork tests include a 120 ms lead between steering and dodging, queued counters in both camera modes, and infected finding their way back through the diner entrance after a search. The test harness simulates pointer input and stubs browser, speech and rendering APIs. Test in real browsers before a public release, especially mobile Safari, small-screen controls, WebGL availability, storage, sound and performance.
+The single HTML entry point contains styles, procedural geometry, GLSL shaders, narrative state, movement, sound and input. Run `node test.cjs` from this folder for eight story combinations, travel, reload, shelter, death and all three Last Stop outcomes. Survival tests cover local stock, June’s delayed return, the filter, sleep, noise, interrupted searches and isolated saves. Group tests cover three infected entering or leaving all four buildings at three frame rates. Further checks cover visitor rotation, revisits after midnight, saved deals, dawn and dusk, cabinet stock, terrain buffer reuse and interaction visibility at three camera distances. Additional checks cover the skeleton, attack reach, stamina, visibility, walls and drill save isolation. The footwork tests include a 120 ms lead between steering and dodging, queued counters in both camera modes, and infected finding their way back through the diner entrance after a search. Field Kit tests cover simultaneous zoom and steering, cancelled gestures, targeted treatment, legacy health and succession. Run `node test-offline.cjs` with Node 20 or newer to check cache isolation, HTML refresh and byte requests against all 29 local MP3 files. The test harness simulates pointer input and stubs browser, speech and rendering APIs. Test in real browsers before a public release, especially mobile Safari, small-screen controls, WebGL availability, storage, sound and performance.
 
 ROADMAP.md tracks the full 73 selections. The optional story covers two short chapters around a crossroads and a bus turnout. The infected encounter uses evasion and a shove. The cast uses 29 bundled MP3s generated with Kokoro-82M v1.0 through kokoro-onnx. June, Ellis, Dad and Nora have voiced lines. Replay and mute are available in dialogue. Device speech is a fallback if a clip cannot play. Narration and player choices remain text. No account, cloud save, multiplayer or external reporting is active.
