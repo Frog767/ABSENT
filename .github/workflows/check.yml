@@ -1,4 +1,4 @@
-name: Playtest Under Stone and county routes
+name: Playtest Red Canvas and county routes
 on:
   push:
     branches: [pulse-05]
@@ -7,7 +7,7 @@ permissions:
 jobs:
   play:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@v4
         with:
@@ -186,6 +186,35 @@ jobs:
               pg.screenshot(path='transfer'+str(w)+'.png')
               tap('Take scrap')
               assert ev("g.scrap===1 && g.free.caches[0].bag.scrap===2 && gl.getError()===0")
+              # Old deal and a reply share the same single-use direction.
+              tap('Back to diner')
+              tap('Open pack')
+              tap('Journal')
+              tap('Dispatch pouch')
+              pg.screenshot(path='direction'+str(w)+'.png')
+              tap('Mark bag on compass')
+              assert ev("""()=>{
+                const t=trails[0]
+                if(bagRoute()!==t.target)return false
+                g.p=[t.target[0],t.target[1]+1.22]
+                cx=g.p[0];cz=g.p[1];stream();spawn()
+                g.foes.forEach(f=>f.hp=0)
+                hud()
+                return atBox() && !g.found[t.key] && redBag(here())===t
+              }""")
+              pg.screenshot(path='pouch'+str(w)+'.png')
+              tap('Crate')
+              pg.wait_for_function("mode==='story'")
+              tap('Open red bag')
+              tap('Take fuse')
+              ev("window.dispatchEvent(new Event('pagehide'))")
+              assert ev("mode==='loot' && read(wildSlot).free.bags[0].parts===0 && !g.found[trails[0].key]")
+              tap('Take scrap')
+              assert ev("mode==='play' && !available(trails[0]) && !g.found[trails[0].key] && g.scrap===2")
+              ev("()=>{g.water=7;window.dispatchEvent(new Event('blur'))}")
+              assert ev("mode==='pack' && read(wildSlot).water===7 && !scouting && !fingers.size && stick.id===null")
+              tap('Resume')
+              assert ev("mode==='play' && gl.getError()===0")
               assert not errors,errors
               print("Sound and touch passed",w)
               pg.close()

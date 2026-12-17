@@ -1354,3 +1354,53 @@ run(`{
  }
 }`)
 console.log('All nine hidden compartments, gifts, reclaim, midnight, skipped days, supply totals, existing deals and reload passed')
+
+run(`{
+ const prior=JSON.stringify(read())
+ create(true);start(true);g.foes=[]
+ for(const z of [-13,-64,-512,-1024,-2048,-2496]){
+  cx=22;cz=z;stream()
+  if(!sight([19,z],[26,z]))throw Error('phantom barrier '+z)
+  g.p=[19,z];movePlayer(7,0)
+  if(Math.abs(g.p[0]-26)>.001)throw Error('road crossing '+z)
+ }
+ cx=cz=0;stream()
+ for(const z of [-11.5,-8,-3.3]){
+  if(sight([19,z],[26,z]))throw Error('see through bus')
+  g.p=[19,z];movePlayer(7,0)
+  if(g.p[0]>21)throw Error('bus collision lost')
+ }
+ if(clear(22,-2501))throw Error('map grew')
+ if(new Set(trails.map(t=>t.key)).size!==9)throw Error('duplicate bag')
+ for(const t of trails){
+  const {i,target}=t
+  g.p=target.slice(0,2);cx=g.p[0];cz=g.p[1];stream()
+  if(here().site!==-1||!clear(...g.p)||redBag(here()))throw Error('premature bag '+i)
+  if(i%2)g.deals[i]=true
+  else (g.free.caches??={})[i]={bag:{},answered:true}
+  if(i%3)g.found[t.key]=true
+  fieldNotes()
+  if(!ui.innerHTML.includes(t.title))throw Error('missing lead')
+  actions[1]();actions[0]()
+  if(bagRoute()!==target||redBag(here())!==t)throw Error('wrong compass '+i)
+  g.foes=[];interact()
+  if(!scouting)throw Error('silent instant bag')
+  stick.id=15;keys.d=1;fingers.set(3,{x:8,y:3});interruptPlay()
+  if(scanning()||mode!=='pack'||read(wildSlot).free.bearing!==i||g.free.bags?.[i])throw Error('interrupted search')
+  play();searchBox()
+  if(!g.found[t.key])actions[1]()
+  const before=Object.fromEntries(Object.keys(goods).map(k=>[k,g[k]]))
+  actions[0]();menu();actions[0]()
+  if(available(t))unpackBag(t)
+  while(available(t))actions[0]()
+  save();menu();actions[0]()
+  if(available(t)||bagRoute()||!!g.found[t.key]!==!!(i%3))throw Error('second claim or consumed crate '+i)
+  for(const k in goods)if(g[k]-before[k]!== (t.stock[k]||0))throw Error('wrong quantity')
+  g.deals[i]=true
+  if(available(t))throw Error('trade duplicated reply')
+ }
+ function scanning(){return scouting||stick.id!=null||fingers.size||keys.d}
+ if(JSON.stringify(read())!==prior)throw Error('lost story')
+ menu()
+}`)
+console.log('Northern road crossings, bus cover, nine journal bearings, interrupted searches and separate bag inventory passed')
