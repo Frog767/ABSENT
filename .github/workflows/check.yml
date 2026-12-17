@@ -7,7 +7,7 @@ permissions:
 jobs:
   play:
     runs-on: ubuntu-latest
-    timeout-minutes: 9
+    timeout-minutes: 11
     steps:
       - uses: actions/checkout@v4
         with:
@@ -175,6 +175,16 @@ jobs:
                 }
                 return false
               }""")
+              ev('()=>practice()')
+              tap('Blindside')
+              assert ev("""()=>{
+                if(!g.blindside)return false
+                for(let j=0;j<150&&!g.foes.every(canSlip)&&mode==='play';j++)update(.02)
+                if(!g.foes.every(canSlip))return false
+                keys={a:1};dodge();keys={}
+                for(let j=0;j<55&&mode==='play';j++)update(.02)
+                return mode==='result' && !!g.cleared && !read() && g.hp===3
+              }""")
               if w==390:
                 # Record both fingers on the live controls. Drive the game's real
                 # animation callback with fixed timestamps to capture short poses.
@@ -231,6 +241,19 @@ jobs:
                 assert ev("g.foes[0].motion>prevPhase && g.foes[0].follow>.75")
                 ev("()=>{for(let i=0;i<6;i++)paintStep(75)}")
                 assert ev("g.hp===2 && !g.foes[0].follow && !read() && gl.getError()===0")
+                ev("""()=>{
+                  training(6)
+                  for(let j=0;j<120&&!g.foes.every(canSlip);j++)update(.02)
+                  paintStep(0)
+                }""")
+                snap('blindside')
+                assert ev("!!document.querySelector('#dodge.timing') && threatBearing(g.foes[1],180,270).timed")
+                touch("touchStart",[stickTouch])
+                ev("paintStep(75)")
+                touch("touchStart",[stickTouch,evadeTouch])
+                touch("touchEnd",[])
+                ev("()=>{for(let j=0;j<11;j++)paintStep(90)}")
+                assert ev("mode==='result' && g.cleared && g.hp===3 && !read() && gl.getError()===0")
               assert not errors,errors
               print('PASS',w,flush=True)
               pg.close()
