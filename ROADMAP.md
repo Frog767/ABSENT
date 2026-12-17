@@ -107,7 +107,19 @@ Open survival saves a shuffled visiting order. Five of nine named stops have a v
 
 A tin mug or a note under a stone on the crate indicates local activity. The crate remains usable either way. Cal’s delivery can wait for Ruth. Survival lighting now fades through dawn and dusk over 90 game minutes. Tests cover all nine shifts, deals, no duplicate payouts, stop persistence and the twilight curve.
 
-Next, check how departure and return feel at the diner. For lighting, preserve the silhouette of a wind-up in the rain and show wear on searched locations. For audio, verify snarl direction after camera turns. June’s trips currently use an offscreen clock. Test the two saves on physical iOS hardware when available.
+## 0.7.3 · Rain at Four Corners
+
+Changed open survival rain intensity with time, including the existing evening collection window. Street lighting follows the six lamp locations. Wheel paths hold water and the reflection pass shows rain striking close puddles. In third person, your figure fades when it covers a nearby supply lid. A nearby visitor uses the smaller jacket fade. Combat keeps priority. No changes to AI hearing, hunger, visibility ranges or aim.
+
+Tests cover crate occlusion at three chase distances, three shoulder settings and three viewport sizes. A separate comparison against 0.7.2 replayed identical inputs in all five drills at 40, 60 and 90 Hz with identical player and foe positions. The browser harness includes rain, night, search and supply screenshots. Check sustained hardware frame rate and rain clarity on real phones when available.
+
+## 0.7.4 · Weathered storefronts and supplies
+
+The four town businesses have weathering below the roofline, taped notices and rough repairs. Open survival counters show the existing stock of tins, water, dressings, fuses and scrap. Removing individual items leaves a paper slip and the remaining supplies. The renderer reads the same container data used by the inventory. No new save fields or collisions.
+
+Terrain generation writes directly into a reusable Float32Array before each WebGL upload. A local comparison with 0.7.2 matched 460 terrain uploads byte for byte. To repeat the timing check, use Node with a stub WebGL context, alternate the camera between (0,0) and (-512,0), then between (31,0) and (33,0). Call stream after each move. Exclude the first five calls and compare medians of 56 calls per case in the same process. Observed approximately 22 to 4 ms for travel and 7 to 1 ms for boundary crossings. This measures CPU work and excludes real GPU upload time, rendering and phone thermal limits.
+
+Next, measure real scrolling and camera movement during county transitions when a physical phone is available. Keep the county mostly quiet. For audio, verify snarl direction after camera turns. June’s trips currently use an offscreen clock. Test the two saves on physical iOS hardware when available.
 
 ## Follow-up · A different account
 

@@ -947,3 +947,83 @@ run(`{
  menu()
 }`)
 console.log('Saved visitor rotations, quiet stops, midnight continuity, delayed Cal/Ruth trade and dusk passed')
+
+run(`{
+ create(true);start(true)
+ g.free.rounds=[5,4,0,6,1,2,3,7,8]
+ g.foes.forEach(f=>f.hp=0)
+ third=true;yaw=0;co=1;si=0;pitch=.27;sa=Math.sin(pitch);ca=Math.cos(pitch)
+ g.p=[256,1024];cx=256;cz=1024;stream();const [bx,bz]=crate();g.p=[bx,bz+1.5];g.low=.96;eyeY=1.1
+ const origin=g.p.slice()
+ for(const [w,h] of [[390,844],[844,390],[960,590]]){
+  cw=w;ch=h;scale=Math.min(ch*.89,cw*1.04)
+  for(const zoom of [2.8,4.1,7])for(const side of [-1,0,1]){
+   offset=zoom;cx=g.p[0]+side*.27;cz=g.p[1]
+   const cover=viewOverlap()
+   if(!cover?.box||cover.amount<.72||!Number.isFinite(cover.x+cover.y+cover.r))throw Error('obscured crate '+[w,zoom,side])
+  }
+ }
+ if(dist(origin,g.p)||yaw)throw Error('moved camera or player')
+ const f=g.foes[0]
+ f.hp=2;f.wind=.2;f.p=[bx,bz+.45]
+ if(!threatOverlap()||viewOverlap()?.box)throw Error('masked attack')
+ f.hp=0
+ third=false;if(viewOverlap())throw Error('iso fade')
+ third=true;co=-1;if(interactionOverlap())throw Error('crate behind player')
+ co=1;g.p=[bx,bz+2.85];if(interactionOverlap())throw Error('range')
+ g.p=[-4.35,1.3];cx=g.p[0];cz=g.p[1];g.t=0;g.low=0;eyeY=1.32;pitch=.12;sa=Math.sin(pitch);ca=Math.cos(pitch)
+ if(interactionOverlap())throw Error('absent trader')
+ g.free.rounds=[0,4,5,6,1,2,3,7,8]
+ if(!canTalk()||!interactionOverlap()||interactionOverlap().box)throw Error('visitor overlap')
+ pack();if(interactionOverlap())throw Error('menu fade')
+ let min=1,max=0
+ for(let t=1;t<=1440*9;t++){
+  const a=rainfall(t)
+  min=Math.min(a,min);max=Math.max(a,max)
+  if(!Number.isFinite(a)||a<0||a>1||Math.abs(a-rainfall(t-1))>.03)throw Error('weather step')
+  if(t%1440===1080&&a<.47)throw Error('dry rain filter')
+ }
+ if(min>.09||max<.83)throw Error('weather range')
+ menu()
+}`)
+console.log('Crate, visitor and combat priority across 27 camera combinations and nine days of rain passed')
+
+run(`{
+ create(true);start(true)
+ const pristine=JSON.stringify(g.free.stock)
+ const drawStock=i=>{
+  if(v.length)throw Error('uncleared geometry')
+  counterItems(i,...points[i].slice(0,2))
+  const n=v.length
+  if(!n||n%18||!v.every(Number.isFinite))throw Error('counter mesh')
+  v.length=0
+  return n
+ }
+ const original=[0,1,2,3].map(drawStock)
+ if(JSON.stringify(g.free.stock)!==pristine)throw Error('display claimed stock')
+ for(let i=0;i<4;i++){
+  g.p=points[i].slice(0,2)
+  rummage(i)
+  const stock=g.free.stock[i]
+  let previous=drawStock(i)
+  for(const key in stock){
+   while(stock[key]){
+    transfer(stock,g,key,()=>{})
+    const n=drawStock(i)
+    if(n>=previous)throw Error('supply stayed visible')
+    previous=n
+   }
+  }
+  save();menu();actions[0]()
+  if(drawStock(i)!==previous||previous>=original[i])throw Error('supplies respawned')
+ }
+ const oldSeed=seed
+ for(let i=-8;i<=8;i++){
+  cx=i*64;cz=i*64;stream()
+  if(cells.size!==9||cursor!==-1||seed!==oldSeed||v.length)throw Error('stream state leak')
+  for(let tile of cells.values())if(!(tile.model.n>=0)||tile.model.n%3)throw Error('terrain mesh')
+ }
+ if(g.stage!==0)throw Error('story changed')
+ menu()
+}`)
+console.log('Physical stock, partial transfers, saved empty counters and terrain buffer reuse passed')

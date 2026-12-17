@@ -1,4 +1,4 @@
-# ABSENT 0.7.2 · Open survival
+# ABSENT 0.7.4 · Open survival
 
 A third-person survival game set in Blackwater County, with an optional isometric view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -12,7 +12,7 @@ Keep the voices folder beside index.html. Open index.html in a modern desktop br
 
 Start at Red Pine Diner. You can stay with June or go straight out into the county. The town map offers walking routes when you want them. The original voiced mystery has its own **New story** and **Continue story** options. Each mode has a separate local save. A new run replaces only its own slot.
 
-- Tap **Diner → Search pantry**. Take what you need. Individual items stay gone, including after a reload. Search seven other locations in town. Heavier packs burn through sprint stamina faster. Put spare items in the shared locker.
+- Tap **Diner → Search pantry**. Take what you need. Look at the back counter to see what remains. Tins, water bottles, dressings, metal and fuses disappear as you take them in the four town buildings. Individual items stay gone, including after a reload. Search seven other locations in town. Heavier packs burn through sprint stamina faster. Put spare items in the shared locker.
 - In the field, stand still and tap **Search** or **Crate**. Rummaging takes about three quarters of a second. **Sneak** first to open things more quietly at half speed. The infected can hear a latch through a nearby wall and come to the place they heard it. Move, attack or tap **Stop** to cancel. The diner pantry is instant. The inventory panel pauses the world.
 - Give June a bottle or a meal. She chooses a run based on your injuries, the locker and the rain filter. She goes out once a day and returns after 90 game minutes. Check the locker and the journal. Helping her again improves the return. Her trips are simulated offscreen.
 - Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
@@ -52,6 +52,12 @@ You need room to get sideways. An early dodge or a backstep can keep you safe, b
 - An open backstep travels about two metres. A wall or an infected can block it. Angle away from a group to escape. Dodge after your hands connect to get out early.
 - Footfalls follow distance travelled. Running blends in as you gain speed and the lead foot shifts as you step into a punch.
 
+## Rain at Four Corners
+
+In open survival, watch the crossroads as the evening shower builds towards 18:00. Rain changes with the game clock and the wind shifts across the camera. Light falls under the actual streetlamps. On full graphics, raindrops ripple through reflections in the asphalt. Reduced graphics keeps the wet wheel tracks and skips the reflection and ripple work.
+
+Stand a step back from a supply crate and look towards the lid. If your character blocks the lid, your figure turns partly transparent. When facing a nearby trader, only the overlapping area fades. An incoming attack has priority. Movement and aim stay under your control.
+
 ## Low Light
 
 The original low-poly characters now use a 13-bone skeleton with joint blending. The faster infected take longer strides. Watch their shoulders draw back and their knees bend just before a rush. A missed lunge leaves them leaning forward as they recover. Watch for the limp when injured, the raised guard at close range and the uneven gait of the slower infected. Nearby infected may investigate a disturbance together. Runners can curve around either side of you. If the bus blocks their preferred side, they can take the open side and stay on it until they close in or lose sight. Once you break sight, stay quiet and change direction. An infected searching your last position can check the other side of a corner if a wall blocks its first sweep.
@@ -85,7 +91,7 @@ In **open survival**, five of the nine named stops have a visiting survivor on a
 
 If you meet Cal near the diner, try helping him before visiting South Mill. Your choice carries over even when Ruth is out. June still runs the diner and makes supply trips. The optional story keeps the original county encounters.
 
-The 5 km × 5 km world generates nearby 64 m cells as you move. There are nine named stops. Outlying terrain uses repeated woodland and roadside layouts. Only the central buildings have story interiors. Infected are simulated around the player and repopulate on long journeys. The existing two chapters are still set around the original junction.
+The 5 km × 5 km world generates nearby 64 m cells as you move. It reuses a temporary buffer to reduce pauses when crossing into a new area. There are nine named stops. Outlying terrain uses repeated woodland and roadside layouts. Only the central buildings have story interiors. Infected are simulated around the player and repopulate on long journeys. The existing two chapters are still set around the original junction.
 
 ## Optional story · The Second Shift
 
@@ -103,6 +109,6 @@ Upload the extracted files to the root of the chosen repository, keeping index.h
 
 ## Development
 
-The single HTML entry point contains styles, procedural geometry, GLSL shaders, narrative state, movement, sound and input. Run `node test.cjs` from this folder for eight story combinations, travel, reload, shelter, death and all three Last Stop outcomes. Survival tests cover local stock, June’s delayed return, the filter, sleep, noise, interrupted searches and isolated saves. Group tests cover three infected entering or leaving all four buildings at three frame rates. Further checks cover visitor rotation, revisits after midnight, saved deals and the dawn and dusk transitions. Additional checks cover the skeleton, attack reach, stamina, visibility, walls and drill save isolation. The footwork tests include a 120 ms lead between steering and dodging, queued counters in both camera modes, and infected finding their way back through the diner entrance after a search. The test harness simulates pointer input and stubs browser, speech and rendering APIs. Test in real browsers before a public release, especially mobile Safari, small-screen controls, WebGL availability, storage, sound and performance.
+The single HTML entry point contains styles, procedural geometry, GLSL shaders, narrative state, movement, sound and input. Run `node test.cjs` from this folder for eight story combinations, travel, reload, shelter, death and all three Last Stop outcomes. Survival tests cover local stock, June’s delayed return, the filter, sleep, noise, interrupted searches and isolated saves. Group tests cover three infected entering or leaving all four buildings at three frame rates. Further checks cover visitor rotation, revisits after midnight, saved deals, dawn and dusk, cabinet stock, terrain buffer reuse and interaction visibility at three camera distances. Additional checks cover the skeleton, attack reach, stamina, visibility, walls and drill save isolation. The footwork tests include a 120 ms lead between steering and dodging, queued counters in both camera modes, and infected finding their way back through the diner entrance after a search. The test harness simulates pointer input and stubs browser, speech and rendering APIs. Test in real browsers before a public release, especially mobile Safari, small-screen controls, WebGL availability, storage, sound and performance.
 
 ROADMAP.md tracks the full 73 selections. The optional story covers two short chapters around a crossroads and a bus turnout. The infected encounter uses evasion and a shove. The cast uses 29 bundled MP3s generated with Kokoro-82M v1.0 through kokoro-onnx. June, Ellis, Dad and Nora have voiced lines. Replay and mute are available in dialogue. Device speech is a fallback if a clip cannot play. Narration and player choices remain text. No account, cloud save, multiplayer or external reporting is active.
