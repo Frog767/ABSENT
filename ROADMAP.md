@@ -44,6 +44,10 @@ A 25 km² streamed county connects nine named stops. Camera distance, sprint, st
 
 Street drills isolate combat from the campaign. Directional strikes, buffered follow-ups, dodging, movement-driven strides, pursuit around obstacles and visible rush cues are implemented. Check the timing on physical phones, especially with simultaneous joystick and attack input. The character animation is still procedural.
 
+## 0.6 · Low Light
+
+Articulated survivors and infected, stepped strikes, a group shove and directional threats are in play. Pursuers use last observations and search nearby when they lose sight. The camera can switch shoulders. The wet street now reflects moving characters at full quality. Next, check sustained frame rate and simultaneous touch input on a physical phone and tune recovery times in crowded encounters.
+
 ## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.
@@ -79,7 +83,7 @@ Run a three-day expedition. Check recovery, stealth, scarce supplies and accessi
 - [ ] **Rare infected encounters** — Vary behaviour across campaign seeds.
 - [ ] **Custom difficulty settings** — Expose independent survival and accessibility options.
 
-## 0.4 · A place to stay
+## Planned · A place to stay
 
 Run a settlement through a shortage and leadership dispute, then leave it to govern itself.
 
@@ -99,7 +103,7 @@ Run a settlement through a shortage and leadership dispute, then leave it to gov
 - [ ] **Settlement architectural expansion** — Expand living and working space.
 - [ ] **Community rebellions** — Let deep grievances cause a split.
 
-## 0.5 · The county changes
+## Planned · The county changes
 
 Return to the same town after a season and verify that damage, resources and residents agree with the recap.
 
@@ -111,7 +115,7 @@ Return to the same town after a season and verify that damage, resources and res
 - [ ] **Hunting and fishing** — Tie food availability to local populations.
 - [ ] **Vehicle maintenance** — Carry wear and fuel between journeys.
 
-## 0.6 · Public playtesting
+## Planned · Public playtesting
 
 Test accessibility, save migration and recovery on desktop and mobile. Keep external reporting optional.
 
