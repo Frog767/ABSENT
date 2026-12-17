@@ -1,6 +1,6 @@
-# ABSENT 0.6.7 · Low Light
+# ABSENT 0.7 · Open survival
 
-A short, standalone third-person survival mystery with optional isometric view. The rain has just started in Blackwater County. Your sister has seen a truck that disappeared after your father’s funeral.
+A third-person survival game set in Blackwater County, with an optional isometric view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
 [Play ABSENT](https://frog767.github.io/ABSENT/)
 
@@ -8,27 +8,37 @@ A short, standalone third-person survival mystery with optional isometric view. 
 
 Keep the voices folder beside index.html. Open index.html in a modern desktop browser with WebGL enabled. All assets are included. No build, installation or network connection is required. On phones, opening a hosted copy in the browser is preferable to a file preview.
 
+## New survival
+
+Start at Red Pine Diner. You can stay with June or go straight out into the county. The town map offers walking routes when you want them. The original voiced mystery has its own **New story** and **Continue story** options. Each mode has a separate local save. A new run replaces only its own slot.
+
+- Tap **Diner → Search pantry**. Take what you need. Individual items stay gone, including after a reload. Search seven other locations in town. Heavier packs burn through sprint stamina faster. Put spare items in the shared locker.
+- Give June a bottle or a meal. She chooses a run based on your injuries, the locker and the rain filter. She goes out once a day and returns after 90 game minutes. Check the locker and the journal. Helping her again improves the return. Her trips are simulated offscreen.
+- Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
+- One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
+- Robin can inherit the pack once. You can continue for as many days as you survive. Needs currently slow stamina recovery and prevent sleep at high levels. Hunger alone cannot end a run.
+
 ## Street drills
 
-Choose **Street drills** on the title screen to practise combat, escape a group in Breakaway or sneak past the clinic lookouts in Hush. Practice leaves your campaign save untouched. When the red ring tightens, interrupt the rush with Strike or dodge. A second tap during recovery queues the next strike. Release the stick to backstep or steer for a directional dodge. Hits no longer open a dialogue mid-fight. Nearby infected shorten your recovery window when they surround you.
+Choose **Street drills** on the title screen to practise combat, escape a group in Breakaway or sneak past the clinic lookouts in Hush. Practice leaves your campaign save untouched. When an infected loads its weight onto one leg, interrupt the rush with Strike or dodge. A second tap during recovery queues the next strike. Release the stick to backstep or steer for a directional dodge. Hits no longer open a dialogue mid-fight. Nearby infected shorten your recovery window when they surround you.
 
-Try the three-infected drill. Let two close in, face them, tap **Shove**, then sprint past them. A shove costs 24 stamina, interrupts rushes and deals no damage. A strike costs 11 and a dodge costs 18. An amber arc points towards an alerted infected behind you or outside the frame. It turns red when the attacker commits. The gold double arrow shows which way to move across the rush. Turning the camera moves the arc with the threat.
+Try the three-infected drill. Let two close in, face them, tap **Shove**, then sprint past them. A shove costs 24 stamina, interrupts rushes and deals no damage. A strike costs 11 and a dodge costs 18. Look over your shoulder and listen for a snarl. There are no enemy markers, rear warnings or hit icons.
 
 **Breakaway** starts after dark on the road east of the diner. You can look around and select Sprint before you move. Moving, fighting or calling out starts the clock. Follow the amber compass to the lit doorway and cross the threshold. Killing the infected alone won’t finish the drill. For a clean run, sidestep the first infected, sprint along the road and turn into the entrance before the last one catches you. Retry resets only this drill.
 
 ### Hush and stone throws
 
-**Hush** starts in a crouch, facing down the road. Leave the camera where it is for your first throw. Tap **Throw stone** or press **T**. The green ring shows where it will land. When the lookouts turn towards the clatter, move right along the road, then turn towards the clinic and step through the green doorway. If they see you, you can immediately retry.
+**Hush** starts in a crouch, facing down the road. Leave the camera where it is for your first throw. Tap **Throw stone** or press **T**. When the lookouts turn towards the clatter, move right along the road, then turn towards the clinic and step through the green doorway. If they see you, you can immediately retry.
 
-The same trick works during the story. Choose **Sneak** and aim the camera, or point the movement stick as you throw. In isometric view, your character faces the throw direction. A wall shortens the arc. Wait five seconds between throws. A question mark means an infected is investigating. Seeing you or hearing your footsteps can pull it away from the stone. Stay low, change direction and give it time to lose interest.
+The same trick works in both modes. Choose **Sneak** and aim the camera, or point the movement stick as you throw. In isometric view, your character faces the throw direction. A wall shortens the arc. Wait five seconds between throws. Seeing you or hearing your footsteps can pull it away from the stone. Stay low, change direction and give it time to lose interest.
 
 ### Blindside
 
-Choose **Street drills → Blindside**. Two infected rush from opposite directions. Leave the starting camera in place and wait for **Dodge** to light up. Push the stick left or right and tap **Dodge** once. On a keyboard, hold A or D and press X. Both attackers have to miss the same dodge. A strike, shove, second dodge or injury ends the attempt. Retry restarts the drill and leaves the campaign alone.
+Choose **Street drills → Blindside**. Two infected rush from opposite directions. Leave the starting camera in place and watch the approaching infected lean into the rush. Push the stick left or right and tap **Dodge** once. On a keyboard, hold A or D and press X. Both attackers have to miss the same dodge. A strike, shove, second dodge or injury ends the attempt. Retry restarts the drill and leaves the campaign alone.
 
 ### Sidestep and counter
 
-Try **Street drills → One infected**. Walk towards an infected or let it approach. When **Dodge** lights up and ↔ appears, push the stick sideways across the rush and tap **Dodge**. Release the stick, then tap the gold **Counter** button where Strike normally sits. On a keyboard, use A or D with X, release the movement key and press F. A clean counter can drop the attacker in one hit.
+Try **Street drills → One infected**. Walk towards an infected or let it approach. As the attacker plants its feet and draws its shoulders back, push the stick sideways across the rush and tap **Dodge**. Release the stick, then tap **Strike** as the attacker stumbles. On a keyboard, use A or D with X, release the movement key and press F. A clean counter can drop the attacker in one hit.
 
 In third person, the part of your jacket and pack blocking a nearby attacker fades so you can see the wind-up. Your camera stays where you put it.
 
@@ -37,7 +47,7 @@ You need room to get sideways. An early dodge or a backstep can keep you safe, b
 ### Combat and movement
 
 - Point the stick or hold movement keys as you tap Strike or Shove. Strike favours that direction, with a turn to a close attacker if there’s no target ahead. Shove covers the direction you chose.
-- You can queue one follow-up through recovery. A blue line means the action is recovering, an amber outline marks your queued input and crossed-out moves cost more stamina than you have.
+- You can queue one follow-up through recovery. Crossed-out moves cost more stamina than you have.
 - An open backstep travels about two metres. A wall or an infected can block it. Angle away from a group to escape. Dodge after your hands connect to get out early.
 - Footfalls follow distance travelled. Running blends in as you gain speed and the lead foot shifts as you step into a punch.
 
@@ -55,16 +65,16 @@ Move with the left joystick or WASD. Drag the scene to look around. Q and R turn
 | Crouch | Sneak / Stand | C |
 | Throw a distraction while sneaking | Throw stone | T |
 | Strike nearby infected | Strike | F |
-| Counter a missed rush | Gold Counter | F |
+| Counter a missed rush | Strike after sidestep | F |
 | Push nearby infected back | Shove | G |
 | Change shoulder | Pack → Controls & settings → Shoulder | Z |
 | Dodge in your movement direction or backstep at rest | Dodge | X |
 | Interact or guide | Amber button | E |
 | Pack | Pack | Escape |
 | Routes | Map | M |
-| Attract attention | Pack → Provisions & call | Space |
+| Attract attention | Pack → Call out (Provisions in story) | Space |
 
-Watch the green stamina bar. Running, dodging, shoving and striking drain it. Break sight and move quietly to lose pursuers. Above 75% hunger or thirst, recovery slows. Open Provisions to eat and drink.
+Watch the green stamina bar. Running, dodging, shoving and striking drain it. Break sight and move quietly to lose pursuers. Above 75% hunger or thirst, recovery slows. Eat and drink in Pack or open Provisions in the story.
 
 ## County trips
 
@@ -72,7 +82,9 @@ Choose **Map → County** at the crossroads. Outside town, Map opens the county 
 
 The 5 km × 5 km world generates nearby 64 m cells as you move. There are nine named stops. Outlying terrain uses repeated woodland and roadside layouts. Only the central buildings have story interiors. Infected are simulated around the player and repopulate on long journeys. The existing two chapters are still set around the original junction.
 
-A new story replaces one browser-local save. Changing browser, URL or device may separate progress. Storage for local files depends on browser settings. Story mode returns you to the diner after a loss. Survival passes the pack to one successor before a final loss. After chapter one, return to the diner to choose a shelter role. Explore the clinic and powered relay for an optional clue.
+## Optional story · The Second Shift
+
+A new story replaces the browser-local story save. Changing browser, URL or device may separate progress. Storage for local files depends on browser settings. Story mode returns you to the diner after a loss. Survival passes the pack to one successor before a final loss. After chapter one, return to the diner to choose a shelter role. Explore the clinic and powered relay for an optional clue.
 
 ## Last Stop
 
@@ -86,6 +98,6 @@ Upload the extracted files to the root of the chosen repository, keeping index.h
 
 ## Development
 
-The single HTML entry point contains styles, procedural geometry, GLSL shaders, narrative state, movement, sound and input. Run `node test.cjs` from this folder for eight story combinations, travel, reload, shelter, death and all three Last Stop outcomes. Additional checks cover the skeleton, attack reach, stamina, visibility, walls and drill save isolation. The footwork tests include a 120 ms lead between steering and dodging, queued counters in both camera modes, and infected finding their way back through the diner entrance after a search. The test harness simulates pointer input and stubs browser, speech and rendering APIs. Test in real browsers before a public release, especially mobile Safari, small-screen controls, WebGL availability, storage, sound and performance.
+The single HTML entry point contains styles, procedural geometry, GLSL shaders, narrative state, movement, sound and input. Run `node test.cjs` from this folder for eight story combinations, travel, reload, shelter, death and all three Last Stop outcomes. Survival tests cover local stock, June’s delayed return, the filter, sleep and isolated saves. Additional checks cover the skeleton, attack reach, stamina, visibility, walls and drill save isolation. The footwork tests include a 120 ms lead between steering and dodging, queued counters in both camera modes, and infected finding their way back through the diner entrance after a search. The test harness simulates pointer input and stubs browser, speech and rendering APIs. Test in real browsers before a public release, especially mobile Safari, small-screen controls, WebGL availability, storage, sound and performance.
 
-ROADMAP.md tracks the full 73 selections. This prototype covers two short chapters around a crossroads and a bus turnout. The infected encounter uses evasion and a shove. The cast uses 29 bundled MP3s generated with Kokoro-82M v1.0 through kokoro-onnx. June, Ellis, Dad and Nora have voiced lines. Replay and mute are available in dialogue. Device speech is a fallback if a clip cannot play. Narration and player choices remain text. No account, cloud save, multiplayer or external reporting is active.
+ROADMAP.md tracks the full 73 selections. The optional story covers two short chapters around a crossroads and a bus turnout. The infected encounter uses evasion and a shove. The cast uses 29 bundled MP3s generated with Kokoro-82M v1.0 through kokoro-onnx. June, Ellis, Dad and Nora have voiced lines. Replay and mute are available in dialogue. Device speech is a fallback if a clip cannot play. Narration and player choices remain text. No account, cloud save, multiplayer or external reporting is active.

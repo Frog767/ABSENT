@@ -4,7 +4,8 @@ All 73 selections are planned. A checkbox means the feature passes its release t
 
 ## Creative commitments
 
-- Start on Day Zero in a fictional American county. Open quietly from the player’s chosen occupation. Keep the origin of an evolving infection uncertain. Seed different evolution paths and rare discoveries per campaign.
+- Lead with open survival, where community needs, exploration and lasting consequences drive play. Use physical reactions and sound for combat. Keep the original voiced story available separately.
+- Start the optional story on Day Zero in a fictional American county. Open quietly from the player’s chosen occupation. Keep the origin of an evolving infection uncertain. Seed different evolution paths and rare discoveries per campaign.
 - Default to third-person 3D and retain the isometric option and stylised realism. Design for desktop first with touch controls, readable text and adjustable rendering. Let environmental audio carry quiet scenes. Reserve music for emotional turns.
 - Mix a custom lead with established playable survivors. Give major characters memories, agency, loyalties and contextual conversations. Allow minor survivors to gain that depth. Let tone, silence, witnesses and broken promises matter. Balance horror with affection, humour and hope.
 - Link authored chapters to a changing simulation. Use a restrained butterfly cue, delayed consequences and optional spoiler-safe chapter reviews. Require consent for time skips and resolve emergencies first. Show what changed during the gap. Let play continue after narrative endings.
@@ -88,9 +89,13 @@ Next, check overlapping attacks from different directions and transitions betwee
 
 ## 0.6.7 · Blindside
 
-A third-person pursuer between the player and the camera could get a marker that looked like a threat ahead. Nearby rear and off-screen threats now use camera-relative arcs with a timing cue. Cover blocks the arc. The fifth drill teaches a single sidestep against two converging attacks. Dodge highlights when both openings coincide in Blindside. Outside the drill the usual single-attacker window still applies.
+Blindside adds two opposing rushes. Its original warning graphics were retired in 0.7. The drill still rotates its start to suit the selected camera.
 
-The drill rotates its starting positions with the selected view. Tests cover retry, save isolation, turning the camera, a blocked warning, dodging in either direction and lower frame rates. Check warning legibility when dusk lighting changes, particularly the gold arrow against reflections. For the audio pass, compare the direction of a snarl with its marker after turning the camera. Physical device testing remains outstanding.
+## 0.7 · Open survival
+
+The diner, eight persistent loot sites, shared locker, rain filter, June’s supply runs, time skips and succession work independently of chapter flags. Keep the open survival slot separate from the existing story. No timed button changes, enemy symbols, rear warnings, hit markers or stone reticles. Keep the sidestep counter available on Strike. The 29 voiced story lines stay in the optional campaign.
+
+Next, check pursuit around groups and how departure and return feel at the diner. For lighting, preserve the silhouette of a wind-up in the rain and show wear on searched locations. For audio, verify snarl direction after camera turns. June’s trips currently use an offscreen clock. Test the two saves on physical iOS hardware when available.
 
 ## Follow-up · A different account
 

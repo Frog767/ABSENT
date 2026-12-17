@@ -32,8 +32,8 @@
  .notice{pointer-events:none!important;bottom:69%;font-size:13px}.panel{touch-action:pan-y}
 @media(max-height:500px){.bar button{min-height:36px}.bar .primary{min-height:40px}.bar{gap:4px}.notice{left:auto;bottom:8%}}
 #strike{background:#71382e}
-#dodge.timing{background:#873e2f;color:#fff6df;box-shadow:inset 0 0 0 2px #ffbf7e,0 0 12px #df663472}
-#strike.opening{background:#ffd28a;color:#172325;box-shadow:0 0 13px #ffc67385;font-weight:700}
+
+
 .bar button span{pointer-events:none}
 .bar .recovering{box-shadow:inset 0 -3px #b4d7d4ab}
 .bar .queued{box-shadow:inset 0 0 0 2px #ffd294;color:#ffe2bc}
@@ -422,8 +422,9 @@ if(idx===3){
 return mesh()})
 let g=null,mode='menu',cw,ch,scale,ca,sa,cx,cz,ratio,quality=1,sound=true,ac,wind,keys={},path=[],msg='',until=0,actions=[],clock=0,autosave=0,walking=false,blocked=false
 const slot='absent-day-zero-01',paint=[0xf4a24b,0x83cacc,0xc96b68],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),copy=o=>JSON.parse(JSON.stringify(o)),safe=s=>String(s).replace(/[<>&"']/g,'')
-function read(){try{return JSON.parse(localStorage.getItem(slot))}catch{return null}}
-function save(){if(g?.drill)return;try{localStorage.setItem(slot,JSON.stringify(g))}catch{blocked=true}}
+const wildSlot='absent-blackwater-free-01'
+function read(key=slot){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
+function save(){if(g?.drill)return;try{localStorage.setItem(g.free?wildSlot:slot,JSON.stringify(g))}catch{blocked=true}}
 function notice(s){msg=s;until=clock+3.6}
 let textureNoise
 function fx(kind,f){
@@ -562,16 +563,30 @@ function linesFor(t,s){
  default:return []
  }
 }
-function show(m,html,buttons=[]){look=null;release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">THE SECOND SHIFT  +  LAST STOP &nbsp; / &nbsp; 0.6.7 · LOW LIGHT</div>':'')+'</section>'}
+function show(m,html,buttons=[]){look=null;release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.7 · OPEN SURVIVAL</div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8].includes(id))return
  e.preventDefault();audio();actions[id]();hud()
 }
 ui.onclick=e=>{let i=e.target.closest('button')?.dataset.i;if(mode==='play'&&e.detail&&[1,2,5,6,7,8].includes(+i))return;if(i!==undefined){audio();note(332,.1,.03);actions[+i]?.()}}
-function menu(){g=null;let s=read();show('menu','<small>Blackwater County &nbsp; / &nbsp; Day zero</small><h1>ABSENT</h1><p>Some things never return.</p>',[...(s&&!s.dead?[['Continue · '+s.name,()=>{g=s;play()}]]:[]),['Street drills',practice],['New story',create],['Controls & settings',settings]])}
-function create(){show('setup','<small>Day zero · Blackwater County</small><h2>Before the rain</h2><label>First name<input id="name" value="Alex" maxlength="16"></label><label>Morning shift<select id="job"><option>Mechanic</option><option>Paramedic</option></select></label><label>Jacket<select id="coat"><option>Ochre</option><option>Sea glass</option><option>Rust</option></select></label><label>Campaign<select id="diff"><option>Story · Retry after a loss</option><option>Survival · Permanent death and succession</option></select></label><p>'+(read()?'Starting replaces the current local campaign.':'Progress saves in this browser when storage is available.')+'</p>',[['Start the morning',start],['Back',menu]])}
-function start(){gaitAngle=Math.PI;let job=$('job').selectedIndex;yaw=Math.PI;pitch=.35;facing=yaw;g={name:safe($('name').value).trim()||'Alex',job,coat:$('coat').selectedIndex,hard:!!$('diff').selectedIndex,p:job?[8,-6]:[-8,10],e:[3,0],hp:3,kits:job?1:0,parts:job?0:1,loot:[false,false,false,false],stage:0,quiet:false,trust:0,events:[],noise:0,grace:0,t:0,legacy:false,rest:false};prepare();save();talk('07:12 · '+(job?'County clinic':'Bell’s garage'),'The second shift',job?'Your replacement is late. Three overnight calls, all from empty houses. You tuck a dressing into your bag. The phone rings again.':'You finish a repair on the school bus and pocket a spare fuse. The driver never shows. As you wipe your hands, the phone rings.',[['Pick up',()=>talk('June · Your sister','“Can you come by?”','“I’m at the diner. Dad’s truck is parked outside. Same dent, same stupid bumper sticker.” She pauses. “We sold that truck after the funeral.”',[['Head to the diner',play]])]])}
+function menu(){
+ g=null
+ const wild=read(wildSlot),s=read()
+ show('menu','<small>Blackwater County</small><h1>ABSENT</h1><p>Some things never return.</p>',[
+ ...(wild&&!wild.dead?[['Continue survival · '+safe(wild.name),()=>{g=wild;play()}]]:[]),
+ ...(s&&!s.dead?[['Continue story · '+safe(s.name),()=>{g=s;play()}]]:[]),
+ ['New survival',()=>create(true)],['Street drills',practice],['New story',()=>create()],['Controls & settings',settings]])
+}
+function create(free=false){show('setup','<small>Blackwater County</small><h2>'+(free?'Open survival':'Before the rain')+'</h2><label>First name<input id="name" value="Alex" maxlength="16"></label><label>Morning shift<select id="job"><option>Mechanic</option><option>Paramedic</option></select></label><label>Jacket<select id="coat"><option>Ochre</option><option>Sea glass</option><option>Rust</option></select></label>'+(free?'<p>June has the diner. You have one bag. Search the town, share supplies or head out alone. After one death Robin can carry on. Your story save stays separate.</p>':'<label>Campaign<select id="diff"><option>Story · Retry after a loss</option><option>Survival · Permanent death and succession</option></select></label>')+'<p>'+(read(free?wildSlot:slot)?'Starting replaces your '+(free?'survival':'story')+' save.':'Progress saves in this browser.')+'</p>',[[free?'Move in':'Start the morning',()=>start(free)],['Back',menu]])}
+function start(free=false){gaitAngle=Math.PI;let job=$('job').selectedIndex;yaw=Math.PI;pitch=.35;facing=yaw;g={name:safe($('name').value).trim()||'Alex',job,coat:$('coat').selectedIndex,hard:free||!!$('diff').selectedIndex,p:job?[8,-6]:[-8,10],e:[3,0],hp:3,kits:job?1:0,parts:job?0:1,loot:[false,false,false,false],stage:0,quiet:false,trust:0,events:[],noise:0,grace:0,t:0,legacy:false,rest:false}
+ if(free){
+  g.p=[-8,-7.1];g.grace=6
+  g.free={minutes:432,stock:{},store:{water:0,food:0,kits:0,parts:0,scrap:0},nextRain:1080}
+  g.scrap=0;g.quiet=true;until=0
+  return play()
+ }
+ prepare();save();talk('07:12 · '+(job?'County clinic':'Bell’s garage'),'The second shift',job?'Your replacement is late. Three overnight calls, all from empty houses. You tuck a dressing into your bag. The phone rings again.':'You finish a repair on the school bus and pocket a spare fuse. The driver never shows. As you wipe your hands, the phone rings.',[['Pick up',()=>talk('June · Your sister','“Can you come by?”','“I’m at the diner. Dad’s truck is parked outside. Same dent, same stupid bumper sticker.” She pauses. “We sold that truck after the funeral.”',[['Head to the diner',play]])]])}
 function talk(k,t,s,b,custom){
  const lines=custom||linesFor(t,s)
  for(const [role,line] of lines)if(!s.includes(line)&&!t.includes(line)&&t!=='“Can you come by?”')s+=' <br>'+role+' · “'+line+'”'
@@ -581,7 +596,7 @@ function talk(k,t,s,b,custom){
  actions.push(()=>{if(!voiceOn)voiceSetting();$('voiceToggle').textContent='Mute';$('voiceStatus').textContent=status();playCast(lines)},()=>{voiceSetting();$('voiceToggle').textContent=voiceOn?'Mute':'Unmute';$('voiceStatus').textContent=status();playCast(lines)})
  playCast(lines)
 }
-function settings(){show('settings','<small>Field guide</small><h2>How to play</h2><p>Drag the left stick in the direction you want to move. Swipe to look around or use Q and R to turn. V switches view. Push farther for speed. Release to stop. Follow the amber marker or choose a dotted route from Map. Use the right buttons to sneak, call out and interact.</p><p>WASD or arrows move across the screen. E interacts, C toggles quiet steps. While sneaking, aim with the camera or stick and tap Throw stone (T). A question mark means an infected is investigating. Space calls out and Esc pauses. Shift sprints, F strikes, G shoves, X dodges. Aim a strike or shove with the stick or movement keys. The curved warning points towards a threat behind you or off screen. When Dodge lights up, step sideways across the rush and tap Dodge. Release the stick and tap Counter while it glows. Sprint for a full escape instead. Z changes shoulder. Use + and − to zoom. Sprinting attracts infected. Search gold crates for supplies. If caught, break free or retreat. Treat injuries from the pack.</p>',[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+boom.toFixed(1)+' m',()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],['Back',()=>g?pack():menu()]])}
+function settings(){show('settings','<small>Field guide</small><h2>How to play</h2><p>Drag the left stick in the direction you want to move. Swipe to look around or use Q and R to turn. V switches view. Push farther for speed. Release to stop. Choose a dotted route from Map. Use the right buttons to sneak, call out and interact.</p><p>WASD or arrows move across the screen. E interacts, C toggles quiet steps. While sneaking, aim with the camera or stick and tap Throw stone (T). Space calls out and Esc pauses. Shift sprints, F strikes, G shoves, X dodges. Aim a strike or shove with the stick or movement keys. Watch their shoulders. When they plant a foot and lean in, dodge sideways, let go of the stick and strike as they stumble. Sprint for a full escape instead. Z changes shoulder. Use + and − to zoom. Sprinting attracts infected. Search gold crates for supplies. If caught, break free or retreat. Treat injuries from the pack.</p>',[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+boom.toFixed(1)+' m',()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],['Back',()=>g?pack():menu()]])}
 window.addEventListener('pagehide',()=>{if(g&&!g.dead)save()});
 function scene(title,body,ids,buttons){
  const lines=ids.map(i=>cast[i])
@@ -665,14 +680,14 @@ function advanceDog(dt){
 
 const goals=['Meet June at the diner','Find a fuse at the garage','Restore power at the relay','Take the call at the diner','Explore the crossroads']
 goals.push('Find Penny at the bus stop','Check the bus radio','Reach the road panel','Listen to dispatch','Get home to June','Explore after dark')
-function objective(){if(g.blindside)return g.cleared?'Both missed':g.foes.every(canSlip)?'Dodge sideways now':'Wait for both rushes';if(g.infiltrate)return g.ready?'Throw a stone · Slip inside':'Reach the clinic unseen';if(g.escape)return g.ready?'Move to start · Reach the diner':'Reach the diner door';if(g.drill)return 'Practice · '+g.foes.filter(f=>f.hp).length+' left';return g.stage===4?(g.camp?'Return to June for Last Stop':'Set up shelter at the diner'):goals[g.stage]}
-function goal(){return [0,2,3,0,0,4,5,6,6,0,-1][g.stage]}
+function objective(){if(g.free)return [g.hunger>=70?'Hungry':'',g.thirst>=70?'Thirsty':'',heavy()?'Heavy pack':''].filter(Boolean).join(' · ');if(g.blindside)return 'Slip both rushes';if(g.infiltrate)return g.ready?'Throw a stone · Slip inside':'Reach the clinic unseen';if(g.escape)return g.ready?'Move to start · Reach the diner':'Reach the diner door';if(g.drill)return 'Practice · '+g.foes.filter(f=>f.hp).length+' left';return g.stage===4?(g.camp?'Return to June for Last Stop':'Set up shelter at the diner'):goals[g.stage]}
+function goal(){if(g.free)return -1;return [0,2,3,0,0,4,5,6,6,0,-1][g.stage]}
 function nearby(){
  const i=sites.findIndex(([x,z])=>Math.abs(g.p[0]-x)<2.7&&Math.abs(g.p[1]-z)<3.32)
  if(i>=0)return i
  return points.findIndex((p,j)=>j>3&&dist(p,g.p)<2.26)
 }
-function verb(){if(g.escape)return 'Call out';if(g.drill)return 'Restart';if(!atBox()&&canTalk())return "Talk";if(dist(g.p,[0,0])>38&&!atBox())return 'County';if(atBox())return 'Search crate';let i=nearby();if(i<0)return 'Guide'
+function verb(){if(g.free)return fieldVerb();if(g.escape)return 'Call out';if(g.drill)return 'Restart';if(!atBox()&&canTalk())return "Talk";if(dist(g.p,[0,0])>38&&!atBox())return 'County';if(atBox())return 'Search crate';let i=nearby();if(i<0)return 'Guide'
  if(i===goal())return ['Talk to June','Take fuse','Power up','Answer',g.camp?'Last Stop':'Shelter','Penny','Receiver','Panel','Listen','June'][g.stage]
  if(i>=4)return ['Bus stop','Bus','Panel','Mail'][i-4]
  return ['Diner','First aid','Search','Radio'][i]}
@@ -689,9 +704,8 @@ function hud(){
    <button data-i="6" id="dodge">Dodge</button><button data-i="5" id="strike">Strike</button>
    <button data-i="7" id="shove">Shove</button><button class="primary" data-i="3"><span id="verb"></span><span class="shortcut"> [E]</span></button>
   </div><div id="toast" class="notice" hidden></div>`
- const watch='Day 0 · '+time()+(g.blindside?' · Blindside':g.infiltrate?' · Hush':g.escape?' · Breakaway':g.night?' · Last Stop':g.stage==4?' · Aftermath':'')
- const alert=g.foes.some(f=>f.hp&&f.visiblePlayer)?'Spotted':g.foes.some(f=>f.hp&&f.checking)?'Distracted':g.noise>0?'Noise':''
- const status=g.name+'   '+('♥'.repeat(g.hp)+'♡'.repeat(3-g.hp))+' · '+(g.quiet?'Sneaking':running()?'Sprint':'Walk')+(alert?' · '+alert:'')
+ const watch=g.free?'Day '+dayNumber()+' · '+time():'Day 0 · '+time()+(g.blindside?' · Blindside':g.infiltrate?' · Hush':g.escape?' · Breakaway':g.night?' · Last Stop':g.stage==4?' · Aftermath':'')
+ const status=g.name+'   '+('♥'.repeat(g.hp)+'♡'.repeat(3-g.hp))+' · '+(g.quiet?'Sneaking':running()?'Sprint':'Walk')
  const task=objective(),action=verb(),toast=until>clock?msg:''
  const label=[watch,status,task,action,toast,g.run,g.quiet].join('|')
  if(label!==lastHUD){
@@ -708,21 +722,14 @@ function hud(){
   if(stoneButton.textContent!==caption)stoneButton.textContent=caption
   stoneButton.disabled=!!readyIn
  }
- const timed=g.stam>=18&&!g.evade&&g.swing<=.245&&!(g.brace>.23)&&(g.blindside?g.foes.every(canSlip):g.foes.some(canSlip))
- const opening=g.stam>=11&&!g.impact&&g.foes.some(f=>f.exposed>g.t)&&!!counterTarget(aimInput())
  for(const [key,cost] of combatKeys){
   const button=$(key)
-  const counter=key==='strike'&&opening
-  if(key==='strike'){
-   const label=counter?'Counter':'Strike'
-   if(button.textContent!==label)button.textContent=label
-  }
-  const state=g.stam<cost?'spent':key==='dodge'&&timed?'timing':counter?'opening':g.queue===key?'queued':
-   (key==='dodge'?g.evade||g.swing>.245||g.brace>.23:g.cool)?'recovering':''
+  if(key==='strike'&&button.textContent!=='Strike')button.textContent='Strike'
+  const state=g.stam<cost?'spent':''
   if(button.className!==state)button.className=state
  }
 }
-function time(){let n=g.night?1112+Math.floor((g.t-g.since)/6):432+Math.floor(g.t/6)+(g.rest?120:0);return String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function time(){let n=g.free?Math.floor(g.free.minutes):g.night?1112+Math.floor((g.t-g.since)/6):432+Math.floor(g.t/6)+(g.rest?120:0);return String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function play(){followDistance=0;prepare();walking=false;g.speed=0;look=null;silence();release();pad.hidden=false;mode='play';ui.className='';lastHUD='';path=[];keys={};actions=[pack,sneak,sprint,interact,map,fight,dodge,shove,toss];save();if(blocked)notice('Local saves unavailable in this browser');hud()}
 function sneak(){g.run=false;g.quiet=!g.quiet}
 // Resolve against the same obstructions as movement. A throw cannot pass
@@ -762,32 +769,6 @@ function flyStone(){
  }
  if(elapsed>.85)g.stone=null
 }
-function stoneMarker(){
- const s=g.stone
- if(!s&&(!g.quiet||g.stoneReady>g.t||g.cool))return
- const aim=s||throwPoint()
- if(!aim)return
- const [a,b,r]=project(...aim.p,.19)
- if(!r)return
- const age=s?Math.max(0,g.t-s.start-s.flight):0
- const size=8+Math.min(46,r*age*1.5)
- c.save()
- c.globalAlpha=s?Math.max(0,1-age/.85):.85
- c.lineWidth=2;c.strokeStyle='#90f7ce';c.fillStyle='#dcfff1'
- if(a>=0&&b>=0&&a<=cw&&b<=ch){
-  c.beginPath();c.ellipse(a,b,size,size*.51,0,0,Math.PI*2);c.stroke()
-  c.beginPath();c.arc(a,b,2,0,Math.PI*2);c.fill()
- }
- if(!s){
-  const [x,z]=g.p
-  for(let j=2;j<9;j++){
-   const u=j/9
-   const [px,py,scale]=project(x+(aim.p[0]-x)*u,z+(aim.p[1]-z)*u,.18+1.02*(1-u)+4.9*aim.duration**2*u*(1-u))
-   if(scale>0){c.beginPath();c.arc(px,py,1.3,0,Math.PI*2);c.fill()}
-  }
- }
- c.restore()
-}
 function call(){pulse();g.noise=4;note(540,.8);notice('Your voice carries across the street.')}
 function chart(){
  const w=720,h=420,X=x=>Math.round((x+16)*15.65),Z=z=>Math.round((z+15)*14)
@@ -804,9 +785,9 @@ function map(){if(g.drill)return pack();if(dist(g.p,[0,0])>38)return county();
  [['County · 25 km²',county],...points.map(([x,z,n],i)=>[(i===goal()?'◆ ':'')+n+' · '+Math.round(dist(g.p,[x,z]))+' m',()=>{g.pin=null;play();route(x,z+(i<4?1:0));notice('Follow the dotted line to '+n)}]),['Return',play]])
 }
 
-function pack(){if(g.drill)return show('pack','<h2>Street drills</h2>',[['Resume',play],['Restart',()=>training(g.drill)],['Controls & settings',settings],['Title',menu]]);show('pack','<small>'+g.name+' · '+(g.hard?'Survival':'Story')+'</small><h2>'+objective()+'</h2><p>Health '+g.hp+'/3 · Dressings '+g.kits+' · Fuses '+g.parts+'<br>Diner power '+(g.camp||(g.power?'on':'off'))+' · '+(g.legacy?'Carrying the previous shift’s pack':'June is '+(g.trust>0?'close to you':g.trust<0?'guarded':'uncertain'))+'</p>',[['Resume',play],['Use dressing',g.hp<3&&g.kits?()=>{g.hp++;g.kits--;play()}:null],['Review choices',review],['Controls & settings',settings],['Provisions & call',supplies],['County map',county],['Save and exit',()=>{save();menu()}]])}
+function pack(){if(g.free)return fieldPack();if(g.drill)return show('pack','<h2>Street drills</h2>',[['Resume',play],['Restart',()=>training(g.drill)],['Controls & settings',settings],['Title',menu]]);show('pack','<small>'+g.name+' · '+(g.hard?'Survival':'Story')+'</small><h2>'+objective()+'</h2><p>Health '+g.hp+'/3 · Dressings '+g.kits+' · Fuses '+g.parts+'<br>Diner power '+(g.camp||(g.power?'on':'off'))+' · '+(g.legacy?'Carrying the previous shift’s pack':'June is '+(g.trust>0?'close to you':g.trust<0?'guarded':'uncertain'))+'</p>',[['Resume',play],['Use dressing',g.hp<3&&g.kits?()=>{g.hp++;g.kits--;play()}:null],['Review choices',review],['Controls & settings',settings],['Provisions & call',supplies],['County map',county],['Save and exit',()=>{save();menu()}]])}
 function review(){talk('Discovered consequences','What carried over',g.events.join('<br><br>')||'No connections discovered yet.',[['Back to pack',pack]])}
-function interact(){if(g.escape)return call();if(g.drill)return training(g.drill);if(atBox())return searchBox();if(canTalk())return trade();if(dist(g.p,[0,0])>38)return county();g.pin=null;let i=nearby()
+function interact(){if(g.free)return fieldAction();if(g.escape)return call();if(g.drill)return training(g.drill);if(atBox())return searchBox();if(canTalk())return trade();if(dist(g.p,[0,0])>38)return county();g.pin=null;let i=nearby()
 if(i===0&&g.stage===4&&g.camp)return beginNight()
 if(i>=4||i===0&&g.stage>=9)return eastAction(i)
 if(i===0&&g.night)return notice('June is listening to dispatch. Check your map.')
@@ -831,8 +812,8 @@ function hurt(){
  if(g.drill)return score(false)
  g.grace=4;resetMotion();g.stam=100
 if(!g.hard){g.hp=3;g.p=[-8,-6];spawn();g.e=[4,0];save();return talk('Story mode','Try again','Resume at the diner with your choices intact.',[['Retry',play]])}
-if(!g.legacy){let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.hp=3;g.p=[8,-6];spawn();g.e=[0,1];g.events.push(old+' died. Robin took up the unfinished errand.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. June is still waiting for answers.',[['Continue as Robin',play]])}
-g.dead=true;save();talk('Survival · Final loss','The line goes quiet','There is nobody left to carry the message.',[['Return to title',menu]])}
+if(!g.legacy){let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.hp=3;g.p=[8,-6];spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
+g.dead=true;save();talk('Survival · Final loss','The line goes quiet',g.free?'You survived into day '+dayNumber()+'. The diner falls silent.':'There is nobody left to carry the message.',[['Return to title',menu]])}
 function clear(x,z){if(Math.max(Math.abs(x),Math.abs(z))>2500)return false
  let tile=cells.get(Math.round(x/64)+','+Math.round(z/64))
  if(tile&&tile.blocks.some(([a,b,r,s])=>Math.abs(a-x)<r&&Math.abs(b-z)<s))return false
@@ -1303,36 +1284,6 @@ function threatOverlap(){
  }
  return best
 }
-// An attacker between the camera and the player can still project onto
-// the screen. Place its warning on the player's side of the encounter.
-function threatBearing(f,x,y){
- const dx=f.p[0]-g.p[0],dz=f.p[1]-g.p[1]
- const forward=-dx*si-dz*co
- const behind=third&&forward<-.2
- if(!behind&&x>=13&&x<=cw-13&&y>=18&&y<=ch-18)return null
- if(!f.alert||dx*dx+dz*dz>=36||!sight(g.p,f.p))return false
- return {angle:Math.atan2(dx*co-dz*si,forward),attack:!!(f.wind||f.charge),timed:canSlip(f)}
-}
-function drawBearing(mark){
- const radius=Math.min(cw,ch)*.17
- const tone=mark.timed?'#ffd284':mark.attack?'#ff6243':'#eda461'
- c.save()
- c.translate(cw*.5,ch*.53)
- c.rotate(mark.angle)
- c.lineCap='round'
- c.beginPath();c.arc(0,0,radius,-1.77,-1.37)
- c.strokeStyle='#091415ee';c.lineWidth=7;c.stroke()
- c.strokeStyle=tone;c.lineWidth=3;c.stroke()
- c.translate(0,-radius)
- if(mark.attack){
-  c.fillStyle='#141819';c.beginPath();c.arc(0,0,11,0,Math.PI*2);c.fill();c.stroke()
-  c.beginPath();c.moveTo(-5,-14);c.lineTo(0,-20);c.lineTo(5,-14);c.fillStyle=tone;c.fill()
-  // The double arrow lies across the rush, matching the stick direction.
-  if(!mark.timed)c.rotate(-mark.angle)
-  text(mark.timed?'↔':'!',0,5,16,tone)
- }
- c.restore()
-}
 function frame(now){let dt=Math.max(0,Math.min(.115,(now-last)/1000));last=now;clock+=dt
  let slices=Math.ceil(dt/.025)
  for(let n=0;n<slices&&mode==='play';n++)update(dt/slices)
@@ -1437,7 +1388,7 @@ if(g?.night){
  let [a,b,r]=project(26,5.38,1.58);if(r>0&&r<370)glow(a,b,r*.4,'rgba(255,75,31,'+(.33+.28*blink)+')')
 }
 if(!home&&mode=='play'){if(path.length){c.fillStyle='#ffda96';for(let i=0;i<path.length;i+=2){let [x,y]=project(...path[i],.32);if(x>=0&&y>=0){c.beginPath();c.arc(x,y,3.5,0,Math.PI*2);c.fill()}}}
-let i=goal(),mark=g.infiltrate?[8,-5.9,'CLINIC']:g.escape?[-8,-5.9,'DINER']:g.pin!=null?districts[g.pin]:dist(g.p,[0,0])>38?[...crate(),g.found[here().key]?'CACHE ✓':'CACHE']:points[i]
+let i=goal(),mark=g.infiltrate?[8,-5.9,'CLINIC']:g.escape?[-8,-5.9,'DINER']:g.pin!=null?districts[g.pin]:g.free?null:dist(g.p,[0,0])>38?[...crate(),g.found[here().key]?'CACHE ✓':'CACHE']:points[i]
  if(g.pin!=null&&dist(g.p,mark)<4)g.pin=null
  c.fillStyle='#0d1718';c.fillRect(18,103,109,7);c.fillStyle=g.stam<22?'#ed7353':'#85d2b0';c.fillRect(20,105,g.stam*1.05,3)
  if(mark&&(!g.drill||g.escape||g.infiltrate)){
@@ -1445,34 +1396,8 @@ let i=goal(),mark=g.infiltrate?[8,-5.9,'CLINIC']:g.escape?[-8,-5.9,'DINER']:g.pi
  let u=cw*.5,w=ch<500?124:Math.max(132,Math.min(154,ch*.18))
  c.fillStyle='#112021ed';c.fillRect(u-82,w-18,164,28);c.save();c.translate(u-53,w-4);c.rotate(ang);text('↑',0,6,20,'#ffbd82');c.restore();text(n+' '+Math.round(Math.hypot(dx,dz))+'m',u+7,w,13,'#ffc385')
 }
-stoneMarker()
 if(g.wound>0){c.strokeStyle='rgba(192,39,22,'+g.wound+')';c.lineWidth=38;c.strokeRect(0,0,cw,ch)}
-if(g.flash>0&&g.contact){
- const [x,y,r]=project(...g.contact,1.42)
- if(r>0){
-  const progress=1-g.flash/.15
-  c.save();c.globalAlpha=1-progress*progress
-  c.strokeStyle=g.counter?'#ffae47':'#ffe5ac';c.lineWidth=2.5
-  for(const u of [-1,1])for(const v of [-1,1]){
-   const a=4+progress*13,b=a+8
-   c.beginPath();c.moveTo(x+u*a,y+v*a);c.lineTo(x+u*b,y+v*b);c.stroke()
-  }
-  c.restore()
- }
 }
-for(let f of g.foes)if(f.hp&&dist(f.p,g.p)<11){
- let [a,b]=project(...f.p,2.25)
- const direction=threatBearing(f,a,b)
- if(direction!==null){if(direction)drawBearing(direction)}
- else if(f.wind||f.charge){
-  c.beginPath();c.strokeStyle='#ff563b';c.lineWidth=3;c.arc(a,b,10+26*(f.wind||0),0,6.284);c.stroke()
-  const timing=canSlip(f)
-  text(timing?'↔':'!',a,b+6,18,timing?'#ffd28a':'#ffe3b6')
- }else if(f.exposed>g.t){
-  c.beginPath();c.strokeStyle='#ffd28a';c.lineWidth=3;c.arc(a,b,10,-Math.PI/2,-Math.PI/2+6.283*(f.exposed-g.t)/.59);c.stroke()
- }else if(f.checking||f.search)text('?',a,b,18,'#99edce')
- else if(f.alert)text('!',a,b,18,'#ffa964')
-}}
 let indoors=g&&sites.some(s=>Math.abs(s[0]-g.p[0])<2.84&&Math.abs(s[1]-g.p[1])<2.84)
 let rain=indoors?0:home?.53:g.night?.23:g.rest?.12:g.stage>=1&&g.stage<3?1:.35;if(wind)wind.gain.value=linePlayer&&!linePlayer.paused?.012:.025+rain*.05;c.strokeStyle='#c0e9ef38';c.lineWidth=.85;c.beginPath();for(let i=1;i<cw*rain*.65;i++){let y=(i*347.94+clock*(380+i%9*21))%(ch+32),x=(i*143.7-y*.25+cw*2)%cw;c.moveTo(x,y);c.lineTo(x-3,y+13)}c.stroke();requestAnimationFrame(frame)}
 // Stream square 64 m cells around the camera. All locations use metres.
@@ -1617,7 +1542,9 @@ function travel(i){
  let [x,z,n]=districts[i],p=[x,z],d=dist(g.p,p)
  talk('County routes',n,'Mark a walking destination or skip '+Math.ceil(d/90)+' minutes of travel. You can return to Four Corners at any time.',[['Mark on compass',()=>{g.pin=i;play()}],['Travel now',()=>{
  resetMotion()
- g.t+=Math.ceil(d/90)*6;g.thirst=Math.min(100,g.thirst+d*.008);g.p=p;cx=x;cz=z;stream();g.pin=null;g.grace=7;g.foes=null;g.noise=0
+ if(g.free)advanceField(Math.ceil(d/90))
+ else{g.t+=Math.ceil(d/90)*6;g.thirst=Math.min(100,g.thirst+d*.008)}
+ g.p=p;cx=x;cz=z;stream();g.pin=null;g.grace=7;g.foes=null;g.noise=0
  if(g.dog)g.dog=[x+1,z];yaw=gaitAngle=facing=Math.PI;play();notice(n+' · Find the amber crate')
  }],['Cancel',county]])
 }
@@ -2017,8 +1944,9 @@ function live(dt){
    }
   }
  }
- g.thirst=Math.min(100,g.thirst+dt*.16);g.hunger=Math.min(100,g.hunger+dt*.095)
- if(walking&&running()){g.stam=Math.max(0,g.stam-15*dt);if(g.stam<=2){g.tired=2;g.run=false;notice('Out of breath')}}
+ if(g.free)advanceField(dt,walking&&running()?1.6:1)
+ else{g.thirst=Math.min(100,g.thirst+dt*.16);g.hunger=Math.min(100,g.hunger+dt*.095)}
+ if(walking&&running()){g.stam=Math.max(0,g.stam-(g.free&&heavy()?25:15)*dt);if(g.stam<=2){g.tired=2;g.run=false;notice('Out of breath')}}
  else if(!g.cool)g.stam=Math.min(100,g.stam+dt*(Math.max(g.hunger,g.thirst)>75?5:15))
  if(g.stam<25&&clock>breath){note(89,.25,.024);breath=clock+.73}
  if(!g.drill&&dist(g.p,g.foes[0].home)>54)spawn()
@@ -2100,7 +2028,7 @@ function score(win){
  const title=g.blindside?(win?'Both missed':'Caught between them'):g.infiltrate?(win?'Inside unseen':'Spotted'):!win?'Overrun':g.escape?'Inside the diner':'Street clear'
  let summary=g.t.toFixed(1)+' seconds · '+(g.hits||0)+(g.hits===1?' strike landed · ':' strikes landed · ')+g.hp+(g.hp===1?' heart left':' hearts left')
  if(g.infiltrate)summary+='<br>'+(win?'Stones thrown · '+(g.tosses||0):'Toss a stone down the road. Wait for the guards to turn, then sneak right.')
- if(g.blindside)summary=win?'Two rushes · One dodge · No injuries':g.tries>1?'Use just one dodge.':g.hits||g.brace||g.swing?'No strikes or shoves. Slip between them.':!g.onCue?'Wait for Dodge to light up. Move left or right and tap it once.':'Move across the rush with the stick as you tap Dodge.'
+ if(g.blindside)summary=win?'Two rushes · One dodge · No injuries':g.tries>1?'Use just one dodge.':g.hits||g.brace||g.swing?'No strikes or shoves. Slip between them.':!g.onCue?'Let them get close. Step sideways as the first one lunges.':'Move across the rush with the stick as you tap Dodge.'
  if(g.counters)summary+='<br>Clean counters · '+g.counters
  if(win&&g.escape){
   const killed=g.foes.filter(f=>!f.hp).length
@@ -2109,7 +2037,7 @@ function score(win){
  show('result','<small>Practice · No campaign changes</small><h2>'+title+'</h2><p>'+summary+'</p>',[['Retry',()=>training(g.drill)],...drillOptions()])
 }
 function practice(){
- show('practice','<small>Independent of your save</small><h2>Street drills</h2><p>When the red ring shows ↔, dodge sideways, release the stick and tap the gold Counter button. You can also strike twice, shove or backstep.</p><p><b>Breakaway</b> · Four infected. Reach the diner after dark. You can win without a kill.</p><p><b>Hush</b> · Throw a stone down the road. When the infected turn, sneak right to the clinic.</p><p><b>Blindside</b> · Watch the rear arc. When Dodge lights up, move sideways and tap it once to slip both attacks.</p>',drillOptions())
+ show('practice','<small>Independent of your save</small><h2>Street drills</h2><p>Watch the shoulders dip. Dodge sideways as they commit, release the stick and tap Strike as they stumble. You can also strike twice, shove or backstep.</p><p><b>Breakaway</b> · Four infected. Reach the diner after dark. You can win without a kill.</p><p><b>Hush</b> · Throw a stone down the road. When the infected turn, sneak right to the clinic.</p><p><b>Blindside</b> · One ahead and one behind. Slip both with a single sidestep.</p>',drillOptions())
 }
 function actors(){
  if(g.stone&&!g.stone.landed&&g.t>=g.stone.start){
@@ -2141,7 +2069,8 @@ function actors(){
  person(f.p,[0x734438,0x444b3d,0x4d5155,0x71604d][f.id],f.moving,true,f.bodyAngle??f.angle,false,f.wait,f)
  }
  let t=g.t*.67,phase=Math.sin(t)
- if(dist(g.p,[-8,-8])<13){
+ if(g.free&&dist(g.p,[-8,-8])<24)dinerProps()
+ if(!g.free?.trip&&dist(g.p,[-8,-8])<13){
  person([-9.68,-8+phase*1.5],0x99a2ce,Math.abs(phase)<.92,false,Math.abs(phase)>.92?-1.57:Math.cos(t)>0?Math.PI:0)
  if(g.open)person([-6.34,-8-phase*1.36],0x679479,true,false,Math.cos(t)>0?0:Math.PI)
  }
@@ -2151,6 +2080,128 @@ function actors(){
  if(dist(p,g.p)<21)person(p,0x8a7557,true,false,Math.cos(local.site===0?t*.55:t)>0?Math.PI:0)
  }
 }
+// Open survival uses its own clock. Sleeping must never fast-forward an attack.
+const goods={food:'Tinned meal',water:'Clean water',kits:'Dressing',parts:'Fuse',scrap:'Scrap metal'}
+const cupboards=[
+ ['Pantry','The freezer is warm. The tins at the back are dry.',{food:3,water:2}],
+ ['Trauma cabinet','A smear of iodine leads to the bottom drawer.',{kits:3,water:1}],
+ ['Parts bench','Someone was halfway through stripping a radiator.',{scrap:3,parts:2}],
+ ['Breaker box','The backup circuit still hums.',{parts:1,scrap:1}],
+ ['Lunch bag','Two sets of cutlery. One sandwich wrapper.',{food:2}],
+ ['Driver’s bag','A thermos rolls under the pedals.',{water:2,kits:1}],
+ ['Tool chest','The padlock has been cut clean through.',{scrap:2,parts:1}],
+ ['Parcel','The ink has run. Only the return address survived.',{kits:1,food:1}]
+]
+function dayNumber(){return 1+Math.floor(g.free.minutes/1440)}
+function heavy(){return g.food+g.water+g.kits+g.parts+2*g.scrap>9}
+function inventory(bag){
+ return Object.entries(goods).filter(([k])=>bag[k]).map(([k,n])=>n+' × '+bag[k]).join(' · ')||'Empty'
+}
+function fieldLog(line){
+ g.events.push('Day '+dayNumber()+' · '+time()+' — '+line)
+ if(g.events.length>100)g.events.shift()
+}
+function advanceField(minutes,effort=1){
+ const b=g.free,s=b.store
+ b.minutes+=minutes
+ const h=b.minutes%1440
+ g.night=h<360||h>=1110
+ g.thirst=Math.min(100,g.thirst+minutes*.105*effort)
+ g.hunger=Math.min(100,g.hunger+minutes*.078*effort)
+ if(b.minutes>=b.nextRain){
+  b.nextRain+=1440
+  if(b.filter){s.water+=2;fieldLog('Rain filled two bottles at the diner.')}
+ }
+ if(b.trip&&b.minutes>=b.trip.back){
+  const {item,n}=b.trip
+  s[item]+=n
+  b.note='I left '+n+' × '+goods[item].toLowerCase()+' in the locker. Check the bottom shelf.'
+  fieldLog('June returned with '+n+' × '+goods[item].toLowerCase()+'.')
+  b.trip=null
+ }
+}
+function fieldVerb(){
+ if(atBox())return 'Crate'
+ if(canTalk())return 'Talk'
+ const i=nearby()
+ return i===0?'Diner':i>0?'Search':dist(g.p,[0,0])>38?'County':'Pack'
+}
+function fieldAction(){
+ if(atBox())return searchBox()
+ if(canTalk())return trade()
+ const i=nearby()
+ if(i===0)return diner()
+ if(i>0)return rummage(i)
+ if(dist(g.p,[0,0])>38)return county()
+ fieldPack()
+}
+function fieldPack(){
+ const b=g.free
+ show('pack','<small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>Field pack</h2><p>Health '+g.hp+'/3 · Hunger '+Math.floor(g.hunger)+'% · Thirst '+Math.floor(g.thirst)+'%</p><p>'+inventory(g)+(heavy()?'<br>Heavy load · Sprinting drains stamina faster.':'')+'</p><p>'+(b.trip?'June is out for supplies.':'June is at Red Pine Diner.')+'</p>',[
+ ['Resume',play],['Eat',g.food&&g.hunger>=1?()=>{g.food--;g.hunger=Math.max(0,g.hunger-65);play()}:null],
+ ['Drink',g.water&&g.thirst>=1?()=>{g.water--;g.thirst=Math.max(0,g.thirst-65);play()}:null],
+ ['Use dressing',g.kits&&g.hp<3?()=>{g.hp++;g.kits--;play()}:null],
+ ['Call out',()=>{play();call()}],['Journal',()=>show('journal','<small>Last 100 entries</small><h2>Field notes</h2><p>'+(g.events.slice().reverse().join('<br><br>')||'No entries yet.')+'</p>',[['Back',pack]])],
+ ['Controls & settings',settings],['Save and exit',()=>{save();menu()}]])
+}
+function transfer(from,to,key,back){
+ if(from[key]>0){from[key]--;to[key]=(to[key]||0)+1;save()}
+ back()
+}
+function rummage(i){
+ const [name,line,initial]=cupboards[i],box=g.free.stock[i]??={...initial}
+ const take=Object.keys(box).filter(k=>box[k]).map(k=>['Take '+goods[k].toLowerCase()+' · '+box[k],()=>transfer(box,g,k,()=>rummage(i))])
+ show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>',[...take,[i?'Leave':'Back to diner',i?play:diner]])
+}
+function locker(){
+ const s=g.free.store,buttons=[]
+ for(const [k,n] of Object.entries(goods)){
+  if(s[k])buttons.push(['Take '+n.toLowerCase()+' · '+s[k],()=>transfer(s,g,k,locker)])
+  if(g[k])buttons.push(['Store '+n.toLowerCase()+' · '+g[k],()=>transfer(g,s,k,locker)])
+ }
+ show('locker','<small>Red Pine Diner</small><h2>Shared locker</h2><p>'+inventory(s)+'</p><p>Pack · '+inventory(g)+'</p>',[['Back to diner',diner],...buttons])
+}
+// June chooses a destination from current shortages. The player can fund a run,
+// but the supplies are only available at home once she has actually returned.
+function juneRun(item){
+ const b=g.free,s=b.store
+ if(b.trip||b.lastRun===dayNumber()||!g[item])return diner()
+ g[item]--;b.lastRun=dayNumber()
+ const both=item==='food'&&b.filter||g.trust>0
+ const need=g.hp<3&&!s.kits?'kits':item==='water'||b.filter||s.water>s.food?'food':'water'
+ const place={kits:'the field hospital',food:'the orchard',water:'the spring'}[need]
+ b.trip={item:need,n:both?3:2,back:b.minutes+90,place}
+ g.trust++
+ fieldLog('You shared '+goods[item].toLowerCase()+'. June set out for '+place+'.')
+ save();diner()
+}
+function diner(){
+ const b=g.free,s=b.store
+ const line=b.trip?'June left for '+b.trip.place+'. Back in about '+Math.ceil(b.trip.back-b.minutes)+' min.':b.note||'“I can make a supply run if you spare a meal or a bottle. I’ll bring back what we need.”'
+ const ready=!b.trip&&b.lastRun!==dayNumber()
+ const safeRest=!g.foes.some(f=>f.hp&&dist(f.p,g.p)<6)&&!g.cool&&!g.evade
+ const canRest=safeRest&&g.hunger<63&&g.thirst<50
+ show('diner','<small>Day '+dayNumber()+' · '+time()+' / Red Pine</small><h2>The diner</h2><p>'+line+'</p><p>Locker · '+inventory(s)+(b.filter?'<br>Rain filter fitted · Two bottles at 18:00.':'')+'</p>',[
+ ['Step away',play],['Search pantry',()=>rummage(0)],['Shared locker',locker],
+ ...(ready?[['Give June a meal',g.food?()=>juneRun('food'):null],['Give June water',g.water?()=>juneRun('water'):null]]:[]),
+ ...(!b.filter?[['Fit rain filter · 2 scrap + 1 fuse',g.scrap>=2&&g.parts?()=>{
+  g.scrap-=2;g.parts--;b.filter=true;fieldLog('You wired a pump to the rain barrel.');save();diner()
+ }:null]]:[]),
+ [canRest?'Sleep 8 h · +37 hunger / +50 thirst':safeRest?'Eat and drink before sleeping':'Too dangerous to sleep',canRest?()=>{
+  resetMotion();advanceField(480);g.stam=100;g.tired=0;g.grace=5;spawn();fieldLog('You woke to fresh tracks outside.');save();diner()
+ }:null],['Open pack',fieldPack]])
+}
+function dinerProps(){
+ const b=g.free
+ // A salvaged rain barrel and its copper line at the diner wall.
+ if(b.filter){
+  box(-10.15,-4.59,0,.72,.66,.94,0x375a5c)
+  box(-10.15,-4.59,.94,.78,.7,.08,0x1c2a2a)
+  box(-10.15,-4.87,1,.09,.09,1.88,0x86563d)
+  box(-10.15,-4.2,.24,.1,.2,.1,0x946438)
+ }
+}
+
 function supplies(){
  show('supplies','<small>Provisions</small><h2>Time to breathe</h2><p>Hunger '+Math.floor(g.hunger)+'% · Thirst '+Math.floor(g.thirst)+'%<br>Above 75% you recover stamina more slowly. Check amber crates for supplies.</p>',[['Drink · '+g.water,g.water?()=>{g.water--;g.thirst=Math.max(0,g.thirst-65);play()}:null],['Eat · '+g.food,g.food?()=>{g.food--;g.hunger=Math.max(0,g.hunger-65);play()}:null],['Call out',()=>{play();call()}],['Back',pack]])
 }
