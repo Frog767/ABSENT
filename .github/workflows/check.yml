@@ -210,6 +210,24 @@ jobs:
                 ev("()=>{paintStep(90);paintStep(80)}")
                 snap("contact")
                 assert ev("g.counters===1 && g.hp===3 && g.flash>0 && !read() && gl.getError()===0")
+                ev("""()=>{
+                  training(1)
+                  const f=g.foes[0]
+                  f.id=1;f.p=[0,-5];f.angle=Math.PI
+                  for(let i=0;i<25;i++)update(.02)
+                  paintStep(0)
+                }""")
+                snap('runner')
+                ev("""()=>{
+                  const f=g.foes[0]
+                  for(let i=0;i<100&&!f.charge;i++)update(.02)
+                  window.prevPhase=f.motion
+                  paintStep(75)
+                }""")
+                snap('rush')
+                assert ev("g.foes[0].motion>prevPhase && g.foes[0].follow>.75")
+                ev("()=>{for(let i=0;i<6;i++)paintStep(75)}")
+                assert ev("g.hp===2 && !g.foes[0].follow && !read() && gl.getError()===0")
               assert not errors,errors
               print('PASS',w,flush=True)
               pg.close()

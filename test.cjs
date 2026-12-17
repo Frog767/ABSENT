@@ -528,3 +528,42 @@ menu()
 if(JSON.stringify(read())!==priorSave)throw Error('patrol checks affected campaign')
 `)
 console.log('Opposing patrols passed through the same doorway without crossing bodies')
+
+run(`
+third=true;cx=cz=0;stream()
+for(const hz of [40,60,90])for(let id=0;id<4;id++){
+ training(1)
+ const f=g.foes[0]
+ f.id=id;f.p=[0,-8];f.angle=Math.PI
+ let steps=0,frames=0,lunged=0,loaded=false
+ for(let n=0;n<hz*6&&!f.wait;n++){
+  const old=f.motion||0,p=f.p.slice(),charge=f.charge>0
+  update(1/hz)
+  const phase=(f.motion||0)-old
+  if(phase*hz/Math.PI>4.3)throw Error('overfast stride')
+  if(f.wind)loaded=true
+  if(charge&&dist(f.p,p)>.001){
+   if(!f.moving||phase<=0)throw Error('frozen rush')
+   lunged+=phase
+  }else if(f.moving&&f.blend>.98){steps+=phase/Math.PI;frames++}
+  const bones=poseRig(false,f,f.moving,f.p[0],f.bodyAngle)
+  if(!bones.flat(2).every(Number.isFinite)||bones[5][0][2]<.09||bones[8][0][2]<.09)throw Error('rush skeleton')
+ }
+ const cadence=steps*hz/frames
+ if(!(cadence>3&&cadence<4)||!loaded||lunged<.8||g.hp!==2||!(f.follow>.4))throw Error('rush timing '+id+' '+hz+' '+cadence)
+ for(let n=0;n<hz*.4;n++)update(1/hz)
+ if(f.follow||f.uncoil||f.blend>.02)throw Error('failed to settle')
+}
+function investigate(hidden){
+ training(1);g.quiet=true;g.p=hidden
+ const f=g.foes[0]
+ f.id=1;f.p=[-4,-6];f.angle=0;f.seen=f.p.slice();f.alert=4
+ update(.02)
+ if(!f.search||f.search[0]<-3||!clear(...f.search))throw Error('blocked sweep')
+ return f.search
+}
+if(dist(investigate([-9,-9]),investigate([-8,-7]))>.001)throw Error('used hidden position')
+menu()
+if(JSON.stringify(read())!==priorSave)throw Error('pursuit wrote campaign')
+`)
+console.log('Four pursuit cadences, moving lunges, recovery and blind corner search passed')
