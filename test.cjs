@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm')
 const src=fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]
-const noop=()=>true, fake=new Proxy({createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]||noop})
+const noop=()=>true, fake=new Proxy({createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]||noop})
 const elements={},data={}
 const ctx={window:{addEventListener:noop},document:{getElementById:id=>elements[id]??={style:{},setPointerCapture:noop,getBoundingClientRect:()=>({left:0,top:0,width:100,height:100}),getContext:()=>fake,value:'Lee',selectedIndex:0}},console,performance,innerWidth:1000,innerHeight:650,devicePixelRatio:1,onblur:null,onkeydown:null,onkeyup:null,onresize:null,requestAnimationFrame:noop,localStorage:{setItem:(k,v)=>data[k]=v,getItem:k=>data[k]}}
 const spoken=[]
@@ -1457,3 +1457,60 @@ run(`{
  if(JSON.stringify(read())!==before)throw Error('changed story slot')
 }`)
 console.log('Kitchen garden, sleep, rain, reload, expiry, fresh portions, sealing, succession, permission and morning dispatch passed')
+
+run(`{
+ const story=JSON.stringify(read())
+ function pick(label){
+  const m=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(o=>o[2].startsWith(label))
+  if(!m||!actions[m[1]])throw Error(label+' missing '+ui.innerHTML)
+  actions[m[1]]()
+ }
+ create(true);start(true)
+ const b=g.free
+ b.filter=true;b.minutes=990;b.bed={crop:'cress',stage:0,due:1080}
+ g.foes.forEach(f=>f.hp=0)
+ juneRun('water');pick('Set alarm');pick('Evening rain')
+ if(!ui.innerHTML.includes('June home')||!ui.innerHTML.includes('Check soil')||!ui.innerHTML.includes('18:00')||b.minutes!==990)throw Error('simultaneous triggers')
+ pick('Change time');pick('Back to diner')
+ if(b.minutes!==990||!b.trip||b.store.water)throw Error('cancel mutated world')
+ pick('Set alarm');pick('Evening rain');pick('Sleep until')
+ if(b.minutes!==1080||b.trip||b.store.food!==2||b.store.water!==2||b.bed.due!==1560||read(wildSlot).free.minutes!==1080)throw Error('lost alarm event')
+ g.foes.forEach(f=>f.hp=0)
+ b.minutes=1420.25
+ alarm();pick('Greens ready')
+ if(!ui.innerHTML.includes('Day 2 · 02:00 · Night'))throw Error('wrong morning')
+ pick('Sleep until')
+ if(!b.bed.portions||b.minutes!==1560)throw Error('missed crop')
+ g.foes.forEach(f=>f.hp=0)
+ g.thirst=87;g.hunger=80;alarm();pick('Daybreak')
+ if(actions[1])throw Error('unsafe nap')
+ pick('Change time');pick('Short nap')
+ if(!actions[1])throw Error('short nap unavailable')
+ const f=g.foes[0];f.p=[g.p[0]+9,g.p[1]];f.hp=2;f.visiblePlayer=true
+ actions[1]()
+ if(b.minutes!==1560||mode!=='diner')throw Error('rest while pursued')
+ f.hp=0;alarm();pick('Short nap');pick('Sleep until')
+ if(b.minutes!==1620||Math.abs(g.thirst-93.3)>.001)throw Error('short nap cost')
+ g.foes.forEach(f=>f.hp=0);b.bed.due=1622
+ travel(3)
+ if(!ui.innerHTML.includes('Greens expire')||!ui.innerHTML.includes('Day 2 · 03:12')||!ui.innerHTML.includes('Thirst 94%'))throw Error('route warning')
+ actions[1]()
+ if(b.bed.crop||time()!=='03:12'||Math.floor(g.thirst)!==94)throw Error('wrong arrival')
+ if(JSON.stringify(read())!==story)throw Error('story slot')
+ menu()
+}`)
+console.log('Alarm previews, cancellation, trip and crop collisions, short naps, pursuit checks, rollover and travel costs passed')
+run(`{
+ create(true);start(true);g.foes.forEach(f=>f.hp=0)
+ let draws=0;const render=actors;actors=()=>{draws++;render()}
+ fieldPack();const tick=g.free.minutes
+ for(let n=1;n<=120;n++)frame(last+1000/60)
+ if(draws>13||draws<10||g.free.minutes!==tick)throw Error('menu cadence')
+ const paused=draws
+ resize();frame(last+1);if(draws!==paused+1)throw Error('rotation lost')
+ play();const after=draws
+ for(let n=0;n<20;n++)frame(last+1000/60)
+ if(draws-after!==20||Math.abs(g.free.minutes-tick-1/3)>.0001)throw Error('resume cadence')
+ actors=render;menu()
+}`)
+console.log('Paused render budget, rotation redraw and full-rate resume passed')

@@ -130,6 +130,9 @@
  .kitchen .panel>.choices,.diner .panel>.choices{grid-column:2;grid-row:1/8}
  .kitchen h2,.diner h2{font-size:26px;margin:4px 0}
 }
+.alarm .choices button{min-height:46px;touch-action:pan-y;font-size:15px;padding:10px}
+.alarm p{line-height:1.55;color:#d0dfda}
+@media(min-width:520px){.alarm .choices{grid-template-columns:1fr 1fr}}
 </style></head><body><canvas id="world"></canvas><canvas id="fx"></canvas><div id="shade"></div><div id="stick" aria-label="Movement joystick" hidden><div id="nub"></div></div><main id="ui"></main>
 <script>
 'use strict'
@@ -853,7 +856,8 @@ function linesFor(t,s){
  default:return []
  }
 }
-function show(m,html,buttons=[],after=''){scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.8.6 · FIRST CUT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+let paintAfter=0
+function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.8.7 · NIGHT WATCH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1023,7 +1027,8 @@ function hud(){
   if(button.className!==state)button.className=state
  }
 }
-function time(){let n=g.free?Math.floor(g.free.minutes):g.night?1112+Math.floor((g.t-g.since)/6):432+Math.floor(g.t/6)+(g.rest?120:0);return String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function time(){let n=g.free?Math.floor(g.free.minutes):g.night?1112+Math.floor((g.t-g.since)/6):432+Math.floor(g.t/6)+(g.rest?120:0);return clockLabel(n)}
+function clockLabel(minutes){let n=Math.floor(minutes);return String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function play(){followDistance=0;prepare();if(g.free?.overhead&&!manualView)third=false
  walking=false;g.speed=0;dropCameraTouches();silence();release();pad.hidden=false;mode='play';ui.className='';lastHUD='';path=[];keys={};actions=[pack,sneak,sprint,interact,map,fight,dodge,shove,toss,touchView];save();if(blocked)notice('Local saves unavailable in this browser');hud()}
 function sneak(){g.run=false;g.quiet=!g.quiet}
@@ -1243,7 +1248,7 @@ function allocate(){
  reflectOK=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE
  gl.bindFramebuffer(gl.FRAMEBUFFER,null)
 }
-function resize(){cw=innerWidth;ch=innerHeight;ratio=Math.min(1.7,devicePixelRatio)*quality;for(let el of [W,F]){el.width=cw*ratio;el.height=ch*ratio}allocate();gl.viewport(0,0,W.width,W.height);c.setTransform(ratio,0,0,ratio,0,0)}
+function resize(){paintAfter=0;cw=innerWidth;ch=innerHeight;ratio=Math.min(1.7,devicePixelRatio)*quality;for(let el of [W,F]){el.width=cw*ratio;el.height=ch*ratio}allocate();gl.viewport(0,0,W.width,W.height);c.setTransform(ratio,0,0,ratio,0,0)}
 window.onresize=resize;resize()
 let shoulder=1
 try{let n=localStorage.getItem('absent-shoulder');if(n!==null&&[-1,0,1].includes(+n))shoulder=+n}catch{}
@@ -1650,6 +1655,10 @@ function frame(now){let dt=Math.max(0,Math.min(.115,(now-last)/1000));last=now;c
  let slices=Math.ceil(dt/.025)
  for(let n=0;n<slices&&mode==='play';n++)update(dt/slices)
 updateFieldAudio()
+// Keep input timing and audio current even when a menu covers the scene.
+// A new panel, resize or resume always gets the very next frame.
+if(mode!=='play'&&now<paintAfter){requestAnimationFrame(frame);return}
+paintAfter=mode==='play'?0:now+(!g||mode==='story'?50:160)
 let home=!g,portrait=cw<650;
 
 sa=home?.39:.615;ca=Math.sqrt(1-sa*sa);scale=home?Math.min(cw/(portrait?12:19),ch/10.5):Math.min(cw/12,ch/10,78)*isoScale
@@ -2077,11 +2086,22 @@ function county(){
  let pins=districts.map(([x,z,n],i)=>'<circle fill="#ffc381" cx="'+(150+x*.06)+'" cy="'+(150+z*.06)+'" r="9"/><text text-anchor="middle" x="'+(150+x*.06)+'" y="'+(154+z*.06)+'">'+(i+1)+'</text>').join('')
  show('county','<small>Blackwater · 5 × 5 km · North up</small><h2>County routes</h2><svg viewBox="0 0 300 300" style="display:block;margin:auto;width:min(100%,31vh);font:bold 11px monospace;background:#213735"><defs><pattern id="roads" width="15.36" height="15.36" patternUnits="userSpaceOnUse" x="150" y="150"><path d="M0 15.36V0H15.36" fill="none" stroke="#59716a"/></pattern></defs><rect width="300" height="300" fill="url(#roads)"/>'+pins+'<circle cx="'+(150+g.p[0]*.06)+'" cy="'+(150+g.p[1]*.06)+'" r="5" fill="#64faff" stroke="black"/></svg><p>Blue marks your position. Travel advances the clock and increases thirst. Find the amber supply crate at each stop.</p>',[['Back',play],['Four Corners',()=>travel(0)],...districts.map(([x,z,n],i)=>[(i+1)+' · '+n+' · '+(dist(g.p,[x,z])/1000).toFixed(2)+' km'+(g.found[here([x,z]).key]?' ✓':''),()=>travel(i)])])
 }
+function underPressure(){
+ return g.cool||g.evade||g.foes.some(f=>f.hp&&dist(f.p,g.p)<12&&(f.wind||f.charge||f.visiblePlayer||f.alert&&sight(f.p,g.p)))
+}
+const hungerRate=.078,thirstRate=.105
+function timePreview(delta){
+ const b=g.free,end=b.minutes+delta,h=end%1440
+ const hunger=Math.min(100,Math.floor(g.hunger+delta*hungerRate+1e-8))
+ const thirst=Math.min(100,Math.floor(g.thirst+delta*thirstRate+1e-8))
+ const risk=b.bed?.portions&&b.bed.due<=end?' · Greens expire by then':''
+ return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'%'+risk
+}
 function travel(i){
- if(g.free&&(g.cool||g.evade||g.foes.some(f=>f.hp&&dist(f.p,g.p)<12&&(f.wind||f.charge||f.visiblePlayer||f.alert&&sight(f.p,g.p)))))
+ if(g.free&&underPressure())
   return talk('County routes','No time to leave','Break sight and get clear of pursuit before taking the road.',[['Return',play]])
  let [x,z,n]=districts[i],p=[x,z],d=dist(g.p,p)
- talk('County routes',n,'Mark a walking destination or skip '+Math.ceil(d/90)+' minutes of travel. You can return to Four Corners at any time.',[['Mark on compass',()=>{if(g.free)delete g.free.bearing;g.pin=i;play()}],['Travel now',()=>{
+ talk('County routes',n,g.free?'Travel now · '+Math.ceil(d/90)+' min<br>'+timePreview(Math.ceil(d/90))+'<br><br>Mark the route instead to walk it yourself.':'Mark a walking destination or skip '+Math.ceil(d/90)+' minutes of travel. You can return to Four Corners at any time.',[['Mark on compass',()=>{if(g.free)delete g.free.bearing;g.pin=i;play()}],['Travel now',()=>{
  resetMotion()
  if(g.free){g.free.hold=null;advanceField(Math.ceil(d/90))}
  else{g.t+=Math.ceil(d/90)*6;g.thirst=Math.min(100,g.thirst+d*.008)}
@@ -2781,8 +2801,8 @@ function fieldSlice(minutes,effort,walkingTime,end){
  b.minutes=end
  const h=b.minutes%1440
  g.night=h<360||h>=1110
- g.thirst=Math.min(100,g.thirst+minutes*.105*effort)
- g.hunger=Math.min(100,g.hunger+minutes*.078*effort)
+ g.thirst=Math.min(100,g.thirst+minutes*thirstRate*effort)
+ g.hunger=Math.min(100,g.hunger+minutes*hungerRate*effort)
  if(b.bed?.due&&b.minutes>=b.bed.due)growBed()
  if(b.minutes>=b.nextRain){
   if(b.bed?.crop&&!b.bed.due)wetBed(true)
@@ -3157,23 +3177,62 @@ function kitchen(){
  }
  show('kitchen','<small>Red Pine · '+time()+'</small><h2>Kitchen garden</h2><p><strong>'+bedState()+'</strong></p><p>'+tip+'</p><p>Pack · '+g.water+' water · '+g.scrap+' scrap<br>Locker · Meals '+b.store.food+' · '+b.store.scrap+' scrap<br>Hunger '+Math.floor(g.hunger)+'% · Thirst '+Math.floor(g.thirst)+'%</p>',buttons)
 }
+function shelterQuiet(){
+ return !underPressure()&&!g.foes.some(f=>f.hp&&dist(f.p,g.p)<6)
+}
+function canAffordRest(delta){
+ return delta>=1&&delta<=480&&g.hunger+delta*hungerRate<=100&&g.thirst+delta*thirstRate<=100
+}
+function takeRest(delta){
+ if(!shelterQuiet()||!canAffordRest(delta))return diner()
+ resetMotion()
+ advanceField(delta)
+ g.stam=100;g.tired=0;g.grace=5
+ spawn()
+ fieldLog('You woke to fresh tracks outside.')
+ save();diner()
+}
+function alarm(){
+ const b=g.free,now=b.minutes,r=b.bed
+ const slots=[]
+ function add(title,at){
+  const delta=at-now
+  if(delta<1||delta>480)return
+  const old=slots.find(o=>Math.abs(o.delta-delta)<.00001)
+  if(old)old.title+=' / '+title
+  else slots.push({title,delta})
+ }
+ const next=t=>Math.floor((now-t)/1440+1)*1440+t
+ add('Daybreak',next(360))
+ add('Evening rain',b.nextRain)
+ if(b.roundsOn)add('Morning check',next(480))
+ if(b.trip)add('June home',b.trip.back)
+ if(r?.due&&!r.portions)add(r.stage+1===seeds[r.crop].stages?'Greens ready':'Check soil',r.due)
+ if(r?.portions)add('Before spoilage',r.due-30)
+ add('Short nap',now+60);add('Four hours',now+240);add('Eight hours',now+480)
+ slots.sort((a,b)=>a.delta-b.delta)
+ show('alarm','<small>Red Pine · '+time()+'</small><h2>Set an alarm</h2><p>Rest up to eight hours. Patrols change while you sleep. Check the cost before you settle in.</p>',[
+  ['Back to diner',diner],...slots.map(({title,delta})=>[title+' · '+clockLabel(now+delta),()=>{
+   const safe=shelterQuiet(),ok=canAffordRest(delta)
+   show('alarm','<small>Red Pine · '+Math.ceil(delta)+' min</small><h2>'+title+'</h2><p>'+timePreview(delta)+'</p>',[
+    ['Change time',alarm],[!safe?'Too dangerous to sleep':!ok?'Eat or drink first':'Sleep until '+clockLabel(now+delta),safe&&ok?()=>takeRest(delta):null],['Back to diner',diner]])
+  }])])
+}
 function diner(){
  const b=g.free,s=b.store
  const line=b.trip?runStatus(b):b.note||'“I can make a supply run if you spare a meal or a bottle. I’ll bring back what we need.”'
  const ready=!b.trip&&b.lastRun!==dayNumber()
- const safeRest=!g.foes.some(f=>f.hp&&dist(f.p,g.p)<6)&&!g.cool&&!g.evade
- const canRest=safeRest&&g.hunger<63&&g.thirst<50
+ const safeRest=shelterQuiet()
+ const canRest=safeRest&&canAffordRest(480)
  show('diner','<small>Day '+dayNumber()+' · '+time()+' / Red Pine</small><h2>The diner</h2><p>'+line+'</p><p>Locker · '+inventory(s)+(b.filter?'<br>Rain filter fitted · Two bottles at 18:00.':'')+'</p>',[
  ['Step away',play],['Search pantry',()=>rummage(0)],['Shared locker',locker],
  ...(ready?[['Give June a meal',g.food?()=>juneRun('food'):null],['Give June water',g.water?()=>juneRun('water'):null]]:[]),
  ...(!b.filter?[['Fit rain filter · 2 scrap + 1 fuse',g.scrap>=2&&g.parts?()=>{
   g.scrap-=2;g.parts--;b.filter=true;fieldLog('You wired a pump to the rain barrel.');save();diner()
  }:null]]:[]),
- [canRest?'Sleep 8 h · +37 hunger / +50 thirst':safeRest?'Eat and drink before sleeping':'Too dangerous to sleep',canRest?()=>{
-  resetMotion();advanceField(480);g.stam=100;g.tired=0;g.grace=5;spawn();fieldLog('You woke to fresh tracks outside.');save();diner()
- }:null],['Open pack',fieldPack],
+ [canRest?'Sleep 8 h · +37 hunger / +50 thirst':safeRest?'Eat and drink before sleeping':'Too dangerous to sleep',canRest?()=>takeRest(480):null],['Open pack',fieldPack],
  ['Porch light · '+(b.porch==null?'Unwired':b.porch?porchOn(b)?'On':'Auto':'Off'),()=>porchMenu(b)],
- ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),['Kitchen garden · '+bedState(),kitchen]])
+ ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm]])
 }
 // Low-cost geometry on the existing lid. No additional draw calls or icons.
 function cacheDetails(x,z,a){

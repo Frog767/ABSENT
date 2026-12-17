@@ -1,4 +1,4 @@
-name: Playtest First Cut and county routes
+name: Playtest Night Watch and county routes
 on:
   push:
     branches: [pulse-05]
@@ -249,6 +249,37 @@ jobs:
               pg.screenshot(path='crop'+str(w)+'.png')
               ev("()=>{advanceField(320);save()}")
               assert ev("!g.free.bed.crop && g.free.store.food===1 && g.free.store.scrap===1 && gl.getError()===0")
+              ev("""()=>{
+                create(true);start(true);g.free.minutes=990;g.free.filter=true
+                g.foes.forEach(f=>f.hp=0);diner()
+              }""")
+              tap('Give June water')
+              tap('Set alarm')
+              tap('Evening rain')
+              assert ev("ui.innerText.includes('June home') && g.free.minutes===990")
+              pg.screenshot(path='alarm'+str(w)+'.png')
+              tap('Change time')
+              tap('Evening rain')
+              tap('Sleep until')
+              assert ev("g.free.minutes===1080 && !g.free.trip && g.free.store.water===2 && g.free.store.food===2")
+              tap('Open pack')
+              assert ev("""async()=>{
+                const paint=actors,started=performance.now(),m=g.free.minutes
+                let draws=0
+                actors=()=>{draws++;paint()}
+                await new Promise(r=>setTimeout(r,1100))
+                actors=paint
+                const ms=performance.now()-started
+                console.log('Paused scene',draws,ms)
+                return draws<=1+ms/160 && g.free.minutes===m
+              }""")
+              tap('Resume')
+              ev("()=>{g.foes.forEach(f=>f.hp=0);travel(4)}")
+              assert ev("ui.innerText.includes('Hunger') && ui.innerText.includes('Thirst')")
+              pg.screenshot(path='route'+str(w)+'.png')
+              tap('Travel now')
+              pg.wait_for_function("g.free.minutes>1099")
+              assert ev("here().site===4 && gl.getError()===0")
               assert not errors,errors
               print("Sound and touch passed",w)
               pg.close()
