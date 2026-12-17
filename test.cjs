@@ -1514,3 +1514,59 @@ run(`{
  actors=render;menu()
 }`)
 console.log('Paused render budget, rotation redraw and full-rate resume passed')
+
+run(`{
+ const original=JSON.stringify(read())
+ function press(label){
+  const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(o=>o[2].startsWith(label))
+  if(!row||!actions[row[1]])throw Error(label+' '+mode+' '+ui.innerHTML.slice(0,200))
+  actions[row[1]]()
+ }
+ for(const h of firHomes){
+  create(true);start(true);g.scrap=3
+  const local=(x,z)=>[x-22,h.z+h.dir*z]
+  const at=(x,z)=>{g.p=local(x,z);if(!clear(...g.p))throw Error('solid '+[x,z])}
+  g.foes.forEach(f=>f.hp=0);map();press(h.name)
+  if(!path.length||dist(path.at(-1),local(2,4.5))>.4)throw Error('street route')
+  at(2,4.5);movePlayer(0,-2*h.dir)
+  if(firInside(g.p)||sight(g.p,local(2,2)))throw Error('closed door leak')
+  at(2,4.5);interact();press(h.id?'Open door':'Pry lock')
+  movePlayer(0,-2*h.dir)
+  if(!firInside(g.p))throw Error('entry')
+  interact();press('Close door')
+  if(clear(...local(2,3.5)))throw Error('close')
+  at(-2,2.6);interact();press('Board up')
+  if(!firState(h).windowBoard)throw Error('board')
+  const remaining=g.scrap
+  menu();actions[0]()
+  if(!firState(h).windowBoard||g.scrap!==remaining)throw Error('board reload')
+  for(const [i,[a,b]] of [[0,[-2.94,-1.77]],[1,[-1.22,-1.72]],[2,[2,-1.65]],[3,[1.78,.1]],[4,[-2.51,1.31]]]){
+   at(a,b)
+   if(firFocus()?.i!==i)throw Error('focus '+i+' '+JSON.stringify(firFocus()))
+   interact();if(!scouting)throw Error('search')
+   pack();play();if(scouting||firState(h).stock?.[i])throw Error('interrupt')
+   interact();for(let n=0;n<110&&mode==='play';n++)update(.02)
+   if(mode!=='loot')throw Error('loot '+mode)
+   const k=Object.keys(firLoot[h.id][i])[0],amount=g[k]
+   actions[0]()
+   if(g[k]!==amount+1)throw Error('transfer')
+   menu();actions[0]()
+   if(firState(h).stock[i][k]!==firLoot[h.id][i][k]-1)throw Error('restocked')
+  }
+  at(-2,2.3)
+  const f=g.foes[0];Object.assign(f,{hp:2,p:local(-2,4.2),home:local(-2,4.2),seen:g.p.slice(),alert:7,wait:0})
+  g.grace=0
+  for(let i=0;i<200;i++)update(.02)
+  if(!firState(h).windowBoard||g.hp!==3||f.visiblePlayer)throw Error('premature breach')
+  for(let i=0;i<120;i++)update(.02)
+  if(!firState(h).window||!firState(h).shattered||firState(h).windowBoard)throw Error('failed breach')
+  menu()
+ }
+ create(true);start(true);g.p=[-24,-3.5];interact();press('Break glass')
+ if(!g.foes.some(f=>f.sound)||!clear(-24,-4.5))throw Error('glass')
+ delete g.free.fir;g.p=[-22,-6];prepare()
+ if(!clear(...g.p)||dist(g.p,[-22,-6])>2)throw Error('old position')
+ if(JSON.stringify(read())!==original)throw Error('story overwritten')
+ menu()
+}`)
+console.log('Fir Street doors, glass, barricades, attacks, ten separate searches, migration and reload passed')

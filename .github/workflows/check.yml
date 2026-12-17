@@ -1,0 +1,93 @@
+name: Playtest Fir Street
+on:
+  push:
+    branches: [fir-street-qa]
+permissions:
+  contents: read
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node test.cjs && node test-offline.cjs
+      - run: |
+          pip install playwright
+          python -m playwright install chromium
+          mkdir -p _smoke/ABSENT
+          cp -R index.html sw.js app-*.png manifest.webmanifest voices _smoke/ABSENT/
+          python -m http.server 8080 --directory _smoke &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+            b=p.chromium.launch(args=['--enable-unsafe-swiftshader'])
+            # Check Fir Street and installed survival saves in both orientations.
+            for w,h in [(390,844),(844,390)]:
+              pg=b.new_page(viewport=dict(width=w,height=h),has_touch=True)
+              errors=[]
+              pg.on('pageerror',lambda e: errors.append(str(e)))
+              pg.goto('http://localhost:8080/ABSENT/')
+              pg.wait_for_function("clock>0")
+              ev=pg.evaluate
+              ev("()=>{quality=.65;resize()}")
+              def tap(name):pg.get_by_role('button',name=name).first.tap()
+              tap('New survival')
+              tap('Move in')
+              assert ev("!third")
+              ev("()=>{g.foes.forEach(f=>f.hp=0);g.scrap=2;g.free.minutes=720;hud()}")
+              tap('Map')
+              pg.screenshot(path='map'+str(w)+'.png')
+              tap('14 Fir St')
+              assert ev("path.length>0")
+              def walk(x,z,name):
+                ev("([x,z])=>{g.p=[x,z];path=[];hud()}",[x,z])
+                pg.wait_for_timeout(650)
+                pg.screenshot(path=name+str(w)+'.png')
+              walk(-19,-1,'street')
+              walk(-24,-3.4,'front')
+              tap('Window')
+              tap('Break glass')
+              assert ev('g.free.fir[0].shattered')
+              ev("()=>{movePlayer(0,-2.1);hud()}")
+              tap('Window')
+              tap('Board up')
+              assert ev("g.free.fir[0].windowBoard && g.scrap===1")
+              walk(-23,-8,'rooms')
+              walk(-24.9,-9.78,'cold')
+              tap('Fridge')
+              pg.wait_for_function("mode==='loot'")
+              tap('Take clean water')
+              tap('Leave')
+              tap('Pack')
+              tap('Save and exit')
+              tap('Continue survival')
+              assert ev("g.free.fir[0].stock[0].water===1 && !read()")
+              walk(-20,-5.6,'lock')
+              tap('Door')
+              tap('Unlock from inside')
+              tap('View')
+              ev("()=>{yaw=0;pitch=.33;hud()}")
+              walk(-20,-2,'close')
+              tap('View')
+              walk(-20,3.55,'south')
+              tap('Door')
+              tap('Open door')
+              assert ev("g.free.fir[1].door && gl.getError()===0")
+              pg.wait_for_function("!!navigator.serviceWorker.controller && offlineStatus==='Ready offline'")
+              pg.context.set_offline(True)
+              pg.reload(wait_until='domcontentloaded')
+              tap('Continue survival')
+              assert ev("g.free.fir[1].door && g.free.fir[0].windowBoard && g.free.fir[0].stock[0].water===1")
+              assert not errors,errors
+              print('PASS',w,flush=True)
+              pg.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: |
+            *.png
+            !app-*.png
