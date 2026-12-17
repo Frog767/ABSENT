@@ -752,10 +752,10 @@ function linesFor(t,s){
 function show(m,html,buttons=[]){scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.8 · FIELD KIT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
- if(mode!=='play'||e.button!==0||![1,2,5,6,7,8].includes(id))return
+ if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
  e.preventDefault();audio();actions[id]();hud()
 }
-ui.onclick=e=>{let i=e.target.closest('button')?.dataset.i;if(mode==='play'&&e.detail&&[1,2,5,6,7,8].includes(+i))return;if(i!==undefined){audio();note(332,.1,.03);actions[+i]?.()}}
+ui.onclick=e=>{let i=e.target.closest('button')?.dataset.i;if(mode==='play'&&e.detail&&[1,2,5,6,7,8,9].includes(+i))return;if(i!==undefined){audio();note(332,.1,.03);actions[+i]?.()}}
 function menu(){
  if(g?.free?.overhead&&!manualView)third=true
  g=null

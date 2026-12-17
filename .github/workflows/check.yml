@@ -284,8 +284,9 @@ jobs:
                 assert ev("isoScale>1.3 && !fingers.size && stick.id===null")
                 ev('paintStep(40)')
                 snap('zoomed')
+              ev("""()=>{window.viewEvents=[];for(const type of ["pointerdown","click","pointerup"])window.addEventListener(type,e=>viewEvents.push([e.type,e.target.id,e.button,e.detail,third]),true)}""")
               tap('View')
-              assert ev("third")
+              assert ev("third"),[ev("[viewEvents,manualView,actions.length,mode]"),errors]
               if w==390: ev("paintStep(10)")
               tap('Diner')
               tap('Search pantry')
@@ -407,4 +408,6 @@ jobs:
         if: always()
         with:
           name: screens
-          path: '*.png'
+          path: |
+            *.png
+            !app-*.png
