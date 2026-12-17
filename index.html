@@ -1696,10 +1696,7 @@ function dodge(queued=false){
    if(planted&&d<closest){
     const across=dx*Math.cos(f.angle)-dz*Math.sin(f.angle)
     const side=g.dash[0]*Math.cos(f.angle)-g.dash[1]*Math.sin(f.angle)
-    // Keep the leading leg consistent as the body twists to face the attacker.
- const sideAtStart=Math.sin(gaitAngle-a)
- g.dashLead=Math.abs(sideAtStart)>.4?Math.sign(sideAtStart):Math.cos(gaitAngle-a)>=0?1:-1
- g.dashLength=2.02-Math.min(.5,Math.max(0,across*side))
+    g.dashLength=2.02-Math.min(.5,Math.max(0,across*side))
     g.focusId=f.id;g.guardUntil=g.t+.36;closest=d
    }
   }

@@ -150,6 +150,41 @@ jobs:
                 }
                 return false
               }""")
+              if w==390:
+                # Record both fingers on the live controls. Drive the game's real
+                # animation callback with fixed timestamps to capture short poses.
+                ev("""()=>{
+                  const browserFrame=window.requestAnimationFrame.bind(window)
+                  window.requestAnimationFrame=cb=>{if(cb!==frame)return browserFrame(cb);window.nextFrame=cb;return 1}
+                }""")
+                pg.wait_for_function("!!window.nextFrame",polling=100)
+                ev("""()=>{
+                  training(1)
+                  const f=g.foes[0]
+                  for(let i=0;i<150&&!(f.wind>0&&f.wind<=.22);i++)update(.02)
+                  window.paintStep=ms=>window.nextFrame(last+ms)
+                  paintStep(0)
+                }""")
+                assert ev("document.querySelector('#dodge.timing')!==null")
+                snap("guard")
+                stickTouch=point("#stick",1,.84)
+                evadeTouch=point("#dodge",2)
+                touch("touchStart",[stickTouch])
+                ev("()=>{paintStep(60);paintStep(60)}")
+                assert ev("g.p[0]>.22 && facing<.4 && stick.x>.9")
+                touch("touchStart",[stickTouch,evadeTouch])
+                touch("touchEnd",[])
+                assert ev("g.evade>0 && stick.id===null")
+                ev("paintStep(110)")
+                snap("plant")
+                ev("()=>{paintStep(90);paintStep(90);paintStep(90)}")
+                assert ev("!!document.querySelector('#strike.opening') && yaw===0 && Math.abs(g.p[0]-2.02)<.001")
+                snap("opening")
+                touch("touchStart",[point("#strike",3)])
+                touch("touchEnd",[])
+                ev("()=>{paintStep(90);paintStep(80)}")
+                snap("contact")
+                assert ev("g.counters===1 && g.hp===3 && g.flash>0 && !read() && gl.getError()===0")
               assert not errors,errors
               print('PASS',w,flush=True)
               pg.close()
