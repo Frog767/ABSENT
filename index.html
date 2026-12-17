@@ -1191,8 +1191,8 @@ function townRoute(x,z){
   const a=queue[i],u=(a%size-104)*.5,v=(Math.floor(a/size)-104)*.5
   const d=(u-x)**2+(v-z)**2
   if(d<score){score=d;best=a;if(score<.09)break}
-  visit(a+1,u+.5,v,a);visit(a-1,u-.5,v,a)
-  visit(a+size,u,v+.5,a);visit(a-size,u,v-.5,a)
+  visit(a+1,u+.5,v,a);visit(a+size,u,v+.5,a)
+  visit(a-1,u-.5,v,a);visit(a-size,u,v-.5,a)
  }
  path=[]
  for(let k=best;;k=from[k]){
@@ -1736,7 +1736,10 @@ let reflect=reflectOK&&quality===1&&offset>0
 function backdrop(m){
  gl.uniform1f(loc('mirror'),m);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
  if(offset){gl.uniform1f(loc('scenery'),3);draw(heavens)}
- gl.uniform1f(loc('scenery'),1);if(Math.abs(cx)<90&&Math.abs(cz)<90){draw(land);if(!g?.free)draw(oldGrove)}
+ // The southern tree line projects over Fir Street in isometric view.
+ // Give it the same foreground cutaway as the surrounding county canopy.
+ gl.uniform1f(loc('scenery'),g?.free&&cx< -15&&cz>1?2:1)
+ if(Math.abs(cx)<90&&Math.abs(cz)<90){draw(land);if(!g?.free)draw(oldGrove)}
  gl.uniform1f(loc('scenery'),2)
  for(let tile of cells.values())if(Math.abs(tile.i*64-cx)<82&&Math.abs(tile.j*64-cz)<82&&visible(tile.i*64,tile.j*64,51))draw(tile.model)
  gl.uniform1f(loc('scenery'),0)
@@ -2930,7 +2933,7 @@ function firRisk(h){
 }
 function firPlan(h,preview){
  const s=firState(h),X=x=>100+x*22,Y=z=>85+h.dir*z*22
- let plan='<svg viewBox="0 0 200 172" style="display:block;width:100%;height:min(25vh,195px)" aria-label="Floor plan. Your position is a pale dot."><rect x="12" y="8" width="176" height="154" fill="#182725" stroke="#a1b4a8" stroke-width="3"/>'
+ let plan='<svg viewBox="0 0 200 172" style="display:block;width:100%;height:min(36vh,195px)" aria-label="Floor plan. Your position is a pale dot."><rect x="12" y="8" width="176" height="154" fill="#182725" stroke="#a1b4a8" stroke-width="3"/>'
  for(const a of [-1,1])plan+='<path d="M100 '+Y(a*3.5)+'V'+Y(a)+'" stroke="#a1b4a8" stroke-width="3"/>'
  for(const [x,key] of [[-2,'window'],[2,'door']]){
   const color=s[key]?'#182725':s[key+'Board']?'#db9958':'#76acb4'

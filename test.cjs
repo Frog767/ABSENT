@@ -1650,3 +1650,76 @@ run(`{
  menu()
 }`)
 console.log('Safehouse claims, cancellation, danger, sleep, item limits, shifts, collision, noise, saved inventory and route reuse passed')
+
+run(`{
+ create(true);start(true)
+ g.foes.forEach(f=>f.hp=0)
+ let routes=0
+ for(const h of firHomes)for(const t of [false,true])for(const d of [false,true]){
+  const loc=(x,z)=>[x-22,h.z+h.dir*z]
+  const s=firState(h)
+  s.moved={2:d,4:t}
+  const spots=[[-2.94,-1.77],[-1.22,-1.72],d?[1.74,-1.97]:[2,-1.65],[1.78,.1],t?[-1.06,.65]:[-2.51,1.31]]
+  for(const slot of ['window','door']){
+   s[slot]=true
+   for(const [i,spot] of spots.entries()){
+    g.p=loc(slot==='window'?-2:2,4.5)
+    const end=loc(...spot)
+    route(...end);if(dist(path.at(-1),end)>.4)throw Error('inaccessible '+[h.id,i,d,t,slot])
+    for(const dest of path){
+     const delta=[dest[0]-g.p[0],dest[1]-g.p[1]]
+     movePlayer(...delta);if(dist(dest,g.p)>.001)throw Error('blocked')
+    }
+    if(firFocus()?.i!==i)throw Error('unreachable furniture '+[h.id,i,d,t,slot])
+    routes++
+   }
+   s[slot]=false
+  }
+ }
+ menu()
+ console.log(routes,'house routes walked with changed layouts')
+}`)
+
+run(`{
+ for(const hz of [40,60,90])for(const h of firHomes)for(const slot of ['door','window'])for(const boarded of [true,false]){
+  create(true);start(true)
+  const loc=(x,z)=>[x-22,h.z+h.dir*z],a=slot==='door'?2:-2
+  g.foes.forEach(f=>f.hp=0)
+  g.p=loc(a,2.1);g.grace=0
+  const f=g.foes[0];Object.assign(f,{hp:2,p:loc(a,5.55),home:loc(a,5.55),wait:0})
+  firState(h)[slot+'Board']=boarded
+  firNoise(h,slot,10)
+  let entered=false
+  for(let i=0;i<10*hz&&mode==='play';i++){update(1/hz);if(firInside(f.p))entered=true; if(g.hp<3)break}
+  if(!entered||g.hp===3)throw Error('pursuit failed '+[hz,h.id,slot,boarded])
+  menu()
+ }
+ console.log('24 pursuit combinations checked')
+}`)
+run(`{create(true);start(true);g.p=[-22,-8];g.foes.forEach(f=>f.hp=0)
+let built=0;const build=firModel
+firModel=(...args)=>{built++;return build(...args)}
+for(const h of firHomes){
+  g.p=[-22,h.z]
+  const s=firState(h)
+  s.stock={2:{water:4,kits:4,parts:2,food:2},4:{scrap:1,water:2,kits:1,food:1}}
+  g.free.safehouse=h.id
+  third=false
+  frame(last+16)
+  const baseline=built
+  for(let k=0;k<80;k++)frame(last+16)
+  if(built!==baseline||!h.model)throw Error("regenerated")
+  for(const move of [true,false]){
+   s.moved={2:move,4:move}
+   let old=h.model
+   frame(last+16)
+   if(old===h.model)throw Error("outdated")
+  }
+  const prior=h.model
+  firTransfer(h,4,s.stock[4],g,"water",()=>{})
+  frame(last+16)
+  if(prior===h.model)throw Error("supplies not rendered")
+}
+firModel=build;menu()
+console.log('house mesh retained for 160 frames and rebuilt for moves and stock changes')
+}`)
