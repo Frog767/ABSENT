@@ -114,6 +114,22 @@ jobs:
               }""")
               snap("counter")
               assert ev("gl.getError()===0")
+              tap('Hush')
+              pg.wait_for_function("g.ready && g.infiltrate")
+              snap("hush")
+              assert ev("Array.from(document.querySelectorAll('.bar button')).every(b=>b.getBoundingClientRect().right<=innerWidth && b.getBoundingClientRect().bottom<=innerHeight)")
+              tap("Throw stone")
+              pg.wait_for_function("g.foes.every(f=>f.checking)")
+              assert ev("""()=>{
+                for(let i=0;i<730&&mode==='play';i++){
+                  keys=g.p[0]<7.98?{d:1}:{w:1}
+                  update(1/60)
+                }
+                return mode==='result' && !g.spotted && nearby()===1 && g.tosses===1 &&
+                  !read() && gl.getError()===0
+              }""")
+              tap("Retry")
+              assert ev("g.ready && g.t===0 && !g.stone")
               assert not errors,errors
               print('PASS',w,flush=True)
               pg.close()
