@@ -185,6 +185,16 @@ jobs:
                 for(let j=0;j<55&&mode==='play';j++)update(.02)
                 return mode==='result' && !!g.cleared && !read() && g.hp===3
               }""")
+              assert ev("""()=>{
+                third=false;training(6)
+                const step=()=>{for(let j=0;j<2&&mode==='play';j++)update(1/48)}
+                for(let j=0;j<65&&!g.foes.every(canSlip);j++)step()
+                keys={d:1};for(let j=0;j<4;j++)step()
+                dodge();keys={}
+                for(let j=0;j<30;j++)step()
+                third=true
+                return mode==='result' && !!g.cleared && !read() && g.hp===3
+              }""")
               if w==390:
                 # Record both fingers on the live controls. Drive the game's real
                 # animation callback with fixed timestamps to capture short poses.

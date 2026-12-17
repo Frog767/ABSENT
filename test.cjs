@@ -700,3 +700,19 @@ menu()
 if(JSON.stringify(read())!==priorSave)throw Error('Blindside changed save')
 `)
 console.log('Blindside, rotating rear warnings, retry and two-touch dodges passed')
+
+run(`
+for(const perspective of [false,true])for(const hz of [20,24,30,60])for(const side of [-1,1]){
+ third=perspective;training(6)
+ const steps=Math.ceil(40/hz)
+ function frameTick(){for(let j=0;j<steps&&mode==='play';j++)update(1/(hz*steps))}
+ for(let t=0;t<3*hz&&$('dodge').className!=='timing';t++)frameTick()
+ pad.onpointerdown(event(50+32*side,50))
+ for(let j=0;j<Math.round(hz*.15);j++)frameTick()
+ dodge();pad.onpointerup(event(50+32*side,50))
+ for(let t=0;t<hz*1.3&&mode==='play';t++)frameTick()
+ if(!g.cleared||g.hp!==3||mode!=='result')throw Error('Blindside camera '+perspective+' '+hz)
+}
+third=true;menu()
+`)
+console.log('Blindside passed in third person and isometric with low frame rates')

@@ -2061,8 +2061,9 @@ function training(n){
   g.foes=[g.foes[0],g.foes[2]]
   g.foes.forEach((f,i)=>{
    const r=i?4.78:-5.1
-   f.p=[r*Math.sin(.3),r*Math.cos(.3)];f.home=f.p.slice()
-   f.angle=.3+(i?0:Math.PI);f.seen=g.p.slice();f.alert=6
+   const approach=(third?0:Math.PI/4)+.3
+   f.p=[r*Math.sin(approach),r*Math.cos(approach)];f.home=f.p.slice()
+   f.angle=approach+(i?0:Math.PI);f.seen=g.p.slice();f.alert=6
   })
   return play()
  }
