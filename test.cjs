@@ -1137,3 +1137,52 @@ run(`{
  }
 }`)
 console.log('Eight county fascia meshes, stable wear, vertex budget and clear cache access passed')
+
+run(`{
+ const prior=JSON.stringify(read())
+ create(true);start(true);g.p=[0,0];third=true;yaw=0
+ const east=soundField([3,0]),west=soundField([-3,0])
+ if(east.pan!==1||west.pan!==-1||east.level!==west.level)throw Error('stereo axis')
+ if(soundField([0,3]).cut>=soundField([0,-3]).cut||soundField([13,0]).level>=east.level)throw Error('rear or distance')
+ yaw=Math.PI
+ if(soundField([3,0]).pan>-.99)throw Error('turn')
+ third=false
+ if(Math.abs(soundField([2,2]).pan)>.001||soundField([-2,2]).pan>-.99)throw Error('isometric')
+ third=true;yaw=0;g.p=[-8,-7]
+ if(soundField([-8,-3]).cut!==1900||soundField([-4,-7]).cut!==460||soundField([-4,-7]).level>=soundField([-8,-3]).level)throw Error('doorway')
+ const oldFX=fx,oldAc=ac,oldNoise=textureNoise
+ let hits=0
+ fx=(kind)=>{if(kind==='tread')hits++}
+ for(const hz of [40,60,90]){
+  const actor={id:2,p:[0,0],paceBlend:0}
+  hits=0
+  for(let j=0;j<hz*4;j++){
+   let x=actor.p[0]
+   actor.p[0]+=1/hz
+   infectedStride(actor,x,0,1/hz)
+  }
+  if(hits!==6||g.noise!==0||actor.sound)throw Error('stride '+hits+' '+hz)
+ }
+ fx=oldFX
+ const param=()=>({value:1,setTargetAtTime(v){this.value=v},setValueAtTime(){},exponentialRampToValueAtTime(){}})
+ const node=()=>({connect(n){return n},disconnect(){this.gone=true},start(){},frequency:param(),gain:param(),Q:param(),pan:param()})
+ ac={currentTime:0,createGain:node,createBiquadFilter:node,createBufferSource:node,createStereoPanner:node,destination:node()}
+ textureNoise={}
+ g.p=[0,0];const source={p:[2,0],id:1}
+ fx('snarl',source)
+ const track=[...audible][0]
+ if(track.stereo.pan.value!==1)throw Error('snarl')
+ yaw=Math.PI;ac.currentTime=.08;updateFieldAudio()
+ if(track.stereo.pan.value>-.99)throw Error('track turn')
+ ac.currentTime=.6;updateFieldAudio()
+ if(audible.size||!track.volume.gone)throw Error('cleanup')
+ delete ac.createStereoPanner
+ fx('tread',{p:[16,0],id:0})
+ if(audible.size)throw Error('distance cutoff')
+ fx('tread',source)
+ if(audible.size!==1)throw Error('mono fallback')
+ pack()
+ if(audible.size||JSON.stringify(read())!==prior)throw Error('pause leaked audio or story changes')
+ ac=oldAc;textureNoise=oldNoise;menu()
+}`)
+console.log('Stereo turns, wall muffling, rear loss, distance, 40/60/90 Hz gait, isolation, mono and pause passed')

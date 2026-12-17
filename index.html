@@ -124,7 +124,7 @@ void main(){
 }`)
 shader(gl.FRAGMENT_SHADER,`precision highp float;
 varying vec3 color,world;varying float depth;
-uniform vec4 eye,cam;uniform vec2 pixels,hero;uniform float phase,scenery,dusk,mirror,wet,shower;
+uniform vec4 eye,cam;uniform vec2 pixels,hero,tilt;uniform float phase,scenery,dusk,mirror,wet,shower;
 uniform sampler2D reflection;
 uniform vec2 feet[4];
 uniform vec4 sightline;
@@ -137,7 +137,21 @@ float noise(vec2 p){
 void main(){
  vec2 p=world.xy;float h=world.z;
  if(mirror>.5 && h<.22)discard;
- if(eye.w>0. && scenery>.5 && depth<eye.w-.46 && h>.32 && length(p-hero)<5.)discard;
+ // The chase boom reaches seven metres. A fixed five-metre cut left the
+ // far wall of the mill between the lens and the player at wide zoom.
+ if(eye.w>0. && scenery>.5 && depth<eye.w-.46 && h>.32 && length(p-hero)<max(5.,eye.w+1.))discard;
+ if(eye.w==0. && scenery>1.5 && scenery<2.5 && h>.26){
+  // Only cut foreground terrain. Project in world units so pinching or
+  // rotating the phone cannot shift the clearing away from the survivor.
+  vec2 rel=p-hero;
+  float front=dot(rel,eye.yx);
+  if(front>.16){
+   vec2 plane=vec2(dot(rel,vec2(eye.x,-eye.y)),(h-.82)*tilt.x-front*tilt.y);
+   float r2=dot(plane,plane);
+   if(r2<7.84)discard;
+   if(r2<12.96 && hash(floor(gl_FragCoord.xy))>smoothstep(7.84,12.96,r2))discard;
+  }
+ }
  vec3 mist=mix(vec3(.44,.54,.555),vec3(.27,.29,.39),dusk);
  vec3 sky=mix(vec3(.13,.225,.29),vec3(.044,.063,.16),dusk);
  vec3 amber=vec3(1.,.55,.24);
@@ -625,24 +639,67 @@ function read(key=slot){try{return JSON.parse(localStorage.getItem(key))}catch{r
 function save(){if(g?.drill)return;try{localStorage.setItem(g.free?wildSlot:slot,JSON.stringify(g))}catch{blocked=true}}
 function notice(s){msg=s;until=clock+3.6}
 let textureNoise
+// Listener stays at the survivor. Orbit and zoom change the screen, not range.
+const audible=new Set()
+function soundField(p){
+ const x=p[0]-g.p[0],z=p[1]-g.p[1],a=third?yaw:Math.PI/4
+ const d=Math.hypot(x,z),norm=Math.max(.85,d)
+ const pan=(x*Math.cos(a)-z*Math.sin(a))/norm
+ const rear=clamp01((x*Math.sin(a)+z*Math.cos(a))/norm)
+ const hidden=d>1.2&&!sight(g.p,p)
+ const level=(hidden?.39:1)*(1-.14*rear)/(1+.027*Math.max(0,d-1.5)**2)
+ return {pan:Math.max(-1,Math.min(1,pan)),level,cut: hidden?460:9100-7200*rear}
+}
+function placeSound(track,instant){
+ const {pan,level,cut}=soundField(track.actor.p)
+ const apply=(param,value)=>{
+  if(instant)param.value=value
+  else param.setTargetAtTime(value,ac.currentTime,.022)
+ }
+ if(track.stereo)apply(track.stereo.pan,pan)
+ apply(track.volume.gain,level)
+ apply(track.tone.frequency,cut)
+}
+function updateFieldAudio(){
+ if(!audible.size)return
+ for(const track of audible){
+  if(!sound||mode!=='play'||track.owner!==g||ac.currentTime>=track.end){
+   track.volume.disconnect()
+   audible.delete(track)
+  }else if(ac.currentTime>=track.next){
+   placeSound(track,false)
+   track.next=ac.currentTime+.04
+  }
+ }
+}
+function spatialOutput(gain,actor,end){
+ const stereo=ac.createStereoPanner?.(),tone=ac.createBiquadFilter(),volume=ac.createGain()
+ tone.type='lowpass';tone.Q.value=-3
+ const channel={actor,owner:g,stereo,tone,volume,end,next:ac.currentTime+.04}
+ placeSound(channel,true)
+ gain.connect(tone).connect(volume)
+ if(stereo)volume.connect(stereo).connect(ac.destination)
+ else volume.connect(ac.destination)
+ audible.add(channel)
+}
 function fx(kind,f){
  if(!sound||!ac||!textureNoise)return
- const rustle=kind==='rustle'
- const t=ac.currentTime,voice=kind==='snarl',stone=kind==='stone',hit=kind==='impact',dur=rustle?.38:voice?.55:hit?.17:.125
+ const rustle=kind==='rustle',foot=kind==='tread'
+ if(foot&&dist(g.p,f.p)>13)return
+ const scuff=foot&&f.id===2&&Math.floor(((f.motion||0)+f.id)/Math.PI)%2===1
+ const wetStep=foot&&g.free&&rainfall(g.free.minutes)>.35&&!sites.some(([x,z])=>Math.abs(f.p[0]-x)<2.84&&Math.abs(f.p[1]-z)<2.84)
+ const t=ac.currentTime,voice=kind==='snarl',stone=kind==='stone',hit=kind==='impact',dur=scuff?.21:foot?.135:rustle?.38:voice?.55:hit?.17:.125
  const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain()
  src.buffer=textureNoise
  filter.type=voice||stone||rustle?'bandpass':'lowpass';filter.Q.value=stone?8:voice?4:1.8
- filter.frequency.setValueAtTime(rustle?1850:stone?3600:voice?590-47*f.id:hit?1200:nearby()>=0?330:680,t)
- filter.frequency.exponentialRampToValueAtTime(rustle?540:stone?1450:voice?170:74,t+dur)
+ filter.frequency.setValueAtTime(scuff?1460:foot?(wetStep?1140:650):rustle?1850:stone?3600:voice?590-47*f.id:hit?1200:nearby()>=0?330:680,t)
+ filter.frequency.exponentialRampToValueAtTime(scuff?350:foot?112:rustle?540:stone?1450:voice?170:74,t+dur)
  gain.gain.setValueAtTime(.001,t)
- gain.gain.exponentialRampToValueAtTime(rustle?(g.quiet?.055:.26):stone?.73:voice?.42:hit?.38:g.quiet?.032:.13,t+(voice?.079:.008))
+ gain.gain.exponentialRampToValueAtTime(foot?(f.alert?.195:.107):rustle?(g.quiet?.055:.26):stone?.73:voice?.42:hit?.38:g.quiet?.032:.13,t+(voice?.079:.008))
  gain.gain.exponentialRampToValueAtTime(.001,t+dur)
  src.connect(filter).connect(gain)
- if(f&&ac.createStereoPanner){
-  const pan=ac.createStereoPanner(),a=third?yaw:Math.PI/4
-  pan.pan.value=((f.p[0]-g.p[0])*Math.cos(a)-(f.p[1]-g.p[1])*Math.sin(a))/Math.max(1,dist(g.p,f.p))
-  gain.connect(pan).connect(ac.destination)
- }else gain.connect(ac.destination)
+ if(f)spatialOutput(gain,f,t+(stone?.22:dur))
+ else gain.connect(ac.destination)
  src.start(t,Math.random()*1.8,dur)
  if(stone){
   for(const delay of [.105,.17]){
@@ -716,6 +773,8 @@ try{voiceOn=localStorage.getItem('absent-voice')!=='off'}catch{}
 function loadVoices(){voices=(synth?.getVoices()||[]).filter(v=>/^en/i.test(v.lang))}
 if(synth){loadVoices();synth.onvoiceschanged=loadVoices}
 function silence(){
+ for(const track of audible)track.volume.disconnect()
+ audible.clear()
  session++
  if(linePlayer){linePlayer.onended=null;linePlayer.onerror=null;linePlayer.pause()}
 
@@ -762,7 +821,7 @@ function linesFor(t,s){
  default:return []
  }
 }
-function show(m,html,buttons=[]){scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.8.1 · PORCH LIGHT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[]){scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.8.2 · FOOTFALL<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1558,6 +1617,7 @@ function rainLayer(amount,lean,near){
 function frame(now){let dt=Math.max(0,Math.min(.115,(now-last)/1000));last=now;clock+=dt
  let slices=Math.ceil(dt/.025)
  for(let n=0;n<slices&&mode==='play';n++)update(dt/slices)
+updateFieldAudio()
 let home=!g,portrait=cw<650;
 
 sa=home?.39:.615;ca=Math.sqrt(1-sa*sa);scale=home?Math.min(cw/(portrait?12:19),ch/10.5):Math.min(cw/12,ch/10,78)*isoScale
@@ -1596,7 +1656,9 @@ let reflect=reflectOK&&quality===1&&offset>0
 function backdrop(m){
  gl.uniform1f(loc('mirror'),m);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
  if(offset){gl.uniform1f(loc('scenery'),3);draw(heavens)}
- gl.uniform1f(loc('scenery'),1);if(Math.abs(cx)<90&&Math.abs(cz)<90)draw(land);for(let tile of cells.values())if(Math.abs(tile.i*64-cx)<82&&Math.abs(tile.j*64-cz)<82&&visible(tile.i*64,tile.j*64,51))draw(tile.model)
+ gl.uniform1f(loc('scenery'),1);if(Math.abs(cx)<90&&Math.abs(cz)<90)draw(land)
+ gl.uniform1f(loc('scenery'),2)
+ for(let tile of cells.values())if(Math.abs(tile.i*64-cx)<82&&Math.abs(tile.j*64-cz)<82&&visible(tile.i*64,tile.j*64,51))draw(tile.model)
  gl.uniform1f(loc('scenery'),0)
 }
 
@@ -2154,7 +2216,10 @@ function infectedStride(f,x,z,dt){
  f.stepAngle=Math.atan2(-dx,-dz)
  const pace=clamp01((d/dt-1.35)/2.85)
  f.paceBlend+=(pace-f.paceBlend)*(1-Math.exp(-dt*18))
- f.motion=(f.motion||0)+d*2*Math.PI*(.5-.21*pace)/.64
+ const before=f.motion||0
+ f.motion=before+d*2*Math.PI*(.5-.21*pace)/.64
+ // Same half-cycle boundary as the feet in poseRig. Never feed the AI noise queue.
+ if(Math.floor((before+f.id)/Math.PI)!==Math.floor((f.motion+f.id)/Math.PI))fx('tread',f)
  f.moving=true
 }
 function infected(f,dt){

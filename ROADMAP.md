@@ -133,6 +133,14 @@ The diner now has a repairable dusk circuit. Delivery bonuses use the time June 
 
 Chromium run 50028307651 covers wiring, both camera angles, touch screens, all named outposts, offline resumption and audio byte ranges. Physical phone tests remain open. Keep spatial sound separate from AI noise so the infected do not alert each other on every footfall.
 
+## 0.8.2 · Footfall
+
+Track spatial effects in camera coordinates, including during a snarl. Give each infected a footfall at the same half-cycle as the leg animation. Keep these local sounds independent of AI hearing. A low-pass filter approximates cover and rear direction. The current implementation uses point checks against the movement grid. It does not simulate reflections or sound diffracting around doors.
+
+County screenshots from 0.8.1 revealed entire frames blocked at long chase distance and at isometric tree-lined stops. Check the canopy at South Mill and the tree cover at Mercy Field after camera changes. Preserve physical collisions when clearing foreground geometry.
+
+The two Node suites cover timing, channel direction, mute on pause, wall checks, campaign behaviour and offline audio. Chromium run 50072082730 verified both orientations, rendered stereo levels before and after a camera turn, and exercised the county routes. Screenshots show the crate and survivor again. A low rim from the shed can remain at the bottom of the widest view. A separate comparison with 0.8.1 matched 30 simulated traces across all five drills, both cameras and 40, 60 and 90 Hz. For the next pass check June’s supply trip against the porch timer when crossing dawn. Physical iPhone listening, interruptions and thermal testing remain open.
+
 ## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.

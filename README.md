@@ -1,4 +1,4 @@
-# ABSENT 0.8.1 · Porch Light
+# ABSENT 0.8.2 · Footfall
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -59,6 +59,14 @@ You need room to get sideways. An early dodge or a backstep can keep you safe, b
 - You can queue one follow-up through recovery. Crossed-out moves cost more stamina than you have.
 - An open backstep travels about two metres. A wall or an infected can block it. Angle away from a group to escape. Dodge after your hands connect to get out early.
 - Footfalls follow distance travelled. Running blends in as you gain speed and the lead foot shifts as you step into a punch.
+
+## Footfall
+
+Turn on sound and listen at the diner door. Infected footfalls follow the planted feet. A dragging foot has a longer scrape. Wet ground changes the sound outside. The infected still react to the same player actions as before.
+
+Swivel the third-person camera while an infected snarls. The voice tracks the camera turn. Sounds from behind lose brightness. Walls muffle a snarl or a bouncing stone, and distance lowers its volume. Isometric view keeps left and right aligned with the screen. The same distance and filtering work on devices without stereo panning.
+
+At South Mill and Red Hollow, try the longest chase distance at the supply crate. The camera now cuts through the intervening shed. In isometric view, foliage and roofs in front of the survivor clear the centre of the view. Obstacles still block walking and line of sight.
 
 ## Porch Light
 
