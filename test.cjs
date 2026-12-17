@@ -283,3 +283,70 @@ for(let hz of [40,60,90]){
 menu();if(JSON.stringify(read())!==priorSave)throw Error('escape overwrote save')
 `)
 console.log('Breakaway start, loss, retry and three clean touch escapes passed')
+run(`
+third=true;cx=cz=0;stream()
+// Check the approach from both sides of the diner threshold.
+for(const sign of [1,-1]){
+ training(3);g.p=[-8,sign>0?-6.25:-4.2];g.grace=5
+ g.foes.forEach((f,i)=>{
+  f.p=[-8,g.p[1]+sign*(.95+.81*i)];f.seen=g.p.slice();f.angle=sign>0?0:Math.PI
+ })
+ for(let n=0;n<100;n++){
+  ticks(1)
+  for(const f of g.foes){
+   if(!clear(...f.p)||dist(f.p,g.p)<.759)throw Error('door overlap')
+   for(const h of g.foes)if(h!==f&&dist(h.p,f.p)<.679)throw Error('crowd clipping')
+  }
+ }
+}
+training(1);g.foes[0].p=[-.95,0];g.foes[0].angle=0;g.foes[0].charge=.19;ticks(10)
+if(g.hp!==3)throw Error('injured outside bite arc')
+training(1);g.foes[0].p=[0,1.25];g.foes[0].angle=0;g.foes[0].charge=.19;ticks(10)
+if(g.hp!==2)throw Error('direct bite failed')
+pinFoes([[0,-.8],[0,-1.51]])
+if(reachClear(g.foes[1]))throw Error('rear attacker can reach through front')
+shove();ticks(18)
+if(g.foes[1].force||dist(g.foes[0].p,g.foes[1].p)<.679)throw Error('shove tunneled')
+let shoveAt
+for(let hz of [30,40,50,60,90,120]){
+ pinFoes([[0,-1]]);shove()
+ for(let j=0;j<hz*.5;j++)update(1/hz)
+ const distance=dist(g.p,g.foes[0].p)
+ shoveAt??=distance
+ if(distance<2.3||Math.abs(distance-shoveAt)>.001)throw Error('recoil at '+hz)
+}
+for(const hz of [40,50,60,90,120])for(const side of [-1,1]){
+ training(1)
+ const f=g.foes[0]
+ for(let i=0;i<hz*3&&!(f.wind>0&&f.wind<=.18);i++)update(1/hz)
+ if(!(f.wind>0))throw Error('no counter timing')
+ pad.onpointerdown(event(50+32*side,50))
+ dodge();pad.onpointerup(event(50+32*side,50))
+ for(let i=0;i<hz*.4;i++)update(1/hz)
+ if(counterTarget(null)!==f||$('strike').textContent!=='Counter')throw Error('missed sidestep '+hz)
+ if(counterTarget(side>0?-Math.PI/2:Math.PI/2))throw Error('overrode contrary aim')
+ fight()
+ for(let i=0;i<hz&&mode==='play';i++)update(1/hz)
+ if(mode!=='result'||g.counters!==1||g.hits!==1||g.hp!==3)throw Error('counter failed '+hz)
+}
+for(const test of ['early','back','blocked','expired']){
+ training(1);let f=g.foes[0]
+ if(test==='blocked')g.p=[-4.5,-8]
+ f.p=[g.p[0],g.p[1]-1.4];f.angle=Math.PI;f.wind=test==='early'?.42:.15
+ if(test!=='back')keys.a=1
+ dodge();keys={};ticks(test==='expired'?45:23)
+ if(counterTarget(null)||$('strike').textContent==='Counter')throw Error('free counter '+test)
+}
+pinFoes([[0,-1.2]]);fight();ticks(12);keys.s=1;ticks(10)
+if(facing!==0||g.p[1]<=0||yaw!==0)throw Error('backpedal lost target')
+keys.shift=1;ticks(1)
+if(Math.abs(facing)<3||yaw!==0)throw Error('sprint did not disengage')
+training(3);g.foes[0].charge=.18;disperse(-5,6)
+if(!clear(...g.foes[0].p)||g.foes[0].charge)throw Error('rest left attacker in wall')
+for(let x of [-2500,0,2500])for(let z of [-2500,0,2500]){
+ g.p=[x,z];cx=x;cz=z;stream();spawn()
+ for(const f of g.foes)for(const h of g.foes)if(h!==f&&dist(f.p,h.p)<.84)throw Error('duplicate edge spawn')
+}
+menu();if(JSON.stringify(read())!==priorSave)throw Error('counter practice changed save')
+`)
+console.log('Door spacing, bite arc, recoil, timed counters, backpedal and spawn checks passed')

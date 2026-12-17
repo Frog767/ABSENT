@@ -94,6 +94,26 @@ jobs:
               }""")
               tap("Retry")
               assert ev("g.ready && g.escape && g.t===0 && gl.getError()===0")
+              # Deterministic combat timing on the rendered page. Send browser input
+              # events within a single task so CI frame jitter cannot shift the parry.
+              assert ev("""()=>{
+                training(1)
+                const press=id=>document.getElementById(id).dispatchEvent(
+                  new PointerEvent('pointerdown',{button:0,bubbles:true,cancelable:true}))
+                const f=g.foes[0]
+                for(let i=0;i<150&&!(f.wind>0&&f.wind<.18);i++)update(.02)
+                window.dispatchEvent(new KeyboardEvent('keydown',{key:'d'}))
+                press('dodge')
+                window.dispatchEvent(new KeyboardEvent('keyup',{key:'d'}))
+                for(let i=0;i<20;i++)update(.02)
+                const btn=document.getElementById('strike')
+                if(btn.textContent!=='Counter'||!btn.classList.contains('opening'))return false
+                press('strike')
+                for(let i=0;i<50&&mode==='play';i++)update(.02)
+                return g.hp===3 && g.counters===1 && g.hits===1 && mode==='result' && !read()
+              }""")
+              snap("counter")
+              assert ev("gl.getError()===0")
               assert not errors,errors
               print('PASS',w,flush=True)
               pg.close()
