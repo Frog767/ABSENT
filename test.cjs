@@ -504,3 +504,27 @@ if(!g.impact||g.attackDir!==Math.PI/2||g.queue)throw Error('delayed explicit dir
 menu()
 `)
 console.log('Buffered counters in both camera modes and immediate target selection passed')
+
+run(`
+for(const hz of [40,60,90]){
+ training(2);g.p=[19,0];g.quiet=true
+ const inside=[-8,-7],outside=[-8,-3]
+ g.foes.forEach((f,i)=>{
+  f.home=i?inside:outside;f.p=(i?outside:inside).slice()
+  f.alert=.01;f.checking=true;f.angle=i?0:Math.PI;f.seen=f.p.slice()
+ })
+ const reached=new Set()
+ for(let i=0;i<8*hz&&reached.size<2;i++){
+  update(1/hz)
+  if(dist(g.foes[0].p,g.foes[1].p)<.6799)throw Error('patrol overlap')
+  for(const f of g.foes){
+   if(!clear(...f.p))throw Error('patrol clipped door')
+   if(dist(f.home,f.p)<.76)reached.add(f.id)
+  }
+ }
+ if(reached.size!==2)throw Error('head-on patrols jammed at diner door')
+}
+menu()
+if(JSON.stringify(read())!==priorSave)throw Error('patrol checks affected campaign')
+`)
+console.log('Opposing patrols passed through the same doorway without crossing bodies')

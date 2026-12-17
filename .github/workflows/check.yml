@@ -159,6 +159,22 @@ jobs:
                 }
                 return false
               }""")
+              assert ev("""()=>{
+                training(2);g.p=[19,0];g.quiet=true
+                const inside=[-8,-7],outside=[-8,-3]
+                g.foes.forEach((f,i)=>{
+                  f.home=i?inside:outside;f.p=(i?outside:inside).slice()
+                  f.alert=.01;f.checking=true;f.angle=i?0:Math.PI;f.seen=f.p.slice()
+                })
+                const reached=new Set()
+                for(let i=0;i<400;i++){
+                  update(.02)
+                  if(dist(g.foes[0].p,g.foes[1].p)<.6799)return false
+                  for(const f of g.foes)if(dist(f.home,f.p)<.76)reached.add(f.id)
+                  if(reached.size===2)return true
+                }
+                return false
+              }""")
               if w==390:
                 # Record both fingers on the live controls. Drive the game's real
                 # animation callback with fixed timestamps to capture short poses.
