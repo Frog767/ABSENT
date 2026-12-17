@@ -141,6 +141,14 @@ County screenshots from 0.8.1 revealed entire frames blocked at long chase dista
 
 The two Node suites cover timing, channel direction, mute on pause, wall checks, campaign behaviour and offline audio. Chromium run 50072082730 verified both orientations, rendered stereo levels before and after a camera turn, and exercised the county routes. Screenshots show the crate and survivor again. A low rim from the shed can remain at the bottom of the widest view. A separate comparison with 0.8.1 matched 30 simulated traces across all five drills, both cameras and 40, 60 and 90 Hz. For the next pass check June’s supply trip against the porch timer when crossing dawn. Physical iPhone listening, interruptions and thermal testing remain open.
 
+## 0.8.3 · Second Key
+
+June checks shared supplies at 08:00 when entrusted with the key. Keep the opt-in flag separate from the visitor permutation. Resolve departure, rain and delivery in time order even during sleep or fast travel. Food, water and dressing runs have a visible work period at the Orchard, Coldwater and Mercy Field respectively. The road legs remain abstract. June can hand over one item per trip. The saved remainder and arrival-time porch bonus determine the delivery. Earlier saves retain manual trips and leave the key with the player.
+
+Visitors follow short routes at their stop, face a nearby survivor, avoid visible infected and wait before resuming trade. They can still be approached after a missed deal. New patrols start clear of the work area at every outpost, even on quiet days. They can enter the area during play. Visitors do not fight or permanently leave because of an attack. Keep NPC actions independent of combat targeting. Current routes are bounded lanes and NPC bodies do not block movement.
+
+The Node suite checks all three outings and nine visitor lanes, an interrupted encounter, saved fear and deals, and permission and delivery accounting. A separate comparison against 0.8.2 matched both saved slots and all 30 drill traces across two camera modes and three update rates. A clock comparison matched inventory and logs across 192 five-day scenarios. Chromium run 50086055997 verified the handoff, Cal’s retreat and trade, Ruth’s return and the existing camera and offline tests. A separate grid test checked 13,360 patrol placements. Check real phone scrolling in the longer diner menu, as well as hardware audio, before calling mobile testing complete.
+
 ## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.

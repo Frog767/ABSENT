@@ -1186,3 +1186,131 @@ run(`{
  ac=oldAc;textureNoise=oldNoise;menu()
 }`)
 console.log('Stereo turns, wall muffling, rear loss, distance, 40/60/90 Hz gait, isolation, mono and pause passed')
+
+run(`{
+ const prior=JSON.stringify(read())
+ for(const [need,site] of [['food',1],['water',8],['kits',4]]){
+  create(true);start(true)
+  const b=g.free,pack=g[need]
+  if(need==='kits')hurt()
+  b.minutes=1100;b.porch=true
+  const order=String(b.rounds)
+  juneRun(need==='food'?'water':'food')
+  if(!b.trip||b.trip.item!==need||meetJune())throw Error('bad outing '+need)
+  g.foes.forEach(f=>f.hp=0);travel(site);actions[1]()
+  g.foes.forEach(f=>f.hp=0)
+  advanceField(12)
+  if(!meetJune()||!clear(...meetJune().p))throw Error('arrival '+need)
+  g.p=meetJune().p.slice()
+  g.p[0]-=.58
+  if(fieldVerb()!=='Talk'||!juneClose())throw Error('meeting unavailable')
+  const f=g.foes[0];f.hp=2;f.p=[g.p[0],g.p[1]+2]
+  for(let j=0;j<60;j++){advanceField(.02);lookout(.02)}
+  if(juneClose()||!(b.trip.retreat>.3)||!clear(...meetJune().p))throw Error('ignored threat')
+  f.hp=0
+  for(let j=0;j<600;j++){advanceField(.02);lookout(.02)}
+  if(b.trip.retreat||!meetJune())throw Error('never emerged')
+  g.p=meetJune().p.slice()
+  fieldAction()
+  if(mode!=='story'||!ui.innerHTML.includes('Take one'))throw Error('handoff')
+  const take=actions[0];take();take()
+  if(g[need]!==pack+1||b.trip.n!==1||!b.trip.taken)throw Error('double claim')
+  save();menu();actions[0]()
+  fieldAction()
+  if(ui.innerHTML.includes('Take one')||!ui.innerHTML.includes('rest at Red Pine'))throw Error('repeat claim')
+  actions[0]()
+  g.p=crate()
+  if(!atBox()||String(g.free.rounds)!==order)throw Error('trade shift or crate lost')
+  advanceField(480)
+  if(g.free.trip||g.free.store[need]!==2||meetJune())throw Error('night accounting')
+  menu()
+ }
+ for(const step of [.25,480]){
+  create(true);start(true)
+  const b=g.free,s=b.store
+  b.helped=true;b.minutes=1720;s.food=2
+  const pack=[g.food,g.water,g.trust].join()
+  roundPlan();actions[0]()
+  if(!b.roundsOn)throw Error('key')
+  for(let i=0;i<480/step;i++)advanceField(step)
+  if(b.trip||s.food!==1||s.water!==3||b.lastRun!==2||[g.food,g.water,g.trust].join()!==pack)throw Error('sleep shift')
+  if(!g.events.some(l=>l.includes('08:00'))||!g.events.some(l=>l.includes('09:30')))throw Error('wrong timestamps')
+  roundPlan();actions[0]();advanceField(1440)
+  if(b.roundsOn||b.lastRun!==2||s.water!==3)throw Error('key ignored')
+  b.roundsOn=true;s.water=1;advanceField(1440)
+  if(s.food!==1||s.water!==1||b.lastRun!==2)throw Error('last ration spent')
+  s.food=s.water=3;advanceField(1440)
+  if(b.lastRun!==2)throw Error('no shortage')
+  g.hp=2;advanceField(1440)
+  if(s.kits!==3||s.water!==2||s.food!==3)throw Error('wound ignored')
+  menu()
+ }
+ if(JSON.stringify(read())!==prior)throw Error('story changed')
+}`)
+console.log('All three June routes, retreat, one-time handoff, porch, locker permission, reserves, injury and sleep parity passed')
+
+run(`{
+ const prior=JSON.stringify(read())
+ for(const hz of [40,60,90])for(let site=0;site<9;site++){
+  create(true);start(true)
+  const order=visitors.map((_,i)=>(9+i-site)%9)
+  g.free.rounds=order;g.foes.forEach(f=>f.hp=0)
+  travel(site);actions[1]();g.foes.forEach(f=>f.hp=0)
+  g.free.minutes=432;g.t=0
+  const origin=traveler()
+  g.p=[origin[0]+6,origin[1]]
+  let moved=false,paused=false
+  for(let j=0;j<10*hz;j++){
+   const p=traveler()
+   advanceField(1/hz);watchVisitor(1/hz)
+   const q=traveler(),d=dist(q,p)
+   if(!clear(...q)||d>1/hz+.0001)throw Error('visitor lane '+site)
+   if(d>.001)moved=true
+   else paused=true
+  }
+  if(!paused||!moved)throw Error('visitor never stopped '+site)
+  let p=traveler()
+  g.p=[p[0]+.52,p[1]]
+  for(let j=0;j<hz;j++)watchVisitor(1/hz)
+  if(dist(p,traveler())>.001||!canTalk())throw Error('walking away from trade')
+  const f=g.foes[0];f.p=[p[0],p[1]+(g.free.watch.offset>0?1:-1)];f.hp=2
+  for(let j=0;j<hz/2;j++){advanceField(1/hz);watchVisitor(1/hz)}
+  if(canTalk()||!onGuard(site)||dist(p,traveler())<.65)throw Error('ignored infected '+site)
+  save();menu();actions[0]()
+  if(!onGuard(site)||canTalk())throw Error('reload lost alarm')
+  g.foes.forEach(f=>f.hp=0)
+  for(let j=0;j<hz*4;j++){advanceField(1/hz);watchVisitor(1/hz)}
+  g.p=traveler().slice()
+  if(!canTalk()||onGuard(site)||String(order)!==String(g.free.rounds))throw Error('missed trade after danger')
+  if(Object.keys(g.deals).length)throw Error('automatic trade')
+  menu()
+ }
+ if(JSON.stringify(read())!==prior)throw Error('visitor wrote story')
+}`)
+console.log('Nine local visitors pause, evade, remember danger, then trade again at 40/60/90 Hz')
+
+run(`{
+ create(true);start(true)
+ for(let i=1;i<9;i++){
+  g.foes.forEach(f=>f.hp=0);travel(i);actions[1]()
+  const [x,z]=districts[i],o=here()
+  const empty=JSON.stringify(g.foes.map(f=>f.p))
+  g.free.rounds=visitors.map((_,j)=>(9+j-i)%9)
+  g.free.minutes=432;g.t=0;spawn()
+  if(JSON.stringify(g.foes.map(f=>f.p))!==empty)throw Error('patrol revealed a shift')
+  for(const f of g.foes){
+   if(!clear(...f.p)||dist(f.p,[x,z])<8||!clearApproach(...f.p,o))throw Error('arrival '+i)
+   for(let k=-6.9;k<=.6;k+=.1)for(const a of [-1.84,2]){
+    if(dist(f.p,[o.x+a,o.z+k])<5.6)throw Error('already threatened')
+   }
+   f.wait=10
+  }
+  g.p=traveler();g.p[1]+=1.15;update(.02)
+  if(!canTalk()||onGuard(i)||atBox())throw Error('preempted deal '+i)
+  const f=g.foes[0]
+  f.p=traveler();f.p[1]-=.85;f.wait=0;watchVisitor(.02)
+  if(!onGuard(i)||canTalk())throw Error('patrol exemption persisted')
+ }
+ menu()
+}`)
+console.log('Patrol entry, quiet-stop parity and post-arrival threats passed at eight outposts')

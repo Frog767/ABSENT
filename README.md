@@ -1,4 +1,4 @@
-# ABSENT 0.8.2 · Footfall
+# ABSENT 0.8.3 · Second Key
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -22,10 +22,20 @@ Start at Red Pine Diner. You can stay with June or go straight out into the coun
 
 - Tap **Diner → Search pantry**. Take what you need. Look at the back counter to see what remains. Tins, water bottles, dressings, metal and fuses disappear as you take them in the four town buildings. Individual items stay gone, including after a reload. Search seven other locations in town. Heavier packs burn through sprint stamina faster. Put spare items in the shared locker.
 - In the field, stand still and tap **Search** or **Crate**. Rummaging takes about three quarters of a second. **Sneak** first to open things more quietly at half speed. The infected can hear a latch through a nearby wall and come to the place they heard it. Move, attack or tap **Stop** to cancel. The diner pantry is instant. The inventory panel pauses the world.
-- Give June a bottle or a meal. She chooses a run based on your injuries, the locker and the rain filter. She goes out once a day and returns after 90 game minutes. Check the locker and the journal. Helping her again improves the return. Her trips are simulated offscreen.
+- Give June a bottle or a meal. She chooses a run based on your injuries, the locker and the rain filter. She goes out once a day and returns after 90 game minutes. Check the locker and the journal. Helping her again improves the return. You can meet her at the destination.
 - Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
 - One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
 - Robin can inherit the pack once. You can continue for as many days as you survive. Needs currently slow stamina recovery and prevent sleep at high levels. Hunger alone cannot end a run.
+
+## Second Key
+
+Start at the diner and **Give June water** while healthy. She heads to the Orchard. **Pack** tells you where she went and how long until she gets home. Try travelling there, finding the shelter and looking to the left of the crate. June wears a pale blue jacket. She withdraws if infected get close. Lead them away and give her time to come back.
+
+June goes to Mercy Field for dressings when you are hurt and the locker has none. Her other routes are Coldwater for water and the Orchard for food. She spends part of each 90-minute trip on the road. Only her time at the destination is visible. A trip is independent of the local visitor rotation. When you find her, you can take one item early. That leaves one less for the diner. The porch bonus still depends on the actual return time.
+
+After you first send June out, choose **Diner → Morning runs → Leave June the key** if you want her to use the locker. Try storing two bottles and leaving the food shelf empty. At 08:00 June checks for shortages. She can take one spare bottle or tin for the road and leaves at least one of that item behind. She never takes from your pack. She skips a trip if both shelves hold two or more and dressings are not needed, or if she has already been out that day. Taking the key back stops future automatic departures. Check the journal for departure and delivery times, including after you sleep.
+
+County visitors now pause to face you and move away from infected they see. Trading resumes after danger passes. A quiet stop still has its supplies and a trace of the person who left.
 
 ## Street drills
 
