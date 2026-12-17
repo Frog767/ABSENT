@@ -1,4 +1,4 @@
-name: Playtest Footfall and county routes
+name: Playtest Second Key and county routes
 on:
   push:
     branches: [pulse-05]
@@ -97,6 +97,40 @@ jobs:
               tap('Strike')
               pg.wait_for_function("mode==='result'")
               assert ev('g.hits===2 && !read() && gl.getError()===0')
+              # Exercise the key and one handoff after the street drill.
+              ev("""()=>{
+                create(true);start(true)
+                g.foes.forEach(f=>f.hp=0)
+                g.free.minutes=1720;g.free.helped=true;g.free.store.water=2
+                if(third)toggleView()
+                hud()
+              }""")
+              tap('Diner')
+              tap('Morning runs')
+              tap('Leave June the key')
+              tap('Step away')
+              assert ev("""()=>{
+                advanceField(210)
+                if(g.free.store.water!==1||g.free.trip?.item!=='food')return false
+                travel(1);actions[1]()
+                g.foes.forEach(f=>f.hp=0)
+                g.free.minutes=g.free.trip.back-90+7+Math.PI*2.5/.53
+                const p=meetJune().p
+                g.p=[p[0]-.81,p[1]];hud();window.beforeFood=g.food
+                return fieldVerb()==='Talk' && here().site===1
+              }""")
+              pg.screenshot(path='june'+str(w)+'.png')
+              tap('Talk')
+              tap('Take one tinned meal')
+              assert ev("g.food===beforeFood+1 && g.free.trip.taken && g.free.trip.n===2")
+              tap('Pack')
+              tap('Save and exit')
+              tap('Continue survival')
+              assert ev("""()=>{
+                if(!g.free.roundsOn||!g.free.trip.taken)return false
+                advanceField(100)
+                return g.free.store.food===2&&!g.free.trip&&gl.getError()===0
+              }""")
               assert not errors,errors
               print("Sound and touch passed",w)
               pg.close()

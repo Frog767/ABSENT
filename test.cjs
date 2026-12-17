@@ -1186,3 +1186,65 @@ run(`{
  ac=oldAc;textureNoise=oldNoise;menu()
 }`)
 console.log('Stereo turns, wall muffling, rear loss, distance, 40/60/90 Hz gait, isolation, mono and pause passed')
+
+run(`{
+ const prior=JSON.stringify(read())
+ for(const [need,site] of [['food',1],['water',8],['kits',4]]){
+  create(true);start(true)
+  const b=g.free,pack=g[need]
+  if(need==='kits')hurt()
+  b.minutes=1100;b.porch=true
+  const order=String(b.rounds)
+  juneRun(need==='food'?'water':'food')
+  if(!b.trip||b.trip.item!==need||meetJune())throw Error('bad outing '+need)
+  g.foes.forEach(f=>f.hp=0);travel(site);actions[1]()
+  g.foes.forEach(f=>f.hp=0)
+  advanceField(12)
+  if(!meetJune()||!clear(...meetJune().p))throw Error('arrival '+need)
+  g.p=meetJune().p.slice()
+  g.p[0]-=.58
+  if(fieldVerb()!=='Talk'||!juneClose())throw Error('meeting unavailable')
+  const f=g.foes[0];f.hp=2;f.p=[g.p[0],g.p[1]+2]
+  for(let j=0;j<60;j++){advanceField(.02);lookout(.02)}
+  if(juneClose()||!(b.trip.retreat>.3)||!clear(...meetJune().p))throw Error('ignored threat')
+  f.hp=0
+  for(let j=0;j<600;j++){advanceField(.02);lookout(.02)}
+  if(b.trip.retreat||!meetJune())throw Error('never emerged')
+  g.p=meetJune().p.slice()
+  fieldAction()
+  if(mode!=='story'||!ui.innerHTML.includes('Take one'))throw Error('handoff')
+  const take=actions[0];take();take()
+  if(g[need]!==pack+1||b.trip.n!==1||!b.trip.taken)throw Error('double claim')
+  save();menu();actions[0]()
+  fieldAction()
+  if(ui.innerHTML.includes('Take one')||!ui.innerHTML.includes('rest at Red Pine'))throw Error('repeat claim')
+  actions[0]()
+  g.p=crate()
+  if(!atBox()||String(g.free.rounds)!==order)throw Error('trade shift or crate lost')
+  advanceField(480)
+  if(g.free.trip||g.free.store[need]!==2||meetJune())throw Error('night accounting')
+  menu()
+ }
+ for(const step of [.25,480]){
+  create(true);start(true)
+  const b=g.free,s=b.store
+  b.helped=true;b.minutes=1720;s.food=2
+  const pack=[g.food,g.water,g.trust].join()
+  roundPlan();actions[0]()
+  if(!b.roundsOn)throw Error('key')
+  for(let i=0;i<480/step;i++)advanceField(step)
+  if(b.trip||s.food!==1||s.water!==3||b.lastRun!==2||[g.food,g.water,g.trust].join()!==pack)throw Error('sleep shift')
+  if(!g.events.some(l=>l.includes('08:00'))||!g.events.some(l=>l.includes('09:30')))throw Error('wrong timestamps')
+  roundPlan();actions[0]();advanceField(1440)
+  if(b.roundsOn||b.lastRun!==2||s.water!==3)throw Error('key ignored')
+  b.roundsOn=true;s.water=1;advanceField(1440)
+  if(s.food!==1||s.water!==1||b.lastRun!==2)throw Error('last ration spent')
+  s.food=s.water=3;advanceField(1440)
+  if(b.lastRun!==2)throw Error('no shortage')
+  g.hp=2;advanceField(1440)
+  if(s.kits!==3||s.water!==2||s.food!==3)throw Error('wound ignored')
+  menu()
+ }
+ if(JSON.stringify(read())!==prior)throw Error('story changed')
+}`)
+console.log('All three June routes, retreat, one-time handoff, porch, locker permission, reserves, injury and sleep parity passed')

@@ -821,7 +821,7 @@ function linesFor(t,s){
  default:return []
  }
 }
-function show(m,html,buttons=[]){scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.8.2 · FOOTFALL<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[]){scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.8.3 · SECOND KEY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1395,7 +1395,7 @@ function costume(k,hero,sick,variant,far){
  }else if(k===0x99a2ce)loft(2,0,[[.03,.064,.066,.141],[.15,.102,.092,.135],[.192,0,0,.13]],0x3e2c20)
  return {points,indices,verts:new Float32Array(points.length*3)}
 }
-function poseRig(hero,foe,m,x,angle){
+function poseRig(hero,foe,m,x,angle,localStride){
  const time=g.t,run=hero?g.jog||0:foe?.paceBlend||0,wind=foe?.wind||0,charge=foe?.charge||0
  // Keep the loaded pose across the wind-up boundary, then ease the arms
  // and shoulders back from wherever contact interrupted the rush.
@@ -1404,7 +1404,7 @@ function poseRig(hero,foe,m,x,angle){
  const load=charge?1-drive:loading+(foe?.uncoil||0)
  const recoil=(foe?.recoil||0)/.22,low=hero?g.low||0:0,roll=hero?Math.sin(Math.PI*g.evade/.27):0
  const blend=hero?g.blend||0:foe?foe.blend||0:Number(m)||0
- const t=hero?g.stride||0:foe?(foe.motion||0)+foe.id:time*4.9+x
+ const t=hero?g.stride||0:foe?(foe.motion||0)+foe.id:localStride??(time*4.9+x)
  const reachTime=g.counter?.15:.095
  const hit=hero?ease(Math.min((reachTime+.245-g.swing)/reachTime,g.swing/.245)):0,hand=g.chain%2?1:-1
  const castAge=hero&&g.stone&&!g.swing&&!g.brace&&!g.evade?time-g.stone.start:2
@@ -1504,12 +1504,12 @@ function visible(x,z,r){
  const depth=offset-(dx*si+dz*co)*ca+eyeY*sa
  return depth+r>.1&&depth-r<61&&horiz<r+(depth+r)*cw*.5/scale
 }
-function person([x,z],k,m,walker=false,angle=0,hero=false,stun=0,foe=null){
+function person([x,z],k,m,walker=false,angle=0,hero=false,stun=0,foe=null,localStride){
  let distTo=dist([x,z],g.p)
  if(!hero&&(distTo>24||!visible(x,z,2.5)))return
  const far=distTo>8,id=foe?.id||0,key=[k,hero,walker,id,far].join('/')
  if(!bodies.has(key))bodies.set(key,costume(k,hero,walker,id,far))
- const {points,indices,verts}=bodies.get(key),bones=poseRig(hero,foe,m,x,angle)
+ const {points,indices,verts}=bodies.get(key),bones=poseRig(hero,foe,m,x,angle,localStride)
  const ca=Math.cos(angle),sa=Math.sin(angle),floor=sites.some(([a,b])=>Math.abs(a-x)<3&&Math.abs(b-z)<3)?.202:.14
  let drop=foe&&!foe.hp?ease(1-(foe.fall||0)/.51):0
  const co=Math.cos(drop*Math.PI/2),si=Math.sin(drop*Math.PI/2)
@@ -1581,8 +1581,8 @@ function threatOverlap(){
 function interactionOverlap(){
  if(!g.free||!third||!offset||mode!=='play')return null
  const box=atBox()
- if(!box&&!canTalk())return null
- const p=box?crate():traveler()
+ const p=box?crate():juneClose()||(canTalk()?traveler():null)
+ if(!p)return null
  const dx=p[0]-g.p[0],dz=p[1]-g.p[1],ahead=-(dx*si+dz*co)
  if(ahead<=.08||!sight(g.p,p))return null
  const [x,y,r]=project(...p,box?.79:1.43)
@@ -1960,7 +1960,12 @@ function stream(){
 }
 function here(p=g.p){return cellInfo(Math.round(p[0]/64),Math.round(p[1]/64))}
 function crate(o=here()){return o.site===0?[-5,3.85]:[o.x,o.z]}
-function atBox(){let d=dist(g.p,crate());return d<2.35&&(!canTalk()||d<dist(g.p,traveler()))}
+function atBox(){
+ const d=dist(g.p,crate())
+ if(d>=2.35)return false
+ const june=juneClose()
+ return (!june||d<dist(g.p,june))&&(!canTalk()||d<dist(g.p,traveler()))
+}
 function searchBox(){
  let o=here()
  const away=g.free&&o.site>=0&&!visiting(o.site)
@@ -2408,7 +2413,7 @@ function live(dt){
    }
   }
  }
- if(g.free)advanceField(dt,walking&&running()?1.6:1)
+ if(g.free){advanceField(dt,walking&&running()?1.6:1);lookout(dt)}
  else{g.thirst=Math.min(100,g.thirst+dt*.16);g.hunger=Math.min(100,g.hunger+dt*.095)}
  if(walking&&running()){g.stam=Math.max(0,g.stam-(g.free&&heavy()?25:15)*dt);if(g.stam<=2){g.tired=2;g.run=false;notice('Out of breath')}}
  else if(!g.cool)g.stam=Math.min(100,g.stam+dt*(Math.max(g.hunger,g.thirst)>75?5:15)*(hurtPart('ribs')?.6:1))
@@ -2539,6 +2544,11 @@ function actors(){
   const [x,z]=sites[i]
   if(Math.abs(g.p[0]-x)<3.65&&Math.abs(g.p[1]-z)<3.65)counterItems(i,x,z)
  }
+ const june=meetJune()
+ if(june){
+  const t=g.free.trip
+  person(june.p,0x99a2ce,t.walk||0,false,t.turn??Math.PI,false,0,null,t.stride??0)
+ }
  if(!g.free?.trip&&dist(g.p,[-8,-8])<13){
  person([-9.68,-8+phase*1.5],0x99a2ce,Math.abs(phase)<.92,false,Math.abs(phase)>.92?-1.57:Math.cos(t)>0?Math.PI:0)
  if(g.open)person([-6.34,-8-phase*1.36],0x679479,true,false,Math.cos(t)>0?0:Math.PI)
@@ -2634,15 +2644,28 @@ function fieldLog(line){
  if(g.events.length>100)g.events.shift()
 }
 function advanceField(minutes,effort=1){
+ const b=g.free,end=b.minutes+minutes
+ // Resolve the same events at the same times when asleep or travelling.
+ // The midnight visitor hold still depends on the original step size.
+ if(minutes>=1)b.hold=null
+ while(b.minutes<end){
+  const nextCheck=b.roundsOn?(Math.floor((b.minutes-480)/1440)+1)*1440+480:Infinity
+  const cut=Math.min(end,nextCheck,b.trip?.back>b.minutes?b.trip.back:Infinity,b.nextRain>b.minutes?b.nextRain:Infinity)
+  fieldSlice(cut-b.minutes,effort,minutes<1,cut)
+  if(cut===nextCheck)morningRound()
+ }
+ if(!minutes)fieldSlice(0,effort,false,end)
+}
+function fieldSlice(minutes,effort,walkingTime,end){
  const b=g.free,s=b.store
  // A visible encounter stays put through midnight. Walking out of the
  // district, sleeping or taking a county route releases the old shift.
  if(b.hold&&(minutes>=1||here().site!==b.hold.site))b.hold=null
- if(minutes<1&&b.minutes%1440+minutes>=1440){
+ if(walkingTime&&b.minutes%1440+minutes>=1440){
   const i=here().site
   if(i>=0)b.hold={site:i,present:visiting(i)}
  }
- b.minutes+=minutes
+ b.minutes=end
  const h=b.minutes%1440
  g.night=h<360||h>=1110
  g.thirst=Math.min(100,g.thirst+minutes*.105*effort)
@@ -2699,13 +2722,14 @@ function checkSearch(){
 function fieldVerb(){
  if(scouting)return 'Stop'
  if(atBox())return 'Crate'
- if(canTalk())return 'Talk'
+ if(juneClose()||canTalk())return 'Talk'
  const i=nearby()
  return i===0?'Diner':i>0?'Search':dist(g.p,[0,0])>38?'County':'Pack'
 }
 function fieldAction(){
  if(scouting){scouting=null;return}
  if(atBox())return startSearch(-1)
+ if(juneClose())return talkJune()
  if(canTalk())return trade()
  const i=nearby()
  if(i===0)return diner()
@@ -2715,7 +2739,7 @@ function fieldAction(){
 }
 function fieldPack(){
  const b=g.free
- show('pack','<small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>Field pack</h2>'+fieldSummary()+'<p>'+(heavy()?'Heavy load drains sprint stamina faster. ':'')+(b.trip?'June is out for supplies.':'June is at the diner.')+'</p>',[
+ show('pack','<small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>Field pack</h2>'+fieldSummary()+'<p>'+(heavy()?'Heavy load drains sprint stamina faster. ':'')+runStatus(b)+'</p>',[
  ['Resume',play],['Eat',g.food&&g.hunger>=1?()=>{g.food--;g.hunger=Math.max(0,g.hunger-65);play()}:null],
  ['Drink',g.water&&g.thirst>=1?()=>{g.water--;g.thirst=Math.max(0,g.thirst-65);play()}:null],
  ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],
@@ -2739,20 +2763,104 @@ function locker(){
  }
  show('locker','<small>Red Pine Diner</small><h2>Shared locker</h2><p>'+inventory(s)+'</p><p>Pack · '+inventory(g)+'</p>',[['Back to diner',diner],...buttons])
 }
-// June chooses a destination from current shortages. The player can fund a run,
-// but the supplies are only available at home once she has actually returned.
-function juneRun(item){
- const b=g.free,s=b.store
- if(b.trip||b.lastRun===dayNumber()||!g[item])return diner()
- g[item]--;b.lastRun=dayNumber()
+// The same saved trip drives the home roster, the county actor and delivery.
+// Use the item to recognise runs already in progress in older saves.
+const runs={food:1,kits:4,water:8}
+function routeName(trip){return districts[runs[trip.item]][2]}
+function runStatus(b){
+ const trip=b.trip
+ if(!trip)return 'June is at the diner.'
+ return 'June · '+routeName(trip)+' · '+Math.ceil(trip.back-b.minutes)+' min until home.'
+}
+function startOuting(item,fromLocker=false){
+ const b=g.free,s=b.store,source=fromLocker?s:g
+ if(b.trip||b.lastRun===dayNumber()||!(source[item]>(fromLocker?1:0)))return
+ source[item]--;b.lastRun=dayNumber()
  const both=item==='food'&&b.filter||b.helped
- const need=g.hp<3&&!s.kits?'kits':item==='water'||b.filter||s.water>s.food?'food':'water'
+ const need=g.hp<3&&!s.kits?'kits':item==='water'||(!fromLocker&&(b.filter||s.water>s.food))?'food':'water'
  const place={kits:'the field hospital',food:'the orchard',water:'the spring'}[need]
  b.trip={item:need,n:both?3:2,back:b.minutes+90,place}
- g.trust++;b.helped=true
- fieldLog('You shared '+goods[item].toLowerCase()+'. June set out for '+place+'.')
+ if(!fromLocker){g.trust++;b.helped=true}
+ fieldLog((fromLocker?'June took a spare '+goods[item].toLowerCase()+' from the locker. ':'You shared '+goods[item].toLowerCase()+'. ')+'June set out for '+routeName(b.trip)+'.')
+}
+function juneRun(item){
+ startOuting(item)
  save();diner()
 }
+function morningRound(){
+ const b=g.free,s=b.store
+ if(!b.roundsOn||!b.helped||b.trip||b.lastRun===dayNumber())return
+ // Only trade a surplus for a shortage. Leave the last ration untouched.
+ if(s.food>=2&&s.water>=2&&!(g.hp<3&&!s.kits))return
+ if(Math.max(s.food,s.water)>=2)startOuting(s.food>s.water?'food':'water',true)
+}
+function roundPlan(){
+ const b=g.free
+ show('rounds','<small>Red Pine · Locker key</small><h2>Morning runs</h2><p>“At eight I’ll check what we’re low on. If we’ve got spare tins or water, I can take one for the road. I’ll leave the last one.”</p><p>June goes once a day, only for a shortage. She checks for dressings first if you’re hurt. Your pack stays yours. A run takes 90 minutes.</p><p>Locker · '+inventory(b.store)+'</p>',[
+  [b.roundsOn?'Take back the key':'Leave June the key',()=>{
+   b.roundsOn=!b.roundsOn
+   fieldLog(b.roundsOn?'June has the locker key for 08:00 runs.':'You took back the locker key. Current trips will finish.')
+   save();diner()
+  }],['Back to diner',diner]])
+}
+// Meet June to the left of the crate. Road legs use county travel times.
+// Keep her separate from the rotating local trader and their saved deal.
+function meetJune(){
+ const b=g.free,t=b?.trip
+ if(!t)return null
+ const i=runs[t.item],d=districts[i]
+ if(!d||Math.abs(g.p[0]-d[0])>32||Math.abs(g.p[1]-d[1])>32)return null
+ const road=Math.ceil(Math.hypot(d[0],d[1])/90)
+ const elapsed=b.minutes-t.back+90-road,left=t.back-b.minutes-road
+ if(elapsed<0||left<=0)return null
+ const [x,z]=crate(here(d))
+ const phase=elapsed*.53
+ const u=clamp01(Math.min(elapsed,left)/6),alert=t.retreat||0
+ const lane=-1.42+1.85*Math.sin(phase)
+ const depth=-6.9+(lane+6.9)*ease(u)
+ const p=[x-1.84,z+depth-(depth+5.8)*alert]
+ return {p,left,elapsed,alert}
+}
+function lookout(dt){
+ const t=g.free?.trip
+ if(!t)return
+ const june=meetJune()
+ if(!june){if(t.retreat)delete t.retreat;if(t.lastZ!=null)delete t.lastZ;return}
+ const danger=g.foes.some(f=>f.hp&&dist(june.p,f.p)<5.6&&sight(june.p,f.p))
+ if(danger)t.calm=g.free.minutes+4
+ const movingOut=t.calm>g.free.minutes
+ const old=t.lastZ??june.p[1]
+ t.retreat=clamp01(june.alert+(movingOut?.37:-.18)*dt)
+ const next=meetJune().p
+ const dz=Math.max(-dt*3,Math.min(dt*3,next[1]-old))
+ t.lastZ=next[1]
+ const speed=Math.abs(dz)/dt
+ const target=speed>.08?(dz>0?Math.PI:0):Math.atan2(next[0]-g.p[0],next[1]-g.p[1])
+ t.turn=(t.turn??target)+angleGap(target,t.turn??target)*(1-Math.exp(-dt*10))
+ t.stride=(t.stride||0)+Math.abs(dz)*Math.PI/.64
+ t.walk=(t.walk||0)+(Math.min(1,speed)-(t.walk||0))*(1-Math.exp(-dt*12))
+}
+function juneClose(){
+ const j=meetJune()
+ if(!j||j.alert>.06||g.free.trip.calm>g.free.minutes||dist(g.p,j.p)>1.87||!sight(g.p,j.p))return null
+ if(g.foes.some(f=>f.hp&&dist(f.p,g.p)<4.5&&sight(f.p,g.p)))return null
+ return j.p
+}
+function talkJune(){
+ const t=g.free.trip
+ if(!t||!juneClose())return play()
+ const name=goods[t.item].toLowerCase()
+ talk(routeName(t),'June',t.taken?'“That one’s yours. I’ll leave the rest at Red Pine.”':'“Here. You can carry one '+name+' now, or I’ll take the lot home. I’ll be back in '+Math.ceil(t.back-g.free.minutes)+' minutes.”',[
+  ...(!t.taken?[['Take one '+name,()=>{
+   if(!t.taken&&t.n>1&&g.free.trip===t){
+    t.taken=true;t.n--;g[t.item]++
+    fieldLog('June handed you a '+name+' at '+routeName(t)+'. One less for the locker.')
+    save()
+   }
+   play()
+  }]]:[]),['Leave',play]])
+}
+
 // June can carry one more item if she can see the porch on her return.
 // Evaluate at the actual arrival, even if the player sleeps through dawn.
 function porchOn(b,minutes=b.minutes){
@@ -2792,7 +2900,7 @@ function investigatePorch(f){
 
 function diner(){
  const b=g.free,s=b.store
- const line=b.trip?'June left for '+b.trip.place+'. Back in about '+Math.ceil(b.trip.back-b.minutes)+' min.':b.note||'“I can make a supply run if you spare a meal or a bottle. I’ll bring back what we need.”'
+ const line=b.trip?runStatus(b):b.note||'“I can make a supply run if you spare a meal or a bottle. I’ll bring back what we need.”'
  const ready=!b.trip&&b.lastRun!==dayNumber()
  const safeRest=!g.foes.some(f=>f.hp&&dist(f.p,g.p)<6)&&!g.cool&&!g.evade
  const canRest=safeRest&&g.hunger<63&&g.thirst<50
@@ -2805,7 +2913,8 @@ function diner(){
  [canRest?'Sleep 8 h · +37 hunger / +50 thirst':safeRest?'Eat and drink before sleeping':'Too dangerous to sleep',canRest?()=>{
   resetMotion();advanceField(480);g.stam=100;g.tired=0;g.grace=5;spawn();fieldLog('You woke to fresh tracks outside.');save();diner()
  }:null],['Open pack',fieldPack],
- ['Porch light · '+(b.porch==null?'Unwired':b.porch?porchOn(b)?'On':'Auto':'Off'),()=>porchMenu(b)]])
+ ['Porch light · '+(b.porch==null?'Unwired':b.porch?porchOn(b)?'On':'Auto':'Off'),()=>porchMenu(b)],
+ ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[])])
 }
 // Low-cost geometry on the existing lid. No additional draw calls or icons.
 function cacheDetails(x,z,a){
