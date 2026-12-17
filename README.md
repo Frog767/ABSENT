@@ -1,4 +1,4 @@
-# ABSENT 0.5 · Aftershock
+# ABSENT 0.6.1 · Low Light
 
 A short, standalone third-person survival mystery with optional isometric view. The rain has just started in Blackwater County. Your sister has seen a truck that disappeared after your father’s funeral.
 
@@ -10,24 +10,41 @@ Keep the voices folder beside index.html. Open index.html in a modern desktop br
 
 ## Street drills
 
-Choose Street drills on the title screen for a separate encounter against one or three infected. Practice leaves your campaign save untouched. When the red ring tightens, interrupt the rush with Strike or dodge. A second tap during recovery queues the next strike. Release the stick to backstep or steer for a directional dodge. Hits no longer open a dialogue mid-fight. Nearby infected shorten your recovery window when they surround you.
+Choose **Street drills** on the title screen for a fight against one or three infected, or a run through four in Breakaway. Practice leaves your campaign save untouched. When the red ring tightens, interrupt the rush with Strike or dodge. A second tap during recovery queues the next strike. Release the stick to backstep or steer for a directional dodge. Hits no longer open a dialogue mid-fight. Nearby infected shorten your recovery window when they surround you.
+
+Try the three-infected drill. Let two close in, face them, tap **Shove**, then sprint past them. A shove costs 24 stamina, interrupts rushes and deals no damage. A strike costs 11 and a dodge costs 18. An amber arc warns of an alerted infected outside the frame. The arc turns red as it attacks.
+
+**Breakaway** starts after dark on the road east of the diner. You can look around and select Sprint before you move. Moving, fighting or calling out starts the clock. Follow the amber compass to the lit doorway and cross the threshold. Killing the infected alone won’t finish the drill. For a clean run, sidestep the first infected, sprint along the road and turn into the entrance before the last one catches you. Retry resets only this drill.
+
+### Combat and movement in 0.6.1
+
+- Point the stick or hold movement keys as you tap Strike or Shove. Strike favours that direction, with a turn to a close attacker if there’s no target ahead. Shove covers the direction you chose.
+- You can queue one follow-up through recovery. A blue line means the action is recovering, an amber outline marks your queued input and crossed-out moves cost more stamina than you have.
+- An open backstep travels about two metres. A wall or an infected can block it. Angle away from a group to escape. Dodge after your hands connect to get out early.
+- Footfalls follow distance travelled. Running blends in as you gain speed and the lead foot shifts as you step into a punch.
+
+## Low Light
+
+The original low-poly characters now use a 13-bone skeleton with joint blending. Their stride follows the distance they cover. Watch for the limp when injured, the raised guard at close range and the change in posture before a rush. Nearby infected may investigate a disturbance together. Some curve around you while they have a clear view. Once you break sight, stay quiet and change direction as they investigate your last position.
 
 ## Getting around
 
-Move with the left joystick or WASD. Drag the scene to look around. Q and R turn the camera. Under **Pack → Controls & settings**, change the chase distance from 2.8 to 7 metres or switch to isometric. Desktop shortcuts are +, − and V. The camera moves closer near buildings.
+Move with the left joystick or WASD. Drag the scene to look around. Q and R turn the camera. Under **Pack → Controls & settings**, change the chase distance from 2.8 to 7 metres or switch to isometric. Desktop shortcuts are +, − and V. Use Shoulder to cycle between right, left and centre. The camera moves closer near buildings.
 
 | Action | Touch | Keyboard |
 | --- | --- | --- |
 | Sprint | Tap Sprint, then move. Tap Walk to stop sprinting. | Hold Shift |
 | Crouch | Sneak / Stand | C |
 | Strike nearby infected | Strike | F |
+| Push nearby infected back | Shove | G |
+| Change shoulder | Pack → Controls & settings → Shoulder | Z |
 | Dodge in your movement direction or backstep at rest | Dodge | X |
 | Interact or guide | Amber button | E |
 | Pack | Pack | Escape |
 | Routes | Map | M |
 | Attract attention | Pack → Provisions & call | Space |
 
-Watch the green stamina bar. Running, dodging and striking drain it. Break sight and move quietly to lose pursuers. Above 75% hunger or thirst, recovery slows. Open Provisions to eat and drink.
+Watch the green stamina bar. Running, dodging, shoving and striking drain it. Break sight and move quietly to lose pursuers. Above 75% hunger or thirst, recovery slows. Open Provisions to eat and drink.
 
 ## County trips
 
@@ -49,6 +66,6 @@ Upload the extracted files to the root of the chosen repository, keeping index.h
 
 ## Development
 
-The single HTML entry point contains styles, procedural geometry, GLSL shaders, narrative state, movement, sound and input. Run `node test.cjs` from this folder for eight story combinations, travel, reload, shelter, death and all three Last Stop outcomes. The test harness simulates pointer input and stubs browser, speech and rendering APIs. Test in real browsers before a public release, especially mobile Safari, small-screen controls, WebGL availability, storage, sound and performance.
+The single HTML entry point contains styles, procedural geometry, GLSL shaders, narrative state, movement, sound and input. Run `node test.cjs` from this folder for eight story combinations, travel, reload, shelter, death and all three Last Stop outcomes. Additional checks cover the skeleton, attack reach, stamina, visibility, walls and drill save isolation. The test harness simulates pointer input and stubs browser, speech and rendering APIs. Test in real browsers before a public release, especially mobile Safari, small-screen controls, WebGL availability, storage, sound and performance.
 
 ROADMAP.md tracks the full 73 selections. This prototype covers two short chapters around a crossroads and a bus turnout. The infected encounter uses evasion and a shove. The cast uses 29 bundled MP3s generated with Kokoro-82M v1.0 through kokoro-onnx. June, Ellis, Dad and Nora have voiced lines. Replay and mute are available in dialogue. Device speech is a fallback if a clip cannot play. Narration and player choices remain text. No account, cloud save, multiplayer or external reporting is active.

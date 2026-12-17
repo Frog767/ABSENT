@@ -32,6 +32,7 @@ jobs:
               def tap(name):pg.get_by_role('button',name=name).first.tap()
               pg.wait_for_function("clock>0")
               snap('title')
+              if w!=390: ev("()=>{quality=.65;resize()}")
               tap('Street drills')
               tap('One infected')
               ev("()=>{g.foes[0].p=[0,-1.35];g.grace=2}")
@@ -56,7 +57,7 @@ jobs:
               assert ev("gl.getError()===0")
               assert ev("Array.from(document.querySelectorAll('.bar button')).every(b=>b.getBoundingClientRect().right<=innerWidth && b.getBoundingClientRect().bottom<=innerHeight)")
               # Keep one finger on the stick while the other taps Strike.
-              ev("""()=>{training(3);g.grace=10;
+              ev("""()=>{training(3);g.grace=10;quality=.65;resize();
                 g.foes.forEach((f,i)=>{f.wait=10;f.p=[[-1,0],[1.55,0],[0,-5]][i]})
                 window.startButton=document.getElementById('strike')}""")
               session=pg.context.new_cdp_session(pg)
@@ -78,6 +79,21 @@ jobs:
               assert ev("g.p[0] > -0.26 && g.p[0] < 0.05")
               assert ev("gl.getError()===0")
               assert ev("!read()")
+              ev('()=>{practice()}')
+              tap('Breakaway')
+              assert ev("g.ready && g.hp===3 && g.t===0")
+              snap("breakaway")
+              tap("Sprint")
+              # Simulate the same timed escape with movement keys on the running page.
+              assert ev("""()=>{
+                for(let i=0;i<450 && mode==='play';i++){
+                  keys={w:g.p[0]>-7.92,d:g.p[0]>14.3||g.p[0]<=-7.92}
+                  update(1/60)
+                }
+                return mode==='result' && g.hp===3 && !g.hits && nearby()===0 && !read()
+              }""")
+              tap("Retry")
+              assert ev("g.ready && g.escape && g.t===0 && gl.getError()===0")
               assert not errors,errors
               print('PASS',w,flush=True)
               pg.close()

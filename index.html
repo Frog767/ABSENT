@@ -643,14 +643,14 @@ function advanceDog(dt){
 
 const goals=['Meet June at the diner','Find a fuse at the garage','Restore power at the relay','Take the call at the diner','Explore the crossroads']
 goals.push('Find Penny at the bus stop','Check the bus radio','Reach the road panel','Listen to dispatch','Get home to June','Explore after dark')
-function objective(){if(g.drill)return 'Practice · '+g.foes.filter(f=>f.hp).length+' left';return g.stage===4?(g.camp?'Return to June for Last Stop':'Set up shelter at the diner'):goals[g.stage]}
+function objective(){if(g.escape)return g.ready?'Move to start · Reach the diner':'Reach the diner door';if(g.drill)return 'Practice · '+g.foes.filter(f=>f.hp).length+' left';return g.stage===4?(g.camp?'Return to June for Last Stop':'Set up shelter at the diner'):goals[g.stage]}
 function goal(){return [0,2,3,0,0,4,5,6,6,0,-1][g.stage]}
 function nearby(){
  const i=sites.findIndex(([x,z])=>Math.abs(g.p[0]-x)<2.7&&Math.abs(g.p[1]-z)<3.32)
  if(i>=0)return i
  return points.findIndex((p,j)=>j>3&&dist(p,g.p)<2.26)
 }
-function verb(){if(g.drill)return 'Restart';if(!atBox()&&canTalk())return "Talk";if(dist(g.p,[0,0])>38&&!atBox())return 'County';if(atBox())return 'Search crate';let i=nearby();if(i<0)return 'Guide'
+function verb(){if(g.escape)return 'Call out';if(g.drill)return 'Restart';if(!atBox()&&canTalk())return "Talk";if(dist(g.p,[0,0])>38&&!atBox())return 'County';if(atBox())return 'Search crate';let i=nearby();if(i<0)return 'Guide'
  if(i===goal())return ['Talk to June','Take fuse','Power up','Answer',g.camp?'Last Stop':'Shelter','Penny','Receiver','Panel','Listen','June'][g.stage]
  if(i>=4)return ['Bus stop','Bus','Panel','Mail'][i-4]
  return ['Diner','First aid','Search','Radio'][i]}
@@ -666,7 +666,7 @@ function hud(){
    <button data-i="6" id="dodge">Dodge</button><button data-i="5" id="strike">Strike</button>
    <button data-i="7" id="shove">Shove</button><button class="primary" data-i="3"><span id="verb"></span><span class="shortcut"> [E]</span></button>
   </div><div id="toast" class="notice" hidden></div>`
- const watch='Day 0 · '+time()+(g.night?' · Last Stop':g.stage==4?' · Aftermath':'')
+ const watch='Day 0 · '+time()+(g.escape?' · Breakaway':g.night?' · Last Stop':g.stage==4?' · Aftermath':'')
  const status=g.name+'   '+('♥'.repeat(g.hp)+'♡'.repeat(3-g.hp))+' · '+(g.quiet?'Sneaking':running()?'Sprint':'Walk')+(g.noise>0?' · Heard!':'')
  const task=objective(),action=verb(),toast=until>clock?msg:''
  const label=[watch,status,task,action,toast,g.run,g.quiet].join('|')
@@ -704,7 +704,7 @@ function map(){if(g.drill)return pack();if(dist(g.p,[0,0])>38)return county();
 
 function pack(){if(g.drill)return show('pack','<h2>Street drills</h2>',[['Resume',play],['Restart',()=>training(g.drill)],['Controls & settings',settings],['Title',menu]]);show('pack','<small>'+g.name+' · '+(g.hard?'Survival':'Story')+'</small><h2>'+objective()+'</h2><p>Health '+g.hp+'/3 · Dressings '+g.kits+' · Fuses '+g.parts+'<br>Diner power '+(g.camp||(g.power?'on':'off'))+' · '+(g.legacy?'Carrying the previous shift’s pack':'June is '+(g.trust>0?'close to you':g.trust<0?'guarded':'uncertain'))+'</p>',[['Resume',play],['Use dressing',g.hp<3&&g.kits?()=>{g.hp++;g.kits--;play()}:null],['Review choices',review],['Controls & settings',settings],['Provisions & call',supplies],['County map',county],['Save and exit',()=>{save();menu()}]])}
 function review(){talk('Discovered consequences','What carried over',g.events.join('<br><br>')||'No connections discovered yet.',[['Back to pack',pack]])}
-function interact(){if(g.drill)return training(g.drill);if(atBox())return searchBox();if(canTalk())return trade();if(dist(g.p,[0,0])>38)return county();g.pin=null;let i=nearby()
+function interact(){if(g.escape)return call();if(g.drill)return training(g.drill);if(atBox())return searchBox();if(canTalk())return trade();if(dist(g.p,[0,0])>38)return county();g.pin=null;let i=nearby()
 if(i===0&&g.stage===4&&g.camp)return beginNight()
 if(i>=4||i===0&&g.stage>=9)return eastAction(i)
 if(i===0&&g.night)return notice('June is listening to dispatch. Check your map.')
@@ -772,7 +772,15 @@ if(!x&&!z){dx=stick.y+stick.x;dz=stick.y-stick.x;speed=Math.min(1,Math.hypot(sti
 let angle=third?yaw:Math.PI/4,rx=(dx-dz)*.5,rz=(dx+dz)*.5
 dx=rx*Math.cos(angle)+rz*Math.sin(angle);dz=-rx*Math.sin(angle)+rz*Math.cos(angle)
 return {dx,dz,speed}}
-function update(dt){advanceDog(dt);g.t+=dt;g.grace-=dt;g.noise-=dt;if(third)yaw+=dt*2.25*((keys.r?1:0)-(keys.q?1:0));let p=g.p,{dx,dz,speed}=readDirection()
+function update(dt){
+ if(g.ready){
+  if(!readDirection().speed&&!g.cool&&!g.noise){
+   if(third)yaw+=dt*2.25*((keys.r?1:0)-(keys.q?1:0))
+   hud();return
+  }
+  g.ready=false
+ }
+ advanceDog(dt);g.t+=dt;g.grace-=dt;g.noise-=dt;if(third)yaw+=dt*2.25*((keys.r?1:0)-(keys.q?1:0));let p=g.p,{dx,dz,speed}=readDirection()
 if(speed&&Math.hypot(dx,dz)>.001){g.moveAngle=Math.atan2(-dx,-dz);if(g.swing<.12&&!g.brace&&!g.evade)facing=g.moveAngle}
 while(path.length&&dist(p,path[0])<.65)path.shift()
 let len=Math.hypot(dx,dz),old=p.slice()
@@ -1161,15 +1169,21 @@ if(follow||home){
  sky.addColorStop(0,'#1a354665');sky.addColorStop(1,'#a0b7b400')
  c.fillStyle=sky;c.fillRect(0,0,cw,ch*.33)
 }
+if(g?.escape){
+ for(const x of [-8.89,-7.11]){
+  const [a,b,r]=project(x,-4.55,2.02)
+  if(r>0&&r<380&&g.p[1]>-4.7)glow(a,b,r*.61,'rgba(255,190,73,.49)')
+ }
+}
 if(g?.night){
  let blink=.5+.5*Math.sin(clock*4)
  let [a,b,r]=project(26,5.38,1.58);if(r>0&&r<370)glow(a,b,r*.4,'rgba(255,75,31,'+(.33+.28*blink)+')')
 }
 if(!home&&mode=='play'){if(path.length){c.fillStyle='#ffda96';for(let i=0;i<path.length;i+=2){let [x,y]=project(...path[i],.32);if(x>=0&&y>=0){c.beginPath();c.arc(x,y,3.5,0,Math.PI*2);c.fill()}}}
-let i=goal(),mark=g.pin!=null?districts[g.pin]:dist(g.p,[0,0])>38?[...crate(),g.found[here().key]?'CACHE ✓':'CACHE']:points[i]
+let i=goal(),mark=g.escape?[-8,-5.9,'DINER']:g.pin!=null?districts[g.pin]:dist(g.p,[0,0])>38?[...crate(),g.found[here().key]?'CACHE ✓':'CACHE']:points[i]
  if(g.pin!=null&&dist(g.p,mark)<4)g.pin=null
  c.fillStyle='#0d1718';c.fillRect(18,103,109,7);c.fillStyle=g.stam<22?'#ed7353':'#85d2b0';c.fillRect(20,105,g.stam*1.05,3)
- if(mark&&!g.drill){
+ if(mark&&(!g.drill||g.escape)){
  let [x,z,n]=mark,dx=x-g.p[0],dz=z+(mark===points[i]&&i<4?3:0)-g.p[1],ang=Math.atan2(dx*co-dz*si,-dx*si-dz*co)
  let u=cw*.5,w=ch<500?124:Math.max(132,Math.min(154,ch*.18))
  c.fillStyle='#112021ed';c.fillRect(u-82,w-18,164,28);c.save();c.translate(u-53,w-4);c.rotate(ang);text('↑',0,6,20,'#ffbd82');c.restore();text(n+' '+Math.round(Math.hypot(dx,dz))+'m',u+7,w,13,'#ffc385')
@@ -1576,22 +1590,53 @@ function live(dt){
  if(g.stam<25&&clock>breath){note(89,.25,.024);breath=clock+.73}
  if(!g.drill&&dist(g.p,g.foes[0].home)>54)spawn()
  for(let f of g.foes){infected(f,dt);f.blend=(f.blend||0)+((f.moving?1:0)-(f.blend||0))*Math.min(1,dt*14);if(mode!=='play')return}
+ if(g.escape){
+  if(nearby()===0&&g.p[1]<=-5.76)score(true)
+  return
+ }
  if(g.drill&&g.foes.every(f=>!f.hp)&&g.foes.every(f=>!f.fall))score(true)
 }
 function training(n){
  g={drill:n,p:[0,0],name:'Practice',job:0,coat:0,hp:3,kits:0,parts:0,stage:0,quiet:false,events:[],noise:0,grace:0,t:0}
+ if(n===4){
+  // A movement drill. Wake the nearer pair first. The rest hunt from their own senses.
+  g.escape=true;g.ready=true;g.night=true;g.since=0;g.p=[18,0];g.grace=1
+  yaw=facing=gaitAngle=Math.PI/2;pitch=.18;spawn()
+  g.foes.forEach((f,i)=>{
+   f.p=[[12.8,0],[20.7,1.5],[3,-1.7],[-7,-3.5]][i]
+   f.home=f.p.slice();f.angle=i===1?Math.PI/2:-Math.PI/2
+   if(i<2){f.seen=g.p.slice();f.alert=6}
+  })
+  return play()
+ }
  yaw=facing=gaitAngle=0;pitch=.21;spawn()
  g.foes=g.foes.slice(0,n)
  g.foes.forEach((f,i)=>{f.p=[[0,-5],[-2.5,-9],[2,-7]][i];f.home=f.p.slice();f.angle=Math.PI;f.seen=[0,0];f.alert=6})
  play()
 }
+function drillOptions(){
+ return [['One infected',()=>training(1)],['Three infected',()=>training(3)],['Breakaway · Run to the diner',()=>training(4)],['Title',menu]]
+}
 function score(win){
- show('result','<small>Practice · No campaign changes</small><h2>'+(win?'Street clear':'Overrun')+'</h2><p>'+Math.floor(g.t)+' seconds · '+(g.hits||0)+' hits · '+g.hp+' hearts left</p>',[['Retry',()=>training(g.drill)],['One infected',()=>training(1)],['Three infected',()=>training(3)],['Title',menu]])
+ const title=!win?'Overrun':g.escape?'Inside the diner':'Street clear'
+ let summary=g.t.toFixed(1)+' seconds · '+(g.hits||0)+' strikes landed · '+g.hp+' hearts left'
+ if(win&&g.escape){
+  const killed=g.foes.filter(f=>!f.hp).length
+  summary+='<br>'+(killed?killed+' infected down.':'You got through without killing anyone.')+(g.hp===3?' No injuries.':'')
+ }
+ show('result','<small>Practice · No campaign changes</small><h2>'+title+'</h2><p>'+summary+'</p>',[['Retry',()=>training(g.drill)],...drillOptions()])
 }
 function practice(){
- show('practice','<small>Independent of your save</small><h2>Street drills</h2><p>Watch the shoulders. When the red ring closes, dodge or interrupt the rush. Point the stick to aim. Tap Strike twice in rhythm. Shove pushes a group back at the cost of stamina. Steer to dodge sideways or release the stick to step back.</p>',[['One infected',()=>training(1)],['Three infected',()=>training(3)],['Title',menu]])
+ show('practice','<small>Independent of your save</small><h2>Street drills</h2><p>When the red ring closes, dodge or interrupt the rush. Aim with the stick. Tap Strike twice in rhythm or Shove to make space. Release the stick to backstep.</p><p><b>Breakaway</b> · Four infected. Reach the diner after dark. You can win without a kill.</p>',drillOptions())
 }
 function actors(){
+ if(g.escape&&dist(g.p,[-8,-4.6])<32){
+  for(let x of [-8.89,-7.11]){
+   box(x,-4.6,.18,.08,.08,1.96,0x674d2e)
+   box(x,-4.6,1.92,.11,.11,.22,0xffd896)
+  }
+  box(-8,-4.6,2.12,1.89,.1,.06,0xffd896)
+ }
  for(let o of cells.values()){
  let a=o.info,[x,z]=crate(a)
  if(dist(g.p,[x,z])>36||!visible(x,z,2))continue

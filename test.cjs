@@ -259,3 +259,27 @@ if(!clear(...g.p)||g.p[0]<-4.66)throw Error('evade through diner wall')
 menu();if(JSON.stringify(read())!==priorSave)throw Error('new drills mutated save')
 `)
 console.log('Directional combat, follow-ups, body contact and dodge timing passed')
+run(`
+third=true;cx=cz=0;stream();practice();actions[2]()
+if(!g.escape||!g.ready||!g.night||g.foes.length!==4||!g.foes.every(f=>clear(...f.p)))throw Error('escape setup')
+ticks(250)
+if(g.hp!==3||g.t!==0)throw Error('timer started early')
+interact();ticks(500)
+if(mode!=='result'||g.hp!==0)throw Error('unanswered call')
+actions[0]()
+if(g.hp!==3||!g.ready||g.t!==0)throw Error('retry')
+g.foes.forEach(f=>{f.hp=0});keys.w=1;ticks(5)
+if(mode!=='play')throw Error('escape awarded for kills')
+for(let hz of [40,60,90]){
+ training(4);sprint()
+ pad.onpointerdown(event(72.63,27.37))
+ for(let j=0;j<hz*8&&mode==='play';j++){
+  if(g.p[0]<=-7.92)pad.onpointermove(event(82,50))
+  else if(g.p[0]<=14.3)pad.onpointermove(event(50,18))
+  update(1/hz)
+ }
+ if(mode!=='result'||g.hp!==3||g.hits||nearby()!==0||!g.foes.every(f=>f.hp===2))throw Error('clean escape '+hz)
+}
+menu();if(JSON.stringify(read())!==priorSave)throw Error('escape overwrote save')
+`)
+console.log('Breakaway start, loss, retry and three clean touch escapes passed')
