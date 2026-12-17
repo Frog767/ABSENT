@@ -1,4 +1,4 @@
-# ABSENT 0.8.7 · Night Watch
+# ABSENT 0.9 · Fir Street
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -26,6 +26,16 @@ Start at Red Pine Diner. You can stay with June or go straight out into the coun
 - Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
 - One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
 - Robin can inherit the pack once. You can continue for as many days as you survive. Needs currently slow stamina recovery and prevent sleep at high levels. Hunger alone cannot end a run.
+
+## Fir Street
+
+In survival, open **Map** and pick **17 Fir St**. Follow the dotted line west of Four Corners. Stand by the doormat and tap **Door → Open door**. Walk through with the joystick. Step clear of the frame before you close it. Look for scrap in the kitchen cupboard.
+
+Across the road, **14 Fir St** is locked. Pry the lock for one scrap or break the kitchen window for free. Breaking glass carries much farther. Walk through the gap and unlock the front door from inside if you want a second exit.
+
+Search the fridge, cupboard, table, dresser and bedside in each home. Each stash keeps what you leave behind. Try sneaking to reduce the noise. The journal records a clue from each address.
+
+From inside, spend one scrap to board a door or window. Boards buy time against pursuers. Listen for the impacts. If you need to escape, pull the boards down to open the gap. You lose the scrap. Broken glass, splintered doors, boards and supplies persist when you continue. The diner is still home.
 
 ## Night Watch
 

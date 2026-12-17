@@ -179,6 +179,12 @@ Keep input and audio updates on each animation frame. While an inventory or plan
 
 The two Node suites cover interrupted rest, event collisions, previews, timing, story, drills and offline audio. A separate simulation opened 1,579 previews and checked the resulting time and needs for 986 permitted rests. Both 0.8.6 slots, an active trip and 30 drill traces matched. The network-first HTML still uses the same worker and bundled assets. Chromium 50146532813 passed touch play in both orientations, alarm, travel, menu cadence and offline reload. An additional migration check loaded 22 simulated 0.5 saves covering eleven stage values and both jobs with matching voice cast. Check real device audio, thermal behaviour and screen rotation before claiming hardware performance.
 
+## 0.9 · Fir Street
+
+Two homes west of Four Corners add ten separate stashes, physical doors, breakable windows and barricades to open survival. Search quietly, spend scrap on entry or risk drawing infected. Pursuers can break through. The houses share a mirrored two-room layout and a pair of linked clues. The general building goal remains open.
+
+Keep the original story and drills on their existing terrain. For the next pass, test extended chases through both openings on a physical phone, especially camera cutaways in landscape. Check saves with damaged barriers and partially searched furniture before introducing other layouts.
+
 ## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.
