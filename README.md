@@ -1,4 +1,4 @@
-# ABSENT 0.8.6 · First Cut
+# ABSENT 0.8.7 · Night Watch
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -26,6 +26,14 @@ Start at Red Pine Diner. You can stay with June or go straight out into the coun
 - Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
 - One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
 - Robin can inherit the pack once. You can continue for as many days as you survive. Needs currently slow stamina recovery and prevent sleep at high levels. Hunger alone cannot end a run.
+
+## Night Watch
+
+Use **Diner → Set alarm** to rest for an hour, four hours or eight hours. When an event is between one minute and eight hours away, you can also choose to wake for June’s return, evening rain, daybreak, the morning supply check, the next garden stage or half an hour before fresh greens spoil. Events that coincide share one button. Selecting a time shows what your hunger and thirst will be when you wake. Confirm to sleep, or change your mind without spending time.
+
+Try giving June a bottle and choosing **June home**. If you wake at 18:00 with the filter installed, check the locker for both June’s delivery and rainwater. Infected patrols change during sleep. You need to shake nearby pursuers and have enough room on both hunger and thirst meters. A short nap may work when eight hours would cost too much.
+
+The county travel screen also estimates arrival time, darkness, hunger and thirst. A warning flags fresh greens due to expire by arrival. Marking a walking destination still costs no time.
 
 ## First Cut
 

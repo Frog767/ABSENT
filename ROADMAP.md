@@ -171,6 +171,14 @@ The Node suites cover both crops, individual portions, expiry, reload, inheritan
 
 Chromium run 50120779711 passed both touch orientations, enlarged garden text, preserving, overnight rain and offline restart. No physical device test yet. This is the first part of farming and spoilage. Seeds are unlimited, growing time is compressed and only fresh greens perish. Check long-term resource balance before adding more crops or changing sealed supplies in old saves.
 
+## 0.8.7 · Night Watch
+
+Diner alarms use the saved clock. They offer fixed durations and near-term events with a second confirmation. Recheck pursuit and projected food and water costs on confirmation. All rests use the existing eight-hour sleep simulation with the selected duration, including changed patrols. Keep the direct eight-hour button. Route estimates share the same hunger and thirst rates as time skips. A crop warning uses the current expiry deadline and may be averted by June sealing tins.
+
+Keep input and audio updates on each animation frame. While an inventory or planning panel covers the scene, draw its background at most once per 160 ms. The title and story use a 50 ms interval. A panel change, rotation or return to play redraws immediately. A simulated 60 Hz run drew 12 scenes across 120 paused callbacks and all 20 after returning to play. These are render counts, not device frame rates or battery measurements.
+
+The two Node suites cover interrupted rest, event collisions, previews, timing, story, drills and offline audio. A separate simulation opened 1,579 previews and checked the resulting time and needs for 986 permitted rests. Both 0.8.6 slots, an active trip and 30 drill traces matched. The network-first HTML still uses the same worker and bundled assets. Chromium 50146532813 passed touch play in both orientations, alarm, travel, menu cadence and offline reload. An additional migration check loaded 22 simulated 0.5 saves covering eleven stage values and both jobs with matching voice cast. Check real device audio, thermal behaviour and screen rotation before claiming hardware performance.
+
 ## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.
