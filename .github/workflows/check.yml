@@ -43,9 +43,11 @@ jobs:
                 const f={id:1,p:[2,0]}
                 fx('snarl',f)
                 window.sampleTrack=[...audible].at(-1)
+                if(sampleTrack.stereo.pan.value<.99)throw Error("live stereo routing")
                 yaw=Math.PI
+                sampleTrack.next=0
+                updateFieldAudio()
               }""")
-              pg.wait_for_function("sampleTrack.stereo.pan.value<-.6",timeout=12000)
               tap('Pack')
               assert ev("audible.size===0")
               levels=ev("""async()=>{
@@ -57,6 +59,21 @@ jobs:
                   for(let j=0;j<a.length;j++)a[j]=.48*Math.sin(j*.11)+.28*Math.sin(j*.23)
                   g.p=origin;third=follow;yaw=angle
                   fx(kind,{p:[x,z],id:0,motion:0})
+                  // Software rendering may take longer than an entire snarl.
+                  // Turn on an exact audio frame and compare the rendered channels.
+                  const voice=[...audible][0]
+                  audible.clear()
+                  if(kind==='snarl'){
+                    const paused=ac.suspend(.12)
+                    const rendered=ac.startRendering()
+                    await paused
+                    yaw+=Math.PI
+                    placeSound(voice,false)
+                    await ac.resume()
+                    const clip=await rendered
+                    const power=(i,a,b)=>clip.getChannelData(i).subarray(a,b).reduce((s,v)=>s+v*v,0)
+                    return [power(0,0,3000),power(1,0,3000),power(0,8000,15000),power(1,8000,15000)]
+                  }
                   const data=await ac.startRendering()
                   const pow=i=>data.getChannelData(i).reduce((s,v)=>s+v*v,0)
                   audible.clear()
@@ -71,6 +88,7 @@ jobs:
               right,left,centre,blocked,door=levels
               print('STEREO',w,levels,flush=True)
               assert right[1]>.01 and left[0]>.01 and right[0]<right[1]*.001 and left[1]<left[0]*.001
+              assert right[2]>.001 and left[3]>.001 and right[3]<right[2]*.01 and left[2]<left[3]*.01
               assert centre[0]>.001 and abs(centre[0]-centre[1])<.001
               assert sum(door)>sum(blocked)*3>0
               ev("()=>{training(1);g.foes[0].p=[0,-1.35];g.grace=3}")
