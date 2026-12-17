@@ -168,8 +168,14 @@ void main(){
  float opacity=1.;
  if(scenery< -1.5){
   vec2 d=(gl_FragCoord.xy-sightline.xy)/sightline.z;
-  d.y*=scenery< -2.5?.89:.54;
-  opacity-=sightline.w*(1.-smoothstep(.55,1.,length(d)))*smoothstep(.38,scenery< -2.5?.8:1.12,h);
+  // A low lid can align with the head in a crouch. Preserve the silhouette
+  // with a continuous fade over the entire figure instead of a cutout.
+  if(scenery< -2.5){
+   opacity-=sightline.w*(.61+.13*smoothstep(.14,1.12,h));
+  }else{
+   d.y*=.54;
+   opacity-=sightline.w*(1.-smoothstep(.55,1.,length(d)))*smoothstep(.56,1.12,h);
+  }
  }
  gl_FragColor=vec4(grade,opacity);
 }`)
