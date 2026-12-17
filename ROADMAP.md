@@ -40,6 +40,10 @@ The playable second chapter adds a voluntary time jump, an eastern bus turnout, 
 
 A 25 km² streamed county connects nine named stops. Camera distance, sprint, stealth, pursuit, close combat, provisions, mobile controls and linked survivor encounters have a first implementation. Next priorities are more varied terrain and interiors, stronger obstacle navigation, more survivor routines, combat feedback and physical phone profiling.
 
+## 0.5 · Aftershock
+
+Street drills isolate combat from the campaign. Directional strikes, buffered follow-ups, dodging, movement-driven strides, pursuit around obstacles and visible rush cues are implemented. Check the timing on physical phones, especially with simultaneous joystick and attack input. The character animation is still procedural.
+
 ## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.

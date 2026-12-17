@@ -1,4 +1,4 @@
-# ABSENT 0.4 · Blackwater County
+# ABSENT 0.5 · Aftershock
 
 A short, standalone third-person survival mystery with optional isometric view. The rain has just started in Blackwater County. Your sister has seen a truck that disappeared after your father’s funeral.
 
@@ -7,6 +7,10 @@ A short, standalone third-person survival mystery with optional isometric view. 
 ## Play
 
 Keep the voices folder beside index.html. Open index.html in a modern desktop browser with WebGL enabled. All assets are included. No build, installation or network connection is required. On phones, opening a hosted copy in the browser is preferable to a file preview.
+
+## Street drills
+
+Choose Street drills on the title screen for a separate encounter against one or three infected. Practice leaves your campaign save untouched. When the red ring tightens, interrupt the rush with Strike or dodge. A second tap during recovery queues the next strike. Release the stick to backstep or steer for a directional dodge. Hits no longer open a dialogue mid-fight. Nearby infected shorten your recovery window when they surround you.
 
 ## Getting around
 

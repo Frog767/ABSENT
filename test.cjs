@@ -159,3 +159,41 @@ for(let x of [-2500,0,2500])for(let z of [-2500,0,2500]){
 }
 `)
 console.log('Edges and traveler interactions passed')
+run(`
+const priorSave=JSON.stringify(read())
+function ticks(n){for(let i=0;i<n&&mode==='play';i++)update(.02)}
+for(let n of [1,3]){
+ training(n)
+ let first=null
+ for(let j=0;j<800&&mode==='play';j++){update(.02);if(g.hp<3&&!first)first=g.t}
+ console.log('Stationary vs',n,'first contact',first,'end',g.t)
+ if(!first||mode!=='result'||g.hp!==0)throw Error('pressure')
+}
+training(1);while(!g.foes[0].wind&&g.t<5)ticks(1)
+if(!g.foes[0].wind)throw Error('no tell')
+fight();ticks(7);fight();ticks(55)
+if(mode!=='result'||g.hp!==3||g.hits!==2)throw Error('counter')
+training(3);ticks(44);keys.s=1;keys.shift=1;ticks(85)
+console.log('Breakaway',g.p, g.hp, g.foes.map(f=>dist(f.p,g.p)))
+if(g.hp!==3||g.p[1]<9)throw Error('escape')
+training(1);g.p=[-8,-3.5];let pursuer=g.foes[0];pursuer.p=[-4,-8];pursuer.seen=g.p.slice()
+keys.w=1;ticks(50);keys={};ticks(50)
+console.log('Diner escape',g.p,g.hp,pursuer.p)
+if(nearby()!==0||g.hp!==3)throw Error('diner')
+save();if(JSON.stringify(read())!==priorSave)throw Error('drill save')
+`)
+console.log('Encounter checks passed')
+run(`
+training(1)
+keys.d=1;dodge();keys={}
+if(g.dash[0]<.99)throw Error('instant dodge ignored new direction')
+training(1);fight();keys.a=1;dodge();keys={};ticks(6)
+if(!g.evade||g.dash[0]>-.99)throw Error('buffered dodge lost direction')
+training(1);g.foes[0].p=[0,-1.3];fight();fight();ticks(26)
+if(g.hits!==2)throw Error('rapid taps lost')
+training(1);g.p=[60,0];ticks(1)
+if(g.foes.length!==1)throw Error('drill replaced by campaign spawn')
+menu()
+if(JSON.stringify(read())!==priorSave)throw Error('save changed after touch tests')
+`)
+console.log('Fast directional input and drill isolation passed')
