@@ -101,6 +101,12 @@ Searching away from the diner leaves the clock running until the container opens
 
 The Node suite covers interruption, hand pose, hearing, a search turning into pursuit and 72 group approaches to doorways. The separate three-day simulation included both occupations and a reload after every rest. The character models, map bounds, engine, camera and voice files are unchanged.
 
+## 0.7.2 · Quiet stops
+
+Open survival saves a shuffled visiting order. Five of nine named stops have a visitor each day. Every absent visitor is scheduled the next day. The people at the current stop stay in place across midnight until you travel, leave the area or sleep. The older save migration keeps the current stop occupied. Keep June’s supply trips and the optional story separate from the visitor rotation.
+
+A tin mug or a note under a stone on the crate indicates local activity. The crate remains usable either way. Cal’s delivery can wait for Ruth. Survival lighting now fades through dawn and dusk over 90 game minutes. Tests cover all nine shifts, deals, no duplicate payouts, stop persistence and the twilight curve.
+
 Next, check how departure and return feel at the diner. For lighting, preserve the silhouette of a wind-up in the rain and show wear on searched locations. For audio, verify snarl direction after camera turns. June’s trips currently use an offscreen clock. Test the two saves on physical iOS hardware when available.
 
 ## Follow-up · A different account
