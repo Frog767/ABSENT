@@ -31,6 +31,7 @@ jobs:
               pg.goto('http://localhost:8080/ABSENT/')
               pg.wait_for_function("clock>0")
               ev=pg.evaluate
+              ev("()=>{quality=.65;resize()}")
               def tap(name):pg.get_by_role('button',name=name).first.tap()
               tap('New survival')
               tap('Move in')
@@ -195,6 +196,7 @@ jobs:
               pg.set_default_timeout(50000)
               pg.goto('http://localhost:8080/ABSENT/')
               ev=pg.evaluate
+              ev("()=>{quality=.65;resize()}")
               def snap(s):
                   if w==390 or s in ('home','mob','title'):
                     pg.screenshot(path=s+str(w)+'.png')
