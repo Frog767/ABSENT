@@ -567,3 +567,82 @@ menu()
 if(JSON.stringify(read())!==priorSave)throw Error('pursuit wrote campaign')
 `)
 console.log('Four pursuit cadences, moving lunges, recovery and blind corner search passed')
+
+run(`
+third=true;cx=cz=0;stream()
+function dinerTrack(x,hz){
+ training(2);g.quiet=true;g.p=[x,-7.5];g.grace=12
+ let [a,b]=g.foes
+ a.id=1;b.id=0;a.p=[-4,-6];a.seen=a.p.slice();a.angle=0
+ b.p=[-8,-5.6];b.angle=0;b.alert=0
+ let t=[],sees=0
+ for(let i=0;i<hz*3;i++){
+  update(1/hz)
+  if(a.visiblePlayer)throw Error('sight leak')
+  if(b.visiblePlayer)sees++
+  t.push(a.p.slice())
+ }
+ return [JSON.stringify(t),sees,b.p]
+}
+for(let hz of [40,60,90]){
+ const a=dinerTrack(-8.2,hz),b=dinerTrack(-7.7,hz)
+ if(a[0]!==b[0]||!a[1]||!b[1]||dist(a[2],b[2])<.2)throw Error('shared hidden position')
+}
+training(1)
+const blockedRush=g.foes[0]
+blockedRush.p=[-4.65,-7];blockedRush.p[0]+=.00001
+blockedRush.angle=Math.PI/2;blockedRush.charge=.19
+update(.02)
+if(blockedRush.moving||blockedRush.motion)throw Error('stepping against solid wall')
+menu()
+`)
+console.log('Independent sight on opposite sides of the diner and blocked rush passed')
+
+run(`
+training(1)
+third=true;cx=cz=si=0;co=1;pitch=.21;sa=Math.sin(pitch);ca=Math.cos(pitch)
+cw=390;ch=844;scale=405;eyeY=1.32
+const attacker=g.foes[0]
+attacker.visiblePlayer=true;attacker.p=[0,-1.45]
+for(const zoom of [2.8,4.1,7])for(const side of [-1,0,1]){
+ offset=zoom;cx=.27*side
+ const mask=threatOverlap()
+ if(!mask||mask.amount<.65||!Number.isFinite(mask.x+mask.y+mask.r))throw Error('backpack hid rush')
+}
+third=false;if(threatOverlap())throw Error('isometric fade')
+third=true
+for(const spot of [[0,1],[2,-1],[0,-6]]){
+ attacker.p=spot
+ if(threatOverlap())throw Error('unnecessary fade')
+}
+attacker.p=[0,-1.45];attacker.visiblePlayer=false
+if(threatOverlap())throw Error('silent threat leaked')
+attacker.wind=.1;g.p=[-8,-4];attacker.p=[-8,-6];cx=-8;cz=-4
+if(!threatOverlap())throw Error('open doorway')
+g.p[0]=attacker.p[0]=cx=-6
+if(threatOverlap())throw Error('fade through wall')
+cx=cz=0;stream()
+for(const hz of [40,60,90]){
+ training(1);g.p=[18,4.75];g.grace=12
+ const runner=g.foes[0]
+ runner.id=3;runner.p=[13,4.75];runner.angle=-Math.PI/2
+ update(1/hz)
+ if(runner.flankSide!==1||runner.p[1]>=4.75)throw Error('blocked bus flank')
+ g.p=[18,7.5];update(1/hz)
+ if(runner.flankSide||runner.visiblePlayer)throw Error('flanking hidden player')
+ for(const side of [-1,1]){
+  training(3);g.grace=22;g.p=[18,side===1?7.5:4.8]
+  g.foes.forEach((f,i)=>{f.p=[17+i,side===1?4.8:7.5];f.home=f.p.slice();f.seen=g.p.slice();f.alert=5.5;f.angle=side===1?Math.PI:0})
+  for(let j=0;j<hz*5;j++){
+   update(1/hz)
+   for(const f of g.foes){
+    if(!clear(...f.p)||g.foes.some(h=>h!==f&&dist(h.p,f.p)<.679))throw Error('bus collision')
+   }
+  }
+  if(g.foes.some(f=>dist(g.p,f.p)>1.8))throw Error('lost at bus')
+ }
+}
+menu()
+if(JSON.stringify(read())!==priorSave)throw Error('bus drill save')
+`)
+console.log('Shoulder visibility, cover, alternate runner flank and group bus pursuit passed')
