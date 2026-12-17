@@ -197,3 +197,29 @@ menu()
 if(JSON.stringify(read())!==priorSave)throw Error('save changed after touch tests')
 `)
 console.log('Fast directional input and drill isolation passed')
+run(`
+training(3)
+g.foes.forEach((f,i)=>{f.p=[[-.61,-1],[.61,-1],[0,1]][i]})
+shove();ticks(11)
+if(!g.foes.slice(0,2).every(f=>f.hp===2&&f.recoil&&dist(g.p,f.p)>2)||g.foes[2].recoil||g.stam!==76)throw Error('shove cone')
+training(1);g.foes[0].p=[0,-1.98];g.foes[0].wait=1;fight();ticks(5)
+if(g.hits!==1||dist(g.p,g.foes[0].p)>1.4||g.p[1]<-.8)throw Error('strike contact')
+training(1);g.p=[-4.5,-8];g.foes[0].p=[-6,-8];g.foes[0].wait=1;facing=Math.PI/2;fight();ticks(21);shove();ticks(9)
+if(g.hits||g.foes[0].recoil||g.p[0]!==-4.5)throw Error('through wall')
+training(1);g.foes[0].p=[0,-4];g.foes[0].seen=[0,-4];g.quiet=true;g.foes[0].angle=0;ticks(2)
+if(!g.foes[0].search||dist(g.foes[0].seen,g.p)<3.99)throw Error('tracking unseen player')
+training(1);g.hp=1;g.stam=5;shove();if(g.brace)throw Error('free shove')
+for(let j=0;j<50;j++){
+ g.stride=j*.15;g.blend=1;g.low=Math.sin(j*.1)**2;g.swing=.34*j/50;g.evade=.27*j/50
+ for(let hero of [true,false]){
+ const bones=poseRig(hero,hero?null:g.foes[0],true,0,0)
+ if(bones.length!==13||!bones.flat(2).every(Number.isFinite))throw Error('bad skeleton')
+ for(let i of [5,8])if(bones[i][0][2]<.09)throw Error('foot under ground')
+ }
+}
+training(1);const sideBefore=shoulder;swapSide();swapSide();swapSide()
+if(shoulder!==sideBefore)throw Error('camera cycle')
+menu()
+if(JSON.stringify(read())!==priorSave)throw Error('drill wrote campaign')
+`)
+console.log('Rig, strike range, shove, perception, camera and wall checks passed')

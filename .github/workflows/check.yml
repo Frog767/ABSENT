@@ -1,4 +1,4 @@
-name: Playtest Aftershock
+name: Playtest Low Light
 on:
   push:
     branches: [pulse-05]
@@ -46,6 +46,15 @@ jobs:
               snap('mob')
               tap('Dodge')
               assert ev('g.stam<100')
+              pg.wait_for_function("g.cool===0")
+              ev("()=>{g.grace=6;g.foes[0].p=[g.p[0],g.p[1]-1.2]}")
+              tap('Shove')
+              pg.wait_for_function("g.foes[0].force===55")
+              pg.keyboard.press('z')
+              assert ev("shoulder===-1")
+              snap("shove")
+              assert ev("gl.getError()===0")
+              assert ev("Array.from(document.querySelectorAll('.bar button')).every(b=>b.getBoundingClientRect().right<=innerWidth && b.getBoundingClientRect().bottom<=innerHeight)")
               assert not errors,errors
               print('PASS',w,flush=True)
               pg.close()
