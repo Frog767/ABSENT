@@ -7,7 +7,7 @@ permissions:
 jobs:
   play:
     runs-on: ubuntu-latest
-    timeout-minutes: 11
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,7 +28,9 @@ jobs:
               pg.set_default_timeout(50000)
               pg.goto('http://localhost:8080/')
               ev=pg.evaluate
-              def snap(s):pg.screenshot(path=s+str(w)+'.png')
+              def snap(s):
+                  if w==390 or s in ('home','mob','title'):
+                    pg.screenshot(path=s+str(w)+'.png')
               def tap(name):pg.get_by_role('button',name=name).first.tap()
               pg.wait_for_function("clock>0")
               snap('title')
@@ -332,6 +334,18 @@ jobs:
                 assert ev("gl.getError()===0 && gl.getProgramParameter(prog,gl.LINK_STATUS)")
                 ev("()=>{g.free.minutes=1245;g.night=true;paintStep(90)}")
                 snap('midnight')
+                ev('''()=>{
+                  g.p=[8,-6];g.free.minutes=611;g.night=false;pitch=.49
+                  yaw=.26;paintStep(70)
+                }''')
+                assert ev("nearby()===1 && g.free.stock[1].kits===2 && cursor===-1")
+                snap('cabinet')
+                ev('''()=>{
+                  rummage(1);actions[0]();actions[0]();actions[0]()
+                  play();paintStep(20)
+                }''')
+                assert ev("g.free.stock[1].kits===0 && g.free.stock[1].water===0 && gl.getError()===0")
+                snap('emptied')
               ev("()=>{localStorage.setItem(slot,JSON.stringify({name:'Test'}));menu()}")
               assert ev("""()=>Array.from(document.querySelectorAll('.brand button')).every(b=>{
                 const r=b.getBoundingClientRect()

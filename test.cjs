@@ -987,3 +987,43 @@ run(`{
  menu()
 }`)
 console.log('Crate, visitor and combat priority across 27 camera combinations and nine days of rain passed')
+
+run(`{
+ create(true);start(true)
+ const pristine=JSON.stringify(g.free.stock)
+ const drawStock=i=>{
+  if(v.length)throw Error('uncleared geometry')
+  counterItems(i,...points[i].slice(0,2))
+  const n=v.length
+  if(!n||n%18||!v.every(Number.isFinite))throw Error('counter mesh')
+  v.length=0
+  return n
+ }
+ const original=[0,1,2,3].map(drawStock)
+ if(JSON.stringify(g.free.stock)!==pristine)throw Error('display claimed stock')
+ for(let i=0;i<4;i++){
+  g.p=points[i].slice(0,2)
+  rummage(i)
+  const stock=g.free.stock[i]
+  let previous=drawStock(i)
+  for(const key in stock){
+   while(stock[key]){
+    transfer(stock,g,key,()=>{})
+    const n=drawStock(i)
+    if(n>=previous)throw Error('supply stayed visible')
+    previous=n
+   }
+  }
+  save();menu();actions[0]()
+  if(drawStock(i)!==previous||previous>=original[i])throw Error('supplies respawned')
+ }
+ const oldSeed=seed
+ for(let i=-8;i<=8;i++){
+  cx=i*64;cz=i*64;stream()
+  if(cells.size!==9||cursor!==-1||seed!==oldSeed||v.length)throw Error('stream state leak')
+  for(let tile of cells.values())if(!(tile.model.n>=0)||tile.model.n%3)throw Error('terrain mesh')
+ }
+ if(g.stage!==0)throw Error('story changed')
+ menu()
+}`)
+console.log('Physical stock, partial transfers, saved empty counters and terrain buffer reuse passed')

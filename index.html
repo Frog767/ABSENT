@@ -182,7 +182,25 @@ void main(){
 gl.linkProgram(prog);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(.36,.47,.48,1)
 const uniforms={},loc=n=>uniforms[n]??(uniforms[n]=gl.getUniformLocation(prog,n)),cam=loc('cam'),tilt=loc('tilt')
 let v=[],seed=3145,rand=()=>((seed=seed*16807%2147483647)/2147483647)
-function tri(a,b,d,k,f=1){for(let p of [a,b,d])v.push(...p,(k>>16)*f/255,((k>>8)&255)*f/255,(k&255)*f/255)}
+// Reuse one tightly packed staging buffer while streaming static terrain.
+// Dynamic actors keep their editable vertex array for per-frame transforms.
+let terrain=new Float32Array(131072),cursor=-1
+function tri(a,b,d,k,f=1){
+ const red=(k>>16)*f/255,green=((k>>8)&255)*f/255,blue=(k&255)*f/255
+ if(cursor<0){
+  v.push(a[0],a[1],a[2],red,green,blue,b[0],b[1],b[2],red,green,blue,d[0],d[1],d[2],red,green,blue)
+  return
+ }
+ if(cursor+18>terrain.length){
+  const grown=new Float32Array(terrain.length*2)
+  grown.set(terrain);terrain=grown
+ }
+ for(let i=0;i<3;i++){
+  const p=i===0?a:i===1?b:d
+  terrain[cursor++]=p[0];terrain[cursor++]=p[1];terrain[cursor++]=p[2]
+  terrain[cursor++]=red;terrain[cursor++]=green;terrain[cursor++]=blue
+ }
+}
 function quad(a,b,d,e,k,f){tri(a,b,d,k,f);tri(a,d,e,k,f)}
 function box(x,z,y,w,l,h,k){
 let A=[x-w/2,z-l/2,y],B=[x+w/2,z-l/2,y],D=[x+w/2,z+l/2,y],E=[x-w/2,z+l/2,y],up=p=>[p[0],p[1],p[2]+h],a=up(A),b=up(B),d=up(D),e=up(E)
@@ -190,7 +208,15 @@ quad(a,b,d,e,k);if(h){quad(A,B,b,a,k,.67);quad(A,E,e,a,k,.72);quad(A,B,D,E,k,.4)
 }
 function cone(x,z,y,r,h,k,n=8){let at=i=>[x+r*Math.cos(i*6.283185/n),z+r*Math.sin(i*6.283185/n),y];for(let i=0;i<n;i++)tri(at(i),at(i+1),[x,z,y+h],k,.72+.21*Math.sin((i+.5)*6.28/n))}
 function beam(a,b,w,k){for(let i=0;i<3;i++){let f=(p,s)=>p.map((q,j)=>q+(i==j?s*w:0));quad(f(a,-1),f(b,-1),f(b,1),f(a,1),k)}}
-function mesh(){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);let n=v.length/6;v=[];return {b,n}}
+function mesh(){
+ const data=cursor<0?new Float32Array(v):terrain.subarray(0,cursor)
+ const b=gl.createBuffer()
+ gl.bindBuffer(gl.ARRAY_BUFFER,b)
+ gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
+ if(cursor<0)v=[]
+ cursor=-1
+ return {b,n:data.length/6}
+}
 const attributes={}
 function draw(o){gl.bindBuffer(gl.ARRAY_BUFFER,o.b);for(let [i,name] of ['pos','col'].entries()){let a=attributes[name]??(attributes[name]=gl.getAttribLocation(prog,name));gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,i*12)}gl.drawArrays(gl.TRIANGLES,o.first||0,o.n)}
 const sites=[[-8,-8,'DINER',0xb45438],[8,-8,'CLINIC',0x4e8081],[-8,8,'GARAGE',0x996843],[8,8,'RELAY',0x5d7166]],lights=[]
@@ -429,6 +455,35 @@ for(let t=0;t<2;t++){
  for(let j of [-1.7,1.7]){part(j,-3.15,1.16,1.34,.11,1.09,0x343e44);part(j,-3.23,1.26,1.17,.05,.9,0xd39a60);part(j,-3.27,1.26,.06,.05,.9,0x3e4949)}
  for(let j of [-2.85,2.85])part(j,3.39,.18,.1,.1,2.78,0x505350)
 }
+// Residue on the window frames and worn paint below the drip edge.
+// Keep the opening and the silhouette of each business readable.
+for(let t=0;t<2;t++){
+ const panel=(l,r,low,high,depth,k)=>{
+  const at=(a,h)=>t?[x+depth,z+a,h]:[x+a,z+depth,h]
+  quad(at(l,low),at(r,low),at(r,high),at(l,high),k)
+ }
+ for(let j=0;j<22;j++){
+  const a=-2.92+j*.268,u=hash(j+idx*13,t+3)
+  panel(a,a+.025+u*.11,2.91-u*.23,2.91,3.052,0x525849)
+  panel(a,a+.21,.23,.29+u*.18,3.055,u>.5?0x5c5f50:0x6d705e)
+ }
+ // An open service call, a triage notice, and handwritten word of a convoy.
+ const sign=(idx===1?1:-1)*2.04
+ panel(sign-.19,sign+.19,1.34,1.89,3.214,0xd2c8a9)
+ panel(sign-.16,sign+.16,1.76,1.86,3.217,idx===1?0x933729:0x3b5149)
+ for(let j=0;j<4;j++)panel(sign-.15,sign+.12-(j%2)*.07,1.68-j*.067,1.698-j*.067,3.219,0x615d50)
+ if(idx===0||idx===1){
+  // Rough boards, two nail heads per end. Leave the doorway clear.
+  const u=idx===0?1.88:-1.88
+  for(const slope of [-.18,.11]){
+   const h=slope>0?1.99:1.34
+   const at=(a,b)=>t?[x+3.236,z+u+a,h+b+a*slope]:[x+u+a,z+3.236,h+b+a*slope]
+   quad(at(-.83,0),at(.83,0),at(.83,.19),at(-.83,.19),slope>0?0x775139:0x896447)
+   for(const side of [-.68,.68])for(const y of [.055,.14])
+    panel(u+side-.017,u+side+.017,h+y+side*slope,h+y+side*slope+.033,3.239,0x282523)
+  }
+ }
+}
 const letters={D:'6535556',I:'7222227',N:'5577755',E:'7446447',R:'6556655',C:'3444443',L:'4444447',G:'3445553',A:'2557555',Y:'5552222'}
 letters.D='6555556'
 for(let i=0;i<name.length;i++)for(let j=0;j<7;j++)for(let b=0;b<3;b++)
@@ -597,7 +652,7 @@ function linesFor(t,s){
  default:return []
  }
 }
-function show(m,html,buttons=[]){scouting=null;look=null;release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.7.3 · OPEN SURVIVAL</div>':'')+'</section>'}
+function show(m,html,buttons=[]){scouting=null;look=null;release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.7.4 · OPEN SURVIVAL</div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8].includes(id))return
@@ -1503,6 +1558,7 @@ function cellInfo(i,j){
  return {site,kind,x:i*64+(hash(j+42,i)>.5?10:-10),z:j*64+10,key:i+','+j}
 }
 function buildCell(i,j){
+ cursor=0
  let X=i*64,Z=j*64,inner=!i&&!j,info=cellInfo(i,j),{x,z,site,kind}=info,blocks=[]
  const old=seed;seed=1+Math.floor(hash(i+41,j+97)*2000000000)
  const hard=(a,b,w,h)=>blocks.push([a,b,w/2+.2,h/2+.2])
@@ -2175,6 +2231,10 @@ function actors(){
  }
  let t=g.t*.67,phase=Math.sin(t)
  if(g.free&&dist(g.p,[-8,-8])<24)dinerProps()
+ if(g.free)for(let i=0;i<4;i++){
+  const [x,z]=sites[i]
+  if(Math.abs(g.p[0]-x)<3.65&&Math.abs(g.p[1]-z)<3.65)counterItems(i,x,z)
+ }
  if(!g.free?.trip&&dist(g.p,[-8,-8])<13){
  person([-9.68,-8+phase*1.5],0x99a2ce,Math.abs(phase)<.92,false,Math.abs(phase)>.92?-1.57:Math.cos(t)>0?Math.PI:0)
  if(g.open)person([-6.34,-8-phase*1.36],0x679479,true,false,Math.cos(t)>0?0:Math.PI)
@@ -2364,6 +2424,42 @@ function cacheDetails(x,z,a){
   cylinder(x-.22,z+.13,.908,.052,.003,0x332521,8)
  }
  if(empty)box(x,z+.33,.56,.14,.06,.11,0x665f52)
+}
+// Draw the actual remaining supplies on the work surface. Inventory is the
+// only source of truth. Looking never initialises a container or claims it.
+function counterItems(i,x,z){
+ const stock=g.free.stock[i]||cupboards[i][2]
+ const a=x-.78,b=z-1.97
+ box(a,b,1.222,1.61,.62,.022,0x413f36)
+ box(a,b-.26,1.244,1.6,.055,.127,0x625444)
+ if(g.free.stock[i]){
+  box(a+.34,b+.14,1.247,.39,.22,.006,0xc4bba2)
+  for(let j=0;j<2;j++)box(a+.33,b+.085+j*.043,1.255,.24-j*.024,.013,.004,0x56534c)
+ }
+ for(let j=0;j<stock.food;j++){
+  const px=a-.57+j*.2
+  cylinder(px,b,1.245,.083,.22,0x9f4834,7)
+  cylinder(px,b,1.327,.084,.064,0xd8c595,7)
+  cylinder(px,b,1.464,.082,.014,0x999c93,7)
+ }
+ for(let j=0;j<stock.water;j++){
+  const px=a+.55-j*.21
+  cylinder(px,b-.09,1.245,.069,.24,0x6e999d,7)
+  cylinder(px,b-.09,1.485,.069,.063,0x83acac,7,.033)
+  cylinder(px,b-.09,1.548,.034,.042,0x29394a,6)
+ }
+ for(let j=0;j<stock.kits;j++){
+  const px=a-.48+j*.265
+  box(px,b,1.244,.22,.32,.113,0xb9b19b)
+  box(px,b,1.358,.04,.16,.006,0x943f35)
+  box(px,b,1.359,.14,.04,.006,0x943f35)
+ }
+ for(let j=0;j<stock.scrap;j++)box(a-.38,b,1.245+.064*j,.57,.23,.058,j%2?0x746252:0x635042)
+ for(let j=0;j<stock.parts;j++){
+  const px=a+.36+j*.165
+  box(px,b-.085,1.245,.09,.204,.08,0xc58234)
+  for(let side of [-1,1])box(px+side*.029,b+.044,1.255,.022,.069,.032,0x928e79)
+ }
 }
 function dinerProps(){
  const b=g.free
