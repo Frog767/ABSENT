@@ -351,3 +351,66 @@ for(let x of [-2500,0,2500])for(let z of [-2500,0,2500]){
 menu();if(JSON.stringify(read())!==priorSave)throw Error('counter practice changed save')
 `)
 console.log('Door spacing, bite arc, recoil, timed counters, backpedal and spawn checks passed')
+run(`
+third=true;cx=cz=0;stream()
+practice();actions[3]()
+if(!g.infiltrate||!g.quiet||!g.ready||$('toss').hidden)throw Error('Hush setup')
+ticks(55);if(g.t!==0)throw Error('Hush timer')
+keys.d=1;ticks(260)
+if(mode!=='result'||!g.spotted||!ui.innerHTML.includes('Spotted'))throw Error('walked through lookout')
+actions[0]()
+if(g.spotted||!g.ready||g.tosses)throw Error('Hush retry')
+for(let hz of [40,60,90]){
+ training(5)
+ const mark=throwPoint()
+ ui.onpointerdown({button:0,target:{dataset:{i:'8'}},preventDefault(){}})
+ toss()
+ if(g.tosses!==1||g.ready||!g.stone||dist(mark.p,g.stone.p)>.001)throw Error('stone input')
+ for(let n=0;n<hz*1.4;n++){
+  update(1/hz)
+  if(g.t<.89&&g.foes.some(f=>f.checking))throw Error('heard unlanded stone')
+ }
+ if(!g.foes.every(f=>f.checking&&dist(f.seen,mark.p)<.001))throw Error('stone investigation')
+ pad.onpointerdown(event(82,50))
+ for(let j=0;j<hz*12&&mode==='play';j++){
+  if(g.p[0]>=7.98)pad.onpointermove(event(50,18))
+  update(1/hz)
+ }
+ if(mode!=='result'||g.spotted||g.hits||g.hp!==3||nearby()!==1||!ui.innerHTML.includes('Inside unseen'))throw Error('silent clinic route '+hz)
+}
+training(1);g.quiet=true;g.p=[-4.5,-8];yaw=Math.PI/2;toss()
+if(g.stone||g.stoneReady)throw Error('threw through diner wall')
+training(1);g.quiet=true;g.foes[0].p=[0,-4.95];g.grace=4
+toss();ticks(46)
+if(g.foes[0].checking||dist(g.foes[0].seen,g.p)>.01)throw Error('decoy overrode sight')
+training(1);g.quiet=true;g.foes[0].p=[21,0];g.foes[0].alert=0;g.foes[0].home=[21,0]
+toss();ticks(50);if(g.foes[0].checking)throw Error('decoy beyond hearing range')
+training(5);toss();ticks(15);pack();const frozen=g.t
+play();ticks(40)
+if(g.t<=frozen||!g.stone.landed||!g.foes[0].checking)throw Error('paused throw')
+resetMotion();if(g.stone||g.stoneReady)throw Error('stale throw after transition')
+menu();if(JSON.stringify(read())!==priorSave)throw Error('stealth drill wrote save')
+`)
+console.log('Hush loss, retry, joystick escape, stone range, hearing, cover and save isolation passed')
+
+run(`
+for(const hz of [40,60,90]){
+ training(5)
+ toss()
+ for(let i=0;i<2*hz;i++)update(1/hz)
+ // Take the player out of hearing range. Both lookouts should eventually
+ // return to their own routes, even after approaching the same point.
+ g.p=[25,1]
+ const searched=new Set(),returned=new Set()
+ for(let i=0;i<29*hz;i++){
+  update(1/hz)
+  for(const f of g.foes){
+   if(f.search&&f.checking)searched.add(f.id)
+   if(f.returning) returned.add(f.id)
+  }
+ }
+ if(searched.size!==2||returned.size!==2||g.foes.some(f=>f.checking||f.alert||f.returning||dist(f.p,f.home)>3.3))throw Error('patrol after stone '+hz)
+}
+menu()
+`)
+console.log('Both lookouts searched and returned to patrol at 40, 60 and 90 Hz')

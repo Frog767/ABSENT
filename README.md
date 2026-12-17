@@ -1,4 +1,4 @@
-# ABSENT 0.6.2 · Low Light
+# ABSENT 0.6.3 · Low Light
 
 A short, standalone third-person survival mystery with optional isometric view. The rain has just started in Blackwater County. Your sister has seen a truck that disappeared after your father’s funeral.
 
@@ -10,11 +10,17 @@ Keep the voices folder beside index.html. Open index.html in a modern desktop br
 
 ## Street drills
 
-Choose **Street drills** on the title screen for a fight against one or three infected, or a run through four in Breakaway. Practice leaves your campaign save untouched. When the red ring tightens, interrupt the rush with Strike or dodge. A second tap during recovery queues the next strike. Release the stick to backstep or steer for a directional dodge. Hits no longer open a dialogue mid-fight. Nearby infected shorten your recovery window when they surround you.
+Choose **Street drills** on the title screen to practise combat, escape a group in Breakaway or sneak past the clinic lookouts in Hush. Practice leaves your campaign save untouched. When the red ring tightens, interrupt the rush with Strike or dodge. A second tap during recovery queues the next strike. Release the stick to backstep or steer for a directional dodge. Hits no longer open a dialogue mid-fight. Nearby infected shorten your recovery window when they surround you.
 
 Try the three-infected drill. Let two close in, face them, tap **Shove**, then sprint past them. A shove costs 24 stamina, interrupts rushes and deals no damage. A strike costs 11 and a dodge costs 18. An amber arc warns of an alerted infected outside the frame. The arc turns red as it attacks.
 
 **Breakaway** starts after dark on the road east of the diner. You can look around and select Sprint before you move. Moving, fighting or calling out starts the clock. Follow the amber compass to the lit doorway and cross the threshold. Killing the infected alone won’t finish the drill. For a clean run, sidestep the first infected, sprint along the road and turn into the entrance before the last one catches you. Retry resets only this drill.
+
+### Hush and stone throws
+
+**Hush** starts in a crouch, facing down the road. Leave the camera where it is for your first throw. Tap **Throw stone** or press **T**. The green ring shows where it will land. When the lookouts turn towards the clatter, move right along the road, then turn towards the clinic and step through the green doorway. If they see you, you can immediately retry.
+
+The same trick works during the story. Choose **Sneak** and aim the camera, or point the movement stick as you throw. In isometric view, your character faces the throw direction. A wall shortens the arc. Wait five seconds between throws. A question mark means an infected is investigating. Seeing you or hearing your footsteps can pull it away from the stone. Stay low, change direction and give it time to lose interest.
 
 ### Sidestep and counter
 
@@ -41,6 +47,7 @@ Move with the left joystick or WASD. Drag the scene to look around. Q and R turn
 | --- | --- | --- |
 | Sprint | Tap Sprint, then move. Tap Walk to stop sprinting. | Hold Shift |
 | Crouch | Sneak / Stand | C |
+| Throw a distraction while sneaking | Throw stone | T |
 | Strike nearby infected | Strike | F |
 | Counter a missed rush | Gold Counter | F |
 | Push nearby infected back | Shove | G |

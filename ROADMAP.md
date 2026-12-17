@@ -58,6 +58,12 @@ Walkers, runners and the player now share collision checks during movement, knoc
 
 Next, test pursuit after losing sight at the diner corner and how groups move around each other on narrow approaches. Keep no-kill escapes viable. Check the visibility and timing of ↔ and the gold Counter button on physical phones.
 
+## 0.6.3 · Hush
+
+The clinic stealth drill and the campaign share a stone distraction. The landing point determines what the infected hear. Sight and footsteps take priority. New checks cover line of sight, interrupted throws, the alert radius, covert clinic entry, retry and campaign isolation.
+
+Keep the one-throw route from the starting camera viable. For the next pursuit pass, check how infected resume their patrol after a search, especially near a blocked corner or a crowded doorway. On a phone, check whether the green aiming arc is easy to see in the rain and whether the thumb can reach Throw stone while moving.
+
 ## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.

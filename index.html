@@ -38,6 +38,10 @@
 .bar .queued{box-shadow:inset 0 0 0 2px #ffd294;color:#ffe2bc}
 .bar .spent{opacity:.68;text-decoration:line-through}
 #toast[hidden]{display:none}
+#toss{grid-column:1/-1;background:#163a37f2;border-color:#93d4bd;color:#d3f2df;min-height:40px}
+#toss[hidden]{display:none}
+#toss:disabled{opacity:.78}
+@media(max-height:500px){#toss{min-height:36px}}
 </style></head><body><canvas id="world"></canvas><canvas id="fx"></canvas><div id="shade"></div><div id="stick" aria-label="Movement joystick" hidden><div id="nub"></div></div><main id="ui"></main>
 <script>
 'use strict'
@@ -416,14 +420,14 @@ function notice(s){msg=s;until=clock+3.6}
 let textureNoise
 function fx(kind,f){
  if(!sound||!ac||!textureNoise)return
- const t=ac.currentTime,voice=kind==='snarl',hit=kind==='impact',dur=voice?.55:hit?.17:.125
+ const t=ac.currentTime,voice=kind==='snarl',stone=kind==='stone',hit=kind==='impact',dur=voice?.55:hit?.17:.125
  const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain()
  src.buffer=textureNoise
- filter.type=voice?'bandpass':'lowpass';filter.Q.value=voice?4:1.8
- filter.frequency.setValueAtTime(voice?590-47*f.id:hit?1200:nearby()>=0?330:680,t)
- filter.frequency.exponentialRampToValueAtTime(voice?170:74,t+dur)
+ filter.type=voice||stone?'bandpass':'lowpass';filter.Q.value=stone?8:voice?4:1.8
+ filter.frequency.setValueAtTime(stone?3600:voice?590-47*f.id:hit?1200:nearby()>=0?330:680,t)
+ filter.frequency.exponentialRampToValueAtTime(stone?1450:voice?170:74,t+dur)
  gain.gain.setValueAtTime(.001,t)
- gain.gain.exponentialRampToValueAtTime(voice?.42:hit?.38:g.quiet?.032:.13,t+(voice?.079:.008))
+ gain.gain.exponentialRampToValueAtTime(stone?.73:voice?.42:hit?.38:g.quiet?.032:.13,t+(voice?.079:.008))
  gain.gain.exponentialRampToValueAtTime(.001,t+dur)
  src.connect(filter).connect(gain)
  if(f&&ac.createStereoPanner){
@@ -432,6 +436,15 @@ function fx(kind,f){
   gain.connect(pan).connect(ac.destination)
  }else gain.connect(ac.destination)
  src.start(t,Math.random()*1.8,dur)
+ if(stone){
+  for(const delay of [.105,.17]){
+   const bounce=ac.createBufferSource()
+   bounce.buffer=textureNoise;bounce.connect(filter)
+   gain.gain.setValueAtTime(.17,t+delay)
+   gain.gain.exponentialRampToValueAtTime(.001,t+delay+.042)
+   bounce.start(t+delay,.7+delay,.044)
+  }
+ }
 }
 function audio(){try{if(!ac){ac=new AudioContext();let n=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;let source=ac.createBufferSource(),filter=ac.createBiquadFilter();filter.frequency.value=900;wind=ac.createGain();wind.gain.value=.04;textureNoise=n;source.buffer=n;source.loop=true;source.connect(filter).connect(wind).connect(ac.destination);source.start()}if(sound)ac.resume();else ac.suspend()}catch{}}
 function note(f,d=.4,vol=.055){if(!ac||!sound)return;let o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f;o.connect(a).connect(ac.destination);a.gain.setValueAtTime(vol,ac.currentTime);a.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}
@@ -541,13 +554,13 @@ function linesFor(t,s){
  default:return []
  }
 }
-function show(m,html,buttons=[]){look=null;release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">THE SECOND SHIFT  +  LAST STOP &nbsp; / &nbsp; 0.6.2 · LOW LIGHT</div>':'')+'</section>'}
+function show(m,html,buttons=[]){look=null;release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">THE SECOND SHIFT  +  LAST STOP &nbsp; / &nbsp; 0.6.3 · LOW LIGHT</div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
- if(mode!=='play'||e.button!==0||![1,2,5,6,7].includes(id))return
+ if(mode!=='play'||e.button!==0||![1,2,5,6,7,8].includes(id))return
  e.preventDefault();audio();actions[id]();hud()
 }
-ui.onclick=e=>{let i=e.target.closest('button')?.dataset.i;if(mode==='play'&&e.detail&&[1,2,5,6,7].includes(+i))return;if(i!==undefined){audio();note(332,.1,.03);actions[+i]?.()}}
+ui.onclick=e=>{let i=e.target.closest('button')?.dataset.i;if(mode==='play'&&e.detail&&[1,2,5,6,7,8].includes(+i))return;if(i!==undefined){audio();note(332,.1,.03);actions[+i]?.()}}
 function menu(){g=null;let s=read();show('menu','<small>Blackwater County &nbsp; / &nbsp; Day zero</small><h1>ABSENT</h1><p>Some things never return.</p>',[...(s&&!s.dead?[['Continue · '+s.name,()=>{g=s;play()}]]:[]),['Street drills',practice],['New story',create],['Controls & settings',settings]])}
 function create(){show('setup','<small>Day zero · Blackwater County</small><h2>Before the rain</h2><label>First name<input id="name" value="Alex" maxlength="16"></label><label>Morning shift<select id="job"><option>Mechanic</option><option>Paramedic</option></select></label><label>Jacket<select id="coat"><option>Ochre</option><option>Sea glass</option><option>Rust</option></select></label><label>Campaign<select id="diff"><option>Story · Retry after a loss</option><option>Survival · Permanent death and succession</option></select></label><p>'+(read()?'Starting replaces the current local campaign.':'Progress saves in this browser when storage is available.')+'</p>',[['Start the morning',start],['Back',menu]])}
 function start(){gaitAngle=Math.PI;let job=$('job').selectedIndex;yaw=Math.PI;pitch=.35;facing=yaw;g={name:safe($('name').value).trim()||'Alex',job,coat:$('coat').selectedIndex,hard:!!$('diff').selectedIndex,p:job?[8,-6]:[-8,10],e:[3,0],hp:3,kits:job?1:0,parts:job?0:1,loot:[false,false,false,false],stage:0,quiet:false,trust:0,events:[],noise:0,grace:0,t:0,legacy:false,rest:false};prepare();save();talk('07:12 · '+(job?'County clinic':'Bell’s garage'),'The second shift',job?'Your replacement is late. Three overnight calls, all from empty houses. You tuck a dressing into your bag. The phone rings again.':'You finish a repair on the school bus and pocket a spare fuse. The driver never shows. As you wipe your hands, the phone rings.',[['Pick up',()=>talk('June · Your sister','“Can you come by?”','“I’m at the diner. Dad’s truck is parked outside. Same dent, same stupid bumper sticker.” She pauses. “We sold that truck after the funeral.”',[['Head to the diner',play]])]])}
@@ -560,7 +573,7 @@ function talk(k,t,s,b,custom){
  actions.push(()=>{if(!voiceOn)voiceSetting();$('voiceToggle').textContent='Mute';$('voiceStatus').textContent=status();playCast(lines)},()=>{voiceSetting();$('voiceToggle').textContent=voiceOn?'Mute':'Unmute';$('voiceStatus').textContent=status();playCast(lines)})
  playCast(lines)
 }
-function settings(){show('settings','<small>Field guide</small><h2>How to play</h2><p>Drag the left stick in the direction you want to move. Swipe to look around or use Q and R to turn. V switches view. Push farther for speed. Release to stop. Follow the amber marker or choose a dotted route from Map. Use the right buttons to sneak, call out and interact.</p><p>WASD or arrows move across the screen. E interacts, C toggles quiet steps, Space calls out and Esc pauses. Shift sprints, F strikes, G shoves, X dodges. Aim a strike or shove with the stick or movement keys. Dodge sideways at ↔, release the stick and tap Counter while it glows. Z changes shoulder. Use + and − to zoom. Sprinting attracts infected. Search gold crates for supplies. If caught, break free or retreat. Treat injuries from the pack.</p>',[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+boom.toFixed(1)+' m',()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],['Back',()=>g?pack():menu()]])}
+function settings(){show('settings','<small>Field guide</small><h2>How to play</h2><p>Drag the left stick in the direction you want to move. Swipe to look around or use Q and R to turn. V switches view. Push farther for speed. Release to stop. Follow the amber marker or choose a dotted route from Map. Use the right buttons to sneak, call out and interact.</p><p>WASD or arrows move across the screen. E interacts, C toggles quiet steps. While sneaking, aim with the camera or stick and tap Throw stone (T). A question mark means an infected is investigating. Space calls out and Esc pauses. Shift sprints, F strikes, G shoves, X dodges. Aim a strike or shove with the stick or movement keys. Dodge sideways at ↔, release the stick and tap Counter while it glows. Z changes shoulder. Use + and − to zoom. Sprinting attracts infected. Search gold crates for supplies. If caught, break free or retreat. Treat injuries from the pack.</p>',[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+boom.toFixed(1)+' m',()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],['Back',()=>g?pack():menu()]])}
 window.addEventListener('pagehide',()=>{if(g&&!g.dead)save()});
 function scene(title,body,ids,buttons){
  const lines=ids.map(i=>cast[i])
@@ -644,7 +657,7 @@ function advanceDog(dt){
 
 const goals=['Meet June at the diner','Find a fuse at the garage','Restore power at the relay','Take the call at the diner','Explore the crossroads']
 goals.push('Find Penny at the bus stop','Check the bus radio','Reach the road panel','Listen to dispatch','Get home to June','Explore after dark')
-function objective(){if(g.escape)return g.ready?'Move to start · Reach the diner':'Reach the diner door';if(g.drill)return 'Practice · '+g.foes.filter(f=>f.hp).length+' left';return g.stage===4?(g.camp?'Return to June for Last Stop':'Set up shelter at the diner'):goals[g.stage]}
+function objective(){if(g.infiltrate)return g.ready?'Throw a stone · Slip inside':'Reach the clinic unseen';if(g.escape)return g.ready?'Move to start · Reach the diner':'Reach the diner door';if(g.drill)return 'Practice · '+g.foes.filter(f=>f.hp).length+' left';return g.stage===4?(g.camp?'Return to June for Last Stop':'Set up shelter at the diner'):goals[g.stage]}
 function goal(){return [0,2,3,0,0,4,5,6,6,0,-1][g.stage]}
 function nearby(){
  const i=sites.findIndex(([x,z])=>Math.abs(g.p[0]-x)<2.7&&Math.abs(g.p[1]-z)<3.32)
@@ -663,12 +676,14 @@ function hud(){
   <div class="hud"><small id="watch"></small><br><span id="task"></span><div id="condition"></div></div>
   <div class="pause"><button data-i="0">Pack</button><br><button data-i="4">Map</button></div>
   <div class="bar">
+   <button id="toss" data-i="8" hidden>Throw stone</button>
    <button data-i="1" id="stance"></button><button data-i="2" id="pace"></button>
    <button data-i="6" id="dodge">Dodge</button><button data-i="5" id="strike">Strike</button>
    <button data-i="7" id="shove">Shove</button><button class="primary" data-i="3"><span id="verb"></span><span class="shortcut"> [E]</span></button>
   </div><div id="toast" class="notice" hidden></div>`
- const watch='Day 0 · '+time()+(g.escape?' · Breakaway':g.night?' · Last Stop':g.stage==4?' · Aftermath':'')
- const status=g.name+'   '+('♥'.repeat(g.hp)+'♡'.repeat(3-g.hp))+' · '+(g.quiet?'Sneaking':running()?'Sprint':'Walk')+(g.noise>0?' · Heard!':'')
+ const watch='Day 0 · '+time()+(g.infiltrate?' · Hush':g.escape?' · Breakaway':g.night?' · Last Stop':g.stage==4?' · Aftermath':'')
+ const alert=g.foes.some(f=>f.hp&&f.visiblePlayer)?'Spotted':g.foes.some(f=>f.hp&&f.checking)?'Distracted':g.noise>0?'Noise':''
+ const status=g.name+'   '+('♥'.repeat(g.hp)+'♡'.repeat(3-g.hp))+' · '+(g.quiet?'Sneaking':running()?'Sprint':'Walk')+(alert?' · '+alert:'')
  const task=objective(),action=verb(),toast=until>clock?msg:''
  const label=[watch,status,task,action,toast,g.run,g.quiet].join('|')
  if(label!==lastHUD){
@@ -676,6 +691,14 @@ function hud(){
   $('stance').textContent=g.quiet?'Stand':'Sneak';$('pace').textContent=g.run?'Walk':'Sprint'
   $('verb').textContent=action;$('toast').hidden=!toast;$('toast').textContent=toast
   lastHUD=label
+ }
+ const stoneButton=$('toss')
+ if(stoneButton.hidden!==!g.quiet)stoneButton.hidden=!g.quiet
+ if(g.quiet){
+  const readyIn=Math.max(0,Math.ceil((g.stoneReady||0)-g.t))
+  const caption=readyIn?'Stone · '+readyIn+'s':'Throw stone'
+  if(stoneButton.textContent!==caption)stoneButton.textContent=caption
+  stoneButton.disabled=!!readyIn
  }
  const opening=g.stam>=11&&!g.impact&&g.foes.some(f=>f.exposed>g.t)&&!!counterTarget(aimInput())
  for(const [key,cost] of combatKeys){
@@ -691,8 +714,71 @@ function hud(){
  }
 }
 function time(){let n=g.night?1112+Math.floor((g.t-g.since)/6):432+Math.floor(g.t/6)+(g.rest?120:0);return String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
-function play(){followDistance=0;prepare();walking=false;g.speed=0;look=null;silence();release();pad.hidden=false;mode='play';ui.className='';lastHUD='';path=[];keys={};actions=[pack,sneak,sprint,interact,map,fight,dodge,shove];save();if(blocked)notice('Local saves unavailable in this browser');hud()}
+function play(){followDistance=0;prepare();walking=false;g.speed=0;look=null;silence();release();pad.hidden=false;mode='play';ui.className='';lastHUD='';path=[];keys={};actions=[pack,sneak,sprint,interact,map,fight,dodge,shove,toss];save();if(blocked)notice('Local saves unavailable in this browser');hud()}
 function sneak(){g.run=false;g.quiet=!g.quiet}
+// Resolve against the same obstructions as movement. A throw cannot pass
+// through a wall, and a blocked throw spends no cooldown.
+function throwPoint(){
+ const a=aimInput()??(third?yaw:facing)
+ const x=-Math.sin(a),z=-Math.cos(a)
+ let r=0
+ for(let i=1;i<=50;i++){
+  const d=i*.2
+  if(!clear(g.p[0]+x*d,g.p[1]+z*d))break
+  r=d
+ }
+ return r>=2?{a,p:[g.p[0]+x*r,g.p[1]+z*r],duration:.28+r*.046}:null
+}
+function toss(){
+ if(!g.quiet)return notice('Sneak to throw a stone')
+ if(g.stoneReady>g.t||g.cool||g.evade)return
+ const aim=throwPoint()
+ if(!aim)return notice('No room to throw')
+ g.ready=false;facing=aim.a;g.guardUntil=0
+ g.stone={from:g.p.slice(),p:aim.p,start:g.t+.16,flight:aim.duration}
+ g.stoneReady=g.t+5;g.tosses=(g.tosses||0)+1
+}
+function flyStone(){
+ const s=g.stone
+ if(!s)return
+ const elapsed=g.t-s.start-s.flight
+ if(elapsed>=0&&!s.landed){
+  s.landed=true;fx('stone',s)
+  for(const f of g.foes){
+   if(!f.hp||f.wait||f.wind||f.charge)continue
+   const d=dist(f.p,s.p)
+   if(d>15||d>10&&!sight(f.p,s.p))continue
+   f.sound=s.p.slice()
+  }
+ }
+ if(elapsed>.85)g.stone=null
+}
+function stoneMarker(){
+ const s=g.stone
+ if(!s&&(!g.quiet||g.stoneReady>g.t||g.cool))return
+ const aim=s||throwPoint()
+ if(!aim)return
+ const [a,b,r]=project(...aim.p,.19)
+ if(!r)return
+ const age=s?Math.max(0,g.t-s.start-s.flight):0
+ const size=8+Math.min(46,r*age*1.5)
+ c.save()
+ c.globalAlpha=s?Math.max(0,1-age/.85):.85
+ c.lineWidth=2;c.strokeStyle='#90f7ce';c.fillStyle='#dcfff1'
+ if(a>=0&&b>=0&&a<=cw&&b<=ch){
+  c.beginPath();c.ellipse(a,b,size,size*.51,0,0,Math.PI*2);c.stroke()
+  c.beginPath();c.arc(a,b,2,0,Math.PI*2);c.fill()
+ }
+ if(!s){
+  const [x,z]=g.p
+  for(let j=2;j<9;j++){
+   const u=j/9
+   const [px,py,scale]=project(x+(aim.p[0]-x)*u,z+(aim.p[1]-z)*u,.18+1.02*(1-u)+4.9*aim.duration**2*u*(1-u))
+   if(scale>0){c.beginPath();c.arc(px,py,1.3,0,Math.PI*2);c.fill()}
+  }
+ }
+ c.restore()
+}
 function call(){pulse();g.noise=4;note(540,.8);notice('Your voice carries across the street.')}
 function chart(){
  const w=720,h=420,X=x=>Math.round((x+16)*15.65),Z=z=>Math.round((z+15)*14)
@@ -811,7 +897,7 @@ function update(dt){
 if(speed&&Math.hypot(dx,dz)>.001){
  g.moveAngle=Math.atan2(-dx,-dz)
  if(running()||g.quiet)g.guardUntil=0
- if(g.swing<.12&&!g.brace&&!g.evade){
+ if(g.swing<.12&&!g.brace&&!g.evade&&(!g.stone||g.t>g.stone.start)){
   const threat=g.guardUntil>g.t&&g.foes.find(f=>f.id===g.focusId&&f.hp&&dist(f.p,p)<3.25&&sight(p,f.p))
   facing=threat?Math.atan2(p[0]-threat.p[0],p[1]-threat.p[1]):g.moveAngle
  }
@@ -879,7 +965,7 @@ function project(x,z,h=0){
  if(d<.17)return [-9999,-9999,0]
  return [cw/2+a*scale/d,ch/2+(b*sa-(h-eyeY)*ca)*scale/d,scale/d]
 }
-onkeydown=e=>{let k=e.key.toLowerCase();if(mode!='play'){if(k=='escape'&&mode=='pack')play();return}if(k===' ')e.preventDefault();if(e.repeat)return;keys[k]=1;if(k==='f')fight();if(k==='g')shove();if(k==='x')dodge();if(k==='+'||k==='=')zoom(.6);if(k==='-')zoom(-.6);if(k==='z')swapSide();if(k==='v')toggleView();if(k=='e')interact();if(k=='c')sneak();if(k==' ')call();if(k=='escape')pack();if(k=='m')map()}
+onkeydown=e=>{let k=e.key.toLowerCase();if(mode!='play'){if(k=='escape'&&mode=='pack')play();return}if(k===' ')e.preventDefault();if(e.repeat)return;keys[k]=1;if(k==='f')fight();if(k==='g')shove();if(k==='t')toss();if(k==='x')dodge();if(k==='+'||k==='=')zoom(.6);if(k==='-')zoom(-.6);if(k==='z')swapSide();if(k==='v')toggleView();if(k=='e')interact();if(k=='c')sneak();if(k==' ')call();if(k=='escape')pack();if(k=='m')map()}
 onkeyup=e=>delete keys[e.key.toLowerCase()];onblur=()=>{release();silence();if(mode=='play')pack()}
 // Tapered sections around an animated skeleton. Local forward is negative z.
 function limb(a,b,r,s,k,n=8){
@@ -1021,6 +1107,9 @@ function poseRig(hero,foe,m,x,angle){
  const t=hero?g.stride||0:foe?(foe.motion||0)+foe.id:time*4.9+x
  const reachTime=g.counter?.15:.095
  const hit=hero?ease(Math.min((reachTime+.245-g.swing)/reachTime,g.swing/.245)):0,hand=g.chain%2?1:-1
+ const castAge=hero&&g.stone&&!g.swing&&!g.brace&&!g.evade?time-g.stone.start:2
+ const castBack=ease((castAge+.16)/.09)*ease(-castAge/.09)
+ const releaseArm=ease((castAge+.075)/.095)*ease((.33-castAge)/.31)
  const heavy=hero&&g.counter?hit:0
  const stumble=foe?.exposed>time?Math.sin(Math.PI*clamp01((foe.exposed-time)/.59)):0
  const shovePose=hero?ease(Math.min((.38-(g.brace||0))/.11,(g.brace||0)/.27)):0
@@ -1036,8 +1125,12 @@ function poseRig(hero,foe,m,x,angle){
  let side=foe?.hp?.11*Math.sin(t*.5+foe.id):pend*.036+lateral*roll*.24-strafe*blend*.082
  let h=.912-.025*blend*Math.cos(2*t)-low*.305-.265*roll-.11*recoil-.08*stagger-.18*stumble-.05*heavy+(limp?Math.min(0,pend)*.08:0)+Math.sin(time*2.6+x)*.005
  let hip=rotateJoint([.032*pend,0,h],pend*.115+strafe*blend*.19,0,side*.18)
- let spine=rotateJoint(atBone(hip,0,-lean*.088,.195),-.18*pend+(.54*hit+.16*heavy)*hand,lean,side)
+ let spine=rotateJoint(atBone(hip,0,-lean*.088,.195),-.18*pend+(.54*hit+.16*heavy)*hand+.38*releaseArm-.33*castBack,lean,side)
  let look=hero&&third?Math.max(-.56,Math.min(.56,angleGap(yaw,angle))):.13*Math.sin(time*.93+x)
+ if(foe?.checking){
+  const to=foe.search||foe.seen
+  look=foe.moving||foe.react>0?Math.max(-.63,Math.min(.63,angleGap(Math.atan2(foe.p[0]-to[0],foe.p[1]-to[1]),angle))):.54*Math.sin(time*3.25+foe.id)
+ }
  let skull=rotateJoint(atBone(spine,0,-.018,.293),look,lean*.48+Math.sin(time*2.7)*.035,side+(foe?.hp?.13:0))
  let bones=[hip,spine,skull]
  for(let j of [-1,1]){
@@ -1060,7 +1153,7 @@ function poseRig(hero,foe,m,x,angle){
   let target=add3(shoulder,[j*.054,-step*.64-.082,-.55+.095*Math.abs(step)])
   if(run){target[1]-=.19*run;target[2]+=(.185+step*.35)*run}
   if(foe){
-   let reach=charge?1:wind?.1:foe.alert?.69:.28
+   let reach=charge?1:wind?.1:foe.checking?.38:foe.alert?.69:.28
    target[1]=shoulder[1]-.54*reach+step*.34
    target[2]=shoulder[2]-.51+.49*reach+j*.083+.055*Math.sin(t+2*j)
    target[0]+=j*((wind?.2:.025)+.15*stumble)
@@ -1068,6 +1161,10 @@ function poseRig(hero,foe,m,x,angle){
   }else if(hero){
    let guard=clamp01((g.guard||0)+roll)
    target=mix3(target,[j*.21,shoulder[1]-.31,shoulder[2]+.045],guard)
+   if(j===1&&castAge<.33){
+    target=mix3(target,[.31,shoulder[1]+.22,shoulder[2]+.32],castBack)
+    target=mix3(target,[.15,shoulder[1]-.52,shoulder[2]+.18],releaseArm)
+   }
    if(shovePose)target=mix3(target,[j*.185,shoulder[1]-.59,shoulder[2]+.04],shovePose)
    if(j===hand)target=mix3(target,[.061*j,shoulder[1]-.601,shoulder[2]+.039],hit)
   }
@@ -1225,14 +1322,15 @@ if(g?.night){
  let [a,b,r]=project(26,5.38,1.58);if(r>0&&r<370)glow(a,b,r*.4,'rgba(255,75,31,'+(.33+.28*blink)+')')
 }
 if(!home&&mode=='play'){if(path.length){c.fillStyle='#ffda96';for(let i=0;i<path.length;i+=2){let [x,y]=project(...path[i],.32);if(x>=0&&y>=0){c.beginPath();c.arc(x,y,3.5,0,Math.PI*2);c.fill()}}}
-let i=goal(),mark=g.escape?[-8,-5.9,'DINER']:g.pin!=null?districts[g.pin]:dist(g.p,[0,0])>38?[...crate(),g.found[here().key]?'CACHE ✓':'CACHE']:points[i]
+let i=goal(),mark=g.infiltrate?[8,-5.9,'CLINIC']:g.escape?[-8,-5.9,'DINER']:g.pin!=null?districts[g.pin]:dist(g.p,[0,0])>38?[...crate(),g.found[here().key]?'CACHE ✓':'CACHE']:points[i]
  if(g.pin!=null&&dist(g.p,mark)<4)g.pin=null
  c.fillStyle='#0d1718';c.fillRect(18,103,109,7);c.fillStyle=g.stam<22?'#ed7353':'#85d2b0';c.fillRect(20,105,g.stam*1.05,3)
- if(mark&&(!g.drill||g.escape)){
+ if(mark&&(!g.drill||g.escape||g.infiltrate)){
  let [x,z,n]=mark,dx=x-g.p[0],dz=z+(mark===points[i]&&i<4?3:0)-g.p[1],ang=Math.atan2(dx*co-dz*si,-dx*si-dz*co)
  let u=cw*.5,w=ch<500?124:Math.max(132,Math.min(154,ch*.18))
  c.fillStyle='#112021ed';c.fillRect(u-82,w-18,164,28);c.save();c.translate(u-53,w-4);c.rotate(ang);text('↑',0,6,20,'#ffbd82');c.restore();text(n+' '+Math.round(Math.hypot(dx,dz))+'m',u+7,w,13,'#ffc385')
 }
+stoneMarker()
 if(g.wound>0){c.strokeStyle='rgba(192,39,22,'+g.wound+')';c.lineWidth=38;c.strokeRect(0,0,cw,ch)}
 if(g.flash>0){c.strokeStyle='#ffdc99';c.lineWidth=2;for(let j=0;j<4;j++){
  let x=j%2?1:-1,y=j<2?1:-1;c.beginPath();c.moveTo(cw/2+x*6,ch/2+y*6);c.lineTo(cw/2+x*14,ch/2+y*14);c.stroke()
@@ -1253,7 +1351,8 @@ for(let f of g.foes)if(f.hp&&dist(f.p,g.p)<11){
   text(timing?'↔':'!',a,b+6,18,timing?'#ffd28a':'#ffe3b6')
  }else if(f.exposed>g.t){
   c.beginPath();c.strokeStyle='#ffd28a';c.lineWidth=3;c.arc(a,b,10,-Math.PI/2,-Math.PI/2+6.283*(f.exposed-g.t)/.59);c.stroke()
- }else if(f.alert)text('!',a,b,18,'#ffa964')
+ }else if(f.checking||f.search)text('?',a,b,18,'#99edce')
+ else if(f.alert)text('!',a,b,18,'#ffa964')
 }}
 let indoors=g&&sites.some(s=>Math.abs(s[0]-g.p[0])<2.84&&Math.abs(s[1]-g.p[1])<2.84)
 let rain=indoors?0:home?.53:g.night?.23:g.rest?.12:g.stage>=1&&g.stage<3?1:.35;if(wind)wind.gain.value=linePlayer&&!linePlayer.paused?.012:.025+rain*.05;c.strokeStyle='#c0e9ef38';c.lineWidth=.85;c.beginPath();for(let i=1;i<cw*rain*.65;i++){let y=(i*347.94+clock*(380+i%9*21))%(ch+32),x=(i*143.7-y*.25+cw*2)%cw;c.moveTo(x,y);c.lineTo(x-3,y+13)}c.stroke();requestAnimationFrame(frame)}
@@ -1407,7 +1506,7 @@ let boom=4.1,breath=0
 try{boom=Math.max(2.8,Math.min(7,Number(localStorage.getItem('absent-boom'))||4.1))}catch{}
 function zoom(d){boom=Math.max(2.8,Math.min(7,Math.round((boom+d)*10)/10));try{localStorage.setItem('absent-boom',boom)}catch{};notice('Camera · '+boom.toFixed(1)+' m')}
 function resetMotion(){
- g.evade=g.swing=g.cool=g.brace=g.plant=g.buffer=g.guardUntil=0
+ g.stone=null;g.stoneReady=0;g.noise=0;g.lure=null;g.evade=g.swing=g.cool=g.brace=g.plant=g.buffer=g.guardUntil=0
  g.wound=g.flash=g.blend=g.jog=g.speed=0
  g.palms=g.impact=g.counter=false
  g.queue=g.lock=g.focusId=null
@@ -1509,7 +1608,7 @@ function connect(){
  const counter=g.counter&&f.id===g.lock
  if(counter){g.counters=(g.counters||0)+1;note(90,.17,.08)}
  g.focusId=f.id;g.guardUntil=g.t+.92
- f.exposed=f.slip=0
+ f.checking=false;f.search=null;f.exposed=f.slip=0
  f.hp=counter?0:f.hp-1;f.wait=.54;f.force=counter?32:18;f.wind=0;f.charge=0;f.push=[dx/d,dz/d];f.recoil=.22
  f.alert=6;f.seen=g.p.slice();g.flash=.105;g.hits=(g.hits||0)+1
  if(!f.hp)f.fall=.51
@@ -1529,7 +1628,7 @@ function repel(){
   if(!f.hp||d>1.68||!reachClear(f))continue
   const a=Math.atan2(g.p[0]-f.p[0],g.p[1]-f.p[1])
   if(Math.abs(angleGap(a,g.attackDir))>1.19)continue
-  f.exposed=f.slip=0;f.push=[-Math.sin(a),-Math.cos(a)];f.force=55;f.recoil=.22;f.wind=f.charge=f.react=0
+  f.checking=false;f.search=null;f.exposed=f.slip=0;f.push=[-Math.sin(a),-Math.cos(a)];f.force=55;f.recoil=.22;f.wind=f.charge=f.react=0
   f.wait=.87;f.alert=5;f.seen=g.p.slice()
   fx('impact',f)
  }
@@ -1572,7 +1671,7 @@ function detour(a,b){
  return best.p.slice()
 }
 function infected(f,dt){
- f.moving=false;f.wait=Math.max(0,f.wait-dt)
+ f.moving=false;f.visiblePlayer=false;f.wait=Math.max(0,f.wait-dt)
  if(f.recoil>0){
   // Integrate the triangular recoil envelope through its last partial frame.
   const next=Math.max(0,f.recoil-dt)
@@ -1587,6 +1686,10 @@ function infected(f,dt){
  let front=-(dx*Math.sin(f.angle)+dz*Math.cos(f.angle))>d*(f.alert?-.08:.32)
  let sees=d<(g.quiet?5.3:12.8)&&(front||d<1.5)&&sight(f.p,g.p)
  let hears=walking&&d<(g.quiet?1.25:running()?15:4.5)
+ const sound=f.sound
+ f.sound=null
+ if(g.infiltrate&&sees)g.spotted=true
+ f.visiblePlayer=sees
  let prior=f.alert
  if(sees||hears){
   if(sees&&!prior)for(const other of g.foes){
@@ -1594,12 +1697,27 @@ function infected(f,dt){
     other.seen=f.p.slice();other.alert=3.6;other.react=.48
    }
   }
-  f.seen=g.p.slice();f.alert=5.5;f.search=null
+  if(f.checking)f.way=null
+  f.checking=false;f.seen=g.p.slice();f.alert=5.5;f.search=null
  }
- else if(g.noise>0&&g.lure&&dist(f.p,g.lure)<(g.swing?12:18)){f.seen=g.lure.slice();f.alert=6;f.search=null}
+ else if(sound){
+  f.seen=sound;f.alert=7;f.search=f.way=null;f.checking=true
+  f.react=.18+f.id*.04
+ }
+ else if(g.noise>0&&g.lure&&dist(f.p,g.lure)<(g.swing?12:18)){f.seen=g.lure.slice();f.alert=6;f.search=null;f.checking=false}
  else f.alert=Math.max(0,f.alert-dt)
  if(!prior&&f.alert){fx('snarl',f);f.react=.25}
- if(f.react>0){f.react-=dt;return}
+ if(!f.alert){
+  if(f.checking&&dist(f.p,f.home)>3.2){f.returning=true;f.way=null}
+  f.checking=false;f.search=null
+ }else f.returning=false
+ if(f.react>0){
+  if(f.checking){
+   const goal=Math.atan2(f.p[0]-f.seen[0],f.p[1]-f.seen[1])
+   f.angle+=angleGap(goal,f.angle)*(1-Math.exp(-dt*10))
+  }
+  f.react-=dt;return
+ }
  if(f.wind>0){
   f.wind=Math.max(0,f.wind-dt)
   if(!f.wind)f.charge=.19
@@ -1624,7 +1742,8 @@ function infected(f,dt){
  if(d<1.57&&sees&&g.grace<=0&&!g.evade&&reachClear(f)){
   f.angle=Math.atan2(-dx,-dz);f.wind=[.44,.34,.57,.48][f.id];fx('snarl',f);return
  }
- let a=g.t*.29+f.id*2.2,target=f.alert?f.seen:[f.home[0]+3*Math.cos(a),f.home[1]+3*Math.sin(a)]
+ if(f.returning&&dist(f.p,f.home)<.75)f.returning=false
+ let a=g.t*.29+f.id*2.2,target=f.alert?f.seen:f.returning?f.home:[f.home[0]+3*Math.cos(a),f.home[1]+3*Math.sin(a)]
  // Runners peel away from the pack while they have visual contact.
  if(sees&&f.id%2&&d>2.3&&d<9){
   let k=(f.id===1?1:-1)*Math.min(1.95,(d-2.3)*.8)/d
@@ -1641,10 +1760,10 @@ function infected(f,dt){
   if(f.search)target=f.search
  }
  if(dist(f.p,target)<(sees?.92:.44)){
-  if(f.search)f.angle=f.bearing+1.1*Math.sin(f.alert*2)
+  if(f.search)f.angle+=angleGap(f.bearing+1.1*Math.sin(f.alert*2),f.angle)*(1-Math.exp(-dt*4))
   return
  }
- if(f.alert&&!sight(f.p,target)){
+ if((f.alert||f.returning)&&!sight(f.p,target)){
   if(!f.way||g.t>=f.replan||dist(f.p,f.way)<.28){
    f.way=detour(f.p,target);f.replan=g.t+.6
   }
@@ -1652,7 +1771,12 @@ function infected(f,dt){
  }else f.way=null
  let heading=Math.atan2(f.p[0]-target[0],f.p[1]-target[1])
  f.angle+=angleGap(heading,f.angle)*Math.min(1,dt*(f.alert?12:4))
- let speed=dt*(f.alert?(f.search&&!sees?1.26:[2.65,4.18,2.66,3.32][f.id]):.63)
+ let speed=dt*(f.alert?(f.search&&!sees?1.26:f.checking?2.45:[2.65,4.18,2.66,3.32][f.id]):.63)
+ if(f.checking||f.returning){
+  const turn=angleGap(heading,f.angle)
+  speed*=Math.max(0,Math.cos(turn))
+  heading=f.angle+turn*.65
+ }
  let old=f.p.slice()
  let vx=-Math.sin(heading),vz=-Math.cos(heading)
  // Step to an open shoulder when an ally is already taking the direct line.
@@ -1674,6 +1798,7 @@ function infected(f,dt){
  f.motion=(f.motion||0)+travel*5.71;f.moving=travel>.001
 }
 function live(dt){
+ flyStone()
  // Integrate a distance curve, including fractional start and end frames.
  // Queued dodges begin after the current simulated interval.
  const before=g.evade
@@ -1710,6 +1835,11 @@ function live(dt){
  if(g.stam<25&&clock>breath){note(89,.25,.024);breath=clock+.73}
  if(!g.drill&&dist(g.p,g.foes[0].home)>54)spawn()
  for(let f of g.foes){infected(f,dt);f.blend=(f.blend||0)+((f.moving?1:0)-(f.blend||0))*Math.min(1,dt*14);if(mode!=='play')return}
+ if(g.infiltrate){
+  if(g.spotted||g.hits)score(false)
+  else if(nearby()===1&&g.p[1]<=-5.76)score(true)
+  return
+ }
  if(g.escape){
   if(nearby()===0&&g.p[1]<=-5.76)score(true)
   return
@@ -1718,6 +1848,16 @@ function live(dt){
 }
 function training(n){
  g={drill:n,p:[0,0],name:'Practice',job:0,coat:0,hp:3,kits:0,parts:0,stage:0,quiet:false,events:[],noise:0,grace:0,t:0}
+ if(n===5){
+  g.infiltrate=true;g.ready=true;g.quiet=true;g.low=1;g.p=[0,1.25]
+  yaw=facing=gaitAngle=0;pitch=.19;spawn()
+  g.foes=g.foes.slice(0,2)
+  g.foes.forEach((f,i)=>{
+   f.p=i?[7.85,-3.8]:[4.2,-3.4];f.home=f.p.slice()
+   f.angle=Math.atan2(f.p[0]-g.p[0],f.p[1]-g.p[1])
+  })
+  return play()
+ }
  if(n===4){
   // A movement drill. Wake the nearer pair first. The rest hunt from their own senses.
   g.escape=true;g.ready=true;g.night=true;g.since=0;g.p=[18,0];g.grace=1
@@ -1735,11 +1875,12 @@ function training(n){
  play()
 }
 function drillOptions(){
- return [['One infected',()=>training(1)],['Three infected',()=>training(3)],['Breakaway · Run to the diner',()=>training(4)],['Title',menu]]
+ return [['One infected',()=>training(1)],['Three infected',()=>training(3)],['Breakaway · Run to the diner',()=>training(4)],['Hush · Slip into the clinic',()=>training(5)],['Title',menu]]
 }
 function score(win){
- const title=!win?'Overrun':g.escape?'Inside the diner':'Street clear'
+ const title=g.infiltrate?(win?'Inside unseen':'Spotted'):!win?'Overrun':g.escape?'Inside the diner':'Street clear'
  let summary=g.t.toFixed(1)+' seconds · '+(g.hits||0)+(g.hits===1?' strike landed · ':' strikes landed · ')+g.hp+(g.hp===1?' heart left':' hearts left')
+ if(g.infiltrate)summary+='<br>'+(win?'Stones thrown · '+(g.tosses||0):'Toss a stone down the road. Wait for the guards to turn, then sneak right.')
  if(g.counters)summary+='<br>Clean counters · '+g.counters
  if(win&&g.escape){
   const killed=g.foes.filter(f=>!f.hp).length
@@ -1748,9 +1889,19 @@ function score(win){
  show('result','<small>Practice · No campaign changes</small><h2>'+title+'</h2><p>'+summary+'</p>',[['Retry',()=>training(g.drill)],...drillOptions()])
 }
 function practice(){
- show('practice','<small>Independent of your save</small><h2>Street drills</h2><p>When the red ring shows ↔, dodge sideways, release the stick and tap the gold Counter button. You can also strike twice, shove or backstep.</p><p><b>Breakaway</b> · Four infected. Reach the diner after dark. You can win without a kill.</p>',drillOptions())
+ show('practice','<small>Independent of your save</small><h2>Street drills</h2><p>When the red ring shows ↔, dodge sideways, release the stick and tap the gold Counter button. You can also strike twice, shove or backstep.</p><p><b>Breakaway</b> · Four infected. Reach the diner after dark. You can win without a kill.</p><p><b>Hush</b> · Throw a stone down the road. When the infected turn, sneak right to the clinic.</p>',drillOptions())
 }
 function actors(){
+ if(g.stone&&!g.stone.landed&&g.t>=g.stone.start){
+  const s=g.stone,u=clamp01((g.t-s.start)/s.flight)
+  const x=s.from[0]+(s.p[0]-s.from[0])*u,z=s.from[1]+(s.p[1]-s.from[1])*u
+  const height=.18+1.02*(1-u)+4.9*s.flight**2*u*(1-u)
+  oval(x,z,height,.07,.055,.052,0xdfdac0,5)
+ }
+ if(g.infiltrate){
+  box(8,-4.54,2.12,1.88,.1,.065,0x93ffcb)
+  for(const x of [7.11,8.89])box(x,-4.54,.17,.08,.08,2,0x93ffcb)
+ }
  if(g.escape&&dist(g.p,[-8,-4.6])<32){
   for(let x of [-8.89,-7.11]){
    box(x,-4.6,.18,.08,.08,1.96,0x674d2e)
@@ -1826,7 +1977,7 @@ function disperse(x,z){
  if(f){
   let p=freeSpot(x,z,g.foes.filter(h=>h!==f&&h.hp).map(h=>h.p))
   f.p=p;f.home=p.slice();f.alert=f.wind=f.charge=f.wait=f.react=f.exposed=f.slip=f.recoil=0
-  f.way=f.seen=f.search=null
+  f.checking=f.returning=f.visiblePlayer=false;f.sound=f.way=f.seen=f.search=null
  }
  g.grace=6
 }
