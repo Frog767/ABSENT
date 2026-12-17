@@ -1404,3 +1404,56 @@ run(`{
  menu()
 }`)
 console.log('Northern road crossings, bus cover, nine journal bearings, interrupted searches and separate bag inventory passed')
+
+run(`{
+ const before=JSON.stringify(read())
+ function pick(label){
+  const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(o=>o[2].startsWith(label))
+  if(!row||!actions[row[1]])throw Error(label+' unavailable '+ui.innerHTML)
+  actions[row[1]]()
+ }
+ function setup(k){
+  create(true);start(true);diner();pick('Kitchen garden')
+  if(actions[1]||g.free.bed)throw Error('free build')
+  g.scrap=2;g.water=3;kitchen();pick('Build tray');pick('Plant '+k)
+  if(g.scrap!==1||g.free.bed.due)throw Error('build cost')
+ }
+ setup('cress')
+ pick('Water tray');wetBed()
+ if(g.water!==2||!read(wildSlot).free.bed.due)throw Error('double watering')
+ g.foes.forEach(f=>f.hp=0);diner();pick('Sleep 8')
+ if(g.free.bed.stage!==1||g.free.bed.due)throw Error('sleep timing')
+ g.free.filter=true;advanceField(168)
+ if(g.free.bed.due!==1560||g.free.store.water!==2)throw Error('shared rain')
+ save();menu();actions[0]();advanceField(480)
+ if(g.free.bed.portions!==2)throw Error('missed harvest')
+ g.thirst=45;g.hunger=60;kitchen();pick('Eat fresh')
+ if(g.thirst!==33||g.hunger!==20||g.free.bed.portions!==1||actions[2])throw Error('fresh portion')
+ advanceField(1439.99)
+ if(!g.free.bed.portions)throw Error('early spoilage')
+ advanceField(.02)
+ if(g.free.bed.crop||g.food!==1||!g.events.at(-1).includes('spoiled'))throw Error('late spoilage')
+ setup('pea shoots')
+ pick('Water tray');advanceField(720);kitchen();pick('Water tray')
+ advanceField(720);kitchen();pick('Water tray');advanceField(720)
+ if(g.free.bed.portions!==4||g.water)throw Error('shoot yield')
+ kitchen();pick('Seal 1 tin');preserveCrop()
+ if(g.free.store.food!==1||g.free.bed.portions!==2||g.scrap)throw Error('tin accounting')
+ g.hp=1;hurt();actions[0]()
+ if(g.free.bed.portions!==2||!g.legacy)throw Error('lost bed')
+ for(const key of [false,true])for(const spare of [1,2])for(const off of [false,true]){
+  setup('cress');const b=g.free
+  b.helped=true;b.store.scrap=spare;b.store.food=1;b.store.water=2
+  roundPlan();pick('Leave June');kitchen();pick('Let June')
+  if(!key){roundPlan();pick('Take back');roundPlan();pick('Leave June')}
+  if(key&&off){kitchen();pick('Stop June')}
+  b.minutes=500;b.bed.stage=1;b.bed.due=1920
+  advanceField(1420)
+  const seal=key&&spare===2&&!off
+  if(b.store.scrap!==spare-Number(seal)||b.store.food!==1+Number(seal)||!!b.trip===seal||g.scrap!==1)throw Error('key, reserve or dispatch order')
+  if(seal&&b.bed.crop)throw Error('sealed twice')
+  menu()
+ }
+ if(JSON.stringify(read())!==before)throw Error('changed story slot')
+}`)
+console.log('Kitchen garden, sleep, rain, reload, expiry, fresh portions, sealing, succession, permission and morning dispatch passed')

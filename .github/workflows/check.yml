@@ -1,4 +1,4 @@
-name: Playtest Red Canvas and county routes
+name: Playtest First Cut and county routes
 on:
   push:
     branches: [pulse-05]
@@ -215,6 +215,40 @@ jobs:
               assert ev("mode==='pack' && read(wildSlot).water===7 && !scouting && !fingers.size && stick.id===null")
               tap('Resume')
               assert ev("mode==='play' && gl.getError()===0")
+              # Kitchen garden. Hand-water, let evening rain finish, then leave
+              # the crop overnight with June. Cross dawn without having to wait.
+              ev("""()=>{
+                create(true);start(true);g.free.helped=true;g.free.roundsOn=true
+                g.scrap=2;g.water=1;g.free.store.scrap=2
+                g.foes.forEach(f=>f.hp=0)
+                diner()
+              }""")
+              tap('Kitchen garden')
+              tap('Build tray')
+              tap('Plant cress')
+              tap('Water tray')
+              assert ev("g.water===0 && g.scrap===1 && g.free.bed.stage===0")
+              tap('Let June seal')
+              tap('Back to diner')
+              tap('Sleep 8')
+              assert ev("g.free.bed.stage===1 && !g.free.bed.due")
+              ev("()=>{advanceField(700);diner()}")
+              tap('Kitchen garden')
+              assert ev("g.free.bed.portions===2 && read(wildSlot).free.bed.tend")
+              pg.add_style_tag(content='.kitchen button,.kitchen p{font-size:19px!important}')
+              assert ev("document.querySelector('.panel').scrollWidth<=document.querySelector('.panel').clientWidth")
+              pg.screenshot(path='kitchen'+str(w)+'.png')
+              tap('Back to diner')
+              tap('Step away')
+              ev("""()=>{
+                g.foes.forEach(f=>f.hp=0)
+                g.p=[-6,-2.3];yaw=0;pitch=.35
+                if(!third)toggleView()
+                hud()
+              }""")
+              pg.screenshot(path='crop'+str(w)+'.png')
+              ev("()=>{advanceField(320);save()}")
+              assert ev("!g.free.bed.crop && g.free.store.food===1 && g.free.store.scrap===1 && gl.getError()===0")
               assert not errors,errors
               print("Sound and touch passed",w)
               pg.close()

@@ -119,6 +119,17 @@
 }
 .journal .choices button{min-height:46px;touch-action:pan-y}
 @media(min-width:600px){.journal .choices{grid-template-columns:1fr 1fr}}
+.kitchen .panel,.diner .panel{border-top:2px solid #a7b77f;overflow-wrap:anywhere}
+.kitchen .choices button,.diner .choices button{min-height:46px;touch-action:pan-y;padding:10px 12px;font-size:14px}
+.kitchen strong{color:#c3db98}
+.kitchen p,.diner p{margin:10px 0}
+@media(min-width:360px){.diner .choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:520px) and (min-width:620px){
+ .kitchen .panel,.diner .panel{width:min(900px,100%);display:grid;grid-template-columns:2fr 3fr;column-gap:18px;align-items:start}
+ .kitchen .panel>*,.diner .panel>*{grid-column:1}
+ .kitchen .panel>.choices,.diner .panel>.choices{grid-column:2;grid-row:1/8}
+ .kitchen h2,.diner h2{font-size:26px;margin:4px 0}
+}
 </style></head><body><canvas id="world"></canvas><canvas id="fx"></canvas><div id="shade"></div><div id="stick" aria-label="Movement joystick" hidden><div id="nub"></div></div><main id="ui"></main>
 <script>
 'use strict'
@@ -842,7 +853,7 @@ function linesFor(t,s){
  default:return []
  }
 }
-function show(m,html,buttons=[],after=''){scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.8.5 · RED CANVAS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.8.6 · FIRST CUT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2749,9 +2760,12 @@ function advanceField(minutes,effort=1){
  if(minutes>=1){b.hold=null;delete b.watch}
  while(b.minutes<end){
   const nextCheck=b.roundsOn?(Math.floor((b.minutes-480)/1440)+1)*1440+480:Infinity
-  const cut=Math.min(end,nextCheck,b.trip?.back>b.minutes?b.trip.back:Infinity,b.nextRain>b.minutes?b.nextRain:Infinity)
+  const cut=Math.min(end,nextCheck,b.bed?.due>b.minutes?b.bed.due:Infinity,b.trip?.back>b.minutes?b.trip.back:Infinity,b.nextRain>b.minutes?b.nextRain:Infinity)
   fieldSlice(cut-b.minutes,effort,minutes<1,cut)
-  if(cut===nextCheck)morningRound()
+  if(cut===nextCheck){
+   if(b.bed?.tend&&b.helped&&!b.trip&&b.store.scrap>1&&b.bed.portions>=2)preserveCrop(true)
+   morningRound()
+  }
  }
  if(!minutes)fieldSlice(0,effort,false,end)
 }
@@ -2769,7 +2783,9 @@ function fieldSlice(minutes,effort,walkingTime,end){
  g.night=h<360||h>=1110
  g.thirst=Math.min(100,g.thirst+minutes*.105*effort)
  g.hunger=Math.min(100,g.hunger+minutes*.078*effort)
+ if(b.bed?.due&&b.minutes>=b.bed.due)growBed()
  if(b.minutes>=b.nextRain){
+  if(b.bed?.crop&&!b.bed.due)wetBed(true)
   b.nextRain+=1440
   if(b.filter){s.water+=2;fieldLog('Rain filled two bottles at the diner.')}
  }
@@ -2838,7 +2854,7 @@ function fieldAction(){
 }
 function fieldPack(){
  const b=g.free
- show('pack','<small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>Field pack</h2>'+fieldSummary()+'<p>'+(heavy()?'Heavy load drains sprint stamina faster. ':'')+runStatus(b)+'</p>',[
+ show('pack','<small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>Field pack</h2>'+fieldSummary()+'<p>'+(heavy()?'Heavy load drains sprint stamina faster. ':'')+runStatus(b)+(b.bed?.crop?'<br>'+bedState():'')+'</p>',[
  ['Resume',play],['Eat',g.food&&g.hunger>=1?()=>{g.food--;g.hunger=Math.max(0,g.hunger-65);play()}:null],
  ['Drink',g.water&&g.thirst>=1?()=>{g.water--;g.thirst=Math.max(0,g.thirst-65);play()}:null],
  ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],
@@ -2962,6 +2978,7 @@ function roundPlan(){
  show('rounds','<small>Red Pine · Locker key</small><h2>Morning runs</h2><p>“At eight I’ll check what we’re low on. If we’ve got spare tins or water, I can take one for the road. I’ll leave the last one.”</p><p>June goes once a day, only for a shortage. She checks for dressings first if you’re hurt. Your pack stays yours. A run takes 90 minutes.</p><p>Locker · '+inventory(b.store)+'</p>',[
   [b.roundsOn?'Take back the key':'Leave June the key',()=>{
    b.roundsOn=!b.roundsOn
+   if(!b.roundsOn&&b.bed)b.bed.tend=false
    fieldLog(b.roundsOn?'June has the locker key for 08:00 runs.':'You took back the locker key. Current trips will finish.')
    save();diner()
   }],['Back to diner',diner]])
@@ -3061,6 +3078,85 @@ function investigatePorch(f){
  return porchStep.slice()
 }
 
+// A wet tray grows for one interval. A dry one waits. A ripe one
+// keeps the same expiry even when the player eats a single portion.
+const seeds={
+ cress:{name:'Cress',interval:480,stages:2,yield:2,meal:40},
+ pea:{name:'Pea shoots',interval:720,stages:3,yield:4,meal:55}
+}
+function bedState(){
+ const b=g.free,r=b.bed
+ if(!r?.crop)return r?'Ready to plant':'Unbuilt'
+ const c=seeds[r.crop],left=Math.ceil(r.due-b.minutes)
+ const duration=Math.floor(left/60)+'h '+left%60+'m'
+ return c.name+' · '+(r.portions?r.portions+' fresh · spoils in '+duration:
+  r.due?'Growing '+(r.stage+1)+'/'+c.stages+' · '+duration:'Dry · water '+(r.stage+1)+'/'+c.stages)
+}
+function wetBed(rain=false){
+ const b=g.free,r=b.bed
+ if(!r?.crop||r.due||(!rain&&g.water<1))return
+ if(!rain)g.water--
+ r.due=b.minutes+seeds[r.crop].interval
+ fieldLog((rain?'Rain watered the ':'You watered the ')+seeds[r.crop].name.toLowerCase()+'.')
+}
+function clearBed(){
+ const b=g.free
+ b.bed={tend:b.bed.tend}
+}
+function growBed(){
+ const r=g.free.bed,c=seeds[r.crop]
+ if(r.portions){
+  fieldLog(c.name+' spoiled at Red Pine. The tray is ready to replant.')
+  clearBed()
+ }else if(++r.stage===c.stages){
+  r.portions=c.yield;r.due+=1440
+  fieldLog(c.name+' ready at Red Pine. Eat or preserve within a day.')
+ }else{
+  r.due=null
+  fieldLog(c.name+' needs water again.')
+ }
+}
+function preserveCrop(auto=false){
+ const b=g.free,r=b.bed,source=auto?b.store:g
+ if(!(r?.portions>=2&&source.scrap>(auto?1:0)))return
+ source.scrap--;r.portions-=2;b.store.food++
+ fieldLog((auto?'June used spare locker scrap':'You used scrap from your pack')+' to seal two portions of '+seeds[r.crop].name.toLowerCase()+'. One tin went into the locker.')
+ if(!r.portions)clearBed()
+}
+function kitchen(){
+ const b=g.free,r=b.bed
+ const buttons=[['Back to diner',diner]]
+ const add=(label,allowed,act)=>buttons.push([label,allowed?()=>{act();save();kitchen()}:null])
+ let tip=''
+ if(!r){
+  tip='Bend a broken shelf into a growing tray. June saved seeds in the pantry. Water by hand or wait for the 18:00 rain.'
+  add('Build tray · 1 scrap',g.scrap>=1,()=>{if(!b.bed&&g.scrap>=1){g.scrap--;b.bed={};fieldLog('You fitted a growing tray outside the diner.')}})
+ }else if(!r.crop){
+  tip='Each watering starts one stage. Dry seeds wait for rain or a bottle. Eat within 24 hours of ripening or seal two portions into a tin.'
+  for(const [k,c] of Object.entries(seeds))add('Plant '+c.name.toLowerCase()+' · '+c.stages+' × '+c.interval/60+'h · '+c.yield+' portions',true,()=>{
+   if(r===b.bed&&!r.crop){r.crop=k;r.stage=0;fieldLog('You planted '+c.name.toLowerCase()+' at Red Pine.')}
+  })
+ }else if(r.portions){
+  const c=seeds[r.crop]
+  tip='Eat here or put a sealed tin in the shared locker. Unused greens spoil together.'
+  add('Eat fresh · −'+c.meal+' hunger / −12 thirst',g.hunger>=1||g.thirst>=1,()=>{
+   if(r!==b.bed||!r.portions)return
+   g.hunger=Math.max(0,g.hunger-c.meal);g.thirst=Math.max(0,g.thirst-12)
+   if(!--r.portions)clearBed()
+  })
+  add('Seal 1 tin · 2 portions + 1 scrap',r.portions>=2&&g.scrap>=1,()=>preserveCrop())
+ }else{
+  tip=r.due?'Soil is damp. Check the timer in your pack.':'The 18:00 rain waters a dry tray, even without a filter.'
+  if(!r.due)add('Water tray · 1 bottle',g.water>=1,()=>wetBed())
+ }
+ if(r&&b.helped){
+  tip+='<br><br>With the locker key and permission, June can seal one tin at 08:00 before leaving. She keeps the last scrap.'
+  add(r.tend?'Stop June sealing tins':b.roundsOn?'Let June seal tins':'Give June the key under Morning runs',r.tend||b.roundsOn,()=>{
+   r.tend=!r.tend;fieldLog(r.tend?'June may preserve greens at 08:00.':'You took over preserving greens.')
+  })
+ }
+ show('kitchen','<small>Red Pine · '+time()+'</small><h2>Kitchen garden</h2><p><strong>'+bedState()+'</strong></p><p>'+tip+'</p><p>Pack · '+g.water+' water · '+g.scrap+' scrap<br>Locker · Meals '+b.store.food+' · '+b.store.scrap+' scrap<br>Hunger '+Math.floor(g.hunger)+'% · Thirst '+Math.floor(g.thirst)+'%</p>',buttons)
+}
 function diner(){
  const b=g.free,s=b.store
  const line=b.trip?runStatus(b):b.note||'“I can make a supply run if you spare a meal or a bottle. I’ll bring back what we need.”'
@@ -3077,7 +3173,7 @@ function diner(){
   resetMotion();advanceField(480);g.stam=100;g.tired=0;g.grace=5;spawn();fieldLog('You woke to fresh tracks outside.');save();diner()
  }:null],['Open pack',fieldPack],
  ['Porch light · '+(b.porch==null?'Unwired':b.porch?porchOn(b)?'On':'Auto':'Off'),()=>porchMenu(b)],
- ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[])])
+ ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),['Kitchen garden · '+bedState(),kitchen]])
 }
 // Low-cost geometry on the existing lid. No additional draw calls or icons.
 function cacheDetails(x,z,a){
@@ -3146,6 +3242,18 @@ function dinerProps(){
    box(x,-4.48,2.01,.21,.18,.34,lit?0xffd989:0x786f58)
    box(x,-4.48,1.96,.26,.23,.055,0x373431)
    for(const side of [-.079,.079])box(x+side,-4.38,2,.023,.023,.36,0x413d33)
+  }
+ }
+ // Reuse the solid strip under the east diner window.
+ if(b.bed){
+  const r=b.bed,x=-5.91,z=-4.75
+  box(x,z,.15,1.27,.42,.54,0x564539)
+  box(x,z,.69,1.38,.52,.22,0x78847d)
+  box(x,z,.91,1.3,.46,.02,r.due?0x34281e:0x775338)
+  if(r.stage)for(let j=0;j<7;j++){
+   const px=x-.51+j*.17,h=.07+.07*r.stage+(j%3)*.021
+   box(px,z,.93,.035,.032,h,0x9ba45b)
+   for(const side of [-1,1])box(px+.047*side,z+side*.054,.88+h+.037*side,.107,.132,.065,r.portions?0x8fa947:0x507340)
   }
  }
  // A salvaged rain barrel and its copper line at the diner wall.
