@@ -1,0 +1,32 @@
+// Run with Node 20+ at the project root. Exercise the actual worker with a local cache double.
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict')
+const scope='https://frog767.github.io/ABSENT/',events={},files=new Map(),deleted=[]
+let offline=false,claimed=false
+const read=url=>fs.readFileSync(url.slice(scope.length))
+const version=fs.readFileSync('sw.js','utf8').match(/version=prefix\+'([^']+)'/)[1]
+const cache={async addAll(reqs){for(let req of reqs)files.set(req.url,new Response(read(req.url)))},async match(url){return files.get(url)?.clone()},async put(url,r){files.set(url,r.clone())}}
+const self={registration:{scope},skipWaiting(){},clients:{claim(){claimed=true}},addEventListener(type,cb){events[type]=cb}}
+const caches={open:async k=>cache,keys:async()=>['absent-blackwater-070','another-site','absent-blackwater-'+version],delete:async k=>deleted.push(k)}
+const fetch=async req=>{if(offline)throw Error('network disabled');return new Response('fresh copy',{headers:{'Content-Type':'text/html'}})}
+vm.runInNewContext(fs.readFileSync('sw.js','utf8'),{self,caches,fetch,Response,Request,URL})
+function fire(event,request){let pending;events[event]({request,waitUntil(p){pending=p},respondWith(p){pending=p}});return pending}
+;(async()=>{
+ await fire('install');assert.equal(files.size,34);await fire('activate');assert(claimed)
+ assert.deepEqual(deleted,['absent-blackwater-070'])
+ offline=true
+ const nav=url=>fire('fetch',{method:'GET',mode:'navigate',url})
+ assert.equal(await (await nav(scope+'?from=home')).text(),read(scope+'index.html').toString())
+ assert.equal(nav('https://frog767.github.io/'),undefined)
+ for(let i=0;i<29;i++){
+  const url=scope+'voices/'+i+'.mp3',mp3=read(url),n=mp3.length
+  assert(n>1000)
+  for(const [range,start,end] of [['0-1',0,2],['-25',n-25,n],['55-',55,n],['0-99999999',0,n],['99999999-',n,n],['45-11',n,n]]){
+   const r=await fire('fetch',new Request(url,{headers:{Range:'bytes='+range}}))
+   assert.equal(r.status,start===n?416:206)
+   assert.deepEqual(Buffer.from(await r.arrayBuffer()),mp3.subarray(start,end))
+  }
+ }
+ offline=false;await nav(scope);offline=true
+ assert.equal(await (await nav(scope+'index.html')).text(),'fresh copy')
+ console.log('Offline HTML, game-only caching, stale-cache cleanup, 174 MP3 range checks including invalid ranges, and refreshed HTML passed')
+})()

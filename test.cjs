@@ -1072,3 +1072,50 @@ run(`{
  menu()
 }`)
 console.log('Pinch and joystick coexistence, gesture cancellation, local injuries, specific treatment, old saves and succession passed')
+
+run(`{
+ const prior=JSON.stringify(read())
+ create(true);$('job').selectedIndex=0;start(true)
+ const b=g.free
+ if(b.porch!=null||porchOn(b))throw Error('unwired light')
+ g.scrap=1;g.parts=0;porchSwitch()
+ if(b.porch!=null||g.scrap!==1)throw Error('porch without fuse')
+ g.parts=1;porchMenu(b);actions[0]()
+ if(!b.porch||porchOn(b)||g.parts||g.scrap)throw Error('porch wiring')
+ for(const [m,lit] of [[359.99,true],[360,false],[1109.99,false],[1110,true],[1440,true],[1800,false]]){
+  if(porchOn(b,m)!==lit)throw Error('timer '+m)
+ }
+ b.minutes=1080;g.water=1;juneRun('water')
+ advanceField(30)
+ if(!g.night||!porchOn(b))throw Error('dusk')
+ advanceField(60)
+ if(b.store.food!==3||b.trip)throw Error('night delivery')
+ porchSwitch();porchSwitch()
+ if(!b.porch||g.parts||g.scrap)throw Error('switch')
+ b.minutes=1440+210;g.water=1;juneRun('water')
+ advanceField(480)
+ if(b.store.food!==7||b.trip||porchOn(b))throw Error('missed arrival while asleep')
+ b.minutes=2880+1100;g.water=1;juneRun('water');porchSwitch()
+ advanceField(90)
+ if(b.store.food!==10||b.trip||porchOn(b))throw Error('cut circuit')
+ porchSwitch();play();g.quiet=true;g.p=[-8,-8];walking=false
+ const f=g.foes[0]
+ Object.assign(f,{p:[-8,3],angle:Math.PI,alert:0})
+ if(investigatePorch(f))throw Error('looking away')
+ f.angle=0;f.alert=1
+ if(investigatePorch(f))throw Error('stole chase')
+ f.alert=0;f.p=[-8,8]
+ if(investigatePorch(f))throw Error('through garage')
+ f.p=[-8,3];infected(f,.02)
+ if(!f.checking||f.visiblePlayer||dist(f.seen,porchStep)>.001)throw Error('gave away survivor')
+ save();menu();actions[0]()
+ const other=g.foes[0]
+ other.alert=0;other.p=[-8,3];other.angle=0;other.sound=null
+ g.free.minutes=4321
+ if(!porchOn(g.free)||investigatePorch(other))throw Error('midnight repeat')
+ g.free.minutes=4320+1150
+ if(!investigatePorch(other))throw Error('next dusk')
+ if(JSON.stringify(read())!==prior)throw Error('story changed')
+ menu()
+}`)
+console.log('Porch switch, cost, timers, night deliveries, missed dawn, blocked sight, pursuit, midnight and reload passed')
