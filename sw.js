@@ -1,0 +1,54 @@
+// Keep the cache inside ABSENT. Other projects can share this Pages origin.
+const prefix='absent-blackwater-',version=prefix+'080-1'
+const local=path=>new URL(path,self.registration.scope).href
+const root=local('./'),shell=local('index.html')
+const clips=Array.from({length:29},(_,i)=>local('voices/'+i+'.mp3'))
+const files=['manifest.webmanifest','app-180.png','app-192.png','app-512.png'].map(local).concat(clips)
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(version)
+ // Install atomically. Never mark an incomplete download as ready.
+ await cache.addAll([shell,...files].map(url=>new Request(url,{cache:'reload'})))
+ await self.skipWaiting()
+})()))
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ await Promise.all((await caches.keys()).filter(k=>k.startsWith(prefix)&&k!==version).map(k=>caches.delete(k)))
+ await self.clients.claim()
+})()))
+async function navigation(request){
+ const cache=await caches.open(version)
+ try{
+  const response=await fetch(request,{cache:'no-cache'})
+  if(response.ok&&!response.redirected&&response.headers.get('content-type')?.includes('text/html')){
+   try{await cache.put(shell,response.clone())}catch{}
+   return response
+  }
+  return await cache.match(shell)||response
+ }catch{
+  return await cache.match(shell)||Response.error()
+ }
+}
+// Serve byte ranges from the complete saved MP3, including Safari's initial probe.
+async function resource(request,url){
+ const body=await (await caches.open(version)).match(url)
+ if(!body)return fetch(request)
+ const range=request.headers.get('range')
+ if(!range||!clips.includes(url))return body
+ const m=/^bytes=(\d*)-(\d*)$/i.exec(range.trim())
+ if(!m||!(m[1]||m[2]))return body
+ const bytes=await body.arrayBuffer(),size=bytes.byteLength
+ const first=m[1]?Number(m[1]):Math.max(0,size-Number(m[2]))
+ const last=m[1]&&m[2]?Math.min(size-1,Number(m[2])):size-1
+ if(first>last)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}})
+ return new Response(bytes.slice(first,last+1),{status:206,headers:{
+  'Content-Type':'audio/mpeg','Accept-Ranges':'bytes','Content-Length':String(last-first+1),
+  'Content-Range':'bytes '+first+'-'+last+'/'+size
+ }})
+}
+self.addEventListener('fetch',event=>{
+ const r=event.request
+ if(r.method!=='GET')return
+ const u=new URL(r.url)
+ u.search=''
+ if(r.mode==='navigate'&&(u.href===root||u.href===shell))event.respondWith(navigation(r))
+ else if(files.includes(u.href))event.respondWith(resource(r,u.href))
+})
