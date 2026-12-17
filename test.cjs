@@ -477,3 +477,30 @@ for(let id=0;id<4;id++)for(let x of [-4,-12]){
 menu()
 `)
 console.log('All four infected returned through the diner door to both sides of the building')
+
+run(`
+for(const hz of [40,60,90])for(const side of [-1,1])for(const perspective of [true,false]){
+ training(1)
+ third=perspective
+ const angle=third?0:Math.PI/4,f=g.foes[0]
+ f.p=[-Math.sin(angle)*3,-Math.cos(angle)*3];f.angle=angle+Math.PI
+ for(let i=0;i<hz*3&&!canSlip(f);i++)update(1/hz)
+ pad.onpointerdown(event(50+side*32,50));dodge();pad.onpointerup(event(50+side*32,50))
+ fight()
+ for(let i=0;i<hz*1.2&&mode==='play';i++)update(1/hz)
+ if(mode!=='result'||g.hp!==3||g.counters!==1||g.hits!==1)throw Error('early buffered counter '+hz)
+}
+third=true
+pinFoes([[2.36,0],[-1.15,0]])
+const closing=g.foes[0]
+closing.wait=0;closing.exposed=g.t+.59;closing.charge=.1;closing.angle=Math.PI/2
+g.cool=.01;fight();update(.02)
+if(!g.impact||g.lock!==1)throw Error('queued strike ignored available opponent')
+pinFoes([[2.36,0]])
+const rushing=g.foes[0]
+rushing.wait=0;rushing.exposed=g.t+.59;rushing.charge=.1;rushing.angle=Math.PI/2
+g.cool=.01;fight(Math.PI/2);update(.02)
+if(!g.impact||g.attackDir!==Math.PI/2||g.queue)throw Error('delayed explicit direction')
+menu()
+`)
+console.log('Buffered counters in both camera modes and immediate target selection passed')

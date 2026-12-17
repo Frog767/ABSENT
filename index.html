@@ -1622,6 +1622,16 @@ function targetForStrike(aim=null){
  }
  return choice
 }
+// A queued strike may recover one step before the rush enters counter range.
+// Only wait for the closing attacker if the player has no other valid target.
+function closingCounter(){
+ return g.foes.some(f=>{
+  if(!f.hp||!(f.exposed>g.t&&f.charge>0))return false
+  const x=f.p[0]-g.p[0],z=f.p[1]-g.p[1]
+  const travel=4.6*Math.min(.06,f.charge)
+  return Math.hypot(x-Math.sin(f.angle)*travel,z-Math.cos(f.angle)*travel)<=2.34&&reachClear(f)
+ })
+}
 function fight(aim=aimInput()){
  if(g.cool>.001)return bufferAction('strike',aim)
  if(g.stam<11)return notice('Catch your breath')
@@ -1880,8 +1890,12 @@ function live(dt){
   if(g.queue==='dodge'){
    if(!g.evade&&g.swing<=.245&&g.brace<=.23){g.queue=null;dodge(true)}
   }else if(!g.cool){
-   const action=g.queue==='shove'?shove:fight
-   g.queue=null;action(g.queuedAim??null)
+   if(g.queue==='strike'&&g.queuedAim==null&&g.buffer>.035&&closingCounter()&&!counterTarget(null)&&!targetForStrike()){
+    g.buffer=Math.min(g.buffer,.085)
+   }else{
+    const action=g.queue==='shove'?shove:fight
+    g.queue=null;action(g.queuedAim??null)
+   }
   }
  }
  g.thirst=Math.min(100,g.thirst+dt*.16);g.hunger=Math.min(100,g.hunger+dt*.095)
