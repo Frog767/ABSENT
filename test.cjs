@@ -732,17 +732,18 @@ run(`{
  for(let i=1;i<8;i++){
   g.p=points[i].slice(0,2)
   if(nearby()!==i)throw Error('location '+i)
-  interact()
+  play();g.foes.forEach(f=>f.wait=4);interact()
+  for(let j=0;j<80&&mode==='play';j++)update(.02)
   if(mode!=='loot')throw Error('search '+i)
   while(Object.values(g.free.stock[i]).some(Boolean))actions[0]()
   interact()
   if(actions.length!==1)throw Error('refill '+i)
  }
  if(!heavy())throw Error('pack weight')
- g.p=[-8,-7.1];diner();actions[3]()
+ g.p=[-8,-7.1];spawn();diner();actions[3]()
  if(!g.free.filter||g.scrap!==4)throw Error('filter')
  diner();actions[3]()
- if(g.free.minutes!==1002)throw Error('rest')
+ if(Math.abs(g.free.minutes-1012.22)>.05)throw Error('rest')
  advanceField(110);advanceField(1)
  if(!g.night||g.free.store.water!==2)throw Error('rain')
  advanceField(716);g.hp=2;g.free.store.kits=0
@@ -757,3 +758,62 @@ run(`{
  menu()
 }`)
 console.log('Open survival, 8 persistent caches, rain, scarcity, delayed aid, separate saves and succession passed')
+run(`{
+ const priorStory=JSON.stringify(read())
+ create(true);$('job').selectedIndex=0;start(true)
+ g.p=[8,-7]
+ g.foes.length=1
+ const lookout=g.foes[0]
+ lookout.home=[8,-2.4];lookout.p=lookout.home.slice();lookout.angle=Math.PI
+ lookout.wait=0;lookout.alert=0
+ interact()
+ for(let k=0;k<38;k++)update(.02)
+ if(!scouting||lookout.checking||lookout.alert||mode!=='play')throw Error('quiet search heard')
+ let bones=poseRig(true,null,false,g.p[0],0)
+ if(bones.length!==13||JSON.stringify(bones).includes('null'))throw Error('search rig')
+ keys.a=1;update(.02);keys={}
+ if(scouting||g.free.stock[1])throw Error('search followed player')
+ g.p=[8,-7];g.speed=0;interact();update(.02);fight();update(.02)
+ if(scouting||!g.swing)throw Error('search blocked Strike')
+ resetMotion();play();g.quiet=false
+ lookout.home=[8,-2.4];lookout.p=lookout.home.slice();lookout.angle=Math.PI;lookout.alert=0
+ interact()
+ let investigated=false;for(let j=0;j<37&&mode==='play';j++){update(.02);if(lookout.checking)investigated=true}
+ if(!investigated||!lookout.visiblePlayer||dist(lookout.seen,[8,-7])>.001||mode!=='loot')throw Error('noisy search')
+ actions[0]();actions.at(-1)()
+ if(g.kits!==1||g.free.stock[1].kits!==2)throw Error('cabinet')
+ lookout.p=[8,-5.9];lookout.visiblePlayer=true
+ travel(1)
+ if(!ui.innerHTML.includes('No time to leave'))throw Error('free travel under attack')
+ actions[0]();interact();hurt()
+ if(scouting||g.hp!==2)throw Error('wound did not cancel search')
+ g.foes[0].hp=0;interact();pack();play()
+ if(scouting)throw Error('stale search after pause')
+ g.p=crate();interact()
+ for(let j=0;j<80&&mode==='play';j++)update(.02)
+ if(mode!=='story'||g.found[here().key])throw Error('crate confirmation')
+ actions[0]()
+ if(!g.found[here().key])throw Error('crate missing')
+ if(JSON.stringify(read())!==priorStory)throw Error('field search touched story')
+ menu()
+}`)
+console.log('Rummaging, hand pose, sound, movement and combat cancellation, county travel and crates passed')
+run(`{
+ const results=[]
+ for(const hz of [40,60,90])for(const x of [-8,8])for(const z of [-8,8])for(const outside of [0,1])for(const off of [-.85,0,.85]){
+  training(3);g.p=[x+off,z+(outside?6:-.75)];g.grace=40
+  g.foes.forEach((f,i)=>{
+   f.p=[x+(i-1)*.94,z+(outside?-.75:5.35)]
+   f.home=f.p.slice();f.angle=outside?Math.PI:0;f.seen=g.p.slice();f.alert=5.5
+  })
+  if(!clear(...g.p)||g.foes.some(f=>!clear(...f.p)))continue
+  for(let i=0;i<hz*5;i++){
+   update(1/hz)
+   if(g.foes.some(f=>!clear(...f.p)||g.foes.some(h=>h!==f&&dist(f.p,h.p)<.679)))throw Error('bodies')
+  }
+  results.push([hz,x,z,outside,off,g.foes.map(f=>Math.round(dist(f.p,g.p)*10)/10)])
+ }
+ const fail=results.filter(a=>a[5].some(x=>x>2))
+ if(fail.length||results.length!==72)throw Error('door group pursuit')
+ console.log('All 72 group pursuits through the four town entrances passed')
+}`)

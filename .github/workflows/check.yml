@@ -282,6 +282,29 @@ jobs:
               tap('Save and exit')
               tap('Continue survival')
               assert ev("g.food===2 && g.water===0 && !read() && g.free.store.food===2 && gl.getError()===0")
+              ev("""()=>{
+                g.p=[8,-7];g.quiet=true;g.foes.forEach(f=>f.wait=12)
+                if(window.paintStep)paintStep(10)
+                hud()
+              }""")
+              tap('Search')
+              if w==390:
+                ev("()=>{for(let j=0;j<6;j++)paintStep(105)}")
+                assert ev("!!scouting && !g.free.stock[1]")
+                snap('search')
+                tap('Stop')
+                assert ev("!scouting && !g.free.stock[1]")
+                ev("paintStep(20)")
+                tap('Search')
+                ev("()=>{for(let j=0;j<15;j++)paintStep(105)}")
+              tap('Take dressing')
+              tap('Leave')
+              assert ev("mode==='play' && g.kits===1 && g.free.stock[1].kits===2 && !read() && gl.getError()===0")
+              ev("()=>{localStorage.setItem(slot,JSON.stringify({name:'Test'}));menu()}")
+              assert ev("""()=>Array.from(document.querySelectorAll('.brand button')).every(b=>{
+                const r=b.getBoundingClientRect()
+                return r.top>=0 && r.bottom<=innerHeight && r.right<=innerWidth
+              })""")
               assert not errors,errors
               print('PASS',w,flush=True)
               pg.close()
