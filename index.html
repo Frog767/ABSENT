@@ -1764,7 +1764,9 @@ function infected(f,dt){
  else f.alert=Math.max(0,f.alert-dt)
  if(!prior&&f.alert){fx('snarl',f);f.react=.25}
  if(!f.alert){
-  if(f.checking&&dist(f.p,f.home)>3.2){f.returning=true;f.way=null}
+  // A search can finish a metre from home with a solid wall in between.
+  // Use the doorway route before switching back to a wandering patrol.
+  if(prior&&(dist(f.p,f.home)>3.2||!sight(f.p,f.home))){f.returning=true;f.way=null}
   f.checking=false;f.search=null
  }else f.returning=false
  if(f.react>0){

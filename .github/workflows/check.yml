@@ -135,6 +135,21 @@ jobs:
               }""")
               tap("Retry")
               assert ev("g.ready && g.t===0 && !g.stone")
+              assert ev("""()=>{
+                training(1)
+                g.p=[19,0]; g.quiet=true
+                const f=g.foes[0]
+                f.home=[-4,-9];f.p=f.home.slice();f.alert=0;f.sound=[-8,-7]
+                let searched=false,outside=false
+                for(let j=0;j<1550;j++){
+                  update(.02)
+                  if(!clear(...f.p))return false
+                  if(f.search)searched=true
+                  if(searched&&!f.alert&&f.p[1]>-4.65)outside=true
+                  if(outside&&!f.returning&&dist(f.p,f.home)<.8)return !read()
+                }
+                return false
+              }""")
               assert not errors,errors
               print('PASS',w,flush=True)
               pg.close()

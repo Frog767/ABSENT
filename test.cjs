@@ -456,3 +456,24 @@ menu()
 if(JSON.stringify(read())!==priorSave)throw Error('sidestep wrote campaign')
 `)
 console.log('Two-thumb timing, planted sidesteps, guard turns, sprint distance and impact placement passed')
+
+run(`
+third=true;cx=cz=0;stream()
+for(let id=0;id<4;id++)for(let x of [-4,-12]){
+ training(1)
+ g.p=[19,0];g.quiet=true
+ const f=g.foes[0]
+ f.id=id;f.home=[x,-9];f.p=f.home.slice();f.alert=0;f.sound=[-8,-7]
+ let searched=false,exited=false,home=false
+ for(let j=0;j<1550;j++){
+  update(.02)
+  if(!clear(...f.p))throw Error('patrol crossed wall')
+  if(f.search&&dist(f.p,[-8,-7])<.65)searched=true
+  if(searched&&!f.alert&&f.p[1]>-4.65)exited=true
+  if(exited&&!f.returning&&dist(f.p,f.home)<.8){home=true;break}
+ }
+ if(!home)throw Error('stranded inside diner '+id+' '+x)
+}
+menu()
+`)
+console.log('All four infected returned through the diner door to both sides of the building')
