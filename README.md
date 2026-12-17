@@ -1,4 +1,4 @@
-# ABSENT 0.8.3 · Second Key
+# ABSENT 0.8.4 · Under Stone
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -26,6 +26,12 @@ Start at Red Pine Diner. You can stay with June or go straight out into the coun
 - Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
 - One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
 - Robin can inherit the pack once. You can continue for as many days as you survive. Needs currently slow stamina recovery and prevent sleep at high levels. Hunger alone cannot end a run.
+
+## Under Stone
+
+Open the amber crate at a named stop and take its supplies. Open **Crate** again to use the false bottom. Leave heavy scrap for later, or put a spare bottle along your route home. You can see the pack load before each transfer. A strip of blue cloth marks a crate you have used for storage. Check **Pack → Journal** for your last count at each stop. Ordinary roadside caches still have a single haul.
+
+At a quiet stop, you can also leave a meal under the lid. It comes from your pack. Change your mind and you can reclaim it before the visitor returns. Come back after their next shift begins and look inside for a handwritten reply and a small supply. If you stayed at the stop through midnight, walk out of the district and return so the shift can change. Each person responds once. They leave your private stash alone. A meal for Ruth keeps Cal’s water delivery available.
 
 ## Second Key
 

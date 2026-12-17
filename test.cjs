@@ -1314,3 +1314,43 @@ run(`{
  menu()
 }`)
 console.log('Patrol entry, quiet-stop parity and post-arrival threats passed at eight outposts')
+
+run(`{
+ const pick=label=>{
+  const index=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(o=>o[2].startsWith(label))?.[1]
+  if(!actions[index])throw Error('missing '+label+' '+mode+' '+ui.innerHTML)
+  actions[index]()
+ }
+ for(let i=0;i<9;i++){
+  create(true);start(true)
+  g.free.rounds=visitors.map((_,j)=>(14+j-i)%9)
+  g.foes.forEach(f=>f.hp=0)
+  g.p=districts[i].slice(0,2);g.p=crate();g.found[here().key]=true
+  g.deals[0]=true;g.ledger=1
+  const original=JSON.stringify(g.free.store)
+  for(const k in goods)g[k]=2
+  if(visiting(i)||g.free.caches)throw Error('expected quiet stop')
+  interact()
+  if(mode!=='trail')throw Error('reopening searched crate '+i)
+  for(const k in goods)pick('Stash '+goods[k].toLowerCase())
+  if(heavy()||!cacheNotes().includes(districts[i][2]))throw Error('pack did not lighten')
+  pick('Leave meal');pick('Reclaim meal');pick('Leave meal')
+  if(g.food||!read(wildSlot).free.caches[i].left)throw Error('meal missing')
+  pick('Close crate');menu();actions[0]()
+  let c=g.free.caches[i]
+  g.free.minutes=1439.99;advanceField(.02);interact()
+  if(!c.left||c.answered)throw Error('visible midnight delivery')
+  pick('Close crate');advanceField(i%2?5:3000);interact()
+  const k=replies[i][0]
+  if(c.left||!c.answered||c.bag[k]!==2||read(wildSlot).free.caches[i].bag[k]!==2)throw Error('lost response at '+i)
+  pick('Close crate');advanceField(1440);interact()
+  if(c.bag[k]!==2||ui.innerHTML.includes('Leave meal'))throw Error('duplicate delivery')
+  for(const key in goods){
+   while(c.bag[key])pick('Take '+goods[key].toLowerCase())
+   if(g[key]!==2+(key===k?1:0)-(key==='food'?1:0))throw Error('wrong count '+key)
+  }
+  if(!heavy()||cacheNotes()||g.ledger!==1||JSON.stringify(g.deals)!=='{"0":true}'||JSON.stringify(g.free.store)!==original)throw Error('crossed inventories')
+  pick('Close crate');menu()
+ }
+}`)
+console.log('All nine hidden compartments, gifts, reclaim, midnight, skipped days, supply totals, existing deals and reload passed')

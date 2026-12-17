@@ -149,6 +149,12 @@ Visitors follow short routes at their stop, face a nearby survivor, avoid visibl
 
 The Node suite checks all three outings and nine visitor lanes, an interrupted encounter, saved fear and deals, and permission and delivery accounting. A separate comparison against 0.8.2 matched both saved slots and all 30 drill traces across two camera modes and three update rates. A clock comparison matched inventory and logs across 192 five-day scenarios. Chromium run 50086055997 verified the handoff, Cal’s retreat and trade, Ruth’s return and the existing camera and offline tests. A separate grid test checked 13,360 patrol placements. Check real phone scrolling in the longer diner menu, as well as hardware audio, before calling mobile testing complete.
 
+## 0.8.4 · Under Stone
+
+Open survival now keeps optional caches at the nine named crates. Cache contents live in the survival save, separate from first-search flags, the locker, deals and the story slot. Visitors respond only to a meal deliberately left under the lid. Their reply resolves when the player opens the compartment after the next rotation, including after several days away. Preserve the midnight hold. The journal lists the last contents seen. The blue cloth uses the existing geometry batch. Both transfer panels retain scroll position and paired buttons as counts change.
+
+The Node tests cover every stop, reclaiming a meal, reloading, time skips, the original deals and stock totals. A separate comparison matched both 0.8.3 save slots, June’s active run, the voice cast and 30 drill traces. The offline bundle has the same asset list and worker cache. The worker refreshes the HTML on online navigation. Chromium 50101506369 passed portrait and landscape transfers, reload, offline restart and county checks using reduced render quality. Separate simulations checked 324 stocked crates, 2,505 reachable approach positions and succession. Check small-screen scrolling and touch interruptions on physical hardware when available.
+
 ## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.
