@@ -155,6 +155,14 @@ Open survival now keeps optional caches at the nine named crates. Cache contents
 
 The Node tests cover every stop, reclaiming a meal, reloading, time skips, the original deals and stock totals. A separate comparison matched both 0.8.3 save slots, June’s active run, the voice cast and 30 drill traces. The offline bundle has the same asset list and worker cache. The worker refreshes the HTML on online navigation. Chromium 50101506369 passed portrait and landscape transfers, reload, offline restart and county checks using reduced render quality. Separate simulations checked 324 stocked crates, 2,505 reachable approach positions and succession. Check small-screen scrolling and touch interruptions on physical hardware when available.
 
+## 0.8.5 · Red Canvas
+
+An unbounded collision check on the yellow bus blocked movement and sight through the northern half of the map at x ≈ 22.5 m. Keep the back edge at z = −11.96 m. Regression coverage includes six open crossings and three blocked sight lines through the vehicle.
+
+Reuse deals and answered meals as permissions for nine hand-placed supply bags. Keep the order of the trails stable for saved bag indices. The extra stock is independent of whether the roadside crate was already searched. Only a requested direction appears on the compass. The map reveals no survivor positions. All nine destinations are within the existing map. The worker still refreshes the HTML on navigation and its bundled asset list is unchanged.
+
+Node checks cover separate inventories, route selection, interruption, saved progress, combat drills, the story routes and offline audio. A separate comparison with 0.8.4 matched both slots, a night trip, the voice cast and 30 drill traces. Simulated stick input reached all nine roadside bags in both views with infected disabled. Chromium run 50109381946 passed touch interaction, journal directions, separate pouch transfers, simulated backgrounding, both orientations and offline reload at reduced render quality. Next check phone interruptions during sustained movement and journal scrolling with enlarged text on hardware.
+
 ## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.

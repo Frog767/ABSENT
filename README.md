@@ -1,4 +1,4 @@
-# ABSENT 0.8.4 · Under Stone
+# ABSENT 0.8.5 · Red Canvas
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -26,6 +26,14 @@ Start at Red Pine Diner. You can stay with June or go straight out into the coun
 - Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
 - One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
 - Robin can inherit the pack once. You can continue for as many days as you survive. Needs currently slow stamina recovery and prevent sleep at high levels. Hunger alone cannot end a run.
+
+## Red Canvas
+
+Complete a trade or collect a reply to a meal. Open **Pack → Journal** and choose a bag for written directions. Each stop has a different lead, including deals already made in older survival saves. If you need a bearing, choose **Mark bag on compass**. To turn it off, choose **Clear compass** in the journal. Following the directions on foot costs time and exposes you to patrols.
+
+For example, after helping Cal, walk east from the Four Corners crossroads. At the next crossing, look southwest for a red pouch on a crate. Stand still to search. Choose **Open red bag** if the outer crate still has supplies. You can take one item and leave the rest. Once the bag is empty the lead disappears. Helping the same person twice gives one bag.
+
+Phone interruptions now save survival progress as the game pauses. The active search stops. If you were playing, use **Resume** to return to the street.
 
 ## Under Stone
 
