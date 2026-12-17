@@ -947,3 +947,43 @@ run(`{
  menu()
 }`)
 console.log('Saved visitor rotations, quiet stops, midnight continuity, delayed Cal/Ruth trade and dusk passed')
+
+run(`{
+ create(true);start(true)
+ g.free.rounds=[5,4,0,6,1,2,3,7,8]
+ g.foes.forEach(f=>f.hp=0)
+ third=true;yaw=0;co=1;si=0;pitch=.27;sa=Math.sin(pitch);ca=Math.cos(pitch)
+ g.p=[256,1024];cx=256;cz=1024;stream();const [bx,bz]=crate();g.p=[bx,bz+1.5];g.low=.96;eyeY=1.1
+ const origin=g.p.slice()
+ for(const [w,h] of [[390,844],[844,390],[960,590]]){
+  cw=w;ch=h;scale=Math.min(ch*.89,cw*1.04)
+  for(const zoom of [2.8,4.1,7])for(const side of [-1,0,1]){
+   offset=zoom;cx=g.p[0]+side*.27;cz=g.p[1]
+   const cover=viewOverlap()
+   if(!cover?.box||cover.amount<.72||!Number.isFinite(cover.x+cover.y+cover.r))throw Error('obscured crate '+[w,zoom,side])
+  }
+ }
+ if(dist(origin,g.p)||yaw)throw Error('moved camera or player')
+ const f=g.foes[0]
+ f.hp=2;f.wind=.2;f.p=[bx,bz+.45]
+ if(!threatOverlap()||viewOverlap()?.box)throw Error('masked attack')
+ f.hp=0
+ third=false;if(viewOverlap())throw Error('iso fade')
+ third=true;co=-1;if(interactionOverlap())throw Error('crate behind player')
+ co=1;g.p=[bx,bz+2.85];if(interactionOverlap())throw Error('range')
+ g.p=[-4.35,1.3];cx=g.p[0];cz=g.p[1];g.t=0;g.low=0;eyeY=1.32;pitch=.12;sa=Math.sin(pitch);ca=Math.cos(pitch)
+ if(interactionOverlap())throw Error('absent trader')
+ g.free.rounds=[0,4,5,6,1,2,3,7,8]
+ if(!canTalk()||!interactionOverlap()||interactionOverlap().box)throw Error('visitor overlap')
+ pack();if(interactionOverlap())throw Error('menu fade')
+ let min=1,max=0
+ for(let t=1;t<=1440*9;t++){
+  const a=rainfall(t)
+  min=Math.min(a,min);max=Math.max(a,max)
+  if(!Number.isFinite(a)||a<0||a>1||Math.abs(a-rainfall(t-1))>.03)throw Error('weather step')
+  if(t%1440===1080&&a<.47)throw Error('dry rain filter')
+ }
+ if(min>.09||max<.83)throw Error('weather range')
+ menu()
+}`)
+console.log('Crate, visitor and combat priority across 27 camera combinations and nine days of rain passed')

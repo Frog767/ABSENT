@@ -66,7 +66,7 @@ void main(){
 }`)
 shader(gl.FRAGMENT_SHADER,`precision highp float;
 varying vec3 color,world;varying float depth;
-uniform vec4 eye,cam;uniform vec2 pixels,hero;uniform float phase,scenery,dusk,mirror,wet;
+uniform vec4 eye,cam;uniform vec2 pixels,hero;uniform float phase,scenery,dusk,mirror,wet,shower;
 uniform sampler2D reflection;
 uniform vec2 feet[4];
 uniform vec4 sightline;
@@ -85,26 +85,32 @@ void main(){
  vec2 uv=p+vec2(.57,1.)*h;
  float grain=hash(floor(uv*75.));
  float cloud=noise(uv*1.12);
- float dark=1.-dusk*.5;
+ mist*=1.-.105*shower;
  vec3 base=color*mix(vec3(.79,.885,.95),vec3(.51,.54,.72),dusk)*(.935+.115*grain);
  if(scenery>2.5){
    vec2 coord=vec2(atan(p.x,p.y)*5.,h*.14);
    float n=noise(coord+phase*.014)*.6+noise(coord*3.2+phase*.019)*.29+noise(coord*8.)*.11;
    float level=clamp(h*.047+n*.27,0.,1.);
    vec3 sunset=vec3(.99,.57,.34)*exp(-abs(h-5.)*.15)*(.27+.35*dusk)*smoothstep(-20.,25.,p.x);
-   gl_FragColor=vec4(mix(mist,sky,level)+sunset+(n-.5)*.19,1.);return;
+   gl_FragColor=vec4(mix(mist,sky,level)+sunset*(1.-.57*shower)+(n-.5)*(.18+.08*shower),1.);return;
  }
  vec2 b=abs(p)-8.;
  float wall=max(abs(b.x),abs(b.y));
  float pool=max(0.,1.-length(b)/5.);
- float light=length(vec2(abs(p.x)-2.32,min(abs(p.y-4.),abs(p.y+4.))));
- light=min(light,length(vec2(abs(p.x-20.5)-5.5,p.y-2.47)));
- float lamp=exp(-light*light*.25);
+ // Match all four staggered poles and both lamps beside the bus.
+ vec2 east=vec2(p.x-2.32,abs(p.y+4.)-8.);
+ vec2 west=vec2(p.x+2.32,abs(p.y-4.)-8.);
+ vec2 depot=vec2(abs(p.x-20.5)-5.5,p.y-2.47);
+ float d2=min(min(dot(east,east),dot(west,west)),dot(depot,depot));
+ float lamp=exp(-d2*.21)*(.72+.54*dusk);
+ float sheen=shower*smoothstep(.32,1.74,h);
  if(scenery<-.5){
   float weave=hash(floor(vec2(p.x-p.y,h)*vec2(115.,133.)));
   base*=.86+.24*weave;
   base+=vec3(.06,.092,.105)*smoothstep(.75,1.97,h);
   base+=vec3(.11,.063,.023)*lamp;
+  base+=vec3(.038,.055,.073)*sheen;
+  base+=vec3(.038,.049,.069)*dusk*smoothstep(.7,1.7,h);
  }
  base+=amber*(.35*pool*pool+.245*lamp);
  if(h<.235){
@@ -113,15 +119,32 @@ void main(){
   vec2 gridRoad=abs(mod(p+128.,256.)-128.);vec2 uvRoad=gridRoad.x<gridRoad.y?p:p.yx;
   if(abs(mod(uvRoad.x+128.,256.)-128.)<3.02 && h>.115){
    float patch=noise(uvRoad*vec2(.84,.47))+noise(uvRoad*4.)*.26+grain*.064;
-   float puddle=smoothstep(.51,.76,patch);
+   float puddle=smoothstep(.54-.09*shower,.785-.06*shower,patch);
+   // Water collects in worn wheel paths. Use road space so it stays
+   // anchored to the asphalt as the player looks around.
+   float lane=abs(mod(uvRoad.x+128.,256.)-128.);
+   float rut=1.-smoothstep(.06,.24,abs(abs(lane-1.5)-.78+.065*(cloud-.5)));
+   puddle=max(puddle,rut*(.15+.59*shower));
+   base*=1.-rut*(.095+.08*cloud);
    float streak=sin(uvRoad.y*91.+phase*3.+uvRoad.x*12.);
    float rip=noise(uvRoad*vec2(23.,51.)+vec2(0,phase*1.5))-.5;
    vec2 sampleAt=gl_FragCoord.xy/pixels+vec2(rip*.006,rip*.019+streak*.0016);
+   float splash=0.;
+   if(wet>.5 && depth<13. && puddle>.15){
+    vec2 cell=p*2.25;
+    float jitter=hash(floor(cell));
+    float age=fract(phase*(.86+.8*jitter)+jitter*20.);
+    vec2 hit=fract(cell)-.5+.19*(fract(vec2(7.,13.)*jitter)-.5);
+    float crest=abs(length(hit)-(.015+.38*age));
+    splash=(1.-smoothstep(.011,.052,crest))*(1.-age)*shower*puddle*(1.-smoothstep(6.,13.,depth));
+    sampleAt+=hit*splash*.039;
+   }
    vec3 reflected=texture2D(reflection,sampleAt).rgb;
    base*=.69+.23*grain+.24*cloud;
    base=mix(base,reflected,wet*(.11+.38*puddle)*smoothstep(.5,6.,depth));
    base+=amber*lamp*(.07+.15*puddle)*(1.+rip);
    base+=vec3(.04,.054,.061)*puddle*(.8+rip);
+   base+=splash*(vec3(.24,.32,.39)+amber*lamp*.27);
   }else base*=.78+.24*cloud+.08*grain;
   float r=length((p-hero)*vec2(1.15,.78));
   base*=.42+.58*smoothstep(.05,.7,r);
@@ -135,7 +158,7 @@ void main(){
   base*=.8+.2*smoothstep(.12,.7,h);
   if(color.r>.73&&color.g>.48&&color.b<.65)base+=amber*(.31+.34*dusk);
  }
- float fog=smoothstep(2.,eye.w>0.?48.:30.,depth);
+ float fog=smoothstep(2.,eye.w>0.?50.-14.*shower:30.,depth);
  vec3 grade=mix(base,mist,fog*.97);
  float gray=dot(grade,vec3(.25,.62,.13));
  grade=mix(vec3(gray),grade,.81)*1.09-.04;
@@ -145,8 +168,8 @@ void main(){
  float opacity=1.;
  if(scenery< -1.5){
   vec2 d=(gl_FragCoord.xy-sightline.xy)/sightline.z;
-  d.y*=.54;
-  opacity-=sightline.w*(1.-smoothstep(.55,1.,length(d)))*smoothstep(.56,1.12,h);
+  d.y*=scenery< -2.5?.89:.54;
+  opacity-=sightline.w*(1.-smoothstep(.55,1.,length(d)))*smoothstep(.38,scenery< -2.5?.8:1.12,h);
  }
  gl_FragColor=vec4(grade,opacity);
 }`)
@@ -568,7 +591,7 @@ function linesFor(t,s){
  default:return []
  }
 }
-function show(m,html,buttons=[]){scouting=null;look=null;release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.7.2 · OPEN SURVIVAL</div>':'')+'</section>'}
+function show(m,html,buttons=[]){scouting=null;look=null;release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.7.3 · OPEN SURVIVAL</div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8].includes(id))return
@@ -1294,6 +1317,44 @@ function threatOverlap(){
  }
  return best
 }
+// Only fade the part covering a nearby, visible interaction. An attacker
+// takes priority. Do not pan the camera or rotate movement or strike input.
+function interactionOverlap(){
+ if(!g.free||!third||!offset||mode!=='play')return null
+ const box=atBox()
+ if(!box&&!canTalk())return null
+ const p=box?crate():traveler()
+ const dx=p[0]-g.p[0],dz=p[1]-g.p[1],ahead=-(dx*si+dz*co)
+ if(ahead<=.08||!sight(g.p,p))return null
+ const [x,y,r]=project(...p,box?.79:1.43)
+ if(!r||x<0||x>cw||y<0||y>ch)return null
+ const [hx,hy,hs]=project(...g.p,1.12-.18*(g.low||0))
+ const across=1-ease((Math.abs(x-hx)-.12*hs)/(.2*hs+.27*r))
+ const vertical=1-ease((Math.abs(y-hy)-.38*hs)/(.32*hs))
+ const amount=.86*across*vertical*ease((ahead-.08)/.26)*(1-ease((dist(p,g.p)-1.95)/.4))
+ return amount>.015?{x,y,r,amount,box}:null
+}
+function viewOverlap(){return threatOverlap()||interactionOverlap()}
+// Continuous time keeps weather stable through reloads. The evening shower
+// coincides with the rain filter's existing 18:00 collection.
+function rainfall(minutes){
+ const h=minutes%1440
+ const evening=ease((h-940)/125)*(1-ease((h-1110)/134))
+ const overcast=.5+.5*Math.sin(minutes*.017+1.6*Math.sin(minutes*.006))
+ return .065+.49*overcast*overcast+.42*evening
+}
+function rainLayer(amount,lean,near){
+ const n=Math.ceil(Math.min(cw,1500)*amount*(near?.16:.56)*quality)
+ const len=near?18:9,span=ch+len*2
+ c.strokeStyle=near?'#d8e8f041':'#c4d6e128'
+ c.lineWidth=near?1:.72;c.beginPath()
+ for(let i=0;i<n;i++){
+  const y=(i*347.94+clock*((near?530:334)+i%9*17))%span-len
+  const x=(i*143.7+y*lean+cw*2+(near?187:0))%cw
+  c.moveTo(x,y);c.lineTo(x+lean*len,y+len)
+ }
+ c.stroke()
+}
 function frame(now){let dt=Math.max(0,Math.min(.115,(now-last)/1000));last=now;clock+=dt
  let slices=Math.ceil(dt/.025)
  for(let n=0;n<slices&&mode==='play';n++)update(dt/slices)
@@ -1326,6 +1387,8 @@ for(let j=0;j<4;j++){
  gl.uniform2f(loc('feet['+j+']'),...(f?f.p:[-9999,-9999]))
 }
 let night=g?.free?fieldDusk(g.free.minutes):g?.night?1:home?.64:0
+const shower=home?.53:g.free?rainfall(g.free.minutes):g.night?.23:g.rest?.12:g.stage>=1&&g.stage<3?1:.35
+gl.uniform1f(loc('shower'),shower)
 gl.uniform1f(loc('dusk'),night)
 gl.clearColor(.44-night*.17,.54-night*.25,.555-night*.165,1)
 let reflect=reflectOK&&quality===1&&offset>0
@@ -1351,7 +1414,7 @@ gl.bindBuffer(gl.ARRAY_BUFFER,dynamic);if(v.length>staging.length)staging=new Fl
  gl.bufferData(gl.ARRAY_BUFFER,staging.subarray(0,v.length),gl.DYNAMIC_DRAW);count=v.length/6;v.length=0}
 function characters(mainView=false){
  if(!count)return
- const mask=mainView&&threatOverlap()
+ const mask=mainView&&viewOverlap()
  gl.uniform1f(loc('scenery'),-1)
  if(!mask)draw({b:dynamic,n:count})
  else{
@@ -1362,7 +1425,7 @@ function characters(mainView=false){
   gl.drawArrays(gl.TRIANGLES,0,heroCount)
   gl.colorMask(true,true,true,true)
   gl.uniform4f(loc('sightline'),mask.x*ratio,(ch-mask.y)*ratio,.67*mask.r*ratio,mask.amount)
-  gl.uniform1f(loc('scenery'),-2)
+  gl.uniform1f(loc('scenery'),mask.box?-3:-2)
   gl.enable(gl.BLEND)
   gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
   gl.drawArrays(gl.TRIANGLES,0,heroCount)
@@ -1409,7 +1472,13 @@ let i=goal(),mark=g.infiltrate?[8,-5.9,'CLINIC']:g.escape?[-8,-5.9,'DINER']:g.pi
 if(g.wound>0){c.strokeStyle='rgba(192,39,22,'+g.wound+')';c.lineWidth=38;c.strokeRect(0,0,cw,ch)}
 }
 let indoors=g&&sites.some(s=>Math.abs(s[0]-g.p[0])<2.84&&Math.abs(s[1]-g.p[1])<2.84)
-let rain=indoors?0:home?.53:g.night?.23:g.rest?.12:g.stage>=1&&g.stage<3?1:.35;if(wind)wind.gain.value=linePlayer&&!linePlayer.paused?.012:.025+rain*.05;c.strokeStyle='#c0e9ef38';c.lineWidth=.85;c.beginPath();for(let i=1;i<cw*rain*.65;i++){let y=(i*347.94+clock*(380+i%9*21))%(ch+32),x=(i*143.7-y*.25+cw*2)%cw;c.moveTo(x,y);c.lineTo(x-3,y+13)}c.stroke();requestAnimationFrame(frame)}
+const rain=indoors?0:shower
+if(wind)wind.gain.value=linePlayer&&!linePlayer.paused?.012:.025+rain*.05
+if(rain){
+ const lean=-(.175+.079*Math.sin(clock*.77)+.045*Math.sin(clock*1.8))*(co-.45*si)
+ rainLayer(rain,lean,false);rainLayer(rain,lean,true)
+}
+requestAnimationFrame(frame)}
 // Stream square 64 m cells around the camera. All locations use metres.
 const districts=[
 [0,0,'Four Corners','June marked the diner on every road atlas.'],

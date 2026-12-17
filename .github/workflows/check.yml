@@ -308,6 +308,7 @@ jobs:
                   yaw=0;g.p[1]+=1.5;paintStep(20)
                 }''')
                 assert ev("!traveler() && !canTalk() && fieldVerb()==='Crate'")
+                assert ev("viewOverlap()?.box && viewOverlap().amount>.63 && !gl.isEnabled(gl.BLEND) && gl.getParameter(gl.COLOR_WRITEMASK).every(Boolean)")
                 snap('quiet')
                 tap('Crate')
                 ev("()=>{for(let j=0;j<15;j++)paintStep(105)}")
@@ -323,6 +324,14 @@ jobs:
                 tap('Talk')
                 tap('Deliver Cal')
                 assert ev("g.deals[3] && read(wildSlot).deals[3] && gl.getError()===0")
+                ev('''()=>{
+                  play();g.p=[0,1];g.free.minutes=1080;g.night=false;g.low=0;g.quiet=false
+                  g.foes.forEach(f=>f.hp=0);yaw=0;pitch=.21;until=0;paintStep(30)
+                }''')
+                snap('rain')
+                assert ev("gl.getError()===0 && gl.getProgramParameter(prog,gl.LINK_STATUS)")
+                ev("()=>{g.free.minutes=1245;g.night=true;paintStep(90)}")
+                snap('midnight')
               ev("()=>{localStorage.setItem(slot,JSON.stringify({name:'Test'}));menu()}")
               assert ev("""()=>Array.from(document.querySelectorAll('.brand button')).every(b=>{
                 const r=b.getBoundingClientRect()
