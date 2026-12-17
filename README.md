@@ -1,4 +1,4 @@
-# ABSENT 0.8.5 · Red Canvas
+# ABSENT 0.8.6 · First Cut
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -26,6 +26,21 @@ Start at Red Pine Diner. You can stay with June or go straight out into the coun
 - Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
 - One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
 - Robin can inherit the pack once. You can continue for as many days as you survive. Needs currently slow stamina recovery and prevent sleep at high levels. Hunger alone cannot end a run.
+
+## First Cut
+
+Take scrap from the garage parts bench to **Diner → Kitchen garden**. One scrap builds a permanent tray. The diner has seeds for two crops. Growth times are compressed for play.
+
+| Crop | Waterings | Fresh portions | Each portion reduces |
+| --- | --- | --- | --- |
+| Cress | Two stages of 8 hours | 2 | Hunger by 40 and thirst by 12 |
+| Pea shoots | Three stages of 12 hours | 4 | Hunger by 55 and thirst by 12 |
+
+Use one bottle from your pack to start a stage, or wait for the 18:00 rain. Rain also works without a filter. A dry tray waits. Try watering cress before 10:00, then sleeping eight hours. The evening rain can finish the job while you explore. Check **Pack** for the next watering or expiry.
+
+Eat fresh portions at the diner within 24 game hours of ripening. To keep food for the road, use one scrap from your pack to preserve two portions as a tinned meal in the shared locker. You can plant again after the tray empties. Existing tinned meals keep indefinitely.
+
+Once you have given June the locker key through **Morning runs**, you can also choose **Let June seal tins** in the garden. At 08:00, if she is home, she can preserve one pair of portions using spare locker scrap before deciding what supplies to collect. She leaves the last scrap. Taking back the key also cancels this permission.
 
 ## Red Canvas
 

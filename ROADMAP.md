@@ -163,6 +163,14 @@ Reuse deals and answered meals as permissions for nine hand-placed supply bags. 
 
 Node checks cover separate inventories, route selection, interruption, saved progress, combat drills, the story routes and offline audio. A separate comparison with 0.8.4 matched both slots, a night trip, the voice cast and 30 drill traces. Simulated stick input reached all nine roadside bags in both views with infected disabled. Chromium run 50109381946 passed touch interaction, journal directions, separate pouch transfers, simulated backgrounding, both orientations and offline reload at reduced render quality. Next check phone interruptions during sustained movement and journal scrolling with enlarged text on hardware.
 
+## 0.8.6 · First Cut
+
+The optional diner tray uses one saved deadline for the current growth stage or for expiry. Resolve growth before the 18:00 shower so a stage finishing then can immediately take up rain. Finish due trips and apply spoilage before June checks the tray at 08:00. She needs both the locker key and explicit permission to preserve one tin before her shortage check. The player spends pack scrap. June spends locker scrap and must leave one. Old saves have no tray until the player builds one. The planter uses the existing diner geometry batch and keeps the doorway and player collision area unchanged.
+
+The Node suites cover both crops, individual portions, expiry, reload, inheritance, weather, permissions, storage, story, drills and offline audio. A separate check compared 1,920 six-day clock schedules, including sleep and travel. Both 0.8.5 save slots, an active outing, the voice cast and 30 simulated drill traces matched. Only the HTML changed at runtime. The worker refreshes it through online navigation and all bundled assets are unchanged.
+
+Chromium run 50120779711 passed both touch orientations, enlarged garden text, preserving, overnight rain and offline restart. No physical device test yet. This is the first part of farming and spoilage. Seeds are unlimited, growing time is compressed and only fresh greens perish. Check long-term resource balance before adding more crops or changing sealed supplies in old saves.
+
 ## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.
