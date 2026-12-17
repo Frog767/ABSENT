@@ -1696,6 +1696,100 @@ function cellInfo(i,j){
  let site=districts.findIndex(d=>d[0]===64*i&&d[1]===64*j),kind=site>0?site%4:Math.floor(hash(i,j)*4)
  return {site,kind,x:i*64+(hash(j+42,i)>.5?10:-10),z:j*64+10,key:i+','+j}
 }
+// Faded enamel lettering. Columns run from the top down, one bit per row.
+// Merge adjacent painted pixels into strips on the existing shelter fascia.
+const stencil={
+ A:[126,9,9,9,126],B:[127,73,73,73,54],C:[62,65,65,65,34],D:[127,65,65,34,28],
+ E:[127,73,73,73,65],F:[127,9,9,9,1],G:[62,65,73,73,58],H:[127,8,8,8,127],
+ I:[65,65,127,65,65],L:[127,64,64,64,64],M:[127,2,12,2,127],N:[127,4,8,16,127],
+ O:[62,65,65,65,62],P:[127,9,9,9,6],R:[127,9,25,41,70],S:[38,73,73,73,50],
+ T:[1,1,127,1,1],U:[63,64,64,64,63],W:[63,64,56,64,63],Y:[3,4,120,4,3],' ':[]
+}
+const enamel=[0,0x8f3e2c,0x365865,0x744022,0x33685c,0x714733,0x344c3a,0x843835,0x324c67]
+function waypointPaint(x,z,site){
+ const label=districts[site][2].toUpperCase()
+ const w=label.length*.54+.49
+ const panel=(l,r,b,t,k,depth=.11)=>{
+  const at=(a,h)=>[x+a,z-2+depth,h]
+  quad(at(l,b),at(r,b),at(r,t),at(l,t),k)
+ }
+ box(x,z-2,3.33,w,.18,1.02,enamel[site])
+ for(const y of [3.39,4.26])panel(-w/2+.06,w/2-.06,y,y+.022,0xc8b998)
+ for(const edge of [-1,1]){
+  const a=edge*(w/2-.096)
+  for(const h of [3.52,4.12])panel(a-.03,a+.03,h,h+.06,0x36291f)
+ }
+ for(let i=0;i<label.length;i++){
+  const glyph=stencil[label[i]]
+  for(let col=0;col<glyph.length;col++){
+   const a=(i*6+col+.5-3*label.length)*.09
+   for(let j=0;j<7;){
+    if(!(glyph[col]>>j&1)){j++;continue}
+    const first=j++
+    while(j<7&&(glyph[col]>>j&1))j++
+    panel(a,a+.091,4.18-j*.1,4.18-first*.1,0xe4d4ae,.12)
+   }
+  }
+ }
+ for(let i=0;i<17;i++){
+  const a=(hash(site,i+377)-.5)*(w-.2),h=3.33+.98*hash(i+21,site)
+  panel(a,a+.025+.06*hash(i,site),h,h+.02,0x634334,.13)
+ }
+ // Old fittings remain bolted to the posts even after the last shift.
+ if(site===4){
+  box(x-3,z-2.86,1.51,.95,.085,1.12,0x2e594e)
+  box(x-3,z-2.80,1.7,.19,.04,.74,0xd3dbba)
+  box(x-3,z-2.80,1.97,.73,.04,.19,0xd3dbba)
+ }else if(site===5){
+  for(const n of [-3,3])for(let j=0;j<6;j++)
+   box(x+n,z-3,.35+j*.29,.18,.18,.15,0xd79b3a)
+ }else if(site===6){
+  const at=(i,r,d=0)=>[x-3+r*Math.sin(i),z-2.76+d,2.29+r*Math.cos(i)]
+  for(let i=0;i<12;i++){
+   const a=i*Math.PI/6
+   tri(at(0,0),at(a,.49),at(a+Math.PI/6,.49),0xc8c0a2)
+   beam(at(a,.37,.018),at(a,.44,.018),.022,0x232323)
+  }
+  box(x-3,z-2.9,1.84,.91,.2,.91,0x392f27)
+  beam([x-3,z-2.72,2.29],[x-2.81,z-2.72,2.51],.026,0x251b1a)
+  beam([x-3,z-2.72,2.29],[x-3.32,z-2.72,2.13],.018,0x251b1a)
+ }else if(site===8){
+  box(x-3,z-2.88,.1,.32,.12,2.45,0xdfc797)
+  for(let i=0;i<16;i++)box(x-3.08,z-2.80,.21+i*.15,i%4?.1:.26,.042,.043,0x713525)
+  for(const n of [-6,-3,0,3,6])box(x+n,z-3,.15,.18,.18,.66,0x39463b)
+ }
+ // Traces are independent of visitors. No new blockers or navigation targets.
+ const floor=(u,v,w,d,k,h=.106)=>box(x+u,z+v,h,w,d,0,k)
+ if(site===1){
+  for(let j=0;j<12;j++){
+   const u=x-1.62+.76*hash(j,42),v=z-1+2*hash(19,j)
+   cylinder(u,v,.105,.075,.12,j%3?0x9c3924:0xbe8137,6,.055)
+   box(u,v,.224,.015,.015,.04,0x472e22)
+  }
+ }else if(site===3){
+  for(let j=0;j<54;j++)floor(-.95+hash(j,41)*2.25,.31+hash(31,j)*3,.07,.055,j%3?0xaf8345:0xb29a76)
+  for(let j=0;j<6;j++){
+   const u=.32+j*.27+(j%2?.18:-.18),v=.72+j*.47
+   floor(u,v,.15,.18,0x372c1d,.111);floor(u-.04,v-.15,.12,.07,0x413526,.111)
+  }
+ }else if(site===2||site===7){
+  // Coiled feed line with a broken tail.
+  for(let j=0;j<25;j++){
+   const at=t=>[x-1.28+Math.cos(t*.49)*(.26+t*.009),z+Math.sin(t*.49)*(.26+t*.009),.137]
+   beam(at(j),at(j+1),.024,0x272220)
+  }
+  beam([x-.83,z-.16,.135],[x-.86,z-1.73,.135],.024,0x272220)
+  box(x-.86,z-1.73,.115,.085,.17,.088,0xbc935a)
+ }else{
+  for(let j=0;j<4;j++){
+   const u=-1.6+hash(j,site),v=-1.4+j*.69+hash(site,j)*.24
+   floor(u,v,.29,.42,j===0?0xaf996b:0xd0c8af)
+   floor(u,v-.13,.22,.049,enamel[site],.112)
+   for(let k=0;k<3;k++)floor(u,v+k*.05,.15+.02*k,.016,0x524b43,.112)
+  }
+ }
+}
+
 function buildCell(i,j){
  cursor=0
  let X=i*64,Z=j*64,inner=!i&&!j,info=cellInfo(i,j),{x,z,site,kind}=info,blocks=[]
@@ -1741,6 +1835,7 @@ function buildCell(i,j){
  }
  }
  if(site>0){
+ waypointPaint(x,z,site)
  box(x,z,.015,10,8,.085,0x544e41)
  for(let n=0;n<18;n++){
  let a=x+side*(6+rand()*7),b=z-5+rand()*18,h=6+rand()*11

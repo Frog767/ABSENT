@@ -1119,3 +1119,21 @@ run(`{
  menu()
 }`)
 console.log('Porch switch, cost, timers, night deliveries, missed dawn, blocked sight, pursuit, midnight and reload passed')
+
+run(`{
+ const oldSeed=seed
+ for(let i=1;i<districts.length;i++){
+  const [x,z]=districts[i]
+  const {site,x:a,z:b}=here([x,z])
+  if(site!==i)throw Error('bad district')
+  cursor=0
+  waypointPaint(a,b,i)
+  if(!cursor||cursor%18||cursor>1800*6||!terrain.subarray(0,cursor).every(Number.isFinite))throw Error('paint geometry '+i+' '+cursor/6)
+  const raw=terrain.slice(0,cursor)
+  cursor=0;waypointPaint(a,b,i)
+  if(cursor!==raw.length||!raw.every((v,j)=>v===terrain[j]))throw Error('unstable canopy')
+  cursor=-1;cx=x;cz=z;stream()
+  if(!clear(a,b)||seed!==oldSeed||cells.size!==9||cursor!==-1||v.length)throw Error('road occluded or terrain state lost')
+ }
+}`)
+console.log('Eight county fascia meshes, stable wear, vertex budget and clear cache access passed')
