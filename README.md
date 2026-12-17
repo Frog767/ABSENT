@@ -1,4 +1,4 @@
-# ABSENT 0.6 · Low Light
+# ABSENT 0.6.1 · Low Light
 
 A short, standalone third-person survival mystery with optional isometric view. The rain has just started in Blackwater County. Your sister has seen a truck that disappeared after your father’s funeral.
 
@@ -10,9 +10,18 @@ Keep the voices folder beside index.html. Open index.html in a modern desktop br
 
 ## Street drills
 
-Choose Street drills on the title screen for a separate encounter against one or three infected. Practice leaves your campaign save untouched. When the red ring tightens, interrupt the rush with Strike or dodge. A second tap during recovery queues the next strike. Release the stick to backstep or steer for a directional dodge. Hits no longer open a dialogue mid-fight. Nearby infected shorten your recovery window when they surround you.
+Choose **Street drills** on the title screen for a fight against one or three infected, or a run through four in Breakaway. Practice leaves your campaign save untouched. When the red ring tightens, interrupt the rush with Strike or dodge. A second tap during recovery queues the next strike. Release the stick to backstep or steer for a directional dodge. Hits no longer open a dialogue mid-fight. Nearby infected shorten your recovery window when they surround you.
 
 Try the three-infected drill. Let two close in, face them, tap **Shove**, then sprint past them. A shove costs 24 stamina, interrupts rushes and deals no damage. A strike costs 11 and a dodge costs 18. An amber arc warns of an alerted infected outside the frame. The arc turns red as it attacks.
+
+**Breakaway** starts after dark on the road east of the diner. You can look around and select Sprint before you move. Moving, fighting or calling out starts the clock. Follow the amber compass to the lit doorway and cross the threshold. Killing the infected alone won’t finish the drill. For a clean run, sidestep the first infected, sprint along the road and turn into the entrance before the last one catches you. Retry resets only this drill.
+
+### Combat and movement in 0.6.1
+
+- Point the stick or hold movement keys as you tap Strike or Shove. Strike favours that direction, with a turn to a close attacker if there’s no target ahead. Shove covers the direction you chose.
+- You can queue one follow-up through recovery. A blue line means the action is recovering, an amber outline marks your queued input and crossed-out moves cost more stamina than you have.
+- An open backstep travels about two metres. A wall or an infected can block it. Angle away from a group to escape. Dodge after your hands connect to get out early.
+- Footfalls follow distance travelled. Running blends in as you gain speed and the lead foot shifts as you step into a punch.
 
 ## Low Light
 

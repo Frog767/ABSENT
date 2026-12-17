@@ -223,3 +223,63 @@ menu()
 if(JSON.stringify(read())!==priorSave)throw Error('drill wrote campaign')
 `)
 console.log('Rig, strike range, shove, perception, camera and wall checks passed')
+run(`
+function pinFoes(spots){
+ training(spots.length)
+ g.foes.forEach((f,i)=>{f.p=spots[i].slice();f.wait=2})
+}
+pinFoes([[-1.1,0],[1.45,0]])
+facing=Math.PI/2
+pad.onpointerdown(event(82,50))
+const strikeControl={button:0,target:{dataset:{i:'5'}},preventDefault(){}}
+ui.onpointerdown(strikeControl)
+pad.onpointerup(event(82,50));ticks(6)
+if(g.foes[1].hp!==1||g.foes[0].hp!==2)throw Error('same-frame stick aim')
+pinFoes([[0,-1],[1.25,0]])
+fight();ticks(3);keys.d=1;fight();keys={};ticks(23)
+if(!g.foes.every(f=>f.hp===1))throw Error('lost queued direction')
+pinFoes([[1.4,0],[-1.4,0]]);keys.d=1;shove();keys={};ticks(6)
+if(!g.foes[0].recoil||g.foes[1].recoil)throw Error('shove direction')
+pinFoes([[0,-3]]);shove();ticks(2);fight();ticks(34)
+if(g.chain!==1||g.queue||g.stam!==65)throw Error('lost follow-up during long recovery')
+pinFoes([[0,-1]]);keys.w=1;ticks(22)
+if(dist(g.p,g.foes[0].p)<.759||g.p[1]<-.25)throw Error('passed through infected')
+dodge();ticks(16)
+if(g.p[1]<-.25)throw Error('dodge clipped through body')
+keys={d:1};ticks(16);if(g.p[0]<.8)throw Error('body blocked lateral escape')
+for(const hz of [40,50,60,90,120]){
+ training(1);dodge()
+ for(let k=0;k<hz*.4;k++)update(1/hz)
+ if(Math.abs(g.p[1]-2.02)>.0001)throw Error('frame-dependent evade '+hz)
+}
+pinFoes([[0,-1.3]]);fight();ticks(3);keys.d=1;dodge();keys={};ticks(6)
+if(g.hits!==1||!g.evade||g.p[0]<=0)throw Error('evade cancelled impact')
+training(1);g.p=[-4.5,-8];keys.a=1;dodge();ticks(17)
+if(!clear(...g.p)||g.p[0]<-4.66)throw Error('evade through diner wall')
+menu();if(JSON.stringify(read())!==priorSave)throw Error('new drills mutated save')
+`)
+console.log('Directional combat, follow-ups, body contact and dodge timing passed')
+run(`
+third=true;cx=cz=0;stream();practice();actions[2]()
+if(!g.escape||!g.ready||!g.night||g.foes.length!==4||!g.foes.every(f=>clear(...f.p)))throw Error('escape setup')
+ticks(250)
+if(g.hp!==3||g.t!==0)throw Error('timer started early')
+interact();ticks(500)
+if(mode!=='result'||g.hp!==0)throw Error('unanswered call')
+actions[0]()
+if(g.hp!==3||!g.ready||g.t!==0)throw Error('retry')
+g.foes.forEach(f=>{f.hp=0});keys.w=1;ticks(5)
+if(mode!=='play')throw Error('escape awarded for kills')
+for(let hz of [40,60,90]){
+ training(4);sprint()
+ pad.onpointerdown(event(72.63,27.37))
+ for(let j=0;j<hz*8&&mode==='play';j++){
+  if(g.p[0]<=-7.92)pad.onpointermove(event(82,50))
+  else if(g.p[0]<=14.3)pad.onpointermove(event(50,18))
+  update(1/hz)
+ }
+ if(mode!=='result'||g.hp!==3||g.hits||nearby()!==0||!g.foes.every(f=>f.hp===2))throw Error('clean escape '+hz)
+}
+menu();if(JSON.stringify(read())!==priorSave)throw Error('escape overwrote save')
+`)
+console.log('Breakaway start, loss, retry and three clean touch escapes passed')

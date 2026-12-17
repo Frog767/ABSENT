@@ -48,6 +48,12 @@ Street drills isolate combat from the campaign. Directional strikes, buffered fo
 
 Articulated survivors and infected, stepped strikes, a group shove and directional threats are in play. Pursuers use last observations and search nearby when they lose sight. The camera can switch shoulders. The wet street now reflects moving characters at full quality. Next, check sustained frame rate and simultaneous touch input on a physical phone and tune recovery times in crowded encounters.
 
+## 0.6.1 · Breakaway
+
+Street drills now include a timed, nonlethal route to the diner. Movement and combat share collision checks, action direction is sampled on press, and the HUD keeps touch buttons mounted during combat. A shove can lead into a queued strike. Old campaign saves require no conversion.
+
+For the next pursuit pass, use the new drill to test how a group closes off the doorway. Preserve a viable no-kill route. Check that a runner loses sight cleanly at the corner and that other infected cannot push a waiting one through the player. Keep the existing story and drill assertions in `node test.cjs`. Physical phone testing remains open.
+
 ## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.
