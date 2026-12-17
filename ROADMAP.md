@@ -185,6 +185,14 @@ Two homes west of Four Corners add ten separate stashes, physical doors, breakab
 
 Keep the original story and drills on their existing terrain. For the next pass, test extended chases through both openings on a physical phone, especially camera cutaways in landscape. Check saves with damaged barriers and partially searched furniture before introducing other layouts.
 
+## 0.10 · A Place to Sleep
+
+Keep Red Pine as the community base. A survivor can claim one of the two Fir Street houses, set an alarm there, switch houses and leave supplies behind. The two tables and two dressers move between fixed positions. Their saved contents, collision footprints and visible supplies move together. The game checks the exits and nearby danger again before advancing time.
+
+The town map reuses two small typed arrays for walking routes. Keep the old neighbour order so ties follow familiar streets. Regression tests cover both homes, every furniture layout and both entrances, rest, inventory limits and pursuit through barriers.
+
+Next check an installed iPhone in both orientations. Verify stick reach while closing the door, slide a full dresser, switch houses, then go offline and recover a stored item. Compare close camera cutaways and long map routes on hardware before adding further layouts or inventory systems.
+
 ## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.

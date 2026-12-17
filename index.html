@@ -861,7 +861,7 @@ function linesFor(t,s){
  }
 }
 let paintAfter=0
-function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.9 · FIR STREET<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.10 · A PLACE TO SLEEP<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -877,7 +877,7 @@ function menu(){
  ...(s&&!s.dead?[['Continue story · '+safe(s.name),()=>{g=s;play()}]]:[]),
  ['New survival',()=>create(true)],['Street drills',practice],['New story',()=>create()],['Controls & settings',settings]])
 }
-function create(free=false){show('setup','<small>Blackwater County</small><h2>'+(free?'Open survival':'Before the rain')+'</h2><label>First name<input id="name" value="Alex" maxlength="16"></label><label>Morning shift<select id="job"><option>Mechanic</option><option>Paramedic</option></select></label><label>Jacket<select id="coat"><option>Ochre</option><option>Sea glass</option><option>Rust</option></select></label>'+(free?'<p>June has the diner. Try Map → 14 Fir St for houses west of the diner. Pinch to zoom overhead or tap View for the other camera. Search the town, share supplies or head out alone. After one death Robin can carry on. Your story save stays separate.</p>':'<label>Campaign<select id="diff"><option>Story · Retry after a loss</option><option>Survival · Permanent death and succession</option></select></label>')+'<p>'+(read(free?wildSlot:slot)?'Starting replaces your '+(free?'survival':'story')+' save.':'Progress saves in this browser.')+'</p>',[[free?'Move in':'Start the morning',()=>start(free)],['Back',menu]])}
+function create(free=false){show('setup','<small>Blackwater County</small><h2>'+(free?'Open survival':'Before the rain')+'</h2><label>First name<input id="name" value="Alex" maxlength="16"></label><label>Morning shift<select id="job"><option>Mechanic</option><option>Paramedic</option></select></label><label>Jacket<select id="coat"><option>Ochre</option><option>Sea glass</option><option>Rust</option></select></label>'+(free?'<p>June has the diner. Try Map → 17 Fir St. Close the door and open Pack → House to settle in. Pinch to zoom overhead or tap View for the other camera. Search the town, share supplies or head out alone. After one death Robin can carry on. Your story save stays separate.</p>':'<label>Campaign<select id="diff"><option>Story · Retry after a loss</option><option>Survival · Permanent death and succession</option></select></label>')+'<p>'+(read(free?wildSlot:slot)?'Starting replaces your '+(free?'survival':'story')+' save.':'Progress saves in this browser.')+'</p>',[[free?'Move in':'Start the morning',()=>start(free)],['Back',menu]])}
 function start(free=false){gaitAngle=Math.PI;let job=$('job').selectedIndex;yaw=Math.PI;pitch=.35;facing=yaw;g={name:safe($('name').value).trim()||'Alex',job,coat:$('coat').selectedIndex,hard:free||!!$('diff').selectedIndex,p:job?[8,-6]:[-8,10],e:[3,0],hp:3,kits:job?1:0,parts:job?0:1,loot:[false,false,false,false],stage:0,quiet:false,trust:0,events:[],noise:0,grace:0,t:0,legacy:false,rest:false}
  if(free){
   g.p=[-8,-7.1];g.grace=6
@@ -1087,7 +1087,7 @@ function chart(){
 }
 function map(){if(g.drill)return pack();if(dist(g.p,[0,0])>38)return county();
  show('map','<small>Four Corners · Select a walking route</small><h2>County Road 9</h2>'+chart(),
- [['County · 25 km²',county],...(g.free?firHomes.map(h=>[h.name+' · '+Math.round(dist(g.p,[-20,h.z+4.5*h.dir]))+' m',()=>{
+ [['County · 25 km²',county],...(g.free?firHomes.map(h=>[h.name+(claimed(h)?' · Home':'')+' · '+Math.round(dist(g.p,[-20,h.z+4.5*h.dir]))+' m',()=>{
   g.pin=null;delete g.free.bearing;play();route(-20,h.z+4.5*h.dir);notice(h.name+' · Follow the dotted line')
  }]):[]),...points.map(([x,z,n],i)=>[(i===goal()?'◆ ':'')+n+' · '+Math.round(dist(g.p,[x,z]))+' m',()=>{g.pin=null;if(g.free)delete g.free.bearing;play();route(x,z+(i<4?1:0));notice('Follow the dotted line to '+n)}]),['Return',play]])
 }
@@ -1171,7 +1171,38 @@ function reachClear(f){
  }
  return sight(g.p,f.p)
 }
+// Keep the same half-metre grid. Reuse a predecessor array and a queue
+// instead of building string keys and nested arrays for every step.
+let townGrid
+function townRoute(x,z){
+ const size=209,N=size*size
+ townGrid??={from:new Uint16Array(N),queue:new Uint16Array(N)}
+ const {from,queue}=townGrid
+ from.fill(0)
+ const start=(104+Math.round(g.p[1]*2))*size+104+Math.round(g.p[0]*2)
+ let best=start,score=Infinity,count=1
+ queue[0]=start;from[start]=start
+ function visit(k,u,v,parent){
+  if(from[k]||Math.abs(u)>=52||Math.abs(v)>=52)return
+  if(clear(u,v)){from[k]=parent;queue[count++]=k}
+  else from[k]=65535
+ }
+ for(let i=0;i<count;i++){
+  const a=queue[i],u=(a%size-104)*.5,v=(Math.floor(a/size)-104)*.5
+  const d=(u-x)**2+(v-z)**2
+  if(d<score){score=d;best=a;if(score<.09)break}
+  visit(a+1,u+.5,v,a);visit(a+size,u,v+.5,a)
+  visit(a-1,u-.5,v,a);visit(a-size,u,v-.5,a)
+ }
+ path=[]
+ for(let k=best;;k=from[k]){
+  path.push([(k%size-104)*.5,(Math.floor(k/size)-104)*.5])
+  if(k===start)break
+ }
+ path.reverse()
+}
 function route(x,z){if(dist(g.p,[x,z])>48&&!g.free){g.pin=0;return} for(let s of sites)if(dist(s,[x,z])<3.6){x=s[0];z=s[1]+1}
+if(Math.max(Math.abs(g.p[0]),Math.abs(g.p[1]))<51.5)return townRoute(x,z)
 let point=p=>p.map(n=>Math.round(n*2)/2),id=p=>p.join(),q=[point(g.p)],from=new Map([[id(q[0]),null]]),best=q[0]
 for(let i=0;i<q.length;i++){let a=q[i];if(dist(a,[x,z])<dist(best,[x,z]))best=a;if(dist(best,[x,z])<.3)break
 for(let [u,w] of [[.5,0],[0,.5],[-.5,0],[0,-.5]]){let b=[a[0]+u,a[1]+w];if(Math.abs(b[0])<52&&Math.abs(b[1])<52&&!from.has(id(b))&&clear(...b)){from.set(id(b),a);q.push(b)}}}
@@ -1705,7 +1736,10 @@ let reflect=reflectOK&&quality===1&&offset>0
 function backdrop(m){
  gl.uniform1f(loc('mirror'),m);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
  if(offset){gl.uniform1f(loc('scenery'),3);draw(heavens)}
- gl.uniform1f(loc('scenery'),1);if(Math.abs(cx)<90&&Math.abs(cz)<90){draw(land);if(!g?.free)draw(oldGrove)}
+ // The southern tree line projects over Fir Street in isometric view.
+ // Give it the same foreground cutaway as the surrounding county canopy.
+ gl.uniform1f(loc('scenery'),g?.free&&cx< -15&&cz>1?2:1)
+ if(Math.abs(cx)<90&&Math.abs(cz)<90){draw(land);if(!g?.free)draw(oldGrove)}
  gl.uniform1f(loc('scenery'),2)
  for(let tile of cells.values())if(Math.abs(tile.i*64-cx)<82&&Math.abs(tile.j*64-cz)<82&&visible(tile.i*64,tile.j*64,51))draw(tile.model)
  gl.uniform1f(loc('scenery'),0)
@@ -2157,7 +2191,7 @@ function clearApproach(a,b,stop){
  return dx*dx+dz*dz>=36
 }
 function freeSpot(x,z,placed,stop=null){
- const usable=(a,b)=>clear(a,b)&&clearApproach(a,b,stop)&&Math.hypot(a-g.p[0],b-g.p[1])>=(stop?8:2)&&
+ const usable=(a,b)=>clear(a,b)&&!firInside([a,b])&&clearApproach(a,b,stop)&&Math.hypot(a-g.p[0],b-g.p[1])>=(stop?8:2)&&
   placed.every(p=>Math.hypot(a-p[0],b-p[1])>=.85)
  x=Math.max(-2499.6,Math.min(2499.6,x));z=Math.max(-2499.6,Math.min(2499.6,z))
  if(usable(x,z))return [x,z]
@@ -2883,6 +2917,89 @@ const firLoot=[
  [{water:2},{food:2},{kits:1},{parts:1},{food:1}],
  [{food:1},{scrap:2},{parts:1},{kits:2},{water:1}]
 ]
+// These are two footprints for each heavy piece, indexed by the same
+// container ID as the saved contents. Floor plan, collision and drawing agree.
+const firSpots=firFurniture.map(row=>row)
+firSpots[2]=[.78,-2.08,.88,1.97,'Dresser']
+firSpots[4]=[-1.1,1.67,1.5,.94,'Table']
+function firPiece(s,i){return s?.moved?.[i]?firSpots[i]:firFurniture[i]}
+function claimed(h){return g.free.safehouse===h.id}
+function firRisk(h){
+ const s=firState(h)
+ if(firInside(g.p)!==h)return 'Step inside'
+ if(s.door||s.window)return 'Close or board the '+(s.door?'door':'window')
+ if(!shelterQuiet()||g.foes.some(f=>f.hp&&(firInside(f.p)===h||(f.alert||f.sound)&&dist(f.p,[-22,h.z])<9)))return 'Clear the area first'
+ return ''
+}
+function firPlan(h,preview){
+ const s=firState(h),X=x=>100+x*22,Y=z=>85+h.dir*z*22
+ let plan='<svg viewBox="0 0 200 172" style="display:block;width:100%;height:min(36vh,195px)" aria-label="Floor plan. Your position is a pale dot."><rect x="12" y="8" width="176" height="154" fill="#182725" stroke="#a1b4a8" stroke-width="3"/>'
+ for(const a of [-1,1])plan+='<path d="M100 '+Y(a*3.5)+'V'+Y(a)+'" stroke="#a1b4a8" stroke-width="3"/>'
+ for(const [x,key] of [[-2,'window'],[2,'door']]){
+  const color=s[key]?'#182725':s[key+'Board']?'#db9958':'#76acb4'
+  plan+='<path d="M'+X(x-1)+' '+Y(3.5)+'h44" stroke="'+color+'" stroke-width="5"/>'
+ }
+ for(let i=0;i<5;i++){
+  const next=i===preview
+  const [x,z,w,d]=next?(s.moved?.[i]?firFurniture:firSpots)[i]:firPiece(s,i)
+  plan+='<rect rx="2" x="'+X(x-w/2)+'" y="'+Y(z-h.dir*d/2)+'" width="'+22*w+'" height="'+22*d+'" fill="'+(next?'#efb370':i===3?'#749492':'#856b51')+'"/>'
+ }
+ return plan+'<circle cx="'+X(g.p[0]+22)+'" cy="'+Y((g.p[1]-h.z)*h.dir)+'" r="4" fill="#fff8d9" stroke="#122"/> </svg>'
+}
+function houseMenu(h){
+ if(firInside(g.p)!==h)return play()
+ const s=firState(h),home=claimed(h),old=firHomes[g.free.safehouse],risk=firRisk(h)
+ const state=slot=>s[slot]?'open':s[slot+'Board']?'boarded':'shut'
+ const buttons=[['Resume',play]]
+ if(home){
+  buttons.push([risk||'Set alarm',risk?null:()=>alarm(h)])
+ }else buttons.push([risk||'Claim safehouse',risk?null:()=>{
+  show('pack','<small>'+h.name+'</small><h2>Make camp?</h2><p>'+(old?'This replaces '+old.name+' as your sleeping spot. Everything stored there stays there. ':'')+'June and the shared locker stay at Red Pine. You can rest here while both entrances are secure and the street is quiet.</p>',[
+   ['Back',()=>houseMenu(h)],['Move in here',()=>{
+    if(!firRisk(h)){g.free.safehouse=h.id;fieldLog('You made a bed at '+h.name+'.');save()}
+    houseMenu(h)
+   }]])
+ }])
+ buttons.push(['Open pack',fieldPack],['Journal',fieldNotes])
+ show('pack','<small>'+(home?'Safehouse':'Fir Street')+' · '+time()+'</small><h2>'+h.name+'</h2>'+firPlan(h)+'<p>Door '+state('door')+' · Window '+state('window')+'</p><p>Search furniture to store supplies. You can shift the table and dresser. Moving them makes noise.</p>',buttons)
+}
+function firTransfer(h,i,from,to,k,back){
+ if(i===2||i===4){
+  const s=firState(h)
+  s.revision=(s.revision||0)+1
+  h.key=null
+ }
+ transfer(from,to,k,back)
+}
+function firStorage(h,i,stock){
+ const back=()=>firSearch({h,i})
+ const used=Object.keys(goods).reduce((sum,k)=>sum+(stock[k]||0)*(k==='scrap'?2:1),0)
+ const limit=[8,10,12,4,6][i]
+ const buttons=[['Back to '+firFurniture[i][4].toLowerCase(),back]]
+ for(const [k,name] of Object.entries(goods)){
+  if(!g[k])continue
+  const cost=k==='scrap'?2:1
+  buttons.push(['Store '+name.toLowerCase()+' · '+g[k],used+cost<=limit?()=>firTransfer(h,i,g,stock,k,()=>firStorage(h,i,stock)):null])
+ }
+ buttons.push(['Leave',play])
+ show('locker','<small>'+h.name+' · '+used+' / '+limit+' stored</small><h2>'+firFurniture[i][4]+'</h2><p>'+inventory(stock)+'</p><p>Pack · '+inventory(g)+'</p><p>Scrap needs two spaces. Everything else needs one.</p>',buttons)
+}
+function movePiece(h,i){
+ const s=firState(h),reset=s.moved?.[i]
+ const [x,z,w,d,name]=(reset?firFurniture:firSpots)[i]
+ function blockedBy(){
+  for(const f of [g,...g.foes])if(f.hp&&Math.abs(f.p[0]+22-x)<w/2+.3&&Math.abs((f.p[1]-h.z)*h.dir-z)<d/2+.3)return f===g?'Step off the marked spot':'Spot occupied'
+  return underPressure()?'Too dangerous to move':''
+ }
+ const issue=blockedBy()
+ show('pack','<small>'+h.name+' · '+name+'</small><h2>'+(reset?'Put it back?':'Shift to the partition?')+'</h2>'+firPlan(h,i)+'<p>Amber marks the new position. Your supplies move with it. The scrape carries outside.</p>',[
+ ['Cancel',play],[issue||'Slide '+name.toLowerCase(),issue?null:()=>{
+  if(blockedBy()||firInside(g.p)!==h)return play()
+  ;(s.moved??={})[i]=!reset
+  fieldLog(h.name+' · You shifted the '+name.toLowerCase()+'.')
+  play();firNoise(h,'floor',13,[x-22,h.z+h.dir*z]);save()
+ }]])
+}
 function firState(h){return g.free?.fir?.[h.id]}
 function firInside(p){
  if(!g?.free||Math.abs(p[0]+22)>=4)return
@@ -2899,7 +3016,11 @@ function firSolid(x,z){
   return true
  }
  if(Math.abs(a)<.32&&Math.abs(b)>.82)return true
- for(const [u,w,dx,dz] of firFurniture)if(Math.abs(a-u)<dx/2+.22&&Math.abs(b-w)<dz/2+.22)return true
+ const s=firState(h)
+ for(let i=0;i<firFurniture.length;i++){
+  const [u,w,dx,dz]=firPiece(s,i)
+  if(Math.abs(a-u)<dx/2+.22&&Math.abs(b-w)<dz/2+.22)return true
+ }
  return false
 }
 // Only lift bodies that a new wall or furnishing covers on upgrade.
@@ -2925,18 +3046,19 @@ function firFocus(){
  if(b>1.9&&Math.abs(Math.abs(a)-2)<1.12)return {h,slot:a>0?'door':'window',label:a>0?'Door':'Window'}
  if(!firInside(g.p))return
  let best=1.92,target
- firFurniture.forEach(([u,w,dx,dz,label],i)=>{
+ firFurniture.forEach((_,i)=>{
+  const [u,w,dx,dz,label]=firPiece(firState(h),i)
   if(a*u<=0)return
   const d=Math.hypot(a-u,b-w)
   if(d<best){target={h,i,label};best=d}
  })
  return target
 }
-function firNoise(h,slot,radius){
- const p=[slot==='door'?-20:-24,h.z+3.5*h.dir]
+function firNoise(h,slot,radius,origin){
+ const p=origin||[slot==='door'?-20:-24,h.z+3.5*h.dir]
  fx(radius>=15?'stone':'rustle')
  for(const f of g.foes)if(f.hp&&dist(f.p,p)<radius){
-  f.sound=p.slice();f.sound[1]+=Math.sign(f.p[1]-p[1])*.62
+  f.sound=p.slice();if(!origin)f.sound[1]+=Math.sign(f.p[1]-p[1])*.62
   f.way=null
  }
 }
@@ -2973,15 +3095,18 @@ function firEntry({h,slot,label}){
    g.scrap--;s[slot]=false;s[board]=true;s[wear]=0
   },12)
  }
- const hint=locked?'A kitchen window faces the road.':s[board]?'Boards buy time. Removing them opens the gap and costs the wood.':s[slot]?'Walk through the opening.':'Noise carries down the street.'
+ const hint=locked?'A kitchen window faces the road.':s[board]?'Boards buy time. Removing them opens the gap and costs the wood.':s[slot]?'Walk through the opening.':inside?'Open Pack → House to settle in.':'Noise carries down the street.'
  show('entry','<small>'+h.name+' · '+state+'</small><h2>'+label+'</h2><p>'+hint+'</p><p>Scrap in pack · '+g.scrap+'</p>',options)
 }
 function firSearch({h,i}){
  const s=firState(h),stock=(s.stock??={})[i]??={...firLoot[h.id][i]}
- const actions=Object.keys(stock).filter(k=>stock[k]).map(k=>['Take '+goods[k].toLowerCase()+' · '+stock[k],()=>transfer(stock,g,k,()=>firSearch({h,i}))])
+ const actions=Object.keys(stock).filter(k=>stock[k]).map(k=>['Take '+goods[k].toLowerCase()+' · '+stock[k],()=>firTransfer(h,i,stock,g,k,()=>firSearch({h,i}))])
  if(!s.visited){s.visited=true;fieldLog(h.name+' · '+h.story)}
  save()
- show('loot','<small>'+h.name+' · Load '+loadUnits()+'/9</small><h2>'+firFurniture[i][4]+'</h2><p>'+(actions.length?h.story:'Picked clean.')+'</p>',[...actions,['Leave',play]])
+ show('loot','<small>'+h.name+' · Load '+loadUnits()+'/9</small><h2>'+firFurniture[i][4]+'</h2><p>'+(actions.length?h.story:'Picked clean.')+'</p>',[...actions,['Leave',play],
+ ['Store supplies',()=>firStorage(h,i,stock)],
+ ...([2,4].includes(i)?[['Move '+firFurniture[i][4].toLowerCase(),()=>movePiece(h,i)]]:[]),
+ [claimed(h)?'Safehouse':'House',()=>houseMenu(h)]])
 }
 // An infected with a recent observation can batter a barrier in reach.
 // No target information is supplied by the house itself.
@@ -3008,6 +3133,35 @@ function firBreach(f,dt){
 }
 // Rebuild only when a surface changes. Sliding the camera does not create
 // a new mesh unless it crosses a cutaway boundary.
+// Table and dresser contents move with them. Build only on changes to
+// the underlying inventory, using the existing house mesh.
+function firSurface(h,s,i){
+ const [a,b]=firPiece(s,i),bag=s.stock?.[i]||firLoot[h.id][i]
+ const top=i===4?.98:1.1
+ let n=0
+ for(const key of Object.keys(goods))for(let j=0;j<bag[key];j++,n++){
+  const along=i===4?(n%3-1)*.4:(n%6-2.5)*.29
+  const across=i===4?(n<3?-.28:.27):(n<6?-.17:.17)
+  const turn=i===2&&s.moved?.[2]
+  const x=a-22+(turn?across:along),z=h.z+(b+(turn?along:across))*h.dir
+  if(key==='food'){
+   cylinder(x,z,top,.097,.21,0xa34a34,7)
+   cylinder(x,z,top+.07,.098,.072,0xddc69e,7)
+   cylinder(x,z,top+.21,.095,.012,0xb1aaa0,7)
+  }else if(key==='water'){
+   cylinder(x,z,top,.077,.255,0x719fa6,7)
+   cylinder(x,z,top+.255,.077,.054,0x9bbcc0,7,.03)
+   cylinder(x,z,top+.309,.034,.042,0x28384d,6)
+  }else if(key==='kits'){
+   box(x,z,top,.21,.26,.11,0xdacfb1)
+   box(x,z,top+.11,.14,.04,.01,0xa33a2a)
+   box(x,z,top+.11,.04,.14,.01,0xa33a2a)
+  }else if(key==='parts'){
+   box(x,z,top,.105,.2,.09,0xc7a675)
+   for(let side of [-1,1])box(x,z+side*.08,top,.111,.045,.096,0x86928e)
+  }else for(let t=0;t<3;t++)box(x,z,top+t*.05,.246,.2,.049,t===1?0x5c554a:0x918572)
+ }
+}
 function firModel(h,s,cut){
  cursor=0
  const B=(x,z,y,w,d,l,k)=>box(x-22,h.z+z*h.dir,y,w,d,l,k)
@@ -3058,16 +3212,26 @@ function firModel(h,s,cut){
  for(let a of [-1,1]){
   B(-1.25+a*.4,-2.36,.29,.72,.05,.64,0x986948)
   B(-1.25+a*.13,-2.3,.61,.055,.07,.09,trim)
-  for(let k of [-1,1])B(-2.78+a*.58,.04+k*.36,.17,.09,.09,.72,wood)
+
  }
- B(-2.78,.04,.89,1.5,.94,.09,0xae885a)
- B(-2.97,.04,.98,.44,.4,.042,0xe1d4b1)
- B(-2.41,.19,.98,.19,.2,.19,0xa95232)
- B(-2.72,1.08,.17,.72,.58,.38,0x523c2a)
- B(2.53,-2.74,.17,1.97,.88,.93,wood)
+ const [tx,tz]=firPiece(s,4)
+ for(let a of [-1,1])for(let k of [-1,1])B(tx+a*.58,tz+k*.36,.17,.09,.09,.72,wood)
+ B(tx,tz,.89,1.5,.94,.09,0xae885a)
+ B(tx-.19,tz,.98,.34,.29,.042,0xe1d4b1)
+ firSurface(h,s,4);firSurface(h,s,2)
+ B(tx+.37,tz+.15,.98,.19,.2,.19,0xa95232)
+ B(tx+.06,tz+(s.moved?.[4] ? .34 : 1.04),.17,.72,.58,.38,0x523c2a)
+ const [dx,dz,dw,dd]=firPiece(s,2)
+ B(dx,dz,.17,dw,dd,.93,wood)
  for(let i=0;i<3;i++){
-  B(2.53,-2.26,.23+.28*i,1.87,.09,.233,0x946445)
-  B(2.53,-2.19,.32+.28*i,.19,.08,.06,trim)
+  const front=(d,y,w,l,c)=>s.moved?.[2]?B(dx+d,dz,y,.09,w,l,c):B(dx,dz+d,y,w,.09,l,c)
+  front(.48,.23+.28*i,1.87,.233,0x946445)
+  front(.55,.32+.28*i,.19,.08,trim)
+ }
+ if(claimed(h)){
+  B(3.12,1.01,.94,1.35,.44,.12,0xc29a61)
+  B(3.12,1.01,1.06,1.3,.16,.016,0x65452e)
+  for(let a of [-1,1])B(3.12+a*.42,1.01,1.06,.055,.44,.022,0x65452e)
  }
  B(3.12,.15,.16,1.27,2.26,.46,wood)
  B(3.12,.15,.62,1.3,2.3,.21,0xd7c8a4)
@@ -3101,8 +3265,9 @@ function drawFir(){
   const near=(x,z)=>Math.abs(x+22)<4.6&&Math.abs(z-h.z)<4.15
   let cut=near(...g.p)
   for(let d=.5;!cut&&d<(offset?offset*ca:6);d+=.5)cut=near(cx+si*d,cz+co*d)
-  const key=[cut,s.door,s.window,s.doorBroken,s.shattered,s.doorBoard,s.windowBoard].join('/')
-  if(h.key!==key){
+  const key=[cut,s.door,s.window,s.doorBroken,s.shattered,s.doorBoard,s.windowBoard,s.moved?.[2],s.moved?.[4],claimed(h),s.revision].join('/')
+  if(h.key!==key||h.source!==s){
+   h.source=s
    if(h.model)gl.deleteBuffer(h.model.b)
    h.model=firModel(h,s,cut);h.key=key
   }
@@ -3113,6 +3278,7 @@ function drawFir(){
 function fieldVerb(){
  if(scouting)return 'Stop'
  const spot=firFocus();if(spot)return spot.label
+ const h=firInside(g.p);if(h)return claimed(h)?'Safehouse':'House'
  if(atBox())return 'Crate'
  if(juneClose()||canTalk())return 'Talk'
  const i=nearby()
@@ -3122,6 +3288,7 @@ function fieldAction(){
  if(scouting){scouting=null;return}
  const spot=firFocus()
  if(spot)return spot.slot?firEntry(spot):startSearch(8+spot.h.id*5+spot.i)
+ const h=firInside(g.p);if(h)return houseMenu(h)
  if(atBox())return startSearch(-1)
  if(juneClose())return talkJune()
  if(canTalk())return trade()
@@ -3132,9 +3299,9 @@ function fieldAction(){
  fieldPack()
 }
 function fieldPack(){
- const b=g.free
+ const b=g.free,h=firInside(g.p)
  show('pack','<small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>Field pack</h2>'+fieldSummary()+'<p>'+(heavy()?'Heavy load drains sprint stamina faster. ':'')+runStatus(b)+(b.bed?.crop?'<br>'+bedState():'')+'</p>',[
- ['Resume',play],['Eat',g.food&&g.hunger>=1?()=>{g.food--;g.hunger=Math.max(0,g.hunger-65);play()}:null],
+ ['Resume',play],...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>{g.food--;g.hunger=Math.max(0,g.hunger-65);play()}:null],
  ['Drink',g.water&&g.thirst>=1?()=>{g.water--;g.thirst=Math.max(0,g.thirst-65);play()}:null],
  ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],
  ['Call out',()=>{play();call()}],['Journal',fieldNotes],
@@ -3165,6 +3332,11 @@ const replies=[
 function packed(bag){return Object.keys(goods).some(k=>bag[k]>0)}
 function cacheNotes(){
  const rows=[]
+ for(const h of firHomes){
+  const s=firState(h)
+  if(claimed(h))rows.push('Safehouse · '+h.name)
+  for(const [i,stock] of Object.entries(s?.stock||{}))if(packed(stock))rows.push(h.name+' · '+firFurniture[i][4]+' · '+inventory(stock))
+ }
  for(const [i,c] of Object.entries(g.free.caches||{})){
   if(packed(c.bag)||c.left)rows.push(districts[i][2]+' · '+inventory(c.bag)+(c.left?' · Meal left on day '+c.left:''))
  }
@@ -3442,16 +3614,18 @@ function shelterQuiet(){
 function canAffordRest(delta){
  return delta>=1&&delta<=480&&g.hunger+delta*hungerRate<=100&&g.thirst+delta*thirstRate<=100
 }
-function takeRest(delta){
- if(!shelterQuiet()||!canAffordRest(delta))return diner()
+function takeRest(delta,h){
+ if(h&&(!claimed(h)||firRisk(h)||!canAffordRest(delta)))return houseMenu(h)
+ if(!h&&(!shelterQuiet()||!canAffordRest(delta)))return diner()
  resetMotion()
  advanceField(delta)
  g.stam=100;g.tired=0;g.grace=5
  spawn()
- fieldLog('You woke to fresh tracks outside.')
- save();diner()
+ fieldLog(h?'You woke at '+h.name+'.':'You woke to fresh tracks outside.')
+ save();if(h)houseMenu(h);else diner()
 }
-function alarm(){
+function alarm(h){
+ const back=h?()=>houseMenu(h):diner,backLabel=h?'Back to safehouse':'Back to diner',name=h?h.name:'Red Pine'
  const b=g.free,now=b.minutes,r=b.bed
  const slots=[]
  function add(title,at){
@@ -3470,11 +3644,11 @@ function alarm(){
  if(r?.portions)add('Before spoilage',r.due-30)
  add('Short nap',now+60);add('Four hours',now+240);add('Eight hours',now+480)
  slots.sort((a,b)=>a.delta-b.delta)
- show('alarm','<small>Red Pine · '+time()+'</small><h2>Set an alarm</h2><p>Rest up to eight hours. Patrols change while you sleep. Check the cost before you settle in.</p>',[
-  ['Back to diner',diner],...slots.map(({title,delta})=>[title+' · '+clockLabel(now+delta),()=>{
-   const safe=shelterQuiet(),ok=canAffordRest(delta)
-   show('alarm','<small>Red Pine · '+Math.ceil(delta)+' min</small><h2>'+title+'</h2><p>'+timePreview(delta)+'</p>',[
-    ['Change time',alarm],[!safe?'Too dangerous to sleep':!ok?'Eat or drink first':'Sleep until '+clockLabel(now+delta),safe&&ok?()=>takeRest(delta):null],['Back to diner',diner]])
+ show('alarm','<small>'+name+' · '+time()+'</small><h2>Set an alarm</h2><p>Rest up to eight hours. Patrols change while you sleep. Check the cost before you settle in.</p>',[
+  [backLabel,back],...slots.map(({title,delta})=>[title+' · '+clockLabel(now+delta),()=>{
+   const safe=h?claimed(h)&&!firRisk(h):shelterQuiet(),ok=canAffordRest(delta)
+   show('alarm','<small>'+name+' · '+Math.ceil(delta)+' min</small><h2>'+title+'</h2><p>'+timePreview(delta)+'</p>',[
+    ['Change time',()=>alarm(h)],[!safe?'Too dangerous to sleep':!ok?'Eat or drink first':'Sleep until '+clockLabel(now+delta),safe&&ok?()=>takeRest(delta,h):null],[backLabel,back]])
   }])])
 }
 function diner(){
