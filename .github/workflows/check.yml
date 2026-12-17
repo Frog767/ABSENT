@@ -103,12 +103,17 @@ jobs:
                 const f=g.foes[0]
                 for(let i=0;i<150&&!(f.wind>0&&f.wind<.18);i++)update(.02)
                 window.dispatchEvent(new KeyboardEvent('keydown',{key:'d'}))
+                for(let i=0;i<6;i++)update(.02)
+                if(document.getElementById('dodge').className!=='timing'||Math.abs(facing)>.4)return false
                 press('dodge')
                 window.dispatchEvent(new KeyboardEvent('keyup',{key:'d'}))
                 for(let i=0;i<20;i++)update(.02)
                 const btn=document.getElementById('strike')
+                if(Math.abs(g.p[0]-2.02)>.001||yaw!==0||gaitAngle<1)return false
                 if(btn.textContent!=='Counter'||!btn.classList.contains('opening'))return false
                 press('strike')
+                for(let i=0;i<10;i++)update(.02)
+                if(!g.contact||!g.flash||Math.abs(g.contact[0])>.001)return false
                 for(let i=0;i<50&&mode==='play';i++)update(.02)
                 return g.hp===3 && g.counters===1 && g.hits===1 && mode==='result' && !read()
               }""")

@@ -392,3 +392,67 @@ resetMotion();if(g.stone||g.stoneReady)throw Error('stale throw after transition
 menu();if(JSON.stringify(read())!==priorSave)throw Error('stealth drill wrote save')
 `)
 console.log('Hush loss, retry, joystick escape, stone range, hearing, cover and save isolation passed')
+
+run(`
+for(const hz of [40,60,90]){
+ training(5)
+ toss()
+ for(let i=0;i<2*hz;i++)update(1/hz)
+ // Take the player out of hearing range. Both lookouts should eventually
+ // return to their own routes, even after approaching the same point.
+ g.p=[25,1]
+ const searched=new Set(),returned=new Set()
+ for(let i=0;i<29*hz;i++){
+  update(1/hz)
+  for(const f of g.foes){
+   if(f.search&&f.checking)searched.add(f.id)
+   if(f.returning) returned.add(f.id)
+  }
+ }
+ if(searched.size!==2||returned.size!==2||g.foes.some(f=>f.checking||f.alert||f.returning||dist(f.p,f.home)>3.3))throw Error('patrol after stone '+hz)
+}
+menu()
+`)
+console.log('Both lookouts searched and returned to patrol at 40, 60 and 90 Hz')
+
+run(`
+third=true;cx=cz=0;stream()
+for(const hz of [40,60,90,120])for(const side of [-1,1])for(const sprinting of [true,false]){
+ training(1)
+ const f=g.foes[0]
+ for(let i=0;i<hz*3&&!(f.wind>0&&f.wind<=.22);i++)update(1/hz)
+ if($('dodge').className!=='timing')throw Error('missing dodge cue')
+ if(sprinting)sprint()
+ // Fingers need not touch the stick and Dodge in the same frame.
+ pad.onpointerdown(event(50+32*side,50))
+ for(let j=0;j<Math.round(hz*.12);j++)update(1/hz)
+ if(!sprinting&&Math.abs(facing)>.4)throw Error('guard turned away')
+ const startX=g.p[0]
+ ui.onpointerdown({button:0,target:{dataset:{i:'6'}},preventDefault(){}})
+ pad.onpointerup(event(50+32*side,50))
+ if($('dodge').className==='timing')throw Error('stale timing cue')
+ for(let i=0;i<hz*.4;i++){
+  update(1/hz)
+  const pose=poseRig(true,null,false,g.p[0],gaitAngle)
+  if(!pose.flat(2).every(Number.isFinite)||pose[5][0][2]<.09||pose[8][0][2]<.09)throw Error('invalid dodge pose')
+ }
+ if(sprinting){
+  if(Math.abs((g.p[0]-startX)*side-2.02)>.001)throw Error('short sprint escape')
+  continue
+ }
+ const to=Math.atan2(g.p[0]-f.p[0],g.p[1]-f.p[1])
+ if(Math.abs(angleGap(gaitAngle,to))>.09||yaw!==0||g.hp!==3)throw Error('missed guard turn')
+ if(Math.abs(g.p[0]*side-2.02)>.001||$('strike').textContent!=='Counter')throw Error('stick lead overshot counter '+hz)
+ const contact=f.p.slice()
+ fight()
+ for(let i=0;i<hz*.2;i++)update(1/hz)
+ if(!g.flash||!g.contact||dist(g.contact,contact)>.001||g.counters!==1)throw Error('impact not at target')
+}
+training(1);g.foes[0].wind=.16;g.foes[0].p=[0,-1.25];g.stam=17;hud()
+if($('dodge').className!=='spent')throw Error('unaffordable dodge cue')
+g.stam=100;g.p=[-4.5,-8];g.foes[0].p=[-6,-8];hud()
+if($('dodge').className==='timing')throw Error('cue through wall')
+menu()
+if(JSON.stringify(read())!==priorSave)throw Error('sidestep wrote campaign')
+`)
+console.log('Two-thumb timing, planted sidesteps, guard turns, sprint distance and impact placement passed')
