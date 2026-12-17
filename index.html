@@ -65,6 +65,7 @@ varying vec3 color,world;varying float depth;
 uniform vec4 eye,cam;uniform vec2 pixels,hero;uniform float phase,scenery,dusk,mirror,wet;
 uniform sampler2D reflection;
 uniform vec2 feet[4];
+uniform vec4 sightline;
 float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
 float noise(vec2 p){
  vec2 f=fract(p),u=f*f*(3.-2.*f),i=floor(p);
@@ -137,7 +138,13 @@ void main(){
  float fleck=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.99,78.23)))*4143.1);
  grade+=(fleck-.5)*.034;
  if(h>.23&&h<3.75)grade*=.89+.16*noise(p*13.+h)+.065*grain;
- gl_FragColor=vec4(grade,1.);
+ float opacity=1.;
+ if(scenery< -1.5){
+  vec2 d=(gl_FragCoord.xy-sightline.xy)/sightline.z;
+  d.y*=.54;
+  opacity-=sightline.w*(1.-smoothstep(.55,1.,length(d)))*smoothstep(.56,1.12,h);
+ }
+ gl_FragColor=vec4(grade,opacity);
 }`)
 gl.linkProgram(prog);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(.36,.47,.48,1)
 const uniforms={},loc=n=>uniforms[n]??(uniforms[n]=gl.getUniformLocation(prog,n)),cam=loc('cam'),tilt=loc('tilt')
@@ -152,7 +159,7 @@ function cone(x,z,y,r,h,k,n=8){let at=i=>[x+r*Math.cos(i*6.283185/n),z+r*Math.si
 function beam(a,b,w,k){for(let i=0;i<3;i++){let f=(p,s)=>p.map((q,j)=>q+(i==j?s*w:0));quad(f(a,-1),f(b,-1),f(b,1),f(a,1),k)}}
 function mesh(){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);let n=v.length/6;v=[];return {b,n}}
 const attributes={}
-function draw(o){gl.bindBuffer(gl.ARRAY_BUFFER,o.b);for(let [i,name] of ['pos','col'].entries()){let a=attributes[name]??(attributes[name]=gl.getAttribLocation(prog,name));gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,i*12)}gl.drawArrays(gl.TRIANGLES,0,o.n)}
+function draw(o){gl.bindBuffer(gl.ARRAY_BUFFER,o.b);for(let [i,name] of ['pos','col'].entries()){let a=attributes[name]??(attributes[name]=gl.getAttribLocation(prog,name));gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,i*12)}gl.drawArrays(gl.TRIANGLES,o.first||0,o.n)}
 const sites=[[-8,-8,'DINER',0xb45438],[8,-8,'CLINIC',0x4e8081],[-8,8,'GARAGE',0x996843],[8,8,'RELAY',0x5d7166]],lights=[]
 // Sky band and layered ridges
 for(let j=0;j<64;j++){
@@ -555,7 +562,7 @@ function linesFor(t,s){
  default:return []
  }
 }
-function show(m,html,buttons=[]){look=null;release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">THE SECOND SHIFT  +  LAST STOP &nbsp; / &nbsp; 0.6.5 · LOW LIGHT</div>':'')+'</section>'}
+function show(m,html,buttons=[]){look=null;release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">THE SECOND SHIFT  +  LAST STOP &nbsp; / &nbsp; 0.6.6 · LOW LIGHT</div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8].includes(id))return
@@ -1276,6 +1283,26 @@ function text(s,x,y,size,col='#fff2d5'){c.fillStyle=col;c.font='bold '+size+'px 
 let dynamic=gl.createBuffer(),last=performance.now()
 let staging=new Float32Array(196608)
 let gaitAngle=0,followDistance=0
+// Limit the fade to the part of the player blocking a close attacker.
+// Recompute from projection so shoulder changes and zoom require no camera motion.
+function threatOverlap(){
+ if(!third||!offset||mode!=='play')return null
+ const [hx,hy,hs]=project(...g.p,1.43)
+ let best=null,score=0
+ for(const f of g.foes){
+  if(!f.hp||!(f.visiblePlayer||f.wind||f.charge||f.follow))continue
+  const dx=f.p[0]-g.p[0],dz=f.p[1]-g.p[1],forward=-(dx*si+dz*co)
+  if(forward<.35||forward>5.5)continue
+  const [x,y,r]=project(...f.p,1.38-.19*(f.follow||0))
+  if(!r)continue
+  const overlap=1-ease((Math.abs(x-hx)-.14*hs)/(.24*hs+.34*r))
+  const amount=.84*overlap*(1-ease((forward-3.1)/2.4))*(1-ease((Math.abs(y-hy)-.33*hs)/(.37*hs+.4*r)))
+  const rank=amount*(f.wind||f.charge?2:1)
+  if(rank<=score||!sight(g.p,f.p))continue
+  best={x,y,r,amount};score=rank
+ }
+ return best
+}
 function frame(now){let dt=Math.max(0,Math.min(.115,(now-last)/1000));last=now;clock+=dt
  let slices=Math.ceil(dt/.025)
  for(let n=0;n<slices&&mode==='play';n++)update(dt/slices)
@@ -1321,7 +1348,7 @@ function backdrop(m){
 let roof=sites.map(([x,z],i)=>{
  let hide=!home&&(follow?Math.max(Math.abs(x-cx),Math.abs(z-cz))<3.63||Math.max(Math.abs(x-cx-si*offset*ca),Math.abs(z-cz-co*offset*ca))<3.6:(Math.abs(x-cx)<4.7&&Math.abs(z-cz)<4.7||Math.abs((x-cx)-(z-cz))<6.3&&x+z-cx-cz>0&&x+z-cx-cz<8.7))
  return !hide})
-let count=0;if(!home){person(g.p,paint[g.coat],walking&&mode=='play',false,gaitAngle,true);actors();if(g.camp)box(-8,-9.94,1.42,.65,.44,.4,g.camp=='Clinic'?0xe55949:0x77a49b);if(g.power)box(-8,-10,2.1,3,.1,.18,0xffc16e)
+let count=0,heroCount=0;if(!home){person(g.p,paint[g.coat],walking&&mode=='play',false,gaitAngle,true);heroCount=v.length/6;actors();if(g.camp)box(-8,-9.94,1.42,.65,.44,.4,g.camp=='Clinic'?0xe55949:0x77a49b);if(g.power)box(-8,-10,2.1,3,.1,.18,0xffc16e)
 if(g.dog){let d=g.dog;penny(...d,Math.atan2(d[0]-g.p[0],d[1]-g.p[1]),dist(g.p,d)>1.45)}
 else penny(18,4.98,.25,false)
 if(g.result&&g.result!=='line')for(let j=0;j<6;j++)box(15+j*2.4,3.27,.16,.51,.23,.12,0xffdf85)
@@ -1331,9 +1358,26 @@ if(!roof[0]&&g.camp){
 gl.bindBuffer(gl.ARRAY_BUFFER,dynamic);if(v.length>staging.length)staging=new Float32Array(v.length*2)
  staging.set(v)
  gl.bufferData(gl.ARRAY_BUFFER,staging.subarray(0,v.length),gl.DYNAMIC_DRAW);count=v.length/6;v.length=0}
-function characters(){
+function characters(mainView=false){
  if(!count)return
- gl.uniform1f(loc('scenery'),-1);draw({b:dynamic,n:count});gl.uniform1f(loc('scenery'),0)
+ const mask=mainView&&threatOverlap()
+ gl.uniform1f(loc('scenery'),-1)
+ if(!mask)draw({b:dynamic,n:count})
+ else{
+  // The nearest layer alone should blend. Otherwise the back of the pack
+  // and the jacket underneath it still obscure the threat.
+  draw({b:dynamic,first:heroCount,n:count-heroCount})
+  gl.colorMask(false,false,false,false)
+  gl.drawArrays(gl.TRIANGLES,0,heroCount)
+  gl.colorMask(true,true,true,true)
+  gl.uniform4f(loc('sightline'),mask.x*ratio,(ch-mask.y)*ratio,.67*mask.r*ratio,mask.amount)
+  gl.uniform1f(loc('scenery'),-2)
+  gl.enable(gl.BLEND)
+  gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
+  gl.drawArrays(gl.TRIANGLES,0,heroCount)
+  gl.disable(gl.BLEND)
+ }
+ gl.uniform1f(loc('scenery'),0)
 }
 if(reflect){
  gl.bindFramebuffer(gl.FRAMEBUFFER,target);gl.viewport(0,0,rw,rh)
@@ -1343,7 +1387,7 @@ if(reflect){
 }
 gl.bindTexture(gl.TEXTURE_2D,reflect?glass:blank)
 gl.uniform1f(loc('wet'),reflect?1:0)
-backdrop(0);buildings.forEach((o,i)=>{if(roof[i])draw(o)});characters()
+backdrop(0);buildings.forEach((o,i)=>{if(roof[i])draw(o)});characters(true)
 
 c.clearRect(0,0,cw,ch)
 for(let [x,z,h] of lights){let [a,b,r]=project(x,z,h);if(r&&r<420)glow(a,b,r*.89,'#ffd38985')}
@@ -1781,6 +1825,7 @@ function infected(f,dt){
  const sound=f.sound
  f.sound=null
  if(g.infiltrate&&sees)g.spotted=true
+ if(!sees)f.flankSide=0
  f.visiblePlayer=sees
  let prior=f.alert
  if(sees||hears){
@@ -1845,10 +1890,15 @@ function infected(f,dt){
  let a=g.t*.29+f.id*2.2,target=f.alert?f.seen:f.returning?f.home:[f.home[0]+3*Math.cos(a),f.home[1]+3*Math.sin(a)]
  // Runners peel away from the pack while they have visual contact.
  if(sees&&f.id%2&&d>2.3&&d<9){
-  let k=(f.id===1?1:-1)*Math.min(1.95,(d-2.3)*.8)/d
-  let flank=[target[0]+dz*k,target[1]-dx*k]
-  if(clear(...flank)&&sight(f.p,flank))target=flank
- }
+  const width=Math.min(1.95,(d-2.3)*.8)/d
+  const preferred=f.flankSide||(f.id===1?1:-1)
+  for(const side of [preferred,-preferred]){
+   const flank=[target[0]+dz*width*side,target[1]-dx*width*side]
+   if(clear(...flank)&&sight(f.p,flank)&&sight(flank,target)){
+    f.flankSide=side;target=flank;break
+   }
+  }
+ }else f.flankSide=0
  if(f.alert&&!sees&&!hears){
   if(!f.search&&dist(f.p,f.seen)<.55){
    // Check the opposite shoulder if the first sweep runs into a wall.
@@ -2096,7 +2146,7 @@ function disperse(x,z){
  if(f){
   let p=freeSpot(x,z,g.foes.filter(h=>h!==f&&h.hp).map(h=>h.p))
   f.p=p;f.home=p.slice();f.alert=f.wind=f.charge=f.wait=f.react=f.exposed=f.slip=f.recoil=0
-  f.uncoil=f.follow=f.paceBlend=f.blend=f.motion=0;f.bodyAngle=f.stepAngle=f.angle;f.reach=.28
+  f.flankSide=f.uncoil=f.follow=f.paceBlend=f.blend=f.motion=0;f.bodyAngle=f.stepAngle=f.angle;f.reach=.28
   f.checking=f.returning=f.visiblePlayer=false;f.sound=f.way=f.seen=f.search=null
  }
  g.grace=6

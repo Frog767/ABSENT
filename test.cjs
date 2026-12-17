@@ -597,3 +597,70 @@ if(blockedRush.moving||blockedRush.motion)throw Error('stepping against solid wa
 menu()
 `)
 console.log('Independent sight on opposite sides of the diner and blocked rush passed')
+
+run(`
+training(1)
+third=true;cx=cz=si=0;co=1;pitch=.21;sa=Math.sin(pitch);ca=Math.cos(pitch)
+cw=390;ch=844;scale=405;eyeY=1.32
+const attacker=g.foes[0]
+attacker.visiblePlayer=true;attacker.p=[0,-1.45]
+for(const zoom of [2.8,4.1,7])for(const side of [-1,0,1]){
+ offset=zoom;cx=.27*side
+ const mask=threatOverlap()
+ if(!mask||mask.amount<.65||!Number.isFinite(mask.x+mask.y+mask.r))throw Error('backpack hid rush')
+}
+third=false;if(threatOverlap())throw Error('isometric fade')
+third=true
+for(const spot of [[0,1],[2,-1],[0,-6]]){
+ attacker.p=spot
+ if(threatOverlap())throw Error('unnecessary fade')
+}
+attacker.p=[0,-1.45];attacker.visiblePlayer=false
+if(threatOverlap())throw Error('silent threat leaked')
+attacker.wind=.1;g.p=[-8,-4];attacker.p=[-8,-6];cx=-8;cz=-4
+if(!threatOverlap())throw Error('open doorway')
+g.p[0]=attacker.p[0]=cx=-6
+if(threatOverlap())throw Error('fade through wall')
+cx=cz=0;stream()
+for(const hz of [40,60,90]){
+ training(1);g.p=[18,4.75];g.grace=12
+ const runner=g.foes[0]
+ runner.id=3;runner.p=[13,4.75];runner.angle=-Math.PI/2
+ update(1/hz)
+ if(runner.flankSide!==1||runner.p[1]>=4.75)throw Error('blocked bus flank')
+ g.p=[18,7.5];update(1/hz)
+ if(runner.flankSide||runner.visiblePlayer)throw Error('flanking hidden player')
+ for(const side of [-1,1]){
+  training(3);g.grace=22;g.p=[18,side===1?7.5:4.8]
+  g.foes.forEach((f,i)=>{f.p=[17+i,side===1?4.8:7.5];f.home=f.p.slice();f.seen=g.p.slice();f.alert=5.5;f.angle=side===1?Math.PI:0})
+  for(let j=0;j<hz*5;j++){
+   update(1/hz)
+   for(const f of g.foes){
+    if(!clear(...f.p)||g.foes.some(h=>h!==f&&dist(h.p,f.p)<.679))throw Error('bus collision')
+   }
+  }
+  if(g.foes.some(f=>dist(g.p,f.p)>1.8))throw Error('lost at bus')
+ }
+}
+menu()
+if(JSON.stringify(read())!==priorSave)throw Error('bus drill save')
+`)
+console.log('Shoulder visibility, cover, alternate runner flank and group bus pursuit passed')
+
+run(`
+for(const id of [1,3])for(const dir of [-1,1])for(const z of [4.75,7.5]){
+ training(1);g.p=[18,z]
+ const f=g.foes[0]
+ f.id=id;f.p=[18+dir*5,z];f.angle=dir*Math.PI/2;f.seen=g.p.slice()
+ let bend=0,loaded=false
+ for(let j=0;j<120&&g.hp===3;j++){
+  update(1/60)
+  if(!clear(...f.p))throw Error('flank crossed bus')
+  bend=Math.max(bend,(f.p[1]-z)*(z>6?1:-1))
+  if(f.wind)loaded=true
+ }
+ if(!loaded||bend<.4||g.hp!==2)throw Error('runner failed to close from open side')
+}
+menu()
+`)
+console.log('Both runners closed on the open side from all four bus approaches')

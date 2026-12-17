@@ -1,4 +1,4 @@
-# ABSENT 0.6.5 · Low Light
+# ABSENT 0.6.6 · Low Light
 
 A short, standalone third-person survival mystery with optional isometric view. The rain has just started in Blackwater County. Your sister has seen a truck that disappeared after your father’s funeral.
 
@@ -26,6 +26,8 @@ The same trick works during the story. Choose **Sneak** and aim the camera, or p
 
 Try **Street drills → One infected**. Walk towards an infected or let it approach. When **Dodge** lights up and ↔ appears, push the stick sideways across the rush and tap **Dodge**. Release the stick, then tap the gold **Counter** button where Strike normally sits. On a keyboard, use A or D with X, release the movement key and press F. A clean counter can drop the attacker in one hit.
 
+In third person, the part of your jacket and pack blocking a nearby attacker fades so you can see the wind-up. Your camera stays where you put it.
+
 You need room to get sideways. An early dodge or a backstep can keep you safe, but neither earns a counter. Walls and other infected can block your return strike. At walking pace your character faces a nearby attacker as it winds up, without turning the camera. The sidestep counts the ground you covered while moving the stick before tapping Dodge. Release the stick before tapping Strike to queue a counter during the dodge. Keep holding a direction to aim the strike yourself. Sprint to turn away and take a full-length dodge.
 
 ### Combat and movement
@@ -37,7 +39,7 @@ You need room to get sideways. An early dodge or a backstep can keep you safe, b
 
 ## Low Light
 
-The original low-poly characters now use a 13-bone skeleton with joint blending. The faster infected take longer strides. Watch their shoulders draw back and their knees bend just before a rush. A missed lunge leaves them leaning forward as they recover. Watch for the limp when injured, the raised guard at close range and the uneven gait of the slower infected. Nearby infected may investigate a disturbance together. Some curve around you while they have a clear view. Once you break sight, stay quiet and change direction. An infected searching your last position can check the other side of a corner if a wall blocks its first sweep.
+The original low-poly characters now use a 13-bone skeleton with joint blending. The faster infected take longer strides. Watch their shoulders draw back and their knees bend just before a rush. A missed lunge leaves them leaning forward as they recover. Watch for the limp when injured, the raised guard at close range and the uneven gait of the slower infected. Nearby infected may investigate a disturbance together. Runners can curve around either side of you. If the bus blocks their preferred side, they can take the open side and stay on it until they close in or lose sight. Once you break sight, stay quiet and change direction. An infected searching your last position can check the other side of a corner if a wall blocks its first sweep.
 
 ## Getting around
 

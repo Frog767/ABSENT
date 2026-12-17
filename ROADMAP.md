@@ -78,6 +78,14 @@ Infected now take longer strides at speed and step through a rush. Their arms an
 
 Next, check group pursuit at the bus and how runners rejoin after a missed flank. The existing timing tests cover dodging, a clean counter, body clearance and withdrawal. Keep those timings and the no-kill drills intact. In the portrait Chromium capture, the backpack hid much of a head-on rush. The warning ring and Dodge cue remained visible. Check an offset approach and physical phone performance next.
 
+## 0.6.6 · Close quarters
+
+In third person, the player's upper body fades locally when it blocks a nearby attack. The effect uses the projected positions of both characters and tests for cover. The main view draws the player separately only during an overlap. Reflections and the isometric camera retain the normal character pass.
+
+Both runners now try the other side when a flank is blocked and remember the open side while closing in. Tests cover both directions along the bus, groups coming around either end, interrupted sight, all three shoulder positions and three zoom distances. Keep the clean escapes and counter windows intact.
+
+Next, check overlapping attacks from different directions and transitions between running, losing sight and searching. For lighting work, keep the wind-up readable in rain and after dark. Compare the frame cost of overlapping characters at both graphics settings on a physical phone when available.
+
 ## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.
