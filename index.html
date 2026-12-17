@@ -124,7 +124,7 @@ void main(){
 }`)
 shader(gl.FRAGMENT_SHADER,`precision highp float;
 varying vec3 color,world;varying float depth;
-uniform vec4 eye,cam;uniform vec2 pixels,hero;uniform float phase,scenery,dusk,mirror,wet,shower;
+uniform vec4 eye,cam;uniform vec2 pixels,hero,tilt;uniform float phase,scenery,dusk,mirror,wet,shower;
 uniform sampler2D reflection;
 uniform vec2 feet[4];
 uniform vec4 sightline;
@@ -137,7 +137,21 @@ float noise(vec2 p){
 void main(){
  vec2 p=world.xy;float h=world.z;
  if(mirror>.5 && h<.22)discard;
- if(eye.w>0. && scenery>.5 && depth<eye.w-.46 && h>.32 && length(p-hero)<5.)discard;
+ // The chase boom reaches seven metres. A fixed five-metre cut left the
+ // far wall of the mill between the lens and the player at wide zoom.
+ if(eye.w>0. && scenery>.5 && depth<eye.w-.46 && h>.32 && length(p-hero)<max(5.,eye.w+1.))discard;
+ if(eye.w==0. && scenery>1.5 && scenery<2.5 && h>.26){
+  // Only cut foreground terrain. Project in world units so pinching or
+  // rotating the phone cannot shift the clearing away from the survivor.
+  vec2 rel=p-hero;
+  float front=dot(rel,eye.yx);
+  if(front>.16){
+   vec2 plane=vec2(dot(rel,vec2(eye.x,-eye.y)),(h-.82)*tilt.x-front*tilt.y);
+   float r2=dot(plane,plane);
+   if(r2<7.84)discard;
+   if(r2<12.96 && hash(floor(gl_FragCoord.xy))>smoothstep(7.84,12.96,r2))discard;
+  }
+ }
  vec3 mist=mix(vec3(.44,.54,.555),vec3(.27,.29,.39),dusk);
  vec3 sky=mix(vec3(.13,.225,.29),vec3(.044,.063,.16),dusk);
  vec3 amber=vec3(1.,.55,.24);
@@ -1642,7 +1656,9 @@ let reflect=reflectOK&&quality===1&&offset>0
 function backdrop(m){
  gl.uniform1f(loc('mirror'),m);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
  if(offset){gl.uniform1f(loc('scenery'),3);draw(heavens)}
- gl.uniform1f(loc('scenery'),1);if(Math.abs(cx)<90&&Math.abs(cz)<90)draw(land);for(let tile of cells.values())if(Math.abs(tile.i*64-cx)<82&&Math.abs(tile.j*64-cz)<82&&visible(tile.i*64,tile.j*64,51))draw(tile.model)
+ gl.uniform1f(loc('scenery'),1);if(Math.abs(cx)<90&&Math.abs(cz)<90)draw(land)
+ gl.uniform1f(loc('scenery'),2)
+ for(let tile of cells.values())if(Math.abs(tile.i*64-cx)<82&&Math.abs(tile.j*64-cz)<82&&visible(tile.i*64,tile.j*64,51))draw(tile.model)
  gl.uniform1f(loc('scenery'),0)
 }
 
