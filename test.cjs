@@ -1288,3 +1288,29 @@ run(`{
  if(JSON.stringify(read())!==prior)throw Error('visitor wrote story')
 }`)
 console.log('Nine local visitors pause, evade, remember danger, then trade again at 40/60/90 Hz')
+
+run(`{
+ create(true);start(true)
+ for(let i=1;i<9;i++){
+  g.foes.forEach(f=>f.hp=0);travel(i);actions[1]()
+  const [x,z]=districts[i],o=here()
+  const empty=JSON.stringify(g.foes.map(f=>f.p))
+  g.free.rounds=visitors.map((_,j)=>(9+j-i)%9)
+  g.free.minutes=432;g.t=0;spawn()
+  if(JSON.stringify(g.foes.map(f=>f.p))!==empty)throw Error('patrol revealed a shift')
+  for(const f of g.foes){
+   if(!clear(...f.p)||dist(f.p,[x,z])<8||!clearApproach(...f.p,o))throw Error('arrival '+i)
+   for(let k=-6.9;k<=.6;k+=.1)for(const a of [-1.84,2]){
+    if(dist(f.p,[o.x+a,o.z+k])<5.6)throw Error('already threatened')
+   }
+   f.wait=10
+  }
+  g.p=traveler();g.p[1]+=1.15;update(.02)
+  if(!canTalk()||onGuard(i)||atBox())throw Error('preempted deal '+i)
+  const f=g.foes[0]
+  f.p=traveler();f.p[1]-=.85;f.wait=0;watchVisitor(.02)
+  if(!onGuard(i)||canTalk())throw Error('patrol exemption persisted')
+ }
+ menu()
+}`)
+console.log('Patrol entry, quiet-stop parity and post-arrival threats passed at eight outposts')

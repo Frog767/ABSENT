@@ -2028,8 +2028,16 @@ function prepare(){
  if(!g.foes)spawn()
 }
 // Blocked or out-of-bounds sites must not funnel multiple spawns into one body.
-function freeSpot(x,z,placed){
- const usable=(a,b)=>clear(a,b)&&Math.hypot(a-g.p[0],b-g.p[1])>=2&&
+// Keep new patrols outside the shelter work lanes even at empty stops.
+// Walking patrols can still enter and force a retreat after arrival.
+function clearApproach(a,b,stop){
+ if(!stop)return true
+ const dx=Math.max(0,Math.abs(a-stop.x)-2)
+ const dz=Math.max(0,stop.z-6.9-b,b-stop.z-.6)
+ return dx*dx+dz*dz>=36
+}
+function freeSpot(x,z,placed,stop=null){
+ const usable=(a,b)=>clear(a,b)&&clearApproach(a,b,stop)&&Math.hypot(a-g.p[0],b-g.p[1])>=(stop?8:2)&&
   placed.every(p=>Math.hypot(a-p[0],b-p[1])>=.85)
  x=Math.max(-2499.6,Math.min(2499.6,x));z=Math.max(-2499.6,Math.min(2499.6,z))
  if(usable(x,z))return [x,z]
@@ -2047,9 +2055,10 @@ function freeSpot(x,z,placed){
 function spawn(){
  let [x,z]=g.p,local=Math.hypot(x,z)<26
  let spots=local?[[3,-2],[-14,14],[24,-10],[9,17]]:[[x+9,z-6],[x-12,z+8],[x+14,z+12],[x-16,z-15]]
+ const o=g.free&&!local?here():null,stop=o?.site>0?o:null
  const placed=[]
  g.foes=spots.map(([a,b],i)=>{
- let p=freeSpot(a,b,placed);placed.push(p)
+ let p=freeSpot(a,b,placed,stop);placed.push(p)
  return {p,home:p.slice(),angle:i*1.7,hp:2,wait:0,alert:0,seen:null,id:i}})
 }
 function sight(a,b){
