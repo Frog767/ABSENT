@@ -105,6 +105,18 @@
  .pack .panel>*,.care .panel>*{grid-column:1}.pack .panel>.choices,.care .panel>.choices{grid-column:2;grid-row:1/9}
  .statuses,.pockets{margin:6px 0}.pack h2,.care h2{font-size:28px;margin:3px 0}
 }
+#ui.trail{align-items:center;background:#07141755}
+.trail .panel{background:#101e20fa;border-top:2px solid #86b1b8}
+.trail .choices,.locker .choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+.locker .choices button:first-child{grid-column:1/-1}
+.trail .choices button,.locker .choices button{min-height:46px;padding:10px 8px;font-size:14px;touch-action:pan-y}
+.trail p,.trail h2{margin:8px 0}
+@media(max-height:500px) and (min-width:620px){
+ .trail .panel,.locker .panel{width:min(800px,100%);display:grid;grid-template-columns:2fr 3fr;column-gap:16px;align-items:start}
+ .trail .panel>*,.locker .panel>*{grid-column:1}
+ .trail .panel>.choices,.locker .panel>.choices{grid-column:2;grid-row:1/8}
+ .trail h2,.locker h2{font-size:26px;margin:4px 0}
+}
 </style></head><body><canvas id="world"></canvas><canvas id="fx"></canvas><div id="shade"></div><div id="stick" aria-label="Movement joystick" hidden><div id="nub"></div></div><main id="ui"></main>
 <script>
 'use strict'
@@ -821,7 +833,7 @@ function linesFor(t,s){
  default:return []
  }
 }
-function show(m,html,buttons=[]){scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.8.3 · SECOND KEY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[]){scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.8.4 · UNDER STONE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1969,11 +1981,12 @@ function atBox(){
 function searchBox(){
  let o=here()
  const away=g.free&&o.site>=0&&!visiting(o.site)
+ if(g.free&&o.site>=0&&g.found[o.key])return trailCache(o)
  if(g.found[o.key])return notice(away?'A note under a stone. “Back tomorrow.”':'Already searched')
  let loot=['Water and apples','A dressing and rations','Two bottles of water','Rations and coffee'][o.kind]
  let line=o.site>=0?districts[o.site][3]:['Someone has been eating here. The coals are warm.','A family has packed everything except the baby shoes.','The last call went unanswered.','A coat hangs by the door. The pockets are sewn shut.'][o.kind]
  if(away)line+='<br><br>Under a stone, a scrap of paper. “Back tomorrow. — '+visitors[o.site][0]+'”'
- talk(o.site>=0?districts[o.site][2]:'Roadside cache',loot,line,[['Take supplies',()=>{
+ talk(o.site>=0?districts[o.site][2]:'Roadside cache',loot,line+(g.free&&o.site>=0?'<br><br>Once emptied, reopen this crate to stash supplies.':''),[['Take supplies',()=>{
  g.found[o.key]=true;g.food+=o.kind===2?0:1;g.water+=o.kind===2?2:o.kind===1?0:1;g.kits+=o.kind===1?1:0
  if(o.site>=0){
   const entry=districts[o.site][2]+' — '+line
@@ -2757,7 +2770,7 @@ function fieldPack(){
  ['Resume',play],['Eat',g.food&&g.hunger>=1?()=>{g.food--;g.hunger=Math.max(0,g.hunger-65);play()}:null],
  ['Drink',g.water&&g.thirst>=1?()=>{g.water--;g.thirst=Math.max(0,g.thirst-65);play()}:null],
  ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],
- ['Call out',()=>{play();call()}],['Journal',()=>show('journal','<small>Last 100 entries</small><h2>Field notes</h2><p>'+(g.events.slice().reverse().join('<br><br>')||'No entries yet.')+'</p>',[['Back',pack]])],
+ ['Call out',()=>{play();call()}],['Journal',()=>show('journal','<small>Last 100 entries</small><h2>Field notes</h2>'+cacheNotes()+'<p>'+(g.events.slice().reverse().join('<br><br>')||'No entries yet.')+'</p>',[['Back',pack]])],
  ['Controls & settings',settings],['Save and exit',()=>{save();menu()}]])
 }
 function transfer(from,to,key,back){
@@ -2769,13 +2782,77 @@ function rummage(i){
  const take=Object.keys(box).filter(k=>box[k]).map(k=>['Take '+goods[k].toLowerCase()+' · '+box[k],()=>transfer(box,g,k,()=>rummage(i))])
  show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>',[...take,[i?'Leave':'Back to diner',i?play:diner]])
 }
+// The hidden compartment belongs to the player. Only an explicit gift
+// travels outside it. Resolve the reply on inspection, never on the map.
+const replies=[
+ ['scrap','Found these hinges under the diner steps. Keep the screws.'],
+ ['water','I ate between rows. Filled this before they turned off the pump.'],
+ ['parts','The spare transmitter won’t need this anymore.'],
+ ['scrap','We split your tin three ways. Cut these off the mill gate for you.'],
+ ['kits','You saved me a walk into town. This one’s still sealed.'],
+ ['water','Nobody came for the freight. I rinsed the dust off the cap.'],
+ ['parts','This came out of the night clock. It was running backwards.'],
+ ['kits','I heard the ring pull snap and cried. It’s been a while.'],
+ ['scrap','Penny dug these up. I told her we owed you.']
+]
+function packed(bag){return Object.keys(goods).some(k=>bag[k]>0)}
+function cacheNotes(){
+ const rows=[]
+ for(const [i,c] of Object.entries(g.free.caches||{})){
+  if(packed(c.bag)||c.left)rows.push(districts[i][2]+' · '+inventory(c.bag)+(c.left?' · Meal left on day '+c.left:''))
+ }
+ return rows.length?'<small>Last checked</small><p>'+rows.join('<br>')+'</p>':''
+}
+function trailCache(o){
+ const i=o.site,b=g.free,title=districts[i][2],name=visitors[i][0]
+ const c=(b.caches??={})[i]??={bag:{}}
+ const [item,note]=replies[i]
+ const again=()=>trailCache(o)
+ // An absent shift always returns tomorrow. Respect an old shift held in
+ // sight at midnight. A later visit can find a reply after several days.
+ if(c.left&&dayNumber()>=c.due&&!(b.hold?.site===i&&!b.hold.present&&dayNumber()===c.due)){
+  delete c.left
+  c.answered=true
+  c.bag[item]=(c.bag[item]||0)+1
+  fieldLog(title+' · '+name+' left '+goods[item].toLowerCase()+'. “'+note+'”')
+  save()
+ }
+ const buttons=[['Close crate',play]]
+ let line='Only you use the false bottom.'
+ if(c.answered)line='“'+note+'” — '+name
+ else if(c.left){
+  line='Your meal is still under the lid.'
+  buttons.push(['Reclaim meal',()=>{if(c.left){delete c.left;g.food++;save()}again()}])
+ }else if(!visiting(i)){
+  line='“Back tomorrow. — '+name+'” You can leave a meal on top. Supplies below stay yours.'
+  buttons.push(['Leave meal for '+name,g.food?()=>{
+   if(!c.left&&!c.answered&&g.food>0){
+    g.food--;c.left=dayNumber();c.due=c.left+(onRounds(i)?0:1);fieldLog(title+' · Left a meal for '+name+'.');save()
+   }
+   again()
+  }:null])
+ }
+ // Keep both directions in place as counts change under the thumb.
+ if(buttons.length===1)buttons.push(['Field notes',()=>show('journal','<small>Field notes</small><h2>Trail supplies</h2>'+(cacheNotes()||'<p>No stashed supplies.</p>'),[['Back',again]])])
+ for(const [k,label] of Object.entries(goods)){
+  if(!c.bag[k]&&!g[k])continue
+  buttons.push(['Take '+label.toLowerCase()+' · '+(c.bag[k]||0),c.bag[k]?()=>transfer(c.bag,g,k,again):null],
+   ['Stash '+label.toLowerCase()+' · '+(g[k]||0),g[k]?()=>transfer(g,c.bag,k,again):null])
+ }
+ const scroll=mode==='trail'?ui.firstElementChild?.scrollTop:0
+ show('trail','<small>'+title+' · Pack '+loadUnits()+'/9'+(heavy()?' · Heavy':'')+'</small><h2>False bottom</h2><p>'+line+'</p><p>Stored · '+inventory(c.bag)+'</p>',buttons)
+ if(scroll)ui.firstElementChild.scrollTop=scroll
+}
 function locker(){
  const s=g.free.store,buttons=[]
  for(const [k,n] of Object.entries(goods)){
-  if(s[k])buttons.push(['Take '+n.toLowerCase()+' · '+s[k],()=>transfer(s,g,k,locker)])
-  if(g[k])buttons.push(['Store '+n.toLowerCase()+' · '+g[k],()=>transfer(g,s,k,locker)])
+  if(!s[k]&&!g[k])continue
+  buttons.push(['Take '+n.toLowerCase()+' · '+(s[k]||0),s[k]?()=>transfer(s,g,k,locker):null])
+  buttons.push(['Store '+n.toLowerCase()+' · '+(g[k]||0),g[k]?()=>transfer(g,s,k,locker):null])
  }
+ const scroll=mode==='locker'?ui.firstElementChild?.scrollTop:0
  show('locker','<small>Red Pine Diner</small><h2>Shared locker</h2><p>'+inventory(s)+'</p><p>Pack · '+inventory(g)+'</p>',[['Back to diner',diner],...buttons])
+ if(scroll)ui.firstElementChild.scrollTop=scroll
 }
 // The same saved trip drives the home roster, the county actor and delivery.
 // Use the item to recognise runs already in progress in older saves.
@@ -2933,6 +3010,12 @@ function diner(){
 // Low-cost geometry on the existing lid. No additional draw calls or icons.
 function cacheDetails(x,z,a){
  const empty=g.found[a.key]
+ const cache=g.free.caches?.[a.site]
+ if(cache&&(packed(cache.bag)||cache.left)){
+  // Strip of blue cloth tied to the right latch.
+  box(x+.32,z+.26,.797,.104,.206,.015,0x6999ad)
+  box(x+.32,z+.36,.551,.104,.018,.256,0x577e91)
+ }
  for(let k=-1;k<=1;k++)box(x,z+.18*k,.781,1.03,.014,.005,0x392d24)
  for(let u of [-.32,.32])box(x+u,z,.782,.06,.69,.011,0x323032)
  if(!visiting(a.site)){

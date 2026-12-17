@@ -1,4 +1,4 @@
-name: Playtest Second Key and county routes
+name: Playtest Under Stone and county routes
 on:
   push:
     branches: [pulse-05]
@@ -152,6 +152,39 @@ jobs:
               tap('Talk')
               tap('Send water to South Mill')
               assert ev("g.deals[0] && g.water===1 && read(wildSlot).deals[0]")
+              # A player's personal stash is separate from both the gift and Cal's deal.
+              ev("""()=>{
+                play();g.foes.forEach(f=>f.hp=0)
+                g.free.rounds=[5,1,2,3,4,0,6,7,8];g.free.minutes=1100
+                g.p=crate();g.found[here().key]=true
+                for(const k in goods)g[k]=2
+                hud()
+              }""")
+              tap('Crate')
+              tap('Stash scrap')
+              tap('Stash scrap')
+              tap('Leave meal')
+              assert ev("g.scrap===0 && g.food===1 && g.free.caches[0].bag.scrap===2 && read(wildSlot).free.caches[0].left===1")
+              pg.screenshot(path='stash'+str(w)+'.png')
+              tap('Close crate')
+              tap('Pack')
+              tap('Journal')
+              assert ev("ui.innerText.includes('Four Corners') && ui.innerText.includes('Meal left on day 1')")
+              tap('Back')
+              tap('Save and exit')
+              tap('Continue survival')
+              ev("()=>{advanceField(480);g.foes.forEach(f=>f.hp=0);hud()}")
+              tap('Crate')
+              assert ev("g.free.caches[0].bag.scrap===3 && g.deals[0] && ui.innerText.includes('hinges')")
+              tap('Take scrap')
+              tap('Close crate')
+              ev("diner()")
+              tap('Shared locker')
+              tap('Store scrap')
+              assert ev("g.scrap===0 && g.free.store.scrap===1 && document.querySelector('.panel').scrollWidth<=document.querySelector('.panel').clientWidth")
+              pg.screenshot(path='transfer'+str(w)+'.png')
+              tap('Take scrap')
+              assert ev("g.scrap===1 && g.free.caches[0].bag.scrap===2 && gl.getError()===0")
               assert not errors,errors
               print("Sound and touch passed",w)
               pg.close()
