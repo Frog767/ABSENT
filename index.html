@@ -2413,7 +2413,7 @@ function live(dt){
    }
   }
  }
- if(g.free){advanceField(dt,walking&&running()?1.6:1);lookout(dt)}
+ if(g.free){advanceField(dt,walking&&running()?1.6:1);lookout(dt);watchVisitor(dt)}
  else{g.thirst=Math.min(100,g.thirst+dt*.16);g.hunger=Math.min(100,g.hunger+dt*.095)}
  if(walking&&running()){g.stam=Math.max(0,g.stam-(g.free&&heavy()?25:15)*dt);if(g.stam<=2){g.tired=2;g.run=false;notice('Out of breath')}}
  else if(!g.cool)g.stam=Math.min(100,g.stam+dt*(Math.max(g.hunger,g.thirst)>75?5:15)*(hurtPart('ribs')?.6:1))
@@ -2557,6 +2557,11 @@ function actors(){
  if(local.site>=0){
  let p=traveler(local)
  if(p&&dist(p,g.p)<21){
+  const watch=g.free?.watch
+  if(watch?.site===local.site){
+   person(p,0x8a7557,watch.walk,false,watch.angle,false,0,null,watch.stride)
+   return
+  }
   const phase=local.site===0?t*.55:t
   // Slow to a stop and turn through the shoulders instead of snapping 180°.
   const velocity=Math.cos(phase)
@@ -2647,7 +2652,7 @@ function advanceField(minutes,effort=1){
  const b=g.free,end=b.minutes+minutes
  // Resolve the same events at the same times when asleep or travelling.
  // The midnight visitor hold still depends on the original step size.
- if(minutes>=1)b.hold=null
+ if(minutes>=1){b.hold=null;delete b.watch}
  while(b.minutes<end){
   const nextCheck=b.roundsOn?(Math.floor((b.minutes-480)/1440)+1)*1440+480:Infinity
   const cut=Math.min(end,nextCheck,b.trip?.back>b.minutes?b.trip.back:Infinity,b.nextRain>b.minutes?b.nextRain:Infinity)
@@ -3022,17 +3027,68 @@ function visiting(i){
  const hold=g.free.hold
  return hold?.site===i?hold.present:onRounds(i)
 }
+// Keep strangers on their own clear side of the supply point. The job
+// clock pauses for a safe conversation, not the whole settlement clock.
+function watchVisitor(dt){
+ const b=g.free,o=here(),i=o.site
+ if(i<0||!visiting(i)){
+  if(b.watch)delete b.watch
+  return
+ }
+ const town=i===0,x=town?-4.35:o.x+2,z=town?0:o.z-1
+ const radius=town?3:1.5
+ if(Math.abs(g.p[0]-x)>24||Math.abs(g.p[1]-z)>24)return
+ let w=b.watch
+ if(!w||w.site!==i){
+  const p=traveler(o)
+  w=b.watch={site:i,offset:p[1]-z,angle:Math.PI,stride:0,walk:0,shift:0,until:0,calm:0}
+ }
+ const pos=[x,z+w.offset]
+ let threat=null,range=5.6
+ for(const f of g.foes){
+  if(!f.hp)continue
+  const d=dist(f.p,pos)
+  if(d<range&&sight(pos,f.p)){threat=f.p;range=d}
+ }
+ if(threat){
+  if(w.calm<=b.minutes||Math.abs(threat[1]-pos[1])>.55)w.safe=threat[1]>pos[1]?-radius:radius
+  w.calm=b.minutes+3.5
+ }
+ const alarm=w.calm>b.minutes
+ const greet=!alarm&&dist(g.p,pos)<2.24&&sight(pos,g.p)
+ if(!alarm&&!greet&&w.until<=b.minutes){
+  const h=hash((i+1)*97+dayNumber(),++w.shift)
+  w.goal=(w.offset>0?-1:1)*radius*(.45+.55*h)
+  w.until=b.minutes+6+h*5
+ }
+ const target=alarm?w.safe:greet?w.offset:w.goal??w.offset
+ const speed=alarm?2.55:.94
+ const dz=Math.max(-speed*dt,Math.min(speed*dt,target-w.offset))
+ if(clear(x,pos[1]+dz))w.offset+=dz
+ const moving=Math.abs(dz)>.00001
+ const focus=threat||(greet?g.p:null)
+ const face=moving?(dz>0?Math.PI:0):focus?Math.atan2(x-focus[0],pos[1]-focus[1]):town?-Math.PI/2:Math.PI/2
+ w.angle+=angleGap(face,w.angle)*(1-Math.exp(-dt*(alarm?16:8)))
+ w.walk+=((moving?1:0)-w.walk)*(1-Math.exp(-dt*12))
+ w.stride+=Math.abs(dz)*Math.PI/.64
+}
+function onGuard(i){
+ const b=g.free
+ return b?.watch?.site===i&&b.watch.calm>b.minutes
+}
 function traveler(o=here()){
  if(!visiting(o.site))return null
+ const w=g.free?.watch
+ if(w?.site===o.site)return o.site===0?[-4.35,w.offset]:[o.x+2,o.z-1+w.offset]
  let t=g.t*.67
  return o.site===0?[-4.35,Math.sin(t*.55)*3]:[o.x+2,o.z-1+Math.sin(t)*1.5]
 }
 function canTalk(){
  let p=traveler()
- return !!p&&dist(g.p,p)<2.05&&sight(g.p,p)&&nearby()<0
+ return !!p&&!onGuard(here().site)&&dist(g.p,p)<2.05&&sight(g.p,p)&&nearby()<0
 }
 function trade(){
- if(!visiting(here().site))return
+ if(!visiting(here().site)||onGuard(here().site))return
  let i=here().site,[name,line]=visitors[i],a=g.deals
  let [cost,n,label,item,amount]=[
  ['water',1,'Send water to South Mill','trust',1],

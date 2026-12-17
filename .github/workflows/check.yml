@@ -131,6 +131,27 @@ jobs:
                 advanceField(100)
                 return g.free.store.food===2&&!g.free.trip&&gl.getError()===0
               }""")
+              # A trade pauses under pressure. Give Cal a clear retreat lane.
+              assert ev("""()=>{
+                g.foes.forEach(f=>f.hp=0)
+                travel(0);actions[1]()
+                g.free.rounds=[0,1,2,3,4,5,6,7,8]
+                g.foes.forEach(f=>f.hp=0)
+                g.t=0;g.p=[-3.8,0];g.water=2;watchVisitor(.02)
+                if(!canTalk())return false
+                const f=g.foes[0];f.hp=2;f.wait=60;f.p=[-4.35,-1.5]
+                for(let j=0;j<50;j++){advanceField(.02);watchVisitor(.02)}
+                return onGuard(0)&&!canTalk()&&traveler()[1]>1.9
+              }""")
+              ev("""()=>{
+                g.foes.forEach(f=>f.hp=0)
+                for(let j=0;j<210;j++){advanceField(.02);watchVisitor(.02)}
+                const p=traveler();g.p=[p[0]+.65,p[1]]
+                hud()
+              }""")
+              tap('Talk')
+              tap('Send water to South Mill')
+              assert ev("g.deals[0] && g.water===1 && read(wildSlot).deals[0]")
               assert not errors,errors
               print("Sound and touch passed",w)
               pg.close()

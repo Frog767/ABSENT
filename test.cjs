@@ -1248,3 +1248,43 @@ run(`{
  if(JSON.stringify(read())!==prior)throw Error('story changed')
 }`)
 console.log('All three June routes, retreat, one-time handoff, porch, locker permission, reserves, injury and sleep parity passed')
+
+run(`{
+ const prior=JSON.stringify(read())
+ for(const hz of [40,60,90])for(let site=0;site<9;site++){
+  create(true);start(true)
+  const order=visitors.map((_,i)=>(9+i-site)%9)
+  g.free.rounds=order;g.foes.forEach(f=>f.hp=0)
+  travel(site);actions[1]();g.foes.forEach(f=>f.hp=0)
+  g.free.minutes=432;g.t=0
+  const origin=traveler()
+  g.p=[origin[0]+6,origin[1]]
+  let moved=false,paused=false
+  for(let j=0;j<10*hz;j++){
+   const p=traveler()
+   advanceField(1/hz);watchVisitor(1/hz)
+   const q=traveler(),d=dist(q,p)
+   if(!clear(...q)||d>1/hz+.0001)throw Error('visitor lane '+site)
+   if(d>.001)moved=true
+   else paused=true
+  }
+  if(!paused||!moved)throw Error('visitor never stopped '+site)
+  let p=traveler()
+  g.p=[p[0]+.52,p[1]]
+  for(let j=0;j<hz;j++)watchVisitor(1/hz)
+  if(dist(p,traveler())>.001||!canTalk())throw Error('walking away from trade')
+  const f=g.foes[0];f.p=[p[0],p[1]+(g.free.watch.offset>0?1:-1)];f.hp=2
+  for(let j=0;j<hz/2;j++){advanceField(1/hz);watchVisitor(1/hz)}
+  if(canTalk()||!onGuard(site)||dist(p,traveler())<.65)throw Error('ignored infected '+site)
+  save();menu();actions[0]()
+  if(!onGuard(site)||canTalk())throw Error('reload lost alarm')
+  g.foes.forEach(f=>f.hp=0)
+  for(let j=0;j<hz*4;j++){advanceField(1/hz);watchVisitor(1/hz)}
+  g.p=traveler().slice()
+  if(!canTalk()||onGuard(site)||String(order)!==String(g.free.rounds))throw Error('missed trade after danger')
+  if(Object.keys(g.deals).length)throw Error('automatic trade')
+  menu()
+ }
+ if(JSON.stringify(read())!==prior)throw Error('visitor wrote story')
+}`)
+console.log('Nine local visitors pause, evade, remember danger, then trade again at 40/60/90 Hz')
