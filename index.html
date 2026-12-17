@@ -128,6 +128,7 @@ uniform vec4 eye,cam;uniform vec2 pixels,hero;uniform float phase,scenery,dusk,m
 uniform sampler2D reflection;
 uniform vec2 feet[4];
 uniform vec4 sightline;
+uniform float porch;
 float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
 float noise(vec2 p){
  vec2 f=fract(p),u=f*f*(3.-2.*f),i=floor(p);
@@ -215,6 +216,18 @@ void main(){
  }else{
   base*=.8+.2*smoothstep(.12,.7,h);
   if(color.r>.73&&color.g>.48&&color.b<.65)base+=amber*(.31+.34*dusk);
+ }
+ // A pair of caged lights under the diner awning. Clip spill to
+ // the front wall and taper the light across the wet approach.
+ if(porch>.5 && p.y>-4.95 && p.y<1. && abs(p.x+8.)<4. && h<2.96){
+  vec2 q=vec2(abs(p.x+8.)-.98,p.y+4.48);
+  float radial=dot(q,q);
+  float glow=max(0.,1.-.074*radial);
+  float beam=max(0.,1.-abs(q.x)*.77/(1.+.46*max(q.y,0.)));
+  float reach=max(0.,1.-abs(h-2.15)*.33);
+  float spot=1./(1.+6.*radial+7.*(h-2.15)*(h-2.15));
+  float pavement=(1.-smoothstep(.2,.5,h))*(.28+.1*shower);
+  base+=vec3(1.,.60,.24)*(glow*glow*(.13+.35*beam)*(reach+pavement)+.74*spot);
  }
  float fog=smoothstep(2.,eye.w>0.?50.-14.*shower:30.,depth);
  vec3 grade=mix(base,mist,fog*.97);
@@ -749,7 +762,7 @@ function linesFor(t,s){
  default:return []
  }
 }
-function show(m,html,buttons=[]){scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.8 · FIELD KIT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[]){scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.8.1 · PORCH LIGHT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1577,6 +1590,7 @@ let night=g?.free?fieldDusk(g.free.minutes):g?.night?1:home?.64:0
 const shower=home?.53:g.free?rainfall(g.free.minutes):g.night?.23:g.rest?.12:g.stage>=1&&g.stage<3?1:.35
 gl.uniform1f(loc('shower'),shower)
 gl.uniform1f(loc('dusk'),night)
+gl.uniform1f(loc('porch'),g?.free&&porchOn(g.free)?1:0)
 gl.clearColor(.44-night*.17,.54-night*.25,.555-night*.165,1)
 let reflect=reflectOK&&quality===1&&offset>0
 function backdrop(m){
@@ -1682,6 +1696,100 @@ function cellInfo(i,j){
  let site=districts.findIndex(d=>d[0]===64*i&&d[1]===64*j),kind=site>0?site%4:Math.floor(hash(i,j)*4)
  return {site,kind,x:i*64+(hash(j+42,i)>.5?10:-10),z:j*64+10,key:i+','+j}
 }
+// Faded enamel lettering. Columns run from the top down, one bit per row.
+// Merge adjacent painted pixels into strips on the existing shelter fascia.
+const stencil={
+ A:[126,9,9,9,126],B:[127,73,73,73,54],C:[62,65,65,65,34],D:[127,65,65,34,28],
+ E:[127,73,73,73,65],F:[127,9,9,9,1],G:[62,65,73,73,58],H:[127,8,8,8,127],
+ I:[65,65,127,65,65],L:[127,64,64,64,64],M:[127,2,12,2,127],N:[127,4,8,16,127],
+ O:[62,65,65,65,62],P:[127,9,9,9,6],R:[127,9,25,41,70],S:[38,73,73,73,50],
+ T:[1,1,127,1,1],U:[63,64,64,64,63],W:[63,64,56,64,63],Y:[3,4,120,4,3],' ':[]
+}
+const enamel=[0,0x8f3e2c,0x365865,0x744022,0x33685c,0x714733,0x344c3a,0x843835,0x324c67]
+function waypointPaint(x,z,site){
+ const label=districts[site][2].toUpperCase()
+ const w=label.length*.54+.49
+ const panel=(l,r,b,t,k,depth=.11)=>{
+  const at=(a,h)=>[x+a,z-2+depth,h]
+  quad(at(l,b),at(r,b),at(r,t),at(l,t),k)
+ }
+ box(x,z-2,3.33,w,.18,1.02,enamel[site])
+ for(const y of [3.39,4.26])panel(-w/2+.06,w/2-.06,y,y+.022,0xc8b998)
+ for(const edge of [-1,1]){
+  const a=edge*(w/2-.096)
+  for(const h of [3.52,4.12])panel(a-.03,a+.03,h,h+.06,0x36291f)
+ }
+ for(let i=0;i<label.length;i++){
+  const glyph=stencil[label[i]]
+  for(let col=0;col<glyph.length;col++){
+   const a=(i*6+col+.5-3*label.length)*.09
+   for(let j=0;j<7;){
+    if(!(glyph[col]>>j&1)){j++;continue}
+    const first=j++
+    while(j<7&&(glyph[col]>>j&1))j++
+    panel(a,a+.091,4.18-j*.1,4.18-first*.1,0xe4d4ae,.12)
+   }
+  }
+ }
+ for(let i=0;i<17;i++){
+  const a=(hash(site,i+377)-.5)*(w-.2),h=3.33+.98*hash(i+21,site)
+  panel(a,a+.025+.06*hash(i,site),h,h+.02,0x634334,.13)
+ }
+ // Old fittings remain bolted to the posts even after the last shift.
+ if(site===4){
+  box(x-3,z-2.86,1.51,.95,.085,1.12,0x2e594e)
+  box(x-3,z-2.80,1.7,.19,.04,.74,0xd3dbba)
+  box(x-3,z-2.80,1.97,.73,.04,.19,0xd3dbba)
+ }else if(site===5){
+  for(const n of [-3,3])for(let j=0;j<6;j++)
+   box(x+n,z-3,.35+j*.29,.18,.18,.15,0xd79b3a)
+ }else if(site===6){
+  const at=(i,r,d=0)=>[x-3+r*Math.sin(i),z-2.76+d,2.29+r*Math.cos(i)]
+  for(let i=0;i<12;i++){
+   const a=i*Math.PI/6
+   tri(at(0,0),at(a,.49),at(a+Math.PI/6,.49),0xc8c0a2)
+   beam(at(a,.37,.018),at(a,.44,.018),.022,0x232323)
+  }
+  box(x-3,z-2.9,1.84,.91,.2,.91,0x392f27)
+  beam([x-3,z-2.72,2.29],[x-2.81,z-2.72,2.51],.026,0x251b1a)
+  beam([x-3,z-2.72,2.29],[x-3.32,z-2.72,2.13],.018,0x251b1a)
+ }else if(site===8){
+  box(x-3,z-2.88,.1,.32,.12,2.45,0xdfc797)
+  for(let i=0;i<16;i++)box(x-3.08,z-2.80,.21+i*.15,i%4?.1:.26,.042,.043,0x713525)
+  for(const n of [-6,-3,0,3,6])box(x+n,z-3,.15,.18,.18,.66,0x39463b)
+ }
+ // Traces are independent of visitors. No new blockers or navigation targets.
+ const floor=(u,v,w,d,k,h=.106)=>box(x+u,z+v,h,w,d,0,k)
+ if(site===1){
+  for(let j=0;j<12;j++){
+   const u=x-1.62+.76*hash(j,42),v=z-1+2*hash(19,j)
+   cylinder(u,v,.105,.075,.12,j%3?0x9c3924:0xbe8137,6,.055)
+   box(u,v,.224,.015,.015,.04,0x472e22)
+  }
+ }else if(site===3){
+  for(let j=0;j<54;j++)floor(-.95+hash(j,41)*2.25,.31+hash(31,j)*3,.07,.055,j%3?0xaf8345:0xb29a76)
+  for(let j=0;j<6;j++){
+   const u=.32+j*.27+(j%2?.18:-.18),v=.72+j*.47
+   floor(u,v,.15,.18,0x372c1d,.111);floor(u-.04,v-.15,.12,.07,0x413526,.111)
+  }
+ }else if(site===2||site===7){
+  // Coiled feed line with a broken tail.
+  for(let j=0;j<25;j++){
+   const at=t=>[x-1.28+Math.cos(t*.49)*(.26+t*.009),z+Math.sin(t*.49)*(.26+t*.009),.137]
+   beam(at(j),at(j+1),.024,0x272220)
+  }
+  beam([x-.83,z-.16,.135],[x-.86,z-1.73,.135],.024,0x272220)
+  box(x-.86,z-1.73,.115,.085,.17,.088,0xbc935a)
+ }else{
+  for(let j=0;j<4;j++){
+   const u=-1.6+hash(j,site),v=-1.4+j*.69+hash(site,j)*.24
+   floor(u,v,.29,.42,j===0?0xaf996b:0xd0c8af)
+   floor(u,v-.13,.22,.049,enamel[site],.112)
+   for(let k=0;k<3;k++)floor(u,v+k*.05,.15+.02*k,.016,0x524b43,.112)
+  }
+ }
+}
+
 function buildCell(i,j){
  cursor=0
  let X=i*64,Z=j*64,inner=!i&&!j,info=cellInfo(i,j),{x,z,site,kind}=info,blocks=[]
@@ -1727,6 +1835,7 @@ function buildCell(i,j){
  }
  }
  if(site>0){
+ waypointPaint(x,z,site)
  box(x,z,.015,10,8,.085,0x544e41)
  for(let n=0;n<18;n++){
  let a=x+side*(6+rand()*7),b=z-5+rand()*18,h=6+rand()*11
@@ -2067,7 +2176,7 @@ function infected(f,dt){
  let front=-(dx*Math.sin(f.angle)+dz*Math.cos(f.angle))>d*(f.alert?-.08:.32)
  let sees=d<(g.quiet?5.3:12.8)&&(front||d<1.5)&&sight(f.p,g.p)
  let hears=walking&&d<(g.quiet?1.25:running()?15:4.5)
- const sound=f.sound
+ const sound=f.sound||(!sees&&!hears&&investigatePorch(f))
  f.sound=null
  if(g.infiltrate&&sees)g.spotted=true
  if(!sees)f.flankSide=0
@@ -2478,7 +2587,10 @@ function advanceField(minutes,effort=1){
   if(b.filter){s.water+=2;fieldLog('Rain filled two bottles at the diner.')}
  }
  if(b.trip&&b.minutes>=b.trip.back){
-  const {item,n}=b.trip
+  const {item}=b.trip
+  const lit=porchOn(b,b.trip.back)
+  const n=b.trip.n+(lit?1:0)
+  if(lit)fieldLog('The porch light helped June bring back an extra '+goods[item].toLowerCase()+'.')
   s[item]+=n
   b.note='I left '+n+' × '+goods[item].toLowerCase()+' in the locker. Check the bottom shelf.'
   fieldLog('June returned with '+n+' × '+goods[item].toLowerCase()+'.')
@@ -2576,6 +2688,43 @@ function juneRun(item){
  fieldLog('You shared '+goods[item].toLowerCase()+'. June set out for '+place+'.')
  save();diner()
 }
+// June can carry one more item if she can see the porch on her return.
+// Evaluate at the actual arrival, even if the player sleeps through dawn.
+function porchOn(b,minutes=b.minutes){
+ const h=minutes%1440
+ return !!b.porch&&(h>=1110||h<360)
+}
+function porchSwitch(){
+ const b=g.free
+ if(b.porch==null){
+  if(g.parts<1||g.scrap<1)return diner()
+  g.parts--;g.scrap--;b.porch=true
+  fieldLog('Rewired the porch. June can find the steps after dark. So can the dead.')
+ }else{
+  b.porch=!b.porch
+  fieldLog(b.porch?'Set the porch light to come on at dusk.':'Cut the porch light.')
+ }
+ save();diner()
+}
+function porchMenu(b){
+ const setting=b.porch==null?'Wire porch · 1 scrap + 1 fuse':b.porch?'Turn porch off':'Light porch at dusk'
+ show('porch','<small>Red Pine · Maintenance</small><h2>Porch light</h2><p>“Light the steps and I can carry one more thing back after dark. Just watch the road.”</p><p>The infected can spot the lamp. The timer runs from 18:30 to 06:00.</p><p>Carrying '+g.scrap+' scrap and '+g.parts+' fuse'+(g.parts===1?'':'s')+'.</p>',[
+  [setting,b.porch!=null||g.parts&&g.scrap?porchSwitch:null],['Back to diner',diner]])
+}
+const porchStep=[-8,-4.14]
+function investigatePorch(f){
+ // Only an idle, outward-facing observer with a clear view can be drawn in.
+ // Remember a single investigation across midnight, switches and reloads.
+ if(!g.free?.porch||!g.night||f.alert||f.sound||f.wind||f.charge||g.noise>0)return
+ const evening=Math.floor((g.free.minutes-360)/1440)
+ if(f.porchVisit===evening||f.p[1]<-4.3)return
+ const dx=porchStep[0]-f.p[0],dz=porchStep[1]-f.p[1],d2=dx*dx+dz*dz
+ if(d2<4||d2>225||-(dx*Math.sin(f.angle)+dz*Math.cos(f.angle))<.32*Math.sqrt(d2))return
+ if(!sight(f.p,porchStep))return
+ f.porchVisit=evening
+ return porchStep.slice()
+}
+
 function diner(){
  const b=g.free,s=b.store
  const line=b.trip?'June left for '+b.trip.place+'. Back in about '+Math.ceil(b.trip.back-b.minutes)+' min.':b.note||'“I can make a supply run if you spare a meal or a bottle. I’ll bring back what we need.”'
@@ -2590,7 +2739,8 @@ function diner(){
  }:null]]:[]),
  [canRest?'Sleep 8 h · +37 hunger / +50 thirst':safeRest?'Eat and drink before sleeping':'Too dangerous to sleep',canRest?()=>{
   resetMotion();advanceField(480);g.stam=100;g.tired=0;g.grace=5;spawn();fieldLog('You woke to fresh tracks outside.');save();diner()
- }:null],['Open pack',fieldPack]])
+ }:null],['Open pack',fieldPack],
+ ['Porch light · '+(b.porch==null?'Unwired':b.porch?porchOn(b)?'On':'Auto':'Off'),()=>porchMenu(b)]])
 }
 // Low-cost geometry on the existing lid. No additional draw calls or icons.
 function cacheDetails(x,z,a){
@@ -2645,6 +2795,16 @@ function counterItems(i,x,z){
 }
 function dinerProps(){
  const b=g.free
+ if(b.porch!=null){
+  const lit=porchOn(b)
+  for(const x of [-8.98,-7.02]){
+   box(x,-4.77,1.91,.17,.15,.51,0x3f3930)
+   box(x,-4.56,2.35,.31,.55,.065,0x302d27)
+   box(x,-4.48,2.01,.21,.18,.34,lit?0xffd989:0x786f58)
+   box(x,-4.48,1.96,.26,.23,.055,0x373431)
+   for(const side of [-.079,.079])box(x+side,-4.38,2,.023,.023,.36,0x413d33)
+  }
+ }
  // A salvaged rain barrel and its copper line at the diner wall.
  if(b.filter){
   box(-10.15,-4.59,0,.72,.66,.94,0x375a5c)

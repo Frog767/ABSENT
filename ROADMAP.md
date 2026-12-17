@@ -127,6 +127,12 @@ New mobile survival runs support an overhead start, pinch zoom and one-touch cam
 
 Before marking offline play complete, verify a full offline run, cold start and audio interruptions on a physical iPhone. Check portrait and landscape safe areas, including transitions from Safari to a separate Home Screen installation. Preserve scoped caching when adding sounds. Keep combat feedback physical and encounters sparse.
 
+## 0.8.1 · Porch Light
+
+The diner now has a repairable dusk circuit. Delivery bonuses use the time June arrived even when sleep crosses dawn. Idle infected can investigate the lit steps once per night per spawned actor. The eight remote outposts have weathered signs and local traces built into their terrain mesh. Preserve the shelter collision data, visitor rotation and separate story power.
+
+Chromium run 50028307651 covers wiring, both camera angles, touch screens, all named outposts, offline resumption and audio byte ranges. Physical phone tests remain open. Keep spatial sound separate from AI noise so the infected do not alert each other on every footfall.
+
 ## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.

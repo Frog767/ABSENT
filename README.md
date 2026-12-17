@@ -1,4 +1,4 @@
-# ABSENT 0.8 · Field Kit
+# ABSENT 0.8.1 · Porch Light
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -59,6 +59,12 @@ You need room to get sideways. An early dodge or a backstep can keep you safe, b
 - You can queue one follow-up through recovery. Crossed-out moves cost more stamina than you have.
 - An open backstep travels about two metres. A wall or an infected can block it. Angle away from a group to escape. Dodge after your hands connect to get out early.
 - Footfalls follow distance travelled. Running blends in as you gain speed and the lead foot shifts as you step into a punch.
+
+## Porch Light
+
+Take one scrap and one fuse from the garage. At the diner, choose **Porch light → Wire porch**. The lamps switch on at 18:30 and off at 06:00. If June returns while the lamps are on, she brings an extra item. The journey takes 90 game minutes. Infected on the street can spot the light and investigate the steps. Cutting power will not make them forget what they saw.
+
+Out in the county, read the signs along the shelter roofs. Look for boot prints in the sawdust at South Mill and a stopped clock at Nine Pines. Scenery stays put when the visitors change shifts.
 
 ## Rain at Four Corners
 
