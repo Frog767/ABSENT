@@ -1,0 +1,116 @@
+name: Playtest A Place to Sleep
+on:
+  push:
+    branches: [place-to-sleep-qa]
+permissions:
+  contents: read
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node test.cjs && node test-offline.cjs
+      - run: |
+          pip install playwright
+          python -m playwright install chromium
+          mkdir -p _smoke/ABSENT
+          cp -R index.html sw.js app-*.png manifest.webmanifest voices _smoke/ABSENT/
+          python -m http.server 8080 --directory _smoke &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+            b=p.chromium.launch(args=['--enable-unsafe-swiftshader'])
+            # Check Fir Street and installed survival saves in both orientations.
+            for w,h in [(390,844),(844,390)]:
+              pg=b.new_page(viewport=dict(width=w,height=h),has_touch=True)
+              errors=[]
+              pg.on('pageerror',lambda e: errors.append(str(e)))
+              pg.goto('http://localhost:8080/ABSENT/')
+              pg.wait_for_function("clock>0")
+              ev=pg.evaluate
+              ev("()=>{quality=.65;resize()}")
+              def tap(name):pg.get_by_role('button',name=name).first.tap()
+              tap('New survival')
+              tap('Move in')
+              assert ev("!third")
+              ev("()=>{g.foes.forEach(f=>f.hp=0);g.water=2;g.scrap=2;g.free.minutes=720;hud()}")
+              tap('Map')
+              tap('17 Fir St')
+              assert ev("path.length>0 && !path.some(p=>!clear(...p))")
+              def step(x,z):
+                ev("([x,z])=>{g.p=[x,z];path=[];hud()}",[x,z])
+              def shot(name):
+                pg.screenshot(path=name+str(w)+'.png')
+              step(-20,3.5)
+              tap('Door')
+              tap('Open door')
+              ev("()=>{movePlayer(0,2);hud()}")
+              tap('Door')
+              tap('Close door')
+              tap('Pack')
+              tap('House')
+              shot('claim')
+              tap('Claim safehouse')
+              tap('Move in here')
+              tap('Set alarm')
+              tap('Short nap')
+              tap('Sleep until')
+              assert ev("g.free.safehouse===1 && g.free.minutes>=780 && !g.foes.some(f=>firInside(f.p))")
+              ev('()=>{g.foes.forEach(f=>f.hp=0)}')
+              shot('camp')
+              tap('Resume')
+              step(-24.73,6.76)
+              tap('Table')
+              pg.wait_for_function("mode==='loot'")
+              tap('Store supplies')
+              tap('Store clean water')
+              assert ev("g.water===1 && g.free.fir[1].stock[4].water===2")
+              shot('stored')
+              tap('Back to table')
+              tap('Move table')
+              shot('shift')
+              tap('Slide table')
+              step(-20,9.65)
+              tap('Dresser')
+              pg.wait_for_function("mode==='loot'")
+              tap('Move dresser')
+              tap('Slide dresser')
+              step(-22,8)
+              pg.wait_for_timeout(600)
+              shot('room')
+              tap('View')
+              ev("()=>{yaw=0;pitch=.33;hud()}")
+              step(-21,7.8)
+              pg.wait_for_timeout(600)
+              shot('close')
+              tap('View')
+              tap('Pack')
+              tap('Save and exit')
+              pg.wait_for_function("!!navigator.serviceWorker.controller && offlineStatus==='Ready offline'")
+              pg.context.set_offline(True)
+              pg.reload(wait_until='domcontentloaded')
+              tap('Continue survival')
+              assert ev("g.free.safehouse===1 && g.free.fir[1].moved[4] && g.free.fir[1].moved[2] && !read()")
+              step(-23.06,7.35)
+              tap('Table')
+              pg.wait_for_function("mode==='loot'")
+              tap('Take clean water')
+              tap('Leave')
+              assert ev("g.water===2 && g.free.fir[1].stock[4].water===1 && gl.getError()===0")
+              tap('Map')
+              shot('map')
+              assert pg.get_by_role('button',name='17 Fir St · Home').count()==1
+              assert not errors,errors
+              print('PASS',w,flush=True)
+              pg.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: |
+            *.png
+            !app-*.png
