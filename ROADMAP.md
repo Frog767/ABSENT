@@ -52,7 +52,11 @@ Articulated survivors and infected, stepped strikes, a group shove and direction
 
 Street drills now include a timed, nonlethal route to the diner. Movement and combat share collision checks, action direction is sampled on press, and the HUD keeps touch buttons mounted during combat. A shove can lead into a queued strike. Old campaign saves require no conversion.
 
-For the next pursuit pass, use the new drill to test how a group closes off the doorway. Preserve a viable no-kill route. Check that a runner loses sight cleanly at the corner and that other infected cannot push a waiting one through the player. Keep the existing story and drill assertions in `node test.cjs`. Physical phone testing remains open.
+## 0.6.2 · Sidestep
+
+Walkers, runners and the player now share collision checks during movement, knockback and rushes. Bites must land in front of the attacker. The player can retreat in guard after a punch and counter a precisely dodged rush. The tests in `node test.cjs` cover the diner doorway from both sides, crowded strikes, timing, exposed targets and Breakaway without kills.
+
+Next, test pursuit after losing sight at the diner corner and how groups move around each other on narrow approaches. Keep no-kill escapes viable. Check the visibility and timing of ↔ and the gold Counter button on physical phones.
 
 ## Follow-up · A different account
 

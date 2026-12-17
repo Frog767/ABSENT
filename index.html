@@ -32,6 +32,7 @@
  .notice{pointer-events:none!important;bottom:69%;font-size:13px}.panel{touch-action:pan-y}
 @media(max-height:500px){.bar button{min-height:36px}.bar .primary{min-height:40px}.bar{gap:4px}.notice{left:auto;bottom:8%}}
 #strike{background:#71382e}
+#strike.opening{background:#ffd28a;color:#172325;box-shadow:0 0 13px #ffc67385;font-weight:700}
 .bar button span{pointer-events:none}
 .bar .recovering{box-shadow:inset 0 -3px #b4d7d4ab}
 .bar .queued{box-shadow:inset 0 0 0 2px #ffd294;color:#ffe2bc}
@@ -540,7 +541,7 @@ function linesFor(t,s){
  default:return []
  }
 }
-function show(m,html,buttons=[]){look=null;release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">THE SECOND SHIFT  +  LAST STOP &nbsp; / &nbsp; 0.6.1 · LOW LIGHT</div>':'')+'</section>'}
+function show(m,html,buttons=[]){look=null;release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+(m=='menu'?'<div class="tag">THE SECOND SHIFT  +  LAST STOP &nbsp; / &nbsp; 0.6.2 · LOW LIGHT</div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7].includes(id))return
@@ -559,7 +560,7 @@ function talk(k,t,s,b,custom){
  actions.push(()=>{if(!voiceOn)voiceSetting();$('voiceToggle').textContent='Mute';$('voiceStatus').textContent=status();playCast(lines)},()=>{voiceSetting();$('voiceToggle').textContent=voiceOn?'Mute':'Unmute';$('voiceStatus').textContent=status();playCast(lines)})
  playCast(lines)
 }
-function settings(){show('settings','<small>Field guide</small><h2>How to play</h2><p>Drag the left stick in the direction you want to move. Swipe to look around or use Q and R to turn. V switches view. Push farther for speed. Release to stop. Follow the amber marker or choose a dotted route from Map. Use the right buttons to sneak, call out and interact.</p><p>WASD or arrows move across the screen. E interacts, C toggles quiet steps, Space calls out and Esc pauses. Shift sprints, F strikes, G shoves, X dodges. Aim a strike or shove with the stick or movement keys. Z changes shoulder. Use + and − to zoom. Sprinting attracts infected. Search gold crates for supplies. If caught, break free or retreat. Treat injuries from the pack.</p>',[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+boom.toFixed(1)+' m',()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],['Back',()=>g?pack():menu()]])}
+function settings(){show('settings','<small>Field guide</small><h2>How to play</h2><p>Drag the left stick in the direction you want to move. Swipe to look around or use Q and R to turn. V switches view. Push farther for speed. Release to stop. Follow the amber marker or choose a dotted route from Map. Use the right buttons to sneak, call out and interact.</p><p>WASD or arrows move across the screen. E interacts, C toggles quiet steps, Space calls out and Esc pauses. Shift sprints, F strikes, G shoves, X dodges. Aim a strike or shove with the stick or movement keys. Dodge sideways at ↔, release the stick and tap Counter while it glows. Z changes shoulder. Use + and − to zoom. Sprinting attracts infected. Search gold crates for supplies. If caught, break free or retreat. Treat injuries from the pack.</p>',[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+boom.toFixed(1)+' m',()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],['Back',()=>g?pack():menu()]])}
 window.addEventListener('pagehide',()=>{if(g&&!g.dead)save()});
 function scene(title,body,ids,buttons){
  const lines=ids.map(i=>cast[i])
@@ -572,7 +573,7 @@ function setStage(stage,event){
 function beginNight(){
  scene('The last service','June turns the radio down. A diesel engine coughs beyond the eastern trees. Stay until dusk to follow it. Your shelter will be ready when you leave.',[13,14],[
  ['Stay until dusk · Start chapter two',()=>{
- g.foes=null;g.night=true;g.since=g.t;g.hp=3;g.e=[12,-2];g.quiet=true
+ resetMotion();g.foes=null;g.night=true;g.since=g.t;g.hp=3;g.e=[12,-2];g.quiet=true
  g.broadcast??=g.events.some(s=>s.includes('broadcast the message'))
  setStage(5,'At dusk you heard the missing school bus beyond the trees.')
  }],['Keep exploring this morning',play]])
@@ -676,9 +677,15 @@ function hud(){
   $('verb').textContent=action;$('toast').hidden=!toast;$('toast').textContent=toast
   lastHUD=label
  }
+ const opening=g.stam>=11&&!g.impact&&g.foes.some(f=>f.exposed>g.t)&&!!counterTarget(aimInput())
  for(const [key,cost] of combatKeys){
   const button=$(key)
-  const state=g.stam<cost?'spent':g.queue===key?'queued':
+  const counter=key==='strike'&&opening
+  if(key==='strike'){
+   const label=counter?'Counter':'Strike'
+   if(button.textContent!==label)button.textContent=label
+  }
+  const state=g.stam<cost?'spent':counter?'opening':g.queue===key?'queued':
    (key==='dodge'?g.evade||g.swing>.245||g.brace>.23:g.cool)?'recovering':''
   if(button.className!==state)button.className=state
  }
@@ -727,7 +734,7 @@ function hurt(){
  g.run=false;g.hp--;g.grace=g.foes.filter(f=>f.hp&&dist(f.p,g.p)<2.75).length>1?.84:1.45;g.noise=0;g.wound=.42;note(57,.47,.11)
  if(g.hp){save();return}
  if(g.drill)return score(false)
- g.grace=4;g.brace=0;g.palms=false;g.swing=0;g.queue=null;g.impact=false;g.stam=100
+ g.grace=4;resetMotion();g.stam=100
 if(!g.hard){g.hp=3;g.p=[-8,-6];spawn();g.e=[4,0];save();return talk('Story mode','Try again','Resume at the diner with your choices intact.',[['Retry',play]])}
 if(!g.legacy){let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.hp=3;g.p=[8,-6];spawn();g.e=[0,1];g.events.push(old+' died. Robin took up the unfinished errand.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. June is still waiting for answers.',[['Continue as Robin',play]])}
 g.dead=true;save();talk('Survival · Final loss','The line goes quiet','There is nobody left to carry the message.',[['Return to title',menu]])}
@@ -738,27 +745,46 @@ if((x>20.98&&x<24.04&&z< -2.9)||(x>15.73&&x<20.3&&z>5.26&&z<6.99)||(Math.abs(x-2
 if(Math.abs(x+1.55)<1.17&&Math.abs(z+12)<2.2||Math.abs(x-1.65)<1.17&&Math.abs(z-12)<2.2)return false
 for(let [a,b] of sites){let dx=Math.abs(x-a),dz=z-b;if(dx<3.35&&dz>-3.35&&dz<3.35&&(dx>2.42||dx>1.26&&dz>-.36&&dz<2.46||dz<-1.35||dz>2.46&&dx>.94))return false}return true}
 function step(p,x,z){if(clear(p[0]+x,p[1]))p[0]+=x;if(clear(p[0],p[1]+z))p[1]+=z}
-// Sweep in small increments. Remove just the inward motion on contact,
-// so the stick can slide around a shoulder without driving through a body.
-function movePlayer(dx,dz){
- const count=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.09))
- const p=g.p
- for(let i=0;i<count;i++){
-  let x=dx/count,z=dz/count
-  for(const f of g.foes){
-   if(!f.hp)continue
-   const a=p[0]-f.p[0],b=p[1]-f.p[1],d=Math.hypot(a,b)
-   if(d>.87||d<.0001)continue
-   const penetration=(a*x+b*z)/d+Math.max(0,d-.76)
-   if(penetration<0){x-=a*penetration/d;z-=b*penetration/d}
+// Resolve steps, rushes and knockback against the same standing bodies.
+// Only the inward component is blocked. Overlapping old saves can move apart.
+function movePlayer(dx,dz){moveBody(null,dx,dz)}
+function moveBody(actor,dx,dz){
+ const p=actor?actor.p:g.p,steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.09))
+ for(let i=0;i<steps;i++){
+  const ox=p[0],oz=p[1]
+  let x=dx/steps,z=dz/steps
+  for(let k=actor?-1:0;k<g.foes.length;k++){
+   const other=g.foes[k]
+   if(other&&(other===actor||!other.hp))continue
+   const q=other?other.p:g.p,a=ox-q[0],b=oz-q[1],r=(actor&&other) ? .68 : .76
+   if(a*a+b*b>(r+.1)**2)continue
+   const d=Math.hypot(a,b)
+   if(d<.0001)continue
+   const inward=(a*x+b*z)/d+Math.max(0,d-r)
+   if(inward<0){x-=a*inward/d;z-=b*inward/d}
   }
-  const oldX=p[0],oldZ=p[1]
   step(p,x,z)
-  // Walls can clip one component of a slide. Also allow escape from old overlapping saves.
-  for(const f of g.foes)if(f.hp&&dist(p,f.p)<.75999&&dist(p,f.p)<Math.hypot(oldX-f.p[0],oldZ-f.p[1])-.00001){
-   p[0]=oldX;p[1]=oldZ;break
+  // A wall slide or a second contact must not undo the first constraint.
+  for(let k=actor?-1:0;k<g.foes.length;k++){
+   const other=g.foes[k]
+   if(other&&(other===actor||!other.hp))continue
+   const q=other?other.p:g.p,r=(actor&&other) ? .68 : .76
+   const gap=(p[0]-q[0])**2+(p[1]-q[1])**2
+   if(gap<r*r-.000001&&gap<(ox-q[0])**2+(oz-q[1])**2-.000001){
+    p[0]=ox;p[1]=oz;break
+   }
   }
  }
+}
+// Test the corridor between the combatants, including bodies in front.
+function reachClear(f){
+ const x=f.p[0]-g.p[0],z=f.p[1]-g.p[1],length2=x*x+z*z
+ for(const h of g.foes){
+  if(h===f||!h.hp)continue
+  const a=h.p[0]-g.p[0],b=h.p[1]-g.p[1],along=a*x+b*z
+  if(along>0&&along<length2&&(a*z-b*x)**2<.105*length2)return false
+ }
+ return sight(g.p,f.p)
 }
 function route(x,z){if(dist(g.p,[x,z])>48){g.pin=0;return} for(let s of sites)if(dist(s,[x,z])<3.6){x=s[0];z=s[1]+1}
 let point=p=>p.map(n=>Math.round(n*2)/2),id=p=>p.join(),q=[point(g.p)],from=new Map([[id(q[0]),null]]),best=q[0]
@@ -781,7 +807,15 @@ function update(dt){
   g.ready=false
  }
  advanceDog(dt);g.t+=dt;g.grace-=dt;g.noise-=dt;if(third)yaw+=dt*2.25*((keys.r?1:0)-(keys.q?1:0));let p=g.p,{dx,dz,speed}=readDirection()
-if(speed&&Math.hypot(dx,dz)>.001){g.moveAngle=Math.atan2(-dx,-dz);if(g.swing<.12&&!g.brace&&!g.evade)facing=g.moveAngle}
+// Keep the shoulders on the last opponent for a short retreat. Never steer the camera.
+if(speed&&Math.hypot(dx,dz)>.001){
+ g.moveAngle=Math.atan2(-dx,-dz)
+ if(running()||g.quiet)g.guardUntil=0
+ if(g.swing<.12&&!g.brace&&!g.evade){
+  const threat=g.guardUntil>g.t&&g.foes.find(f=>f.id===g.focusId&&f.hp&&dist(f.p,p)<3.25&&sight(p,f.p))
+  facing=threat?Math.atan2(p[0]-threat.p[0],p[1]-threat.p[1]):g.moveAngle
+ }
+}
 while(path.length&&dist(p,path[0])<.65)path.shift()
 let len=Math.hypot(dx,dz),old=p.slice()
  g.speed+=(speed*pace()-g.speed)*(1-Math.exp(-dt*24))
@@ -790,6 +824,7 @@ let len=Math.hypot(dx,dz),old=p.slice()
   movePlayer(dx*dt*g.speed*mobility/len,dz*dt*g.speed*mobility/len)
  }else g.speed=0
  let moved=dist(p,old);walking=moved>.00001
+ if(walking)g.travelAngle=Math.atan2(old[0]-p[0],old[1]-p[1])
  const strideBefore=g.stride||0
  g.jog=(g.jog||0)+((running()&&walking?clamp01((moved/dt-3)/3):0)-(g.jog||0))*(1-Math.exp(-dt*16))
  g.stride=strideBefore+moved*(4.49-1.7*g.jog)
@@ -984,18 +1019,24 @@ function poseRig(hero,foe,m,x,angle){
  const recoil=(foe?.recoil||0)/.22,low=hero?g.low||0:0,roll=hero?Math.sin(Math.PI*g.evade/.27):0
  const blend=hero?g.blend||0:foe?foe.blend||0:m?1:0
  const t=hero?g.stride||0:foe?(foe.motion||0)+foe.id:time*4.9+x
- const hit=hero?ease(Math.min((.34-g.swing)/.095,g.swing/.245)):0,hand=g.chain%2?1:-1
+ const reachTime=g.counter?.15:.095
+ const hit=hero?ease(Math.min((reachTime+.245-g.swing)/reachTime,g.swing/.245)):0,hand=g.chain%2?1:-1
+ const heavy=hero&&g.counter?hit:0
+ const stumble=foe?.exposed>time?Math.sin(Math.PI*clamp01((foe.exposed-time)/.59)):0
  const shovePose=hero?ease(Math.min((.38-(g.brace||0))/.11,(g.brace||0)/.27)):0
+ const gait=hero?angleGap(g.travelAngle??angle,angle):0
+ const strafe=Math.sin(gait),travel=Math.cos(gait)
  const pend=Math.sin(t)*blend,stagger=hero?g.wound||0:0,limp=hero&&g.hp===1
  let lean=(foe?.id===1?.42:foe?.id===2?.12:foe?.id===3?.34:foe?.hp?.23:.04)+low*.44+roll*.41+run*.28+hit*.24+shovePose*.33-recoil*.5-stagger*.4
- if(wind)lean-=.24
- if(charge)lean+=.53
+ if(wind)lean-=.24*ease(([.44,.34,.57,.48][foe.id]-wind)/.14)
+ if(charge)lean+=.53*ease((.19-charge)/.07)
+ lean+=.38*stumble+.12*heavy
  const lateral=hero&&g.dash?g.dash[0]*Math.cos(angle)-g.dash[1]*Math.sin(angle):0
  const forward=hero&&g.dash?-g.dash[0]*Math.sin(angle)-g.dash[1]*Math.cos(angle):0
- let side=foe?.hp?.11*Math.sin(t*.5+foe.id):pend*.036-lateral*roll*.24
- let h=.912-.025*blend*Math.cos(2*t)-low*.305-.265*roll-.11*recoil-.08*stagger+(limp?Math.min(0,pend)*.08:0)+Math.sin(time*2.6+x)*.005
- let hip=rotateJoint([.032*pend,0,h],pend*.115,0,side*.18)
- let spine=rotateJoint(atBone(hip,0,-lean*.088,.195),-.18*pend+.54*hand*hit,lean,side)
+ let side=foe?.hp?.11*Math.sin(t*.5+foe.id):pend*.036+lateral*roll*.24-strafe*blend*.082
+ let h=.912-.025*blend*Math.cos(2*t)-low*.305-.265*roll-.11*recoil-.08*stagger-.18*stumble-.05*heavy+(limp?Math.min(0,pend)*.08:0)+Math.sin(time*2.6+x)*.005
+ let hip=rotateJoint([.032*pend,0,h],pend*.115+strafe*blend*.19,0,side*.18)
+ let spine=rotateJoint(atBone(hip,0,-lean*.088,.195),-.18*pend+(.54*hit+.16*heavy)*hand,lean,side)
  let look=hero&&third?Math.max(-.56,Math.min(.56,angleGap(yaw,angle))):.13*Math.sin(time*.93+x)
  let skull=rotateJoint(atBone(spine,0,-.018,.293),look,lean*.48+Math.sin(time*2.7)*.035,side+(foe?.hp?.13:0))
  let bones=[hip,spine,skull]
@@ -1009,9 +1050,12 @@ function poseRig(hero,foe,m,x,angle){
   const arc=hero&&g.evade?Math.sin((1-g.evade/.27)*Math.PI*2):0
   // Reach into a punch with the opposite foot. Load one leg at a time during a dodge.
   const transfer=roll*.16*j,raised=Math.max(0,j*arc)*.13
-  let foot=[j*.115+transfer*Math.abs(lateral),footZ+lead*plant-transfer*forward,.112+lift+raised]
+  // Project planted steps onto the actual slide, including wall deflections.
+  let rail=Math.abs(strafe)*blend
+  let foot=[j*(.115+.071*rail)+transfer*Math.abs(lateral)+footZ*strafe*.39,
+    footZ*travel+lead*plant-transfer*forward+j*.105*rail,.112+lift+raised]
   let [thigh,shin,end]=solveChain(atBone(hip,.1*j,0,0),foot,[j*.19,-1,0],.437)
-  bones[leg]=thigh;bones[leg+1]=shin;bones[leg+2]=rotateJoint(end,-.07*j,-lift*1.1)
+  bones[leg]=thigh;bones[leg+1]=shin;bones[leg+2]=rotateJoint(end,-.07*j+.21*strafe*blend,-lift*1.1*travel)
   let shoulder=atBone(spine,j*.222,0,.192)
   let target=add3(shoulder,[j*.054,-step*.64-.082,-.55+.095*Math.abs(step)])
   if(run){target[1]-=.19*run;target[2]+=(.185+step*.35)*run}
@@ -1019,7 +1063,8 @@ function poseRig(hero,foe,m,x,angle){
    let reach=charge?1:wind?.1:foe.alert?.69:.28
    target[1]=shoulder[1]-.54*reach+step*.34
    target[2]=shoulder[2]-.51+.49*reach+j*.083+.055*Math.sin(t+2*j)
-   target[0]+=j*(wind?.2:.025)
+   target[0]+=j*((wind?.2:.025)+.15*stumble)
+   target[2]-=.26*stumble
   }else if(hero){
    let guard=clamp01((g.guard||0)+roll)
    target=mix3(target,[j*.21,shoulder[1]-.31,shoulder[2]+.045],guard)
@@ -1203,7 +1248,11 @@ for(let f of g.foes)if(f.hp&&dist(f.p,g.p)<11){
    c.beginPath();c.arc(0,0,radius,-1.81,-1.33);c.stroke();c.restore()
   }}
  else if(f.wind||f.charge){
-  c.beginPath();c.strokeStyle='#ff563b';c.lineWidth=3;c.arc(a,b,10+26*(f.wind||0),0,6.284);c.stroke();text('!',a,b+6,18,'#ffe3b6')
+  c.beginPath();c.strokeStyle='#ff563b';c.lineWidth=3;c.arc(a,b,10+26*(f.wind||0),0,6.284);c.stroke()
+  const timing=f.wind>0&&f.wind<=.22
+  text(timing?'↔':'!',a,b+6,18,timing?'#ffd28a':'#ffe3b6')
+ }else if(f.exposed>g.t){
+  c.beginPath();c.strokeStyle='#ffd28a';c.lineWidth=3;c.arc(a,b,10,-Math.PI/2,-Math.PI/2+6.283*(f.exposed-g.t)/.59);c.stroke()
  }else if(f.alert)text('!',a,b,18,'#ffa964')
 }}
 let indoors=g&&sites.some(s=>Math.abs(s[0]-g.p[0])<2.84&&Math.abs(s[1]-g.p[1])<2.84)
@@ -1349,7 +1398,7 @@ function county(){
 function travel(i){
  let [x,z,n]=districts[i],p=[x,z],d=dist(g.p,p)
  talk('County routes',n,'Mark a walking destination or skip '+Math.ceil(d/90)+' minutes of travel. You can return to Four Corners at any time.',[['Mark on compass',()=>{g.pin=i;play()}],['Travel now',()=>{
- g.evade=g.swing=g.cool=g.brace=g.plant=0;g.palms=g.impact=false;g.queue=null
+ resetMotion()
  g.t+=Math.ceil(d/90)*6;g.thirst=Math.min(100,g.thirst+d*.008);g.p=p;cx=x;cz=z;stream();g.pin=null;g.grace=7;g.foes=null;g.noise=0
  if(g.dog)g.dog=[x+1,z];yaw=gaitAngle=facing=Math.PI;play();notice(n+' · Find the amber crate')
  }],['Cancel',county]])
@@ -1357,15 +1406,39 @@ function travel(i){
 let boom=4.1,breath=0
 try{boom=Math.max(2.8,Math.min(7,Number(localStorage.getItem('absent-boom'))||4.1))}catch{}
 function zoom(d){boom=Math.max(2.8,Math.min(7,Math.round((boom+d)*10)/10));try{localStorage.setItem('absent-boom',boom)}catch{};notice('Camera · '+boom.toFixed(1)+' m')}
+function resetMotion(){
+ g.evade=g.swing=g.cool=g.brace=g.plant=g.buffer=g.guardUntil=0
+ g.wound=g.flash=g.blend=g.jog=g.speed=0
+ g.palms=g.impact=g.counter=false
+ g.queue=g.lock=g.focusId=null
+}
 function prepare(){
  g.deals??={};g.stam??=100;g.thirst??=0;g.hunger??=0;g.food??=1;g.water??=1;g.found??={};g.swing??=0;g.evade??=0;g.cool??=0;g.tired??=0
  if(!g.foes)spawn()
 }
+// Blocked or out-of-bounds sites must not funnel multiple spawns into one body.
+function freeSpot(x,z,placed){
+ const usable=(a,b)=>clear(a,b)&&Math.hypot(a-g.p[0],b-g.p[1])>=2&&
+  placed.every(p=>Math.hypot(a-p[0],b-p[1])>=.85)
+ x=Math.max(-2499.6,Math.min(2499.6,x));z=Math.max(-2499.6,Math.min(2499.6,z))
+ if(usable(x,z))return [x,z]
+ for(let r=1;r<=48;r++){
+  for(let k=0;k<16;k++){
+   const a=x+r*Math.sin(k*Math.PI/8),b=z+r*Math.cos(k*Math.PI/8)
+   if(usable(a,b))return [a,b]
+  }
+ }
+ // County roads run along both axes of each cell.
+ const lane=Math.round(g.p[0]/64)*64
+ for(let j=-24;j<=24;j++)if(usable(lane,g.p[1]+j))return [lane,g.p[1]+j]
+ return [x,z]
+}
 function spawn(){
  let [x,z]=g.p,local=Math.hypot(x,z)<26
  let spots=local?[[3,-2],[-14,14],[24,-10],[9,17]]:[[x+9,z-6],[x-12,z+8],[x+14,z+12],[x-16,z-15]]
+ const placed=[]
  g.foes=spots.map(([a,b],i)=>{
- let p=clear(a,b)?[a,b]:[Math.round(x/64)*64,Math.max(-2499,Math.round(z/64)*64-9)]
+ let p=freeSpot(a,b,placed);placed.push(p)
  return {p,home:p.slice(),angle:i*1.7,hp:2,wait:0,alert:0,seen:null,id:i}})
 }
 function sight(a,b){
@@ -1387,11 +1460,25 @@ function aimInput(){
 function bufferAction(action,aim){
  g.queue=action;g.queuedAim=aim;g.buffer=Math.max(.32,g.cool+.065)
 }
+// A precise sidestep opens only the attacker that missed. Keep cover, reach
+// and explicit stick direction authoritative even in the middle of a group.
+function counterTarget(aim){
+ let best=null,range=2.34
+ for(const f of g.foes){
+  if(!f.hp||!(f.exposed>g.t))continue
+  const d=dist(f.p,g.p)
+  if(d>range||!reachClear(f))continue
+  const angle=Math.atan2(g.p[0]-f.p[0],g.p[1]-f.p[1])
+  if(aim!=null&&Math.abs(angleGap(angle,aim))>1.35)continue
+  best=f;range=d
+ }
+ return best
+}
 function targetForStrike(aim=null){
  let choice=null,best=Infinity
  for(let f of g.foes){
   let d=dist(f.p,g.p)
-  if(!f.hp||d>2.05||!sight(g.p,f.p))continue
+  if(!f.hp||d>2.05||!reachClear(f))continue
   let a=Math.atan2(g.p[0]-f.p[0],g.p[1]-f.p[1]),gap=Math.abs(angleGap(a,aim??facing))
   const behind=gap>(aim==null?2.15:1.65)
   if(behind&&d>1.18&&!(f.alert&&d<1.92))continue
@@ -1403,21 +1490,27 @@ function targetForStrike(aim=null){
 function fight(aim=aimInput()){
  if(g.cool>.001)return bufferAction('strike',aim)
  if(g.stam<11)return notice('Catch your breath')
- let f=targetForStrike(aim)
+ const opening=counterTarget(aim)
+ let f=opening||targetForStrike(aim)
+ g.counter=!!opening
  if(aim!=null)facing=aim
- g.chain=(g.chain||0)+1;g.swing=.34;g.cool=.355;g.stam-=11;g.run=false;g.quiet=false
+ g.chain=(g.chain||0)+1;g.swing=opening?.395:.34;g.cool=g.swing+.015;g.stam-=11;g.run=false;g.quiet=false
  g.impact=true;g.lock=f?.id;g.queue=null;g.plant=0
  if(f)facing=Math.atan2(g.p[0]-f.p[0],g.p[1]-f.p[1])
- g.attackDir=facing;g.advance=f?Math.min(.72,Math.max(0,dist(g.p,f.p)-1.04)):0
+ g.attackDir=facing;g.advance=f?Math.min(opening?1.04:.72,Math.max(0,dist(g.p,f.p)-1.04)):0
  pulse();g.noise=.82;note(125,.09,.026)
 }
 function connect(){
  g.impact=false
  let f=g.foes.find(a=>a.id===g.lock&&a.hp)||targetForStrike(g.attackDir)
- if(!f||dist(f.p,g.p)>1.4||!sight(f.p,g.p))return
+ if(!f||dist(f.p,g.p)>1.4||!reachClear(f))return
  if(Math.abs(angleGap(Math.atan2(g.p[0]-f.p[0],g.p[1]-f.p[1]),g.attackDir))>1.2)return
  let dx=f.p[0]-g.p[0],dz=f.p[1]-g.p[1],d=Math.hypot(dx,dz)||1
- f.hp--;f.wait=.54;f.force=18;f.wind=0;f.charge=0;f.push=[dx/d,dz/d];f.recoil=.22
+ const counter=g.counter&&f.id===g.lock
+ if(counter){g.counters=(g.counters||0)+1;note(90,.17,.08)}
+ g.focusId=f.id;g.guardUntil=g.t+.92
+ f.exposed=f.slip=0
+ f.hp=counter?0:f.hp-1;f.wait=.54;f.force=counter?32:18;f.wind=0;f.charge=0;f.push=[dx/d,dz/d];f.recoil=.22
  f.alert=6;f.seen=g.p.slice();g.flash=.105;g.hits=(g.hits||0)+1
  if(!f.hp)f.fall=.51
  note(62,.14,.09);fx('impact',f)
@@ -1433,10 +1526,10 @@ function repel(){
  g.palms=false
  for(let f of g.foes){
   const d=dist(f.p,g.p)
-  if(!f.hp||d>1.68||!sight(g.p,f.p))continue
+  if(!f.hp||d>1.68||!reachClear(f))continue
   const a=Math.atan2(g.p[0]-f.p[0],g.p[1]-f.p[1])
   if(Math.abs(angleGap(a,g.attackDir))>1.19)continue
-  f.push=[-Math.sin(a),-Math.cos(a)];f.force=55;f.recoil=.22;f.wind=f.charge=f.react=0
+  f.exposed=f.slip=0;f.push=[-Math.sin(a),-Math.cos(a)];f.force=55;f.recoil=.22;f.wind=f.charge=f.react=0
   f.wait=.87;f.alert=5;f.seen=g.p.slice()
   fx('impact',f)
  }
@@ -1449,6 +1542,13 @@ function dodge(queued=false){
  g.queue=null;g.swing=g.brace=0;g.impact=g.palms=false;g.stam-=18;g.cool=.31;g.evade=.27;g.run=false
 
  g.dash=[-Math.sin(a),-Math.cos(a)]
+ for(const f of g.foes){
+  if(!f.hp||!((f.wind>0&&f.wind<=.22)||f.charge>.075))continue
+  if(dist(g.p,f.p)<1.8&&Math.abs(Math.sin(a-f.angle))>.78&&reachClear(f)){
+   f.slip=g.t+.37
+   f.from=g.p.slice()
+  }
+ }
 }
 function running(){return !g.quiet&&(g.run||keys.shift)&&g.stam>1&&!g.tired}
 function pace(){return g.quiet?1.9:running()?6.6:3.45}
@@ -1474,7 +1574,12 @@ function detour(a,b){
 function infected(f,dt){
  f.moving=false;f.wait=Math.max(0,f.wait-dt)
  if(f.recoil>0){
-  step(f.p,...f.push.map(k=>k*dt*(f.force||18)*f.recoil));f.recoil=Math.max(0,f.recoil-dt)
+  // Integrate the triangular recoil envelope through its last partial frame.
+  const next=Math.max(0,f.recoil-dt)
+  const travel=(f.force||18)*.54*(f.recoil*f.recoil-next*next)
+  if(f.hp)moveBody(f,f.push[0]*travel,f.push[1]*travel)
+  else step(f.p,f.push[0]*travel,f.push[1]*travel)
+  f.recoil=next
  }
  if(!f.hp){f.fall=Math.max(0,(f.fall||0)-dt);return}
  if(f.wait)return
@@ -1501,16 +1606,22 @@ function infected(f,dt){
   return
  }
  if(f.charge>0){
+  const lunge=Math.min(dt,f.charge)*4.6
   f.charge=Math.max(0,f.charge-dt)
-  let lunge=Math.min(dt*4.6,Math.max(0,d-.82))
-  step(f.p,-Math.sin(f.angle)*lunge,-Math.cos(f.angle)*lunge)
-  if(d<1.15&&front&&g.grace<=0&&!g.evade&&sight(f.p,g.p)){
-   f.charge=0;f.wait=.94;hurt();return
+  const sx=-Math.sin(f.angle),sz=-Math.cos(f.angle)
+  moveBody(f,sx*lunge,sz*lunge)
+  const x=g.p[0]-f.p[0],z=g.p[1]-f.p[1]
+  const along=x*sx+z*sz,across=Math.abs(x*sz-z*sx)
+  if(f.slip>g.t&&f.from&&across>.72&&dist(g.p,f.from)>.7&&reachClear(f)){
+   f.exposed=g.t+.59;f.slip=0;g.focusId=f.id;g.guardUntil=g.t+.76
+  }
+  if(along>.25&&across<.57&&x*x+z*z<1.15**2&&g.grace<=0&&!g.evade&&reachClear(f)){
+   f.exposed=f.slip=f.charge=0;f.wait=.94;hurt();return
   }
   if(!f.charge)f.wait=.68
   return
  }
- if(d<1.57&&sees&&g.grace<=0&&!g.evade){
+ if(d<1.57&&sees&&g.grace<=0&&!g.evade&&reachClear(f)){
   f.angle=Math.atan2(-dx,-dz);f.wind=[.44,.34,.57,.48][f.id];fx('snarl',f);return
  }
  let a=g.t*.29+f.id*2.2,target=f.alert?f.seen:[f.home[0]+3*Math.cos(a),f.home[1]+3*Math.sin(a)]
@@ -1543,13 +1654,22 @@ function infected(f,dt){
  f.angle+=angleGap(heading,f.angle)*Math.min(1,dt*(f.alert?12:4))
  let speed=dt*(f.alert?(f.search&&!sees?1.26:[2.65,4.18,2.66,3.32][f.id]):.63)
  let old=f.p.slice()
- const stride=Math.min(speed,Math.max(0,d-.78)+speed*(1-Math.max(0,Math.cos(heading-Math.atan2(-dx,-dz)))))
- step(f.p,-Math.sin(heading)*stride,-Math.cos(heading)*stride)
- for(let h of g.foes){
-  if(!h.hp||h===f)continue
-  let sep=dist(f.p,h.p)
-  if(sep<.78&&sep>.001)step(f.p,...f.p.map((v,i)=>(v-h.p[i])*(.78-sep)*dt*6/sep))
+ let vx=-Math.sin(heading),vz=-Math.cos(heading)
+ // Step to an open shoulder when an ally is already taking the direct line.
+ if(sees&&d>1.25){
+  for(const h of g.foes){
+   if(h===f||!h.hp)continue
+   const a=h.p[0]-f.p[0],b=h.p[1]-f.p[1]
+   const ahead=vx*a+vz*b,cross=vz*a-vx*b
+   if(ahead<=0||ahead>1.24||Math.abs(cross)>.64)continue
+   const side=Math.abs(cross)<.025?(f.id%2?1:-1):-Math.sign(cross)
+   const slip=side*(.64-Math.abs(cross))*1.9,mag=Math.hypot(1,slip)
+   const ax=(vx+vz*slip)/mag,az=(vz-vx*slip)/mag
+   if(clear(f.p[0]+ax*.26,f.p[1]+az*.26)){vx=ax;vz=az}
+   break
+  }
  }
+ moveBody(f,vx*speed,vz*speed)
  let travel=dist(old,f.p)
  f.motion=(f.motion||0)+travel*5.71;f.moving=travel>.001
 }
@@ -1567,7 +1687,7 @@ function live(dt){
  if(g.impact){
   const foe=g.foes.find(f=>f.id===g.lock&&f.hp)
   if(foe&&g.advance){
-   const s=Math.min(advanceTime*g.advance/.095,Math.max(0,dist(g.p,foe.p)-1.04))
+   const s=Math.min(advanceTime*g.advance/(g.counter?.15:.095),Math.max(0,dist(g.p,foe.p)-1.04))
    const x=g.p[0],z=g.p[1]
    movePlayer(-Math.sin(g.attackDir)*s,-Math.cos(g.attackDir)*s)
    g.plant=(g.plant||0)+Math.hypot(g.p[0]-x,g.p[1]-z)
@@ -1619,7 +1739,8 @@ function drillOptions(){
 }
 function score(win){
  const title=!win?'Overrun':g.escape?'Inside the diner':'Street clear'
- let summary=g.t.toFixed(1)+' seconds · '+(g.hits||0)+' strikes landed · '+g.hp+' hearts left'
+ let summary=g.t.toFixed(1)+' seconds · '+(g.hits||0)+(g.hits===1?' strike landed · ':' strikes landed · ')+g.hp+(g.hp===1?' heart left':' hearts left')
+ if(g.counters)summary+='<br>Clean counters · '+g.counters
  if(win&&g.escape){
   const killed=g.foes.filter(f=>!f.hp).length
   summary+='<br>'+(killed?killed+' infected down.':'You got through without killing anyone.')+(g.hp===3?' No injuries.':'')
@@ -1627,7 +1748,7 @@ function score(win){
  show('result','<small>Practice · No campaign changes</small><h2>'+title+'</h2><p>'+summary+'</p>',[['Retry',()=>training(g.drill)],...drillOptions()])
 }
 function practice(){
- show('practice','<small>Independent of your save</small><h2>Street drills</h2><p>When the red ring closes, dodge or interrupt the rush. Aim with the stick. Tap Strike twice in rhythm or Shove to make space. Release the stick to backstep.</p><p><b>Breakaway</b> · Four infected. Reach the diner after dark. You can win without a kill.</p>',drillOptions())
+ show('practice','<small>Independent of your save</small><h2>Street drills</h2><p>When the red ring shows ↔, dodge sideways, release the stick and tap the gold Counter button. You can also strike twice, shove or backstep.</p><p><b>Breakaway</b> · Four infected. Reach the diner after dark. You can win without a kill.</p>',drillOptions())
 }
 function actors(){
  if(g.escape&&dist(g.p,[-8,-4.6])<32){
@@ -1702,7 +1823,11 @@ function trade(){
 }
 function disperse(x,z){
  let f=g.foes.find(o=>o.hp)
- if(f){f.home=[x,z];f.p=[x,z];f.alert=0}
+ if(f){
+  let p=freeSpot(x,z,g.foes.filter(h=>h!==f&&h.hp).map(h=>h.p))
+  f.p=p;f.home=p.slice();f.alert=f.wind=f.charge=f.wait=f.react=f.exposed=f.slip=f.recoil=0
+  f.way=f.seen=f.search=null
+ }
  g.grace=6
 }
 

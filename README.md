@@ -1,4 +1,4 @@
-# ABSENT 0.6.1 · Low Light
+# ABSENT 0.6.2 · Low Light
 
 A short, standalone third-person survival mystery with optional isometric view. The rain has just started in Blackwater County. Your sister has seen a truck that disappeared after your father’s funeral.
 
@@ -16,7 +16,13 @@ Try the three-infected drill. Let two close in, face them, tap **Shove**, then s
 
 **Breakaway** starts after dark on the road east of the diner. You can look around and select Sprint before you move. Moving, fighting or calling out starts the clock. Follow the amber compass to the lit doorway and cross the threshold. Killing the infected alone won’t finish the drill. For a clean run, sidestep the first infected, sprint along the road and turn into the entrance before the last one catches you. Retry resets only this drill.
 
-### Combat and movement in 0.6.1
+### Sidestep and counter
+
+Try **Street drills → One infected**. Watch for the ↔ inside the red ring. Hold left or right and tap Dodge as the infected commits to its rush. Release the stick, then tap the gold **Counter** button where Strike normally sits. On a keyboard, use A or D with X, release the movement key and press F. A clean counter can drop the attacker in one hit.
+
+You need room to get sideways. An early dodge or a backstep can keep you safe, but neither earns a counter. Walls and other infected can block your return strike. A short step back after punching lets you keep facing your opponent. Sprint to turn away immediately.
+
+### Combat and movement
 
 - Point the stick or hold movement keys as you tap Strike or Shove. Strike favours that direction, with a turn to a close attacker if there’s no target ahead. Shove covers the direction you chose.
 - You can queue one follow-up through recovery. A blue line means the action is recovering, an amber outline marks your queued input and crossed-out moves cost more stamina than you have.
@@ -36,6 +42,7 @@ Move with the left joystick or WASD. Drag the scene to look around. Q and R turn
 | Sprint | Tap Sprint, then move. Tap Walk to stop sprinting. | Hold Shift |
 | Crouch | Sneak / Stand | C |
 | Strike nearby infected | Strike | F |
+| Counter a missed rush | Gold Counter | F |
 | Push nearby infected back | Shove | G |
 | Change shoulder | Pack → Controls & settings → Shoulder | Z |
 | Dodge in your movement direction or backstep at rest | Dodge | X |
