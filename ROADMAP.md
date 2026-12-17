@@ -86,6 +86,12 @@ Both runners now try the other side when a flank is blocked and remember the ope
 
 Next, check overlapping attacks from different directions and transitions between running, losing sight and searching. For lighting work, keep the wind-up readable in rain and after dark. Compare the frame cost of overlapping characters at both graphics settings on a physical phone when available.
 
+## 0.6.7 · Blindside
+
+A third-person pursuer between the player and the camera could get a marker that looked like a threat ahead. Nearby rear and off-screen threats now use camera-relative arcs with a timing cue. Cover blocks the arc. The fifth drill teaches a single sidestep against two converging attacks. Dodge highlights when both openings coincide in Blindside. Outside the drill the usual single-attacker window still applies.
+
+The drill rotates its starting positions with the selected view. Tests cover retry, save isolation, turning the camera, a blocked warning, dodging in either direction and lower frame rates. Check warning legibility when dusk lighting changes, particularly the gold arrow against reflections. For the audio pass, compare the direction of a snarl with its marker after turning the camera. Physical device testing remains outstanding.
+
 ## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.

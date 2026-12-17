@@ -664,3 +664,55 @@ for(const id of [1,3])for(const dir of [-1,1])for(const z of [4.75,7.5]){
 menu()
 `)
 console.log('Both runners closed on the open side from all four bus approaches')
+
+run(`
+third=true;cx=cz=si=0;co=1;stream()
+practice();actions[4]()
+if(!g.blindside||g.foes.length!==2)throw Error('missing Blindside')
+ticks(150)
+if(mode!=='result'||g.hp!==2||!ui.innerHTML.includes('Caught between them'))throw Error('ignored rushes')
+actions[0]()
+if(g.t||g.tries||g.cleared||!g.blindside)throw Error('Blindside retry')
+for(const hz of [40,60,90,120])for(const side of [-1,1])for(const lead of [0,.1,.18]){
+ training(6)
+ for(let j=0;j<hz*3&&!g.foes.every(canSlip);j++)update(1/hz)
+ if($('dodge').className!=='timing')throw Error('no shared window')
+ const front=g.foes[0],back=g.foes[1]
+ const warning=threatBearing(back,180,270)
+ if(!warning.timed||warning.angle<2.5||warning.angle>3||threatBearing(front,180,270)!==null)throw Error('rear warning')
+ co=-1
+ if(threatBearing(back,180,270)!==null||!threatBearing(front,180,270).timed)throw Error('camera-relative warning')
+ co=1
+ pad.onpointerdown(event(50+32*side,50))
+ for(let i=0;i<Math.round(hz*lead);i++)update(1/hz)
+ ui.onpointerdown({button:0,target:{dataset:{i:'6'}},preventDefault(){}})
+ pad.onpointerup(event(50+32*side,50))
+ for(let i=0;i<hz*1.2&&mode==='play';i++)update(1/hz)
+ if(!g.cleared||mode!=='result'||g.tries!==1||g.hp!==3||!ui.innerHTML.includes('Both missed'))throw Error('double dodge '+hz+' '+side+' '+lead)
+}
+training(6);ticks(65);keys.a=1;dodge();keys={};ticks(180)
+if(mode!=='result'||g.cleared)throw Error('early dodge rewarded')
+training(6);ticks(80);fight();ticks(3)
+if(mode!=='result'||g.cleared)throw Error('strike rewarded')
+training(1);g.p=[-4.5,-8];g.foes[0].p=[-6,-8]
+if(threatBearing(g.foes[0],-1,-1))throw Error('arc through wall')
+menu()
+if(JSON.stringify(read())!==priorSave)throw Error('Blindside changed save')
+`)
+console.log('Blindside, rotating rear warnings, retry and two-touch dodges passed')
+
+run(`
+for(const perspective of [false,true])for(const hz of [20,24,30,60])for(const side of [-1,1]){
+ third=perspective;training(6)
+ const steps=Math.ceil(40/hz)
+ function frameTick(){for(let j=0;j<steps&&mode==='play';j++)update(1/(hz*steps))}
+ for(let t=0;t<3*hz&&$('dodge').className!=='timing';t++)frameTick()
+ pad.onpointerdown(event(50+32*side,50))
+ for(let j=0;j<Math.round(hz*.15);j++)frameTick()
+ dodge();pad.onpointerup(event(50+32*side,50))
+ for(let t=0;t<hz*1.3&&mode==='play';t++)frameTick()
+ if(!g.cleared||g.hp!==3||mode!=='result')throw Error('Blindside camera '+perspective+' '+hz)
+}
+third=true;menu()
+`)
+console.log('Blindside passed in third person and isometric with low frame rates')
