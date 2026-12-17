@@ -55,6 +55,29 @@ jobs:
               snap("shove")
               assert ev("gl.getError()===0")
               assert ev("Array.from(document.querySelectorAll('.bar button')).every(b=>b.getBoundingClientRect().right<=innerWidth && b.getBoundingClientRect().bottom<=innerHeight)")
+              # Keep one finger on the stick while the other taps Strike.
+              ev("""()=>{training(3);g.grace=10;
+                g.foes.forEach((f,i)=>{f.wait=10;f.p=[[-1,0],[1.55,0],[0,-5]][i]})
+                window.startButton=document.getElementById('strike')}""")
+              session=pg.context.new_cdp_session(pg)
+              def point(selector,number,frac=.5):
+                  rect=pg.locator(selector).bounding_box()
+                  return dict(x=rect['x']+frac*rect['width'],y=rect['y']+rect['height']/2,id=number)
+              def touch(kind,points):
+                  session.send('Input.dispatchTouchEvent', dict(type=kind,touchPoints=points))
+              left=point('#stick',1,.79)
+              right=point('#strike',2)
+              touch('touchStart',[left])
+              touch('touchStart',[left,right])
+              touch('touchEnd',[])
+              pg.wait_for_function('g.hits===1 && stick.id===null')
+              assert ev("g.foes[1].hp===1 && g.foes[0].hp===2 && window.startButton===document.getElementById('strike')")
+              pg.wait_for_function("g.cool===0")
+              tap('Dodge')
+              pg.wait_for_function("g.evade===0")
+              assert ev("g.p[0] > -0.26 && g.p[0] < 0.05")
+              assert ev("gl.getError()===0")
+              assert ev("!read()")
               assert not errors,errors
               print('PASS',w,flush=True)
               pg.close()
