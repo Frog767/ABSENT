@@ -1,4 +1,4 @@
-name: Playtest Porch Light and county routes
+name: Playtest Footfall and county routes
 on:
   push:
     branches: [pulse-05]
@@ -23,6 +23,65 @@ jobs:
           from playwright.sync_api import sync_playwright
           with sync_playwright() as p:
             b=p.chromium.launch(args=['--enable-unsafe-swiftshader'])
+            # Exercise the actual Web Audio graph with an offline stereo buffer.
+            for w,h in [(390,844),(844,390)]:
+              pg=b.new_page(viewport=dict(width=w,height=h),has_touch=True)
+              errors=[]
+              pg.on('pageerror',lambda e: errors.append(str(e)))
+              pg.goto('http://localhost:8080/ABSENT/')
+              pg.wait_for_function("clock>0")
+              ev=pg.evaluate
+              def tap(name):pg.get_by_role('button',name=name).first.tap()
+              tap('New survival')
+              tap('Move in')
+              assert ev("!third && gl.getError()===0")
+              pg.wait_for_function("ac && ac.state==='running'")
+              tap('View')
+              assert ev('third')
+              ev("""()=>{
+                g.p=[0,0];g.foes.forEach(f=>f.wait=30);yaw=0
+                const f={id:1,p:[2,0]}
+                fx('snarl',f)
+                window.sampleTrack=[...audible].at(-1)
+                yaw=Math.PI
+              }""")
+              pg.wait_for_function("sampleTrack.stereo.pan.value<-.6",timeout=12000)
+              tap('Pack')
+              assert ev("audible.size===0")
+              levels=ev("""async()=>{
+                const live=ac,noise=textureNoise
+                const render=async(x,z,angle,follow,origin,kind)=>{
+                  ac=new OfflineAudioContext(2,24000,32000)
+                  textureNoise=ac.createBuffer(1,96000,32000)
+                  const a=textureNoise.getChannelData(0)
+                  for(let j=0;j<a.length;j++)a[j]=.48*Math.sin(j*.11)+.28*Math.sin(j*.23)
+                  g.p=origin;third=follow;yaw=angle
+                  fx(kind,{p:[x,z],id:0,motion:0})
+                  const data=await ac.startRendering()
+                  const pow=i=>data.getChannelData(i).reduce((s,v)=>s+v*v,0)
+                  audible.clear()
+                  return [pow(0),pow(1)]
+                }
+                const out=[]
+                try{
+                 for(const input of [[3,0,0,true,[0,0],'snarl'],[3,0,Math.PI,true,[0,0],'snarl'],[2,2,0,false,[0,0],'tread'],[-4,-7,0,true,[-8,-7],'stone'],[-8,-3,0,true,[-8,-7],'stone']])out.push(await render(...input))
+                }finally{ac=live;textureNoise=noise}
+                return out
+              }""")
+              right,left,centre,blocked,door=levels
+              print('STEREO',w,levels,flush=True)
+              assert right[1]>.01 and left[0]>.01 and right[0]<right[1]*.001 and left[1]<left[0]*.001
+              assert centre[0]>.001 and abs(centre[0]-centre[1])<.001
+              assert sum(door)>sum(blocked)*3>0
+              ev("()=>{training(1);g.foes[0].p=[0,-1.35];g.grace=3}")
+              tap('Strike')
+              pg.wait_for_function('g.hits===1 && g.cool===0')
+              tap('Strike')
+              pg.wait_for_function("mode==='result'")
+              assert ev('g.hits===2 && !read() && gl.getError()===0')
+              assert not errors,errors
+              print("Sound and touch passed",w)
+              pg.close()
             for w,h in [(390,844),(844,390),(960,590)]:
               pg=b.new_page(viewport=dict(width=w,height=h),has_touch=True)
               errors=[]
