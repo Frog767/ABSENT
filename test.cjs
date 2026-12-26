@@ -1839,3 +1839,35 @@ run(`{
  menu()
 }`)
 console.log('Shared table: explicit opt-in, daily ledger, supply accounting, bonus, shortage, toggle, reload, ordering and story isolation passed')
+
+run(`{
+ const story=JSON.stringify(read())
+ create(true);start(true);g.foes.forEach(f=>f.hp=0)
+ if(g.free.fatigue!==0||fatigueRecovery()!==1)throw Error('fresh fatigue')
+ advanceField(720)
+ if(Math.abs(g.free.fatigue-50)>1e-6)throw Error('awake fatigue')
+ advanceField(180,1.6)
+ if(Math.abs(g.free.fatigue-70)>1e-6||fatigueRecovery()!==.75)throw Error('effort fatigue')
+ advanceField(360)
+ if(fatigueRecovery()!==.55)throw Error('severe fatigue')
+ g.p=[-8,-7.1];g.hunger=g.thirst=0
+ const before=g.free.fatigue
+ if(!timePreview(60,true).includes('Fatigue '+Math.round(before-12.5)+'%'))throw Error('sleep preview')
+ takeRest(60)
+ if(Math.abs(g.free.fatigue-(before-12.5))>1e-6||g.stam!==100)throw Error('rest')
+ const tired=g.free.fatigue
+ save();menu();actions[0]()
+ if(g.free.fatigue!==tired)throw Error('fatigue reload')
+ g.foes.forEach(f=>f.hp=0);g.stam=50;g.hunger=g.thirst=0;g.p=[-8,-7.1]
+ g.free.fatigue=95;g.stam=50;g.cool=0;g.tired=0;g.run=false
+ update(.1)
+ if(Math.abs(g.stam-50-.1*15*.55)>1e-6)throw Error('fatigue recovery penalty')
+ g.free.fatigue=0;g.stam=50;update(.1)
+ if(Math.abs(g.stam-51.5)>1e-6)throw Error('rested recovery')
+ delete g.free.fatigue;save();menu();actions[0]()
+ if(g.free.fatigue!==0||JSON.stringify(read())!==story)throw Error('migration or story isolation')
+ g.free.fatigue=95;g.hp=1;hurt()
+ if(g.name!=='Robin'||g.free.fatigue!==0||!g.legacy)throw Error('successor fatigue')
+ menu()
+}`)
+console.log('Long Day fatigue: time, exertion, preview, sleep, reload, recovery and legacy isolation passed')

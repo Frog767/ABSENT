@@ -1,4 +1,4 @@
-# ABSENT 0.12 · Shared Table
+# ABSENT 0.13 · Long Day
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -26,6 +26,10 @@ Start at Red Pine Diner. You can stay with June or go straight out into the coun
 - Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
 - One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
 - Robin can inherit the pack once. You can continue for as many days as you survive. Needs currently slow stamina recovery and prevent sleep at high levels. Hunger alone cannot end a run.
+
+## Long Day
+
+Fatigue builds as game time passes, faster while sprinting. Above 70% it slows stamina recovery, with a larger penalty at 90%. Sleeping in a secure diner or claimed safehouse reduces fatigue; check the alarm preview before resting or travelling. A fresh survivor (including a loaded older save without a fatigue field or a successor) starts rested. Fatigue and its treatment stay separate from hunger, thirst and short-term stamina.
 
 ## Shared Table
 

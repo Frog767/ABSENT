@@ -87,7 +87,7 @@
 .pack .panel,.care .panel,.loot .panel,.locker .panel{background:#101e20fa;border-top:2px solid #bd8853}
 .pack .choices,.care .choices{grid-template-columns:1fr 1fr}
 .pack .choices button,.care .choices button{padding:11px 12px;font-size:14px;min-height:46px}
-.statuses{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.statuses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
 .statuses span{color:#c8d5ce;font:12px monospace}
 .statuses b{color:#fff3df;display:block;font:20px Georgia;margin:6px 0}
 .statuses i{display:block;height:4px;background:#314442}
@@ -879,7 +879,7 @@ function linesFor(t,s){
  }
 }
 let paintAfter=0
-function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.12 · SHARED TABLE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.13 · LONG DAY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1139,7 +1139,7 @@ function hurt(attacker){
  if(g.drill)return score(false)
  g.grace=4;resetMotion();g.stam=100
 if(!g.hard){g.hp=3;g.p=[-8,-6];spawn();g.e=[4,0];save();return talk('Story mode','Try again','Resume at the diner with your choices intact.',[['Retry',play]])}
-if(!g.legacy){if(g.free)g.free.injuries=[];let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.hp=3;g.p=[8,-6];spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
+if(!g.legacy){if(g.free){g.free.injuries=[];g.free.fatigue=0}let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.hp=3;g.p=[8,-6];spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
 g.dead=true;save();talk('Survival · Final loss','The line goes quiet',g.free?'You survived into day '+dayNumber()+'. The diner falls silent.':'There is nobody left to carry the message.',[['Return to title',menu]])}
 function clear(x,z){if(x< -17&&x> -27&&firSolid(x,z))return false
 if(Math.max(Math.abs(x),Math.abs(z))>2500)return false
@@ -2164,12 +2164,20 @@ function underPressure(){
  return g.cool||g.evade||g.foes.some(f=>f.hp&&dist(f.p,g.p)<12&&(f.wind||f.charge||f.visiblePlayer||f.alert&&sight(f.p,g.p)))
 }
 const hungerRate=.078,thirstRate=.105
-function timePreview(delta){
+// Fatigue is a slow, persistent need, separate from a short burst of exertion.
+function fatigueAfter(value,minutes,effort=1,resting=false){
+ return Math.max(0,Math.min(100,(value||0)+minutes*(resting?-100/480:100/1440*effort)))
+}
+function fatigueRecovery(){
+ const value=g?.free?.fatigue||0
+ return value>=90?.55:value>=70?.75:1
+}
+function timePreview(delta,resting=false){
  const b=g.free,end=b.minutes+delta,h=end%1440
  const hunger=Math.min(100,Math.floor(g.hunger+delta*hungerRate+1e-8))
  const thirst=Math.min(100,Math.floor(g.thirst+delta*thirstRate+1e-8))
  const risk=(b.bed?.portions&&b.bed.due<=end?' · Greens expire by then':'')+(b.rations?.enabled&&Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)?' · Shared breakfast due':'')
- return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'%'+risk
+ return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,1,resting))+'%'+risk
 }
 function travel(i){
  if(g.free&&underPressure())
@@ -2198,7 +2206,7 @@ function resetMotion(){
  g.queue=g.lock=g.focusId=null
 }
 function prepare(){
- if(g.free){g.free.kit??=makeKit();recalcKit();wounds();settleFir()}
+ if(g.free){g.free.kit??=makeKit();g.free.fatigue??=0;recalcKit();wounds();settleFir()}
  if(g.free&&!g.free.rounds){
   // Preserve the person beside the player when upgrading an older save.
   const i=here().site
@@ -2614,7 +2622,7 @@ function live(dt){
  if(g.free){kitTick(dt);advanceField(dt,walking&&running()?1.6:1);lookout(dt);watchVisitor(dt)}
  else{g.thirst=Math.min(100,g.thirst+dt*.16);g.hunger=Math.min(100,g.hunger+dt*.095)}
  if(walking&&running()){g.stam=Math.max(0,g.stam-(g.free&&heavy()?25:15)*dt);if(g.stam<=2){g.tired=2;g.run=false;notice('Out of breath')}}
- else if(!g.cool)g.stam=Math.min(100,g.stam+dt*(Math.max(g.hunger,g.thirst)>75?5:15)*(hurtPart('ribs')?.6:1)*(fever()?.5:1)*(kitWeather()?.83:1))
+ else if(!g.cool)g.stam=Math.min(100,g.stam+dt*(Math.max(g.hunger,g.thirst)>75?5:15)*(hurtPart('ribs')?.6:1)*(fever()?.5:1)*(kitWeather()?.83:1)*fatigueRecovery())
  if(g.stam<25&&clock>breath){note(89,.25,.024);breath=clock+.73}
  if(!g.drill&&dist(g.p,g.foes[0].home)>54)spawn()
  for(let f of g.foes){
@@ -3133,7 +3141,7 @@ function meter(name,level,label,low){
  return '<span class="'+(low?'low':'')+'">'+name+'<b>'+label+'</b><i><em style="width:'+Math.round(level)+'%"></em></i></span>'
 }
 function fieldSummary(){
- const meters=meter('Health',g.hp*100/3,g.hp+'/3',g.hp<3)+meter('Hunger',g.hunger,Math.floor(g.hunger)+'%',g.hunger>70)+meter('Thirst',g.thirst,Math.floor(g.thirst)+'%',g.thirst>70)
+ const meters=meter('Health',g.hp*100/3,g.hp+'/3',g.hp<3)+meter('Hunger',g.hunger,Math.floor(g.hunger)+'%',g.hunger>70)+meter('Thirst',g.thirst,Math.floor(g.thirst)+'%',g.thirst>70)+meter('Fatigue',g.free.fatigue||0,Math.floor(g.free.fatigue||0)+'%',g.free.fatigue>=70)
  const items=Object.entries(goods).map(([k,name])=>'<div><b>'+g[k]+'</b>'+name+'</div>').join('')
  return '<div class="statuses">'+meters+'</div><small>Load '+loadUnits()+' / '+kitCapacity()+(heavy()?' · Heavy':'')+'</small><div class="pockets">'+items+'</div>'
 }
@@ -3145,7 +3153,7 @@ function fieldLog(line){
  g.events.push('Day '+dayNumber()+' · '+time()+' — '+line)
  if(g.events.length>100)g.events.shift()
 }
-function advanceField(minutes,effort=1){
+function advanceField(minutes,effort=1,resting=false){
  const b=g.free,end=b.minutes+minutes
  // Resolve the same events at the same times when asleep or travelling.
  // The midnight visitor hold still depends on the original step size.
@@ -3153,16 +3161,16 @@ function advanceField(minutes,effort=1){
  while(b.minutes<end){
   const nextCheck=b.roundsOn||b.rations?.enabled?(Math.floor((b.minutes-480)/1440)+1)*1440+480:Infinity
   const cut=Math.min(end,nextCheck,b.bed?.due>b.minutes?b.bed.due:Infinity,b.trip?.back>b.minutes?b.trip.back:Infinity,b.nextRain>b.minutes?b.nextRain:Infinity)
-  fieldSlice(cut-b.minutes,effort,minutes<1,cut)
+  fieldSlice(cut-b.minutes,effort,minutes<1,cut,resting)
   if(cut===nextCheck){
    if(b.bed?.tend&&b.helped&&!b.trip&&b.store.scrap>1&&b.bed.portions>=2)preserveCrop(true)
    shareBreakfast()
    morningRound()
   }
  }
- if(!minutes)fieldSlice(0,effort,false,end)
+ if(!minutes)fieldSlice(0,effort,false,end,resting)
 }
-function fieldSlice(minutes,effort,walkingTime,end){
+function fieldSlice(minutes,effort,walkingTime,end,resting=false){
  const b=g.free,s=b.store
  // A visible encounter stays put through midnight. Walking out of the
  // district, sleeping or taking a county route releases the old shift.
@@ -3172,6 +3180,7 @@ function fieldSlice(minutes,effort,walkingTime,end){
   if(i>=0)b.hold={site:i,present:visiting(i)}
  }
  b.minutes=end;kitTime(minutes)
+ b.fatigue=fatigueAfter(b.fatigue,minutes,effort,resting)
  const h=b.minutes%1440
  g.night=h<360||h>=1110
  g.thirst=Math.min(100,g.thirst+minutes*thirstRate*effort)
@@ -3638,7 +3647,7 @@ function fieldAction(){
 }
 function fieldPack(){
  const b=g.free,h=firInside(g.p),loc=pileNear(),state=kitStatus()
- show('pack','<small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>'+kitLabel('Back')+'</h2>'+fieldSummary()+'<p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p>',[
+ show('pack','<small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>'+kitLabel('Back')+'</h2>'+fieldSummary()+'<p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p>',[
  ['Resume',play],['Inventory',()=>gearMenu()],[loc?'Ground · Pick up':'Ground · Drop',groundView],...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>{g.food--;g.hunger=Math.max(0,g.hunger-65);play()}:null],
  ['Drink',g.water&&g.thirst>=1?()=>{g.water--;g.thirst=Math.max(0,g.thirst-65);play()}:null],
  ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],
@@ -4001,7 +4010,7 @@ function takeRest(delta,h){
  if(h&&(!claimed(h)||firRisk(h)||!canAffordRest(delta)))return houseMenu(h)
  if(!h&&(!shelterQuiet()||!canAffordRest(delta)))return diner()
  resetMotion()
- advanceField(delta)
+ advanceField(delta,1,true)
  g.stam=100;g.tired=0;g.grace=5
  spawn()
  fieldLog(h?'You woke at '+h.name+'.':'You woke to fresh tracks outside.')
@@ -4030,7 +4039,7 @@ function alarm(h){
  show('alarm','<small>'+name+' · '+time()+'</small><h2>Set an alarm</h2><p>Rest up to eight hours. Patrols change while you sleep. Check the cost before you settle in.</p>',[
   [backLabel,back],...slots.map(({title,delta})=>[title+' · '+clockLabel(now+delta),()=>{
    const safe=h?claimed(h)&&!firRisk(h):shelterQuiet(),ok=canAffordRest(delta)
-   show('alarm','<small>'+name+' · '+Math.ceil(delta)+' min</small><h2>'+title+'</h2><p>'+timePreview(delta)+'</p>',[
+   show('alarm','<small>'+name+' · '+Math.ceil(delta)+' min</small><h2>'+title+'</h2><p>'+timePreview(delta,true)+'</p>',[
     ['Change time',()=>alarm(h)],[!safe?'Too dangerous to sleep':!ok?'Eat or drink first':'Sleep until '+clockLabel(now+delta),safe&&ok?()=>takeRest(delta,h):null],[backLabel,back]])
   }])])
 }

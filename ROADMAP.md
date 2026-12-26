@@ -205,6 +205,10 @@ Add explicit, optional daily communal provisioning. June's shared breakfast uses
 
 Next: add more resident responsibilities and reasons for choosing between shared resources, while preserving player control and avoiding surprise costs on upgraded saves.
 
+## 0.13 · Long Day
+
+Add persistent fatigue in open survival, separated from immediate exhaustion. Day length and sprint effort build fatigue; rest in a secure shelter recovers it. Pack meters and time previews expose the cost and high fatigue slows stamina recovery. Older saves start rested and story/drill behavior is unchanged. This is an initial fatigue loop, not a full sleep disorder or mental health model.
+
 ## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.
