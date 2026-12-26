@@ -736,8 +736,14 @@ run(`{
   for(let j=0;j<80&&mode==='play';j++)update(.02)
   if(mode!=='loot')throw Error('search '+i)
   while(Object.values(g.free.stock[i]).some(Boolean))actions[0]()
+  const found=kitIds('t'+i)
+  for(const id of found){
+   actions[1]()
+   if(g.free.kit.items[id].place!=='pack')throw Error('missed item '+id)
+  }
+  actions[0]()
   interact()
-  if(actions.length!==1)throw Error('refill '+i)
+  if(actions.length!==1||kitIds('t'+i).length)throw Error('refill '+i)
  }
  if(!heavy())throw Error('pack weight')
  g.p=[-8,-7.1];spawn();diner();actions[3]()
@@ -1723,3 +1729,76 @@ for(const h of firHomes){
 firModel=build;menu()
 console.log('house mesh retained for 160 frames and rebuilt for moves and stock changes')
 }`)
+
+run(`{
+ const prior=JSON.stringify(read())
+ function press(label){
+  const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(label))
+  if(!row||!actions[row[1]])throw Error(label+' in '+mode+' '+ui.innerHTML.slice(-400))
+  actions[row[1]]()
+ }
+ create(true);start(true)
+ const k=g.free.kit
+ g.foes.forEach(f=>f.hp=0)
+ if(kitCapacity()!==9||loadUnits()!==3)throw Error('default load')
+ rummage(2);press('Take claw hammer');press('Leave')
+ pack();press('Inventory');press('Tools');press('Claw hammer');press('Equip main');press('Resume')
+ if(worn('Main')!==k.items.hammer||kitIds('t2').length)throw Error('equipping')
+ fight();for(let j=0;j<30;j++)update(.02)
+ if(worn('Main').left!==18)throw Error('wear on miss')
+ for(const [type,cost] of Object.entries({hammer:13,bar:15,axe:24,club:10,blade:7})){
+  kitMove(type,'pack');fitItem(type,'Main')
+  g.p=[0,0];g.stam=100;g.grace=5
+  const f=g.foes[0];Object.assign(f,{hp:2,p:[0,-1.6],home:[0,-1.6],wait:8,alert:0,recoil:0,exposed:0})
+  g.scrap=0;g.food=g.parts=g.water=0
+  const before=worn('Main').left
+  fight(0)
+  if(g.stam!==100-cost-(heavy()?4:0))throw Error('weapon cost '+type)
+  for(let j=0;j<6;j++)update(.02)
+  if(f.hp!==(type==='axe'?0:1)||worn('Main').left!==before-1)throw Error('hit '+type)
+  frame(last+16)
+  f.hp=0;for(let j=0;j<25;j++)update(.02)
+ }
+ fitItem('bar','Off hand');pack();press('Swap · Crowbar')
+ if(worn('Main').type!=='bar'||worn('Off hand').type!=='blade')throw Error('off hand')
+ g.p=[-20,-3.5];interact();press('Pry with crowbar')
+ if(!g.free.fir[0].door||g.scrap||worn('Main').left!==22)throw Error('pry')
+ k.items.bar.left=1;wearDown(k.items.bar)
+ if(readyWeapon())throw Error('broken weapon')
+ g.scrap=1;itemMenu('bar','Tools');press('Repair')
+ if(g.scrap||readyWeapon()?.left!==12)throw Error('repair')
+ g.water=2;press('Drop here');press('Drop clean water')
+ const p=pileNear()
+ if(worn('Main')||!p||g.water!==1)throw Error('drop')
+ g.p=[0,0];if(pileNear())throw Error('remote pickup')
+ g.p=[-20,-3.5];save();menu();actions[0]()
+ groundView();press('Take crowbar');press('Pick up clean water')
+ if(g.water!==2||pileNear()||g.free.kit.items.bar.left!==12)throw Error('pickup state')
+ const amount=g.free.kit.items.bar.left
+ firSearch({h:firHomes[1],i:2});press('Store supplies');press('Stash crowbar');press('Back to dresser');press('Take crowbar')
+ if(g.free.kit.items.bar.left!==amount||kitIds('f12').includes('bar'))throw Error('furniture transfer')
+ kitMove('frame','pack');fitItem('frame','Back')
+ g.scrap=12;walking=true;g.quiet=false;g.run=true;g.stam=100
+ kitTick(5.01)
+ if(kitCapacity()!==18||worn('Back').left!==79||!heavy())throw Error('straps')
+ walking=false;g.run=false;g.scrap=0
+ for(const id of ['tabs','wash','meds','coat','hat','boots','pear','roll'])kitMove(id,'pack')
+ for(const [id,slot] of [['coat','Torso'],['hat','Head'],['boots','Feet'],['pear','Belt']])fitItem(id,slot)
+ g.p=[0,0];g.hunger=g.thirst=48;pack();press('Belt · Ripe pear')
+ if(g.hunger!==24||g.thirst!==24||worn('Belt'))throw Error('belt')
+ g.quiet=true;hurt(g.foes[0])
+ if(g.hp!==3||worn('Feet').left!==1)throw Error('boots')
+ g.quiet=false;hurt(g.foes[0])
+ if(g.hp!==3||worn('Torso').left!==2)throw Error('coat')
+ unclip('coat');hurt(g.foes[0]);const area=wounds()[0]
+ if(!kitUse('tabs')||hurtPart(area)||!kitUse('wash')||g.free.kit.risk!=null)throw Error('care')
+ hurt(g.foes[0]);advanceField(241)
+ if(!fever()||!hurtPart(area)||!kitUse('meds')||fever())throw Error('fever')
+ advanceField(960)
+ if(!expired(g.free.kit.items.roll)||kitUse('roll'))throw Error('spoilage')
+ if(JSON.stringify(read())!==prior)throw Error('story slot')
+ delete g.free.kit;g.free.safehouse=1;save();menu();actions[0]()
+ if(!g.free.kit||g.free.safehouse!==1||kitCapacity()!==9)throw Error('migration')
+ menu()
+}`)
+console.log('Living inventory, wear, repairs, hits, clothing, fever, food, swaps, shared storage, drops, old saves and reload passed')

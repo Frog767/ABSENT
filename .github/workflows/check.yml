@@ -1,0 +1,90 @@
+name: Playtest Living Inventory
+on:
+  push:
+    branches: [living-inventory-qa]
+permissions:
+  contents: read
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node test.cjs && node test-offline.cjs
+      - run: |
+          pip install playwright
+          python -m playwright install chromium
+          mkdir -p _smoke/ABSENT
+          cp -R index.html sw.js app-*.png manifest.webmanifest voices _smoke/ABSENT/
+          python -m http.server 8080 --directory _smoke &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+            b=p.chromium.launch(args=['--enable-unsafe-swiftshader'])
+            # Verify gear, hits and offline drops in both orientations.
+            for w,h in [(390,844),(844,390)]:
+              pg=b.new_page(viewport=dict(width=w,height=h),has_touch=True)
+              errors=[]
+              pg.on('pageerror',lambda e: errors.append(str(e)))
+              pg.goto('http://localhost:8080/ABSENT/')
+              pg.wait_for_function("clock>0")
+              ev=pg.evaluate
+              ev("()=>{quality=.65;resize()}")
+              def tap(name):pg.get_by_role('button',name=name).first.tap()
+              tap('New survival')
+              tap('Move in')
+              assert ev("!third")
+              ev("()=>{g.foes.forEach(f=>f.hp=0);g.p=[-8,9];g.free.minutes=730;g.quiet=false;hud()}")
+              def shot(name):pg.screenshot(path=name+str(w)+'.png')
+              tap('Search')
+              pg.wait_for_function("mode==='loot'")
+              shot('bench')
+              tap('Take claw hammer')
+              tap('Leave')
+              tap('Pack')
+              shot('pack')
+              tap('Inventory')
+              tap('Tools')
+              shot('tools')
+              tap('Claw hammer')
+              shot('equip')
+              tap('Equip main')
+              tap('Resume')
+              assert ev("worn('Main').type==='hammer'")
+              ev("()=>{g.p=[0,0];facing=0;g.grace=15;Object.assign(g.foes[0],{hp:2,wait:30,p:[0,-1.23]});hud()}")
+              tap('Strike')
+              pg.wait_for_function("g.hits===1 && g.cool===0")
+              assert ev("worn('Main').left===17 && !read()")
+              ev("()=>{g.foes[0].hp=0}")
+              tap('View')
+              pg.wait_for_timeout(600)
+              shot('weapon')
+              tap('Pack')
+              tap('Inventory')
+              tap('Claw hammer')
+              tap('Drop here')
+              shot('ground')
+              tap('Resume')
+              assert ev("!worn('Main') && !!pileNear() && gl.getError()===0")
+              pg.wait_for_function("!!navigator.serviceWorker.controller && offlineStatus==='Ready offline'")
+              pg.context.set_offline(True)
+              pg.reload(wait_until='domcontentloaded')
+              tap('Continue survival')
+              tap('Pack')
+              tap('Ground')
+              tap('Take claw hammer')
+              tap('Resume')
+              assert ev("g.free.kit.items.hammer.left===17 && g.free.kit.items.hammer.place==='pack' && !pileNear() && !read()")
+              assert not errors,errors
+              print('PASS',w,flush=True)
+              pg.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: |
+            *.png
+            !app-*.png
