@@ -1,4 +1,4 @@
-# ABSENT 0.13 · Long Day
+# ABSENT 0.14 · Coldwater
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -26,6 +26,10 @@ Start at Red Pine Diner. You can stay with June or go straight out into the coun
 - Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
 - One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
 - Robin can inherit the pack once. You can continue for as many days as you survive. Needs currently slow stamina recovery and prevent sleep at high levels. Hunger alone cannot end a run.
+
+## Coldwater
+
+Visit **Map → County → Coldwater**, search the marked crate, then reopen its false bottom and choose **Spring bottles**. There are three untreated bottles per game day. Each adds one load unit; they are not usable as drinking water and can be dropped, stashed or recovered like other gear. At Red Pine, fit the rain filter and open **Diner → Water station**. Each treated bottle takes 15 game minutes and becomes one normal clean-water bottle. The spring count and individual bottle locations persist. Safe collection and treatment require quiet surroundings. The existing rain collection system still works.
 
 ## Long Day
 

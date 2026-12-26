@@ -1871,3 +1871,51 @@ run(`{
  menu()
 }`)
 console.log('Long Day fatigue: time, exertion, preview, sleep, reload, recovery and legacy isolation passed')
+
+run(`{
+ const story=JSON.stringify(read())
+ create(true);start(true);g.foes.forEach(f=>f.hp=0)
+ const initial=g.water
+ const cold=districts[8]
+ g.p=crate(here(cold));g.foes=[]
+ g.found[here().key]=true
+ trailCache(here())
+ const press=(prefix)=>{
+  const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(prefix))
+  if(!row||!actions[row[1]])throw Error(prefix+' unavailable in '+mode)
+  actions[row[1]]()
+ }
+ press('Spring bottles')
+ const spring=here(),position=g.p.slice()
+ g.foes=[{hp:1,p:g.p.slice()}];springMenu(spring)
+ if(actions[1])throw Error('danger at spring')
+ g.foes=[];g.p=[0,0];springMenu(spring)
+ if(actions[1])throw Error('remote spring')
+ g.p=position;springMenu(spring)
+ const load=loadUnits()
+ for(let i=0;i<3;i++)press('Collect untreated water')
+ if(springLeft()||rawBottles().length!==3||g.water!==initial||loadUnits()!==load+3||actions[1])throw Error('source accounting')
+ const ids=rawBottles()
+ gearMenu('Water');press('Untreated water')
+ if(ui.innerHTML.includes('Wear')||ui.innerHTML.includes('Use now'))throw Error('raw drink or wear')
+ kitMove(ids[0],'c8')
+ save();menu();actions[0]();g.foes=[]
+ if(rawBottles().length!==2||springLeft()||!kitIds('c8').includes(ids[0]))throw Error('reload source persistence')
+ advanceField(1440)
+ if(springLeft()!==3)throw Error('daily spring replenishment')
+ g.p=[-8,-7.1];g.foes=[];waterStation()
+ if(actions[1])throw Error('unbuilt filter')
+ g.free.filter=true;g.foes=[{hp:1,p:g.p.slice()}];waterStation()
+ if(actions[1])throw Error('danger at filter')
+ g.foes=[];g.p=[0,0];waterStation()
+ if(actions[1])throw Error('remote filter')
+ g.p=[-8,-7.1];waterStation()
+ const timeBefore=g.free.minutes,before=g.water,units=loadUnits()
+ press('Treat one bottle')
+ if(g.free.minutes!==timeBefore+15||g.water!==before+1||rawBottles().length!==1||loadUnits()!==units)throw Error('filter conversion')
+ press('Treat one bottle')
+ if(rawBottles().length||actions[1]||g.water!==before+2)throw Error('no duplicate conversion')
+ if(!kitIds('c8').includes(ids[0])||JSON.stringify(read())!==story)throw Error('stash or story isolation')
+ menu()
+}`)
+console.log('Coldwater daily source, load, treatment, stash, clean-water accounting, reload and story isolation passed')

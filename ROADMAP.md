@@ -209,6 +209,10 @@ Next: add more resident responsibilities and reasons for choosing between shared
 
 Add persistent fatigue in open survival, separated from immediate exhaustion. Day length and sprint effort build fatigue; rest in a secure shelter recovers it. Pack meters and time previews expose the cost and high fatigue slows stamina recovery. Older saves start rested and story/drill behavior is unchanged. This is an initial fatigue loop, not a full sleep disorder or mental health model.
 
+## 0.14 · Coldwater
+
+The county spring has a daily finite supply of untreated bottles. They use the existing unique-item ownership and load systems; they cannot satisfy player thirst or community rations until treated at Red Pine. The existing rain filter and the new work station create a repeatable supply route with time and travel costs. Story, existing clean-water resources and saves need no conversion.
+
 ## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.

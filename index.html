@@ -879,7 +879,7 @@ function linesFor(t,s){
  }
 }
 let paintAfter=0
-function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.13 · LONG DAY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.14 · COLDWATER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2810,6 +2810,7 @@ function hurtPart(key){return g.free?.injuries?.includes(key)&&!(g.free.kit?.eas
 // Each find has one owner. Slots point at a carried item, never a copy.
 // The five shared resources keep their old counters for June and legacy saves.
 const patterns={
+ raw:['Untreated water','Water',1,0,0,'Do not drink. Bring this bottle to the installed rain filter at Red Pine.'],
  satchel:['Canvas pack','Back',0,40,9,'Soft canvas. Straps wear when sprinting overloaded.'],
  daypack:['Trail pack','Back',0,60,13,'Waxed canvas. Carries four more than the canvas pack.'],
  frame:['Frame pack','Back',1,80,18,'A steel frame for long supply runs.'],
@@ -2925,6 +2926,7 @@ function kitUse(id){
 }
 function kitHint(o){
  const p=patterns[o.type]
+ if(o.type==='raw')return 'Untreated'
  if(o.until){
   const t=Math.ceil(o.until-g.free.minutes)
   return t<=0?'Spoiled':t>=60?Math.floor(t/60)+'h '+t%60+'m left':t+'m left'
@@ -3010,6 +3012,7 @@ const kitIcons={
  Head:'M4 15q0-11 8-11t8 11M3 15h18v5H3ZM9 8v5m6-5v5',
  Feet:'M5 4h8v8l7 4v4H4v-4l1-4zM9 7h4m-4 3h4M5 17h14',
  Care:'M3 7h18v14H3ZM8 7V4h8v3M12 10v8m-4-4h8',
+ Water:'M9 3h6v4l3 4v9H6v-9l3-4ZM9 7h6m-9 8h12',
  pear:'M12 6q0-4 5-4M8 11q0-8 8-4l1 4q9 10-5 10T8 11Z',
  roll:'M3 13Q13-4 21 9q3 9-13 11Q0 20 3 13M7 9l4 4m1-8 4 4'
 }
@@ -3027,7 +3030,7 @@ function kitSummary(){
 }
 function gearMenu(group='Worn'){
  const k=g.free.kit,all=kitIds('pack'),pinned=Object.values(k.slots)
- const groups=['Worn','Tools','Clothes','Care','Food']
+ const groups=['Worn','Tools','Clothes','Care','Food','Water']
  const matches=(o,g)=>g==='Tools'?['Weapon','Back'].includes(o):g==='Clothes'?['Torso','Head','Feet'].includes(o):g===o
  const list=group==='Worn'?pinned:all.filter(id=>matches(patterns[k.items[id].type][1],group))
  const rows=[['Back to pack',fieldPack],['Resume',play]]
@@ -3053,7 +3056,7 @@ function itemMenu(id,group){
   rows.push([use||'Use now',use?null:()=>{kitUse(id);fieldPack()}])
   if(!slot&&!expired(o))fit('Clip to belt','Belt')
   if(expired(o))rows.push(['Discard spoiled food',()=>{unclip(id);delete k.items[id];recalcKit();save();gearMenu(group)}])
- }else if(!slot)fit('Wear',''+p[1])
+ }else if(p[1]!=='Water'&&!slot)fit('Wear',''+p[1])
  if(o.left<p[3]&&p[1]!=='Care')rows.push(['Repair · 1 scrap',g.scrap&&!g.impact?()=>{
   if(g.scrap>0&&o.left<p[3]){g.scrap--;o.left=Math.min(p[3],o.left+Math.ceil(p[3]/2));fieldLog('Repaired '+p[0].toLowerCase()+'.');save()}
   itemMenu(id,group)
@@ -3647,7 +3650,7 @@ function fieldAction(){
 }
 function fieldPack(){
  const b=g.free,h=firInside(g.p),loc=pileNear(),state=kitStatus()
- show('pack','<small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>'+kitLabel('Back')+'</h2>'+fieldSummary()+'<p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p>',[
+ show('pack','<small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>'+kitLabel('Back')+'</h2>'+fieldSummary()+'<p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(rawBottles().length?'<br>Untreated water · '+rawBottles().length:'')+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p>',[
  ['Resume',play],['Inventory',()=>gearMenu()],[loc?'Ground · Pick up':'Ground · Drop',groundView],...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>{g.food--;g.hunger=Math.max(0,g.hunger-65);play()}:null],
  ['Drink',g.water&&g.thirst>=1?()=>{g.water--;g.thirst=Math.max(0,g.thirst-65);play()}:null],
  ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],
@@ -3737,9 +3740,45 @@ function trailCache(o){
    ['Stash '+label.toLowerCase()+' · '+(g[k]||0),g[k]?()=>transfer(g,c.bag,k,again):null])
  }
  buttons.push(...findRows('c'+i,again))
+ if(i===8)buttons.push(['Spring bottles · '+springLeft()+' available',()=>springMenu(o)])
  const scroll=mode==='trail'?ui.firstElementChild?.scrollTop:0
  show('trail','<small>'+title+' · Pack '+loadUnits()+'/'+kitCapacity()+''+(heavy()?' · Heavy':'')+'</small><h2>False bottom</h2><p>'+line+'</p><p>Stored · '+inventory(c.bag)+'</p>',buttons)
  if(scroll)ui.firstElementChild.scrollTop=scroll
+}
+// Three sealed but untreated bottles at the spring per game day.
+function springLeft(){
+ const s=g.free.spring
+ return Math.max(0,3-(s?.day===dayNumber()?s.taken:0))
+}
+function rawBottles(){
+ return kitIds('pack').filter(id=>g.free.kit.items[id].type==='raw')
+}
+function springMenu(o){
+ const atSpring=()=>here().site===8&&dist(g.p,crate(here()))<2.35
+ const available=springLeft(),safe=atSpring()&&shelterQuiet()
+ show('loot','<small>Coldwater · '+loadText()+'</small><h2>Spring bottles</h2><p>The water is untested. Up to three filled bottles are left here each day. They count as load, not drinking water. Bring them to the installed filter at Red Pine.</p><p>'+available+' available</p>',[
+ ['Back to crate',()=>trailCache(o)],
+ [!atSpring()?'Approach the crate':!safe?'Too dangerous to collect':available?'Collect untreated water':'Collected today',safe&&available?()=>{
+  if(!atSpring()||!shelterQuiet()||!springLeft())return springMenu(o)
+  const b=g.free,k=b.kit
+  if(b.spring?.day!==dayNumber())b.spring={day:dayNumber(),taken:0}
+  b.spring.taken++
+  k.items['raw'+ ++k.serial]={type:'raw',place:'pack',left:0}
+  recalcKit();fieldLog('Collected untreated water at Coldwater.');save();springMenu(o)
+ }:null],['Leave',play]])
+}
+function waterStation(){
+ const b=g.free,n=rawBottles().length,atDiner=()=>nearby()===0
+ const reason=!atDiner()?'Return to Red Pine':!b.filter?'Fit rain filter first':!shelterQuiet()?'Too dangerous to work':!n?'No untreated bottles':''
+ show('rounds','<small>Red Pine · Water supply</small><h2>Water station</h2><p>The installed filter can treat one carried bottle in fifteen game minutes. Take the clean bottle with you or store it in the shared locker. Automatic rain collection at 18:00 still works.</p><p>Untreated in pack · '+n+'<br>Clean water · '+g.water+'</p>',[
+ ['Back to diner',diner],
+ [reason||'Treat one bottle · 15 min',reason?null:()=>{
+  if(!atDiner()||!b.filter||!shelterQuiet())return waterStation()
+  const id=rawBottles()[0]
+  if(!id)return waterStation()
+  delete b.kit.items[id];recalcKit();g.water++;advanceField(15)
+  fieldLog('Treated one bottle at Red Pine.');save();waterStation()
+ }],['Shared locker',locker]])
 }
 function locker(){
  const s=g.free.store,buttons=[]
@@ -4057,7 +4096,7 @@ function diner(){
  }:null]]:[]),
  [canRest?'Sleep 8 h · +37 hunger / +50 thirst':safeRest?'Eat and drink before sleeping':'Too dangerous to sleep',canRest?()=>takeRest(480):null],['Open pack',fieldPack],
  ['Porch light · '+(b.porch==null?'Unwired':b.porch?porchOn(b)?'On':'Auto':'Off'),()=>porchMenu(b)],
- ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],['Shared table · '+rationStatus(b),rationPlan]])
+ ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],['Shared table · '+rationStatus(b),rationPlan],['Water station · '+rawBottles().length+' untreated',waterStation]])
 }
 // Low-cost geometry on the existing lid. No additional draw calls or icons.
 function cacheDetails(x,z,a){
