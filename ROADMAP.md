@@ -199,6 +199,12 @@ Survival now tracks individual equipment, carried load, three packs, five melee 
 
 For the next pass, check the full inventory on an installed phone, especially scrolling to the last action with both hands equipped. Verify a damaged tool through storage and offline pickup. Keep the separate story save and existing equipment IDs when extending crafting or dismantling.
 
+## 0.12 · Shared Table
+
+Add explicit, optional daily communal provisioning. June's shared breakfast uses the locker at 08:00 before her morning shortage check. Partial meals are recorded rather than inventing supplies, and complete meals give one extra supply on outings started that day. Existing runs and non-opted-in saves are unchanged. This is a small foundation for persistent survivor needs and community jobs, not a full settlement population simulation.
+
+Next: add more resident responsibilities and reasons for choosing between shared resources, while preserving player control and avoiding surprise costs on upgraded saves.
+
 ## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.

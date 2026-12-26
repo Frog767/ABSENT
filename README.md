@@ -1,4 +1,4 @@
-# ABSENT 0.11 · Living Inventory
+# ABSENT 0.12 · Shared Table
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -26,6 +26,10 @@ Start at Red Pine Diner. You can stay with June or go straight out into the coun
 - Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
 - One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
 - Robin can inherit the pack once. You can continue for as many days as you survive. Needs currently slow stamina recovery and prevent sleep at high levels. Hunger alone cannot end a run.
+
+## Shared Table
+
+At Red Pine, open **Diner → Shared table** and start shared breakfast if you want to reserve one tin and one bottle from the locker for June every day at 08:00. It is off by default, including on old saves. She takes what is there, even the last ration; keep stocking the locker or switch back to manual sharing. A complete breakfast adds one extra supply to trips she starts that day. Morning-run permission stays separate. The panel and journal record missed rations, and the pack shows the current day's status while you are out. The policy runs through travel and rest; it never uses your personal supplies.
 
 ## Living Inventory
 

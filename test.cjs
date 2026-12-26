@@ -1802,3 +1802,40 @@ run(`{
  menu()
 }`)
 console.log('Living inventory, wear, repairs, hits, clothing, fever, food, swaps, shared storage, drops, old saves and reload passed')
+
+run(`{
+ const story=JSON.stringify(read())
+ create(true);start(true);g.foes.forEach(f=>f.hp=0)
+ g.free.minutes=479;g.free.store.food=4;g.free.store.water=4;g.food=g.water=3
+ advanceField(1)
+ if(g.free.store.food!==4||g.free.store.water!==4)throw Error('legacy ration default')
+ // Use the menu and start the plan after breakfast; no retroactive charge.
+ rationPlan();actions[1]()
+ if(g.free.rations.day||g.free.store.food!==4)throw Error('retroactive breakfast')
+ advanceField(1440)
+ if(g.free.store.food!==3||g.free.store.water!==3||g.food!==3||g.water!==3||!wellFed(g.free))throw Error('ration accounting')
+ const day=g.free.rations.day
+ save();menu();actions[0]()
+ shareBreakfast()
+ if(g.free.rations.day!==day||g.free.store.food!==3||g.free.store.water!==3)throw Error('duplicate breakfast')
+ g.free.helped=true;g.free.store.water=0
+ startOuting('food')
+ if(g.free.trip.n!==4)throw Error('fed trip bonus')
+ advanceField(1440)
+ // The current next breakfast had a meal but no clean water after arrival.
+ if(g.free.rations.day!==day+1||!g.free.rations.food||g.free.rations.water!==true)throw Error('trip delivered before breakfast')
+ g.free.store.food=0;g.free.store.water=1
+ advanceField(1440)
+ if(g.free.rations.food||!g.free.rations.water||wellFed(g.free)||g.free.rations.missed!==1||g.free.store.water!==0)throw Error('partial breakfast')
+ rationPlan();actions[1]()
+ g.free.store.food=g.free.store.water=2
+ advanceField(1440)
+ if(g.free.store.food!==2||g.free.store.water!==2)throw Error('opt out')
+ rationPlan();actions[1]()
+ g.free.minutes=1440*8+479;g.free.store.food=2;g.free.store.water=2;g.free.helped=true;g.free.roundsOn=true
+ advanceField(1)
+ if(g.free.store.food!==1||g.free.store.water!==1||g.free.trip)throw Error('ration before roundup')
+ if(JSON.stringify(read())!==story)throw Error('story changed')
+ menu()
+}`)
+console.log('Shared table: explicit opt-in, daily ledger, supply accounting, bonus, shortage, toggle, reload, ordering and story isolation passed')
