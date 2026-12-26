@@ -879,7 +879,7 @@ function linesFor(t,s){
  }
 }
 let paintAfter=0
-function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.14 · COLDWATER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.15 · SUPPLY BOARD<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -3800,12 +3800,12 @@ function runStatus(b){
  if(!trip)return 'June is at the diner.'
  return 'June · '+routeName(trip)+' · '+Math.ceil(trip.back-b.minutes)+' min until home.'
 }
-function startOuting(item,fromLocker=false){
+function startOuting(item,fromLocker=false,target=null){
  const b=g.free,s=b.store,source=fromLocker?s:g
  if(b.trip||b.lastRun===dayNumber()||!(source[item]>(fromLocker?1:0)))return
  source[item]--;b.lastRun=dayNumber()
  const both=item==='food'&&b.filter||b.helped
- const need=g.hp<3&&!s.kits?'kits':item==='water'||(!fromLocker&&(b.filter||s.water>s.food))?'food':'water'
+ const need=g.hp<3&&!s.kits?'kits':fromLocker&&Object.hasOwn(runs,target)?target:item==='water'||(!fromLocker&&(b.filter||s.water>s.food))?'food':'water'
  const place={kits:'the field hospital',food:'the orchard',water:'the spring'}[need]
  b.trip={item:need,n:(both?3:2)+(wellFed(b)?1:0),back:b.minutes+90,place}
  if(!fromLocker){g.trust++;b.helped=true}
@@ -3848,22 +3848,33 @@ function rationPlan(){
   save();rationPlan()
  }],['Shared locker',locker]])
 }
+const supplyOrders={balanced:['Balanced',0],food:['Food reserve',4],water:['Water reserve',4],kits:['Medical reserve',2]}
+function supplyOrder(b){return Object.hasOwn(supplyOrders,b.order)?supplyOrders[b.order]:supplyOrders.balanced}
+function supplyBoard(){
+ const b=g.free,s=b.store,order=supplyOrder(b)
+ const rows=[['Back to morning runs',roundPlan]]
+ for(const [id,[name,goal]] of Object.entries(supplyOrders))rows.push([name+(goal?' · '+goal+' target':'')+(order===supplyOrders[id]?' · Selected':''),order===supplyOrders[id]?null:()=>{
+  b.order=id;fieldLog('June’s morning priority: '+name+'.');save();supplyBoard()
+ }])
+ show('rounds','<small>Red Pine · Morning assignment</small><h2>Supply board</h2><p>'+order[0]+' · '+(b.roundsOn?'Active at 08:00':'Paused — give June the key')+'</p><p>Set a target for the shared locker. If it is met, June checks other shortages as usual. Urgent dressings still come first when you are hurt. She takes one spare ration for the road, leaves the last one untouched and makes at most one trip per day. Changing the order never redirects an existing trip.</p><p>Meals '+s.food+' · Water '+s.water+' · Dressings '+s.kits+'</p>',rows)
+}
 function morningRound(){
  const b=g.free,s=b.store
  if(!b.roundsOn||!b.helped||b.trip||b.lastRun===dayNumber())return
  // Only trade a surplus for a shortage. Leave the last ration untouched.
- if(s.food>=2&&s.water>=2&&!(g.hp<3&&!s.kits))return
- if(Math.max(s.food,s.water)>=2)startOuting(s.food>s.water?'food':'water',true)
+ const order=supplyOrder(b),target=order[1]&&s[b.order]<order[1]?b.order:null
+ if(!target&&s.food>=2&&s.water>=2&&!(g.hp<3&&!s.kits))return
+ if(Math.max(s.food,s.water)>=2)startOuting(s.food>s.water?'food':'water',true,target)
 }
 function roundPlan(){
  const b=g.free
- show('rounds','<small>Red Pine · Locker key</small><h2>Morning runs</h2><p>“At eight I’ll check what we’re low on. If we’ve got spare tins or water, I can take one for the road. I’ll leave the last one.”</p><p>June goes once a day, only for a shortage. She checks for dressings first if you’re hurt. Your pack stays yours. A run takes 90 minutes.</p><p>Locker · '+inventory(b.store)+'</p>',[
+ show('rounds','<small>Red Pine · Locker key</small><h2>Morning runs</h2><p>“At eight I’ll check what we’re low on. If we’ve got spare tins or water, I can take one for the road. I’ll leave the last one.”</p><p>June goes once a day, only for a shortage. She checks for dressings first if you’re hurt. Your pack stays yours. A run takes 90 minutes.</p><p>Priority · '+supplyOrder(b)[0]+'</p><p>Locker · '+inventory(b.store)+'</p>',[
   [b.roundsOn?'Take back the key':'Leave June the key',()=>{
    b.roundsOn=!b.roundsOn
    if(!b.roundsOn&&b.bed)b.bed.tend=false
    fieldLog(b.roundsOn?'June has the locker key for 08:00 runs.':'You took back the locker key. Current trips will finish.')
    save();diner()
-  }],['Back to diner',diner]])
+  }],['Back to diner',diner],['Supply board · '+supplyOrder(b)[0],supplyBoard]])
 }
 // Meet June to the left of the crate. Road legs use county travel times.
 // Keep her separate from the rotating local trader and their saved deal.

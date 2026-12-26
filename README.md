@@ -1,4 +1,4 @@
-# ABSENT 0.14 · Coldwater
+# ABSENT 0.15 · Supply Board
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -26,6 +26,10 @@ Start at Red Pine Diner. You can stay with June or go straight out into the coun
 - Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
 - One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
 - Robin can inherit the pack once. You can continue for as many days as you survive. Needs currently slow stamina recovery and prevent sleep at high levels. Hunger alone cannot end a run.
+
+## Supply Board
+
+After helping June and giving her the locker key, open **Diner → Morning runs → Supply board**. Choose Balanced, a four-meal reserve, a four-bottle water reserve, or a two-dressing medical reserve. At the next 08:00 check she tries to fill the chosen shortage, or falls back to the existing balanced routine when the target is met. Urgent dressings take precedence if you are injured. She still leaves the last ration in the locker, needs a spare ration for the trip and goes out only once per day. The assignment persists but does not redirect an active trip. Taking back the key pauses future trips.
 
 ## Coldwater
 

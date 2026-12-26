@@ -213,6 +213,10 @@ Add persistent fatigue in open survival, separated from immediate exhaustion. Da
 
 The county spring has a daily finite supply of untreated bottles. They use the existing unique-item ownership and load systems; they cannot satisfy player thirst or community rations until treated at Red Pine. The existing rain filter and the new work station create a repeatable supply route with time and travel costs. Story, existing clean-water resources and saves need no conversion.
 
+## 0.15 · Supply Board
+
+Add saved settlement resource priorities to June's existing opt-in morning route. Balanced maintains legacy behavior; focused food, water or medical targets trigger outings until the target is met. Urgent care takes precedence, active routes do not change, and the last ration and player supplies remain protected. This is an initial one-resident assignment system and a base for future roster jobs.
+
 ## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.

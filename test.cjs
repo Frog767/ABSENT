@@ -1919,3 +1919,44 @@ run(`{
  menu()
 }`)
 console.log('Coldwater daily source, load, treatment, stash, clean-water accounting, reload and story isolation passed')
+
+run(`{
+ const story=JSON.stringify(read())
+ function ready(){
+  create(true);start(true);g.foes=[]
+  g.free.helped=true;g.free.roundsOn=true;g.free.minutes=479
+  g.free.store.food=3;g.free.store.water=3;g.free.store.kits=0
+  g.food=g.water=5
+ }
+ function pick(label){
+  const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(label))
+  if(!row||!actions[row[1]])throw Error(label+' unavailable in '+mode)
+  actions[row[1]]()
+ }
+ ready();roundPlan();pick('Supply board');pick('Food reserve')
+ advanceField(1)
+ if(g.free.trip?.item!=='food'||g.free.store.water!==2||g.food!==5||g.water!==5)throw Error('food assignment')
+ supplyBoard();pick('Medical reserve')
+ if(g.free.trip.item!=='food')throw Error('redirected active trip')
+ save();menu();actions[0]()
+ if(g.free.order!=='kits'||g.free.trip.item!=='food')throw Error('assignment reload')
+ advanceField(1440)
+ if(g.free.trip?.item!=='kits'||g.free.store.food<1||g.free.store.water<1)throw Error('medical assignment')
+ ready();g.free.order='water';advanceField(1)
+ if(g.free.trip?.item!=='water')throw Error('water assignment')
+ ready();g.free.order='food';g.free.store.food=4;g.free.store.water=0;advanceField(1)
+ if(g.free.trip?.item!=='water')throw Error('fallback to shortage')
+ ready();g.free.order='water';g.hp=2;advanceField(1)
+ if(g.free.trip?.item!=='kits')throw Error('urgent injury priority')
+ ready();g.free.store.food=g.free.store.water=4;g.free.order='food';advanceField(1)
+ if(g.free.trip)throw Error('unneeded run')
+ ready();g.free.store.food=g.free.store.water=1;g.free.order='kits';advanceField(1)
+ if(g.free.trip||g.free.store.food!==1||g.free.store.water!==1)throw Error('last ration')
+ ready();g.free.order='water';g.free.roundsOn=false;advanceField(1)
+ if(g.free.trip)throw Error('key required')
+ ready();advanceField(1)
+ if(g.free.trip||supplyOrder(g.free)[0]!=='Balanced')throw Error('default balanced')
+ if(JSON.stringify(read())!==story)throw Error('story slot')
+ menu()
+}`)
+console.log('Supply Board assignment selection, active trip, reload, medical priority, reserve protection and legacy defaults passed')
