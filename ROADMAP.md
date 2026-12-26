@@ -193,6 +193,12 @@ The town map reuses two small typed arrays for walking routes. Keep the old neig
 
 Next check an installed iPhone in both orientations. Verify stick reach while closing the door, slide a full dresser, switch houses, then go offline and recover a stored item. Compare close camera cutaways and long map routes on hardware before adding further layouts or inventory systems.
 
+## 0.11 · Living Inventory
+
+Survival now tracks individual equipment, carried load, three packs, five melee tools, clothing, a quick-use belt, medical items and two perishable foods. Find gear in town, in the Fir Street homes and at the Orchard. Damaged equipment, dropped bundles and the contents of moved furniture persist. The shared locker still handles the five original supplies. Clothing and temperature use simple outdoor penalties. This is a first pass on the wider clothing, illness and food goals.
+
+For the next pass, check the full inventory on an installed phone, especially scrolling to the last action with both hands equipped. Verify a damaged tool through storage and offline pickup. Keep the separate story save and existing equipment IDs when extending crafting or dismantling.
+
 ## Follow-up · A different account
 
 Replay the chapter from another perspective. Confirm that secrets survive loading and no review reveals an undiscovered path.

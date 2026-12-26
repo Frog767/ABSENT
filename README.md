@@ -1,4 +1,4 @@
-# ABSENT 0.10 · A Place to Sleep
+# ABSENT 0.11 · Living Inventory
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -26,6 +26,26 @@ Start at Red Pine Diner. You can stay with June or go straight out into the coun
 - Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
 - One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
 - Robin can inherit the pack once. You can continue for as many days as you survive. Needs currently slow stamina recovery and prevent sleep at high levels. Hunger alone cannot end a run.
+
+## Living Inventory
+
+In survival, choose **Map → Garage**. Search the parts bench and take the claw hammer. Open **Pack → Inventory → Tools → Claw hammer → Equip main**. A hit wears the hammer down. Missing costs stamina only. A broken weapon leaves you fighting barehanded. Spend one scrap to restore up to half its original durability. Keep a second weapon in your off hand and swap from Pack.
+
+| Tool | Stamina per swing | What to try |
+| --- | ---: | --- |
+| Kitchen knife | 7 | Conserve stamina at close range. |
+| Chair leg | 10 | Keep a spare in the off hand. |
+| Claw hammer | 13 | Knock a pursuer back. |
+| Crowbar | 15 | Pry the lock at 14 Fir St without scrap. |
+| Wood axe | 24 | Drop an infected with one clean hit. |
+
+- **Carrying.** A canvas pack handles 9 load, a trail pack 13 and a frame pack 18. Check the dresser at 17 Fir St or reopen the emptied Orchard crate. Sprinting overloaded wears the straps. A broken or unequipped pack leaves a comfortable load of 5. Excess load slows movement, increases sprint drain and adds 4 stamina to each strike.
+- **Storing.** Leave gear in searched Fir Street furniture or use an item’s **Drop here** action. Use **Pack → Ground** for individual supplies and nearby bundles. Your journal records directions. Stored items retain condition and expiry through travel, sleep and reloads.
+- **Clothing.** A wool cap helps on cold nights. The oilskin coat helps in rain and absorbs hits until damaged. Work boots protect the legs while sneaking. Cold and wet conditions slow stamina recovery outdoors.
+- **Food.** Pears restore hunger and thirst. Bread restores more hunger. Pears last eight game hours, rolls sixteen. Time starts when the run first loads this inventory. Tins keep. Clip a snack or care item to your belt to access it from Pack.
+- **First aid.** Infected hits can leave a wound exposed. Use disinfectant or finish dressing all wounds within four game hours. Fever slows recovery and requires antibiotics. Painkillers suppress injury penalties for 90 game minutes. Try the clinic cabinet.
+
+Existing saves gain the new gear once, including in previously searched locations. Previously collected supplies stay collected. The voiced story and street drills use their original combat and inventory.
 
 ## A Place to Sleep
 
