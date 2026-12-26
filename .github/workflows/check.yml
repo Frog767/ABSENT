@@ -37,7 +37,14 @@ jobs:
               tap('Move in')
               assert ev("!third")
               ev("()=>{g.foes.forEach(f=>f.hp=0);g.p=[-8,9];g.free.minutes=730;g.quiet=false;hud()}")
-              def shot(name):pg.screenshot(path=name+str(w)+'.png')
+              def shot(name):
+                assert ev("""()=>Array.from(document.querySelectorAll('.choices button svg')).every(svg=>{
+                  const rect = svg.getBoundingClientRect(), btn=svg.parentElement
+                  const text=document.createRange()
+                  text.selectNodeContents(btn.firstChild)
+                  return rect.right+3<=text.getBoundingClientRect().left && btn.scrollWidth<=btn.clientWidth+1
+                })"""),name
+                pg.screenshot(path=name+str(w)+'.png')
               tap('Search')
               pg.wait_for_function("mode==='loot'")
               shot('bench')
