@@ -1,0 +1,22 @@
+ABSENT — Freesound CC0 original environmental sound effects
+Prepared for local offline use. No music, no third-party commercial recordings, no gated full-resolution downloads. Each exact source page explicitly identifies its sound as Creative Commons Zero 1.0 (CC0). Freesound describes the public web player previews as MP3/OGG transcodes of the uploaded sound: https://freesound.org/help/faq/ . We used only the MP3 preview URL directly exposed by the individual CC0 listing, not the login-gated WAV files.
+
+1. "door creak 1.wav" by soundofsong, 22 August 2022
+Source page: https://freesound.org/people/soundofsong/sounds/647646/
+A recording described by the uploader as an old wooden door creaking; uploader notes recording requests for CC0. Source category: effects / objects & house appliances.
+License: https://creativecommons.org/publicdomain/zero/1.0/
+Public player preview (direct URL on source HTML): https://cdn.freesound.org/previews/647/647646_9782868-hq.mp3
+Preview SHA-256: cbdf201a0c0cbeac2523fe7d0b06ad046dd26ac31bb09092d63caed6e03d54b5
+Derivative: door-creak.mp3; source trimmed to 0.82s, short fades and peak normalization, mono 24 kHz at 64 kbps. 7,340 bytes. Decoded peak -8.32 dBFS.
+Derivative SHA-256: 4a9f8f02f0b3c53108d50e9540f57d85eb470cad6b095de0f2868f99cb724540
+
+2. "rain - drops on porch.wav" by Anthousai, 2 August 2017
+Source page: https://freesound.org/people/Anthousai/sounds/398740/
+A field recording of rain falling on a wooden porch; uploader identifies Tascam DR-40 recorder. Source category: natural sound effects.
+License: https://creativecommons.org/publicdomain/zero/1.0/
+Public player preview (direct URL on source HTML): https://cdn.freesound.org/previews/398/398740_5923045-hq.mp3
+Preview SHA-256: 4e9c8c288479301d0398f5f2102c637e4c13d2c0c3d6865798a903ca02387295
+Derivative: rain-porch-loop.mp3; source 10–28s, 1.25s tail-to-head crossfade, mono 24 kHz at 48 kbps. Decoded duration 16.75s. 101,036 bytes. Peak -5.10 dBFS, RMS -33.04 dBFS. Intended as a quiet conditional ambience loop, not constantly playing; test looping and stop on pause/mute. Gapless looping works best with decoded PCM AudioBuffer or WebAudio-based Howler, rather than an HTMLAudioElement loop.
+Derivative SHA-256: c992f7264c799ace3b68c96273bff229a2c93479e46b34c1055c793aafc720e4
+
+Build: python prepare.py with NumPy and ffmpeg; intermediate preview transcodes need not be shipped. Both resulting files are decodable MP3 at the stated bitrate/rate with no metadata. Runtime can cache the compact derived files offline.

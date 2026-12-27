@@ -1,4 +1,4 @@
-# ABSENT 0.31 · Weathered World
+# ABSENT 0.32 · Road and Rain
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -321,3 +321,8 @@ Near the player, the original rig uses a detailed MakeHuman CC0 head and selecte
 Four licensed CC0 source surfaces from ambientCG, CGBookcase, TextureCan and 3DTextures provide a compact 16KB texture atlas for asphalt, concrete, brick and wooden floors. The texture path supports an offline Basis Universal-derived higher-resolution forest-floor texture on compatible ETC1/ETC2 devices, with the previous uncompressed texture as fallback. The relay gains two actual public-domain Smithsonian telegraph scans: the Morse-Vail key and the Chester relay listed CC0 on Sketchfab and directly obtained from the creator's public source data. See the source-specific vendor notices and reproduction files. These are visual-only changes, not new interactions or physical collision.
 
 [Expansion ledger](EXPANSION.md): 25 of 70 approved sources integrated, no paid additions. The game remains an original isometric/third-person survival game, not a photorealistic remake.
+
+
+## 0.32 · Road and Rain
+
+Two central parked cars use a correctly fitted detailed CC0 Quaternius sedan, with far procedural cars and exact original collision retained. A modular-street No Parking sign is a roadside prop. KayKit Resource Bits and RPG Tools add stock-linked cog, folded fabric and hammer appearances, plus a garage workbench wrench. Calm idle infected use a small original Quaternius pack-derived animation curve without affecting movement, combat, AI or existing UAL walk. Individually CC0 Freesound door creak and conditional quiet rain loop are bundled locally and respect the sound setting. [Expansion ledger](EXPANSION.md): 33/70. Additional free KayKit Restaurant and City Builder props include a stove, pot, dumpster and hydrant fitted to existing scenery.

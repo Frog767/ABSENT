@@ -1,0 +1,69 @@
+ABSENT diner and urban clutter — provenance and offline regeneration
+
+KayKit: Restaurant Bits (1.0 FREE tier)
+Created/distributed by Kay Lousberg, https://www.kaylousberg.com
+Official asset archive: https://kaylousberg.itch.io/restaurant-bits
+Free upload id 8784350, 11,298,866 bytes.
+Archive SHA-256:
+75f75f0a1ae569f3f2348fa7a04ccd45d2f010d419045755c70ae43289b68e4b
+Sources: stove_single_countertop.obj -> dinerStove; pot_A.obj -> dinerPot;
+restaurantbits_texture.png -> sampled face colour.
+
+KayKit: City Builder Bits (1.0 FREE tier)
+Official asset archive: https://kaylousberg.itch.io/city-builder-bits
+Free upload id 8567487, 4,881,740 bytes.
+Archive SHA-256:
+aff444e1d083ddac331be94ea4a7590e5604ef49715ae23df71cd2e9659bd33f
+Sources: dumpster.obj -> cityDumpster; firehydrant.obj -> cityHydrant;
+citybits_texture.png -> sampled face colour.
+
+Both packs contain original License.txt declarations of CC0, verified on
+actual downloaded Free tier archives via the creator's official itch.io
+"No thanks, just take me to the downloads" $0 option.
+https://creativecommons.org/publicdomain/zero/1.0/
+No paid assets, no game runtime dependency, no original image atlas shipped.
+
+The conversion retains selected source geometry, converts to the ABSENT
+renderer [x,z,height], centers and normalizes meshes, then samples original
+gradient atlas at UV interior points and gently tones it to fit ABSENT. The
+stove's red burner ring is darkened to resemble rust, not powered heating.
+Run offline with Python and Pillow:
+  python extract-kaydiner-city.py restaurant-bits-free.zip city-builder-bits-free.zip kaydiner-city-v1.js
+
+Creator's original licence declarations:
+
+[restaurant-bits-free.zip]
+	
+
+	KayKit : Restaurant Bits (1.0)
+
+	Created/distributed by Kay Lousberg (www.kaylousberg.com)
+	Creation date: 29/09/2023 09:00
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+
+	Support me by crediting Kay Lousberg, www.kaylousberg.com (this is not mandatory)
+
+
+[city-builder-bits-free.zip]
+	
+
+	KayKit : City Builder Bits (1.0)
+
+	Created/distributed by Kay Lousberg (www.kaylousberg.com)
+	Creation date: 25/08/2023 12:00
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+
+	Support me by crediting Kay Lousberg, www.kaylousberg.com (this is not mandatory)
+

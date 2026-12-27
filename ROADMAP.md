@@ -394,3 +394,8 @@ Nine further source integrations: real fuzzy carried-item search, backwards-read
 ## 0.31 · Weathered World
 
 Eleven further approved sources applied in a cohesive art pass, with existing world geometry, animation rig, procedural PRNG draw order, saves and collision intact: four CC0 material textures in one map, detailed human heads and two fitted garments, naturalized trees and shrub ground cover, two distinct public-domain scans, and a hardware-compatible Basis texture path with the old fallback. Optimized and sparse assets preserve the same draw batching.
+
+
+## 0.32 · Road and Rain
+
+Eight more source integrations: central sedan and sign, stock-linked resource/tools props, separate calm infected idle adaptation and licensed environmental sound effects, diner stove/pot and street clutter. Preserve interaction and collision logic, original renderer and legacy saves.

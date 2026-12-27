@@ -1,0 +1,23 @@
+Quaternius — Cars Pack, November 2018; CC0 1.0 Universal (Public Domain).
+Original author: Quaternius (https://quaternius.com/).
+Creator pack page: https://quaternius.com/packs/cars.html
+Creator distribution: https://poly.pizza/bundle/Cars-Bundle-FE5IWe6OMk (Cars Bundle by Quaternius, Public Domain CC0)
+Selected free model: Car, NormalCar1, https://poly.pizza/m/Cz6yDaUcM9 (creator Quaternius, CC0 1.0).
+Direct GLB: https://static.poly.pizza/59a67a6c-490e-472e-bae6-5a4d2541f1c7.glb
+SHA-256 bf00f2f0386a25aa310abc0424d22586e46a59ee6c737e6b375c97c9f01bd462
+No paid models or Cop SUV from Patreon.
+
+Quaternius — Modular Streets Pack, March 2018; CC0 1.0 Universal (Public Domain).
+Creator pack page: https://quaternius.com/packs/modularstreets.html
+The official site links Google Drive source folder https://drive.google.com/drive/folders/1-YvMpLDYBIy-0Ms7ZlFmUpChTbHku8IJ, which listed Street_Straight and Sign_NoParking in the OBJ folder but returned a download-quota error. Source used is the public GLB conversion mirrored by quaternius-showcase:
+https://github.com/trebeljahr/quaternius-showcase/blob/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/LICENSES.md
+Mirror LICENSES.md SHA-256 a59ca1463ae02529bc8866817aaae5891323eb8a6481959503b7530c1522798f; it explicitly lists street_pack | Modular Streets Pack | CC0-1.0 with creator pack source URL.
+Pinned GLBs:
+https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/street_pack/Street_Straight.glb
+SHA-256 85e165d204e8301fc7bf4abeda37d60559239936459b740c0f940436c878e748
+https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/street_pack/Sign_NoParking.glb
+SHA-256 5a3c38bbfc13c2b14af3bd1a837e315614a4f5472a66261ee877b3660c1c3972
+
+CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
+Derivative: flatten GLB node transforms, convert base-color factors to sRGB, weld, quantize, simplify via Meshoptimizer with material groups/borders preserved, remap to ABSENT native renderer. Sedan scaled to existing visual car footprint, shallow street insert, sign normalized by height. Source and derived GLBs all validated using Khronos glTF Validator. Existing collision state unaffected. See STREET_MESH_REPORT.json.
+Development-only tools: glTF Transform 4.5.1 (MIT), Meshoptimizer 1.3.0 (MIT), Khronos glTF Validator 2.0.0-dev.3.10 (Apache-2.0). No tool code or GLB decoder included in the browser.

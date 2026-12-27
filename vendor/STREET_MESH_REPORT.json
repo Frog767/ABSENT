@@ -1,0 +1,191 @@
+{
+  "sourceLicense": "CC0-1.0 Universal",
+  "creator": "Quaternius",
+  "tools": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "gltfValidator": "2.0.0-dev.3.10"
+  },
+  "models": {
+    "sedan": {
+      "pack": "Cars Pack (2018), NormalCar1",
+      "licensePage": "https://poly.pizza/m/Cz6yDaUcM9",
+      "sourceURL": "https://static.poly.pizza/59a67a6c-490e-472e-bae6-5a4d2541f1c7.glb",
+      "sourceSHA256": "bf00f2f0386a25aa310abc0424d22586e46a59ee6c737e6b375c97c9f01bd462",
+      "sourceValidation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "issues": []
+      },
+      "sourceBounds": [
+        [
+          -0.9036800265312195,
+          0.9036800265312195
+        ],
+        [
+          -2.107264995574951,
+          2.1134519577026367
+        ],
+        [
+          0.006029999814927578,
+          1.182608962059021
+        ]
+      ],
+      "weldedVertices": 1491,
+      "vertices": 543,
+      "sourceTriangles": 2954,
+      "triangles": 1048,
+      "groups": [
+        {
+          "material": "Blue",
+          "color": 9482449,
+          "trianglesBefore": 1148,
+          "trianglesAfter": 264,
+          "relativeError": 0.011693320237100124
+        },
+        {
+          "material": "Windows",
+          "color": 3092271,
+          "trianglesBefore": 62,
+          "trianglesAfter": 46,
+          "relativeError": 0.006214976776391268
+        },
+        {
+          "material": "Black",
+          "color": 1776411,
+          "trianglesBefore": 590,
+          "trianglesAfter": 298,
+          "relativeError": 0.010844641365110874
+        },
+        {
+          "material": "Grey",
+          "color": 7368816,
+          "trianglesBefore": 1136,
+          "trianglesAfter": 422,
+          "relativeError": 0.006260156165808439
+        },
+        {
+          "material": "Headlights",
+          "color": 13735258,
+          "trianglesBefore": 12,
+          "trianglesAfter": 12,
+          "relativeError": 0
+        },
+        {
+          "material": "TailLights",
+          "color": 13716805,
+          "trianglesBefore": 6,
+          "trianglesAfter": 6,
+          "relativeError": 0
+        }
+      ],
+      "shippedBounds": [
+        [
+          -0.2372,
+          0.2372
+        ],
+        [
+          -0.5,
+          0.5
+        ],
+        [
+          0,
+          0.359
+        ]
+      ],
+      "derivedValidation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "issues": []
+      },
+      "derivedGLBSHA256": "b8a96d6c31d0c536f2c20332d415b10cbf0e3933e709f461cf86187851213673"
+    },
+    "noParking": {
+      "pack": "Modular Streets (2018)",
+      "licensePage": "https://quaternius.com/packs/modularstreets.html",
+      "sourceURL": "https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/street_pack/Sign_NoParking.glb",
+      "sourceSHA256": "5a3c38bbfc13c2b14af3bd1a837e315614a4f5472a66261ee877b3660c1c3972",
+      "sourceValidation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1,
+        "issues": [
+          "UNUSED_OBJECT"
+        ]
+      },
+      "sourceBounds": [
+        [
+          -0.007605004793731496,
+          0.01928014971781522
+        ],
+        [
+          -0.06989341814828373,
+          0.06950143229133295
+        ],
+        [
+          0.000039217652015644486,
+          0.538875012506592
+        ]
+      ],
+      "weldedVertices": 124,
+      "vertices": 105,
+      "sourceTriangles": 244,
+      "triangles": 206,
+      "groups": [
+        {
+          "material": "Black",
+          "color": 2894892,
+          "trianglesBefore": 52,
+          "trianglesAfter": 48,
+          "relativeError": 0.0041424292139709
+        },
+        {
+          "material": "Red.001",
+          "color": 13710120,
+          "trianglesBefore": 116,
+          "trianglesAfter": 90,
+          "relativeError": 0.005929431412369013
+        },
+        {
+          "material": "Pole.002",
+          "color": 10000536,
+          "trianglesBefore": 70,
+          "trianglesAfter": 62,
+          "relativeError": 0.005919953808188438
+        },
+        {
+          "material": "White.002",
+          "color": 13750737,
+          "trianglesBefore": 6,
+          "trianglesAfter": 6,
+          "relativeError": 0
+        }
+      ],
+      "shippedBounds": [
+        [
+          -0.0249,
+          0.0249
+        ],
+        [
+          -0.1293,
+          0.1293
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "derivedValidation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "issues": []
+      },
+      "derivedGLBSHA256": "3a234dbdd315d15ee3e1c4d3b2f2c9be5b8119ad89be0595bbca8edc0a0b7efd"
+    }
+  },
+  "shippedJSBytes": 41906,
+  "shippedJSSHA256": "cd9b7ef381938a95e159efdd429d21426fcb3670448f509f891537ffbb609f49"
+}

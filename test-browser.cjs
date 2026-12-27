@@ -83,8 +83,17 @@ const server=http.createServer((req,res)=>{
   await tap(/Window/);await tap(/Repair boards/);
   assert.equal(await p.evaluate(()=>barrierRemaining(firState(firHomes[1]),'window')),9);
   assert.equal(await p.evaluate(()=>g.scrap),1);
+  await p.evaluate(()=>{const h=firHomes[1],state=firState(h);g.p=[-20,h.z+2.3*h.dir];state.door=false;state.locked=false;state.doorBroken=false;state.doorBoard=false;g.foes.forEach(f=>f.hp=0);play()});
+  await tap(/Door/);await tap('Open door');
+  assert.equal(await p.evaluate(()=>firState(firHomes[1]).door),true);
+  assert.equal(await p.evaluate(()=>uiClips.get('door-creak')?.src.endsWith('/vendor/door-creak.mp3')),true);
+  await tap(/Door/);await tap('Close door');
+  assert.equal(await p.evaluate(()=>firState(firHomes[1]).door),false);
+
   if(process.env.ABSENT_SCREENSHOTS)await p.screenshot({path:path.join(process.env.ABSENT_SCREENSHOTS,'absent-barrier.png'),timeout:30000});
   await p.evaluate(()=>{g.p=[-8,-7.1];g.water=2;g.foes.forEach(f=>f.hp=0);play()});
+  const rainMinute=await p.evaluate(()=>{const prior=g.free.minutes;let t=0;while(t<1440&&rainfall(t)<.65)t+=5;if(t>=1440)return null;g.free.minutes=t;play();updateRainAudio();return prior});
+  if(rainMinute!==null){await p.waitForFunction(()=>porchRain?.src.endsWith('/vendor/rain-porch-loop.mp3'));await p.evaluate(prior=>{g.free.minutes=prior;silence()},rainMinute)}
   const beforeCraft=await p.evaluate(()=>({kits:g.kits,water:g.water}));
   await tap(/Diner/);await tap('Search pantry');await tap(/Take clean cloth/);
   await tap('Back to diner');await tap('Workbench');await tap(/Craft field dressing/);

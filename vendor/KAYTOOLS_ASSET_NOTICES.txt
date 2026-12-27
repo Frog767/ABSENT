@@ -1,0 +1,68 @@
+ABSENT crafting prop assets — provenance and offline regeneration
+
+KayKit: Resource Bits (1.0 FREE tier)
+Created/distributed by Kay Lousberg, https://www.kaylousberg.com
+Official asset archive: https://kaylousberg.itch.io/resource-bits
+Free upload id 13266824, 8,520,574 bytes.
+Archive SHA-256:
+7056f1310896a4612a67703fd6d5af389fcccdeb46df0a89e2322aa8e3bcfcf7
+Sources: Parts_Cog.obj -> scrapCog; Textiles_A.obj -> clothFold;
+resource_bits_texture.png -> sampled face colour.
+
+KayKit: RPG Tools Bits (1.0 FREE tier)
+Official asset archive: https://kaylousberg.itch.io/rpg-tools-bits
+Free upload id 15653196, 3,885,168 bytes.
+Archive SHA-256:
+a17c2a54df93d525e90d960baf3c68638defb4f424e204ceead6ea1f89e9c7dd
+Sources: hammer.obj -> benchHammer; wrench_B.obj -> benchWrench;
+tools_bits_texture.png -> sampled face colour.
+
+Both packs contain original License.txt declarations of CC0, verified on
+actual downloaded Free tier archives via the creator's official itch.io
+"No thanks, just take me to the downloads" $0 option.
+https://creativecommons.org/publicdomain/zero/1.0/
+No paid assets, no game runtime dependency, no original image atlas shipped.
+
+The conversion retains selected source geometry, reorients cog and hand tools
+to lay flat on a bench, centers and normalizes meshes, then samples original
+gradient atlas at UV interior points and gently tones it to fit ABSENT.
+Run offline with Python and Pillow:
+  python extract-kaytools.py resource-bits-free.zip rpg-tools-bits-free.zip kaytools-v1.js
+
+Creator's original licence declaration excerpts:
+
+[resource-bits-free.zip]
+
+
+	KayKit : Resource Bits (1.0)
+
+	Created/distributed by Kay Lousberg (www.kaylousberg.com)
+	Creation date: 03/04/2025 17:00
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+
+	Support me by crediting Kay Lousberg, www.kaylousberg.com (this is not mandatory, but would be appreciated)
+
+
+[rpg-tools-bits-free.zip]
+
+
+	KayKit : RPG Tools Bits (1.0)
+
+	Created/distributed by Kay Lousberg (www.kaylousberg.com)
+	Creation date: 26/11/2025 09:00
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+	You can support me by purchasing an asset pack at the EXTRA or SOURCE tiers, leaving a donation/tip on itch.io, or joining my Patreon.
+	If you wish to credit me you can do so by crediting "Kay Lousberg, www.kaylousberg.com" (this is not mandatory)
+

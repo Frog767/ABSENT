@@ -13,9 +13,9 @@ Approved 27 December 2026. Use free licensed versions only. Each row is complete
 | 7 | Fast-check | Property regression tests | 0.29: 1,200 generated cases on shipped bundle, dev-only MIT |
 | 8 | Lucide | Mobile readable UI icons | 0.30: selected equipment category icons, ISC/Feather MIT |
 | 9 | ambientCG | Detailed surface textures | 0.31: Asphalt012 tagged road material, CC0 |
-| 10 | Freesound | Individually verified CC0 nonmusical sound effects | Queued |
-| 11 | KayKit Resource Bits | Resource props | Queued |
-| 12 | KayKit RPG Tools | Physical equipment and tools | Queued |
+| 10 | Freesound | Individually verified CC0 nonmusical sound effects | 0.32: CC0 door creak and quiet conditional rain loop |
+| 11 | KayKit Resource Bits | Resource props | 0.32: stock-linked cog and folded cloth, free CC0 |
+| 12 | KayKit RPG Tools | Physical equipment and tools | 0.32: displayed hammer and garage wrench, free CC0 |
 | 13 | Yuka | NPC steering or interaction behavior | Queued |
 | 14 | bitECS | Manage a discrete high-volume entity system | Queued |
 | 15 | glTF Validator | Validate imported geometry assets at build time | 0.30: all three derived GLBs validated zero errors/warnings, Apache-2 dev-only |
@@ -36,14 +36,14 @@ Approved 27 December 2026. Use free licensed versions only. Each row is complete
 | 30 | Spector.js | Developer WebGL diagnostic capture | Queued |
 | 31 | axe-core | Actual accessibility audit/regression | Queued |
 | 32 | Vitest | Repeatable development-only tests | 0.29: four test cases in shipped-bundle property suite, MIT |
-| 33 | Quaternius Cars | Vehicles | Queued |
+| 33 | Quaternius Cars | Vehicles | 0.32: selected detailed sedan replaces two central cars, CC0 |
 | 34 | Quaternius Animated Animals | Wildlife | Queued |
 | 35 | Quaternius Animated Fish | Fishing | Queued |
 | 36 | Quaternius Ultimate Buildings | New exterior variety | Queued |
 | 37 | Quaternius Downtown City MegaKit | Urban district objects | Queued |
 | 38 | Quaternius Modular Men | Survivor mesh variety | 0.31: fitted near hero hoodie and local worker vest, CC0 |
-| 39 | KayKit Restaurant Bits | Diner props | Queued |
-| 40 | KayKit City Builder Bits | Street clutter | Queued |
+| 39 | KayKit Restaurant Bits | Diner props | 0.32: fixed Red Pine stove and cooking pot, free CC0 |
+| 40 | KayKit City Builder Bits | Street clutter | 0.32: selected dumpster and fire hydrant in existing scenery, free CC0 |
 | 41 | MakeHuman | Realistic character proportion mesh exports | 0.31: near anatomical head/eyes on original rig, core asset CC0 |
 | 42 | EZ-Tree | Natural foliage meshes and LOD | 0.31: six optimized natural tree templates, MIT dev-only |
 | 43 | Sketchfab CC0 | Individually verified scanned prop | 0.31: Chester Telegraph Relay verified listing, direct creator data CC0 |
@@ -63,11 +63,11 @@ Approved 27 December 2026. Use free licensed versions only. Each row is complete
 | 57 | Bezier.js | Curved world paths | Queued |
 | 58 | Earcut | Irregular planar geometry | Queued |
 | 59 | Quaternius Survival Pack | Physical survival props | Queued |
-| 60 | Quaternius Animated Zombie Pack | Infected mesh/animation variations | Queued |
+| 60 | Quaternius Animated Zombie Pack | Infected mesh/animation variations | 0.32: calm stationary idle pose samples, original rig retained, CC0 |
 | 61 | Quaternius Ultimate Crops | Visible growth stages | Queued |
 | 62 | Quaternius Farm Buildings | Farm sites | Queued |
 | 63 | Quaternius Ultimate House Interior | Furnished enterable rooms | Queued |
-| 64 | Quaternius Modular Streets | Street/building approach variety | Queued |
+| 64 | Quaternius Modular Streets | Street/building approach variety | 0.32: real roadside parking sign, CC0 |
 | 65 | Kenney Particle Pack | Visible environmental particles | Queued |
 | 66 | ZzFX | Original nonmusical sound effects | 0.30: actual generated original nonmusical radio static, MIT dev-only |
 | 67 | Kenney Interface Sounds | Inventory/crafting sound feedback | 0.30: selection clip on successful crafting, CC0 |
@@ -75,4 +75,4 @@ Approved 27 December 2026. Use free licensed versions only. Each row is complete
 | 69 | GLSL FXAA | Mobile-friendly antialiasing | Queued |
 | 70 | Barlow Condensed | Readable consistent type | 0.30: local Latin 600 UI headings, OFL 1.1 |
 
-0.31: 25/70 integrated; 45 queued. Dev dependencies are not served or cached as runtime resources. Runtime licence notices in vendor/THIRD_PARTY_NOTICES.txt.
+0.32: 33/70 integrated; 37 queued. Dev dependencies are not served or cached as runtime resources. Runtime licence notices in vendor/THIRD_PARTY_NOTICES.txt.

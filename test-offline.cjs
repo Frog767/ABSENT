@@ -11,7 +11,7 @@ const fetch=async req=>{if(offline)throw Error('network disabled');return new Re
 vm.runInNewContext(fs.readFileSync('sw.js','utf8'),{self,caches,fetch,Response,Request,URL})
 function fire(event,request){let pending;events[event]({request,waitUntil(p){pending=p},respondWith(p){pending=p}});return pending}
 ;(async()=>{
- await fire('install');assert.equal(files.size,59);assert(files.has(scope+'vendor/surface-atlas-v1.js'));assert(files.has(scope+'vendor/SURFACE_ASSET_NOTICES.txt'));assert(files.has(scope+'vendor/game-libs-v6.js'));assert(files.has(scope+'vendor/THIRD_PARTY_NOTICES.txt'));assert(files.has(scope+'vendor/field-assets-v1.js'));assert(files.has(scope+'vendor/FIELD_ASSET_NOTICES.txt'));assert(files.has(scope+'vendor/props-v2.js'));assert(files.has(scope+'vendor/PROP_ASSET_NOTICES.txt'));assert(files.has(scope+'vendor/ui-assets-v1.js'));assert(files.has(scope+'vendor/radio-static.wav'));assert(files.has(scope+'vendor/barlow-condensed-latin-600-normal.woff2'));await fire('activate');assert(claimed)
+ await fire('install');assert.equal(files.size,70);assert(files.has(scope+'vendor/surface-atlas-v1.js'));assert(files.has(scope+'vendor/SURFACE_ASSET_NOTICES.txt'));assert(files.has(scope+'vendor/game-libs-v6.js'));assert(files.has(scope+'vendor/THIRD_PARTY_NOTICES.txt'));assert(files.has(scope+'vendor/field-assets-v1.js'));assert(files.has(scope+'vendor/FIELD_ASSET_NOTICES.txt'));assert(files.has(scope+'vendor/props-v2.js'));assert(files.has(scope+'vendor/PROP_ASSET_NOTICES.txt'));assert(files.has(scope+'vendor/ui-assets-v1.js'));assert(files.has(scope+'vendor/radio-static.wav'));assert(files.has(scope+'vendor/barlow-condensed-latin-600-normal.woff2'));await fire('activate');assert(claimed)
  assert.deepEqual(deleted,['absent-blackwater-070'])
  offline=true
  const nav=url=>fire('fetch',{method:'GET',mode:'navigate',url})
@@ -28,6 +28,7 @@ function fire(event,request){let pending;events[event]({request,waitUntil(p){pen
   }
  }
  for(const file of ['craft-select.wav','radio-static.wav']){const url=scope+'vendor/'+file,r=await fire('fetch',new Request(url,{headers:{Range:'bytes=0-43'}}));assert.equal(r.status,206);assert.equal(r.headers.get('Content-Type'),'audio/wav');assert.deepEqual(Buffer.from(await r.arrayBuffer()),read(url).subarray(0,44))}
+ for(const file of ['door-creak.mp3','rain-porch-loop.mp3']){const url=scope+'vendor/'+file,r=await fire('fetch',new Request(url,{headers:{Range:'bytes=0-43'}}));assert.equal(r.status,206);assert.equal(r.headers.get('Content-Type'),'audio/mpeg');assert.deepEqual(Buffer.from(await r.arrayBuffer()),read(url).subarray(0,44))}
  offline=false;await nav(scope);offline=true
  assert.equal(await (await nav(scope+'index.html')).text(),'fresh copy')
  console.log('Offline HTML, game-only caching, stale-cache cleanup, 174 MP3 range checks including invalid ranges, and refreshed HTML passed')
