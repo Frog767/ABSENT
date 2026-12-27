@@ -18,8 +18,10 @@ vm.runInContext(fs.readFileSync('vendor/hdri-samples-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/storage-models-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/pile-index-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/comfort-props-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/garage-props-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/annex-geometry-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/annex-nav-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/annex-guide-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/community-ai-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/local-ai-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/particle-ecs-v1.js','utf8'),ctx)
@@ -790,7 +792,7 @@ run(`{
   }
   actions[0]()
   interact()
-  if(actions.length!==(i===2?4:i===6||i===7?2:1)||kitIds('t'+i).length)throw Error('refill '+i)
+  if(actions.length!==(i===2?6:i===1||i===6||i===7?2:1)||kitIds('t'+i).length)throw Error('refill '+i)
  }
  if(!heavy())throw Error('pack weight')
  g.p=[-8,-7.1];spawn();diner();actions[3]()
@@ -833,7 +835,7 @@ run(`{
  interact()
  let investigated=false;for(let j=0;j<37&&mode==='play';j++){update(.02);if(lookout.checking)investigated=true}
  if(!investigated||!lookout.visiblePlayer||dist(lookout.seen,[8,-7])>.001||mode!=='loot')throw Error('noisy search')
- actions[0]();actions.at(-1)()
+ actions[0]();{const leave=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2]==='Leave');if(!leave||!actions[leave[1]])throw Error('leave cabinet');actions[leave[1]]()}
  if(g.kits!==1||g.free.stock[1].kits!==2)throw Error('cabinet')
  lookout.p=[8,-5.9];lookout.visiblePlayer=true
  travel(1)
@@ -2814,3 +2816,40 @@ run(`{
  menu()
 }`)
 console.log('Home Fires: optional hygiene, original night pressure, finite powered meals/water, shared ownership, footwear and bedside alarm passed')
+
+run(`{
+ const press=prefix=>{const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(prefix));if(!row||!actions[row[1]])throw Error('missing active '+prefix);actions[row[1]]()}
+ create(true);start(true);g.foes=[];g.p=sites[2].slice(0,2);g.scrap=8;g.parts=4;rummage(2);press('Search small tool drawer')
+ const b=g.free,k=b.kit
+ if(!b.garageToolsFound||!toolInPack('toolPliers')||!toolInPack('toolSaw')||!toolInPack('tirePump'))throw Error('finite garage tools')
+ press('Take sealed fuel can');rummage(2);press('Garage shutter');press('Fit garage shutter')
+ if(!b.garageShutter.installed||b.garageShutter.closed||!clear(8,11.19))throw Error('open shutter')
+ g.p=[8,12.3];if(fieldVerb()!=='Shutter')throw Error('shutter exterior reach')
+ fieldAction();press('Lower shutter');if(!b.garageShutter.closed||clear(8,11.19)||sight([8,10.2],[8,12.3]))throw Error('shutter collision/sight')
+ save();menu();actions[0]();if(!g.free.garageShutter.closed||clear(8,11.19))throw Error('shutter saved')
+ g.p=[8,12.3];garageShutterMenu();press('Raise shutter');if(!clear(8,11.19))throw Error('shutter reopened')
+ g.p=[8,11.19];garageShutterMenu();if(!ui.innerHTML.includes('Step clear of threshold'))throw Error('occupied shutter safety')
+ // Exact new tool ownership and condition use, original repair remains available.
+ g.p=sites[2].slice(0,2);g.free.kit.items.testCloth={type:'cloth',place:'pack',left:0};g.free.kit.items.testSatchel={type:'satchel',place:'pack',left:1};g.free.kit.items.testFrame={type:'frame',place:'pack',left:1};recalcKit()
+ workbench(2);const at=g.free.minutes;press('Clamp patch canvas pack');if(toolInPack('toolPliers').left!==5||g.free.minutes!==at+5||g.free.kit.items.testSatchel.left<=1)throw Error('pliers repair')
+ const beforeScrap=g.scrap;press('Saw-cut frame brace');if(toolInPack('toolSaw').left!==3||g.scrap!==beforeScrap-1||g.free.kit.items.testFrame.left<=1)throw Error('hacksaw repair')
+ // Native blocked vehicle stays parked, abstract maintenance is finite.
+ g.p=[-3,-12];g.foes=[];if(!vehicleNear()||!clear(...g.p)||fieldVerb()!=='Vehicle')throw Error('vehicle accessible')
+ vehicleMenu();press('Inspect stranded vehicle');const beforeRim=g.scrap;press('Salvage loose wheel rim');if(g.scrap!==beforeRim+2||!g.free.vehicle.rimFound)throw Error('rim finite')
+ press('Mark tire serviced');if(!g.free.vehicle.tireReady||toolInPack('tirePump').left!==2)throw Error('pump wear')
+ g.p=crate(here(districts[5]));g.foes=[];freightCartMenu(here());const fs=g.scrap;press('Search freight cart')
+ if(!g.free.freightCartFound||!toolInPack('workHammer')||g.scrap!==fs+2)throw Error('freight cart finite')
+ // Fence is expendable separate wear, old condition and original watch persist.
+ g.p=sites[0].slice(0,2);g.foes=[];g.free.security={condition:2};g.scrap=6;securityMenu();press('Fit reinforced fence panel')
+ if(g.free.security.fence.condition!==2||g.scrap!==4)throw Error('fence fit')
+ const raw=Math.max(0,1+(rainfall(g.free.minutes)>.70?1:0));securityNight();if(g.free.security.fence.condition!==1||g.free.security.condition!==2-Math.max(0,raw-1))throw Error('fence pressure')
+ g.free.security.condition=1;securityMenu();press('Work hammer perimeter repair');if(g.free.security.condition!==2||toolInPack('workHammer').left!==5)throw Error('hammer use')
+ // Emergency canister is a finite placed safety item, enables quieter next start only.
+ g.p=sites[1].slice(0,2);rummage(1);press('Take workshop safety canister');g.p=sites[0].slice(0,2);g.free.mech={installed:true,until:0};mechMenu();press('Fit workshop safety canister')
+ if(!g.free.mech.safetyCanister||g.free.kit.items.clinicCanister)throw Error('safety canister ownership')
+ press('Quiet workshop service');if(!g.free.mech.quietReady)throw Error('service flag')
+ press('Start generator');if(g.noise!==2||g.free.mech.quietReady||powerLeft()!==120)throw Error('one quiet start')
+ save();menu();actions[0]();if(!g.free.vehicle.tireReady||!g.free.freightCartFound||g.free.security.fence.condition!==1||!g.free.mech.safetyCanister)throw Error('garage reload')
+ menu()
+}`)
+console.log('Roadwork & Defence: actual finite tools, strict saved shutter collision and safety, vehicle readiness, freight salvage, fence wear and one-time quiet service passed')

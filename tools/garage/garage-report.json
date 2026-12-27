@@ -1,0 +1,222 @@
+{
+  "pliers": {
+    "sourceMD5": "1c83e0be2aeebf33e2a750a16c33b2ed",
+    "trianglesBefore": 4540,
+    "trianglesAfter": 628,
+    "vertices": 608,
+    "maxRelativeError": 0.030128788203001022,
+    "bounds": [
+      [
+        -0.1538,
+        0.1538
+      ],
+      [
+        -0.0499,
+        0.0499
+      ],
+      [
+        0.0004,
+        1
+      ]
+    ],
+    "colors": 138
+  },
+  "rusted_hacksaw": {
+    "sourceMD5": "4538aa796ccf9c05a960d1ad8f6ad57c",
+    "trianglesBefore": 6546,
+    "trianglesAfter": 599,
+    "vertices": 648,
+    "maxRelativeError": 0.003842676058411598,
+    "bounds": [
+      [
+        -0.4993,
+        0.4998
+      ],
+      [
+        -0.0321,
+        0.0321
+      ],
+      [
+        0.0003,
+        0.2203
+      ]
+    ],
+    "colors": 124
+  },
+  "cross_pein_hammer": {
+    "sourceMD5": "40fb1bea51971e9bfed6dd5a1900e4d7",
+    "trianglesBefore": 2124,
+    "trianglesAfter": 600,
+    "vertices": 493,
+    "maxRelativeError": 0.002747510327026248,
+    "bounds": [
+      [
+        -0.164,
+        0.1642
+      ],
+      [
+        -0.0392,
+        0.0404
+      ],
+      [
+        0.0004,
+        0.9998
+      ]
+    ],
+    "colors": 126
+  },
+  "tire_pump": {
+    "sourceMD5": "2f9c8a311f28624f5d3cd432e1ef0bc9",
+    "trianglesBefore": 6572,
+    "trianglesAfter": 598,
+    "vertices": 618,
+    "maxRelativeError": 0.006747245788574219,
+    "bounds": [
+      [
+        -0.2199,
+        0.2167
+      ],
+      [
+        -0.0855,
+        0.0871
+      ],
+      [
+        0.0001,
+        0.9992
+      ]
+    ],
+    "colors": 17
+  },
+  "rusted_wheel_rim_01": {
+    "sourceMD5": "13e65525a3bc47d86dd004882a05ed38",
+    "trianglesBefore": 16440,
+    "trianglesAfter": 600,
+    "vertices": 409,
+    "maxRelativeError": 0.01978055201470852,
+    "bounds": [
+      [
+        -0.4961,
+        0.4934
+      ],
+      [
+        -0.1853,
+        0.1853
+      ],
+      [
+        0.0039,
+        0.9961
+      ]
+    ],
+    "colors": 41
+  },
+  "industrial_storage_cart": {
+    "sourceMD5": "00a94d9dff97c2c18c7c37764f812d6c",
+    "trianglesBefore": 18902,
+    "trianglesAfter": 1199,
+    "vertices": 1374,
+    "maxRelativeError": 0.004954820964485407,
+    "bounds": [
+      [
+        -0.4981,
+        0.4981
+      ],
+      [
+        -0.342,
+        0.342
+      ],
+      [
+        0,
+        0.8586
+      ]
+    ],
+    "colors": 83
+  },
+  "modular_chainlink_fence": {
+    "sourceMD5": "8c8f0c91cf48ba68fb32178bcbd6351a",
+    "trianglesBefore": 3028,
+    "trianglesAfter": 1211,
+    "vertices": 1301,
+    "maxRelativeError": 0.0006265536649152637,
+    "bounds": [
+      [
+        -0.1971,
+        0.1971
+      ],
+      [
+        -0.0101,
+        0.0103
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "colors": 91
+  },
+  "rollershutter_door": {
+    "sourceMD5": "e8ad4c4ea26db990d32301cd1f7481cf",
+    "trianglesBefore": 552,
+    "trianglesAfter": 552,
+    "vertices": 670,
+    "maxRelativeError": 0,
+    "bounds": [
+      [
+        -0.225,
+        0.225
+      ],
+      [
+        -0.0625,
+        0.0625
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "colors": 44
+  },
+  "modular_industrial_pipes_01": {
+    "sourceMD5": "cb30fdf4d471374ba439bfd5a0c8105d",
+    "trianglesBefore": 600,
+    "trianglesAfter": 600,
+    "vertices": 810,
+    "maxRelativeError": 0,
+    "bounds": [
+      [
+        -0.1205,
+        0.1205
+      ],
+      [
+        -0.1201,
+        0.1201
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "colors": 51
+  },
+  "korean_fire_extinguisher_01": {
+    "sourceMD5": "842e3c682b1bd286ba90af70848a0fbf",
+    "trianglesBefore": 9913,
+    "trianglesAfter": 674,
+    "vertices": 624,
+    "maxRelativeError": 0.039992548525333405,
+    "bounds": [
+      [
+        -0.2116,
+        0.2116
+      ],
+      [
+        -0.2787,
+        0.2787
+      ],
+      [
+        0,
+        0.9982
+      ]
+    ],
+    "colors": 185
+  }
+}

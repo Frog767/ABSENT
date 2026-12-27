@@ -1,0 +1,1 @@
+{"name":"absent-route-proof","private":true,"version":"1.0.0","dependencies":{"pathfinding":"0.4.18","sat":"0.9.0","simplify-js":"1.2.4"}}

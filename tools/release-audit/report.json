@@ -1,6 +1,6 @@
 {
-  "version": "0.44.0",
-  "cache": "0440",
+  "version": "0.45.0",
+  "cache": "0450",
   "images": [
     {
       "file": "app-180.png",
@@ -36,6 +36,13 @@
       "height": 256,
       "bytes": 32166,
       "sha256": "460b36aa033bdd674c2499484738fe99c4b0ca75f2fca2ee74d201001bbab342"
+    },
+    {
+      "file": "vendor/fence-wire-mask.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 13010,
+      "sha256": "717f4ed93a4f3dff766df4a0ee63d17ee1661c54c8d0ca1158988e3c5a7ccfc2"
     }
   ],
   "scripts": {
@@ -52,6 +59,7 @@
     "vendor/pile-index-v1.js": 4236,
     "vendor/annex-geometry-v1.js": 5731,
     "vendor/annex-nav-v1.js": 17898,
+    "vendor/annex-guide-v1.js": 12317,
     "vendor/lab-nature-v1.js": 36747,
     "vendor/msdf-sign-glyphs-v1.js": 6137,
     "vendor/food-data-v1.js": 2455,
@@ -81,6 +89,7 @@
     "vendor/render-polish-v1.js": 6263,
     "vendor/atmosphere-v1.js": 34926,
     "vendor/map-overlays-v1.js": 13470,
+    "vendor/garage-props-v1.js": 336624,
     "vendor/comfort-props-v1.js": 243290,
     "vendor/storage-models-v1.js": 39036,
     "vendor/garden-props-v1.js": 102031,

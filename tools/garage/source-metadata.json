@@ -1,0 +1,268 @@
+{
+  "pliers": {
+    "source": "https://polyhaven.com/a/pliers",
+    "authors": {
+      "PierreB3D": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/pliers/pliers_1k.gltf",
+      "md5": "1c83e0be2aeebf33e2a750a16c33b2ed",
+      "size": 5560
+    },
+    "files": {
+      "textures/pliers_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pliers/pliers_diff_1k.jpg",
+        "md5": "554ebf0ee29a92b8e17e0ab1b1013424",
+        "size": 669794
+      },
+      "pliers.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/pliers/pliers.bin",
+        "md5": "4e7ed7bcaa7b0444ab15ce25742adeb3",
+        "size": 146348
+      }
+    }
+  },
+  "rusted_hacksaw": {
+    "source": "https://polyhaven.com/a/rusted_hacksaw",
+    "authors": {
+      "Dabou Master": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rusted_hacksaw/rusted_hacksaw_1k.gltf",
+      "md5": "4538aa796ccf9c05a960d1ad8f6ad57c",
+      "size": 2783
+    },
+    "files": {
+      "textures/rusted_hacksaw_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rusted_hacksaw/rusted_hacksaw_diff_1k.jpg",
+        "md5": "967c85988a6c0a7da0713bfc19561c04",
+        "size": 738797
+      },
+      "rusted_hacksaw.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rusted_hacksaw/rusted_hacksaw.bin",
+        "md5": "8ea09ab792ac4cda5d72c064d10b4b02",
+        "size": 211020
+      }
+    }
+  },
+  "cross_pein_hammer": {
+    "source": "https://polyhaven.com/a/cross_pein_hammer",
+    "authors": {
+      "Tics": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/cross_pein_hammer/cross_pein_hammer_1k.gltf",
+      "md5": "40fb1bea51971e9bfed6dd5a1900e4d7",
+      "size": 2819
+    },
+    "files": {
+      "textures/cross_pein_hammer_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/cross_pein_hammer/cross_pein_hammer_diff_1k.jpg",
+        "md5": "33ad385e7a34e15afdb79fd663e70305",
+        "size": 444806
+      },
+      "cross_pein_hammer.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/cross_pein_hammer/cross_pein_hammer.bin",
+        "md5": "0eac8ed75a04d4e522ec8364152ba212",
+        "size": 58568
+      }
+    }
+  },
+  "tire_pump": {
+    "source": "https://polyhaven.com/a/tire_pump",
+    "authors": {
+      "Garrison Gager": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "size": 2735,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/tire_pump/tire_pump_1k.gltf",
+      "md5": "2f9c8a311f28624f5d3cd432e1ef0bc9"
+    },
+    "files": {
+      "tire_pump.bin": {
+        "size": 193896,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/tire_pump/tire_pump.bin",
+        "md5": "cba7becc59603a3eea1eceafe6db8718"
+      },
+      "textures/tire_pump_diff_1k.jpg": {
+        "size": 337653,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tire_pump/tire_pump_diff_1k.jpg",
+        "md5": "8ae7aa6d3a944df392c143489e687e80"
+      }
+    }
+  },
+  "rusted_wheel_rim_01": {
+    "source": "https://polyhaven.com/a/rusted_wheel_rim_01",
+    "authors": {
+      "John Hutcheson": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "size": 3748,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rusted_wheel_rim_01/rusted_wheel_rim_01_1k.gltf",
+      "md5": "13e65525a3bc47d86dd004882a05ed38"
+    },
+    "files": {
+      "rusted_wheel_rim_01.bin": {
+        "size": 654048,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rusted_wheel_rim_01/rusted_wheel_rim_01.bin",
+        "md5": "57c16c9c67031ec1b10e24a2f8ceebc1"
+      },
+      "textures/rusted_wheel_rim_01_diff_1k.jpg": {
+        "size": 517042,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rusted_wheel_rim_01/rusted_wheel_rim_01_diff_1k.jpg",
+        "md5": "07ed02f15027a1d937f257ea638ebc1f"
+      }
+    }
+  },
+  "industrial_storage_cart": {
+    "source": "https://polyhaven.com/a/industrial_storage_cart",
+    "authors": {
+      "Jule Bielitz": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/industrial_storage_cart/industrial_storage_cart_1k.gltf",
+      "md5": "00a94d9dff97c2c18c7c37764f812d6c",
+      "size": 2878
+    },
+    "files": {
+      "textures/industrial_storage_cart_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_storage_cart/industrial_storage_cart_diff_1k.jpg",
+        "md5": "ed9ac3076458572e50418a76b8742e9f",
+        "size": 553691
+      },
+      "industrial_storage_cart.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/industrial_storage_cart/industrial_storage_cart.bin",
+        "md5": "22c80526ee820188a193b4ea0b91fc2f",
+        "size": 664580
+      }
+    }
+  },
+  "modular_chainlink_fence": {
+    "source": "https://polyhaven.com/a/modular_chainlink_fence",
+    "authors": {
+      "James Ray Cock": "All",
+      "Amal Kumar": "Fence Wire Material"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "size": 41838,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modular_chainlink_fence/modular_chainlink_fence_1k.gltf",
+      "md5": "8c8f0c91cf48ba68fb32178bcbd6351a"
+    },
+    "files": {
+      "modular_chainlink_fence.bin": {
+        "size": 3168016,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modular_chainlink_fence/modular_chainlink_fence.bin",
+        "md5": "953d32ee509142cf2ceb1e6b278b2430"
+      },
+      "textures/modular_chainlink_fence_wire_diff_1k.jpg": {
+        "size": 670536,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_chainlink_fence/modular_chainlink_fence_wire_diff_1k.jpg",
+        "md5": "fa424a20c04764d770826c865635b84c"
+      },
+      "textures/modular_chainlink_fence_posts_diff_1k.jpg": {
+        "size": 707116,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_chainlink_fence/modular_chainlink_fence_posts_diff_1k.jpg",
+        "md5": "f36646ffbf9f952747c3d4535b30c24a"
+      }
+    }
+  },
+  "rollershutter_door": {
+    "source": "https://polyhaven.com/a/rollershutter_door",
+    "authors": {
+      "MP": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "size": 5378,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rollershutter_door/rollershutter_door_1k.gltf",
+      "md5": "e8ad4c4ea26db990d32301cd1f7481cf"
+    },
+    "files": {
+      "rollershutter_door.bin": {
+        "size": 46192,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rollershutter_door/rollershutter_door.bin",
+        "md5": "9df2ea3372b84dca7959d81cd5818d29"
+      },
+      "textures/rollershutter_door_diff_1k.jpg": {
+        "size": 600354,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rollershutter_door/rollershutter_door_diff_1k.jpg",
+        "md5": "2903cbe74c5d9d434951ec8625725458"
+      },
+      "textures/rollershutter_door_graffiti_diff_1k.jpg": {
+        "size": 683274,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rollershutter_door/rollershutter_door_graffiti_diff_1k.jpg",
+        "md5": "1985c43406b33a7a874ea78041dd44db"
+      }
+    }
+  },
+  "modular_industrial_pipes_01": {
+    "source": "https://polyhaven.com/a/modular_industrial_pipes_01",
+    "authors": {
+      "Jorge Camacho": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "size": 15014,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modular_industrial_pipes_01/modular_industrial_pipes_01_1k.gltf",
+      "md5": "cb30fdf4d471374ba439bfd5a0c8105d"
+    },
+    "files": {
+      "textures/modular_industrial_pipes_01_group01_diff_1k.jpg": {
+        "size": 553576,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_industrial_pipes_01/modular_industrial_pipes_01_group01_diff_1k.jpg",
+        "md5": "28678434837d64476cb8d75d0314166e"
+      },
+      "modular_industrial_pipes_01.bin": {
+        "size": 515160,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modular_industrial_pipes_01/modular_industrial_pipes_01.bin",
+        "md5": "a18d063dc719e19b9c20d2f8c0a8bec4"
+      },
+      "textures/modular_industrial_pipes_01_group02_diff_1k.jpg": {
+        "size": 580676,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_industrial_pipes_01/modular_industrial_pipes_01_group02_diff_1k.jpg",
+        "md5": "d3d951f471cfcd15e89cedcd43d28606"
+      }
+    }
+  },
+  "korean_fire_extinguisher_01": {
+    "source": "https://polyhaven.com/a/korean_fire_extinguisher_01",
+    "authors": {
+      "UM JOORIN": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "size": 7450,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/korean_fire_extinguisher_01/korean_fire_extinguisher_01_1k.gltf",
+      "md5": "842e3c682b1bd286ba90af70848a0fbf"
+    },
+    "files": {
+      "textures/korean_fire_extinguisher_01_paper_diff_1k.jpg": {
+        "size": 161849,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/korean_fire_extinguisher_01/korean_fire_extinguisher_01_paper_diff_1k.jpg",
+        "md5": "bfe0fd9be862d04df812e7d3fb6d2c29"
+      },
+      "textures/korean_fire_extinguisher_01_glass_diff_1k.jpg": {
+        "size": 150097,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/korean_fire_extinguisher_01/korean_fire_extinguisher_01_glass_diff_1k.jpg",
+        "md5": "15c48dd9f2a9b11647f5212179bc0d30"
+      },
+      "korean_fire_extinguisher_01.bin": {
+        "size": 279480,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/korean_fire_extinguisher_01/korean_fire_extinguisher_01.bin",
+        "md5": "e4b0452f70679815817e0b6f87ba5e52"
+      },
+      "textures/korean_fire_extinguisher_01_body_diff_1k.jpg": {
+        "size": 127270,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/korean_fire_extinguisher_01/korean_fire_extinguisher_01_body_diff_1k.jpg",
+        "md5": "5e893385064d90ba8bef74a9625409ef"
+      }
+    }
+  }
+}

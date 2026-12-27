@@ -168,6 +168,7 @@
 <script src="vendor/pile-index-v1.js"></script>
 <script src="vendor/annex-geometry-v1.js"></script>
 <script src="vendor/annex-nav-v1.js"></script>
+<script src="vendor/annex-guide-v1.js"></script>
 <script src="vendor/lab-nature-v1.js"></script>
 <script src="vendor/msdf-sign-glyphs-v1.js"></script>
 <script src="vendor/food-data-v1.js"></script>
@@ -217,7 +218,8 @@ void main(){
 shader(gl.FRAGMENT_SHADER,`precision highp float;
 varying vec3 color,world;varying float depth,surfaceKind;
 uniform vec4 eye,cam;uniform vec2 pixels,hero,tilt;uniform float phase,scenery,dusk,mirror,wet,shower;
-uniform sampler2D reflection,groundTexture,surfaceAtlas,atmosphereTexture,polySurfaceTexture;
+uniform sampler2D reflection,groundTexture,surfaceAtlas,atmosphereTexture,polySurfaceTexture,fenceWireMask;
+uniform float fenceMaskReady;
 uniform float polyAtlasReady;
 uniform float atmosphereQuality;
 uniform vec2 feet[4];
@@ -234,6 +236,8 @@ float noise(vec2 p){
 void main(){
  vec2 p=world.xy;float h=world.z;
  if(mirror>.5 && h<.22)discard;
+ // Actual CC0 source opacity for wire planes. Preserve see-through fencing.
+ if(surfaceKind>24.5&&surfaceKind<25.5){if(fenceMaskReady<.5||texture2D(fenceWireMask,vec2(p.x+p.y,h)*1.05).r<.28)discard;}
  // The chase boom reaches seven metres. A fixed five-metre cut left the
  // far wall of the mill between the lens and the player at wide zoom.
  if(eye.w>0. && scenery>.5 && depth<eye.w-.46 && h>.32 && length(p-hero)<max(5.,eye.w+1.))discard;
@@ -473,6 +477,13 @@ if(typeof Image==='function'){
   polyAtlasReady=gl.getError()===gl.NO_ERROR;gl.activeTexture(gl.TEXTURE0)
  };img.src='vendor/poly-surfaces-v1.png'
 }
+const fenceWireMask=gl.createTexture();let fenceMaskReady=false
+gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,fenceWireMask)
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]))
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)
+gl.uniform1i(loc('fenceWireMask'),5);gl.activeTexture(gl.TEXTURE0)
+if(typeof Image==='function'){const img=new Image();img.onload=()=>{if(img.naturalWidth!==128||img.naturalHeight!==128)return;gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,fenceWireMask);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);fenceMaskReady=gl.getError()===gl.NO_ERROR;gl.activeTexture(gl.TEXTURE0)};img.src='vendor/fence-wire-mask.png'}
 let v=[],seed=3145,rand=()=>((seed=seed*16807%2147483647)/2147483647)
 // Reuse one tightly packed staging buffer while streaming static terrain.
 // Dynamic actors keep their editable vertex array for per-frame transforms.
@@ -1242,7 +1253,7 @@ function linesFor(t,s){
 }
 let paintAfter=0
 let packSorter=null
-function show(m,html,buttons=[],after=''){if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.44 · HOME FIRES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.45 · ROADWORK & DEFENCE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1519,6 +1530,7 @@ function clear(x,z){if(g?.free?.cellarSession?.annex)return ABSENTAnnexUtil.clea
 if(g?.free?.cellarSession&&(Math.abs(x+2432)>3.55||Math.abs(z-2432)>3.55))return false
 if(x< -17&&x> -27&&firSolid(x,z))return false
 if(Math.max(Math.abs(x),Math.abs(z))>2500)return false
+if(g?.free?.garageShutter?.closed&&Math.abs(x-8)<1.19&&Math.abs(z-11.19)<.28)return false
  let tile=cells.get(Math.round(x/64)+','+Math.round(z/64))
  if(tile&&tileBlocked(tile,x,z))return false
 if((x>20.98&&x<24.04&&z> -11.96&&z< -2.9)||(x>15.73&&x<20.3&&z>5.26&&z<6.99)||(Math.abs(x-26)<1&&Math.abs(z-5.87)<.75))return false
@@ -2142,6 +2154,30 @@ function countyLight(palette,minutes,shower,night){
  if(shower){mist=lightBlend(mist,ABSENTLightSamples.storm,.32*shower);sky=lightBlend(sky,ABSENTLightSamples.storm,.30*shower)}
  return {mist,sky}
 }
+let garagePropsRequest=null,garagePropsRetryAt=0
+function ensureGarageProps(){
+ if(typeof ABSENTGarageProps!=='undefined')return true
+ if(!garagePropsRequest&&typeof document.createElement==='function'&&clock>=garagePropsRetryAt){
+  const script=document.createElement('script');script.src='vendor/garage-props-v1.js';garagePropsRequest=script
+  script.onload=()=>{garagePropsRequest=null;if(g?.free?.cellarSession?.annex){discardAnnexTile();stream()}}
+  script.onerror=()=>{garagePropsRequest=null;garagePropsRetryAt=clock+5;script.remove()};document.head.appendChild(script)
+ }
+ return false
+}
+function garageProp(name,x,z,y,size,angle=0){
+ if(!ensureGarageProps()){box(x,z,y,size*.55,size*.44,size*.35,0x595e54);return}
+ const data=ABSENTGarageProps[name],pts=ABSENTLib.modelVertices(data.v,x,z,y,size,angle)
+ for(const [i,j,k,c,tag=0] of data.f)tri(pts[i],pts[j],pts[k],c,.88,tag)
+}
+const garageShapeCache=new Map()
+function garageFitted(name,x,z,y,w,d,h,angle=0){
+ if(!ensureGarageProps()){box(x,z,y,w,d,h,0x646960);return}
+ const o=ABSENTGarageProps[name]
+ if(!garageShapeCache.has(name)){const bounds=[0,1,2].map(i=>{let lo=Infinity,hi=-Infinity;for(const p of o.v){lo=Math.min(lo,p[i]);hi=Math.max(hi,p[i])}return [lo,hi]});garageShapeCache.set(name,bounds)}
+ const bounds=garageShapeCache.get(name),a=Math.cos(angle),b=Math.sin(angle),pts=o.v.map(p=>{
+  const u=(p[0]-(bounds[0][0]+bounds[0][1])/2)*w/(bounds[0][1]-bounds[0][0]),v=(p[1]-(bounds[1][0]+bounds[1][1])/2)*d/(bounds[1][1]-bounds[1][0]),t=(p[2]-bounds[2][0])*h/(bounds[2][1]-bounds[2][0]);return [x+u*a-v*b,z+u*b+v*a,y+t]
+ });for(const [i,j,k,c,tag=0] of o.f)tri(pts[i],pts[j],pts[k],c,.88,tag)
+}
 let comfortRequest=null,comfortRetryAt=0
 function ensureComfort(){
  if(typeof ABSENTComfort!=='undefined')return true
@@ -2464,7 +2500,7 @@ let night=g?.free?fieldDusk(g.free.minutes):g?.night?1:home?.64:0
 if(g?.free?.cellarSession)night=.88
 else if(g?.free&&night>.58){const moon=moonField(dayNumber());night*=1-.085*moon.fraction}
 const shower=home?.53:g.free?.cellarSession?0:g.free?seasonalRain(g.free.minutes):g.night?.23:g.rest?.12:g.stage>=1&&g.stage<3?1:.35
-gl.uniform1f(loc('shower'),shower);gl.uniform1f(loc('atmosphereQuality'),quality===1?1:0);gl.uniform1f(loc('polyAtlasReady'),polyAtlasReady?1:0)
+gl.uniform1f(loc('shower'),shower);gl.uniform1f(loc('atmosphereQuality'),quality===1?1:0);gl.uniform1f(loc('polyAtlasReady'),polyAtlasReady?1:0);gl.uniform1f(loc('fenceMaskReady'),fenceMaskReady?1:0)
 gl.uniform1f(loc('dusk'),night)
  const season=g?.free?countyLight(seasonForDay(dayNumber()),g.free.minutes,shower,night):ABSENTRenderPolish.palette.autumn
  gl.uniform3f(loc('seasonMist'),...season.mist);gl.uniform3f(loc('seasonSky'),...season.sky);gl.uniform1f(loc('seasonAmount'),g?.free?1:0)
@@ -3553,6 +3589,9 @@ function actors(){
  }
  let t=g.t*.67,phase=Math.sin(t)
  if(g.free&&dist(g.p,[-8,-8])<24)dinerProps()
+ if(g.free&&!g.free.cellarSession&&dist(g.p,vehiclePoint)<22&&!g.free.vehicle?.rimFound)garageProp('rusted_wheel_rim_01',-2.92,-11.6,.12,.48,.3)
+ if(g.free&&!g.free.cellarSession&&g.free.garageShutter?.installed&&dist(g.p,[8,11.19])<24)garageFitted('rollershutter_door',8,11.19,g.free.garageShutter.closed?.18:2.24,1.88,.10,g.free.garageShutter.closed?2.15:.17,0)
+ if(g.free&&!g.free.cellarSession&&here().site===5){const a=crate(here());if(dist(g.p,a)<18)garageProp('industrial_storage_cart',a[0]+1.92,a[1]+.65,.14,.94,Math.PI/2)}
  if(g.free&&!g.free.cellarSession&&here().site===8&&!g.free.rubberBootsFound){const a=crate(here());if(dist(g.p,a)<15)comfortProp('rubber_boots',a[0]-.58,a[1]-.15,.12,.36,.7)}
  if(g.free&&!g.free.cellarSession&&here().site===1&&!g.free.gardenKitFound){const a=crate(here());if(dist(g.p,a)<15){gardenProp('garden_gloves_01',a[0]-.35,a[1]+.15,.805,.28,.2);gardenProp('watering_can_metal_01',a[0]+.55,a[1]+.18,.12,.58,.5)}}
  if(g.free&&!g.free.cellarSession&&dist(g.p,serviceCover)<20&&visible(...serviceCover,1))mechanicProp('water_manhole_cover',...serviceCover,.144,.68,.2)
@@ -3632,6 +3671,11 @@ function hurtPart(key){return g.free?.injuries?.includes(key)&&!(g.free.kit?.eas
 // The five shared resources keep their old counters for June and legacy saves.
 const patterns={
  cloth:['Clean cloth','Materials',1,0,0,'A salvaged fabric roll for workbench recipes.'],
+ toolPliers:['Workshop pliers','Materials',1,6,0,'Use at a workbench for a faster cloth patch. Each use wears the tool.'],
+ toolSaw:['Hacksaw','Materials',2,4,0,'Use one scrap to repair a damaged metal frame pack at a workbench.'],
+ workHammer:['Work hammer','Materials',2,6,0,'Use to repair Red Pine perimeter faster. Not a combat weapon.'],
+ tirePump:['Tire pump','Materials',1,3,0,'Optional vehicle maintenance tool. Vehicle travel is not yet available.'],
+ safetyCanister:['Workshop safety canister','Materials',2,0,0,'An emergency prop for fitting the optional workshop safety station.'],
  storageCrate:['Plastic storage crate','Materials',2,0,0,'A reusable freestanding crate. Place it as a persistent 12-load storage point.'],
  storageBox:['Cardboard storage box','Materials',1,0,0,'A portable carton. Place it as a persistent 6-load storage point.'],
  gloves:['Garden gloves','Materials',1,6,0,'Durable gardening gloves. Each assisted harvest uses one wear unit and takes fewer minutes.'],
@@ -4297,6 +4341,7 @@ function annexCell(i,j){
   const pts=data.v.map(([x,z,h])=>[...u.world(annexOrigin,x,z),h+.016])
   for(const [a,b,c,col] of data.f)tri(pts[a],pts[b],pts[c],col,1,data===ABSENTAnnexGeometry.deck?MAT.grate:0)
  }
+ const pipe=u.world(annexOrigin,11.72,2.5);garageProp('modular_industrial_pipes_01',...pipe,.03,1.65,0)
  for(const c of d.scatter){
   const [x,z]=u.world(annexOrigin,c.x,c.y)
   box(x,z,.02,.64,.52,.32,0x6c5139);box(x,z,.34,.71,.56,.045,0x856a4c)
@@ -4334,7 +4379,8 @@ function annexMap(b,at){
  let svg='<svg viewBox="0 0 '+d.width+' '+d.height+'" aria-label="Explored annex map" style="display:block;width:100%;height:min(32vh,220px);background:#172427">'
  for(const i of seen){if(d.layout[Math.floor(i/d.width)]?.[i%d.width]==='#')continue;const zone=u.district(i);svg+='<rect x="'+(i%d.width)+'" y="'+Math.floor(i/d.width)+'" width="1" height="1" fill="'+(zoneColors[zone?.id]||'#475951')+'" stroke="#102022" stroke-width=".035"/>'}
  const target=d.scatter.find(c=>c.id===b.annexGuide)
- const path=target&&!b.annexFound?.[target.id]&&ABSENTAnnexNav.routes[at]?.[ABSENTAnnexNav.cacheIds.indexOf(target.id)]
+ const routes=typeof ABSENTAnnexGuideRoutes!=='undefined'?ABSENTAnnexGuideRoutes.routes:ABSENTAnnexNav.routes
+ const path=target&&!b.annexFound?.[target.id]&&routes[at]?.[ABSENTAnnexNav.cacheIds.indexOf(target.id)]
  if(path){
   const p=[at%d.width+.5,Math.floor(at/d.width)+.5,...path]
   let line='M'+p[0]+' '+p[1],known=true
@@ -4739,6 +4785,8 @@ function fieldVerb(){
  if(scouting)return 'Stop'
  const spot=firFocus();if(spot)return spot.label
  const h=firInside(g.p);if(h)return claimed(h)?'Safehouse':'House'
+ if(g.free.garageShutter?.installed&&garageShutterNear())return 'Shutter'
+ if(vehicleNear())return 'Vehicle'
  if(serviceCoverNear())return 'Cover'
  if(atBox())return 'Crate'
  if(juneClose()||canTalk())return 'Talk'
@@ -4751,6 +4799,8 @@ function fieldAction(){
  const spot=firFocus()
  if(spot)return spot.slot?firEntry(spot):startSearch(8+spot.h.id*5+spot.i)
  const h=firInside(g.p);if(h)return houseMenu(h)
+ if(g.free.garageShutter?.installed&&garageShutterNear())return garageShutterMenu()
+ if(vehicleNear())return vehicleMenu()
  if(serviceCoverNear())return serviceCoverMenu()
  if(atBox())return startSearch(-1)
  if(juneClose())return talkJune()
@@ -4792,7 +4842,7 @@ function transfer(from,to,key,back){
 function rummage(i){
  const [name,line,initial]=cupboards[i],box=g.free.stock[i]??={...initial}
  const take=Object.keys(box).filter(k=>box[k]).map(k=>['Take '+goods[k].toLowerCase()+' · '+box[k],()=>transfer(box,g,k,()=>rummage(i))])
- show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>',[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,()=>rummage(i)),...fuelSearchRows(i),...storageFindRows(i),...(i===0||i===2?[['Workbench',()=>workbench(i)]]:[])])
+ show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>',[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,()=>rummage(i)),...fuelSearchRows(i),...storageFindRows(i),...garageFindRows(i),...(i===0||i===2?[['Workbench',()=>workbench(i)]]:[])])
 }
 // Each recipe uses actual carried inputs. The clock advances once per
 // craft and output has one owner. Existing item repairs remain available.
@@ -4802,6 +4852,59 @@ function serviceCoverNear(){return !g.free.cellarSession&&dist(g.p,serviceCover)
 function serviceCoverMenu(){
  const b=g.free,ready=serviceCoverNear()&&shelterQuiet()&&!b.serviceCoverFound
  show('loot','<small>Blackwater · Road services</small><h2>Service cover</h2><p>'+(b.serviceCoverFound?'The small maintenance recess has been searched.':'A loose surface access cover. Check the dry recess for salvage. No new travel route.')+'</p>',[['Resume',play],['Inspect service recess · '+workshopRules.cover.searchMinutes+' min',ready?()=>{if(!serviceCoverNear()||!shelterQuiet()||b.serviceCoverFound)return serviceCoverMenu();advanceField(workshopRules.cover.searchMinutes);b.serviceCoverFound=true;g.scrap+=workshopRules.cover.scrap;g.parts+=workshopRules.cover.parts;fieldLog('Recovered one scrap and one fuse from the service recess.');save();serviceCoverMenu()}:null]])
+}
+const vehiclePoint=[-1.55,-12]
+function vehicleNear(){return !g.free.cellarSession&&dist(g.p,vehiclePoint)<2.65}
+function vehicleMenu(){
+ const b=g.free,m=b.vehicle||{},safe=vehicleNear()&&shelterQuiet(),pump=toolInPack('tirePump'),rows=[['Resume',play]]
+ if(!m.checked)rows.push(['Inspect stranded vehicle · 10 min',safe?()=>{
+  if(!vehicleNear()||!shelterQuiet()||b.vehicle?.checked)return vehicleMenu()
+  advanceField(10);(b.vehicle??={}).checked=true;fieldLog('Checked a stranded vehicle. The tire requires maintenance.');save();vehicleMenu()
+ }:null])
+ else{
+  rows.push(['Salvage loose wheel rim · 12 min',safe&&!m.rimFound?()=>{
+   if(!vehicleNear()||!shelterQuiet()||!b.vehicle?.checked||b.vehicle.rimFound)return vehicleMenu()
+   advanceField(12);b.vehicle.rimFound=true;g.scrap+=2;fieldLog('Salvaged two scrap from the loose vehicle rim.');save();vehicleMenu()
+  }:null])
+  rows.push(['Mark tire serviced · 12 min',safe&&pump&&!m.tireReady?()=>{
+   const tool=toolInPack('tirePump');if(!vehicleNear()||!shelterQuiet()||!tool||!b.vehicle?.checked||b.vehicle.tireReady)return vehicleMenu()
+   tool.left--;advanceField(12);b.vehicle.tireReady=true;fieldLog('Marked the stranded sedan tire ready for future vehicle work.');save();vehicleMenu()
+  }:null])
+ }
+ show('gear','<small>Blackwater · Stranded sedan</small><h2>Vehicle inspection</h2><p>'+(m.checked?'Checked · tire '+(m.tireReady?'serviced':'needs work'):'Not checked')+' · Rim '+(m.rimFound?'salvaged':'present')+'</p><p>This is the maintenance foundation. Vehicles are not drivable yet; existing travel is unchanged.</p>',rows)
+}
+function garageShutterNear(){return !g.free.cellarSession&&Math.hypot(g.p[0]-8,g.p[1]-11.19)<1.85}
+function shutterPathOccupied(){return [g,...g.foes].some(f=>f.hp&&Math.abs(f.p[0]-8)<1.47&&Math.abs(f.p[1]-11.19)<.48)}
+function garageShutterMenu(){
+ const b=g.free,s=b.garageShutter||{},near=nearby()===2||garageShutterNear(),safe=near&&shelterQuiet(),rows=[['Resume',play]]
+ if(!s.installed)rows.push(['Fit garage shutter · 2 scrap + 1 fuse · 20 min',safe&&g.scrap>=2&&g.parts?()=>{
+  if(!(nearby()===2||garageShutterNear())||!shelterQuiet()||g.scrap<2||g.parts<1||b.garageShutter?.installed)return garageShutterMenu()
+  g.scrap-=2;g.parts--;advanceField(20);b.garageShutter={installed:true,closed:false};fieldLog('Fitted a garage shutter. It is open.');save();garageShutterMenu()
+ }:null])
+ else rows.push([s.closed?'Raise shutter':shutterPathOccupied()?'Step clear of threshold':'Lower shutter',garageShutterNear()&&safe&&(s.closed||!shutterPathOccupied())?()=>{
+  if(!garageShutterNear()||!shelterQuiet()||!b.garageShutter?.installed||(!s.closed&&shutterPathOccupied()))return garageShutterMenu()
+  s.closed=!s.closed;advanceField(1);fieldLog(s.closed?'Lowered the garage shutter.':'Raised the garage shutter.');save();garageShutterMenu()
+ }:null])
+ if(nearby()===2)rows.push(['Back to parts bench',()=>rummage(2)])
+ show('gear','<small>Four Corners · Garage barrier</small><h2>Roller shutter</h2><p>'+(s.installed?s.closed?'Closed · blocks passage and sight':'Open':'Not installed')+'</p><p>A lowered shutter closes the existing garage doorway. Raise it from either side; never close it on an occupied threshold.</p>',rows)
+}
+function toolInPack(type){return kitIds('pack').map(id=>g.free.kit.items[id]).find(o=>o.type===type&&o.left>0)}
+function garageFindRows(i){
+ const b=g.free,rows=[],safe=nearby()===i&&shelterQuiet()
+ if(i===2){
+  if(!b.garageToolsFound)rows.push(['Search small tool drawer · 12 min',safe?()=>{
+   if(nearby()!==2||!shelterQuiet()||b.garageToolsFound)return rummage(2)
+   advanceField(12);b.garageToolsFound=true
+   for(const [id,type] of [['garagePliers','toolPliers'],['garageSaw','toolSaw'],['garagePump','tirePump']])b.kit.items[id]={type,place:'pack',left:patterns[type][3]}
+   recalcKit();fieldLog('Recovered pliers, a hacksaw and a tire pump.');save();rummage(2)
+  }:null])
+  rows.push(['Garage shutter · '+(b.garageShutter?.installed?b.garageShutter.closed?'Closed':'Open':'Not fitted'),garageShutterMenu])
+ }
+ if(i===1&&!b.safetyCanisterFound)rows.push(['Take workshop safety canister · 8 min',safe?()=>{
+  if(nearby()!==1||!shelterQuiet()||b.safetyCanisterFound)return rummage(1)
+  advanceField(8);b.safetyCanisterFound=true;b.kit.items.clinicCanister={type:'safetyCanister',place:'pack',left:0};recalcKit();save();rummage(1)
+ }:null])
+ return rows
 }
 function storageFindRows(i){
  const types={2:'storageCrate',7:'storageBox'},type=types[i],b=g.free
@@ -4836,9 +4939,18 @@ function mechMenu(){
  else if(left)rows.push(['Stop generator · discard remaining run',safeHere?()=>{if(!mechAccess()||!powerLeft())return mechMenu();own().until=b.minutes;fieldLog('Stopped the workshop generator.');save();mechMenu()}:null])
  else rows.push(['Start generator · 1 sealed fuel can · '+gen.runMinutes+' min',safeHere&&fuel.length?()=>{
   const id=fuelIds()[0];if(!mechAccess()||!b.mech?.installed||powerLeft()||!id)return mechMenu()
-  delete b.kit.items[id];recalcKit();advanceField(gen.startupMinutes);own().until=b.minutes+gen.runMinutes;pulse();g.noise=gen.startupNoise;fieldLog('The portable generator started loudly. Workshop power lasts '+gen.runMinutes+' minutes.');save();mechMenu()
+  delete b.kit.items[id];recalcKit();advanceField(gen.startupMinutes);own().until=b.minutes+gen.runMinutes;pulse();g.noise=own().quietReady?2:gen.startupNoise;delete own().quietReady;fieldLog('The portable generator started loudly. Workshop power lasts '+gen.runMinutes+' minutes.');save();mechMenu()
  }:null])
  if(m.installed){
+  const canister=kitIds('pack').find(id=>b.kit.items[id].type==='safetyCanister')
+  if(!m.safetyCanister)rows.push(['Fit workshop safety canister',safeHere&&canister?()=>{
+   const id=kitIds('pack').find(id=>b.kit.items[id].type==='safetyCanister');if(!mechAccess()||!b.mech?.installed||own().safetyCanister||!id)return mechMenu()
+   delete b.kit.items[id];own().safetyCanister=true;recalcKit();fieldLog('Installed the emergency canister at the workshop.');save();mechMenu()
+  }:null])
+  else rows.push(['Quiet workshop service · 1 scrap · 10 min',safeHere&&!left&&!m.quietReady&&g.scrap?()=>{
+   if(!mechAccess()||!own().safetyCanister||powerLeft()||own().quietReady||g.scrap<1)return mechMenu()
+   g.scrap--;advanceField(10);own().quietReady=true;fieldLog('Serviced the workshop. The next startup will be quieter.');save();mechMenu()
+  }:null])
   for(const id of kitIds('pack')){
    const o=b.kit.items[id],p=patterns[o.type]
    if(p[1]!=='Weapon'||o.left>=p[3])continue
@@ -4883,6 +4995,18 @@ function workbench(i){
   rows.push(['Patch '+p[0].toLowerCase()+' · 1 cloth · 10 min',benchAccess(i)&&clothIds().length?()=>{
    if(!benchAccess(i)||!clothIds().length||k.items[id]?.place!=='pack'||o.left>=p[3])return workbench(i)
    spend(1);advanceField(10);o.left=Math.min(p[3],o.left+Math.ceil(p[3]/2));fieldLog('Workbench · Patched '+p[0].toLowerCase()+'.');save();workbench(i)
+  }:null])
+ }
+ for(const id of kitIds('pack')){
+  const o=k.items[id],p=patterns[o.type],pliers=toolInPack('toolPliers'),saw=toolInPack('toolSaw')
+  if(o.left>=p[3])continue
+  if(pliers&&['satchel','daypack','frame','coat'].includes(o.type))rows.push(['Clamp patch '+p[0].toLowerCase()+' · 1 cloth · 5 min',benchAccess(i)&&clothIds().length?()=>{
+   const t=toolInPack('toolPliers');if(!benchAccess(i)||!t||!clothIds().length||k.items[id]?.place!=='pack'||o.left>=p[3])return workbench(i)
+   spend(1);t.left--;advanceField(5);o.left=Math.min(p[3],o.left+Math.ceil(p[3]/2));save();workbench(i)
+  }:null])
+  if(saw&&o.type==='frame')rows.push(['Saw-cut frame brace · 1 scrap · 15 min',benchAccess(i)&&g.scrap?()=>{
+   const t=toolInPack('toolSaw');if(!benchAccess(i)||!t||!g.scrap||k.items[id]?.place!=='pack'||o.left>=p[3])return workbench(i)
+   g.scrap--;t.left--;advanceField(15);o.left=Math.min(p[3],o.left+Math.ceil(p[3]/2));save();workbench(i)
   }:null])
  }
  show('gear','<small>'+points[i][2]+' · '+loadText()+'</small><h2>Workbench</h2><p>Cloth '+clothIds().length+' · Scrap '+g.scrap+' · Water '+g.water+'</p><p>'+(benchAccess(i)?'Craft from carried resources. Patch damaged packs and coats. The world clock advances while you work.':'Reach the bench and clear nearby danger first.')+'</p>',rows)
@@ -4967,12 +5091,20 @@ function trailCache(o){
  if(i===8)buttons.push(['Fishing pool · '+fishingLeft()+' fish',()=>fishingMenu(o)])
  if(i===1)buttons.push(['Orchard harvest · '+orchardLeft()+' ripe',()=>orchardMenu(o)])
  if(i===1)buttons.push(['Wildlife tracks',()=>wildlifeMenu(o)])
+ if(i===5)buttons.push(['Abandoned freight cart',()=>freightCartMenu(o)])
  const scroll=mode==='trail'?ui.firstElementChild?.scrollTop:0
  show('trail','<small>'+title+' · Pack '+loadUnits()+'/'+kitCapacity()+''+(heavy()?' · Heavy':'')+'</small><h2>False bottom</h2><p>'+line+'</p><p>Stored · '+inventory(c.bag)+'</p>',buttons)
  if(scroll)ui.firstElementChild.scrollTop=scroll
 }
 // Limited daily ripe fruit adds a repeatable food source without
 // refreshing the original finite crate or altering its visitor.
+function freightCartMenu(o){
+ const b=g.free,safe=here().site===5&&dist(g.p,crate(here()))<2.35&&shelterQuiet()
+ show('loot','<small>Ash Freight · Work supplies</small><h2>Abandoned freight cart</h2><p>'+(b.freightCartFound?'Picked clean.':'A parked industrial cart has a small fixed supply of repair materials.')+'</p>',[['Back to crate',()=>trailCache(o)],['Search freight cart · 12 min',safe&&!b.freightCartFound?()=>{
+  if(here().site!==5||dist(g.p,crate(here()))>=2.35||!shelterQuiet()||b.freightCartFound)return freightCartMenu(o)
+  advanceField(12);b.freightCartFound=true;g.scrap+=2;b.kit.items.freightHammer={type:'workHammer',place:'pack',left:6};recalcKit();save();freightCartMenu(o)
+ }:null]])
+}
 function orchardLeft(){
  const h=g.free.harvest
  return Math.max(0,3-(h?.day===dayNumber()?h.taken:0))
@@ -5493,7 +5625,8 @@ function securityNight(){
  const b=g.free,sec=b.security,day=dayNumber()
  if(!sec||sec.lastNight===day)return
  sec.lastNight=day
- const loss=Math.max(0,1+(rainfall(b.minutes)>.70?1:0)-(guardReady(b)?1:0)-tidyBonus(b,day))
+ let loss=Math.max(0,1+(rainfall(b.minutes)>.70?1:0)-(guardReady(b)?1:0)-tidyBonus(b,day))
+ if(loss&&sec.fence?.condition>0){sec.fence.condition--;loss--;fieldLog('The reinforced fence absorbed one level of night pressure.')}
  sec.condition=Math.max(0,sec.condition-loss)
  sec.report=loss?'Night pressure wore the perimeter down to '+sec.condition+'/3.':'The watch held. No perimeter wear tonight.'
  fieldLog(sec.report)
@@ -5512,6 +5645,18 @@ function securityMenu(){
    g.scrap--;advanceField(15);sec.condition=Math.min(3,sec.condition+1);fieldLog('You repaired one level of perimeter condition.');save();securityMenu()
   }:null],['Inspect perimeter',access?securityInspect:null])
   if(b.len&&!b.len.arrives)rows.push(['Discuss watch duty',access?dutyConversation:null])
+  if(!sec.fence)rows.push(['Fit reinforced fence panel · 2 scrap · 30 min',access&&g.scrap>=2?()=>{
+   if(!securityAccess()||sec.fence||g.scrap<2)return securityMenu()
+   g.scrap-=2;advanceField(30);sec.fence={condition:2};save();securityMenu()
+  }:null])
+  else rows.push(['Repair fence · 1 scrap · 15 min · '+sec.fence.condition+'/2',access&&g.scrap&&sec.fence.condition<2?()=>{
+   if(!securityAccess()||g.scrap<1||sec.fence.condition>=2)return securityMenu()
+   g.scrap--;advanceField(15);sec.fence.condition=Math.min(2,sec.fence.condition+1);save();securityMenu()
+  }:null])
+  if(toolInPack('workHammer'))rows.push(['Work hammer perimeter repair · 1 scrap · 5 min',access&&sec.condition<3&&g.scrap?()=>{
+   const tool=toolInPack('workHammer');if(!securityAccess()||!tool||g.scrap<1||sec.condition>=3)return securityMenu()
+   g.scrap--;tool.left--;advanceField(5);sec.condition=Math.min(3,sec.condition+1);save();securityMenu()
+  }:null])
  }
  show('rounds','<small>Red Pine · Safety</small><h2>Perimeter watch</h2><p>'+securityStatus(b)+(sec?.report?'<br>'+sec.report:'')+'</p><p>A maintained watch post keeps newly arriving patrols farther from the diner. It never stops infected walking inside. At 22:00 weather and pressure wear it down; a fed resident assigned to the watch counters one level of wear and repairs with spare shared scrap at breakfast.</p><p>Pack '+g.scrap+' scrap · Locker '+b.store.scrap+' scrap</p>',rows)
 }
@@ -5649,7 +5794,9 @@ function counterItems(i,x,z){
   const px=a-.48+j*.265
   houseItem('aid',px,b,1.244,.22,.32,.121)
  }
+ if(i===1&&!g.free.safetyCanisterFound)garageProp('korean_fire_extinguisher_01',x+2.18,z-1.48,.22,.62,0)
  if(i===2){
+  if(!g.free.garageToolsFound){garageProp('pliers',x-.28,z-1.90,1.25,.22,0);garageProp('rusted_hacksaw',x+.05,z-1.83,1.25,.35,.3);garageProp('tire_pump',x+2.12,z-.48,.18,.62,.2)}
   mechanicProp('metal_toolbox',x+.55,z-1.98,1.245,.36,.2)
   if(!g.free.mech?.fuelFound?.[2])mechanicProp('metal_jerrycan',x+.95,z-1.98,1.245,.345,0)
   if(!g.free.storageFinds?.[2])storageProp('storageCrate',x+2.13,z-.7,.19,.53)
@@ -5675,6 +5822,9 @@ function dinerProps(){
   comfortProp('pot_enamel_01',-5.91,-9.24,1.10,.38,.4)
   comfortProp('vintage_electric_kettle',-6.35,-9.94,1.25,.28,.5)
  }
+ if(b.mech?.safetyCanister)garageProp('korean_fire_extinguisher_01',-10.25,-4.65,.14,.58,0)
+ if(b.security?.fence)garageFitted('modular_chainlink_fence',-9.7,-4.53,.14,1.08,.08,1.15,0)
+ if(toolInPack('workHammer')&&dist(g.p,[-8,-8])<4)garageProp('cross_pein_hammer',-6.50,-9.91,1.25,.31,.3)
  if(b.mech?.installed){
   // Fixed decorative footprints against the existing west counter/wall.
   mechanicProp('portable_generator',-10.35,-4.02,.12,.78,Math.PI/2)

@@ -452,3 +452,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.44 community comfort and household survival
 - Optional waste management, stock-accounted powered cooking/water preparation, practical wet-weather footwear and original safehouse rest.
 - Real source-derived comfort models; local static-index parity/CPU benchmark uses actual generated blocks without replacing existing collision.
+
+### 0.45 practical roadwork and defensive foundation
+- Finite actual repair tools and garage parts, abstract saved vehicle condition, freight cart salvage, optional reinforced fence wear and a player-operable native collision shutter.
+- Native route simplification and independent PathFinding/SAT verification. Vehicle driving remains planned, not claimed by this pass.

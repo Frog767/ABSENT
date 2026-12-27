@@ -1,0 +1,12 @@
+Ten individually authored original Poly Haven CC0 models. Selected original module nodes used for chainlink, pipe and shutter, not the unrelated variant selection. https://polyhaven.com/license. Exact source files, MD5, authors and credits tools/garage/source-metadata.json.
+pliers by PierreB3D — https://polyhaven.com/a/pliers
+rusted_hacksaw by Dabou Master — https://polyhaven.com/a/rusted_hacksaw
+cross_pein_hammer by Tics — https://polyhaven.com/a/cross_pein_hammer
+tire_pump by Garrison Gager — https://polyhaven.com/a/tire_pump
+rusted_wheel_rim_01 by John Hutcheson — https://polyhaven.com/a/rusted_wheel_rim_01
+industrial_storage_cart by Jule Bielitz — https://polyhaven.com/a/industrial_storage_cart
+modular_chainlink_fence by James Ray Cock, Amal Kumar — https://polyhaven.com/a/modular_chainlink_fence
+rollershutter_door by MP — https://polyhaven.com/a/rollershutter_door
+modular_industrial_pipes_01 by Jorge Camacho — https://polyhaven.com/a/modular_industrial_pipes_01
+korean_fire_extinguisher_01 by UM JOORIN — https://polyhaven.com/a/korean_fire_extinguisher_01
+Actual CC0 chainlink wire opacity source (original 1K PNG): tools/garage/wire-alpha-source.json. This derivative is a 128×128 grayscale mask derived from verified source data (original 16-bit values scaled before downsampling); wire material uses the original transparency shape, not an opaque plane.
