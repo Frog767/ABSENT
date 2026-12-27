@@ -2261,3 +2261,25 @@ run(`{
  menu()
 }`)
 console.log('Fragile Trust: shortages, warning, full breakfast recovery, departure, reload, cooldown and re-invitation passed')
+
+run(`{
+ const story=JSON.stringify(read())
+ create(true);start(true);g.foes=[];g.p=[-8,-7.1]
+ const b=g.free;b.len={arrives:b.minutes+90,work:true}
+ if(lenAtHome())throw Error('resident drawn before arrival')
+ advanceField(90)
+ if(!lenAtHome()||visiting(8)||!clear(...lenAtHome().p))throw Error('resident home position')
+ b.len.day=dayNumber();b.len.done='Planted cress';b.bed={crop:'cress',stage:0}
+ for(let t=480;t<=570;t++){
+  b.minutes=t
+  const p=lenAtHome()
+  if(!p||!clear(...p.p)||!Number.isFinite(p.angle))throw Error('unsafe work pose '+t)
+ }
+ b.minutes=480;save();menu();actions[0]()
+ if(!lenAtHome()||visiting(8))throw Error('resident reload')
+ g.p=[500,500];if(lenAtHome())throw Error('home rendering far away')
+ g.p=[-8,-7.1];delete g.free.len
+ if(lenAtHome()||JSON.stringify(read())!==story)throw Error('departure or story isolation')
+ menu()
+}`)
+console.log('Home Faces: persistent home presence, garden route, clear ground, distant culling and no duplicate visitor passed')

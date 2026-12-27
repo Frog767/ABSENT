@@ -1,0 +1,78 @@
+// Optional dev-only dependencies, installed outside the game.
+// Set ABSENT_BROWSER_DEPS to the directory containing node_modules.
+const path=require('path');
+const dep=name=>require(require.resolve(name,{paths:[process.env.ABSENT_BROWSER_DEPS||__dirname]}));
+const chromium=dep('@sparticuz/chromium').default;
+const {chromium:pw}=dep('playwright-core');
+const http=require('http'),fs=require('fs'),assert=require('assert');
+const root=path.resolve(process.argv[2]||__dirname);
+const mime={'.html':'text/html','.js':'application/javascript','.png':'image/png','.svg':'image/svg+xml','.mp3':'audio/mpeg','.webmanifest':'application/manifest+json'};
+const server=http.createServer((req,res)=>{
+ const pathname=new URL(req.url,'http://localhost').pathname;
+ const f=path.join(root,pathname.replace(/^\/ABSENT\//,'')||'index.html');
+ if(!f.startsWith(root+'/')||!fs.existsSync(f)||fs.statSync(f).isDirectory()){res.writeHead(404);return res.end()}
+ res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res);
+});
+(async()=>{
+ await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
+ let b;
+ try{
+  b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args.filter(s=>!['--disable-web-security','--allow-running-insecure-content'].includes(s)),headless:true,timeout:30000});
+  const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,serviceWorkers:'allow'});
+  const p=await ctx.newPage(),errors=[];
+  p.on('pageerror',e=>{errors.push(e.message);console.error('pageerror',e.message)});
+  const url='http://127.0.0.1:'+server.address().port+'/ABSENT/';
+  const button=label=>p.getByRole('button',{name:label});
+  const tap=async(label)=>{await button(label).tap({timeout:15000});};
+  const state=()=>p.evaluate(()=>({mode,position:g?.p?.slice(),quiet:g?.quiet,stick:{id:stick.id,x:stick.x,y:stick.y},third,food:g?.food,breakfast:g?.free?.rations?.enabled,stamina:g?.stam}));
+  await p.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
+  await button('New survival').waitFor();
+  await p.waitForFunction(()=>document.querySelector('#offline')?.innerText==='Ready offline',{},{timeout:45000});
+  console.log('engine',await p.evaluate(()=>({ua:navigator.userAgent,renderer:gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL),touch:navigator.maxTouchPoints,canvas:[W.width,W.height]})));
+  await tap('New survival');await tap('Move in');await p.waitForFunction(()=>mode==='play');
+  assert.equal((await state()).third,false);
+  if(process.env.ABSENT_SCREENSHOTS)await p.screenshot({path:path.join(process.env.ABSENT_SCREENSHOTS,'absent-portrait.png'),timeout:30000});
+  // Start at the diner. Change a persistent setting through real touch controls.
+  await tap(/Diner/);await tap(/Shared table/);await tap('Start shared breakfast');
+  assert.equal((await state()).breakfast,true);
+  await tap('Back to diner');await tap('Step away');
+  const client=await ctx.newCDPSession(p),s=await p.locator('#stick').boundingBox(),c={x:s.x+s.width/2,y:s.y+s.height/2,id:1};
+  const before=await state();
+  const send=(type,touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints});
+  await send('touchStart',[c]);await send('touchMove',[{...c,x:c.x+s.width*.35}]);
+  await p.waitForTimeout(700);
+  const step=await state();
+  assert(Math.hypot(step.position[0]-before.position[0],step.position[1]-before.position[1])>.05,'joystick did not move');
+  const stance=await p.locator('#stance').boundingBox(),q={x:stance.x+stance.width/2,y:stance.y+stance.height/2,id:2};
+  await send('touchStart',[{...c,x:c.x+s.width*.35},q]);
+  await p.waitForTimeout(200);
+  const both=await state();assert.notEqual(both.quiet,before.quiet,'simultaneous stance failed');assert.notEqual(both.stick.id,null,'second control released joystick');
+  await send('touchEnd',[{...c,x:c.x+s.width*.35}]);await send('touchEnd',[]);
+  await p.waitForTimeout(200);
+  assert.equal((await state()).stick.id,null);
+  await tap('Pack');assert.equal((await state()).mode,'pack');await tap('Resume');assert.equal((await state()).mode,'play');
+  await p.setViewportSize({width:844,height:390});await p.waitForTimeout(300);
+  assert.equal((await state()).stick.id,null);
+  const bounds=await p.evaluate(()=>[...document.querySelectorAll('.pause button,.bar button:not([hidden])')].map(el=>{let r=el.getBoundingClientRect();return [el.textContent,r.left,r.top,r.right,r.bottom]}));
+  console.log('landscape controls',bounds);
+  assert(bounds.every(r=>r[1]>=0&&r[2]>=0&&r[3]<=844&&r[4]<=390),'landscape HUD clipping');
+  await tap('View');assert.equal((await state()).third,true);
+  if(process.env.ABSENT_SCREENSHOTS)await p.screenshot({path:path.join(process.env.ABSENT_SCREENSHOTS,'absent-landscape.png'),timeout:30000});
+  await tap('Pack');await tap('Save and exit');await p.waitForFunction(()=>mode==='menu');
+  await p.reload({waitUntil:'domcontentloaded'});await tap(/Continue survival/);
+  assert.equal((await state()).breakfast,true);
+  await tap('Pack');await tap('Save and exit');
+  await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:20000});
+  await ctx.setOffline(true);await p.reload({waitUntil:'domcontentloaded',timeout:30000});await tap(/Continue survival/);
+  assert.equal((await state()).breakfast,true);
+  // This second phase is an isolated fixture, not a user save: test the
+  // recruited model against the real renderer at the diner.
+  await p.evaluate(()=>{g.p=[-8,-7.1];g.free.len={work:true,day:dayNumber(),food:true,water:true,done:'Planted cress'};g.free.bed={crop:'cress',stage:0};g.free.minutes=500;save();play()});
+  await p.waitForFunction(()=>lenAtHome()!==null);
+  assert.equal(await p.evaluate(()=>visiting(8)),false);
+  await p.waitForTimeout(300);
+  if(process.env.ABSENT_SCREENSHOTS)await p.screenshot({path:path.join(process.env.ABSENT_SCREENSHOTS,'absent-resident.png'),timeout:30000});
+  assert.equal(errors.length,0,errors.join('; '));
+  console.log('PASS actual WebGL, mobile touch, simultaneous stance, pack, orientation, view, save/reload and offline Continue',await state());
+ }finally{if(b)await b.close();server.close()}
+})().catch(e=>{console.error(e);process.exit(1)})

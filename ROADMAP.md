@@ -342,3 +342,8 @@ The deterministic seven-day established-community simulation starts with finite 
 ## 0.21 · Fragile Trust
 
 Len has a persistent shortage streak, warning, offscreen departure, recovery after a full meal and water, and a brief re-recruitment cooldown. The departure is a soft consequence, not a permanent loss of the original deal or cache. The original visitor rotation resumes only after he reaches Coldwater. Tests cover reloading, skipped days, re-entry and warning reset.
+
+
+## 0.22 · Home Faces
+
+A persistent recruited resident has a visible home routine derived from the existing ledger, including the garden path and a home idle pose. No extra saved NPC state or duplication, and the story stays unchanged. Add a repeatable actual Chromium mobile-emulation smoke test with WebGL software rendering, touch joystick and simultaneous stance, portrait/landscape, Pack, view switch, diner setting, save/reload and offline Continue. This is not physical iPhone testing.

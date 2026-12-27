@@ -1,4 +1,4 @@
-# ABSENT 0.21 · Fragile Trust
+# ABSENT 0.22 · Home Faces
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -27,6 +27,10 @@ Start at Red Pine Diner. You can stay with June or go straight out into the coun
 - One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
 - Robin can inherit the pack once. You can continue for as many days as you survive. Needs slow stamina recovery, reduce maximum stamina and walking/running speed at severe levels, and prevent sleep when supplies are too low. Hunger alone cannot end a run.
 
+## Home Faces
+
+Len is now visible at Red Pine after arriving and disappears from home when he leaves. On a successful garden-work morning he walks along the diner doorway to the tray and returns; otherwise he idles inside. His visual routine uses the same saved arrival, work and departure state, so reloading or travelling cannot duplicate him. The diner Community panel remains the way to manage his assignment. Short landscape touch buttons are at least 44 CSS pixels tall.
+
 ## Fragile Trust
 
 Len tracks consecutive incomplete breakfasts. He skips work if hungry or thirsty, warns you after the third incomplete day, and leaves for Coldwater after a fourth. A full breakfast resets the streak. Check the community panel, pack, journal and time preview before skipping time. If he leaves, his travel takes 90 minutes and he returns to the normal visitor rotation; he will consider another invitation after two game days. His existing trade and cache remain. No resident is duplicated or permanently deleted.
@@ -49,7 +53,7 @@ At **Map → County → Orchard**, open the searched crate's false bottom and se
 
 ## A Second Bed
 
-Help Len at Coldwater, then offer him a bed when the coast is clear. He walks to Red Pine in 90 game minutes and leaves the rotating visitor schedule while recruited. The original deal and trail cache stay intact. At the diner open **Community** to check his arrival, breakfast and garden assignment or ask him to leave. He takes one meal and one bottle daily at 08:00, after June's breakfast and before her morning run, never from your pack. If fed and assigned to the garden, he plants cress in an empty tray, waters a dry crop with spare locker water, or seals two ripe portions with spare scrap. He does one job a day and keeps the last water and scrap for other needs. If short on food or water, he rests. Recruitment, travel, assignment and ration history survive a reload. Len currently works offscreen.
+Help Len at Coldwater, then offer him a bed when the coast is clear. He walks to Red Pine in 90 game minutes and leaves the rotating visitor schedule while recruited. The original deal and trail cache stay intact. At the diner open **Community** to check his arrival, breakfast and garden assignment or ask him to leave. He takes one meal and one bottle daily at 08:00, after June's breakfast and before her morning run, never from your pack. If fed and assigned to the garden, he plants cress in an empty tray, waters a dry crop with spare locker water, or seals two ripe portions with spare scrap. He does one job a day and keeps the last water and scrap for other needs. If short on food or water, he rests. Recruitment, travel, assignment and ration history survive a reload. Len appears at the diner after his arrival; see Home Faces.
 
 ## Supply Board
 
@@ -259,3 +263,8 @@ Upload the extracted files to the root of the chosen repository, keeping index.h
 The single HTML entry point contains styles, procedural geometry, GLSL shaders, narrative state, movement, sound and input. Run `node test.cjs` from this folder for eight story combinations, travel, reload, shelter, death and all three Last Stop outcomes. Survival tests cover local stock, June’s delayed return, the filter, sleep, noise, interrupted searches and isolated saves. Group tests cover three infected entering or leaving all four buildings at three frame rates. Further checks cover visitor rotation, revisits after midnight, saved deals, dawn and dusk, cabinet stock, terrain buffer reuse and interaction visibility at three camera distances. Additional checks cover the skeleton, attack reach, stamina, visibility, walls and drill save isolation. The footwork tests include a 120 ms lead between steering and dodging, queued counters in both camera modes, and infected finding their way back through the diner entrance after a search. Field Kit tests cover simultaneous zoom and steering, cancelled gestures, targeted treatment, legacy health and succession. Safehouse checks cover both addresses, cancelled claims, danger before sleep, capacity, persistent storage, 80 walks through different room layouts and 24 pursuit cases. Run `node test-offline.cjs` with Node 20 or newer to check cache isolation, HTML refresh and byte requests against all 29 local MP3 files. The test harness simulates pointer input and stubs browser, speech and rendering APIs. Test in real browsers before a public release, especially mobile Safari, small-screen controls, WebGL availability, storage, sound and performance.
 
 ROADMAP.md tracks the full 73 selections. The optional story covers two short chapters around a crossroads and a bus turnout. The infected encounter uses evasion and a shove. The cast uses 29 bundled MP3s generated with Kokoro-82M v1.0 through kokoro-onnx. June, Ellis, Dad and Nora have voiced lines. Replay and mute are available in dialogue. Device speech is a fallback if a clip cannot play. Narration and player choices remain text. No account, cloud save, multiplayer or external reporting is active.
+
+
+### Optional rendered browser smoke test
+
+Use Node 24+ on Linux. In a separate temporary directory, install dev-only pinned packages `npm install --no-audit --no-fund --ignore-scripts @sparticuz/chromium@158.0.1 playwright-core@1.66.1`. Run `ABSENT_BROWSER_DEPS=/path/to/that/directory node test-browser.cjs` from the repository. Optional `ABSENT_SCREENSHOTS` points to an existing output folder. The test starts an isolated loopback server/context, checks software WebGL, real emulated touch input, orientation, saved settings and offline Continue; it never touches a player's browser saves or requires a paid runner. Chromium emulation does not establish physical iPhone performance.
