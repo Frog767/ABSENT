@@ -1,4 +1,4 @@
-# ABSENT 1.32 · Supply Ledger
+# ABSENT 1.33 · Pack Goals
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -809,3 +809,7 @@ The county player's clothing now visibly darkens in three actual saved wetness b
 ## 1.32 · Supply Ledger
 
 Map and Pack now offer a read-only Supply ledger for actual saved supplies: the shared locker, fresh/cold shelves, searched town cupboards, searched county building fixtures, searched Fir Street furniture, real hidden compartments and opened red bags, the actual sedan trunk and placed bundles/containers. Filter by meals, clean water, dressings, scrap, fuses or individually stored items. Each location lists only its recorded current contents, distance and total matching quantities, excluding your carried pack, unsearched stock and gifts not owned by you. Choose a location to inspect actual stock and mark its storage or building entrance on the compass and local walking route. The marked sedan follows its saved parking location, and an underground bundle has no surface waypoint. The waypoint survives travel and offline saves and can be cleared from Map or Journal. Nothing can be collected remotely; a recorded location is not proof of safety. Legacy survival remains unchanged.
+
+## 1.33 · Pack Goals
+
+Set optional minimum carried amounts for the five original resources (tinned meals, clean water, dressings, scrap and fuses) through Pack → More → Pack goals or the Supply ledger. The targets compare against the actual carried counters, not shared locker contents or fresh individual food. A shortfall shows the exact remaining amount and a link to known actual sources filtered by that resource; the target updates as the player takes, eats, drinks or stores supplies. Targets can be turned off individually and are saved locally. Nothing is reserved, collected, discarded or generated automatically, and the existing weight and survival rules remain unchanged.

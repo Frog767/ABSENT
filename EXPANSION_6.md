@@ -221,6 +221,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 166 | Actual saved storage/building entrance waypoint with checked short walking route, live sedan parking location and explicit clearing, persists through travel and offline | `src/game-core.js` markSupplyLocation, supplyWaypoint, clearSupplyBearing | Native actual entrance, moving car and persistence; mobile travel and offline waypoint | Original native implementation, 1.32 |
 | 167 | Direct Map and Pack ledger links and real local record scope preserve existing transfers, travel and legacy modes; never remotely create or collect stock | `src/game-core.js` map, county, fieldPack, supplyLedgerMenu | Native no remote transfer and legacy isolation; actual mobile map navigation | Original native implementation, 1.32 |
 
+| 168 | Optional saved pack goals use exact carried resource counters and validated minimums, with real live missing quantities and no ownership mutation | `src/game-core.js` packGoalValue, packGoalFacts, packGoalSetMenu | Native exact goals and resource non-mutation; actual mobile target setting | Original native implementation, 1.33 |
+| 169 | Missing-resource goals link to the actual supply ledger filtered by that resource, displaying true known stock and carried shortfall without remotely collecting anything | `src/game-core.js` packGoalsMenu, supplyLedgerMenu | Native exact existing aggregate and filter; actual mobile known source lookup | Original native implementation, 1.33 |
+| 170 | Compact Pack and ledger entry points, live completion and per-resource reset, with saved offline preferences and unchanged legacy modes | `src/game-core.js` packGoalStatus, fieldPack, packGoalsLayout | Native completion, reset and saved state; actual mobile offline | Original native implementation, 1.33 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

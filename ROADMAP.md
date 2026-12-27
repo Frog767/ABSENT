@@ -916,3 +916,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Resource filters, aggregate matching quantities, nearest recorded locations and scoped details.
 - [x] Actual persistent location waypoint, existing safe local path, moving sedan and explicit clear.
 - [x] Map/Pack integration, no unsearched reveal or remote transfer, legacy unchanged.
+
+### 1.33 Pack Goals
+- [x] Optional saved carried resource targets, exact real current amount and missing count.
+- [x] Actual known-source lookup in supply ledger for the selected missing resource; no transfer.
+- [x] Compact Pack/ledger entry points, immediate target completion and individual reset, legacy unchanged.

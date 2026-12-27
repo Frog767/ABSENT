@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1320-1'
+const ABSENT_BUILD_ID='1330-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1475,7 +1475,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.32 · SUPPLY LEDGER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.33 · PACK GOALS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -4006,14 +4006,53 @@ function supplyLocationMenu(id,filter,back){
  const content=row.items.map(o=>'<p>'+safe(o.name)+(o.spoiled?' · Spoiled':'')+'</p>').join('')
  show('county','<small>Known storage · Current record</small><h2>'+safe(row.label)+'</h2><p>'+inventory(row.amounts)+'</p>'+(content||'')+'<p>Recorded supplies only. No remote collection, and a waypoint is not proof of safe access. '+(row.p?'Mark the actual storage or its building entrance.':'This underground bundle has no surface waypoint.')+'</p>',[['Back to ledger',again],['Mark supply location',row.p?()=>markSupplyLocation(row):null]])
 }
+// Optional carried-resource goals are a read-only planning aid, not a
+// reservation or transfer. They never change any stock or weight.
+function packGoalValue(key,b=g.free){
+ const n=b?.packGoals?.[key]
+ return Object.hasOwn(goods,key)&&Number.isInteger(n)&&n>=0&&n<=20?n:0
+}
+function packGoalFacts(b=g.free){
+ return Object.keys(goods).map(key=>{const target=packGoalValue(key,b),raw=Number(g[key]),carried=Number.isFinite(raw)?Math.max(0,Math.floor(raw)):0
+ return {key,target,carried,missing:Math.max(0,target-carried)}})
+}
+function packGoalStatus(){
+ const active=packGoalFacts().filter(q=>q.target)
+ return active.length?active.filter(q=>!q.missing).length+'/'+active.length+' met':'Off'
+}
+function packGoalSetMenu(key,back){
+ if(!isCountySandbox()||!Object.hasOwn(goods,key))return packGoalsMenu(back)
+ const owner=g,b=g.free,active=packGoalValue(key,b),q=packGoalFacts(b).find(q=>q.key===key)
+ show('pack','<small>Pack goals · Planning only</small><h2>Set '+goods[key].toLowerCase()+' target</h2><p>Currently carried '+q.carried+' · Target '+(active||'Off')+'. Choose a minimum carried amount, not an automatic collection.</p>',[
+  ['Back to pack goals',()=>packGoalsMenu(back)],...[0,1,2,3,5,8,10,15,20].map(n=>[n===0?'Turn off':n+' carried'+(n===active?' · Selected':''),n===active?null:()=>{
+   if(g!==owner||g.free!==b)return packGoalsMenu(back)
+   const goals=b.packGoals??={};if(n)goals[key]=n;else delete goals[key];save();packGoalsMenu(back)
+  }])])
+}
+const packGoalsLayout={shell:'pack-goals-shell',tabs:true,groups:[
+ {title:'Targets',kind:'pack-goals-targets',match:s=>s.startsWith('Set ')},
+ {title:'Find supplies',kind:'pack-goals-find',match:s=>s.startsWith('Find ')},
+ {dock:true,match:()=>true}
+]}
+function packGoalsMenu(back=fieldPack){
+ if(!isCountySandbox())return back()
+ const facts=packGoalFacts(),active=facts.filter(q=>q.target),missing=active.reduce((n,q)=>n+q.missing,0),known=supplyLedgerRows(),rows=[['Back',back]]
+ for(const q of facts){
+  rows.push(['Set '+goods[q.key].toLowerCase()+' · '+q.carried+'/'+(q.target||'Off')+(q.target?' · '+(q.missing?q.missing+' short':'Met'):''),()=>packGoalSetMenu(q.key,back)])
+  if(q.target&&q.missing){const stock=known.reduce((n,row)=>n+row.amounts[q.key],0)
+   rows.push(['Find '+goods[q.key].toLowerCase()+' · '+q.missing+' needed / '+stock+' known',()=>{panelTabs['supply-ledger-shell']=1;supplyLedgerMenu(q.key,()=>packGoalsMenu(back))}])
+  }
+ }
+ show('pack','<small>Survival pack · Planning</small><h2>Pack goals</h2><div class="base-summary"><div><small>Targets met</small><strong>'+active.filter(q=>!q.missing).length+'/'+active.length+'</strong></div><div><small>Units short</small><strong>'+missing+'</strong></div></div><p>Optional minimums for actual carried tins, bottles, dressings, scrap and fuses. Fresh individual food is separate. Nothing is reserved, collected or discarded automatically.</p>',rows,'',packGoalsLayout)
+}
 function supplyLedgerMenu(filter='all',back=county){
  if(!isCountySandbox())return back()
  if(!supplyLedgerFilters.some(q=>q[0]===filter))filter='all'
  const all=supplyLedgerRows(),matches=all.filter(q=>supplyLedgerMatch(q,filter)),total=matches.reduce((n,q)=>n+supplyLedgerCount(q,filter),0)
- const rows=[['Back',back],...supplyLedgerFilters.map(([id,label])=>['Filter · '+label+(id===filter?' · Selected':''),id===filter?null:()=>{panelTabs['supply-ledger-shell']=1;supplyLedgerMenu(id,back)}])]
+ const rows=[['Back',back],['Pack goals',()=>packGoalsMenu(()=>supplyLedgerMenu(filter,back))],...supplyLedgerFilters.map(([id,label])=>['Filter · '+label+(id===filter?' · Selected':''),id===filter?null:()=>{panelTabs['supply-ledger-shell']=1;supplyLedgerMenu(id,back)}])]
  for(const row of matches.slice(0,36))rows.push(['Locate · '+safe(row.label)+'<small>'+safe(filter==='all'?inventory(row.amounts)+(row.items.length?' · '+row.items.length+' items':''):(filter==='items'?row.items.length+' individual items':row.amounts[filter]+' '+goods[filter].toLowerCase()))+(row.p?' · '+Math.round(dist(g.p,row.p))+' m':'')+'</small>',()=>supplyLocationMenu(row.id,filter,back)])
  if(matches.length>36)rows.push(['Show remaining '+(matches.length-36)+' locations',()=>supplyLedgerMore(matches,filter,back)])
- show('county','<small>County · Actual storage records</small><h2>Supply ledger</h2><div class="base-summary"><div><small>Locations</small><strong>'+matches.length+'</strong></div><div><small>Recorded units</small><strong>'+total+'</strong></div></div><p>'+supplyLedgerFilters.find(q=>q[0]===filter)[1]+' · Player pack and unsearched supplies excluded. Current recorded stock, not a safety forecast.</p>',rows,'',supplyLedgerLayout)
+ show('county','<small>County · Actual storage records</small><h2>Supply ledger</h2><div class="base-summary"><div><small>Locations</small><strong>'+matches.length+'</strong></div><div><small>Recorded units</small><strong>'+total+'</strong></div></div><p>'+supplyLedgerFilters.find(q=>q[0]===filter)[1]+' · Player pack and unsearched supplies excluded. Current recorded stock, not a safety forecast.</p>'+(Object.hasOwn(goods,filter)&&packGoalValue(filter)?'<p>Pack goal · '+packGoalFacts().find(q=>q.key===filter).missing+' still needed.</p>':''),rows,'',supplyLedgerLayout)
 }
 function supplyLedgerMore(matches,filter,back){
  show('county','<small>County · Additional records</small><h2>More supply locations</h2><p>Only actual saved stock.</p>',[['Back to ledger',()=>supplyLedgerMenu(filter,back)],...matches.slice(36).map(row=>['Locate · '+safe(row.label),()=>supplyLocationMenu(row.id,filter,back)])])
@@ -6475,7 +6514,7 @@ function fieldPack(){
  ['Resume',play],...(b.cellarSession?[['Cellar ladder',cellarMenu]]:[]),['Detailed inventory',openGear],[loc?'Ground · Pick up':'Ground · Drop',groundView],...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>{g.food--;trackIntake('tin');g.hunger=Math.max(0,g.hunger-65);play()}:null],
  ['Drink',g.water&&g.thirst>=1?()=>{g.water--;trackIntake('water');g.thirst=Math.max(0,g.thirst-65);play()}:null],
  ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],
- ['Call out',()=>{play();call()}],['Journal',fieldNotes],...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(fieldPack)]]:[]),
+ ['Call out',()=>{play();call()}],['Journal',fieldNotes],...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(fieldPack)],['Pack goals · '+packGoalStatus(),()=>packGoalsMenu(fieldPack)]]:[]),
  ['Field nutrition and weather',nutritionMenu],['Field skills',fieldSkillsMenu],['Controls & settings',settings],...(updateReady?[['Save & update game',saveAndRefresh]]:[]),['Save and exit',()=>{save();menu()}],...packItemRows(),...packSlotRows()],'',layout)
  attachPackFilter()
 }
