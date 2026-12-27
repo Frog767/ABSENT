@@ -1,0 +1,72 @@
+{
+  "tool": "spectorjs 0.9.33",
+  "canvas": {
+    "width": 390,
+    "height": 844,
+    "clientWidth": 390,
+    "clientHeight": 844,
+    "browserAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36"
+  },
+  "commandCount": 103,
+  "drawCalls": 13,
+  "commands": {
+    "uniform4f": 2,
+    "uniform1f": 11,
+    "uniform2f": 7,
+    "clearColor": 1,
+    "bindBuffer": 14,
+    "bufferData": 1,
+    "bindTexture": 1,
+    "clear": 1,
+    "enableVertexAttribArray": 26,
+    "vertexAttribPointer": 26,
+    "drawArrays": 13
+  },
+  "analyses": [
+    {
+      "analyserName": "Commands",
+      "enableVertexAttribArray": 26,
+      "vertexAttribPointer": 26,
+      "bindBuffer": 14,
+      "drawArrays": 13,
+      "uniform1f": 11,
+      "uniform2f": 7,
+      "uniform4f": 2,
+      "bindTexture": 1,
+      "bufferData": 1,
+      "clear": 1,
+      "clearColor": 1
+    },
+    {
+      "analyserName": "CommandsSummary",
+      "total": 103,
+      "draw": 13,
+      "clear": 1
+    },
+    {
+      "analyserName": "Primitives",
+      "total": 476511,
+      "triangles": 476511,
+      "triangleStrip": 0,
+      "triangleFan": 0,
+      "lines": 0,
+      "lineStrip": 0,
+      "lineLoop": 0,
+      "points": 0
+    }
+  ],
+  "frameMemory": {
+    "Buffer": 0,
+    "Renderbuffer": 0,
+    "Texture2d": 0,
+    "Texture3d": 0,
+    "Program": 0
+  },
+  "captureBytes": 3133944,
+  "captureSHA256": "824ae0601fa8355a91da25b15ccea09e56c44dd57c6848bcbc8c21dd3df4442e",
+  "submittedTriangleVertices": 476511,
+  "submittedTriangles": 158837,
+  "largestDrawTriangles": 107209,
+  "largestDrawVertexFraction": 0.6749623828201238,
+  "note": "Raw GL.TRIANGLES drawArrays count is vertices; divide by 3. Spector Primitives analyser may label vertex count as triangles."
+}

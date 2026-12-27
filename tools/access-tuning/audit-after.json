@@ -1,0 +1,57 @@
+{
+  "tool": "axe-core 4.14.1",
+  "viewport": [
+    390,
+    844
+  ],
+  "audits": [
+    {
+      "name": "title",
+      "passes": 27,
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "name": "new-survival",
+      "passes": 32,
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "name": "survival-HUD",
+      "passes": 25,
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "name": "survival-pack",
+      "passes": 27,
+      "violations": [],
+      "incomplete": []
+    }
+  ],
+  "errors": [],
+  "runtimeRateChecks": {
+    "hungerRate": 0.078,
+    "thirstRate": 0.105,
+    "fatigue": 33.333333333333336,
+    "rested": 0,
+    "limits": [
+      {
+        "cap": 100,
+        "pace": 1,
+        "name": ""
+      },
+      {
+        "cap": 70,
+        "pace": 0.92,
+        "name": "Depleted"
+      },
+      {
+        "cap": 45,
+        "pace": 0.8,
+        "name": "Severely depleted"
+      }
+    ]
+  }
+}

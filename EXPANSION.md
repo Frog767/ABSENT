@@ -22,7 +22,7 @@ First 70 approved 27 December 2026 at 15:10; 30 more approved at 15:36. All 100 
 | 16 | Basis Universal | Offline compressed texture pipeline | 0.31: validated offline ETC1 texture blocks with ETC2 and fallback, Apache-2 dev-only |
 | 17 | Tween.js | Visual/state-independent transition interpolation | 0.36: actual non-gameplay toast fade, MIT |
 | 18 | fflate | Compressed optional save export | 0.30: compressed IndexedDB recovery copies, legacy text readable, MIT |
-| 19 | Tweakpane | Developer balancing and tuning controls | Queued |
+| 19 | Tweakpane | Developer balancing and tuning controls | 0.37: actual editable local survival balance simulator, export and reset, MIT dev-only |
 | 20 | Game-icons.net | Attributed inventory icons | 0.30: food and first aid resource icons by Delapouite, CC BY 3.0 |
 | 21 | Recast Navigation | Offline navigation mesh or new map district | Queued |
 | 22 | ROT.js | Visibility or underground rooms | Queued |
@@ -32,9 +32,9 @@ First 70 approved 27 December 2026 at 15:10; 30 more approved at 15:36. All 100 
 | 26 | TinyQueue | Prioritised scheduled events | 0.33: priority queue for discrete survival clock advances, ISC |
 | 27 | SunCalc | Sun, dusk, moon calculation | 0.33: fictional world moon phase and subtle night lighting, BSD |
 | 28 | WebGL Noise | Environment shader variation | 0.36: actual Ashima simplex source compiled and baked cloud texture, dev-only MIT |
-| 29 | Stats.js | Developer frame performance measurement | Queued |
-| 30 | Spector.js | Developer WebGL diagnostic capture | Queued |
-| 31 | axe-core | Actual accessibility audit/regression | Queued |
+| 29 | Stats.js | Developer frame performance measurement | 0.37: actual local frame counter and repeatable measurements, MIT dev-only |
+| 30 | Spector.js | Developer WebGL diagnostic capture | 0.37: actual local WebGL capture and true draw/triangle summary, MIT dev-only |
+| 31 | axe-core | Actual accessibility audit/regression | 0.37: actual audit and scoped accessible markup fix; MPL-2 dev-only |
 | 32 | Vitest | Repeatable development-only tests | 0.29: four test cases in shipped-bundle property suite, MIT |
 | 33 | Quaternius Cars | Vehicles | 0.32: selected detailed sedan replaces two central cars, CC0 |
 | 34 | Quaternius Animated Animals | Wildlife | 0.34: actual deer walk samples and rare skittish wildlife, CC0 |
@@ -71,8 +71,8 @@ First 70 approved 27 December 2026 at 15:10; 30 more approved at 15:36. All 100 
 | 65 | Kenney Particle Pack | Visible environmental particles | 0.34: original near rain sprite and subtle running dust, CC0 |
 | 66 | ZzFX | Original nonmusical sound effects | 0.30: actual generated original nonmusical radio static, MIT dev-only |
 | 67 | Kenney Interface Sounds | Inventory/crafting sound feedback | 0.30: selection clip on successful crafting, CC0 |
-| 68 | SortableJS | Touch inventory interaction | Queued |
-| 69 | GLSL FXAA | Mobile-friendly antialiasing | Queued |
+| 68 | SortableJS | Touch inventory interaction | 0.37: actual touch pack reorder, accessible arrow fallback and persistent display order, MIT |
+| 69 | GLSL FXAA | Mobile-friendly antialiasing | 0.37: optional original FXAA with bounded FBO and native fallback, MIT + BSD-3 |
 | 70 | Barlow Condensed | Readable consistent type | 0.30: local Latin 600 UI headings, OFL 1.1 |
 | 71 | Graphology | Persistent faction network | Queued |
 | 72 | @ankhzet/goap | Autonomous NPC planning | Queued |
@@ -87,10 +87,10 @@ First 70 approved 27 December 2026 at 15:10; 30 more approved at 15:36. All 100 
 | 81 | GLSLify | Developer-time shader modules | 0.36: actual dev shader modules compiled to working atlas and math, MIT |
 | 82 | Khronos Tone Mapping | Lighting/exposure reference | 0.36: actual PBR Neutral reference highlight rolloff, Apache-2 |
 | 83 | GLSL Fog | Atmospheric distance fog | 0.36: actual exponential-squared fog in full graphics, MIT |
-| 84 | HSLuv | Perceptual environment colour | Queued |
+| 84 | HSLuv | Perceptual environment colour | 0.37: actual authored coherent seasonal palette, MIT dev-only |
 | 85 | MSDF Atlas Generator | World text and sign atlas | 0.35: actual offline Barlow MSDF-derived native road sign glyphs, MIT dev-only |
 | 86 | Oxipng | Developer PNG optimisation | 0.35: three losslessly optimized app icons (-24.76% bytes), MIT dev-only |
-| 87 | TWGL | Focused WebGL helpers | Queued |
+| 87 | TWGL | Focused WebGL helpers | 0.37: upstream static mesh buffer uploader, MIT |
 | 88 | KayKit Dungeon | Basements and tunnels | 0.35: accessible original isolated cellar with actual modular tiles/walls, free CC0 |
 | 89 | Quaternius Modular Ruins | Broken/abandoned structures | 0.35: rubble inside the cellar, CC0 |
 | 90 | Quaternius Modular Sci-Fi | Grounded labs/bunkers free subset | 0.36: cold clinic wall vent and strip light, free CC0 |
@@ -100,9 +100,9 @@ First 70 approved 27 December 2026 at 15:10; 30 more approved at 15:36. All 100 
 | 94 | Kenney City Kit Industrial | Warehouse/factory scenery | 0.35: Ash Freight warehouse fitted to existing footprint, CC0 |
 | 95 | Kenney Train Kit | Rail scenery | 0.35: damaged railway visual crossing at Ash Freight, CC0 |
 | 96 | Kenney Impact Sounds | Original nonmusical foley | 0.34: actual confirmed shove and furniture movement foley, CC0 |
-| 97 | Web Vitals | Local-only measurements, no telemetry | Queued |
-| 98 | Lighthouse | Developer mobile PWA analysis | Queued |
+| 97 | Web Vitals | Local-only measurements, no telemetry | 0.37: actual local browser vitals measurement, Apache-2 dev-only |
+| 98 | Lighthouse | Developer mobile PWA analysis | 0.37: actual local simulated mobile audit; no external telemetry, Apache-2 dev-only |
 | 99 | Pixelmatch | Visual regression assertions | 0.35: repeatable controlled rendered fixture comparison and intentional change detection, ISC dev-only |
 | 100 | Fake IndexedDB | Offline recovery tests | 0.33: legacy record migration, separate slots, corrupt-current fallback tests, Apache-2 dev-only |
 
-0.36: 74/100 integrated; 26 queued. Dev dependencies are not served or cached as runtime resources. Runtime licence notices in vendor/THIRD_PARTY_NOTICES.txt.
+0.37: 84/100 integrated; 16 queued. Dev dependencies are not served or cached as runtime resources. Runtime licence notices in vendor/THIRD_PARTY_NOTICES.txt.

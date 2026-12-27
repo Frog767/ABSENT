@@ -1,0 +1,57 @@
+{
+  "tool": "actual Playwright / software WebGL Chromium",
+  "lighthousePwaCategory": "removed in modern Lighthouse; this explicit check is separate",
+  "secureContext": true,
+  "manifestStatus": 200,
+  "name": "ABSENT · Blackwater County",
+  "display": "standalone",
+  "startURL": "./",
+  "scope": "./",
+  "icons": [
+    {
+      "src": "app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "status": 200
+    },
+    {
+      "src": "app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "status": 200
+    }
+  ],
+  "serviceWorker": {
+    "controller": "http://127.0.0.1:45947/sw.js",
+    "state": "activated",
+    "scope": "http://127.0.0.1:45947/"
+  },
+  "caches": [
+    {
+      "name": "absent-blackwater-0340-1",
+      "entries": 88,
+      "bytes": 2853755
+    }
+  ],
+  "offlineContinue": {
+    "before": {
+      "name": "Alex",
+      "position": [
+        -8,
+        -7.1
+      ],
+      "day": 1
+    },
+    "after": {
+      "name": "Alex",
+      "position": [
+        -8,
+        -7.1
+      ],
+      "day": 1,
+      "glError": 0
+    },
+    "passed": true
+  },
+  "limitations": "Loopback secure context and isolated desktop Chromium mobile emulation; native install prompt/physical iPhone home-screen behavior not assessed."
+}

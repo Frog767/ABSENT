@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ABSENT survival balance lab</title>
+<style>body{background:#142327;color:#f1ede4;font:16px/1.5 system-ui,sans-serif;margin:20px auto;padding:0 16px;max-width:760px}h1{font-family:Georgia,serif}section{margin:16px 0;background:#203338;border:1px solid #536461;padding:16px;border-radius:4px}pre{white-space:pre-wrap;overflow-wrap:break-word;margin:0}button{background:#ffbf88;color:#142327;border:0;padding:.6em 1em;font:inherit;border-radius:4px}#controls{max-width:500px}</style></head>
+<body><main><h1>Survival balance lab</h1><p>Developer-only simulator. Start from ABSENT's current rates, preview proposed adjustments, and export them without changing the game or its saves. Minutes represent uninterrupted game time; nightly checks are supplied separately.</p>
+<section><h2>Scenario controls</h2><div id="controls"></div></section>
+<section><h2>Projected results</h2><p id="results" aria-live="polite"></p><p>Other gameplay processes (weather generation, actual check times, injuries, inventory, AI, and saving) are not simulated.</p></section>
+<section><h2>Export tuning JSON</h2><p>Review or download for a later code change. This never writes to the game's storage.</p><button id="download">Download JSON</button><pre id="export"></pre></section></main>
+<script type="module" src="./tuning.mjs"></script></body></html>

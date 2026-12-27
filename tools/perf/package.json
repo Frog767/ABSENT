@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "lighthouse": "13.9.1",
+    "spectorjs": "0.9.33",
+    "stats.js": "0.17.0",
+    "web-vitals": "6.2.3"
+  }
+}

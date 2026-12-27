@@ -1,0 +1,668 @@
+{
+  "externalRequests": [],
+  "tool": "Lighthouse 13.9.1",
+  "requestedUrl": "http://127.0.0.1:43159/",
+  "finalDisplayedUrl": "http://127.0.0.1:43159/",
+  "environment": {
+    "networkUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+    "hostUserAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+    "benchmarkIndex": 2197.5,
+    "credits": {
+      "axe-core": "4.14.1"
+    }
+  },
+  "configSettings": {
+    "output": [
+      "json",
+      "html"
+    ],
+    "maxWaitForFcp": 45000,
+    "maxWaitForLoad": 90000,
+    "pauseAfterFcpMs": 1000,
+    "pauseAfterLoadMs": 1000,
+    "networkQuietThresholdMs": 1000,
+    "cpuQuietThresholdMs": 1000,
+    "formFactor": "mobile",
+    "throttling": {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "requestLatencyMs": 562.5,
+      "downloadThroughputKbps": 1474.5600000000002,
+      "uploadThroughputKbps": 675,
+      "cpuSlowdownMultiplier": 4
+    },
+    "throttlingMethod": "simulate",
+    "screenEmulation": {
+      "mobile": true,
+      "width": 412,
+      "height": 823,
+      "deviceScaleFactor": 1.75,
+      "disabled": false
+    },
+    "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+    "auditMode": false,
+    "gatherMode": false,
+    "clearStorageTypes": [
+      "file_systems",
+      "shader_cache",
+      "service_workers",
+      "cache_storage"
+    ],
+    "disableStorageReset": false,
+    "debugNavigation": false,
+    "channel": "node",
+    "usePassiveGathering": false,
+    "disableFullPageScreenshot": true,
+    "skipAboutBlank": false,
+    "blankPage": "about:blank",
+    "ignoreStatusCode": false,
+    "locale": "en-US",
+    "blockedUrlPatterns": null,
+    "additionalTraceCategories": null,
+    "extraHeaders": null,
+    "precomputedLanternData": null,
+    "onlyAudits": null,
+    "onlyCategories": [
+      "performance",
+      "accessibility",
+      "best-practices",
+      "seo"
+    ],
+    "skipAudits": null
+  },
+  "runWarnings": [],
+  "indexSHA256": "7066545fe684121ba01e7a176e79c9028445bdc1478b90f8a8c494cc0e3e0e1e",
+  "scores": {
+    "performance": 0.25,
+    "accessibility": 0.84,
+    "best-practices": 1,
+    "seo": 0.9
+  },
+  "metrics": {
+    "first-contentful-paint": {
+      "title": "First Contentful Paint",
+      "score": 0,
+      "displayValue": "9.5 s",
+      "numericValue": 9479.094000000001,
+      "numericUnit": "millisecond"
+    },
+    "largest-contentful-paint": {
+      "title": "Largest Contentful Paint",
+      "score": 0,
+      "displayValue": "9.5 s",
+      "numericValue": 9479.094000000001,
+      "numericUnit": "millisecond"
+    },
+    "speed-index": {
+      "title": "Speed Index",
+      "score": 0,
+      "displayValue": "19.9 s",
+      "numericValue": 19880.55507399923,
+      "numericUnit": "millisecond"
+    },
+    "total-blocking-time": {
+      "title": "Total Blocking Time",
+      "score": 0,
+      "displayValue": "4,420 ms",
+      "numericValue": 4420.754999999999,
+      "numericUnit": "millisecond"
+    },
+    "cumulative-layout-shift": {
+      "title": "Cumulative Layout Shift",
+      "score": 1,
+      "displayValue": "0",
+      "numericValue": 0,
+      "numericUnit": "unitless"
+    },
+    "interactive": {
+      "title": "Time to Interactive",
+      "score": 0.09,
+      "displayValue": "14.1 s",
+      "numericValue": 14143.249,
+      "numericUnit": "millisecond"
+    },
+    "total-byte-weight": {
+      "title": "Avoids enormous network payloads",
+      "score": 1,
+      "displayValue": "Total size was 1,438 KiB",
+      "numericValue": 1472678,
+      "numericUnit": "byte"
+    },
+    "mainthread-work-breakdown": {
+      "title": "Minimize main-thread work",
+      "score": 0,
+      "displayValue": "47.8 s",
+      "numericValue": 47818.691999999995,
+      "numericUnit": "millisecond"
+    },
+    "bootup-time": {
+      "title": "Reduce JavaScript execution time",
+      "score": 0,
+      "displayValue": "1.6 s",
+      "numericValue": 1618.2439999999926,
+      "numericUnit": "millisecond"
+    },
+    "unused-javascript": {
+      "title": "Reduce unused JavaScript",
+      "score": 0,
+      "displayValue": "Est savings of 576 KiB",
+      "numericValue": 1930,
+      "numericUnit": "millisecond"
+    },
+    "network-requests": {
+      "title": "Network Requests",
+      "score": 1
+    },
+    "render-blocking-insight": {
+      "title": "Render-blocking requests",
+      "score": 0,
+      "displayValue": "Est savings of 7,420 ms",
+      "numericValue": 7423,
+      "numericUnit": "millisecond"
+    },
+    "document-latency-insight": {
+      "title": "Document request latency",
+      "score": 0.5,
+      "displayValue": "Est savings of 188 KiB",
+      "numericValue": 0,
+      "numericUnit": "millisecond"
+    },
+    "layout-shifts": {
+      "title": "Avoid large layout shifts",
+      "score": null
+    }
+  },
+  "findings": [
+    {
+      "id": "first-contentful-paint",
+      "title": "First Contentful Paint",
+      "score": 0,
+      "displayValue": "9.5 s",
+      "description": "First Contentful Paint marks the time at which the first text or image is painted. [Learn more about the First Contentful Paint metric](https://developer.chrome.com/docs/lighthouse/performance/first-contentful-paint/)."
+    },
+    {
+      "id": "largest-contentful-paint",
+      "title": "Largest Contentful Paint",
+      "score": 0,
+      "displayValue": "9.5 s",
+      "description": "Largest Contentful Paint marks the time at which the largest text or image is painted. [Learn more about the Largest Contentful Paint metric](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-largest-contentful-paint/)"
+    },
+    {
+      "id": "speed-index",
+      "title": "Speed Index",
+      "score": 0,
+      "displayValue": "19.9 s",
+      "description": "Speed Index shows how quickly the contents of a page are visibly populated. [Learn more about the Speed Index metric](https://developer.chrome.com/docs/lighthouse/performance/speed-index/)."
+    },
+    {
+      "id": "total-blocking-time",
+      "title": "Total Blocking Time",
+      "score": 0,
+      "displayValue": "4,420 ms",
+      "description": "Sum of all time periods between FCP and Time to Interactive, when task length exceeded 50ms, expressed in milliseconds. [Learn more about the Total Blocking Time metric](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-total-blocking-time/)."
+    },
+    {
+      "id": "max-potential-fid",
+      "title": "Max Potential First Input Delay",
+      "score": 0,
+      "displayValue": "10,000 ms",
+      "description": "The maximum potential First Input Delay that your users could experience is the duration of the longest task. [Learn more about the Maximum Potential First Input Delay metric](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-max-potential-fid/)."
+    },
+    {
+      "id": "interactive",
+      "title": "Time to Interactive",
+      "score": 0.09,
+      "displayValue": "14.1 s",
+      "description": "Time to Interactive is the amount of time it takes for the page to become fully interactive. [Learn more about the Time to Interactive metric](https://developer.chrome.com/docs/lighthouse/performance/interactive/)."
+    },
+    {
+      "id": "mainthread-work-breakdown",
+      "title": "Minimize main-thread work",
+      "score": 0,
+      "displayValue": "47.8 s",
+      "description": "Consider reducing the time spent parsing, compiling and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to minimize main-thread work](https://developer.chrome.com/docs/lighthouse/performance/mainthread-work-breakdown/)",
+      "details": [
+        {
+          "group": "other",
+          "groupLabel": "Other",
+          "duration": 45713.72400000001
+        },
+        {
+          "group": "scriptEvaluation",
+          "groupLabel": "Script Evaluation",
+          "duration": 1526.9759999999928
+        },
+        {
+          "group": "styleLayout",
+          "groupLabel": "Style & Layout",
+          "duration": 253.42399999999998
+        },
+        {
+          "group": "scriptParseCompile",
+          "groupLabel": "Script Parsing & Compilation",
+          "duration": 175.73999999999998
+        },
+        {
+          "group": "garbageCollection",
+          "groupLabel": "Garbage Collection",
+          "duration": 89.94800000000001
+        },
+        {
+          "group": "parseHTML",
+          "groupLabel": "Parse HTML & CSS",
+          "duration": 41.27199999999998
+        },
+        {
+          "group": "paintCompositeRender",
+          "groupLabel": "Rendering",
+          "duration": 17.60799999999999
+        }
+      ]
+    },
+    {
+      "id": "bootup-time",
+      "title": "Reduce JavaScript execution time",
+      "score": 0,
+      "displayValue": "1.6 s",
+      "description": "Consider reducing the time spent parsing, compiling, and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to reduce Javascript execution time](https://developer.chrome.com/docs/lighthouse/performance/bootup-time/).",
+      "details": [
+        {
+          "url": "Unattributable",
+          "total": 45674.588,
+          "scripting": 2.168,
+          "scriptParseCompile": 0
+        },
+        {
+          "url": "http://127.0.0.1:43159/",
+          "total": 1928.1519999999925,
+          "scripting": 1441.8119999999926,
+          "scriptParseCompile": 48.315999999999995
+        },
+        {
+          "url": "http://127.0.0.1:43159/vendor/game-libs-v7.js",
+          "total": 127.5360000000001,
+          "scripting": 66.33600000000011,
+          "scriptParseCompile": 59.611999999999995
+        }
+      ]
+    },
+    {
+      "id": "meta-viewport",
+      "title": "`[user-scalable=\"no\"]` is used in the `<meta name=\"viewport\">` element or the `[maximum-scale]` attribute is less than 5.",
+      "score": 0,
+      "description": "Disabling zooming is problematic for users with low vision who rely on screen magnification to properly see the contents of a web page. [Learn more about the viewport meta tag](https://dequeuniversity.com/rules/axe/4.14/meta-viewport).",
+      "details": [
+        {
+          "node": {
+            "type": "node",
+            "lhId": "2-0-META",
+            "path": "1,HTML,0,HEAD,1,META",
+            "selector": "head > meta",
+            "boundingRect": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0,
+              "width": 0,
+              "height": 0
+            },
+            "snippet": "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no\">",
+            "nodeLabel": "head > meta",
+            "explanation": "Fix any of the following:\n  user-scalable=no on <meta> tag disables zooming on mobile devices"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unminified-javascript",
+      "title": "Minify JavaScript",
+      "score": 0.5,
+      "displayValue": "Est savings of 27 KiB",
+      "description": "Minifying JavaScript files can reduce payload sizes and script parse time. [Learn how to minify JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unminified-javascript/).",
+      "details": [
+        {
+          "url": "inline: \n'use strict'\nconst $=id=>document.getE…",
+          "totalBytes": 270104,
+          "wastedBytes": 27326,
+          "wastedPercent": 10.11684388235643
+        }
+      ]
+    },
+    {
+      "id": "unused-css-rules",
+      "title": "Reduce unused CSS",
+      "score": 0.5,
+      "displayValue": "Est savings of 11 KiB",
+      "description": "Reduce unused rules from stylesheets and defer CSS not used for above-the-fold content to decrease bytes consumed by network activity. [Learn how to reduce unused CSS](https://developer.chrome.com/docs/lighthouse/performance/unused-css-rules/).",
+      "details": [
+        {
+          "url": "@font-face{font-family:Barlow Condensed; … } …",
+          "wastedBytes": 11359,
+          "wastedPercent": 77.83335617377004,
+          "totalBytes": 14594
+        }
+      ]
+    },
+    {
+      "id": "unused-javascript",
+      "title": "Reduce unused JavaScript",
+      "score": 0,
+      "displayValue": "Est savings of 576 KiB",
+      "description": "Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by network activity. [Learn how to reduce unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/).",
+      "details": [
+        {
+          "url": "http://127.0.0.1:43159/vendor/game-libs-v7.js",
+          "totalBytes": 452254,
+          "wastedBytes": 391860,
+          "wastedPercent": 86.64599981426366
+        },
+        {
+          "url": "http://127.0.0.1:43159/",
+          "totalBytes": 270104,
+          "wastedBytes": 198000,
+          "wastedPercent": 73.30509729585641
+        }
+      ]
+    },
+    {
+      "id": "meta-description",
+      "title": "Document does not have a meta description",
+      "score": 0,
+      "description": "Meta descriptions may be included in search results to concisely summarize page content. [Learn more about the meta description](https://developer.chrome.com/docs/lighthouse/seo/meta-description/)."
+    },
+    {
+      "id": "cache-insight",
+      "title": "Use efficient cache lifetimes",
+      "score": 0,
+      "displayValue": "Est savings of 1,157 KiB",
+      "description": "A long cache lifetime can speed up repeat visits to your page. [Learn more about caching](https://developer.chrome.com/docs/performance/insights/cache).",
+      "details": [
+        {
+          "url": "http://127.0.0.1:43159/vendor/game-libs-v7.js",
+          "cacheLifetimeMs": 0,
+          "totalBytes": 452490,
+          "wastedBytes": 452490
+        },
+        {
+          "url": "http://127.0.0.1:43159/vendor/wildlife-v1.js",
+          "cacheLifetimeMs": 0,
+          "totalBytes": 154551,
+          "wastedBytes": 154551
+        },
+        {
+          "url": "http://127.0.0.1:43159/vendor/trees-v1.js",
+          "cacheLifetimeMs": 0,
+          "totalBytes": 135782,
+          "wastedBytes": 135782
+        },
+        {
+          "url": "http://127.0.0.1:43159/vendor/farm-art-v1.js",
+          "cacheLifetimeMs": 0,
+          "totalBytes": 55253,
+          "wastedBytes": 55253
+        },
+        {
+          "url": "http://127.0.0.1:43159/vendor/scan-props-v1.js",
+          "cacheLifetimeMs": 0,
+          "totalBytes": 45508,
+          "wastedBytes": 45508
+        },
+        {
+          "url": "http://127.0.0.1:43159/vendor/street-art-v1.js",
+          "cacheLifetimeMs": 0,
+          "totalBytes": 42088,
+          "wastedBytes": 42088
+        },
+        {
+          "url": "http://127.0.0.1:43159/vendor/interior-survival-v1.js",
+          "cacheLifetimeMs": 0,
+          "totalBytes": 39478,
+          "wastedBytes": 39478
+        },
+        {
+          "url": "http://127.0.0.1:43159/vendor/kaytools-v1.js",
+          "cacheLifetimeMs": 0,
+          "totalBytes": 38685,
+          "wastedBytes": 38685
+        }
+      ]
+    },
+    {
+      "id": "document-latency-insight",
+      "title": "Document request latency",
+      "score": 0.5,
+      "displayValue": "Est savings of 188 KiB",
+      "description": "Your first network request is the most important. [Reduce its latency](https://developer.chrome.com/docs/performance/insights/document-latency) by avoiding redirects, ensuring a fast server response, and enabling text compression."
+    },
+    {
+      "id": "network-dependency-tree-insight",
+      "title": "Network dependency tree",
+      "score": 0,
+      "description": "[Avoid chaining critical requests](https://developer.chrome.com/docs/performance/insights/network-dependency-tree) by reducing the length of chains, reducing the download size of resources, or deferring the download of unnecessary resources to improve page load",
+      "details": [
+        {
+          "type": "list-section",
+          "value": {
+            "type": "network-tree",
+            "chains": {
+              "0A7D5EDD465D0C1F4E4E9035987F96C0": {
+                "url": "http://127.0.0.1:43159/",
+                "navStartToEndTime": 80,
+                "transferSize": 287435,
+                "isLongest": true,
+                "children": {
+                  "83.19": {
+                    "url": "http://127.0.0.1:43159/vendor/trees-v1.js",
+                    "navStartToEndTime": 150,
+                    "transferSize": 135782,
+                    "isLongest": true,
+                    "children": {}
+                  },
+                  "83.21": {
+                    "url": "http://127.0.0.1:43159/vendor/scan-props-v1.js",
+                    "navStartToEndTime": 149,
+                    "transferSize": 45508,
+                    "children": {}
+                  },
+                  "83.23": {
+                    "url": "http://127.0.0.1:43159/vendor/ui-assets-v1.js",
+                    "navStartToEndTime": 149,
+                    "transferSize": 5073,
+                    "children": {}
+                  },
+                  "83.2": {
+                    "url": "http://127.0.0.1:43159/vendor/game-libs-v7.js",
+                    "navStartToEndTime": 116,
+                    "transferSize": 452490,
+                    "children": {}
+                  },
+                  "83.18": {
+                    "url": "http://127.0.0.1:43159/vendor/surface-atlas-v2.js",
+                    "navStartToEndTime": 114,
+                    "transferSize": 33251,
+                    "children": {}
+                  },
+                  "83.22": {
+                    "url": "http://127.0.0.1:43159/vendor/ground-compressed-v1.js",
+                    "navStartToEndTime": 114,
+                    "transferSize": 11288,
+                    "children": {}
+                  },
+                  "83.20": {
+                    "url": "http://127.0.0.1:43159/vendor/kayforest-v1.js",
+                    "navStartToEndTime": 112,
+                    "transferSize": 17019,
+                    "children": {}
+                  },
+                  "83.15": {
+                    "url": "http://127.0.0.1:43159/vendor/zombie-idle-v1.js",
+                    "navStartToEndTime": 106,
+                    "transferSize": 2983,
+                    "children": {}
+                  },
+                  "83.17": {
+                    "url": "http://127.0.0.1:43159/vendor/makehuman-head-v1.js",
+                    "navStartToEndTime": 106,
+                    "transferSize": 18935,
+                    "children": {}
+                  },
+                  "83.14": {
+                    "url": "http://127.0.0.1:43159/vendor/kaydiner-city-v1.js",
+                    "navStartToEndTime": 105,
+                    "transferSize": 31568,
+                    "children": {}
+                  },
+                  "83.16": {
+                    "url": "http://127.0.0.1:43159/vendor/modular-men-v1.js",
+                    "navStartToEndTime": 105,
+                    "transferSize": 32683,
+                    "children": {}
+                  },
+                  "83.13": {
+                    "url": "http://127.0.0.1:43159/vendor/kaytools-v1.js",
+                    "navStartToEndTime": 104,
+                    "transferSize": 38685,
+                    "children": {}
+                  },
+                  "83.12": {
+                    "url": "http://127.0.0.1:43159/vendor/street-art-v1.js",
+                    "navStartToEndTime": 104,
+                    "transferSize": 42088,
+                    "children": {}
+                  },
+                  "83.11": {
+                    "url": "http://127.0.0.1:43159/vendor/bulletin-v1.js",
+                    "navStartToEndTime": 102,
+                    "transferSize": 7017,
+                    "children": {}
+                  },
+                  "83.9": {
+                    "url": "http://127.0.0.1:43159/vendor/interior-survival-v1.js",
+                    "navStartToEndTime": 102,
+                    "transferSize": 39478,
+                    "children": {}
+                  },
+                  "83.6": {
+                    "url": "http://127.0.0.1:43159/vendor/farm-art-v1.js",
+                    "navStartToEndTime": 100,
+                    "transferSize": 55253,
+                    "children": {}
+                  },
+                  "83.10": {
+                    "url": "http://127.0.0.1:43159/vendor/len-duty-v1.js",
+                    "navStartToEndTime": 99,
+                    "transferSize": 1004,
+                    "children": {}
+                  },
+                  "83.8": {
+                    "url": "http://127.0.0.1:43159/vendor/wildlife-v1.js",
+                    "navStartToEndTime": 99,
+                    "transferSize": 154551,
+                    "children": {}
+                  },
+                  "83.7": {
+                    "url": "http://127.0.0.1:43159/vendor/urban-v1.js",
+                    "navStartToEndTime": 97,
+                    "transferSize": 16860,
+                    "children": {}
+                  },
+                  "83.5": {
+                    "url": "http://127.0.0.1:43159/vendor/food-ships-v1.js",
+                    "navStartToEndTime": 91,
+                    "transferSize": 11311,
+                    "children": {}
+                  },
+                  "83.3": {
+                    "url": "http://127.0.0.1:43159/vendor/field-assets-v1.js",
+                    "navStartToEndTime": 90,
+                    "transferSize": 11173,
+                    "children": {}
+                  },
+                  "83.4": {
+                    "url": "http://127.0.0.1:43159/vendor/props-v2.js",
+                    "navStartToEndTime": 90,
+                    "transferSize": 14060,
+                    "children": {}
+                  }
+                }
+              }
+            },
+            "longestChain": {
+              "duration": 150
+            }
+          }
+        },
+        {
+          "type": "list-section",
+          "title": "Preconnected origins",
+          "description": "[preconnect](https://developer.chrome.com/docs/lighthouse/performance/uses-rel-preconnect/) hints help the browser establish a connection earlier in the page load, saving time when the first request for that origin is made. The following are the origins that the page preconnected to.",
+          "value": {
+            "type": "text",
+            "value": "No origins were preconnected"
+          }
+        },
+        {
+          "type": "list-section",
+          "title": "Preconnect candidates",
+          "description": "Add [preconnect](https://developer.chrome.com/docs/lighthouse/performance/uses-rel-preconnect/) hints to your most important origins, but try to use no more than 4",
+          "value": {
+            "type": "text",
+            "value": "No additional origins are good candidates for preconnecting"
+          }
+        }
+      ]
+    },
+    {
+      "id": "render-blocking-insight",
+      "title": "Render-blocking requests",
+      "score": 0,
+      "displayValue": "Est savings of 7,420 ms",
+      "description": "Requests are blocking the page’s initial render, which may delay LCP. [Deferring or inlining](https://developer.chrome.com/docs/performance/insights/render-blocking) can move these network requests out of the critical path.",
+      "details": [
+        {
+          "url": "http://127.0.0.1:43159/vendor/trees-v1.js",
+          "totalBytes": 135782,
+          "wastedMs": 2702
+        },
+        {
+          "url": "http://127.0.0.1:43159/vendor/scan-props-v1.js",
+          "totalBytes": 45508,
+          "wastedMs": 1352
+        },
+        {
+          "url": "http://127.0.0.1:43159/vendor/ui-assets-v1.js",
+          "totalBytes": 5073,
+          "wastedMs": 302
+        },
+        {
+          "url": "http://127.0.0.1:43159/vendor/game-libs-v7.js",
+          "totalBytes": 452490,
+          "wastedMs": 7052
+        },
+        {
+          "url": "http://127.0.0.1:43159/vendor/surface-atlas-v2.js",
+          "totalBytes": 33251,
+          "wastedMs": 1202
+        },
+        {
+          "url": "http://127.0.0.1:43159/vendor/ground-compressed-v1.js",
+          "totalBytes": 11288,
+          "wastedMs": 452
+        },
+        {
+          "url": "http://127.0.0.1:43159/vendor/kayforest-v1.js",
+          "totalBytes": 17019,
+          "wastedMs": 602
+        },
+        {
+          "url": "http://127.0.0.1:43159/vendor/zombie-idle-v1.js",
+          "totalBytes": 2983,
+          "wastedMs": 152
+        }
+      ]
+    }
+  ],
+  "pwaCategoryAvailable": false,
+  "pwaAuditIDs": [],
+  "limitations": "Local loopback HTTP1 and software WebGL Chromium, simulated mobile throttling; not a physical iPhone nor deployed-host network audit. Lighthouse v13 no dedicated PWA category; verify manifest/service worker/offline separately. No report upload or error reporting."
+}

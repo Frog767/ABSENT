@@ -36,6 +36,8 @@ vm.runInContext(fs.readFileSync('vendor/makehuman-head-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/modular-men-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/surface-atlas-v2.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/ui-assets-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/twgl-buffer-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/render-polish-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/atmosphere-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/map-overlays-v1.js','utf8'),ctx)
 vm.runInContext(src,ctx)
@@ -2624,3 +2626,30 @@ run(`{
  menu()
 }`)
 console.log('Clear Air: map overlay toggles, save isolation and Tween fade passed')
+
+run(`{
+ if(fxaaRequested||fxaaPass)throw Error('FXAA must be opt-in and lazy')
+ const oldW=W.width,oldH=W.height,oldQ=quality;fxaaRequested=true
+ W.width=2000;W.height=1000;quality=1
+ if(ensureFXAA()!==null||fxaaPass)throw Error('large canvas FXAA cap')
+ W.width=400;W.height=800;quality=.65
+ if(ensureFXAA()!==null||fxaaPass)throw Error('reduced FXAA allocation')
+ W.width=oldW;W.height=oldH;quality=oldQ;fxaaRequested=false
+ if(typeof ABSENTTWGL.createBufferFromTypedArray!=='function')throw Error('TWGL seam missing')
+ if(seasonForDay(1)!==ABSENTRenderPolish.palette.autumn||seasonForDay(96)!==ABSENTRenderPolish.palette.winter||seasonForDay(180)!==ABSENTRenderPolish.palette.spring||seasonForDay(270)!==ABSENTRenderPolish.palette.summer)throw Error('season calendar')
+ if(!ABSENTRenderPolish.fragment.includes('lumaNW')||!ABSENTRenderPolish.vertex.includes('texcoords'))throw Error('original FXAA shader missing')
+ for(const p of Object.values(ABSENTRenderPolish.palette))for(const color of [p.mist,p.sky])if(color.length!==3||color.some(x=>!(x>=0&&x<=1)))throw Error('palette')
+}`)
+console.log('Render Polish: optional lazy FXAA, source TWGL buffer and HSLuv calendar palette passed')
+
+run(`{
+ create(true);start(true);const k=g.free.kit
+ k.items.extraA={type:'blade',place:'pack',left:9};k.items.extraB={type:'boots',place:'pack',left:2}
+ const before=JSON.stringify(k.items),ids=orderedPack()
+ if(savePackOrder([ids[0],ids[0]]))throw Error('invalid item order accepted')
+ if(!savePackOrder(ids.slice().reverse())||JSON.stringify(k.items)!==before)throw Error('reorder changed stock')
+ const order=JSON.stringify(k.order);save();menu();actions[0]()
+ if(JSON.stringify(orderedPack())!==order)throw Error('order reload')
+ menu()
+}`)
+console.log('Steady Hands: pack ordering preserves exact inventory, rejects duplicates and survives reload')

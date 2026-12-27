@@ -128,7 +128,7 @@ const server=http.createServer((req,res)=>{
   await p.waitForFunction(()=>particleReady());
   // Isolated fishing and cooking fixture, using actual touch menus and world renderer.
   await p.evaluate(()=>{g.p=districts[8].slice(0,2);stream();g.p=crate(here());g.foes=[];g.scrap=2;g.water=2;g.found[here().key]=true;trailCache(here())});
-  await tap(/Fishing pool/);await tap(/Prepare fishing tackle/);await tap('Fish · 25 min');
+  await tap(/Fishing pool/);await p.waitForFunction(()=>typeof ABSENTWildlife!=='undefined');await tap(/Prepare fishing tackle/);await tap('Fish · 25 min');
   assert.equal(await p.evaluate(()=>kitIds('pack').filter(id=>g.free.kit.items[id].type==='fishRaw').length),1);
   assert.equal(await p.evaluate(()=>fishingLeft()),1);
   await p.evaluate(()=>{g.p=[-8,-7.1];stream();g.foes=[];play()});
@@ -159,6 +159,32 @@ const server=http.createServer((req,res)=>{
   await tap('Pack');await tap('Controls & settings');await tap('Graphics · reduced');await tap('Back');await tap('Resume');
   await p.waitForFunction(()=>gl.getUniform(prog,loc('atmosphereQuality'))===1);
   console.log('Clear Air actual map overlay and full/reduced graphics passed');
+  await tap('Pack');await tap('Controls & settings');await tap('FXAA edges · Off');await tap('Back');await tap('Resume');
+  await p.waitForFunction(()=>fxaaActive&&fxaaFrames>0&&gl.getError()===0);
+  await tap('Pack');await tap('Controls & settings');await tap('Graphics · full');await tap('Back');await tap('Resume');
+  await p.waitForFunction(()=>!fxaaActive&&quality<1);
+  await tap('Pack');await tap('Controls & settings');await tap('Graphics · reduced');await tap(/FXAA edges · On/);await tap('Back');await tap('Resume');
+  await p.waitForFunction(()=>!fxaaRequested&&!fxaaActive&&quality===1);
+  console.log('Optional FXAA native/reduced fallback passed');
+
+  // Actual optional sorter script is fetched from the already-cached local asset.
+  await p.evaluate(()=>{const k=g.free.kit;k.items.organiseKnife={type:'blade',place:'pack',left:9};k.items.organiseBoots={type:'boots',place:'pack',left:2};play()});
+  const ownership=await p.evaluate(()=>JSON.stringify(g.free.kit.items));
+  await tap('Pack');await tap(/Inventory/);await tap('Organise pack');
+  await p.waitForFunction(()=>!!packSorter);
+  const rows=p.locator('.packSortRow'),first=await rows.nth(0).getAttribute('data-id'),second=await rows.nth(1).getAttribute('data-id');
+  const grip=rows.nth(0).locator('.sortGrip');await grip.scrollIntoViewIfNeeded();const gripBox=await grip.boundingBox(),secondBox=await rows.nth(1).boundingBox();
+  const clientSort=await ctx.newCDPSession(p),sx=gripBox.x+gripBox.width/2,sy=gripBox.y+gripBox.height/2,ty=secondBox.y+secondBox.height*.85;
+  await clientSort.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:sx,y:sy,id:40}]});await p.waitForTimeout(110);
+  for(let step=1;step<=7;step++){await clientSort.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:sx,y:sy+(ty-sy)*step/7,id:40}]});await p.waitForTimeout(40)}
+  await clientSort.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await p.waitForFunction(expected=>g.free.kit.order?.[0]===expected,second,{timeout:10000});
+  assert.equal(await p.evaluate(()=>JSON.stringify(g.free.kit.items)),ownership);
+  await p.locator('.packSortRow').nth(1).locator('[data-move="-1"]').tap();
+  await p.waitForFunction(expected=>g.free.kit.order?.[0]===expected,first);
+  await tap('Back to inventory');await tap('Back to pack');await tap('Resume');
+  console.log('Steady Hands: actual CDP touch drag, accessible arrows, unchanged inventory passed');
+
 
 
 

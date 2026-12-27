@@ -419,3 +419,8 @@ Ten additional integrations: a finite, accessible, separate walkable cellar unde
 ## 0.36 · Clear Air
 
 Eleven further source integrations: source-derived shader clarity/fog/tone/light variation, actual geographic-free fictional map overlay geometry, cosmetic toast easing and selected clinic/forest fittings. Preserve native WebGL1 renderer, reduced graphics fallback, save state, traversal and combat.
+
+
+## 0.37 · Steady Hands
+
+Ten further source integrations: optional bounded FXAA, native buffer helper, perceptual seasonal palettes, touch pack order with saved IDs and accessibility improvements, local performance diagnostics and balancing tool. Lazy optional wildlife and sorter loading reduces initial script parsing without removing local offline assets. Software renderer measurements are explicitly not physical phone performance.

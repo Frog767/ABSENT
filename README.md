@@ -1,4 +1,4 @@
-# ABSENT 0.36 · Clear Air
+# ABSENT 0.37 · Steady Hands
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -360,3 +360,12 @@ The field nutrition/weather panel tracks the fictional survivor's consumed model
 The original WebGL renderer uses substantially reduced surface and screen grit, a tiny offline-baked Ashima cloud and original GLSL film-grain texture, exponential-squared fog and Khronos tone mapping. Full graphics uses the added 16KB texture and reduced graphics bypasses its added samples. No engine swap or hidden postprocessing spend. The county map cycles between normal routes, fictional low/high terrain relief and district proximity layers, actually authored using D3 Contour, Turf.js and Polygon Clipping. They are not real flood maps or guaranteed safe territory. Existing route buttons and world positions are unchanged. Toasts fade gently with Tween.js without altering any simulation clock. Grounded clinic vent/dead light and mossy logs/rocks/stumps add detail without changing blocker footprints.
 
 [Expansion ledger](EXPANSION.md): 74/100. Source shader build and map data pipeline are separate dev folders, no runtime network.
+
+
+## 0.37 · Steady Hands
+
+The original WebGL engine now uses a tiny upstream TWGL buffer helper for static mesh uploads. Optional mobile GLSL FXAA is off by default, available in full graphics below a strict pixel limit, and falls back to native antialiasing when reduced graphics or hardware limitations apply. Actual HSLuv-derived seasonal palettes subtly change sky and fog. The game does not use a second 3D engine. A larger wildlife asset is loaded locally on demand near relevant sites rather than blocking the title screen; the service worker still caches it for offline play.
+
+Equipment can be reordered with touch drag handles and accessible arrows in Inventory → Organise pack. Display order persists independently of actual item IDs, ownership, weight and equipment slots. The sorter is loaded only on demand from a local cached file. Landmark/joystick labels and browser zoom permission address a verified mobile accessibility audit; automated checks are not a complete accessibility guarantee.
+
+Development-only folder tools/access-tuning includes a locally tested Tweakpane balance simulator and actual axe-core audit. tools/perf contains actual Stats.js, Spector.js, local Web Vitals and Lighthouse harnesses/reports. The measured software-WebGL baseline showed a heavy static mesh and cold-load cost, not physical iPhone performance. No telemetry or external analytics. [Expansion ledger](EXPANSION.md): 84/100 after this release.

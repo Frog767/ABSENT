@@ -1,0 +1,28 @@
+{
+  "frames": 4,
+  "elapsedMS": 2920.2000000001863,
+  "statsCanvases": [
+    [
+      80,
+      48
+    ],
+    [
+      80,
+      48
+    ],
+    [
+      80,
+      48
+    ]
+  ],
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "mode": "play",
+  "viewport": [
+    390,
+    844
+  ],
+  "observedFPS": 1.3697691938907421,
+  "callbackMedianMS": 7.1000000005587935,
+  "callbackP95MS": 7.2999999998137355,
+  "tool": "stats.js 0.17.0 (actual begin/end per RAF, bottom-left panel)"
+}

@@ -1,0 +1,73 @@
+{
+  "tool": "web-vitals 6.2.3",
+  "metrics": {
+    "TTFB": {
+      "value": 14.099999999627471,
+      "delta": 14.099999999627471,
+      "rating": "good",
+      "id": "v6-1798349181235-6651629336998",
+      "navigationType": "navigate",
+      "entryCount": 1
+    },
+    "FCP": {
+      "value": 628,
+      "delta": 628,
+      "rating": "good",
+      "id": "v6-1798349181234-6338313806918",
+      "navigationType": "navigate",
+      "entryCount": 1
+    },
+    "LCP": {
+      "value": 628,
+      "delta": 628,
+      "rating": "good",
+      "id": "v6-1798349181235-1200852410637",
+      "navigationType": "navigate",
+      "entryCount": 1
+    },
+    "CLS": {
+      "value": 0,
+      "delta": 0,
+      "rating": "good",
+      "id": "v6-1798349181607-6024379344744",
+      "navigationType": "navigate",
+      "entryCount": 0
+    },
+    "INP": {
+      "value": 1352,
+      "delta": 1160,
+      "rating": "poor",
+      "id": "v6-1798349181234-5908756996018",
+      "navigationType": "navigate",
+      "entryCount": 1
+    }
+  },
+  "observerTypes": [
+    "element",
+    "event",
+    "first-input",
+    "interaction-contentful-paint",
+    "largest-contentful-paint",
+    "layout-shift",
+    "long-animation-frame",
+    "longtask",
+    "mark",
+    "measure",
+    "navigation",
+    "paint",
+    "resource",
+    "soft-navigation",
+    "visibility-state"
+  ],
+  "nav": [
+    {
+      "type": "navigate",
+      "responseStart": 14.099999999627471,
+      "domContentLoadedEventEnd": 541
+    }
+  ],
+  "notReported": [],
+  "externalRequestsBlocked": [],
+  "indexSHA256": "7066545fe684121ba01e7a176e79c9028445bdc1478b90f8a8c494cc0e3e0e1e",
+  "pageErrors": []
+}

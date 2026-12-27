@@ -1,0 +1,174 @@
+ABSENT — optional mobile FXAA, tiny TWGL buffer seam and seasonal HSLuv palette
+=============================================================================
+Three actual approved resources, pinned free permissively licensed code.
+No paid resources, runtime CDN or engine swap. Native WebGL1 remains the
+renderer, and normal native antialiasing remains on by default.
+
+1. GLSL FXAA 3.0.0 by Matt DesLauriers (MIT)
+https://github.com/mattdesl/glsl-fxaa/tree/6cf589554e182fc50ef8ec962e4550184cf4c940
+Exact npm package files match pinned upstream source:
+fxaa.glsl SHA-256 64ce9324771891eb1187e62fb2b7f010f60fe841ae85a722bb4e471b9fd0e86d
+texcoords.glsl SHA-256 caab935bf6faac46ce40111c50ead4de1d54266902880ad4f034beaf166b3b38
+Important: while the package and texcoords wrapper are MIT, the underlying
+FXAA shader contains an additional 2011 Armin Ronacher BSD-style 3-clause
+notice (original from https://github.com/mitsuhiko/webgl-meincraft). This
+notice is preserved in compiled GLSL and repeated here; do not mislabel it
+as MIT-only. The original module also cites its Geeks3D inspiration.
+GLSLify compiles the exact optimized mobile variant, using its actual
+texcoords function in the full-screen vertex shader and its actual
+FXAA filter in the fragment shader.
+Optional settings "FXAA edges" defaults Off. On only at full graphics,
+bounded at 1.2M rendered pixels, with complete FBO + depth attachment and
+automatic native-render fallback on framebuffer/size limits/failure.
+No extra pass or full-size FBO when Off or reduced graphics. The two-
+dimensional effects canvas and HUD remain unfiltered. No change to input,
+collision, game saves, native antialiasing or rain reflection geometry.
+Compiled vertex SHA-256 7ad2afdcd8060114bd7f3c394c3544c4919d15d60555cb0a9b1294c867781c8c
+Compiled fragment SHA-256 e84328857ea0223d0673c122ff7d17fa85cbfce1da0aceaf6acbffa668e83303
+
+2. TWGL.js 7.0.6 (MIT), Gregg Tavares
+https://github.com/greggman/twgl.js/tree/64f57ba4e91a5691e9f1e497f4e96fc10513ff97
+Actual original source modules from this commit:
+src/attributes.js SHA-256 b580f3b342aeddf8932dc8587d04ddc52a31e7b256c44230cc5bea8454366233
+src/helper.js SHA-256 a8da0f5fa94677fd900461cb98940ebb38c3dc84a1c1813ad39ba75ce8b959f0
+src/typedarrays.js SHA-256 f9b4695e07fa952055b215f5d7da462b865b843b2d539eeb2bf3b96063b7b0d1
+Original unmodified source in tools/render-polish/twgl-src/; esbuild
+tree-shakes to createBufferFromTypedArray, preserving the original six-float
+interleaved static mesh layout and native attribute/draw code. Also uploads
+the optional FXAA triangle. Only 1,314 JS bytes, no engine/math dependency.
+twgl-buffer-v1.js SHA-256 259ca7739a56f11052246022b5a1818ecdef9450774cbe00c186c78dbe2e3aca
+
+3. HSLuv 1.0.2 (MIT), Alexei Boronine
+https://github.com/hsluv/hsluv-javascript/tree/d6358d685128b40129a82db9a43ca008636808cc
+Actual npm dist/hsluv.mjs SHA-256
+81ff6368d7e71fa8d1d2f0952d0ca8539c78df2a0e4ff7cf1c8a200ffffcd799.
+The developer builder runs the source Hsluv class conversions using
+constant perceptual lightness/saturation and season-specific hues.
+Winter, spring, summer and autumn mist/sky values are real HSLuv→RGB values;
+the build validates roundtrip lightness/saturation, finite gamut, distinct
+palettes. Runtime uses only the derived RGB numbers as subtle seasonal fog
+and sky tints in open survival, same fictional Oct 14 2026 anchor as existing
+SunCalc day clock. Story/menu retain the original colors unchanged.
+This is artistic tuning and fictional seasonality, not meteorological data.
+No HSLuv runtime library bundled.
+
+Rebuild: tools/render-polish is standalone development-only authoring source.
+Copy to a temporary directory, npm ci --ignore-scripts --no-audit --no-fund.
+Pinned glslify 7.1.1, esbuild 0.28.2, TWGL.js 7.0.6, HSLuv 1.0.2, GLSL FXAA 3.0.0.
+Run node build-polish.cjs /path/to/output/vendor.
+Package lock SHA-256 db5b7adb9e3ab3de72b3cb591c27e56d7c36c9070a22b216e0125e8a368b599d.
+Combined shader/palette pixel-independent payload render-polish-v1.js:
+6,263 bytes, SHA-256 3094624ab05a3efa4f9eda6ef58706cb1f50c2229fa3979e3baedabeb567786b.
+
+Full upstream license texts follow.
+
+=== sources/glsl-fxaa/LICENSE.md ===
+The MIT License (MIT)
+Copyright (c) 2014 Matt DesLauriers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
+OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+=== sources/twgl.js/LICENSE.md ===
+Copyright 2019 Gregg Tavares
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+
+
+=== sources/hsluv-javascript/LICENSE ===
+Copyright (c) 2012-2022 Alexei Boronine
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+=== Original FXAA shader copyright/license header ===
+/**
+Basic FXAA implementation based on the code on geeks3d.com with the
+modification that the texture2DLod stuff was removed since it's
+unsupported by WebGL.
+
+--
+
+From:
+https://github.com/mitsuhiko/webgl-meincraft
+
+Copyright (c) 2011 by Armin Ronacher.
+
+Some rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+
+    * The names of the contributors may not be used to endorse or
+      promote products derived from this software without specific
+      prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+*/
