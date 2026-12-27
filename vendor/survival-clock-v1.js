@@ -222,5 +222,120 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
  }
 }
 
-const ABSENT_SURVIVAL_BUILD="2440-1"
+// Original environmental exposure declarations, consolidated without behavior changes.
+function countyWindAt(minutes){
+ const t=Number.isFinite(minutes)?Math.max(0,minutes):0
+ const angle=.80+t*.00043+1.15*Math.sin(t*.0017)+.42*Math.sin(t*.0059)
+ const strength=clamp01(.16+.62*seasonalRain(t)+.14*(1+Math.sin(t*.011))/2)
+ return {x:Math.sin(angle),z:-Math.cos(angle),strength}
+}
+
+function countyWindText(b=g?.free){
+ if(!isCountySandbox()||!b)return ''
+ const wind=countyWindAt(b.minutes),dir=['N','NE','E','SE','S','SW','W','NW'][Math.round(Math.atan2(wind.x,-wind.z)*4/Math.PI+8)%8]
+ return 'Wind toward '+dir+' · '+(wind.strength>.66?'Strong':wind.strength>.36?'Moderate':'Light')
+}
+
+function rainCoveredPoint(p){
+ return !!(g.free.cellarSession||firInside(p)||countyWeatherCovered(p)||sites.some(([x,z])=>Math.abs(p[0]-x)<2.84&&Math.abs(p[1]-z)<2.84))
+}
+
+function rainMaskAt(minutes){return isCountySandbox()?Math.max(0,Math.min(1,(seasonalRain(minutes)-.48)/.30)):0}
+
+function softGroundFooting(p=g?.p,minutes=g?.free?.minutes){
+ if(!isCountySandbox()||!p||!Number.isFinite(minutes)||g.free.cellarSession)return 0
+ const i=Math.round(p[0]/64),j=Math.round(p[1]/64),town=i===0&&j===0,edgeX=town?3.8:i%4===0?3:1.45,edgeZ=town?3.8:j%4===0?3:1.45
+ const exposed=clamp01(Math.min(Math.abs(p[0]-i*64)-edgeX,Math.abs(p[1]-j*64)-edgeZ)/.9)
+ if(!exposed)return 0
+ const wet=clamp01((groundMoisture(minutes)-.35)/.65)
+ if(!wet||rainCoveredPoint(p))return 0
+ const boots=worn('Feet'),protectedFooting=boots?.type==='rubberBoots'&&boots.left>0
+ return exposed*wet*(protectedFooting?.45:1)
+}
+
+function footingPaceFactor(sprint=running()){return 1-softGroundFooting()*(sprint?.14:.075)}
+
+function sprintDrainRate(){return (g.free&&heavy()?25:15)*(1+.20*softGroundFooting())}
+
+function footingText(){const n=softGroundFooting();return n>.03?'Soft wet ground · walking '+Math.round(n*7.5)+'% slower · sprint '+Math.round(n*14)+'% slower, +'+Math.round(n*20)+'% stamina'+(worn('Feet')?.type==='rubberBoots'&&worn('Feet').left>0?' · Intact boots help':''):''}
+
+function wetSurfaceStep(p,minutes){
+ if(!isCountySandbox())return rainfall(minutes)>.35&&!sites.some(([x,z])=>Math.abs(p[0]-x)<2.84&&Math.abs(p[1]-z)<2.84)
+ if(rainCoveredPoint(p))return false
+ return groundMoisture(minutes)>.35
+}
+
+function weatherSheltered(){return !!(vehicleTransit||g.free?.cellarSession||firInside(g.p)||countyWeatherCovered()||sites.some(([x,z])=>Math.abs(x-g.p[0])<2.84&&Math.abs(z-g.p[1])<2.84))}
+
+function clothingWetness(b=g?.free){return Number.isFinite(b?.wetness)?Math.max(0,Math.min(100,b.wetness)):0}
+
+function outdoorWetRate(at,oilskin){
+ const rain=rainfall(at)
+ return rain>.47?(oilskin?.08:.42)*(rain-.35)/.65:-.15
+}
+
+function wetnessAfter(value,start,end,sheltered,oilskin,dryRate=.45){
+ let wet=Number.isFinite(value)?Math.max(0,Math.min(100,value)):0
+ if(sheltered)return Math.max(0,wet-(end-start)*dryRate)
+ for(let t=start;t<end;){const slot=Math.floor(t/15),cut=Math.min(end,(slot+1)*15)
+  const rate=outdoorWetRate(slot*15+7.5,oilskin)
+  wet=Math.max(0,Math.min(100,wet+(cut-t)*rate));t=cut
+ }
+ return wet
+}
+
+function countyWindCooling(at,oilskin=false){
+ return isCountySandbox()?Math.min(1.8,Math.max(0,(countyWindAt(at).strength-.45)/.35)*1.8)*(oilskin?.45:1):0
+}
+
+function exposedComfort(at,wetness,cap,oilskin){
+ const temperature=climateProfile(at).temperature,wind=countyWindCooling(Math.floor(at/15)*15+7.5,oilskin)
+ const feel=temperature-Math.max(0,Math.min(100,wetness||0))*.045+(cap?3:0)+(oilskin?1:0)-wind
+ return {temperature,feel,cold:feel<6,wind}
+}
+
+function thermalAfter(value,wet,start,end,sheltered,cap,oilskin,resting=false,dryRate=.45,heatUntil=0){
+ let strain=strainLevel(value),w=strainLevel(wet)
+ if(sheltered){const ordinary=dryRate>.45?.36:resting?.28:.20,heated=Math.max(0,Math.min(end,heatUntil)-start);return strainLevel(strain-heated*.36-(end-start-heated)*ordinary)}
+ const change=(minutes,cold)=>{if(minutes>0)strain=strainLevel(strain+minutes*(cold?.12:-.10))}
+ for(let t=start;t<end;){
+  const slot=Math.floor(t/15),cut=Math.min(end,(slot+1)*15),dt=cut-t,mid=slot*15+7.5,rate=outdoorWetRate(mid,oilskin)
+  const threshold=(climateProfile(mid).temperature+(cap?3:0)+(oilskin?1:0)-countyWindCooling(mid,oilskin)-6)/.045
+  if(threshold<0)change(dt,true)
+  else if(threshold>=100)change(dt,false)
+  else if(rate>0){const warm=Math.max(0,Math.min(dt,(threshold-w)/rate));change(warm,false);change(dt-warm,true)}
+  else if(rate<0){const cold=Math.max(0,Math.min(dt,(w-threshold)/(-rate)));change(cold,true);change(dt-cold,false)}
+  else change(dt,w>threshold)
+  w=strainLevel(w+rate*dt);t=cut
+ }
+ return strain
+}
+
+function shelterHeatUntil(b=g.free,p=g.p){
+ if(!isCountySandbox()||b.cellarSession)return 0
+ const r=countyRoomInterior(p);if(r&&countyStoveSecure(r,b)&&countyStoveLeft(r,b)>0)return Number(b.countyStoves[r.site].until)
+ const h=firInside(p),s=h&&b.fir?.[h.id],until=Number(s?.stove?.until)||0
+ return s&&!s.door&&!s.window&&until>b.minutes?until:0
+}
+
+function shelterHeatMinutes(b=g.free){return Math.max(0,shelterHeatUntil(b)-b.minutes)}
+
+function coldStrainHint(b=g.free){const n=Math.round(strainLevel(b.coldStrain));return isCountySandbox()&&n?'Cold strain · '+n+'%':''}
+
+function kitWeather(){
+ if(!g?.free||!g.free.kit)return ''
+ if(clothingWetness()>=60)return 'Soaked'
+ if(weatherSheltered())return ''
+ if(exposedComfort(g.free.minutes,clothingWetness(),worn('Head')?.type==='hat',!!worn('Torso')?.left).cold)return 'Cold'
+ if(rainfall(g.free.minutes)>.47&&!worn('Torso')?.left)return 'Exposed to rain'
+ return ''
+}
+
+function outdoorVisibilityAt(minutes,lit=false){
+ if(!Number.isFinite(minutes))return 1
+ const dusk=fieldDusk(minutes),storm=rainMaskAt(minutes)
+ return (lit?1:1-.28*dusk)*(1-.20*storm)
+}
+
+const ABSENT_SURVIVAL_BUILD="2450-1"
 //# sourceMappingURL=../tools/toolchain/survival-clock-v1.js.map

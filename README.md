@@ -1,4 +1,4 @@
-# ABSENT 2.44 · Wind Exposure
+# ABSENT 2.45 · Exposure Workshop
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1318,3 +1318,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.44 · Wind Exposure
 
 - Wind now contributes a small bounded fictional cooling modifier to actual outdoor comfort and cold-strain accounting at the existing weather slots. Intact oilskin reduces the extra modifier, sheltered and legacy exposure are unchanged, and the field report and time preview reflect the real game calculation. Actual movement, sleep and forecasts share the same piecewise accounting.
+
+## 2.45 · Exposure Workshop
+
+- The actual weather exposure, wetness and footing declarations are consolidated into the existing independently maintained survival source module, with 21 exact original declarations and retained core and survival AST proof. Existing shader inputs, weather schedules, movement, saves and offline cache contract are unchanged.

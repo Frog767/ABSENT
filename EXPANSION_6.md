@@ -664,3 +664,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 458 | Actual equipped near-player footwear has distinct shaped leather and rubber shaft profiles with real wear/grime colours on the original rig | `src/actor-render.js` | Actual mobile posed geometry, ownership, bounded render and legacy parity | Original native implementation, 2.43 |
 
 | 459 | Actual outdoor wind alters fictional comfort and cold-strain accounting with oilskin reduction and shelter/legacy parity | `src/game-core.js`, `src/survival-clock.js` | Exact split-time forecast, actual elapsed exposure and mobile report | Original native implementation, 2.44 |
+
+| 460 | Actual weather exposure, wind, wetness and footing declarations consolidated in survival module with retained AST and source-map proof | `src/survival-clock.js`, `tools/toolchain/exposure-extraction-proof.json` | Native and actual mobile exposure/footing parity | Original native architecture, 2.45 |

@@ -1,13 +1,13 @@
 {
-  "canonicalBytes": 799989,
-  "emittedBytes": 757238,
+  "canonicalBytes": 794369,
+  "emittedBytes": 751687,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21203,
   "identicalShaderTemplates": true,
   "actorBytes": 24437,
   "identicalActorDeclarations": true,
-  "survivalBytes": 17297,
+  "survivalBytes": 23051,
   "identicalSurvivalDeclarations": true,
   "survivalMappings": [
     {
@@ -28,6 +28,16 @@
     {
       "name": "timePreview",
       "line": 116,
+      "column": 0
+    },
+    {
+      "name": "thermalAfter",
+      "line": 297,
+      "column": 0
+    },
+    {
+      "name": "softGroundFooting",
+      "line": 245,
       "column": 0
     }
   ],
@@ -56,11 +66,11 @@
     }
   ],
   "indexBytes": 53449,
-  "topLevelStatements": 1500,
+  "topLevelStatements": 1479,
   "verifiedMappings": [
     {
       "name": "start",
-      "line": 1527,
+      "line": 1518,
       "column": 0
     },
     {
@@ -70,22 +80,22 @@
     },
     {
       "name": "play",
-      "line": 1767,
+      "line": 1758,
       "column": 0
     },
     {
       "name": "frame",
-      "line": 2788,
+      "line": 2764,
       "column": 0
     },
     {
       "name": "clear",
-      "line": 1864,
+      "line": 1855,
       "column": 0
     },
     {
       "name": "fieldNotes",
-      "line": 4713,
+      "line": 4689,
       "column": 0
     }
   ],

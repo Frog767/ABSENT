@@ -1432,3 +1432,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.44 Wind Exposure
 - [x] Actual bounded outdoor wind cooling, protected oilskin, sheltered/legacy parity and exact forecast integration.
+
+### 2.45 Exposure Workshop
+- [x] Exact environmental exposure/footing declarations consolidated in existing survival module with reproducible source proof.

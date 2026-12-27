@@ -1,0 +1,115 @@
+{
+  "previousCoreSha256": "aff98ceab8b8165e77f519888b76b101db207818ca46084f1b5ebd72291d138e",
+  "previousSurvivalSha256": "89ab65742ba52bdf300e9333380d2451c2d8a4b831c25da77f7f94536a1e6909",
+  "retainedOriginalCoreAst": true,
+  "retainedOriginalSurvivalAst": true,
+  "extractedExactAst": true,
+  "moved": [
+    {
+      "name": "countyWindAt",
+      "bytes": 292,
+      "sha256": "9dfc83b2bbb4d66bc4f38cd2a4132a9330ed540819c35953e4050e4c3cc26771"
+    },
+    {
+      "name": "countyWindText",
+      "bytes": 305,
+      "sha256": "87ea9c27074cc9299acba549fb496b292f57839753b014636722e331683b22ce"
+    },
+    {
+      "name": "rainCoveredPoint",
+      "bytes": 170,
+      "sha256": "44e6c0cbddd6fe92ea0ab2ebd827e9e1a2bef12677cc74011a0e0c01d5e8ce59"
+    },
+    {
+      "name": "rainMaskAt",
+      "bytes": 112,
+      "sha256": "3b89c1c2ea7a401f92d64cd55a18ea2a20616866f36fb97c8fc3b17bb72e7f81"
+    },
+    {
+      "name": "softGroundFooting",
+      "bytes": 610,
+      "sha256": "a679463461a4b83d3e290057c1c85b659a5abe4c404c6efd3591f97c8dce1bcf"
+    },
+    {
+      "name": "footingPaceFactor",
+      "bytes": 92,
+      "sha256": "52db07dfaf7118b2f1c53075438e7ce6ee74178f05ad7f40ffe01031d2c1a04d"
+    },
+    {
+      "name": "sprintDrainRate",
+      "bytes": 86,
+      "sha256": "d928d67807c4ef53e315782253483a677a19daad20b0da96efa9841dc55f76bd"
+    },
+    {
+      "name": "footingText",
+      "bytes": 279,
+      "sha256": "9072719ac67aab8c6a8bc19c1f785e868b1b42415f51181488b07f8acf749223"
+    },
+    {
+      "name": "wetSurfaceStep",
+      "bytes": 230,
+      "sha256": "0e403f09166360057de985dc9039dc54377abb218aff62d511760edaaccd040f"
+    },
+    {
+      "name": "weatherSheltered",
+      "bytes": 188,
+      "sha256": "39b42d7abd35df4446fca368114005029eaa3fe9d9eac93f8f7db9ec303b4852"
+    },
+    {
+      "name": "clothingWetness",
+      "bytes": 109,
+      "sha256": "b6693116b36f3fe1143c3034a42f2bc811bb5279eaafb3fad4245daa9feeff9c"
+    },
+    {
+      "name": "outdoorWetRate",
+      "bytes": 118,
+      "sha256": "9a7f072819ec7e6a354dba75d67d82834f6730262bd08059f1dbb0778157302c"
+    },
+    {
+      "name": "wetnessAfter",
+      "bytes": 396,
+      "sha256": "c4219b47edda235e64902d7ae02286df15ef3c79ca701681d3b4ae8ca148f3f9"
+    },
+    {
+      "name": "countyWindCooling",
+      "bytes": 157,
+      "sha256": "cc1c7d9ea7893197a20a16fb1493b9897fb1ecfcb2fcc4ea20e45316e11260d1"
+    },
+    {
+      "name": "exposedComfort",
+      "bytes": 296,
+      "sha256": "3cafc4ae97b99929a3e1c7fb200607dae77a99e2b223bdc05dc7cee960a63704"
+    },
+    {
+      "name": "thermalAfter",
+      "bytes": 1074,
+      "sha256": "120d97edc69e5c1e10b3f4a7f3e3c5569e7f5cb6d3ce05eec445ac55f1bcb2a8"
+    },
+    {
+      "name": "shelterHeatUntil",
+      "bytes": 350,
+      "sha256": "2038b1ef6c03dce45acba707191605de781c9dcf28c66c15bb1f4703a3f5f75d"
+    },
+    {
+      "name": "shelterHeatMinutes",
+      "bytes": 87,
+      "sha256": "b38187789e9934279ff0b9c1da7aa19d4a30ec0972d34b921c393512714aaa72"
+    },
+    {
+      "name": "coldStrainHint",
+      "bytes": 134,
+      "sha256": "640672093ee41099498a924f650046d74d704804a600320b00d72b9a1fb44ca4"
+    },
+    {
+      "name": "kitWeather",
+      "bytes": 347,
+      "sha256": "e3eafe84cc0fc7200ec648dc15723551a8de6a9fa77c7d116ad9602b1d0b5cbf"
+    },
+    {
+      "name": "outdoorVisibilityAt",
+      "bytes": 187,
+      "sha256": "7aaa1bffc846bbf6d6ffe43dd787e3a506bf6f6181dc397918d1a4c5430e4d9b"
+    }
+  ],
+  "bytesMoved": 5619
+}
