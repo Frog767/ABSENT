@@ -433,3 +433,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### Mobile foundation and second expansion 0.39
 - Conservative central meadow visibility ranges preserve original geometry and native collision; actual mirrored/normal WebGL static pixels checked.
 - Start the second 100-resource expansion with release-manifest schema, image dimensions and version compatibility gates. All remaining sources are defined in EXPANSION_2.md and require a meaningful implementation, licence and tests.
+
+### 0.40 workshop foundation
+- Finite fuel supplies, actual carried fuel ownership and a timed optional generator with stock-accounted powered repairs and a daily unverified radio check.
+- Realistic fitted mechanical props with lazy offline loading and authored YAML tuning; earlier systems remain independent.

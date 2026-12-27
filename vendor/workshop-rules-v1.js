@@ -1,0 +1,2 @@
+// Generated from tools/mechanics/workshop.yml by pinned YAML parser; fictional game rules.
+const ABSENTWorkshopRules=Object.freeze({"generator":{"installScrap":2,"installParts":1,"installMinutes":30,"startupMinutes":5,"runMinutes":120,"startupNoise":5},"fuel":{"sites":[2,6],"searchMinutes":12},"cover":{"location":[1.9,5.2],"reach":1.55,"searchMinutes":15,"scrap":1,"parts":1},"repair":{"scrap":1,"minutes":15},"radio":{"minutes":5}});

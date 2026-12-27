@@ -1,0 +1,134 @@
+{
+  "portable_generator": {
+    "sourceMD5": "13c2380487daae6726443b9f38dd7e53",
+    "trianglesBefore": 26419,
+    "trianglesAfter": 1646,
+    "vertices": 1899,
+    "maxRelativeError": 0.03825470805168152,
+    "bounds": [
+      [
+        -0.4852,
+        0.4955
+      ],
+      [
+        -0.3446,
+        0.3416
+      ],
+      [
+        0.0021,
+        0.705
+      ]
+    ],
+    "colors": 227
+  },
+  "metal_toolbox": {
+    "sourceMD5": "bffa3fc13c4599e731df432257f11e3a",
+    "trianglesBefore": 14228,
+    "trianglesAfter": 894,
+    "vertices": 1035,
+    "maxRelativeError": 0.039871491491794586,
+    "bounds": [
+      [
+        -0.5,
+        0.5
+      ],
+      [
+        -0.3372,
+        0.3329
+      ],
+      [
+        0,
+        0.761
+      ]
+    ],
+    "colors": 181
+  },
+  "bench_vice_01": {
+    "sourceMD5": "732cc8a08f98136922ddc5ef0fad7bba",
+    "trianglesBefore": 2864,
+    "trianglesAfter": 642,
+    "vertices": 652,
+    "maxRelativeError": 0.03963826224207878,
+    "bounds": [
+      [
+        -0.2533,
+        0.2533
+      ],
+      [
+        -0.4976,
+        0.5
+      ],
+      [
+        0,
+        0.7177
+      ]
+    ],
+    "colors": 122
+  },
+  "metal_jerrycan": {
+    "sourceMD5": "bd328cec77ebf1c6889abba620abc4b6",
+    "trianglesBefore": 20022,
+    "trianglesAfter": 492,
+    "vertices": 400,
+    "maxRelativeError": 0.012314707040786743,
+    "bounds": [
+      [
+        -0.3809,
+        0.3821
+      ],
+      [
+        -0.1887,
+        0.1887
+      ],
+      [
+        0.0008,
+        0.9992
+      ]
+    ],
+    "colors": 117
+  },
+  "water_manhole_cover": {
+    "sourceMD5": "a8efd69493f5919ca44b2e56df448500",
+    "trianglesBefore": 6301,
+    "trianglesAfter": 498,
+    "vertices": 622,
+    "maxRelativeError": 0.037007566541433334,
+    "bounds": [
+      [
+        -0.5,
+        0.5
+      ],
+      [
+        -0.5,
+        0.5
+      ],
+      [
+        0,
+        0.0979
+      ]
+    ],
+    "colors": 43
+  },
+  "vintage_radio_transceiver": {
+    "sourceMD5": "abe85407660ef17f41faab948c7833ac",
+    "trianglesBefore": 42350,
+    "trianglesAfter": 1998,
+    "vertices": 2271,
+    "maxRelativeError": 0.0399230495095253,
+    "bounds": [
+      [
+        -0.4183,
+        0.4825
+      ],
+      [
+        -0.3599,
+        0.3555
+      ],
+      [
+        0,
+        0.7568
+      ]
+    ],
+    "colors": 264
+  }
+}

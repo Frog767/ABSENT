@@ -1,0 +1,10 @@
+ABSENT mechanical assets. Original 3D assets from Poly Haven, free and CC0 thanks to donations: https://polyhaven.com (https://polyhaven.com/license).
+Original artist credits and exact pinned official API file sizes, MD5 and URLs in tools/mechanics/source-metadata.json.
+Original glTF 1K source, textures and geometry were fetched and verified against the official catalogue. These are derived low-poly native vertex/face arrays; not a direct copy of site or protected example renders.
+Conversion uses previously integrated glTF Transform and Meshoptimizer and the existing Sharp development pipeline, texture-centroid sampling, no runtime dependencies. Original authors:
+portable_generator — James Ray Cock — https://polyhaven.com/a/portable_generator
+metal_toolbox — Mateusz Sadek — https://polyhaven.com/a/metal_toolbox
+bench_vice_01 — Yann Kervran, Antanas Kep — https://polyhaven.com/a/bench_vice_01
+metal_jerrycan — Sean Buckley — https://polyhaven.com/a/metal_jerrycan
+water_manhole_cover — Raunox — https://polyhaven.com/a/water_manhole_cover
+vintage_radio_transceiver — Mateusz Sadek — https://polyhaven.com/a/vintage_radio_transceiver

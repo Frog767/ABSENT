@@ -1,0 +1,152 @@
+{
+  "portable_generator": {
+    "source": "https://polyhaven.com/a/portable_generator",
+    "authors": {
+      "James Ray Cock": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/portable_generator/portable_generator_1k.gltf",
+      "md5": "13c2380487daae6726443b9f38dd7e53",
+      "size": 10130
+    },
+    "files": {
+      "textures/portable_generator_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_diff_1k.jpg",
+        "md5": "3d572e1716148ca5d641d8a199fe9192",
+        "size": 755079
+      },
+      "portable_generator.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/portable_generator/portable_generator.bin",
+        "md5": "81b2f4c4c6d0b0d7388ae9aa1123563a",
+        "size": 939572
+      }
+    }
+  },
+  "metal_toolbox": {
+    "source": "https://polyhaven.com/a/metal_toolbox",
+    "authors": {
+      "Mateusz Sadek": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_toolbox/metal_toolbox_1k.gltf",
+      "md5": "bffa3fc13c4599e731df432257f11e3a",
+      "size": 10717
+    },
+    "files": {
+      "textures/metal_toolbox_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_toolbox/metal_toolbox_diff_1k.jpg",
+        "md5": "63f1832b685c2e55594b6bb82739dacb",
+        "size": 661804
+      },
+      "metal_toolbox.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/metal_toolbox/metal_toolbox.bin",
+        "md5": "0a7b37a276056e8c1c714dd4af0351f9",
+        "size": 468892
+      }
+    }
+  },
+  "bench_vice_01": {
+    "source": "https://polyhaven.com/a/bench_vice_01",
+    "authors": {
+      "Yann Kervran": "Rigging",
+      "Antanas Kep": "Modeling & Texturing"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "size": 13222,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/bench_vice_01/bench_vice_01_1k.gltf",
+      "md5": "732cc8a08f98136922ddc5ef0fad7bba"
+    },
+    "files": {
+      "textures/bench_vice_01_diff_1k.jpg": {
+        "size": 724482,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/bench_vice_01/bench_vice_01_diff_1k.jpg",
+        "md5": "3165de5dc903b01d870f0ab0a9933d0a"
+      },
+      "bench_vice_01.bin": {
+        "size": 131404,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/bench_vice_01/bench_vice_01.bin",
+        "md5": "0f8ba7b2c41f23b4e7461c68c5aca898"
+      }
+    }
+  },
+  "metal_jerrycan": {
+    "source": "https://polyhaven.com/a/metal_jerrycan",
+    "authors": {
+      "Sean Buckley": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_jerrycan/metal_jerrycan_1k.gltf",
+      "md5": "bd328cec77ebf1c6889abba620abc4b6",
+      "size": 2793
+    },
+    "files": {
+      "textures/metal_jerrycan_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan/metal_jerrycan_diff_1k.jpg",
+        "md5": "d265ad6d7ae3583dbd1212743092ecc7",
+        "size": 673499
+      },
+      "metal_jerrycan.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_jerrycan/metal_jerrycan.bin",
+        "md5": "10b2255555debf5e8e0effb5735b2a39",
+        "size": 484676
+      }
+    }
+  },
+  "water_manhole_cover": {
+    "source": "https://polyhaven.com/a/water_manhole_cover",
+    "authors": {
+      "Raunox": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "size": 4253,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf",
+      "md5": "a8efd69493f5919ca44b2e56df448500"
+    },
+    "files": {
+      "textures/water_manhole_cover_diff_1k.jpg": {
+        "size": 448420,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/water_manhole_cover/water_manhole_cover_diff_1k.jpg",
+        "md5": "bec6433403d16d5f7c20887d87075890"
+      },
+      "water_manhole_cover.bin": {
+        "size": 202320,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/water_manhole_cover/water_manhole_cover.bin",
+        "md5": "5262562d69ba05d21228aec9f5b0306d"
+      }
+    }
+  },
+  "vintage_radio_transceiver": {
+    "source": "https://polyhaven.com/a/vintage_radio_transceiver",
+    "authors": {
+      "Mateusz Sadek": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/vintage_radio_transceiver/vintage_radio_transceiver_1k.gltf",
+      "md5": "abe85407660ef17f41faab948c7833ac",
+      "size": 25848
+    },
+    "files": {
+      "textures/vintage_radio_transceiver_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_diff_1k.jpg",
+        "md5": "368967f76872933710e77959659bda95",
+        "size": 754292
+      },
+      "textures/vintage_radio_transceiver_accessories_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_accessories_diff_1k.jpg",
+        "md5": "858f7c7cf0c1ab38457b4dc70abbd82b",
+        "size": 739039
+      },
+      "vintage_radio_transceiver.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/vintage_radio_transceiver/vintage_radio_transceiver.bin",
+        "md5": "81b1c00a7fe0254f6d507bb80111368f",
+        "size": 1740024
+      }
+    }
+  }
+}

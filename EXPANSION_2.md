@@ -14,7 +14,7 @@ The list contains 45 pinned software/typography sources and 55 distinct individu
 | 6 | [xstate](https://www.npmjs.com/package/xstate/v/5.33.5) | Explicit new multi-step treatment/repair state machine. | 5.33.5; MIT | Shortlisted |
 | 7 | [ajv](https://www.npmjs.com/package/ajv/v/8.21.0) | Validate authored content manifest against JSON Schema. | 8.21.0; MIT | 0.39: actual release asset manifest schema and invalid manifest regression |
 | 8 | [@sinclair/typebox](https://www.npmjs.com/package/@sinclair/typebox/v/0.34.52) | Typed schema for a separate developer encounter manifest. | 0.34.52; MIT | Shortlisted |
-| 9 | [yaml](https://www.npmjs.com/package/yaml/v/2.9.1) | Author human-editable crafting and scenario data offline. | 2.9.1; ISC | Shortlisted |
+| 9 | [yaml](https://www.npmjs.com/package/yaml/v/2.9.1) | Author human-editable crafting and scenario data offline. | 2.9.1; ISC | 0.40: actual YAML workshop rules generator, runtime consumes generated authored tuning |
 | 10 | [csv-parse](https://www.npmjs.com/package/csv-parse/v/7.0.3) | Load original balance tables into the test pipeline. | 7.0.3; MIT | Shortlisted |
 | 11 | [eslint](https://www.npmjs.com/package/eslint/v/10.17.0) | Lint newly extracted modules rather than ignore existing monolith issues. | 10.17.0; MIT | Shortlisted |
 | 12 | [html-validate](https://www.npmjs.com/package/html-validate/v/11.30.0) | Verify mobile menu semantic HTML fixtures. | 11.30.0; MIT | Shortlisted |
@@ -25,7 +25,7 @@ The list contains 45 pinned software/typography sources and 55 distinct individu
 | 17 | [es-module-lexer](https://www.npmjs.com/package/es-module-lexer/v/3.0.6) | Verify offline chunks do not import remote modules. | 3.0.6; MIT | Shortlisted |
 | 18 | [c8](https://www.npmjs.com/package/c8/v/12.0.0) | Track actual test coverage of extracted simulation code. | 12.0.0; ISC | Shortlisted |
 | 19 | [jimp](https://www.npmjs.com/package/jimp/v/2.4.0) | Generate tightly cropped and resized original texture thumbnails offline. | 2.4.0; MIT | Shortlisted |
-| 20 | [sharp](https://www.npmjs.com/package/sharp/v/0.35.6) | Generate optimized sampled model and material atlases offline. | 0.35.6; Apache-2.0 | Shortlisted |
+| 20 | [@jridgewell/trace-mapping](https://www.npmjs.com/package/@jridgewell/trace-mapping/v/0.3.31) | Map compact production-module errors back to authored developer source. Replaces Sharp, already used in the original asset tooling. | 0.3.31; MIT | Shortlisted |
 | 21 | [draco3d](https://www.npmjs.com/package/draco3d/v/1.5.9) | Benchmark alternative geometry compression on one original asset offline. | 1.5.9; Apache-2.0 | Shortlisted |
 | 22 | [potpack](https://www.npmjs.com/package/potpack/v/2.1.0) | Pack a generated texture/decoration atlas into bounded dimensions. | 2.1.0; ISC | Shortlisted |
 | 23 | [webgl-lint](https://www.npmjs.com/package/webgl-lint/v/1.11.4) | Detect silent WebGL API errors in a dedicated development playtest. | 1.11.4; MIT | Shortlisted |
@@ -71,22 +71,22 @@ The list contains 45 pinned software/typography sources and 55 distinct individu
 | 63 | [Anti Skid Tiles](https://polyhaven.com/a/anti_skid_tiles) by Amal Kumar | Clinic hygiene-area floor. | CC0, texture | Shortlisted |
 | 64 | [Dirty Carpet](https://polyhaven.com/a/dirty_carpet) by Rohit Seervi | Abandoned living room fabric flooring. | CC0, texture | Shortlisted |
 | 65 | [Denim Fabric](https://polyhaven.com/a/denim_fabric) by Rob Tuytel | Low-res wearable material detail on original character rig. | CC0, texture | Shortlisted |
-| 66 | [Portable Generator](https://polyhaven.com/a/portable_generator) by James Ray Cock | Visible portable power asset linked to new fuel upkeep. | CC0, model | Shortlisted |
+| 66 | [Portable Generator](https://polyhaven.com/a/portable_generator) by James Ray Cock | Visible portable power asset linked to new fuel upkeep. | CC0, model | 0.40: actual installed portable generator with finite fuel and timed workshop power |
 | 67 | [Garden Hose Wall Mounted 01](https://polyhaven.com/a/garden_hose_wall_mounted_01) by Kuutti Siitonen | Fixed house watering connection and garden support. | CC0, model | Shortlisted |
-| 68 | [Vintage Radio Transceiver](https://polyhaven.com/a/vintage_radio_transceiver) by Mateusz Sadek | Physical working radio prop and interaction. | CC0, model | Shortlisted |
-| 69 | [Metal Toolbox](https://polyhaven.com/a/metal_toolbox) by Mateusz Sadek | Durable repair kit container at garage. | CC0, model | Shortlisted |
-| 70 | [Bench Vice 01](https://polyhaven.com/a/bench_vice_01) by Yann Kervran, Antanas Kep | Practical workshop repair station decoration. | CC0, model | Shortlisted |
+| 68 | [Vintage Radio Transceiver](https://polyhaven.com/a/vintage_radio_transceiver) by Mateusz Sadek | Physical working radio prop and interaction. | CC0, model | 0.40: actual powered radio with finite daily unverified signal check |
+| 69 | [Metal Toolbox](https://polyhaven.com/a/metal_toolbox) by Mateusz Sadek | Durable repair kit container at garage. | CC0, model | 0.40: actual detailed garage parts/toolbox container, existing stock remains authoritative |
+| 70 | [Bench Vice 01](https://polyhaven.com/a/bench_vice_01) by Yann Kervran, Antanas Kep | Practical workshop repair station decoration. | CC0, model | 0.40: actual powered vice supporting full tool repair with stock and time costs |
 | 71 | [Pliers](https://polyhaven.com/a/pliers) by PierreB3D | Stock-linked small tool with repair use. | CC0, model | Shortlisted |
 | 72 | [Rusted Hacksaw](https://polyhaven.com/a/rusted_hacksaw) by Dabou Master | Stock-linked repair/crafting tool visual only. | CC0, model | Shortlisted |
 | 73 | [Cross Pein Hammer](https://polyhaven.com/a/cross_pein_hammer) by Tics | Weathered hammer variant linked to equipment durability. | CC0, model | Shortlisted |
-| 74 | [Metal Jerrycan](https://polyhaven.com/a/metal_jerrycan) by Sean Buckley | Dedicated fuel container model separate from water. | CC0, model | Shortlisted |
+| 74 | [Metal Jerrycan](https://polyhaven.com/a/metal_jerrycan) by Sean Buckley | Dedicated fuel container model separate from water. | CC0, model | 0.40: actual physical sealed fuel can with finite salvage, pack weight and dropped ownership |
 | 75 | [Tire Pump](https://polyhaven.com/a/tire_pump) by Garrison Gager | Vehicle maintenance prop and future tire condition check. | CC0, model | Shortlisted |
 | 76 | [Rusted Wheel Rim 01](https://polyhaven.com/a/rusted_wheel_rim_01) by John Hutcheson | Vehicle salvage scenery and one finite parts source. | CC0, model | Shortlisted |
 | 77 | [Industrial Storage Cart](https://polyhaven.com/a/industrial_storage_cart) by Jule Bielitz | Ash Freight push cart/finite supplies. | CC0, model | Shortlisted |
 | 78 | [Modular Chainlink Fence](https://polyhaven.com/a/modular_chainlink_fence) by James Ray Cock, Amal Kumar | Safehouse boundary mesh preserving native blockers. | CC0, model | Shortlisted |
 | 79 | [Rollershutter Door](https://polyhaven.com/a/rollershutter_door) by MP | Garage lockable barrier visual tied to existing opening state. | CC0, model | Shortlisted |
 | 80 | [Modular Industrial Pipes 01](https://polyhaven.com/a/modular_industrial_pipes_01) by Jorge Camacho | Annex maintenance pipe route visible along walls. | CC0, model | Shortlisted |
-| 81 | [Water Manhole Cover](https://polyhaven.com/a/water_manhole_cover) by Raunox | County water access landmark with safe exploratory interaction. | CC0, model | Shortlisted |
+| 81 | [Water Manhole Cover](https://polyhaven.com/a/water_manhole_cover) by Raunox | County water access landmark with safe exploratory interaction. | CC0, model | 0.40: actual road service cover, finite independent salvage and saved exhaustion |
 | 82 | [Watering Can Metal 01](https://polyhaven.com/a/watering_can_metal_01) by Charles Nderitu | Garden watering item with measured container use. | CC0, model | Shortlisted |
 | 83 | [Wooden Bucket 01](https://polyhaven.com/a/wooden_bucket_01) by James Ray Cock | Rain catch/storage prop. | CC0, model | Shortlisted |
 | 84 | [Metal Trash Can](https://polyhaven.com/a/metal_trash_can) by GurJas Studios | Refuse container and finite scavenging interaction. | CC0, model | Shortlisted |
@@ -107,4 +107,4 @@ The list contains 45 pinned software/typography sources and 55 distinct individu
 | 99 | [Abandoned workshop](https://polyhaven.com/a/abandoned_workshop) by Sergej Majboroda | Offline sampled industrial interior lighting reference. | CC0, hdri | Shortlisted |
 | 100 | [Abandoned Greenhouse](https://polyhaven.com/a/abandoned_greenhouse) by Andreas Mischok | Offline sampled bright filtered daylight reference for greenhouse. | CC0, hdri | Shortlisted |
 
-**0.39 release: 3/100 implemented.** 97 remain shortlisted. Actual working uses and licence files included for the three completed release-audit tools. No money spent.
+**0.40 release: 10/100 implemented.** 90 remain shortlisted. First three release-audit tools and seven workshop sources have working uses and licence evidence. No money spent.
