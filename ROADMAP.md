@@ -969,3 +969,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Finite actual cloth use gives conditional temporary control of individual existing bleeding wounds, never restores health.
 - [x] Independent ninety-minute expiry integrated precisely through travel/rest and actual blood-loss forecasts.
 - [x] Individual wound state and real duration in condition view, aligned with genuine dressings, reload and succession.
+
+### 1.43 Close Quarters
+- [x] Contextual smooth physical interior zoom with strong portrait framing, gentler landscape framing and original outdoor range.
+- [x] Real optional saved camera preference, unchanged manual scale and bounded existing zoom.
+- [x] Dark underground cutaway background instead of outdoor sky, existing geometry, lighting and third-person camera preserved.

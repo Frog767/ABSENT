@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1420-1'
+const ABSENT_BUILD_ID='1430-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -973,9 +973,10 @@ function isCountySandbox(d=g){return d?.free?.worldMode==='county-v1'}
 function checkpointKey(d){return d?.free?(isCountySandbox(d)?sandboxSlot:wildSlot):slot}
 // New touch survival saves can start overhead without changing older campaigns.
 const touchDevice=typeof navigator!=='undefined'&&navigator.maxTouchPoints>0
-let manualView=null,isoScale=1,offlineStatus=''
+let manualView=null,isoScale=1,offlineStatus='',indoorFocusOn=true,indoorFocusScale=1
 try{
  manualView=localStorage.getItem('absent-view')
+ indoorFocusOn=localStorage.getItem('absent-indoor-focus')!=='off'
  isoScale=Math.max(.72,Math.min(1.85,Number(localStorage.getItem('absent-iso-zoom'))||1))
 }catch{}
 function offlineMessage(s){
@@ -1030,6 +1031,22 @@ function saveIsoScale(){try{localStorage.setItem('absent-iso-zoom',String(isoSca
 function changeIsoScale(value){
  isoScale=Math.max(.72,Math.min(1.85,value))
 }
+function indoorFocusTarget(p=g?.p,portrait=cw<650,follow=third){
+ if(!p||follow||!indoorFocusOn||!isCountySandbox())return 1
+ if(g.free.cellarSession)return portrait?1.38:1.2
+ if(firInside(p)||countyRoomInterior(p)?.roofed||sites.some(([x,z])=>Math.abs(x-p[0])<2.72&&Math.abs(z-p[1])<2.72))return portrait?1.23:1.12
+ return 1
+}
+function indoorFocusStep(target,dt){
+ indoorFocusScale=target+(indoorFocusScale-target)*Math.exp(-Math.max(0,dt)*6)
+ if(Math.abs(target-indoorFocusScale)<.002)indoorFocusScale=target
+ return indoorFocusScale
+}
+function indoorFocusToggle(){
+ indoorFocusOn=!indoorFocusOn
+ try{localStorage.setItem('absent-indoor-focus',indoorFocusOn?'on':'off')}catch{}
+}
+function isoZoomFor(focus=indoorFocusScale){return Math.min(1.85,Math.max(.72,isoScale*focus))}
 function touchView(){
  toggleView()
  hud()
@@ -1495,7 +1512,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.42 · FIELD CARE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.43 · CLOSE QUARTERS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1550,7 +1567,7 @@ const settingsLayout={shell:'settings-shell',groups:[
 ]}
 function quickFieldGuide(){
  const sections=[
- ['Move and look','Drag the left stick to move. Push farther for speed and release to stop. In survival tap View to change cameras. Pinch the isometric scene with two fingers to zoom, or swipe to look around. Map marks routes and building entrances.'],
+ ['Move and look','Drag the left stick to move. Push farther for speed and release to stop. In survival tap View to change cameras. Pinch the isometric scene with two fingers to zoom, or swipe to look around. County isometric interiors gently zoom closer; disable Camera indoor focus in settings if desired. Map marks routes and building entrances.'],
  ['Search and survive','Gold crates and furniture hold real supplies. Stand still while searching. Sneaking is slower but quieter; move or fight to cancel. Pack contains food, water, tools, clothing and first aid. Clean or dress wounds in First aid. Ground lets you drop or collect bundles. Visit the garage for tools and the Orchard for a larger pack.'],
  ['Defend or escape','Use Sneak, Sprint, Dodge, Strike and Shove on the right. A carried flashlight adds a Lamp switch near View; the remaining charge is shown when on. Aim a strike or shove with the stick. When infected plant their feet and lean in, dodge sideways and strike only if there is an opening; sprint away if you need to escape. While sneaking, throw a stone using the camera or stick. Make distance before using a menu.'],
  ['Keyboard','WASD or arrows move; E interacts; C toggles quiet steps; Shift sprints; F strikes; G shoves; X dodges; T throws a stone; L switches a carried flashlight; Space calls out; Esc pauses. Q/R turn, V changes view, Z changes shoulder, and +/− zoom.']
@@ -1559,7 +1576,7 @@ function quickFieldGuide(){
  show('settings','<small>Blackwater County · Field guide</small><h2>How to play</h2>'+guide,[['Back to settings',settings]],'',{shell:'settings-shell',groups:[{title:'',kind:'settings-start',match:()=>true}]})
 }
 function settings(){
- const rows=[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+(third?boom.toFixed(1)+' m':Math.round(isoScale*100)+'%'),()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],[fxaaLabel(),()=>{toggleFXAA();settings()}],['Readable text · '+(readableUI?'on':'off'),()=>{toggleReadableUI();settings()}],[mapUiLanguage==='es'?'Idioma de Map Room · Español':'Map Room language · English',toggleMapLocale],['Survival HUD · '+(compactHudActive()?'Compact':'Standard'),toggleCompactHUD],['Touch controls · '+(lowProfileActive()?'Low profile':'Standard'),toggleLowProfile],['Device checks',deviceChecks],['Quick field guide',quickFieldGuide],['Back',()=>g?pack():menu()]]
+ const rows=[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+(third?boom.toFixed(1)+' m':Math.round(isoScale*100)+'%'),()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Camera indoor focus · '+(indoorFocusOn?'on':'off'),()=>{indoorFocusToggle();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],[fxaaLabel(),()=>{toggleFXAA();settings()}],['Readable text · '+(readableUI?'on':'off'),()=>{toggleReadableUI();settings()}],[mapUiLanguage==='es'?'Idioma de Map Room · Español':'Map Room language · English',toggleMapLocale],['Survival HUD · '+(compactHudActive()?'Compact':'Standard'),toggleCompactHUD],['Touch controls · '+(lowProfileActive()?'Low profile':'Standard'),toggleLowProfile],['Device checks',deviceChecks],['Quick field guide',quickFieldGuide],['Back',()=>g?pack():menu()]]
  show('settings','<small>Blackwater County · Preferences</small><h2>Controls &amp; settings</h2><p class="settings-lead">Adjust the field interface, graphics, audio and readability. The quick guide is separate.</p>',rows,'',settingsLayout)
 }
 window.addEventListener('pagehide',()=>{if(g&&!g.free&&!g.dead)save()});
@@ -2979,7 +2996,8 @@ if(mode!=='play'&&now<paintAfter){requestAnimationFrame(frame);return}
 paintAfter=mode==='play'?0:now+(!g||mode==='story'?50:160)
 let home=!g,portrait=cw<650;
 
-sa=home?.39:.615;ca=Math.sqrt(1-sa*sa);scale=home?Math.min(cw/(portrait?12:19),ch/10.5):Math.min(cw/12,ch/10,78)*isoScale
+const focus=indoorFocusStep(home?1:indoorFocusTarget(g.p,portrait,third),dt)
+sa=home?.39:.615;ca=Math.sqrt(1-sa*sa);scale=home?Math.min(cw/(portrait?12:19),ch/10.5):Math.min(cw/12,ch/10,78)*isoZoomFor(focus)
 if(home){cx=-1.75;cz=-1;sa=portrait?.21:.13;ca=Math.sqrt(1-sa*sa)}else{cx=g.p[0]-.7;cz=g.p[1]-.7}
 let follow=third&&!home
 co=Math.cos(follow?yaw:Math.PI/4);si=Math.sin(follow?yaw:Math.PI/4);offset=0;eyeY=0
@@ -3016,11 +3034,12 @@ gl.uniform1f(loc('dusk'),night)
 gl.uniform1f(loc('porch'),g?.free&&porchOn(g.free)?1:0)
  const lamp=flashlightVisual(night);gl.uniform4f(loc('carriedLamp'),lamp.x,lamp.z,lamp.ranges[0],lamp.ranges[1]);gl.uniform2f(loc('carriedLampRight'),lamp.ranges[2],lamp.strength)
 gl.uniform4f(loc('shelterHeat0'),...homeHeatInfo(firHomes[0]));gl.uniform4f(loc('shelterHeat1'),...homeHeatInfo(firHomes[1]))
-gl.clearColor(.44-night*.17,.54-night*.25,.555-night*.165,1)
+const underground=isCountySandbox()&&!!g.free.cellarSession
+if(underground)gl.clearColor(.047,.060,.065,1);else gl.clearColor(.44-night*.17,.54-night*.25,.555-night*.165,1)
 let reflect=reflectOK&&quality===1&&offset>0
 function backdrop(m){
  gl.uniform1f(loc('mirror'),m);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
- if(offset){gl.uniform1f(loc('scenery'),3);draw(heavens)}
+ if(offset&&!underground){gl.uniform1f(loc('scenery'),3);draw(heavens)}
  // The southern tree line projects over Fir Street in isometric view.
  // Give it the same foreground cutaway as the surrounding county canopy.
  gl.uniform1f(loc('scenery'),g?.free&&cx< -15&&cz>1?2:1)

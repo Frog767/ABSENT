@@ -1,4 +1,4 @@
-# ABSENT 1.42 · Field Care
+# ABSENT 1.43 · Close Quarters
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -849,3 +849,7 @@ At claimed 17 Fir Street, fit a private shelf along the actual cellar's west wal
 ## 1.42 · Field Care
 
 When a specific existing wound is actively bleeding, a quiet player can spend one actual carried clean cloth and five game minutes on a temporary wrap. For ninety game minutes it controls that wound's fictional bleeding without recovering health, removing injury penalties or clearing infection risk. Independent wraps have independent expiry times; blood-loss predictions and actual elapsed time now handle the moment each expires, even while travelling or resting. A real dressing remains necessary to recover the original health point. The condition screen distinguishes actively bleeding wounds from temporary control and displays the actual remaining duration. Old saves don't gain fictional injuries and succession clears the previous character's wraps. These are game abstractions, not real first aid guidance.
+
+## 1.43 · Close Quarters
+
+County sandbox isometric views gently move closer when entering actual roofed rooms and the existing underground areas, with a stronger effect on narrow phone screens. Returning outdoors eases back to the original zoom; the player's saved pinch/keyboard zoom is not changed, and the effective zoom is bounded by the existing maximum. The Camera indoor focus option in settings can turn the effect off, including offline. The original third-person camera and legacy modes stay unchanged. Underground cutaways use a deep, muted backdrop instead of the outdoor sky, while keeping the same actual walls, light, collisions and pathways.

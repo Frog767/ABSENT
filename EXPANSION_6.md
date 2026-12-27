@@ -266,6 +266,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 199 | Independent ninety-minute wrap expiry segments actual elapsed blood-loss clock and prospective route/rest quote precisely, including multiple wounds and already expired wraps | `src/game-core.js` bloodForecast, wrapLeft, openBleeding | Native exact two-expiry calculation and preview; actual mobile timer | Original native implementation, 1.42 |
 | 200 | Condition screen distinguishes controlled bleeding, real remaining minutes and original dressings, preserving per-wound state after treatment, reload and succession with legacy unchanged | `src/game-core.js` firstAid, wounds, dress, bloodHint | Native alignment/legacy/reload; actual mobile condition and offline | Original native implementation, 1.42 |
 
+
+| 201 | County isometric view smoothly eases towards actual occupied interior or underground areas, stronger narrow portrait framing and original outdoor distance | `src/game-core.js` indoorFocusTarget, indoorFocusStep, frame | Native exact targets/smoothing; actual mobile changed scale, orientation | Original native implementation, 1.43 |
+| 202 | Saved optional Camera indoor focus toggle and bounded actual camera zoom preserve manual base scale, legacy and third-person control | `src/game-core.js` indoorFocusToggle, isoZoomFor, settings | Native original zoom/preference; actual mobile offline preference | Original native implementation, 1.43 |
+| 203 | Actual county underground cutaway has a dark muted subterranean background instead of simulated surface sky; layout, movement and original lighting remain actual | `src/game-core.js` frame backdrop | Actual mobile WebGL clear color and local screenshot, native legacy regression | Original native rendering, 1.43 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
