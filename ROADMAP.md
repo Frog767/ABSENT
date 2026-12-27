@@ -677,3 +677,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Physical discovery and observed-only room condition/stock records.
 - [x] Bounded collision-checked local entrance path and persistent optional compass.
 - [x] Travel-to-district and clear-waypoint operations; no auto-walk or combat markers.
+
+### 0.93 County Caches
+- [x] Reversible regional resource storage at each of sixteen searched fixtures.
+- [x] Capacity and weighted-scrap validation, quantity previews and revalidation.
+- [x] Same actual persistent stock and visible contents; single and bulk retrieval.
+- [x] Responsive Take and Store sections with persistent Leave control.

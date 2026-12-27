@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='0920-1'
+const ABSENT_BUILD_ID='0930-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1347,7 +1347,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.92 · COUNTY ATLAS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.93 · COUNTY CACHES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -3077,14 +3077,42 @@ function countyInteriorStock(focus){
  if(!Object.hasOwn(room,focus.n)){room[focus.n]={...focus.r.fixtures[focus.n][1]};fieldLog(focus.r.name+' · Searched '+focus.r.fixtures[focus.n][0].toLowerCase()+'.')}
  return room[focus.n]
 }
+// A searched shelf is a real, finite regional cache. It still uses exactly
+// the same resource counters that supply the player's pack and existing loot.
+function countyFixtureCapacity(focus){return focus.n===0?8:6}
+function countyStoreLimit(focus,key,stock){
+ if(!Object.hasOwn(goods,key))return 0
+ const unit=key==='scrap'?2:1
+ return Math.max(0,Math.min(Math.floor(Number(g[key])||0),Math.floor((countyFixtureCapacity(focus)-lootSnapshot(stock).weight)/unit)))
+}
+const countyCacheLayout={shell:'county-cache-shell',tabs:true,groups:[
+ {title:'Take',kind:'county-cache-take',match:s=>s.startsWith('Take ')},
+ {title:'Store',kind:'county-cache-store',match:s=>s.startsWith('Store ')},
+ {dock:true,match:()=>true}
+]}
+function countyStoreQuote(focus,key,stock){
+ const owner=g,label=focus.r.fixtures[focus.n][0],current=()=>g===owner&&sameCountySearch(focus.id)&&g.free.countyInteriors?.[focus.r.site]?.[focus.n]===stock&&!underPressure()
+ const back=()=>countyRoomSearch(countyRoomFocus())
+ if(!current())return back()
+ const available=countyStoreLimit(focus,key,stock),unit=key==='scrap'?2:1,weight=lootSnapshot(stock).weight,source=g[key],cap=countyFixtureCapacity(focus)
+ const amounts=[...new Set([1,3,5,available])].filter(n=>n>0&&n<=available)
+ show('loot','<small>'+focus.r.name+' · '+label+'</small><h2>Store '+goods[key].toLowerCase()+'</h2><p>Carried '+source+' · stored '+(stock[key]||0)+'</p><div class="resource-stack"><strong>'+weight+' / '+cap+'</strong><span>Fixture load · '+available+' more fit</span></div><p>These supplies stay in this exact fixture. They will not be carried, consumed or duplicated while away.</p>',[
+  ['Back to container',back],...amounts.map(n=>['Store '+n+' '+goods[key].toLowerCase()+' · '+(weight+n*unit)+'/'+cap+' load',()=>{
+   if(!current()||g[key]!==source||lootSnapshot(stock).weight!==weight||countyStoreLimit(focus,key,stock)<n)return back()
+   g[key]-=n;stock[key]=(stock[key]||0)+n;refreshCountyRoom(focus.r.site);fieldLog('Stored '+n+' '+goods[key].toLowerCase()+' at '+focus.r.name+'.');save();back()
+  }])])
+}
 function countyRoomSearch(focus){
  if(!focus||!sameCountySearch(focus.id))return play()
- const stock=countyInteriorStock(focus),label=focus.r.fixtures[focus.n][0]
- const current=()=>sameCountySearch(focus.id)&&g.free.countyInteriors?.[focus.r.site]?.[focus.n]===stock&&!underPressure()
+ const owner=g,stock=countyInteriorStock(focus),label=focus.r.fixtures[focus.n][0]
+ const current=()=>g===owner&&sameCountySearch(focus.id)&&g.free.countyInteriors?.[focus.r.site]?.[focus.n]===stock&&!underPressure()
  const back=()=>countyRoomSearch(countyRoomFocus()),changed=()=>refreshCountyRoom(focus.r.site)
  const rows=[['Leave',play],...Object.entries(goods).filter(([key])=>stock[key]).map(([key,name])=>['Take '+name.toLowerCase()+' · '+stock[key],()=>{if(current()&&stock[key]>0){stock[key]--;g[key]=(g[key]||0)+1;changed();save()}back()}])]
  if(lootSnapshot(stock).total)rows.push(['Take all supplies',current()?()=>quickLoot(stock,label,current,back,changed):null])
- save();show('loot','<small>'+focus.r.name+' · '+loadText()+'</small><h2>'+label+'</h2><p>'+inventory(stock)+'</p><p>These are the actual remaining supplies in this particular container. The county remembers what you take.</p>',rows,'',lootLayout)
+ for(const [key,name] of Object.entries(goods))if(g[key]>0){const available=countyStoreLimit(focus,key,stock)
+  rows.push(['Store '+name.toLowerCase()+' · '+(available?available+' fit':'No space'),current()&&available?()=>countyStoreQuote(focus,key,stock):null])
+ }
+ save();show('loot','<small>'+focus.r.name+' · '+loadText()+'</small><h2>'+label+'</h2><p>'+inventory(stock)+'</p><p>Fixture load · '+lootSnapshot(stock).weight+'/'+countyFixtureCapacity(focus)+' · County supplies remain here until taken.</p>',rows,'',countyCacheLayout)
 }
 // Previously credited CC0 furniture, visibly fitted into existing collision boxes.
 const countyFurniture=[
@@ -3105,13 +3133,13 @@ function refreshCountyRoom(site){
  gl.deleteBuffer(tile.model.b);cells.set(key,{i:tile.i,j:tile.j,...fresh})
 }
 function countySurfaceItems(r,n){
- const initial=r.fixtures[n][1],source=g.free.countyInteriors?.[r.site]?.[n]??initial
- return Object.keys(initial).flatMap(key=>Array(Math.max(0,Math.min(initial[key],Math.floor(Number(source[key])||0)))).fill(key))
+ const initial=r.fixtures[n][1],source=g.free.countyInteriors?.[r.site]?.[n]??initial,limit=n===0?8:6
+ return Object.keys(goods).flatMap(key=>Array(Math.max(0,Math.min(limit,Math.floor(Number(source[key])||0)))).fill(key)).slice(0,limit)
 }
 function countySurface(r,n,x,z,y){
  const items=countySurfaceItems(r,n)
  for(const [i,key] of items.entries()){
-  const a=x+(i-(items.length-1)/2)*.29,b=z-.07
+  const row=Math.floor(i/4),count=Math.min(4,items.length-row*4),a=x+((i%4)-(count-1)/2)*.255,b=z+(items.length>4?(row===0?-.21:.17):-.07)
   if(key==='food'){
    cylinder(a,b,y,.097,.21,0xa34a34,7)
    cylinder(a,b,y+.07,.098,.072,0xddc69e,7)
@@ -4974,7 +5002,7 @@ function checkSearch(){
  }
  if(elapsed>=seconds){
   awardSearchPractice(searchPracticeKey(i));scouting=null
-  if(i>=100)countyRoomSearch(countyRoomFocus())
+  if(i>=100){panelTabs['county-cache-shell']=0;countyRoomSearch(countyRoomFocus())}
   else if(i>=8)firSearch(firFocus())
   else if(i<0)searchBox()
   else rummage(i)

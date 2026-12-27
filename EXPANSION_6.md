@@ -46,6 +46,9 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 31 | Physical building discovery and known-only survey records: room conditions and searched stock are retained without revealing unsearched supplies or enemies | `src/game-core.js` observeCountyRoom, countyRoomKnown, countyRoomRecord | Native all districts, actual physical visit and depleted summary, offline save | Original native implementation, 0.92 |
 | 32 | Optional county building entrance waypoints and bounded local walk paths; travel to district then mark an actual doorway, no automatic movement or combat marker | `src/game-core.js` countyLocalPath, markCountyRoom, countyRoomBearing, travel | Native all eight navigable paths and obstacle samples; mobile real travel, route, clear and reload | Original native implementation, 0.92 |
 
+| 33 | All sixteen county containers also work as persistent, reversible supply caches, with bounded physical load, distinct district stock and real visible stored supplies | `src/game-core.js` countyFixtureCapacity, countyRoomSearch, countySurfaceItems | Native mixed storage and retrieval conservation, actual mobile store/take, revisit and offline save | Original native implementation, 0.93 |
+| 34 | County cache quantity chooser with weighted capacity, actual remaining carry stock, projected load and stale/remote confirmation checks | `src/game-core.js` countyStoreLimit, countyStoreQuote, countyCacheLayout | Native weighted scrap, full/stale rejection and genuine mobile batch transfer and tab navigation | Original native implementation, 0.93 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

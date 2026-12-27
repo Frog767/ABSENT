@@ -629,3 +629,7 @@ Five county structures retain intact roofs; the South Mill workshop, Ash Freight
 ## 0.92 · County Atlas
 
 County sandbox maps now separate Districts from Buildings using responsive tabs and fixed navigation. Buildings are listed on the atlas, but roof, door and searched-stock records are displayed only after a physical visit or existing searched fixture. Unsearched contents and infected are never revealed. Choose a building to mark its actual entrance, or travel normally to the district and mark it on arrival. Nearby entrances receive a bounded, collision-checked walking path using local coordinates instead of the former world-origin route limit. The waypoint remains optional, survives save/reload, never moves the player automatically, and can be cleared from the map or Field notes. Original Survival and Story retain their existing county map.
+
+## 0.93 · County Caches
+
+Every searched county fixture can now become a regional supply cache. Separate Take and Store tabs use the same persistent contents and original ordinary-resource ledger. The first fixture holds eight load units, the second six; scrap weighs two per unit. Storage presents the actually available quantities and projected fixture load before transferring. Full, stale or remote transfers are rejected, and bulk retrieval consumes the exact existing contents. Stored supplies appear as individual visible items and remain at that specific fixture after departure and reload. No generated replenishment or duplicated resources.
