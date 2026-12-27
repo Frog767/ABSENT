@@ -1,4 +1,4 @@
-# ABSENT 0.26 · Field Motion
+# ABSENT 0.27 · Found Objects
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -26,6 +26,10 @@ Start at Red Pine Diner. You can stay with June or go straight out into the coun
 - Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
 - One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
 - Robin can inherit the pack once. You can continue for as many days as you survive. Needs slow stamina recovery, reduce maximum stamina and walking/running speed at severe levels, and prevent sleep when supplies are too low. Hunger alone cannot end a run.
+
+## Found Objects
+
+Kenney CC0 radio, pear and rock meshes from the Furniture, Food and Nature kits are now visible in the diner, Orchard and county landscape. glTF Transform converts selected meshes offline into the existing compact triangle format (no new collision blockers or runtime model loader). Cannon-es fixed-step physics adds a brief landing animation when dropping a supply bundle; its saved location, ownership and resources remain unchanged. All selected assets and source conversion are credited in [prop notices](vendor/PROP_ASSET_NOTICES.txt).
 
 ## Field Motion
 
@@ -287,4 +291,4 @@ Use Node 24+ on Linux. In a separate temporary directory, install dev-only pinne
 
 ### Rebuild the optional library bundle
 
-The committed browser bundle is generated from `vendor/game-libs-entry.mjs`. In a temporary directory install the pinned build inputs with `npm install --save-exact --ignore-scripts --no-audit --no-fund easystarjs@0.4.4 heap@0.2.6 rbush@4.0.1 quickselect@3.0.0 xstate@5.33.5 open-simplex-noise@3.0.0 howler@2.2.4 esbuild@0.28.2`, copy the entry file there, and run `node_modules/.bin/esbuild game-libs-entry.mjs --bundle --minify --format=iife --global-name=ABSENTLib --platform=browser --target=es2020 --outfile=game-libs-v2.js`. Copy the result only after checking the notices and regression tests. If changing library versions, use a new bundle filename and update the cache list.
+The committed browser bundle is generated from `vendor/game-libs-entry.mjs`. In a temporary directory install the pinned build inputs with `npm install --save-exact --ignore-scripts --no-audit --no-fund easystarjs@0.4.4 heap@0.2.6 rbush@4.0.1 quickselect@3.0.0 xstate@5.33.5 open-simplex-noise@3.0.0 howler@2.2.4 cannon-es@0.20.0 esbuild@0.28.2`, copy the entry file there, and run `node_modules/.bin/esbuild game-libs-entry.mjs --bundle --minify --format=iife --global-name=ABSENTLib --platform=browser --target=es2020 --outfile=game-libs-v3.js`. Copy the result only after checking the notices and regression tests. If changing library versions, use a new bundle filename and update the cache list.

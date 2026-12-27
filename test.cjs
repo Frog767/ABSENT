@@ -7,8 +7,9 @@ const spoken=[]
 ctx.SpeechSynthesisUtterance=class{constructor(text){if(!text)throw Error('empty speech');this.text=text}}
 ctx.window.speechSynthesis={getVoices:()=>[{name:'Samantha',lang:'en-US'},{name:'Daniel',lang:'en-US'}],speak:u=>spoken.push(u),cancel:noop}
 vm.createContext(ctx)
-vm.runInContext(fs.readFileSync('vendor/game-libs-v2.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/game-libs-v3.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/field-assets-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/props-v1.js','utf8'),ctx)
 vm.runInContext(src,ctx)
 function run(s){return vm.runInContext(s,ctx)}
 run(`create();start();actions[0]();actions[0]();g.p=[0,0];
@@ -2396,3 +2397,19 @@ run(`{
  menu()
 }`)
 console.log('Field Motion: CC0 texture and retarget samples, deterministic noise and finite rig poses passed')
+
+run(`{
+ for(const [name,data] of Object.entries(ABSENTProps)){
+  if(!data.v.length||!data.f.length||data.v.flat().some(v=>!Number.isFinite(v))||data.f.some(f=>f.slice(0,3).some(i=>i<0||i>=data.v.length)))throw Error('invalid prop '+name)
+ }
+ const drop=ABSENTLib.bundleDrop()
+ if(drop.length!==43||drop[0]<.5||drop.at(-1)!==0||drop.some(v=>!Number.isFinite(v)||v<0))throw Error('physics sample')
+ create(true);start(true);g.foes.forEach(f=>f.hp=0);g.food=2;groundView()
+ const p=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith('Drop tinned'))
+ actions[p[1]]();const id=pileNear()
+ if(!bundleDrops.has(id)||g.free.kit.piles[id].stock.food!==1||g.food!==1)throw Error('drop accounting')
+ save();menu();actions[0]()
+ if(g.free.kit.piles[id].stock.food!==1||g.food!==1)throw Error('drop reload')
+ menu()
+}`)
+console.log('Found Objects: imported meshes, fixed-step physics sample, bundle accounting and save passed')

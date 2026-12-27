@@ -369,3 +369,8 @@ In a synthetic Node 24 comparison of 100,000 point queries across 90 rectangles,
 ## 0.26 · Field Motion
 
 Free Standard UAL2 Quaternius animation samples, Poly Haven 64×64 forest-floor derived repeat texture, OpenSimplex 3.0.0 deterministic streamed colour variation and Howler 2.2.4 core dialogue playback with native fallback. No animation root motion, collision or save schema changes; no third-party music. Provenance and reproducible extraction source retained. Cache version includes v2 library, field asset data and both notices.
+
+
+## 0.27 · Found Objects
+
+Use free Kenney Furniture, Food and Nature meshes, converted offline with glTF Transform 4.5.1 into the original renderer. Only selected radio, pear and rocks are rendered; landmarks/collision are preserved. Cannon-es 0.20.0 fixed-step visual bundle drop groundwork for movable objects; saved bundle position and inventory stay deterministic. Local compact offline assets, provenance and reconstruction source included.

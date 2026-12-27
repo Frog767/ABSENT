@@ -1,0 +1,91 @@
+Kenney Furniture Kit 2.0, Nature Kit 2.1 and Food Kit 2.0 — CC0
+Original author: Kenney (https://kenney.nl/).
+https://kenney.nl/assets/furniture-kit
+https://kenney.nl/assets/nature-kit
+https://kenney.nl/assets/food-kit
+Unchanged free zip mirrors: https://github.com/WaviestSun/atelier-packs/releases/tag/packs-2
+SHA-256 furniture e67652d0932cee41683f74711c03d3e192a2af9979ef8e6b237711f5482d46b0
+SHA-256 nature fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d
+SHA-256 food cdad90853682499b94c9fda2f87678b24bfd8f3264e0ed323f6b6a27fd7c6f6f
+Models selected: radio.glb, rock_smallA.glb, pear.glb.
+Converted with glTF Transform 4.5.1 NodeIO, flatten node transforms and
+deduplicate/quantize vertices into original triangle renderer; original
+texture atlas simplified to muted color. No collision edits from these props.
+
+==== furniture ====
+	
+
+	Furniture Kit (2.0)
+
+	Created/distributed by Kenney (www.kenney.nl)
+	Creation date: 20-10-2018 16:21
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
+
+			------------------------------
+
+	Donate:   http://support.kenney.nl
+	Request:  http://request.kenney.nl
+	Patreon:  http://patreon.com/kenney/
+
+	Follow on Twitter for updates:
+	http://twitter.com/KenneyNL
+==== nature ====
+	
+
+	Nature Kit (2.1)
+
+	Created/distributed by Kenney (www.kenney.nl)
+	Creation date: 29-04-2020 01:02
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
+
+			------------------------------
+
+	Donate:   http://support.kenney.nl
+	Request:  http://request.kenney.nl
+	Patreon:  http://patreon.com/kenney/
+
+	Follow on Twitter for updates:
+	http://twitter.com/KenneyNL
+==== food ====
+	
+
+	Food Kit (2.0)
+
+	Created/distributed by Kenney (www.kenney.nl)
+	Creation date: 26-06-2024 01:23
+	
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	You can use this content for personal, educational, and commercial purposes.
+
+	Support by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)
+
+			------------------------------
+
+	• Website : www.kenney.nl
+	• Donate  : www.kenney.nl/donate
+
+	• Patreon : patreon.com/kenney
+	
+	Follow on social media for updates:
+
+	• Twitter:   twitter.com/KenneyNL
+	• Instagram: instagram.com/kenney_nl
+	• Mastodon:  mastodon.gamedev.place/@kenney

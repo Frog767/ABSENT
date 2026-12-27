@@ -46,3 +46,18 @@ export function groundTint(x,z){return terrainNoise(x*.19,z*.19)}
 export function voiceClip(url,callbacks){
  return new Howl({src:[url],html5:true,preload:true,...callbacks});
 }
+
+import {World,Body,Plane,Box,Vec3,Material,ContactMaterial} from 'cannon-es';
+// Simulate one short, cosmetic loose-bundle drop in a fixed-step world,
+// once per bundle creation, not every rendered frame.
+export function bundleDrop(){
+ const world=new World({gravity:new Vec3(0,-9.82,0)}),groundMat=new Material('ground'),bagMat=new Material('bag');
+ world.addContactMaterial(new ContactMaterial(groundMat,bagMat,{friction:.7,restitution:.16}));
+ const floor=new Body({type:Body.STATIC,shape:new Plane(),material:groundMat});
+ floor.quaternion.setFromEuler(-Math.PI/2,0,0);world.addBody(floor);
+ const bag=new Body({mass:.8,shape:new Box(new Vec3(.23,.1,.165)),material:bagMat,position:new Vec3(0,.78,0)});
+ world.addBody(bag);
+ const samples=[];
+ for(let i=0;i<43;i++){samples.push(Math.max(0,bag.position.y-.1));world.step(1/60)}
+ samples[samples.length-1]=0;return samples;
+}

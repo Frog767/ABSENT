@@ -152,8 +152,9 @@
  .gear h2,.loot h2{font-size:28px;margin:5px 0}
 }
 </style></head><body><canvas id="world"></canvas><canvas id="fx"></canvas><div id="shade"></div><div id="stick" aria-label="Movement joystick" hidden><div id="nub"></div></div><main id="ui"></main>
-<script src="vendor/game-libs-v2.js"></script>
+<script src="vendor/game-libs-v3.js"></script>
 <script src="vendor/field-assets-v1.js"></script>
+<script src="vendor/props-v1.js"></script>
 <script>
 'use strict'
 const $=id=>document.getElementById(id),ui=$('ui'),W=$('world'),F=$('fx'),c=F.getContext('2d'),gl=W.getContext('webgl',{antialias:true,alpha:false})
@@ -347,6 +348,11 @@ function tri(a,b,d,k,f=1){
  }
 }
 function quad(a,b,d,e,k,f){tri(a,b,d,k,f);tri(a,d,e,k,f)}
+function importedProp(name,x,z,y,size,angle=0){
+ const data=ABSENTProps[name],a=Math.cos(angle),b=Math.sin(angle)
+ const pts=data.v.map(([u,w,h])=>[x+size*(u*a-w*b),z+size*(u*b+w*a),y+size*h])
+ for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],c,.88)
+}
 function box(x,z,y,w,l,h,k){
 let A=[x-w/2,z-l/2,y],B=[x+w/2,z-l/2,y],D=[x+w/2,z+l/2,y],E=[x-w/2,z+l/2,y],up=p=>[p[0],p[1],p[2]+h],a=up(A),b=up(B),d=up(D),e=up(E)
 quad(a,b,d,e,k);if(h){quad(A,B,b,a,k,.67);quad(A,E,e,a,k,.72);quad(A,B,D,E,k,.4);quad(E,D,d,e,k,.81);quad(B,D,d,b,k,.61)}
@@ -428,6 +434,7 @@ if(n==='DINER'){
  B(i*2.16,1.12,.24,.92,1.95,.45,0xa83c2e);B(i*2.58,1.12,.6,.13,1.95,.63,0xb54232)
  B(i*1.6,1.12,.24,.15,.15,.75,0x363c3c);B(i*1.6,1.12,.96,.79,1.48,.08,0xf3d8ac);B(i*1.6,1.13,1.04,.14,.14,.22,0xe2e6d9)}
  for(let j=-1;j<=1;j++){B(j*.9,-.98,.25,.12,.12,.44,0x413d37);B(j*.9,-.98,.69,.42,.42,.12,0xc65439)}
+ importedProp('radio',x+1.6,z+1.12,1.05,.36,Math.PI)
 }else if(n==='GARAGE'){
  for(let i=0;i<4;i++){B(-2.15,.32,.24+i*.27,.92,.93,.23,0x212930);B(-2.15,.32,.48+i*.27,.49,.52,.03,0x55606a)}
  B(2,1,.25,1.1,1.6,1.1,0x9f3c34);for(let j=0;j<3;j++)B(2,1.82,.48+j*.32,.79,.04,.06,0xc2bfa1)
@@ -908,7 +915,7 @@ function linesFor(t,s){
  }
 }
 let paintAfter=0
-function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.26 · FIELD MOTION<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.27 · FOUND OBJECTS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -916,6 +923,7 @@ ui.onpointerdown=e=>{
 }
 ui.onclick=e=>{let i=e.target.closest('button')?.dataset.i;if(mode==='play'&&e.detail&&[1,2,5,6,7,8,9].includes(+i))return;if(i!==undefined){audio();note(332,.1,.03);actions[+i]?.()}}
 function menu(){
+ bundleDrops.clear()
  if(g?.free?.overhead&&!manualView)third=true
  g=null
  const wild=read(wildSlot),s=read()
@@ -1993,8 +2001,8 @@ function waypointPaint(x,z,site){
  if(site===1){
   for(let j=0;j<12;j++){
    const u=x-1.62+.76*hash(j,42),v=z-1+2*hash(19,j)
-   cylinder(u,v,.105,.075,.12,j%3?0x9c3924:0xbe8137,6,.055)
-   box(u,v,.224,.015,.015,.04,0x472e22)
+   if(j===0)importedProp('pear',u,v,.105,.18,j*.7)
+   else if(j>=3){cylinder(u,v,.105,.075,.12,j%3?0x9c3924:0xbe8137,6,.055);box(u,v,.224,.015,.015,.04,0x472e22)}
   }
  }else if(site===3){
   for(let j=0;j<54;j++)floor(-.95+hash(j,41)*2.25,.31+hash(31,j)*3,.07,.055,j%3?0xaf8345:0xb29a76)
@@ -2032,6 +2040,7 @@ function buildCell(i,j){
  }
  box(X,Z,-.2,64,64,.18,inner?tint:fieldColor(tint,ABSENTLib.groundTint(i,j)))
  if(!inner){
+ for(let q=0;q<4;q++)importedProp('rock',X+(q%2?1:-1)*(13+q*3),Z+(q<2?1:-1)*(11+q*2),.03,.3+q*.06,q)
  for(let t=0;t<2;t++){
  let main=(t?j:i)%4===0
  let slab=(a,b,y,w,h,k)=>t?box(X+b,Z+a,y,h,w,0,k):box(X+a,Z+b,y,w,h,0,k)
@@ -3053,16 +3062,18 @@ function pileNear(){
  }
  return best
 }
+const bundleDrops=new Map()
 function groundPile(){
  const k=g.free.kit,near=pileNear()
  if(near)return near
  const id='p'+ ++k.serial
  k.piles[id]={p:g.p.slice(),stock:{}}
+ bundleDrops.set(id,{owner:g,start:g.t,samples:ABSENTLib.bundleDrop()})
  return id
 }
 function cleanPile(place){
  const k=g.free.kit
- if(k.piles[place]&&!packed(k.piles[place].stock)&&!kitIds(place).length)delete k.piles[place]
+ if(k.piles[place]&&!packed(k.piles[place].stock)&&!kitIds(place).length){delete k.piles[place];bundleDrops.delete(place)}
 }
 function kitMove(id,place){
  const k=g.free.kit,item=k.items[id],old=item.place
@@ -3100,9 +3111,13 @@ function groundModels(){
  for(const id in k.piles){
   const [x,z]=k.piles[id].p
   if(Math.abs(x-g.p[0])>20||Math.abs(z-g.p[1])>20||!visible(x,z,1))continue
-  box(x,z,.205,.46,.33,.2,0x955931)
-  for(let side of [-1,1])box(x+side*.137,z,.206,.046,.35,.216,0xc49b62)
-  box(x,z,.405,.19,.055,.055,0x453d34)
+  const drop=bundleDrops.get(id),frame=drop?Math.floor((g.t-drop.start)*60):Infinity
+  let height=0
+  if(drop&&drop.owner===g&&frame>=0&&frame<drop.samples.length)height=drop.samples[frame]
+  else if(drop)bundleDrops.delete(id)
+  box(x,z,.205+height,.46,.33,.2,0x955931)
+  for(let side of [-1,1])box(x+side*.137,z,.206+height,.046,.35,.216,0xc49b62)
+  box(x,z,.405+height,.19,.055,.055,0x453d34)
  }
 }
 const kitIcons={

@@ -89,6 +89,12 @@ const server=http.createServer((req,res)=>{
   assert.equal(await p.evaluate(()=>g.kits),beforeCraft.kits+1);
   assert.equal(await p.evaluate(()=>g.water),beforeCraft.water-1);
   if(process.env.ABSENT_SCREENSHOTS)await p.screenshot({path:path.join(process.env.ABSENT_SCREENSHOTS,'absent-workbench.png'),timeout:30000});
+  // Real menu drop uses the physics sampler, but persistent stock
+  // remains at the original safe position.
+  await tap('Back');await tap('Open pack');await tap(/Ground · Drop/);await tap(/Drop tinned meal/);
+  assert.equal(await p.evaluate(()=>bundleDrops.size),1);
+  await tap('Resume');await p.waitForTimeout(800);
+  assert.equal(await p.evaluate(()=>Object.values(g.free.kit.piles).some(p=>p.stock.food===1)),true);
   // Real offline story dialogue path, including Howler and stop-on-skip.
   await p.evaluate(()=>menu());await tap('New story');await tap('Start the morning');await tap('Pick up');
   await p.waitForFunction(()=>voiceHowl?.playing()===true,{},{timeout:20000});
