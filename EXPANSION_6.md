@@ -631,6 +631,8 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 443 | Actual independent Dee/Rhea/Noel/Inez opt-in rest after two completed jobs, real breakfast unchanged and idle/shortage/scheduled rest reset without optional stock spend | `src/game-core.js` | Native multiday real tasks and actual mobile saved rota | Original native implementation, 2.35 |
 | 444 | Actual delayed Dee grounds duty only contributes to opted-in work streak on successful physical body clearance; incomplete duty resets, original assignment preserved | `src/game-core.js` | Native and actual mobile completion/interrupt accounting | Original native implementation, 2.35 |
 
+| 445 | Actual near full-quality outdoor county hero posed mesh area-weighted directional lighting in original color stream, preserves geometry, palette, indoor/far/NPC/reduced/legacy and no new draws | `src/actor-render.js` | Native exact position/color scope and actual mobile close avatar scene | Original native rendering, 2.36 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

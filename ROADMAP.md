@@ -1399,3 +1399,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual individual county community rest schedule planning and local toggles.
 - [x] Actual specialist independent rest after two completed jobs, same breakfast and stock.
 - [x] Actual Dee delayed grounds completion rather than assignment counts toward rest.
+
+### 2.36 Field Light
+- [x] Actual near outdoor hero posed-mesh smooth directional lighting in original vertex color stream.

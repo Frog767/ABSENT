@@ -155,7 +155,7 @@ function costume(k,hero,sick,variant,far){
   else if(appearance.headwear!==1)loft(2,0,[[.182,.125,.148],[.208,.13,.151],[.254,.126,.14],[.298,.096,.1],[.32,0,0]],appearance.headwear===2?0x60664b:0x394142)
   if(worn('Head')||appearance.headwear!==1){patch(2,0,-.153,.203,.216,.151,.018,appearance.headwear===2&&!worn('Head')?0x3d4534:0x232e30);patch(2,0,.145,.202,.097,.015,.024,0x181d20)}
  }else if(k===0x99a2ce)loft(2,0,[[.03,.064,.066,.141],[.15,.102,.092,.135],[.192,0,0,.13]],0x3e2c20)
- return {points,indices,verts:new Float32Array(points.length*3)}
+ return {points,indices,verts:new Float32Array(points.length*3),...(detail?{lightNormals:new Float32Array(points.length*3),lightShade:new Float32Array(points.length)}:{})}
 }
 
 function clipPose(frames,phase){
@@ -300,6 +300,45 @@ function poseRig(hero,foe,m,x,angle,localStride,animation){
  return bones
 }
 
+// The existing interleaved position/color renderer has no normal attribute.
+// Accumulate area-weighted normals on the *actual posed* near hero mesh and
+// bake a restrained directional cloth light into its existing vertex colors.
+// No extra GPU attribute, draw call, gameplay geometry, or save data.
+function countyHeroLighting(hero,far,p){
+ if(!countyHeroDetail(hero,far)||quality!==1||rainCoveredPoint(p))return 0
+ const at=g.free.minutes
+ return (.86-.53*fieldDusk(at))*(1-.32*seasonalRain(at))
+}
+function actorLightShades(mesh,bones,ca,sa,strength){
+ const {points,indices,verts,lightNormals:norm,lightShade:shade}=mesh
+ if(!norm||!shade||!strength)return null
+ norm.fill(0)
+ for(let i=0;i<indices.length;i+=3){
+  const a=indices[i]*3,b=indices[i+1]*3,c=indices[i+2]*3
+  const ax=verts[b]-verts[a],ay=verts[b+1]-verts[a+1],az=verts[b+2]-verts[a+2]
+  const bx=verts[c]-verts[a],by=verts[c+1]-verts[a+1],bz=verts[c+2]-verts[a+2]
+  const nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx
+  norm[a]+=nx;norm[a+1]+=ny;norm[a+2]+=nz
+  norm[b]+=nx;norm[b+1]+=ny;norm[b+2]+=nz
+  norm[c]+=nx;norm[c+1]+=ny;norm[c+2]+=nz
+ }
+ for(let i=0;i<points.length;i++){
+  const j=i*3,len=Math.hypot(norm[j],norm[j+1],norm[j+2])
+  if(len<1e-8){shade[i]=1;continue}
+  let nx=norm[j]/len,ny=norm[j+1]/len,nz=norm[j+2]/len
+  // The authored lofts, imported garments and patches can have different
+  // winding. Use the original bone radial direction to orient the normal.
+  const [bone,u,w,h]=points[i],A=bones[bone]
+  const a=A[1][0]*u+A[2][0]*w+A[3][0]*h*.25,
+   b=A[1][1]*u+A[2][1]*w+A[3][1]*h*.25,
+   c=A[1][2]*u+A[2][2]*w+A[3][2]*h*.25
+  if(nx*(a*ca+b*sa)+ny*(-a*sa+b*ca)+nz*c<0){nx=-nx;ny=-ny;nz=-nz}
+  const lambert=Math.max(0,-.45*nx-.38*ny+.81*nz)
+  const value=Math.max(.76,Math.min(1.04,.79+.25*lambert+.05*Math.max(0,nz)))
+  shade[i]=1+strength*(value-1)
+ }
+ return shade
+}
 function person([x,z],k,m,walker=false,angle=0,hero=false,stun=0,foe=null,localStride,animation){
  let distTo=dist([x,z],g.p)
  if(!hero&&(distTo>24||!visible(x,z,2.5)))return
@@ -311,7 +350,7 @@ function person([x,z],k,m,walker=false,angle=0,hero=false,stun=0,foe=null,localS
   if(hero&&heroBodyKeys.size>=36){const oldest=heroBodyKeys.values().next().value;heroBodyKeys.delete(oldest);bodies.delete(oldest)}
   bodies.set(key,costume(k,hero,walker,id,far));if(hero)heroBodyKeys.add(key)
  }
- const {points,indices,verts}=bodies.get(key),bones=poseRig(hero,foe,m,x,angle,localStride,animation)
+ const mesh=bodies.get(key),{points,indices,verts}=mesh,bones=poseRig(hero,foe,m,x,angle,localStride,animation)
  const ca=Math.cos(angle),sa=Math.sin(angle),floor=sites.some(([a,b])=>Math.abs(a-x)<3&&Math.abs(b-z)<3)?.202:.14
  let drop=foe&&!foe.hp?ease(1-(foe.fall||0)/.51):0
  const co=Math.cos(drop*Math.PI/2),si=Math.sin(drop*Math.PI/2)
@@ -329,9 +368,10 @@ function person([x,z],k,m,walker=false,angle=0,hero=false,stun=0,foe=null,localS
   verts[i*3]=x+p*ca+depth*sa;verts[i*3+1]=z-p*sa+depth*ca
   verts[i*3+2]=floor+Math.max(.003,r*co-q*si+.207*drop)
  }
+ const shade=actorLightShades(mesh,bones,ca,sa,countyHeroLighting(hero,far,[x,z]))
  for(let i of indices){
-  let p=points[i],n=i*3
-  v.push(verts[n],verts[n+1],verts[n+2],p[6],p[7],p[8])
+  let p=points[i],n=i*3,f=shade?shade[i]:1
+  v.push(verts[n],verts[n+1],verts[n+2],p[6]*f,p[7]*f,p[8]*f)
  }
  if(hero&&g.free)rigTool(bones,x,z,angle,floor)
 }

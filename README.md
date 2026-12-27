@@ -1,4 +1,4 @@
-# ABSENT 2.35 · Rest Planning
+# ABSENT 2.36 · Field Light
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1276,3 +1276,7 @@ The existing three specialist residents now have independent selectable work pri
 - Red Pine Community → Duties → Rest planning now offers an individual optional work/rest rota for every actual resident at home. The real assignments and existing breakfast order remain unchanged.
 - Dee, Rhea, Noel and Inez now independently rest after two actually completed morning jobs when their rota is enabled. They still consume their usual breakfast; a shortage, idle or rest day resets their individual streak. Existing Len scheduling remains available.
 - Dee’s delayed grounds duty counts as a completed shift only after a real recorded body is successfully moved beyond the grounds, not when the duty begins. Interrupted duty resets the pending streak.
+
+## 2.36 · Field Light
+
+- The full-quality nearby county survivor now receives a restrained outdoor directional light from area-weighted normals on the actual posed mesh. Rounded limbs and the pack are shaded coherently as the character turns; the original jacket color, geometry, pose, collision and saved appearance remain unchanged. Reduced graphics, far/NPC/legacy and roofed interiors retain earlier rendering. No extra draw calls or GPU vertex attributes.
