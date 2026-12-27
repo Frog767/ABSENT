@@ -447,3 +447,9 @@ Optional Compact survival HUD uses less space on a phone as it removes the redun
 ## 0.51 · Learn by Doing
 
 Survivors learn Handwork, Fishing and Cookery by completing actual workbench crafting and ordinary patches, fish catches and fish preparation. Failed actions, menus, equipment preparation and old completed tasks earn nothing. After five completed tasks, time cost is ten percent lower (rounded down); after twelve, twenty percent lower. Resource cost, finite yield, access, threat checks and spoilage remain unchanged. View skill records in Pack → Field skills. Skills carry across save/reload; older saves start untrained. Story checkpoints remain independent.
+
+## 0.52 · Places Remember
+
+Thirty-five original CC0 Poly Haven scene models are introduced in three local, lazy-loaded low-poly bundles. Clinic supplies visibly match existing remaining kit counts; the diner, workshop, Fir Street rooms and nearby streets gain distinctive furniture, practical tools, lights and details. The sofa at 17 Fir occupies the original sleeping footprint. Existing search, movement, injury and resource rules are unchanged. A small ambient rat appears near the waste strip with a local flee response, not extra food. The models are decorative when they are not tied to existing stock or installed fixtures; they do not claim additional interactive supplies or free power.
+
+The asset pipeline now uses glTF Transform's separate functions package to explicitly preprocess the original files, then simplifies geometry and samples colors for ABSENT's native renderer. All 35 model sources and original author credits are recorded with hashes and license notices.

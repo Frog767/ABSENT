@@ -1122,7 +1122,7 @@ function ensureNotebook(back){
  show('journal','<small>Field notebook</small><h2>Local field notes</h2><p id="nbLoading">Opening local notebook…</p>',[['Back',fieldNotes]])
  return false
 }
-function show(m,html,buttons=[],after=''){closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.51 · LEARN BY DOING<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.52 · PLACES REMEMBER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2026,6 +2026,77 @@ function countyLight(palette,minutes,shower,night){
  if(daybreak){mist=lightBlend(mist,ABSENTLightSamples.dawn,.32*daybreak);sky=lightBlend(sky,ABSENTLightSamples.dawn,.35*daybreak)}
  if(shower){mist=lightBlend(mist,ABSENTLightSamples.storm,.32*shower);sky=lightBlend(sky,ABSENTLightSamples.storm,.30*shower)}
  return {mist,sky}
+}
+// Third expansion: compact low-polygon scene details, loaded by location.
+const thirdRequests={},thirdRetry={},thirdBounds=new Map()
+const thirdLibrary=group=>group==='interior'?(typeof ABSENTThirdInterior==='object'?ABSENTThirdInterior:null):group==='works'?(typeof ABSENTThirdWorks==='object'?ABSENTThirdWorks:null):(typeof ABSENTThirdTown==='object'?ABSENTThirdTown:null)
+function ensureThird(group){
+ const data=thirdLibrary(group);if(data)return data
+ if(!thirdRequests[group]&&typeof document.createElement==='function'&&clock>=(thirdRetry[group]||0)){
+  const script=document.createElement('script');script.src='vendor/third-'+group+'-v1.js';thirdRequests[group]=script
+  script.onload=()=>{delete thirdRequests[group]};script.onerror=()=>{delete thirdRequests[group];thirdRetry[group]=clock+5;script.remove()};document.head.appendChild(script)
+ }
+ return null
+}
+function thirdFitted(group,name,x,z,y,w,d,h,angle=0){
+ const model=ensureThird(group)?.[name];if(!model)return false
+ let a=thirdBounds.get(name);if(!a){a=[0,1,2].map(i=>{let lo=Infinity,hi=-Infinity;for(const v of model.v){lo=Math.min(lo,v[i]);hi=Math.max(hi,v[i])}return [lo,hi]});thirdBounds.set(name,a)}
+ const c=Math.cos(angle),s=Math.sin(angle),span=i=>Math.max(.0001,a[i][1]-a[i][0])
+ const pts=model.v.map(v=>{const u=(v[0]-(a[0][0]+a[0][1])/2)*w/span(0),t=(v[1]-(a[1][0]+a[1][1])/2)*d/span(1);return [x+u*c-t*s,z+u*s+t*c,y+(v[2]-a[2][0])*h/span(2)]})
+ for(const [i,j,k,col] of model.f)tri(pts[i],pts[j],pts[k],col,.9)
+ return true
+}
+function thirdProp(group,name,x,z,y,size,angle=0){
+ const m=ensureThird(group)?.[name];if(!m)return false
+ const pts=ABSENTLib.modelVertices(m.v,x,z,y,size,angle)
+ for(const [i,j,k,col] of m.f)tri(pts[i],pts[j],pts[k],col,.9)
+ return true
+}
+// Non-blocking ambient details only over existing furniture, ledges and solid strips.
+const thirdScene=[
+ // clinic: within existing furniture footprint, wall, and counter surface
+ ['interior','wheelchair_01',10.39,-5.52,.24,.58,.60,.91,Math.PI/2],
+ ['interior','bleach_bottle',7.76,-10.12,1.245,.16,.15,.29,0],
+ ['interior','multi_cleaner_bottle',8.12,-10.12,1.245,.15,.15,.25,.25],
+ // diner: props over original corner counter and booth
+ ['interior','binder_notebook',-9.24,-9.84,1.245,.24,.31,.045,.15],
+ ['interior','dining_chair_02',-8.90,-8.98,.24,.42,.42,.92,Math.PI/2],
+ ['works','desk_lamp_arm_01',-8.54,-9.93,1.245,.21,.2,.4,.3],
+ ['works','barrel_stove',-5.94,-9.12,.18,.38,.38,.7,0],
+ ['works','compost_bags',-5.14,-4.37,.16,.44,.34,.23,.4],
+ // garage work surfaces and existing tool chest footprint
+ ['works','metal_tool_chest',-6.01,9.02,.24,.86,1.44,1.1,Math.PI/2],
+ ['works','adjustable_wrench',-8.4,6.04,1.245,.27,.09,.035,.55],
+ ['works','tool_cart',-10.14,8.31,.24,.8,.78,.72,0],
+ ['works','hand_truck',-10.05,10.42,.22,.42,.28,1.07,.25],
+ ['works','portable_welding_cart',-5.91,9.76,.24,.54,.44,.9,.3],
+ ['works','cement_bag',-9.16,5.91,1.245,.35,.22,.085,.1],
+ ['works','industrial_wall_lamp',-5.34,7.2,1.7,.20,.23,.35,-Math.PI/2],
+ ['works','hanging_industrial_lamp',-8,8.1,2.17,.3,.3,.4,0],
+ // native roads, existing solid masonry/strip
+ ['town','street_lamp_01',-10.83,-4.83,.16,.22,.24,2.28,0],
+ ['town','street_lamp_02',10.80,5.19,.16,.24,.23,2.28,Math.PI],
+ ['town','rollershutter_window_01',10.95,-8.68,1.05,.91,.10,1.03,Math.PI/2],
+ ['town','modular_street_seating',-10.82,-5.03,.2,.48,.42,.48,0],
+ ['town','signal_flashlight',7.56,5.96,1.245,.08,.08,.21,.2],
+ ['town','portable_cassette_player',-8.0,-6.88,1.05,.29,.19,.15,.2],
+]
+function thirdSceneDetails(){
+ if(!g?.free||g.free.cellarSession)return
+ for(const [group,name,x,z,y,w,d,h,angle] of thirdScene){
+  if(dist(g.p,[x,z])>17||!visible(x,z,2))continue
+  // Compost is scenery only when the existing garden is built.
+  if(name==='compost_bags'&&!g.free.bed)continue
+  if(name==='barrel_stove'&&!g.free.cookPower)continue
+  thirdFitted(group,name,x,z,y,w,d,h,angle)
+ }
+ if(g.free.porch!=null&&dist(g.p,[-9.28,-4.8])<15)thirdFitted('works','portable_searchlight',-9.28,-4.8,1.85,.35,.26,.34,.25)
+ // Small deterministic ambient rat motion in a fixed exterior waste strip.
+ if(dist(g.p,[-4.71,-7.65])<14&&visible(-4.71,-7.65,2)){
+  const retreat=dist(g.p,[-4.71,-7.65])<2.2,phase=clock*(retreat?2.5:.8),x=-4.71+.09*Math.sin(phase),z=-7.65+.32*Math.cos(phase)
+  thirdProp('town','street_rat',x,z,.14,.29,Math.atan2(Math.cos(phase),-Math.sin(phase)))
+ }
+ if(here().site===8){const [x,z]=crate(here());if(dist(g.p,[x,z])<16)thirdFitted('town','life_jacket',x-.16,z+.02,.8,.34,.28,.12,.1)}
 }
 let garagePropsRequest=null,garagePropsRetryAt=0
 function ensureGarageProps(){
@@ -3517,6 +3588,7 @@ function actors(){
  }
  let t=g.t*.67,phase=Math.sin(t)
  if(g.free&&dist(g.p,[-8,-8])<24)dinerProps()
+ thirdSceneDetails()
  if(g.free&&!g.free.cellarSession&&dist(g.p,vehiclePoint)<22&&!g.free.vehicle?.rimFound)garageProp('rusted_wheel_rim_01',-2.92,-11.6,.12,.48,.3)
  if(g.free&&!g.free.cellarSession&&g.free.garageShutter?.installed&&dist(g.p,[8,11.19])<24)garageFitted('rollershutter_door',8,11.19,g.free.garageShutter.closed?.18:2.24,1.88,.10,g.free.garageShutter.closed?2.15:.17,0)
  if(g.free&&!g.free.cellarSession&&here().site===5){const a=crate(here());if(dist(g.p,a)<18)garageProp('industrial_storage_cart',a[0]+1.92,a[1]+.65,.14,.94,Math.PI/2)}
@@ -4640,38 +4712,47 @@ function firModel(h,s,cut){
  }
  // Enamel fridge, handles, cabinets and sink.
  houseItem('fridge',-24.92,h.z-2.81*h.dir,.17,1.44,.84,cut?1.19:2,h.dir===1?0:Math.PI)
- B(-1.25,-2.81,.17,1.52,.84,.86,wood)
+ const kitchenCabinet=thirdFitted('interior','vintage_cabinet_01',-23.25,h.z-2.81*h.dir,.17,1.52,.84,.86,h.dir===1?0:Math.PI)
+ if(!kitchenCabinet)B(-1.25,-2.81,.17,1.52,.84,.86,wood)
  B(-1.25,-2.81,1.03,1.62,.92,.07,0xd6c7a1)
  B(-1.4,-2.81,1.1,.79,.53,.025,0x4e6566)
- for(let a of [-1,1]){
+ if(!kitchenCabinet)for(let a of [-1,1]){
   B(-1.25+a*.4,-2.36,.29,.72,.05,.64,0x986948)
   B(-1.25+a*.13,-2.3,.61,.055,.07,.09,trim)
 
  }
  const [tx,tz]=firPiece(s,4)
- for(let a of [-1,1])for(let k of [-1,1])B(tx+a*.58,tz+k*.36,.17,.09,.09,.72,wood)
- B(tx,tz,.89,1.5,.94,.09,0xae885a)
+ if(!thirdFitted('interior',h.id?'metal_office_desk':'dining_table',tx-22,h.z+tz*h.dir,.17,1.5,.94,.81,h.dir===1?0:Math.PI)){
+  for(let a of [-1,1])for(let k of [-1,1])B(tx+a*.58,tz+k*.36,.17,.09,.09,.72,wood)
+  B(tx,tz,.89,1.5,.94,.09,0xae885a)
+ }
  B(tx-.19,tz,.98,.34,.29,.042,0xe1d4b1)
  firSurface(h,s,4);firSurface(h,s,2)
  B(tx+.37,tz+.15,.98,.19,.2,.19,0xa95232)
  houseItem('stool',tx+.06-22,h.z+(tz+(s.moved?.[4] ? .34 : 1.04))*h.dir,.17,.72,.58,.38)
  const [dx,dz,dw,dd]=firPiece(s,2)
- B(dx,dz,.17,dw,dd,.93,wood)
+ const dresser=thirdFitted('interior',h.id?'drawer_cabinet':'wooden_bookshelf_worn',dx-22,h.z+dz*h.dir,.17,dw,dd,.93,h.dir===1?0:Math.PI)
+ if(!dresser){B(dx,dz,.17,dw,dd,.93,wood)
  for(let i=0;i<3;i++){
   const front=(d,y,w,l,c)=>s.moved?.[2]?B(dx+d,dz,y,.09,w,l,c):B(dx,dz+d,y,w,.09,l,c)
   front(.48,.23+.28*i,1.87,.233,0x946445)
   front(.55,.32+.28*i,.19,.08,trim)
- }
+ }}
+ // Existing table and cupboard surface objects remain physical scenery.
+ thirdFitted('interior','book_encyclopedia_set_01',tx-.42-22,h.z+(tz+.1)*h.dir,.98,.26,.18,.17,h.dir===1?0:Math.PI)
  if(claimed(h)){
   B(3.12,1.01,.94,1.35,.44,.12,0xc29a61)
   B(3.12,1.01,1.06,1.3,.16,.016,0x65452e)
   for(let a of [-1,1])B(3.12+a*.42,1.01,1.06,.055,.44,.022,0x65452e)
   comfortProp('alarm_clock_01',3.12-22,h.z+1.01*h.dir,1.08,.16,h.dir===1?0:Math.PI)
  }
- if(ensureComfort())comfortBed(3.12-22,h.z+.15*h.dir,.16,h.dir);else B(3.12,.15,.16,1.27,2.26,.46,wood)
- B(3.12,.15,.62,1.3,2.3,.21,0xd7c8a4)
- B(3.12,.53,.83,1.32,1.56,.11,h.id?0x597285:0x963d32)
- B(3.12,-.65,.83,.94,.47,.15,0xe7dabb)
+ // 17 Fir uses a sleeper sofa in the exact existing bed footprint.
+ if(!(h.id===1&&thirdFitted('interior','sofa_02',3.12-22,h.z+.15*h.dir,.16,2.26,1.27,.84,Math.PI/2))){
+  if(ensureComfort())comfortBed(3.12-22,h.z+.15*h.dir,.16,h.dir);else B(3.12,.15,.16,1.27,2.26,.46,wood)
+  B(3.12,.15,.62,1.3,2.3,.21,0xd7c8a4)
+  B(3.12,.53,.83,1.32,1.56,.11,h.id?0x597285:0x963d32)
+  B(3.12,-.65,.83,.94,.47,.15,0xe7dabb)
+ }
  B(1.54,-.19,.176,1.27,3,.01,h.id?0x953f2e:0x496462,MAT.carpet)
  for(let j of [-1,1])B(1.54,-.19+j*1.32,.19,1.15,.065,.009,trim)
  if(!cut){
@@ -4700,7 +4781,7 @@ function drawFir(){
   const near=(x,z)=>Math.abs(x+22)<4.6&&Math.abs(z-h.z)<4.15
   let cut=near(...g.p)
   for(let d=.5;!cut&&d<(offset?offset*ca:6);d+=.5)cut=near(cx+si*d,cz+co*d)
-  const key=[cut,s.door,s.window,s.doorBroken,s.shattered,s.doorBoard,s.windowBoard,s.doorBrace,s.windowBrace,s.moved?.[2],s.moved?.[4],claimed(h),s.revision,ensureComfort()].join('/')
+  const key=[cut,s.door,s.window,s.doorBroken,s.shattered,s.doorBoard,s.windowBoard,s.doorBrace,s.windowBrace,s.moved?.[2],s.moved?.[4],claimed(h),s.revision,ensureComfort(),!!ensureThird('interior')].join('/')
   if(h.key!==key||h.source!==s){
    h.source=s
    if(h.model)gl.deleteBuffer(h.model.b)
@@ -5755,11 +5836,11 @@ function counterItems(i,x,z){
  }
  for(let j=0;j<stock.water;j++){
   const px=a+.55-j*.21
-  houseItem('water',px,b-.09,1.245,.138,.138,.345)
+  if(i!==0||j!==0||!thirdFitted('interior','plastic_bottle_gallon',px,b-.09,1.245,.138,.138,.345,0))houseItem('water',px,b-.09,1.245,.138,.138,.345)
  }
  for(let j=0;j<stock.kits;j++){
   const px=a-.48+j*.265
-  houseItem('aid',px,b,1.244,.22,.32,.121)
+  if(i!==1||!thirdFitted('interior',j%2?'medical_tape':'medical_box',px,b,1.244,.22,.30,.121,.2))houseItem('aid',px,b,1.244,.22,.32,.121)
  }
  if(i===1&&!g.free.safetyCanisterFound)garageProp('korean_fire_extinguisher_01',x+2.18,z-1.48,.22,.62,0)
  if(i===2){

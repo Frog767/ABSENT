@@ -1,0 +1,362 @@
+{
+  "medical_box": {
+    "sourceMD5": "8ffb8e133bdddb8d7647f3349ffe296f",
+    "trianglesBefore": 3718,
+    "trianglesAfter": 243,
+    "vertices": 289,
+    "maxRelativeError": 0.016718385741114616,
+    "beforeVertices": 3302,
+    "afterVertices": 3302,
+    "bounds": [
+      [
+        -0.4923,
+        0.4973
+      ],
+      [
+        -0.3298,
+        0.3301
+      ],
+      [
+        0.0015,
+        0.1856
+      ]
+    ],
+    "colors": 68
+  },
+  "medical_tape": {
+    "sourceMD5": "2bb3ba04280b2e927582b0a67e8e1ab3",
+    "trianglesBefore": 1408,
+    "trianglesAfter": 240,
+    "vertices": 216,
+    "maxRelativeError": 0.016565069556236267,
+    "beforeVertices": 868,
+    "afterVertices": 868,
+    "bounds": [
+      [
+        -0.5,
+        0.4977
+      ],
+      [
+        -0.4986,
+        0.4976
+      ],
+      [
+        0.0018,
+        0.5502
+      ]
+    ],
+    "colors": 19
+  },
+  "wheelchair_01": {
+    "sourceMD5": "53901a369849ad929d030279a3d1f719",
+    "trianglesBefore": 40252,
+    "trianglesAfter": 429,
+    "vertices": 445,
+    "maxRelativeError": 0.029726020991802216,
+    "beforeVertices": 29445,
+    "afterVertices": 29445,
+    "bounds": [
+      [
+        -0.3448,
+        0.345
+      ],
+      [
+        -0.491,
+        0.4728
+      ],
+      [
+        0.0028,
+        0.9701
+      ]
+    ],
+    "colors": 55
+  },
+  "bleach_bottle": {
+    "sourceMD5": "4e73c623f3344086c701ba2693ec852b",
+    "trianglesBefore": 4052,
+    "trianglesAfter": 239,
+    "vertices": 234,
+    "maxRelativeError": 0.009896486066281796,
+    "beforeVertices": 2563,
+    "afterVertices": 2563,
+    "bounds": [
+      [
+        -0.1505,
+        0.1505
+      ],
+      [
+        -0.1005,
+        0.1005
+      ],
+      [
+        0.001,
+        0.9933
+      ]
+    ],
+    "colors": 59
+  },
+  "multi_cleaner_bottle": {
+    "sourceMD5": "dd3d295d11354307b37de077aa0354c7",
+    "trianglesBefore": 6792,
+    "trianglesAfter": 240,
+    "vertices": 176,
+    "maxRelativeError": 0.039410803467035294,
+    "beforeVertices": 4003,
+    "afterVertices": 4003,
+    "bounds": [
+      [
+        -0.1935,
+        0.1935
+      ],
+      [
+        -0.1959,
+        0.1957
+      ],
+      [
+        0.0066,
+        0.9927
+      ]
+    ],
+    "colors": 53
+  },
+  "plastic_bottle_gallon": {
+    "sourceMD5": "a420cbcc75b865e4a0c4f5ee1e4ce684",
+    "trianglesBefore": 13728,
+    "trianglesAfter": 240,
+    "vertices": 153,
+    "maxRelativeError": 0.018694909289479256,
+    "beforeVertices": 7227,
+    "afterVertices": 7227,
+    "bounds": [
+      [
+        -0.3027,
+        0.3028
+      ],
+      [
+        -0.2247,
+        0.2238
+      ],
+      [
+        0.0025,
+        0.9986
+      ]
+    ],
+    "colors": 58
+  },
+  "binder_notebook": {
+    "sourceMD5": "8d05e6a6436c12169debc073692b7f5e",
+    "trianglesBefore": 18077,
+    "trianglesAfter": 240,
+    "vertices": 270,
+    "maxRelativeError": 0.03932353854179382,
+    "beforeVertices": 13032,
+    "afterVertices": 13032,
+    "bounds": [
+      [
+        -0.4978,
+        0.4959
+      ],
+      [
+        -0.1711,
+        0.1698
+      ],
+      [
+        0.001,
+        0.0399
+      ]
+    ],
+    "colors": 63
+  },
+  "book_encyclopedia_set_01": {
+    "sourceMD5": "d0a77d421a6ea2c9d82bcaaa64e8479b",
+    "trianglesBefore": 67306,
+    "trianglesAfter": 953,
+    "vertices": 1019,
+    "maxRelativeError": 0.02970327064394951,
+    "beforeVertices": 67003,
+    "afterVertices": 66995,
+    "bounds": [
+      [
+        -0.5,
+        0.5
+      ],
+      [
+        -0.1479,
+        0.1476
+      ],
+      [
+        0,
+        0.4307
+      ]
+    ],
+    "colors": 98
+  },
+  "wooden_bookshelf_worn": {
+    "sourceMD5": "f8bb25dfb3c646e5c4f420d800276928",
+    "trianglesBefore": 10106,
+    "trianglesAfter": 340,
+    "vertices": 405,
+    "maxRelativeError": 0.007375821005553007,
+    "beforeVertices": 6479,
+    "afterVertices": 6479,
+    "bounds": [
+      [
+        -0.3321,
+        0.3318
+      ],
+      [
+        -0.14,
+        0.1401
+      ],
+      [
+        0,
+        0.9999
+      ]
+    ],
+    "colors": 86
+  },
+  "drawer_cabinet": {
+    "sourceMD5": "4ee75e02d0a2c383c61950c614d78cf8",
+    "trianglesBefore": 26406,
+    "trianglesAfter": 323,
+    "vertices": 411,
+    "maxRelativeError": 0.01893215999007225,
+    "beforeVertices": 20013,
+    "afterVertices": 20013,
+    "bounds": [
+      [
+        -0.3033,
+        0.3033
+      ],
+      [
+        -0.1297,
+        0.1296
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "colors": 43
+  },
+  "vintage_cabinet_01": {
+    "sourceMD5": "754cfb6f79559dbd0eb3c1ccbf364e3b",
+    "trianglesBefore": 61096,
+    "trianglesAfter": 382,
+    "vertices": 524,
+    "maxRelativeError": 0.03816917538642883,
+    "beforeVertices": 40730,
+    "afterVertices": 40730,
+    "bounds": [
+      [
+        -0.4518,
+        0.4514
+      ],
+      [
+        -0.1497,
+        0.146
+      ],
+      [
+        0.0036,
+        0.9966
+      ]
+    ],
+    "colors": 61
+  },
+  "metal_office_desk": {
+    "sourceMD5": "723956efef6da35ad41494efa5c3b820",
+    "trianglesBefore": 6898,
+    "trianglesAfter": 398,
+    "vertices": 563,
+    "maxRelativeError": 0.021654924377799034,
+    "beforeVertices": 6070,
+    "afterVertices": 6070,
+    "bounds": [
+      [
+        -0.5,
+        0.5
+      ],
+      [
+        -0.2368,
+        0.2217
+      ],
+      [
+        0,
+        0.3937
+      ]
+    ],
+    "colors": 38
+  },
+  "sofa_02": {
+    "sourceMD5": "ec2590dc8433a523d0fe9e507766c16f",
+    "trianglesBefore": 2728,
+    "trianglesAfter": 429,
+    "vertices": 318,
+    "maxRelativeError": 0.01852073334157467,
+    "beforeVertices": 1828,
+    "afterVertices": 1828,
+    "bounds": [
+      [
+        -0.5,
+        0.5
+      ],
+      [
+        -0.2263,
+        0.2256
+      ],
+      [
+        0,
+        0.3926
+      ]
+    ],
+    "colors": 49
+  },
+  "dining_chair_02": {
+    "sourceMD5": "5aff75016e0943e84161de89dcc3ceb8",
+    "trianglesBefore": 22013,
+    "trianglesAfter": 429,
+    "vertices": 434,
+    "maxRelativeError": 0.011263986118137836,
+    "beforeVertices": 12891,
+    "afterVertices": 12891,
+    "bounds": [
+      [
+        -0.2227,
+        0.2227
+      ],
+      [
+        -0.2946,
+        0.2961
+      ],
+      [
+        0.0004,
+        0.9992
+      ]
+    ],
+    "colors": 30
+  },
+  "dining_table": {
+    "sourceMD5": "556aed1f86536dba7cc5917c36ee7ab7",
+    "trianglesBefore": 1048,
+    "trianglesAfter": 340,
+    "vertices": 253,
+    "maxRelativeError": 0.01945769414305687,
+    "beforeVertices": 772,
+    "afterVertices": 772,
+    "bounds": [
+      [
+        -0.5,
+        0.4883
+      ],
+      [
+        -0.3081,
+        0.3081
+      ],
+      [
+        0,
+        0.3869
+      ]
+    ],
+    "colors": 122
+  }
+}

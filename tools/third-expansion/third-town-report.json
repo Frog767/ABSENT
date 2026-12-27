@@ -1,0 +1,194 @@
+{
+  "street_lamp_01": {
+    "sourceMD5": "d29d1fc30bbdad99a58371754f144e65",
+    "trianglesBefore": 30610,
+    "trianglesAfter": 447,
+    "vertices": 385,
+    "maxRelativeError": 0.03827982768416405,
+    "beforeVertices": 17664,
+    "afterVertices": 17664,
+    "bounds": [
+      [
+        -0.089,
+        0.0885
+      ],
+      [
+        -0.0472,
+        0.0498
+      ],
+      [
+        0,
+        0.9972
+      ]
+    ],
+    "colors": 44
+  },
+  "street_lamp_02": {
+    "sourceMD5": "94023fbd7e6392d9276d91ca36c00144",
+    "trianglesBefore": 20338,
+    "trianglesAfter": 450,
+    "vertices": 455,
+    "maxRelativeError": 0.03827944025397301,
+    "beforeVertices": 12752,
+    "afterVertices": 12752,
+    "bounds": [
+      [
+        -0.1084,
+        0.1153
+      ],
+      [
+        -0.2408,
+        0.2404
+      ],
+      [
+        0.0014,
+        0.9981
+      ]
+    ],
+    "colors": 45
+  },
+  "rollershutter_window_01": {
+    "sourceMD5": "5228a7253b40de720ad8247757d218f1",
+    "trianglesBefore": 1104,
+    "trianglesAfter": 240,
+    "vertices": 396,
+    "maxRelativeError": 0.002174525987356901,
+    "beforeVertices": 1494,
+    "afterVertices": 1494,
+    "bounds": [
+      [
+        -0.5,
+        0.5
+      ],
+      [
+        -0.0294,
+        0.029
+      ],
+      [
+        0,
+        0.3629
+      ]
+    ],
+    "colors": 38
+  },
+  "modular_street_seating": {
+    "sourceMD5": "350ccab60ac6ed46009c6bd578cf212f",
+    "trianglesBefore": 25156,
+    "trianglesAfter": 599,
+    "vertices": 602,
+    "maxRelativeError": 0.039993766695261,
+    "beforeVertices": 25544,
+    "afterVertices": 25544,
+    "bounds": [
+      [
+        -0.5,
+        0.4995
+      ],
+      [
+        -0.0888,
+        0.0885
+      ],
+      [
+        0,
+        0.2189
+      ]
+    ],
+    "colors": 85
+  },
+  "life_jacket": {
+    "sourceMD5": "4ba5140257f72fed2a4acc1a8dd4f059",
+    "trianglesBefore": 8968,
+    "trianglesAfter": 236,
+    "vertices": 156,
+    "maxRelativeError": 0.016381042078137398,
+    "beforeVertices": 6284,
+    "afterVertices": 6284,
+    "bounds": [
+      [
+        -0.3437,
+        0.3461
+      ],
+      [
+        -0.0811,
+        0.0905
+      ],
+      [
+        0.0034,
+        0.994
+      ]
+    ],
+    "colors": 87
+  },
+  "signal_flashlight": {
+    "sourceMD5": "c94b6972401523dbcd072e7ddb675e5d",
+    "trianglesBefore": 9730,
+    "trianglesAfter": 402,
+    "vertices": 390,
+    "maxRelativeError": 0.03959226608276367,
+    "beforeVertices": 6160,
+    "afterVertices": 6160,
+    "bounds": [
+      [
+        -0.2348,
+        0.2295
+      ],
+      [
+        -0.1485,
+        0.1481
+      ],
+      [
+        0.0047,
+        0.9882
+      ]
+    ],
+    "colors": 96
+  },
+  "portable_cassette_player": {
+    "sourceMD5": "e609ba3e35c85984515c94fa22c58a61",
+    "trianglesBefore": 13307,
+    "trianglesAfter": 469,
+    "vertices": 550,
+    "maxRelativeError": 0.03977194428443909,
+    "beforeVertices": 13474,
+    "afterVertices": 13474,
+    "bounds": [
+      [
+        -0.4928,
+        0.5
+      ],
+      [
+        -0.1064,
+        0.1152
+      ],
+      [
+        0,
+        0.7329
+      ]
+    ],
+    "colors": 124
+  },
+  "street_rat": {
+    "sourceMD5": "b6bf11e09d7a1efe0f03d4913216546c",
+    "trianglesBefore": 57216,
+    "trianglesAfter": 430,
+    "vertices": 351,
+    "maxRelativeError": 0.006446107756346464,
+    "beforeVertices": 31937,
+    "afterVertices": 31937,
+    "bounds": [
+      [
+        -0.1046,
+        0.1044
+      ],
+      [
+        -0.4997,
+        0.4966
+      ],
+      [
+        0.0014,
+        0.228
+      ]
+    ],
+    "colors": 53
+  }
+}

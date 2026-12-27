@@ -1,0 +1,3 @@
+Derived original Poly Haven CC0 1.0 assets; free thanks to donors (https://polyhaven.com/license).
+All 35 original catalogue model URLs, authors, original 1k GLTF and required diffusion/geometry filenames and MD5 values are in tools/third-expansion/source-metadata.json. Original files are not shipped. Derived positions/indices/face colors are compact, local and authored for ABSENT. glTF Transform functions dedup/weld/prune (MIT) and Meshoptimizer simplification preserve the native renderer. No paid services or runtime requests.
+These scene props depict existing locations, storage and fixtures. They do not establish additional stock, collision footprint, damage, light, power or free rewards. Rat scenery behavior does not produce food or combat.

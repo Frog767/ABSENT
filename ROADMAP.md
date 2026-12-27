@@ -484,3 +484,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - Bounded practical skills progress from successful original tasks, with modest time reductions and no resource multiplication.
 - Actual craft, catch, and cooking progression checks; offline save migration and story isolation.
 - Third 50-resource expansion approved; track real uses and exact publication separately in EXPANSION_3.md.
+
+### 0.52 Places Remember
+- 35 genuine, locally reworked CC0 models with verified scene use and source metadata. Preserve original stock accounting, existing furniture footprint and collision.
+- New glTF Transform functions preprocessing, actual per-model triangle checks and location-lazy loading.
+- Third expansion model assets plus pipeline source: 36/50 after verified release; remaining 14 software tools pending.
