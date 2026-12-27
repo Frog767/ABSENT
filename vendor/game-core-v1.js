@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1440-1'
+const ABSENT_BUILD_ID='1450-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1495,7 +1495,7 @@ const benchLayout={shell:'bench-shell',tabs:true,groups:[
  {dock:true,match:()=>true}
 ]}
 const storageLayout={shell:'storage-shell',tabs:true,groups:[
- {title:'Take',kind:'take-tab',match:s=>s.startsWith('Take ')},
+ {title:'Take',kind:'take-tab',match:s=>s.startsWith('Take ')||s==='Resupply pack'},
  {title:'Store',kind:'store-tab',match:s=>s.startsWith('Store ')},
  {title:'Fresh food',kind:'fresh-tab',match:s=>s.startsWith('Fresh shelf')||s.startsWith('Cold cabinet')},
  {dock:true,match:()=>true}
@@ -1512,7 +1512,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.44 · FOOD CLOCK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.45 · RESUPPLY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -4086,12 +4086,12 @@ function packGoalSetMenu(key,back){
 }
 const packGoalsLayout={shell:'pack-goals-shell',tabs:true,groups:[
  {title:'Targets',kind:'pack-goals-targets',match:s=>s.startsWith('Set ')},
- {title:'Find supplies',kind:'pack-goals-find',match:s=>s.startsWith('Find ')},
+ {title:'Find supplies',kind:'pack-goals-find',match:s=>s.startsWith('Find ')||s==='Resupply pack'},
  {dock:true,match:()=>true}
 ]}
 function packGoalsMenu(back=fieldPack){
  if(!isCountySandbox())return back()
- const facts=packGoalFacts(),active=facts.filter(q=>q.target),missing=active.reduce((n,q)=>n+q.missing,0),known=supplyLedgerRows(),rows=[['Back',back]]
+ const facts=packGoalFacts(),active=facts.filter(q=>q.target),missing=active.reduce((n,q)=>n+q.missing,0),known=supplyLedgerRows(),rows=[['Back',back],...(restockAccess(g.free)?[['Resupply pack',restockMenu]]:[])]
  for(const q of facts){
   rows.push(['Set '+goods[q.key].toLowerCase()+' · '+q.carried+'/'+(q.target||'Off')+(q.target?' · '+(q.missing?q.missing+' short':'Met'):''),()=>packGoalSetMenu(q.key,back)])
   if(q.target&&q.missing){const stock=known.reduce((n,row)=>n+row.amounts[q.key],0)
@@ -7687,6 +7687,30 @@ function lockerQuantity(key,direction,amount=1){
  ['Back to stack list',lockerStacks],['One less',n>1?()=>change(n-1):null],['One more',n<available?()=>change(n+1):null],['Five more',n<available?()=>change(n+5):null],['Select all '+available,available>0&&n!==available?()=>change(available):null],
  [verb+' '+n+' '+label,at()&&n>0?()=>{if(!at()||from[key]<n)return lockerQuantity(key,direction,n);from[key]-=n;to[key]=(to[key]||0)+n;fieldLog((store?'Stored':'Took')+' '+n+' '+label+' '+(store?'in':'from')+' the shared locker.');save();lockerStacks()}:null]])
 }
+const restockPriority=['water','food','kits','parts','scrap']
+function restockAccess(b){return isCountySandbox()&&g.free===b&&nearby()===0&&shelterQuiet()}
+function restockQuote(b=g.free){
+ const forecast=tableForecast(b),reserves={water:forecast.need+optionalWorkReserve(b,'water'),food:Math.max(0,forecast.need-forecast.fresh),scrap:optionalWorkReserve(b,'scrap'),kits:0,parts:0}
+ const facts=packGoalFacts(b),load=loadUnits(),capacity=kitCapacity(),rows=[];let remaining=Math.max(0,capacity-load)
+ for(const key of restockPriority){
+  const q=facts.find(r=>r.key===key),stock=Math.max(0,Math.floor(Number(b.store?.[key])||0)),reserve=reserves[key],unit=key==='scrap'?2:1
+  const take=Math.min(q.missing,Math.max(0,stock-reserve),Math.floor(remaining/unit));remaining-=take*unit
+  rows.push({...q,stock,reserve,unit,take})
+ }
+ return {load,capacity,after:load+rows.reduce((n,r)=>n+r.take*r.unit,0),total:rows.reduce((n,r)=>n+r.take,0),at:forecast.at,rows}
+}
+function restockCommit(b,quote){
+ if(!restockAccess(b)||!quote.total||JSON.stringify(restockQuote(b))!==JSON.stringify(quote))return restockMenu()
+ for(const row of quote.rows)if(row.take){b.store[row.key]-=row.take;g[row.key]+=row.take}
+ fieldLog('Resupplied '+quote.total+' actual units from the shared locker, preserving the quoted table and work reserves.');save();restockMenu()
+}
+function restockMenu(){
+ if(!isCountySandbox())return locker()
+ const b=g.free,q=restockQuote(b),rows=q.rows.filter(r=>r.target),active=q.rows.some(r=>r.target)
+ const cards='<div class="base-summary"><div><small>Pack now</small><strong>'+q.load+'/'+q.capacity+'</strong></div><div><small>After restock</small><strong>'+q.after+'/'+q.capacity+'</strong></div><div><small>Units moved</small><strong>'+q.total+'</strong></div></div>'
+ const plan=rows.map(r=>'<p><strong>'+safe(goods[r.key])+' · '+r.carried+' → '+(r.carried+r.take)+' / '+r.target+'</strong><br>Take '+r.take+' · Locker '+r.stock+' → '+(r.stock-r.take)+(r.reserve?' · Protected '+r.reserve:'')+'</p>').join('')
+ show('locker','<small>Red Pine · Pack goals</small><h2>Resupply pack</h2>'+cards+(plan||'<p>No pack goals are set. Choose carried minimums first.</p>')+'<details class="base-context"><summary>'+(restockAccess(b)?'At the shared locker':'Return to the actual shared locker')+'</summary><p>One optional batch fills missing actual pack goals up to normal capacity, in order water, meals, dressings, fuses, scrap. It protects predicted next breakfast tins and bottles, plus the current optional water and scrap work reserves. It uses existing food forecasts only, not future rain or arrivals beyond the recorded roster. Already carried extras are never removed. If stock, goals, weight or reserve changes, the quote must be reviewed again.</p></details>',[['Back to shared locker',locker],['Set pack goals',()=>packGoalsMenu(restockMenu)],['Take '+q.total+' planned supplies',active&&q.total&&restockAccess(b)?()=>restockCommit(b,q):null]])
+}
 function locker(){
  const s=g.free.store,buttons=[]
  for(const [k,n] of Object.entries(goods)){
@@ -7696,7 +7720,7 @@ function locker(){
  }
  const counts=bag=>Object.entries(goods).map(([key,name])=>'<span><small>'+safe(name)+'</small><b>'+Number(bag[key]||0)+'</b></span>').join('')
  const scroll=mode==='locker'?ui.querySelector?.('.tab-body')?.scrollTop:0
- show('locker','<small>Red Pine Diner</small><h2>Shared locker</h2><div class="locker-overview"><div><h3>Shared locker</h3>'+counts(s)+'</div><div><h3>Your pack</h3>'+counts(g)+'</div></div>',[['Back to diner',diner],...buttons,['Fresh shelf · '+freshMealDescription(),freshShelfMenu],...(isCountySandbox()?[['Cold cabinet · '+(g.free.coldReserve?kitLoad(coldShelf)+'/8':'Not fitted'),coldStorageMenu]]:[]),['Move a stack',lockerStacks]],'',storageLayout)
+ show('locker','<small>Red Pine Diner</small><h2>Shared locker</h2><div class="locker-overview"><div><h3>Shared locker</h3>'+counts(s)+'</div><div><h3>Your pack</h3>'+counts(g)+'</div></div>',[['Back to diner',diner],...(isCountySandbox()?[['Resupply pack',restockMenu]]:[]),...buttons,['Fresh shelf · '+freshMealDescription(),freshShelfMenu],...(isCountySandbox()?[['Cold cabinet · '+(g.free.coldReserve?kitLoad(coldShelf)+'/8':'Not fitted'),coldStorageMenu]]:[]),['Move a stack',lockerStacks]],'',storageLayout)
  if(scroll){const body=ui.querySelector?.('.tab-body');if(body)body.scrollTop=scroll}
 }
 // The same saved trip drives the home roster, the county actor and delivery.

@@ -276,6 +276,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 205 | Explicit Eat next uses earliest eligible real portion without touching the emergency belt, raw fish or unavailable items; raw info links only actual local cooking stations | `src/game-core.js` foodClockEat, foodClockRawInfo | Native exact consumption/ownership and remote guard; actual mobile eat and cook access | Original native implementation, 1.44 |
 | 206 | Explicit confirmation for actual spoiled carried portions removes only the exact unchanged expired records and cleans slots, preserving fresh/stored food and reload | `src/game-core.js` foodClockDiscardQuote, foodClockDiscard | Native exact stale rejection and save; actual mobile quote/action/offline | Original native implementation, 1.44 |
 
+
+| 207 | Actual local shared locker adds direct optional batch filling of existing pack goals, limited by actual normal capacity including double scrap weight | `src/game-core.js` restockQuote, restockMenu | Native exact capacity/priority; actual mobile locker action | Original native implementation, 1.45 |
+| 208 | Restock calculation preserves actual predicted next breakfast tins/bottles and optional water/scrap work reserves, prioritising survival and moving only real surplus | `src/game-core.js` restockQuote, tableForecast | Native exact forecast reserve; actual mobile protected breakfast | Original native implementation, 1.45 |
+| 209 | Explicit exact before/after quote rejects stale stock/goal/reserve/load and remote access, leaves all manual stock actions and saved ownership intact | `src/game-core.js` restockCommit, restockMenu | Native stale/remote and save; actual mobile stale quote and offline | Original native implementation, 1.45 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

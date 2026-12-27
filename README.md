@@ -1,4 +1,4 @@
-# ABSENT 1.44 · Food Clock
+# ABSENT 1.45 · Resupply
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -857,3 +857,7 @@ County sandbox isometric views gently move closer when entering actual roofed ro
 ## 1.44 · Food Clock
 
 The pack's Food clock groups actual carried perishable portions into ready-to-eat, needs-cooking and spoiled tabs, ordered by the real remaining freshness deadline rather than pack order. Eat next uses only the earliest eligible ready-to-eat portion, leaving a clipped emergency belt item, fresh raw fish, stored food and sealed meals alone. Individual items remain selectable. Raw fish shows its actual time and local cooking availability, using the existing cooking recipe if a station is in reach. Discard all explicitly confirms only the exact spoiled carried items; a moved or changed item invalidates the quote, removing nothing. The tool changes no food values or expiry clocks.
+
+## 1.45 · Resupply
+
+At the real Red Pine shared locker, the Resupply pack shortcut can fill the player's existing carried-resource goals in one explicit confirmed batch. It uses only actual surplus locker counters, fills water, meals, dressings, fuses and scrap in that order, and stops at normal pack capacity, accounting for each scrap's double load. It leaves the tins and bottles predicted for the next scheduled breakfast plus optional water and scrap work reserves. The quote shows the exact pack and locker amounts before and after for each configured target. Changing a goal, resource, reserve or weight invalidates the quote, and remote use is unavailable. No automatic collection, generation or discard takes place; original separate stack actions remain.

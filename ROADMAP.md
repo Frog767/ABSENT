@@ -979,3 +979,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Direct pack entry to actual ready-to-eat, raw and spoiled freshness groups with real sorted deadlines.
 - [x] Earliest eligible eat shortcut protects actual emergency belt, raw fish and sealed/stored food; local raw cooking availability.
 - [x] Exact confirmed batch removal of spoiled carried records with stale ownership rejection and saved state.
+
+### 1.45 Resupply
+- [x] Real shared locker and local pack-goal shortcut offers exact explicit multi-resource resupply up to actual capacity.
+- [x] Ordered survival resupply preserves predicted next breakfast supplies and existing optional work reserves, no generated materials.
+- [x] Clear quote and stale/remote guard conserve exact pack/locker ownership, save and legacy behavior.
