@@ -252,6 +252,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 190 | Actual fully discharged carried flashlight can be recharged to its existing 120-minute capacity using exactly forty-five game minutes of existing generator power, leaving lamp off | `src/game-core.js` lampRechargeReady, lampRechargeQuote | Native exact time/charge/power and insufficient rejection; mobile actual recharge | Original native implementation, 1.39 |
 | 191 | Local charger quote, saved bench and actual spare battery ownership preserve existing workshop/cold storage clocks and legacy behavior, no created fuel or batteries | `src/game-core.js` lampChargerMenu, timePreview | Native physical/remote guard, saved ownership; actual mobile offline | Original native implementation, 1.39 |
 
+| 192 | Actual local stove heat interval drives two independent warm light sources bounded by each existing physical Fir Street house footprint, without new draw pass | `src/game-core.js` homeHeatInfo, fragment shader | Native actual two-address state; actual mobile warm WebGL view | Original native rendering, 1.40 |
+| 193 | Small actual lit burner detail and intensity fade reflect exact remaining finite heat, not a decorative permanent lamp | `src/game-core.js` homeHeatModels, homeHeatInfo | Native exact taper/expiry; actual mobile stove on/off | Original native geometry/rendering, 1.40 |
+| 194 | Warm light remains derived from saved actual local heat, including real expiry/stop and former claims; no new fuel or gameplay changes, legacy unchanged | `src/game-core.js` homeHeatInfo, frame | Native exact separate-address state and reload; actual mobile offline heat/expiry | Original native implementation, 1.40 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

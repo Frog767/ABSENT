@@ -1,4 +1,4 @@
-# ABSENT 1.39 · Charge Bench
+# ABSENT 1.40 · Home Glow
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -837,3 +837,7 @@ When an actual flashlight is carried, a small direct Lamp switch appears beside 
 ## 1.39 · Charge Bench
 
 The existing powered Red Pine workshop can fit a fictional lamp charging bench with two actual scrap, one fuse and twenty-five game minutes. A fully discharged carried flashlight can then be recharged for forty-five actual minutes of remaining generator power, restoring its 120-minute game charge while keeping the lamp switched off. The quote shows actual power and charge before committing. No fuel or spare batteries are created; the existing cold cabinet, powered kitchen and other workshop activities progress on the same clock. Spare batteries remain useful in the field. The visible bench interface and saved fitting stay at the actual Red Pine workshop, not remotely accessible. This is a fictional resource abstraction, not real electrical or battery safety guidance.
+
+## 1.40 · Home Glow
+
+The actual fitted and powered Fir Street stoves now cast a restrained local warm glow in their own house and show a small lit burner detail while their finite game heat remains. The light is bounded by the actual house footprint and fades as the last ten minutes of heat run down. Each address uses its own actual saved power interval; it does not illuminate the other house or stay lit after stopping or expiry. The lighting shares the existing WebGL render pass and does not add heat, fuel, recipes, protection, or a new gameplay rule. The original legacy shelter visuals remain unchanged.

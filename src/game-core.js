@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1390-1'
+const ABSENT_BUILD_ID='1400-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -37,11 +37,18 @@ uniform vec3 seasonMist,seasonSky;
 uniform float seasonAmount;
 uniform float porch;
 uniform vec4 carriedLamp;uniform vec2 carriedLampRight;
+uniform vec4 shelterHeat0,shelterHeat1;
 ${ABSENTAtmosphere.math}
 float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
 float noise(vec2 p){
  vec2 f=fract(p),u=f*f*(3.-2.*f),i=floor(p);
  return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),u.x),u.y);
+}
+float shelterGlow(vec4 source,vec2 p,float h){
+ if(source.w<=.001||abs(p.x+22.)>3.95||abs(p.y-source.z)>3.43||h>2.75)return 0.;
+ float d=length((p-source.xy)*vec2(1.,.90));
+ float glow=1.-smoothstep(.25,4.6,d);
+ return glow*glow*source.w*(.49+.23*(1.-smoothstep(.2,2.3,abs(h-1.15))));
 }
 void main(){
  vec2 p=world.xy;float h=world.z;
@@ -249,6 +256,7 @@ void main(){
   float falloff=1.-smoothstep(.15,8.,lengthTo);
   base+=vec3(.94,.89,.67)*cone*falloff*carriedLampRight.y*(.28+.11*(1.-smoothstep(1.,3.3,h)));
  }
+ base+=vec3(.98,.61,.32)*(shelterGlow(shelterHeat0,p,h)+shelterGlow(shelterHeat1,p,h))*(.17+.33*dusk);
  float fogRange=eye.w>0.?50.-14.*shower:30.;
  float fog=atmosphereQuality>.5?absentFog(depth,fogRange):smoothstep(2.,fogRange,depth);
  vec3 grade=mix(base,mist,fog*.97);
@@ -1486,7 +1494,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.39 · CHARGE BENCH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.40 · HOME GLOW<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3006,6 +3014,7 @@ gl.uniform1f(loc('dusk'),night)
  gl.uniform3f(loc('seasonMist'),...season.mist);gl.uniform3f(loc('seasonSky'),...season.sky);gl.uniform1f(loc('seasonAmount'),g?.free?1:0)
 gl.uniform1f(loc('porch'),g?.free&&porchOn(g.free)?1:0)
  const lamp=flashlightVisual(night);gl.uniform4f(loc('carriedLamp'),lamp.x,lamp.z,lamp.ranges[0],lamp.ranges[1]);gl.uniform2f(loc('carriedLampRight'),lamp.ranges[2],lamp.strength)
+gl.uniform4f(loc('shelterHeat0'),...homeHeatInfo(firHomes[0]));gl.uniform4f(loc('shelterHeat1'),...homeHeatInfo(firHomes[1]))
 gl.clearColor(.44-night*.17,.54-night*.25,.555-night*.165,1)
 let reflect=reflectOK&&quality===1&&offset>0
 function backdrop(m){
@@ -3024,7 +3033,7 @@ function backdrop(m){
 let roof=sites.map(([x,z],i)=>{
  let hide=!home&&(follow?Math.max(Math.abs(x-cx),Math.abs(z-cz))<3.63||Math.max(Math.abs(x-cx-si*offset*ca),Math.abs(z-cz-co*offset*ca))<3.6:(Math.abs(x-cx)<4.7&&Math.abs(z-cz)<4.7||Math.abs((x-cx)-(z-cz))<6.3&&x+z-cx-cz>0&&x+z-cx-cz<8.7))
  return !hide})
-let count=0,heroCount=0;if(!home){person(g.p,paint[g.coat],walking&&mode=='play',false,gaitAngle,true);heroCount=v.length/6;actors();groundModels();wildlifeModels();forageModels();if(g.camp)box(-8,-9.94,1.42,.65,.44,.4,g.camp=='Clinic'?0xe55949:0x77a49b);if(g.power)box(-8,-10,2.1,3,.1,.18,0xffc16e)
+let count=0,heroCount=0;if(!home){person(g.p,paint[g.coat],walking&&mode=='play',false,gaitAngle,true);heroCount=v.length/6;actors();groundModels();wildlifeModels();forageModels();homeHeatModels();if(g.camp)box(-8,-9.94,1.42,.65,.44,.4,g.camp=='Clinic'?0xe55949:0x77a49b);if(g.power)box(-8,-10,2.1,3,.1,.18,0xffc16e)
 if(g.dog){let d=g.dog;penny(...d,Math.atan2(d[0]-g.p[0],d[1]-g.p[1]),dist(g.p,d)>1.45)}
 else penny(18,4.98,.25,false)
 if(g.result&&g.result!=='line')for(let j=0;j<6;j++)box(15+j*2.4,3.27,.16,.51,.23,.12,0xffdf85)
@@ -5904,6 +5913,20 @@ function houseWorkbenchMenu(h){
   }:null],['Resume',play]])
 }
 const houseStoveDuration=90
+function homeHeatInfo(h,b=g?.free){
+ if(!isCountySandbox()||!h||!b)return [0,0,0,0]
+ const stove=b.fir?.[h.id]?.stove,left=Number(stove?.until)-b.minutes
+ return [-22-.72,h.z-2.83*h.dir,h.z,Number.isFinite(left)?Math.max(0,Math.min(1,left/10)):0]
+}
+function homeHeatModels(){
+ if(!isCountySandbox()||g.free.cellarSession)return
+ for(const h of firHomes){
+  const [x,z,_,level]=homeHeatInfo(h)
+  if(level<=0||dist(g.p,[x,z])>15||!visible(x,z,1.5))continue
+  cylinder(x,z,1.265,.093,.014,level>.45?0xd78b45:0x906044,12,.084)
+  cylinder(x,z,1.279,.058,.008,level>.45?0xf3b96e:0xb17e51,10)
+ }
+}
 function houseCookNear(h){
  if(!isCountySandbox()||firInside(g.p)!==h)return false
  const [x,z]=firPiece(firState(h),1)

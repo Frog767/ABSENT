@@ -954,3 +954,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Finite actual workshop charging bench fitting and visible installed detail.
 - [x] Shared existing generator power for exact forty-five-minute recharge of actual discharged carried lamp.
 - [x] Conditional quote, no spare/fuel creation, real local access and saved legacy-isolated state.
+
+### 1.40 Home Glow
+- [x] Actual local stove power drives separate physical address light sources clipped to the house footprint.
+- [x] Small actual active burner glow and bounded intensity fade through the last ten minutes of heat.
+- [x] Exact real expiry, stop and saved power, original legacy/gameplay and existing render passes preserved.
