@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1040-1'
+const ABSENT_BUILD_ID='1050-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1361,7 +1361,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.04 · HOME WATCH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.05 · WHAT REMAINS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -3858,9 +3858,60 @@ function freeSpot(x,z,placed,stop=null){
 }
 // County sandbox owns a separate bounded patrol ledger. The legacy survival
 // and story modes retain their original spawn behavior and save keys.
+const corpseClues=[
+ 'A bus transfer, folded around a faded address.',
+ 'A torn grocery list. The last item is marked twice.',
+ 'A handwritten shift change. Nobody signed the relief line.',
+ 'A small photo with the names washed away.'
+]
+function safeCorpseRecord(c){
+ if(!c||typeof c.id!=='string'||!/^body-[0-9]+$/.test(c.id)||!Number.isFinite(c.at)||c.at<0||!c.stock||typeof c.stock!=='object')return null
+ const stock=Object.fromEntries(Object.keys(goods).map(k=>[k,Math.max(0,Math.min(1,Math.floor(Number(c.stock[k])||0)))]))
+ // A defeated infected has at most one find. Old or malformed records cannot
+ // multiply supplies, including across a patrol refill.
+ let found=false;for(const k of Object.keys(stock))if(stock[k]){if(found)stock[k]=0;else found=true}
+ return {id:c.id,at:c.at,searched:!!c.searched,clue:Number.isInteger(c.clue)&&c.clue>=0&&c.clue<corpseClues.length?c.clue:null,stock}
+}
+function seedCorpse(f){
+ if(!isCountySandbox()||g.free.cellarSession||f.hp||f.corpse)return
+ const b=g.free,serial=Math.max(0,Math.floor(Number(b.corpseSerial)||0))+1
+ b.corpseSerial=serial
+ let seed=2166136261;for(const c of String(b.worldSeed||'county'))seed=Math.imul(seed^c.charCodeAt(0),16777619)
+ const choices=[null,null,null,null,null,'food','water','scrap','kits','parts']
+ const key=choices[Math.floor(hash(seed,serial*17+f.id)*choices.length)]
+ const clue=hash(seed^0x79a3,serial*31+f.id)<.28?Math.floor(hash(seed^0x35d1,serial*37+f.id)*corpseClues.length):null
+ f.corpse={id:'body-'+serial,at:b.minutes,searched:false,stock:key?{[key]:1}:{},clue}
+}
+function corpseFocus(p=g?.p){
+ if(!isCountySandbox()||g.free.cellarSession||!p)return null
+ const candidates=(g.foes||[]).filter(f=>!f.hp&&f.corpse&&safeCorpseRecord(f.corpse)&&!(f.fall>0)&&!(f.recoil>0)&&(!f.corpse.searched||lootSnapshot(f.corpse.stock).total>0)&&dist(p,f.p)<1.55&&sight(p,f.p))
+ return candidates.sort((a,b)=>dist(p,a.p)-dist(p,b.p)||a.id-b.id)[0]||null
+}
+function corpseHere(f,c){
+ return !!(isCountySandbox()&&!g.free.cellarSession&&f&&!f.hp&&c&&safeCorpseRecord(c)&&f.corpse===c&&g.foes?.includes(f)&&!(f.fall>0)&&!(f.recoil>0)&&dist(g.p,f.p)<1.55&&sight(g.p,f.p))
+}
+function startCorpseSearch(f){
+ if(!f||!corpseHere(f,f.corpse)||!shelterQuiet())return notice('Too exposed to search the body')
+ if(f.corpse.searched)return corpseLootMenu(f)
+ startSearch(200+f.id)
+ if(scouting)scouting.body=f
+}
+function corpseLootMenu(f){
+ const c=f?.corpse
+ if(!corpseHere(f,c)||!shelterQuiet())return play()
+ const valid=safeCorpseRecord(c);c.stock=valid.stock;c.clue=valid.clue
+ if(!c.searched){c.searched=true;awardSearchPractice('corpse:'+c.id);if(c.clue!=null)fieldLog('Found a personal trace · '+corpseClues[c.clue]);rememberPatrol();save()}
+ const owner=g,stock=c.stock,rows=[['Leave',play]]
+ for(const [key,label] of Object.entries(goods))if(stock[key]>0)rows.push(['Take '+label.toLowerCase(),()=>{
+  if(g!==owner||!corpseHere(f,c)||!shelterQuiet()||f.corpse.stock!==stock||!stock[key])return play()
+  stock[key]=0;g[key]=(g[key]||0)+1;rememberPatrol();save();corpseLootMenu(f)
+ }])
+ const found=lootSnapshot(stock).total
+ show('loot','<small>Blackwater · Personal effects</small><h2>Search the body</h2><p>'+(found?'One salvageable supply remains.':'Nothing usable remains.')+'</p>'+(c.clue==null?'':'<p>'+corpseClues[c.clue]+'</p>')+'<p>Most bodies carry nothing useful. The patrol and its belongings are finite; searching again does not replenish them.</p>',rows)
+}
 function patrolKey(p=g.p){return Math.round(p[0]/128)+','+Math.round(p[1]/128)}
 const patrolLimit=64,patrolInterval=2880
-function recordFoes(){return (g.foes||[]).filter(f=>Number.isInteger(f.id)&&f.id>=0&&f.id<4&&Array.isArray(f.p)&&Array.isArray(f.home)).map(f=>({id:f.id,p:f.p.slice(0,2),home:f.home.slice(0,2),angle:Number.isFinite(f.angle)?f.angle:0,hp:Math.max(0,Math.min(2,Number(f.hp)||0))}))}
+function recordFoes(){return (g.foes||[]).filter(f=>Number.isInteger(f.id)&&f.id>=0&&f.id<4&&Array.isArray(f.p)&&Array.isArray(f.home)).map(f=>({id:f.id,p:f.p.slice(0,2),home:f.home.slice(0,2),angle:Number.isFinite(f.angle)?f.angle:0,hp:Math.max(0,Math.min(2,Number(f.hp)||0)),...(!f.hp&&safeCorpseRecord(f.corpse)?{corpse:safeCorpseRecord(f.corpse)}:{})}))}
 function patrolLedger(b=g.free){if(!b.patrols||typeof b.patrols!=='object'||Array.isArray(b.patrols))b.patrols={};return b.patrols}
 function trimPatrols(b){
  const records=patrolLedger(b),keys=Object.keys(records)
@@ -3892,7 +3943,7 @@ function persistentSpawn(){
    if(!clear(...p)||firInside(p)||dist(p,g.p)<2||placed.some(o=>dist(o,p)<.85))p=freeSpot(...old.home,placed)
    placed.push(p)
   }
-  next.push({p,home:old.home.slice(),angle:Number.isFinite(old.angle)?old.angle:seed.angle,hp:old.hp,wait:0,alert:0,seen:null,id:seed.id})
+  next.push({p,home:old.home.slice(),angle:Number.isFinite(old.angle)?old.angle:seed.angle,hp:old.hp,wait:0,alert:0,seen:null,id:seed.id,...(!old.hp&&safeCorpseRecord(old.corpse)?{corpse:safeCorpseRecord(old.corpse)}:{})})
  }
  g.foes=next;b.patrolKey=key;records[key]={seen:b.minutes,refillAt,foes:recordFoes()};trimPatrols(b)
 }
@@ -3993,7 +4044,7 @@ function connect(){
  f.checking=false;f.search=null;f.exposed=f.slip=0
  f.hp=counter||tool?.type==='axe'?0:f.hp-1;f.wait=.54;f.force=counter?32:tool?.type==='hammer'?29:18;f.wind=0;f.charge=0;f.push=[dx/d,dz/d];f.recoil=.22
  f.alert=6;f.seen=g.p.slice();g.contact=f.p.slice();g.flash=.15;g.hits=(g.hits||0)+1
- if(!f.hp)f.fall=.51
+ if(!f.hp){f.fall=.51;seedCorpse(f)}
  if(tool){wearDown(tool);note(tool.type==='axe'?44:164,.09,.04)}
  note(62,.14,.09);fx('impact',f)
 }
@@ -5133,10 +5184,10 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
 let scouting=null
 function startSearch(i){
  if(scouting||g.cool||g.evade||g.stone&&!g.stone.landed)return
- if(i<0?g.found[here().key]&&!redBag(here()):g.free.stock[i]&&!Object.values(g.free.stock[i]).some(Boolean))
+ if(i<200&&(i<0?g.found[here().key]&&!redBag(here()):g.free.stock[i]&&!Object.values(g.free.stock[i]).some(Boolean)))
   return i<0?searchBox():rummage(i)
  const quiet=g.quiet
- scouting={i,origin:g.p.slice(),start:g.t,seconds:(quiet?1.45:.72)*(hurtPart('arm')?1.5:1)*(isCountySandbox()?skillFactor('scavenging'):1),quiet}
+ scouting={i,origin:g.p.slice(),start:g.t,seconds:(i>=200?(quiet?2.1:1.2):quiet?1.45:.72)*(hurtPart('arm')?1.5:1)*(isCountySandbox()?skillFactor('scavenging'):1),quiet}
  g.run=false
 }
 function sameFirSearch(i){const a=firFocus();return a&&!a.slot&&8+a.h.id*5+a.i===i}
@@ -5144,7 +5195,7 @@ function checkSearch(){
  if(!scouting)return
  const {i,origin,start,seconds,quiet}=scouting
  if(walking||g.cool||g.evade||g.quiet!==quiet||g.stone&&!g.stone.landed||dist(g.p,origin)>.08||
-    (i>=100?!sameCountySearch(i):i>=8?!sameFirSearch(i):i<0?!atBox():nearby()!==i)){scouting=null;return}
+    (i>=200?!corpseHere(scouting.body,scouting.body?.corpse)||!shelterQuiet():i>=100?!sameCountySearch(i):i>=8?!sameFirSearch(i):i<0?!atBox():nearby()!==i)){scouting=null;return}
  const elapsed=g.t-start
  if(!scouting.heard&&elapsed>=seconds*.24){
   scouting.heard=true
@@ -5158,7 +5209,9 @@ function checkSearch(){
   }
  }
  if(elapsed>=seconds){
-  awardSearchPractice(searchPracticeKey(i));scouting=null
+  const body=scouting.body;scouting=null
+  if(i>=200)return corpseLootMenu(body)
+  awardSearchPractice(searchPracticeKey(i))
   if(i>=100){panelTabs['county-cache-shell']=0;countyRoomSearch(countyRoomFocus())}
   else if(i>=8)firSearch(firFocus())
   else if(i<0)searchBox()
@@ -5748,11 +5801,13 @@ function drawFir(){
 function fieldVerb(){
  if(g.free?.cellarSession)return g.free.cellarSession.annex?'Annex':'Cellar'
  if(scouting)return 'Stop'
- const spot=firFocus();if(spot)return spot.label
- const h=firInside(g.p);if(h)return claimed(h)?'Safehouse':'House'
- const contact=countyContactNear();if(contact)return 'Talk to '+contact.def.name
+ const spot=firFocus();if(spot?.slot)return spot.label
  if(redPineDoorNear())return 'Diner door'
+ const contact=countyContactNear();if(contact)return 'Talk to '+contact.def.name
  const door=countyDoorFocus();if(door)return 'Door'
+ if(corpseFocus())return 'Search body'
+ if(spot)return spot.label
+ const h=firInside(g.p);if(h)return claimed(h)?'Safehouse':'House'
  const room=countyRoomFocus();if(room)return 'Search '+room.r.fixtures[room.n][0].toLowerCase()
  if(countyRoomInterior())return 'Shelter'
  if(g.free.garageShutter?.installed&&garageShutterNear())return 'Shutter'
@@ -5767,11 +5822,13 @@ function fieldAction(){
  if(g.free?.cellarSession)return cellarMenu()
  if(scouting){scouting=null;return}
  const spot=firFocus()
- if(spot)return spot.slot?firEntry(spot):startSearch(8+spot.h.id*5+spot.i)
- const h=firInside(g.p);if(h)return houseMenu(h)
- const contact=countyContactNear();if(contact)return countyContactTalk()
+ if(spot?.slot)return firEntry(spot)
  if(redPineDoorNear())return redPineDoorMenu()
+ const contact=countyContactNear();if(contact)return countyContactTalk()
  const door=countyDoorFocus();if(door)return countyDoorMenu(door)
+ const body=corpseFocus();if(body)return startCorpseSearch(body)
+ if(spot)return startSearch(8+spot.h.id*5+spot.i)
+ const h=firInside(g.p);if(h)return houseMenu(h)
  const room=countyRoomFocus();if(room)return startSearch(room.id)
  const shelter=countyRoomInterior();if(shelter)return countyRoomMenu(shelter)
  if(g.free.garageShutter?.installed&&garageShutterNear())return garageShutterMenu()

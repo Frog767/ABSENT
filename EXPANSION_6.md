@@ -98,6 +98,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 71 | Len or Dee can repair actual damaged entrance as one fed maintenance job using shared scrap, reserve floor, safety, exact shift record, and no duplicate repair | `src/game-core.js` redPineDoorMaintenancePlan, repairResidentDoor, maintenancePlan | Native cost, reserves, two-resident contention and safety; actual mobile breakfast repair and notes | Original native implementation, 1.04 |
 | 72 | Home resident visual routes stay inside when the real gate is shut, and assigned entrance repair has its interior work position | `src/game-core.js` lenAtHome, deeAtHome | Native actual position with gate shut, broad mobile world/animation regression | Original native implementation, 1.04 |
 
+| 73 | Actual new defeated county infected can have zero or one deterministic ordinary supply, with unique personal-effects record and no retroactive reward from old dead saves | `src/game-core.js` seedCorpse, connect, safeCorpseRecord | Native real hit, finite bounded stock, legacy and old save tests; actual mobile strike | Original native implementation, 1.05 |
+| 74 | Physical corpse rummaging uses existing time, search sound and movement/combat cancellation, with a single scavenging practice credit per actual body | `src/game-core.js` corpseFocus, startCorpseSearch, checkSearch | Native interruption and exactly-once experience, actual mobile timed search | Original native implementation, 1.05 |
+| 75 | Sparse original personal traces, finite salvage choices and actual remaining contents persist with the same patrol body across travel and offline reload; normal refill retires old body | `src/game-core.js` corpseLootMenu, recordFoes, persistentSpawn | Native no duplication on revisit and malformed stock bound, actual mobile transfer, travel and offline reload | Original native implementation, 1.05 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
