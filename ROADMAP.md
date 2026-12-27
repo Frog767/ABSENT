@@ -1199,3 +1199,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual conditional highest-urgency survival HUD warning, hidden when healthy.
 - [x] One-tap actual context-appropriate first-aid/condition navigation.
 - [x] Actual current stamina limit marker and accessible cap indication.
+
+### 1.89 Smooth Field
+- [x] Actual persistent manual full/reduced graphics preference.
+- [x] Actual measured local gameplay frame diagnostics separate from GPU tier estimates.
+- [x] Opt-in real adaptive graphics with sustained thresholds, cooldown and manual override.

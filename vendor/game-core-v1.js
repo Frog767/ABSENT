@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1880-1'
+const ABSENT_BUILD_ID='1890-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -999,6 +999,43 @@ if(idx===1||idx===2){
 }
 return mesh()})
 let g=null,mode='menu',cw,ch,scale,ca,sa,cx,cz,ratio,quality=1,sound=true,ac,wind,keys={},path=[],msg='',until=0,actions=[],clock=0,autosave=0,walking=false,blocked=false
+let manualQuality=1,adaptiveGraphics=false,frameSamples=[],lastFrameSample=0,lastFrameReview=0,lastQualityChange=0,adaptiveLow=0,adaptiveHigh=0,measuredFrame=null
+try{manualQuality=localStorage.getItem('absent-graphics-quality')==='reduced'?.65:1;adaptiveGraphics=localStorage.getItem('absent-adaptive-graphics')==='on';quality=manualQuality}catch{}
+function persistGraphics(){
+ try{localStorage.setItem('absent-graphics-quality',manualQuality===1?'full':'reduced');localStorage.setItem('absent-adaptive-graphics',adaptiveGraphics?'on':'off')}catch{}
+}
+function resetAdaptiveSample(now=performance.now()){frameSamples=[];lastFrameSample=0;lastFrameReview=0;adaptiveLow=adaptiveHigh=0;lastQualityChange=now}
+function selectManualGraphics(){
+ adaptiveGraphics=false;manualQuality=quality===1?.65:1;quality=manualQuality;resetAdaptiveSample();persistGraphics();resize()
+}
+function toggleAdaptiveGraphics(){
+ adaptiveGraphics=!adaptiveGraphics
+ if(!adaptiveGraphics&&quality!==manualQuality){quality=manualQuality;resize()}
+ resetAdaptiveSample();persistGraphics()
+}
+function adaptiveFrameDecision(current,mean,low,high,elapsed){
+ if(elapsed<8000)return current
+ if(current===1&&mean>43&&low>=4)return .65
+ if(current===.65&&mean<22&&high>=16)return 1
+ return current
+}
+function sampleGameplayFrame(ms,now){
+ if(mode!=='play'||document.hidden===true||!Number.isFinite(ms)||ms<5||ms>250)return
+ if(lastFrameSample&&now-lastFrameSample>1500){frameSamples=[];adaptiveLow=adaptiveHigh=0}
+ lastFrameSample=now;frameSamples.push(ms);if(frameSamples.length>60)frameSamples.shift()
+ if(frameSamples.length<24||now-lastFrameReview<500)return
+ lastFrameReview=now
+ const mean=frameSamples.reduce((a,b)=>a+b,0)/frameSamples.length,sorted=frameSamples.slice().sort((a,b)=>a-b)
+ measuredFrame={fps:Math.round(1000/mean*10)/10,median:Math.round(sorted[Math.floor(sorted.length/2)]*10)/10,samples:frameSamples.length,quality}
+ if(!adaptiveGraphics)return
+ adaptiveLow=mean>43?adaptiveLow+1:0;adaptiveHigh=mean<22?adaptiveHigh+1:0
+ const next=adaptiveFrameDecision(quality,mean,adaptiveLow,adaptiveHigh,now-lastQualityChange)
+ if(next!==quality){quality=next;lastQualityChange=now;frameSamples=[];adaptiveLow=adaptiveHigh=0;resize()}
+}
+function measuredGraphicsText(){
+ const r=measuredFrame
+ return r?'Last measured gameplay sample · '+r.fps+' FPS · median '+r.median+' ms · '+r.samples+' frames · '+(r.quality===1?'Full':'Reduced')+' resolution. Device and browser measurements vary.':'No gameplay samples yet. Play for a few seconds, then return.'
+}
 const slot='absent-day-zero-01',paint=[0xf4a24b,0x83cacc,0xc96b68,0x657054,0x565e66,0x80684e,0x4c626c],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),copy=o=>JSON.parse(JSON.stringify(o)),safe=s=>String(s).replace(/[<>&"']/g,'')
 const wildSlot='absent-blackwater-free-01'
 const sandboxSlot='absent-blackwater-sandbox-01'
@@ -1422,7 +1459,7 @@ function itemDirectory(){
  loadMobileTools().then(lib=>{if(g?.free!==b||$('directoryViewport')!==owner)return;directoryCleanup=lib.mountDirectory(owner,items,setCount(matches()),pick);mobileFade=lib.gentleFade(owner);input.oninput=()=>{dirQuery=input.value.trim().slice(0,80);directoryCleanup?.update(setCount(matches()))}}).catch(fallback)
 }
 function deviceChecks(){
- show('settings','<small>Local device compatibility</small><h2>Device checks</h2><p>Optional checks run locally. GPU tier is an estimate, not measured performance. No telemetry, network benchmark services or automatic graphics changes.</p><p id="deviceResult" role="status">Checking device capabilities…</p>',[['Back',settings]])
+ show('settings','<small>Local device compatibility</small><h2>Device checks</h2><p>Optional checks run locally. GPU tier is an estimate; the gameplay sample is measured on this device. No telemetry or network benchmark service. Only opt-in Adaptive graphics can change resolution during play.</p><p>'+measuredGraphicsText()+'</p><p id="deviceResult" role="status">Checking device capabilities…</p>',[['Back',settings]])
  const owner=$('deviceResult')
  if(!owner)return
  loadMobileTools().then(lib=>lib.deviceReport(gl)).then(report=>{if($('deviceResult')!==owner)return;const estimate=report.type==='BENCHMARK'?'Estimated GPU tier '+report.tier+' (catalogue comparison, not measured game FPS).':'No matching local GPU benchmark; use your preferred graphics setting.';owner.textContent=estimate+' WebAssembly SIMD: '+(report.simd?'supported':'not available')+'. Bulk memory: '+(report.bulk?'supported':'not available')+'. Threads: '+(report.threads?'supported':'not available')+'. Original renderer remains unchanged.'}).catch(()=>{if($('deviceResult')===owner)owner.textContent='Compatibility check unavailable. Original graphics settings remain unchanged.'})
@@ -1551,7 +1588,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.88 · KNOW YOUR LIMITS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.89 · SMOOTH FIELD<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1620,7 +1657,7 @@ function talk(k,t,s,b,custom){
 const settingsLayout={shell:'settings-shell',groups:[
  {title:'',kind:'settings-start',match:s=>s==='Back'||s==='Quick field guide'},
  {title:'Survival controls',kind:'settings-play',match:s=>/^(Survival HUD|Touch controls|Map Room language|Idioma de Map Room)/.test(s)},
- {title:'Camera and graphics',kind:'settings-display',match:s=>/^(Shoulder|Camera|View|Graphics|FXAA edges)/.test(s)},
+ {title:'Camera and graphics',kind:'settings-display',match:s=>/^(Shoulder|Camera|View|Graphics|Adaptive graphics|FXAA edges)/.test(s)},
  {title:'Sound and accessibility',kind:'settings-audio',match:s=>/^(Sound|Voice dialogue|Readable text)/.test(s)},
  {title:'Device',kind:'settings-device',match:s=>s==='Device checks'},
  {title:'',kind:'secondary',match:()=>true}
@@ -1636,7 +1673,7 @@ function quickFieldGuide(){
  show('settings','<small>Blackwater County · Field guide</small><h2>How to play</h2>'+guide,[['Back to settings',settings]],'',{shell:'settings-shell',groups:[{title:'',kind:'settings-start',match:()=>true}]})
 }
 function settings(){
- const rows=[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+(third?boom.toFixed(1)+' m':Math.round(isoScale*100)+'%'),()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Camera indoor focus · '+(indoorFocusOn?'on':'off'),()=>{indoorFocusToggle();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],[fxaaLabel(),()=>{toggleFXAA();settings()}],['Readable text · '+(readableUI?'on':'off'),()=>{toggleReadableUI();settings()}],[mapUiLanguage==='es'?'Idioma de Map Room · Español':'Map Room language · English',toggleMapLocale],['Survival HUD · '+(compactHudActive()?'Compact':'Standard'),toggleCompactHUD],['Touch controls · '+(lowProfileActive()?'Low profile':'Standard'),toggleLowProfile],['Device checks',deviceChecks],['Quick field guide',quickFieldGuide],['Back',()=>g?pack():menu()]]
+ const rows=[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+(third?boom.toFixed(1)+' m':Math.round(isoScale*100)+'%'),()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Camera indoor focus · '+(indoorFocusOn?'on':'off'),()=>{indoorFocusToggle();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{selectManualGraphics();settings()}],['Adaptive graphics · '+(adaptiveGraphics?'on':'off'),()=>{toggleAdaptiveGraphics();settings()}],[fxaaLabel(),()=>{toggleFXAA();settings()}],['Readable text · '+(readableUI?'on':'off'),()=>{toggleReadableUI();settings()}],[mapUiLanguage==='es'?'Idioma de Map Room · Español':'Map Room language · English',toggleMapLocale],['Survival HUD · '+(compactHudActive()?'Compact':'Standard'),toggleCompactHUD],['Touch controls · '+(lowProfileActive()?'Low profile':'Standard'),toggleLowProfile],['Device checks',deviceChecks],['Quick field guide',quickFieldGuide],['Back',()=>g?pack():menu()]]
  show('settings','<small>Blackwater County · Preferences</small><h2>Controls &amp; settings</h2><p class="settings-lead">Adjust the field interface, graphics, audio and readability. The quick guide is separate.</p>',rows,'',settingsLayout)
 }
 window.addEventListener('pagehide',()=>{if(g&&!g.free&&!g.dead)save()});
@@ -3123,7 +3160,7 @@ function rainLayer(amount,lean,near){
  }
  c.stroke()
 }
-function frame(now){let dt=Math.max(0,Math.min(.115,(now-last)/1000));last=now;clock+=dt
+function frame(now){const rawFrame=now-last;sampleGameplayFrame(rawFrame,now);let dt=Math.max(0,Math.min(.115,rawFrame/1000));last=now;clock+=dt
  let slices=Math.ceil(dt/.025)
  for(let n=0;n<slices&&mode==='play';n++)update(dt/slices)
 updateFieldAudio()

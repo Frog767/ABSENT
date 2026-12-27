@@ -1,4 +1,4 @@
-# ABSENT 1.88 · Know Your Limits
+# ABSENT 1.89 · Smooth Field
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1052,3 +1052,8 @@ The existing three specialist residents now have independent selectable work pri
 - The survival HUD reveals one concise urgent condition only when actual bleeding, wrap expiry, fever, severe needs, cold or fatigue warrants attention; healthy survivors have no extra clutter.
 - Tap that actual warning to open the relevant first-aid screen or Condition pack tab and retain a useful return location.
 - The stamina bar displays a small actual maximum-cap marker when current fictional needs or conditions prevent full recovery, with an accessible meter label.
+
+## 1.89 · Smooth Field
+- Manual full/reduced graphics choice is saved locally across reloads and game modes.
+- Device checks now show an actual local recent gameplay sample with average FPS, median frame time and sample count, distinct from estimated GPU capabilities. No telemetry.
+- Optional adaptive graphics changes only existing full/reduced rendering resolution after sustained slow or stable fast frames, with cooldown and no automatic change unless explicitly enabled. A manual selection disables adaptation and restores user control.

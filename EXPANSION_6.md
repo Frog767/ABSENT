@@ -477,6 +477,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 337 | Actual one-tap contextual HUD care shortcut goes directly to real first-aid or Condition pack tab with useful return state | `src/game-core.js` urgentHUDAction, play | Native real view navigation and actual mobile tap | Original native implementation, 1.88 |
 | 338 | Actual current needs/blood/cold stamina maximum cap appears as a concise bar marker and accessible meter label only when below 100 | `src/game-core.js` hud, needLimits; `index.html` | Native actual cap and mobile rendered marker, unchanged stamina | Original native implementation, 1.88 |
 
+| 339 | Actual manual Full/Reduced graphics preference survives reload and across separate save modes, with safe original full default | `src/game-core.js` selectManualGraphics, persistGraphics | Native local preference and actual mobile reload | Original native implementation, 1.89 |
+| 340 | Actual local recent gameplay measured FPS, median frame time and sample count shown in Device checks, explicitly separated from GPU benchmark estimates and no external telemetry | `src/game-core.js` sampleGameplayFrame, measuredGraphicsText | Native deterministic measured sample and real mobile local diagnostic | Original native implementation, 1.89 |
+| 341 | Actual opt-in adaptive full/reduced rendering changes only on sustained measured frame conditions with cooldown, no automatic changes when off and explicit manual override | `src/game-core.js` adaptiveFrameDecision, sampleGameplayFrame, toggleAdaptiveGraphics | Native exact thresholds and real mobile resize/preference checks | Original native implementation, 1.89 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
