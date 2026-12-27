@@ -66,6 +66,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 46 | Daily medical work produces one actual shared dressing when breakfast, spare water and cloth permit; resident roster and communal breakfast forecast reflect the new member | `src/game-core.js` rheaMorning, breakfast forecast | Native daily inputs, production limit and shortage tests; actual mobile advance and ledger checks | Original native implementation, 0.97 |
 | 47 | Compact medical Resident, Reserve and Records workspace with persisted individual needs, warnings and departure after repeated missed breakfasts | `src/game-core.js` medicalLayout, rheaMorning | Native missed-breakfast departure and persistence, actual mobile navigation and offline save | Original native implementation, 0.97 |
 
+| 48 | New county sandbox wounds track individual active bleeding sources; targeted dressing stops only its actual source without retroactively changing old injuries | `src/game-core.js` wound pressure and first aid | Native individual-source and old-save tests, actual mobile dressing | Original native implementation, 0.98 |
+| 49 | Bounded fictional pressure strain accumulated over game time affects actual stamina ceiling and pace, then recovers after active sources are stopped | `src/game-core.js` fieldSlice, stamina and movement pressure | Native exact time, stacking, safe recovery and progression; actual mobile pressure and rest | Original native implementation, 0.98 |
+| 50 | Persistent wound pressure presented in Condition, First aid and travel previews; individual effects clear on succession, not inherited by the next survivor | `src/game-core.js` fieldPack, travel preview, succession | Native save/reload and succession, actual mobile warning and offline state | Original native implementation, 0.98 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='0970-1'
+const ABSENT_BUILD_ID='0980-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1347,7 +1347,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.97 · MEDICAL RESIDENT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.98 · WOUND PRESSURE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1476,7 +1476,7 @@ function advanceDog(dt){
 
 const goals=['Meet June at the diner','Find a fuse at the garage','Restore power at the relay','Take the call at the diner','Explore the crossroads']
 goals.push('Find Penny at the bus stop','Check the bus radio','Reach the road panel','Listen to dispatch','Get home to June','Explore after dark')
-function objective(){if(g.free)return [g.hp<3?'Wounded':'',g.hunger>=70?'Hungry':'',g.thirst>=70?'Thirsty':'',conditionName(),heavy()?'Heavy pack':'',fever()?'Fever':''].filter(Boolean).join(' · ');if(g.blindside)return 'Slip both rushes';if(g.infiltrate)return g.ready?'Throw a stone · Slip inside':'Reach the clinic unseen';if(g.escape)return g.ready?'Move to start · Reach the diner':'Reach the diner door';if(g.drill)return 'Practice · '+g.foes.filter(f=>f.hp).length+' left';return g.stage===4?(g.camp?'Return to June for Last Stop':'Set up shelter at the diner'):goals[g.stage]}
+function objective(){if(g.free)return [g.hp<3?'Wounded':'',openBleeding()?'Bleeding':'',g.hunger>=70?'Hungry':'',g.thirst>=70?'Thirsty':'',conditionName(),heavy()?'Heavy pack':'',fever()?'Fever':''].filter(Boolean).join(' · ');if(g.blindside)return 'Slip both rushes';if(g.infiltrate)return g.ready?'Throw a stone · Slip inside':'Reach the clinic unseen';if(g.escape)return g.ready?'Move to start · Reach the diner':'Reach the diner door';if(g.drill)return 'Practice · '+g.foes.filter(f=>f.hp).length+' left';return g.stage===4?(g.camp?'Return to June for Last Stop':'Set up shelter at the diner'):goals[g.stage]}
 function goal(){if(g.free)return -1;return [0,2,3,0,0,4,5,6,6,0,-1][g.stage]}
 function nearby(){
  const i=sites.findIndex(([x,z])=>Math.abs(g.p[0]-x)<2.7&&Math.abs(g.p[1]-z)<3.32)
@@ -1624,7 +1624,7 @@ function hurt(attacker){
  if(g.drill)return score(false)
  g.grace=4;resetMotion();g.stam=100
 if(!g.hard){g.hp=3;g.p=[-8,-6];spawn();g.e=[4,0];save();return talk('Story mode','Try again','Resume at the diner with your choices intact.',[['Retry',play]])}
-if(!g.legacy){if(isCountySandbox()){rememberPatrol();delete g.free.skills;delete g.free.searchedPractice;g.free.career='none'}if(g.free){delete g.free.cellarSession;g.free.injuries=[];g.free.fatigue=0;delete g.free.wetness;delete g.free.needStrain;delete g.free.nutrition;g.hunger=0;g.thirst=0}let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.hp=3;g.p=[8,-6];if(isCountySandbox())persistentSpawn();else spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
+if(!g.legacy){if(isCountySandbox()){rememberPatrol();delete g.free.skills;delete g.free.searchedPractice;g.free.career='none';delete g.free.bleedOpen;delete g.free.bloodLoss;if(g.free.kit){delete g.free.kit.risk;delete g.free.kit.ease}}if(g.free){delete g.free.cellarSession;g.free.injuries=[];g.free.fatigue=0;delete g.free.wetness;delete g.free.needStrain;delete g.free.nutrition;g.hunger=0;g.thirst=0}let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.hp=3;g.p=[8,-6];if(isCountySandbox())persistentSpawn();else spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
 g.dead=true;save();talk('Survival · Final loss','The line goes quiet',g.free?'You survived into day '+dayNumber()+'. The diner falls silent.':'There is nobody left to carry the message.',[['Return to title',menu]])}
 // Dense immutable streamed cells use a spatial index. Small cells retain
 // the cheaper original linear check. Strict-edge semantics do not change.
@@ -3723,15 +3723,33 @@ function strainHint(b=g.free){
  const w=Math.round(strainLevel(b?.needStrain?.water)),f=Math.round(strainLevel(b?.needStrain?.food))
  return w||f?'Shortage strain · Fluids '+w+'% / Food '+f+'%':''
 }
+// Fictional sandbox wound pressure, integrated on the same time clock as
+// food and fatigue. Older wounds are not retroactively declared bleeding.
+function openBleeding(b=g?.free){
+ if(!isCountySandbox()||!Array.isArray(b?.bleedOpen))return 0
+ return b.bleedOpen.slice(0,Math.max(0,3-g.hp)).filter(v=>v===true).length
+}
+function bloodPressureAfter(value,open,minutes,effort=1,resting=false){
+ const n=Math.max(0,Math.min(2,Math.floor(Number(open)||0))),m=Math.max(0,Number(minutes)||0)
+ const rate=n?n*.22*(resting?.65:Math.max(1,Math.min(1.6,Number(effort)||1))):resting?-.28:-.10
+ return strainLevel(strainLevel(value)+rate*m)
+}
+function bloodHint(b=g.free){
+ if(!isCountySandbox())return ''
+ const n=openBleeding(b),loss=Math.round(strainLevel(b.bloodLoss))
+ return n?'Bleeding · '+n+' untreated wound'+(n===1?'':'s')+' · Blood-loss strain '+loss+'%':loss?'Blood-loss recovery · '+loss+'%':''
+}
 // Regular survival keeps the original two severity bands. Sandbox adds a
 // slow recovery penalty after severe deprivation; movement never reaches zero.
-function needLimits(hunger=g.hunger,thirst=g.thirst,strain=g.free?.needStrain){
+function needLimits(hunger=g.hunger,thirst=g.thirst,strain=g.free?.needStrain,blood=g.free?.bloodLoss){
  if(!g.free)return {cap:100,pace:1,name:''}
  const base=thirst>=95||hunger>=98?{cap:45,pace:.8,name:'Severely depleted'}:thirst>=85||hunger>=90?{cap:70,pace:.92,name:'Depleted'}:{cap:100,pace:1,name:''}
  if(!isCountySandbox())return base
  const water=strainLevel(strain?.water),food=strainLevel(strain?.food),severity=Math.max(water,food)
  const persistent=severity>=80?{cap:36,pace:.76,name:'Severe shortage strain'}:severity>=50?{cap:58,pace:.86,name:water>=food?'Dehydration strain':'Hunger strain'}:severity>=20?{cap:83,pace:.96,name:'Recovering from shortage'}:{cap:100,pace:1,name:''}
- return {cap:Math.min(base.cap,persistent.cap),pace:Math.min(base.pace,persistent.pace),name:base.cap<=persistent.cap?base.name:persistent.name}
+ const loss=strainLevel(blood),wound=loss>=75?{cap:40,pace:.78,name:'Severe blood-loss strain'}:loss>=45?{cap:64,pace:.9,name:'Blood-loss strain'}:loss>=20?{cap:86,pace:.96,name:'Blood-loss recovery'}:{cap:100,pace:1,name:''}
+ const strongest=[base,persistent,wound].reduce((a,b)=>a.cap<=b.cap?a:b)
+ return {cap:strongest.cap,pace:Math.min(base.pace,persistent.pace,wound.pace),name:strongest.name}
 }
 function conditionName(){return needLimits().name}
 function fatigueRecovery(){
@@ -3746,8 +3764,8 @@ function timePreview(delta,resting=false,exposedRoute=false){
  const risk=(b.dee&&morning?(b.dee.missed>=3?' · Dee may leave if breakfast is short':' · Dee breakfast due'):'')+(b.len&&morning?(b.len.missed>=3?' · Len may leave if breakfast is short':' · Resident breakfast due'):'')+(b.rhea&&morning&&(!b.rhea.arrives||b.rhea.arrives<=end)?' · Rhea breakfast due':'')+(b.bed?.portions&&b.bed.due<=end?' · Greens expire by then':'')+(b.rations?.enabled&&Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)?' · Shared breakfast due':'')
  const watchDue=b.security&&Math.floor((b.minutes-1320)/1440)<Math.floor((end-1320)/1440)
  const sheltered=!exposedRoute&&weatherSheltered(),oilskin=!!worn('Torso')?.left,cap=worn('Head')?.type==='hat',wetness=wetnessAfter(b.wetness,b.minutes,end,sheltered,oilskin)
- const comfort=exposedComfort(end,wetness,cap,oilskin),strain=isCountySandbox()?previewNeedStrain(b,delta,1,resting):null,limits=needLimits(hunger,thirst,strain)
- return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,1,resting))+'% · Clothing wetness '+Math.round(wetness)+'%'+(!sheltered?' · Air '+Math.round(comfort.temperature)+'°C'+(comfort.cold?' · Cold exposure':''):'')+(limits.name?' · '+limits.name+' · Max stamina '+limits.cap:'')+risk+(watchDue?' · Perimeter night check due':'')
+ const comfort=exposedComfort(end,wetness,cap,oilskin),strain=isCountySandbox()?previewNeedStrain(b,delta,1,resting):null,blood=isCountySandbox()?bloodPressureAfter(b.bloodLoss,openBleeding(b),delta,1,resting):0,limits=needLimits(hunger,thirst,strain,blood)
+ return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,1,resting))+'% · Clothing wetness '+Math.round(wetness)+'%'+(!sheltered?' · Air '+Math.round(comfort.temperature)+'°C'+(comfort.cold?' · Cold exposure':''):'')+(limits.name?' · '+limits.name+' · Max stamina '+limits.cap:'')+(isCountySandbox()&&(openBleeding(b)||blood>0)?'<br>Blood-loss strain '+Math.round(blood)+'%'+(openBleeding(b)?' · Untreated bleeding continues':' · Recovering'):'')+risk+(watchDue?' · Perimeter night check due':'')
 }
 function travel(i,room=false){
  if(g.free?.cellarSession)return cellarMenu()
@@ -4615,7 +4633,7 @@ function kitWeather(){
 function fever(){return g?.free?.kit?.risk!=null&&g.free.minutes>=g.free.kit.risk}
 function kitStatus(){
  const k=g.free.kit
- return [kitWeather(),strainHint(),clothingWetness()>=20?'Clothing wetness '+Math.round(clothingWetness())+'%':'',fever()?'Fever · slow recovery':k.risk!=null?'Clean wound · '+Math.ceil(k.risk-g.free.minutes)+' min':'',k.ease>g.free.minutes?'Pain relief · '+Math.ceil(k.ease-g.free.minutes)+' min':''].filter(Boolean).join(' · ')
+ return [kitWeather(),strainHint(),bloodHint(),clothingWetness()>=20?'Clothing wetness '+Math.round(clothingWetness())+'%':'',fever()?'Fever · slow recovery':k.risk!=null?'Clean wound · '+Math.ceil(k.risk-g.free.minutes)+' min':'',k.ease>g.free.minutes?'Pain relief · '+Math.ceil(k.ease-g.free.minutes)+' min':''].filter(Boolean).join(' · ')
 }
 function kitTime(dt){
  const k=g.free.kit
@@ -4956,6 +4974,7 @@ function wounds(){
  const list=g.free.injuries??=[]
  list.length=Math.min(list.length,3-g.hp)
  while(list.length<3-g.hp)list.push('old')
+ if(isCountySandbox()&&Array.isArray(g.free.bleedOpen))g.free.bleedOpen=list.map((_,i)=>g.free.bleedOpen[i]===true)
  return list
 }
 function recordWound(attacker){
@@ -4964,6 +4983,7 @@ function recordWound(attacker){
  const part=g.quiet?'leg':rear?'ribs':'arm'
  const injured=wounds()
  injured[injured.length-1]=part
+ if(attacker&&isCountySandbox()){const open=injured.map((_,i)=>g.free.bleedOpen?.[i]===true);open[injured.length-1]=true;g.free.bleedOpen=open}
  if(attacker)g.free.kit.risk??=g.free.minutes+240
  fieldLog(woundTypes[part][0]+' injured.')
 }
@@ -4971,6 +4991,7 @@ function dress(index){
  const list=wounds()
  if(g.kits<1||!list[index]||g.hp>=3)return
  const [part]=list.splice(index,1)
+ if(isCountySandbox()&&Array.isArray(g.free.bleedOpen))g.free.bleedOpen.splice(index,1)
  g.kits--;g.hp++
  if(g.hp===3&&!fever())delete g.free.kit.risk
  fieldLog('Used a dressing on '+woundTypes[part][0].toLowerCase()+'.')
@@ -4984,7 +5005,7 @@ function firstAid(){
  '<path fill="'+ink('ribs')+'" d="M30 42L46 36H58L74 42L68 88L72 108H32L36 88Z"/>'+
  '<path fill="'+ink('arm')+'" d="M27 44L16 50L5 113L16 116L28 78ZM77 44L88 50L99 113L88 116L76 78Z"/>'+
  '<path fill="'+ink('leg')+'" d="M33 112H50L46 195H27L32 184ZM54 112H71L72 184L77 195H58Z"/></svg>'
- const notes=list.map(k=>'<p><strong>'+woundTypes[k][0]+'</strong><br>'+woundTypes[k][1]+'</p>').join('')
+ const notes=list.map((k,i)=>'<p><strong>'+woundTypes[k][0]+'</strong><br>'+woundTypes[k][1]+(isCountySandbox()&&g.free.bleedOpen?.[i]===true?'<br>Actively bleeding · use a dressing':'')+'</p>').join('')
  show('care','<small>First aid · '+g.kits+' dressings</small><h2>Condition</h2>'+(kitStatus()?'<p>'+kitStatus()+'</p>':'')+'<div class="injuries">'+body+'<div>'+(notes||'<p>No open wounds.</p>')+
  (list.length&&!g.kits?'<p>Check the clinic or a supply crate.</p>':'')+'</div></div>',[
  ['Back to pack',pack],['Resume',play],...list.map((k,i)=>['Dress '+woundTypes[k][0].toLowerCase(),g.kits?()=>dress(i):null]),...kitCare()])
@@ -5052,7 +5073,7 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
  if(b.rhea?.arrives&&b.minutes>=b.rhea.arrives){delete b.rhea.arrives;fieldLog('Rhea reached the old clinic.')}
  const h=b.minutes%1440
  g.night=h<360||h>=1110
- if(isCountySandbox()&&minutes>0)b.needStrain=previewNeedStrain(b,minutes,effort,resting)
+ if(isCountySandbox()&&minutes>0){b.needStrain=previewNeedStrain(b,minutes,effort,resting);if(openBleeding(b)||b.bloodLoss>0)b.bloodLoss=bloodPressureAfter(b.bloodLoss,openBleeding(b),minutes,effort,resting)}
  g.thirst=Math.min(100,g.thirst+minutes*thirstRate*effort)
  g.hunger=Math.min(100,g.hunger+minutes*hungerRate*effort)
  g.stam=Math.min(g.stam,needLimits().cap)
@@ -5827,7 +5848,7 @@ function packSlotRows(){
 function fieldPack(){
  if(packFilterOwner!==g)resetPackFilter()
  const b=g.free,h=firInside(g.p),loc=pileNear(),state=kitStatus()
- const condition='<div class="field-condition"><h3>Survivor status</h3><p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+(conditionName()?'<br>'+conditionName()+' · Slower movement · Maximum stamina '+needLimits().cap+' / 100. Eat and drink to recover.':'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(rawBottles().length?'<br>Untreated water · '+rawBottles().length:'')+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.len||b.lenLeft?'<br>'+residentStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p></div>'
+ const condition='<div class="field-condition"><h3>Survivor status</h3><p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+(conditionName()?'<br>'+conditionName()+' · Slower movement · Maximum stamina '+needLimits().cap+' / 100. '+(isCountySandbox()&&(openBleeding()||strainLevel(b.bloodLoss)>=20)?'Treat bleeding and allow recovery time; address other needs as well.':'Eat and drink to recover.'):'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(rawBottles().length?'<br>Untreated water · '+rawBottles().length:'')+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.len||b.lenLeft?'<br>'+residentStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p></div>'
  const layout={...packLayout,groups:packLayout.groups.map(group=>group.kind==='items-tab'?{...group,intro:packFilterMarkup()}:group.kind==='condition-tab'?{...group,intro:condition}:group)}
  show('pack','<div class="pack-heading"><small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>Survivor pack</h2><span>'+kitLabel('Back')+'</span></div>'+fieldSummary(false),[
  ['Resume',play],...(b.cellarSession?[['Cellar ladder',cellarMenu]]:[]),['Detailed inventory',openGear],[loc?'Ground · Pick up':'Ground · Drop',groundView],...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>{g.food--;trackIntake('tin');g.hunger=Math.max(0,g.hunger-65);play()}:null],

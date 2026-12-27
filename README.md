@@ -650,3 +650,7 @@ Rhea, Ellis, Inez and Noel are rare, original physical county contacts, separate
 ## 0.97 · Medical Resident
 
 Rhea can join the Red Pine community only through a trusted contact's return invitation and a fitted clinic berth. Fitting the berth consumes two scrap, one cloth and 25 game minutes. Her actual arrival takes 90 minutes, and she has a physical cot and character at the clinic. Donate real carried cloth into her separate finite medical reserve. When supplied with breakfast and a spare shared water bottle she can prepare one dressing per day if the locker needs one. The resident, reserve and records tabs show the real roster, supply balance, forecast and shortages. Repeated missed breakfasts warn of and can cause her independent departure. The original resident routines and separate game modes remain intact.
+
+
+## 0.98 · Wound Pressure
+New county sandbox wounds can cause active bleeding in the fictional survival simulation. Each wound has its own source and pressure rate; a dressing stops only its selected wound. Active bleeding gradually causes bounded strain as game time passes. It combines with existing hunger, fatigue and injury restrictions without causing immediate additional heart damage. Lingering strain clears with safe time and rest once bleeding has stopped. The Condition and First aid panels show active sources and effects, and travel previews warn of ongoing pressure. Existing wounds are not retroactively changed and successors do not inherit personal wounds or strain. Original Story and Survival mechanics remain unchanged.

@@ -708,3 +708,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Separate finite medical cloth reserve and actual donation.
 - [x] Daily dressing production using reserve and shared water; incorporates real breakfast forecast.
 - [x] Separate resident/reserve/records workspace, persisted shortages and departure.
+
+
+### 0.98 Wound Pressure
+- [x] New individual county wound sources, targeted dressing and no retroactive migration.
+- [x] Bounded fictional time-based pressure, recovery and stamina/pace effects.
+- [x] Condition and route warnings, saved strain and clean successor state.
