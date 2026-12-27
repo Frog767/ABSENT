@@ -1,4 +1,4 @@
-# ABSENT 1.36 · Road Notebook
+# ABSENT 1.37 · Field Lamp
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -825,3 +825,7 @@ The existing abandoned sedans at all eight named county districts now have indiv
 ## 1.36 · Road Notebook
 
 Before driving, the actual existing route quote now includes a conditional same-route return estimate for the current unchanged cargo: total fuel range and engine condition required for both directions, with a clear warning when additional fuel or service would be needed. A one-way trip remains available when the existing safety, fuel and condition rules permit it. Each completed real drive records its actual origin, destination, time, distance, fuel-range use, condition wear and cargo. The sedan's cumulative recorded distance persists, with the last sixteen completed trips available under Road notebook. Earlier saves start recording at their next actual drive; no past mileage is guessed. Walking, repair, refuelling, original vehicle geometry and legacy survival remain unchanged.
+
+## 1.37 · Field Lamp
+
+The actual old relay has one finite portable flashlight, and the clinic and garage each have one finite spare lamp battery. The light is a real carried item with 120 game minutes of charge; switching it on uses charge during the same exact elapsed world time, including travel and sleep if left on. It stops automatically at depletion or when dropped. Replace a discharged battery from one actual carried spare, taking five game minutes. The directional WebGL light follows actual facing, clips its bounded reach to three local obstacle samples, and visibly illuminates nearby night or cellar scenery. A lit survivor is more visible to infected in darkness, including when sneaking; switch it off if stealth matters. The pack and item controls show actual remaining charge. Original daylight, existing porch lighting, legacy survival and unlit perception remain unchanged.

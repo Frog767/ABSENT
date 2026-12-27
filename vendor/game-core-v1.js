@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1360-1'
+const ABSENT_BUILD_ID='1370-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -37,6 +37,7 @@ uniform vec4 sightline;
 uniform vec3 seasonMist,seasonSky;
 uniform float seasonAmount;
 uniform float porch;
+uniform vec4 carriedLamp;uniform vec2 carriedLampRight;
 ${ABSENTAtmosphere.math}
 float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
 float noise(vec2 p){
@@ -238,6 +239,16 @@ void main(){
   float spot=1./(1.+6.*radial+7.*(h-2.15)*(h-2.15));
   float pavement=(1.-smoothstep(.2,.5,h))*(.28+.1*shower);
   base+=vec3(1.,.60,.24)*(glow*glow*(.13+.35*beam)*(reach+pavement)+.74*spot);
+ }
+ // A bounded simulated handheld light; angular range is clipped to
+ // the actual sampled local obstacle rays. No unbounded new draw pass.
+ if(carriedLampRight.y>.001 && scenery<2.5 && h<3.3){
+  vec2 rel=p-hero;float lengthTo=length(rel);vec2 dir=rel/max(.08,lengthTo);
+  float along=dot(dir,carriedLamp.xy),side=dot(dir,vec2(-carriedLamp.y,carriedLamp.x));
+  float range=mix(carriedLamp.w,side<0.?carriedLamp.z:carriedLampRight.x,min(1.,abs(side)/.565));
+  float cone=smoothstep(.78,.95,along)*(1.-smoothstep(max(0.,range-.65),max(.1,range),lengthTo));
+  float falloff=1.-smoothstep(.15,8.,lengthTo);
+  base+=vec3(.94,.89,.67)*cone*falloff*carriedLampRight.y*(.28+.11*(1.-smoothstep(1.,3.3,h)));
  }
  float fogRange=eye.w>0.?50.-14.*shower:30.;
  float fog=atmosphereQuality>.5?absentFog(depth,fogRange):smoothstep(2.,fogRange,depth);
@@ -1476,7 +1487,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.36 · ROAD NOTEBOOK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.37 · FIELD LAMP<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1654,7 +1665,7 @@ function hud(){
  const watch=g.free?(compact?'D':'Day ')+dayNumber()+' · '+time():'Day 0 · '+time()+(g.blindside?' · Blindside':g.infiltrate?' · Hush':g.escape?' · Breakaway':g.night?' · Last Stop':g.stage==4?' · Aftermath':'')
  const hearts='♥'.repeat(g.hp)+'♡'.repeat(3-g.hp)
  const status=compact?hearts+(g.quiet?' · Sneaking':running()?' · Sprint':''):g.name+'   '+hearts+' · '+(g.quiet?'Sneaking':running()?'Sprint':'Walk')
- const warning=g.free?[g.free.fatigue>=85?'Exhausted':'',clothingWetness()>=60?'Soaked':''].filter(Boolean).join(' · '):''
+ const warning=g.free?[g.free.fatigue>=85?'Exhausted':'',clothingWetness()>=60?'Soaked':'',activeFlashlight()?'Lamp '+Math.ceil(activeFlashlight().charge)+'m':''].filter(Boolean).join(' · '):''
  const task=[objective(),warning].filter(Boolean).join(' · '),action=verb(),toast=until>clock?msg:''
  const label=[watch,status,task,action,toast,g.run,g.quiet].join('|')
  if(label!==lastHUD){
@@ -2600,7 +2611,7 @@ function fifthItemDetails(){
   fifthFitted('items','vintage_oil_lamp',-9.86,-9.57,1.245,.17,.17,.32,.12)
   if(b.cookPower)fifthFitted('items','brass_pan_01',-6.35,-9.72,1.245,.34,.25,.105,.35)
  }
- if(dist(g.p,[8,8])<14)fifthFitted('items','vintage_flashlight',7.7,6.1,1.245,.20,.08,.08,.4)
+ if(dist(g.p,[8,8])<14&&!(isCountySandbox()&&g.free.flashlightFound))fifthFitted('items','vintage_flashlight',7.7,6.1,1.245,.20,.08,.08,.4)
 }
 function fifthStreetDetails(){
  if(!g?.free||g.free.cellarSession||dist(g.p,[0,0])>30)return
@@ -2993,6 +3004,7 @@ gl.uniform1f(loc('dusk'),night)
  const season=g?.free?countyLight(seasonForDay(dayNumber()),g.free.minutes,shower,night):ABSENTRenderPolish.palette.autumn
  gl.uniform3f(loc('seasonMist'),...season.mist);gl.uniform3f(loc('seasonSky'),...season.sky);gl.uniform1f(loc('seasonAmount'),g?.free?1:0)
 gl.uniform1f(loc('porch'),g?.free&&porchOn(g.free)?1:0)
+ const lamp=flashlightVisual(night);gl.uniform4f(loc('carriedLamp'),lamp.x,lamp.z,lamp.ranges[0],lamp.ranges[1]);gl.uniform2f(loc('carriedLampRight'),lamp.ranges[2],lamp.strength)
 gl.clearColor(.44-night*.17,.54-night*.25,.555-night*.165,1)
 let reflect=reflectOK&&quality===1&&offset>0
 function backdrop(m){
@@ -4558,7 +4570,7 @@ function infected(f,dt){
  if(f.wait)return
  let d=dist(f.p,g.p),dx=g.p[0]-f.p[0],dz=g.p[1]-f.p[1]
  let front=-(dx*Math.sin(f.angle)+dz*Math.cos(f.angle))>d*(f.alert?-.08:.32)
- let sees=d<(g.quiet?5.3:12.8)&&(front||d<1.5)&&sight(f.p,g.p)
+ let sees=d<infectedSightRange()&&(front||d<1.5)&&sight(f.p,g.p)
  let hears=walking&&d<(bodyDrag?7:g.quiet?1.25:running()?15:4.5)
  const sound=f.sound||(!sees&&!hears&&investigatePorch(f))
  f.sound=null
@@ -4966,6 +4978,8 @@ const patterns={
  safetyCanister:['Workshop safety canister','Materials',2,0,0,'An emergency prop for fitting the optional workshop safety station.'],
  storageCrate:['Plastic storage crate','Materials',2,0,0,'A reusable freestanding crate. Place it as a persistent 12-load storage point.'],
  storageBox:['Cardboard storage box','Materials',1,0,0,'A portable carton. Place it as a persistent 6-load storage point.'],
+ flashlight:['Field flashlight','Materials',1,0,0,'A finite charge light. It helps illuminate the field, but a lit survivor is more visible at night.'],
+ lampBattery:['Spare lamp battery','Materials',1,0,0,'One finite replacement battery for a discharged field flashlight.'],
  gloves:['Garden gloves','Materials',1,6,0,'Durable gardening gloves. Each assisted harvest uses one wear unit and takes fewer minutes.'],
  wateringCan:['Watering can','Materials',2,0,0,'Reusable container for up to two captured irrigation portions. Not drinking water.'],
  produce:['Fresh garden greens','Food',1,0,720,'Carried produce spoils on the original crop deadline or after twelve hours, whichever comes first.'],
@@ -5124,6 +5138,7 @@ function kitUse(id){
  return true
 }
 function kitHint(o){
+ if(o.type==='flashlight')return Math.ceil(flashlightCharge(o))+'/'+flashlightCapacity+' min charge';if(o.type==='lampBattery')return 'One replacement charge'
  if(isCountySandbox()&&['storageCrate','storageBox'].includes(o.type)&&storageLabelText(o))return 'Marked: '+storageLabelText(o)
  const p=patterns[o.type]
  if(o.type==='raw')return 'Untreated'
@@ -5216,7 +5231,7 @@ function kitMove(id,place){
  const k=g.free.kit,item=k.items[id],old=item.place
  if(old!==place&&k.piles[place]&&!canStore(place,patterns[item.type][2]))return false
  if(old==='pack'&&g.impact&&k.slots.Main===id)return false
- unclip(id);item.place=place;cleanPile(old);recalcKit();save()
+ if(place!=='pack'&&g.free.flashlightOn===id)delete g.free.flashlightOn;unclip(id);item.place=place;cleanPile(old);recalcKit();save()
  return true
 }
 function groundView(){
@@ -5281,6 +5296,8 @@ const kitIcons={
  Care:'M3 7h18v14H3ZM8 7V4h8v3M12 10v8m-4-4h8',
  Water:'M9 3h6v4l3 4v9H6v-9l3-4ZM9 7h6m-9 8h12',
  Materials:'M5 4h14v16H5ZM8 4v16m4-16v16m4-16v16',
+ flashlight:'M7 3h10l-3 6v12h-4V9zM8 7h8M10 15h4',
+ lampBattery:'M9 3h6v3h2v15H7V6h2zM10 11h4m-2-2v4',
  pear:'M12 6q0-4 5-4M8 11q0-8 8-4l1 4q9 10-5 10T8 11Z',
  berries:'M12 7q-1-4 5-5M12 7Q5 2 4 9q0 5 5 5q-4 4 1 7q5 1 6-4q6 0 5-5q-1-5-5-4q-1-4-4-1Z',
  roll:'M3 13Q13-4 21 9q3 9-13 11Q0 20 3 13M7 9l4 4m1-8 4 4',
@@ -5394,6 +5411,7 @@ function itemMenu(id,group){
  if(!o||o.place!=='pack')return gearMenu(group)
  const p=patterns[o.type],slot=slots11.find(a=>k.slots[a]===id)
  const rows=[['Back',()=>gearMenu(group)],['Resume',play]]
+ if(isCountySandbox()&&o.type==='flashlight'){rows.push([g.free.flashlightOn===id?'Switch lamp off':'Switch lamp on',flashlightCharge(o)>0||g.free.flashlightOn===id?()=>{toggleFlashlight(id);itemMenu(id,group)}:null],['Fit spare lamp battery · 5 min',flashlightCharge(o)===0&&lampBatteryIds().length?()=>{replaceFlashBattery(id);itemMenu(id,group)}:null])}
  const fit=(title,a)=>rows.push([title,o.left||!p[3]?()=>{fitItem(id,a);fieldPack()}:null])
  if(slot)rows.push(['Unequip',!g.impact?()=>{unclip(id);save();itemMenu(id,group)}:null])
  if(p[1]==='Weapon'){
@@ -5515,7 +5533,7 @@ function advanceField(minutes,effort=1,resting=false,exposedRoute=false,restRate
  while(b.minutes<end){
   const nextCheck=b.roundsOn||b.rations?.enabled||b.len||b.dee||b.rhea||b.noel||b.inez?(Math.floor((b.minutes-480)/1440)+1)*1440+480:Infinity
   const nextNight=b.security?(Math.floor((b.minutes-1320)/1440)+1)*1440+1320:Infinity
-  const cuts=[end,nextCheck,nextNight,b.bed?.due>b.minutes?b.bed.due:Infinity,b.trip?.back>b.minutes?b.trip.back:Infinity,b.trip?.kind==='county-cache'&&!b.trip.picked&&b.trip.pickup>b.minutes?b.trip.pickup:Infinity,b.len?.arrives>b.minutes?b.len.arrives:Infinity,b.dee?.arrives>b.minutes?b.dee.arrives:Infinity,b.rhea?.arrives>b.minutes?b.rhea.arrives:Infinity,b.noel?.arrives>b.minutes?b.noel.arrives:Infinity,b.inez?.arrives>b.minutes?b.inez.arrives:Infinity,b.groundsTask?.finish>b.minutes?b.groundsTask.finish:Infinity,b.nextRain>b.minutes?b.nextRain:Infinity]
+  const cuts=[end,nextCheck,nextNight,b.bed?.due>b.minutes?b.bed.due:Infinity,b.trip?.back>b.minutes?b.trip.back:Infinity,b.trip?.kind==='county-cache'&&!b.trip.picked&&b.trip.pickup>b.minutes?b.trip.pickup:Infinity,b.len?.arrives>b.minutes?b.len.arrives:Infinity,b.dee?.arrives>b.minutes?b.dee.arrives:Infinity,b.rhea?.arrives>b.minutes?b.rhea.arrives:Infinity,b.noel?.arrives>b.minutes?b.noel.arrives:Infinity,b.inez?.arrives>b.minutes?b.inez.arrives:Infinity,b.groundsTask?.finish>b.minutes?b.groundsTask.finish:Infinity,activeFlashlight()?b.minutes+flashlightCharge(activeFlashlight()):Infinity,b.nextRain>b.minutes?b.nextRain:Infinity]
   const cut=minutes>=1?ABSENTLib.fieldCut(cuts):Math.min(...cuts)
   fieldSlice(cut-b.minutes,effort,minutes<1,cut,resting,exposedRoute,restRate,dryRate)
   if(cut===nextCheck){
@@ -5545,7 +5563,7 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
  }
  if(minutes>0)b.wetness=wetnessAfter(b.wetness,b.minutes,end,!exposedRoute&&weatherSheltered(),!!worn('Torso')?.left,dryRate)
  if(minutes>0&&b.coldReserve)coldStorageStep(b,b.minutes,end)
- b.minutes=end;kitTime(minutes);if(minutes>0&&b.groundsTask)groundDutyStep(b,end)
+ b.minutes=end;kitTime(minutes);flashlightStep(b,minutes);if(minutes>0&&b.groundsTask)groundDutyStep(b,end)
  const boots=worn('Feet'),weatherEffort=!resting&&!b.cellarSession&&!firInside(g.p)&&!countyWeatherCovered()&&nearby()<0&&boots?.type==='rubberBoots'&&boots.left>0&&rainfall(b.minutes)>.6?effort*.84:effort
  b.fatigue=fatigueAfter(b.fatigue,minutes,weatherEffort,resting,restRate)
  if(b.len?.arrives&&b.minutes>=b.len.arrives){
@@ -6547,7 +6565,7 @@ function fieldPack(){
  const condition='<div class="field-condition"><h3>Survivor status</h3><p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+(conditionName()?'<br>'+conditionName()+' · Slower movement · Maximum stamina '+needLimits().cap+' / 100. '+(isCountySandbox()&&(openBleeding()||strainLevel(b.bloodLoss)>=20)?'Treat bleeding and allow recovery time; address other needs as well.':'Eat and drink to recover.'):'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(rawBottles().length?'<br>Untreated water · '+rawBottles().length:'')+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.len||b.lenLeft?'<br>'+residentStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p></div>'
  const layout={...packLayout,groups:packLayout.groups.map(group=>group.kind==='items-tab'?{...group,intro:packFilterMarkup()}:group.kind==='condition-tab'?{...group,intro:condition}:group)}
  show('pack','<div class="pack-heading"><small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>Survivor pack</h2><span>'+kitLabel('Back')+'</span></div>'+fieldSummary(false),[
- ['Resume',play],...(b.cellarSession?[['Cellar ladder',cellarMenu]]:[]),['Detailed inventory',openGear],[loc?'Ground · Pick up':'Ground · Drop',groundView],...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>{g.food--;trackIntake('tin');g.hunger=Math.max(0,g.hunger-65);play()}:null],
+ ['Resume',play],...(b.cellarSession?[['Cellar ladder',cellarMenu]]:[]),['Detailed inventory',openGear],[loc?'Ground · Pick up':'Ground · Drop',groundView],...(isCountySandbox()&&flashlightPackId()?[['Flashlight · '+(activeFlashlight()?'On':'Off')+' · '+Math.ceil(flashlightCharge(b.kit.items[flashlightPackId()]))+' min',()=>{toggleFlashlight(flashlightPackId());fieldPack()}]]:[]),...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>{g.food--;trackIntake('tin');g.hunger=Math.max(0,g.hunger-65);play()}:null],
  ['Drink',g.water&&g.thirst>=1?()=>{g.water--;trackIntake('water');g.thirst=Math.max(0,g.thirst-65);play()}:null],
  ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],
  ['Call out',()=>{play();call()}],['Journal',fieldNotes],...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(fieldPack)],['Pack goals · '+packGoalStatus(),()=>packGoalsMenu(fieldPack)]]:[]),
@@ -6561,7 +6579,7 @@ function transfer(from,to,key,back){
 function rummage(i){
  const [name,line,initial]=cupboards[i],box=g.free.stock[i]??={...initial}
  const take=Object.keys(box).filter(k=>box[k]).map(k=>['Take '+goods[k].toLowerCase()+' · '+box[k],()=>transfer(box,g,k,()=>rummage(i))])
- show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>',[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,()=>rummage(i)),...fuelSearchRows(i),...storageFindRows(i),...garageFindRows(i),...(i===0||i===2?[['Workbench',()=>workbench(i)]]:[]),...(i===1&&isCountySandbox()?[['Medical support',medicalSupport]]:[]),...(i===2&&isCountySandbox()?[['Mechanic support',mechanicSupport]]:[]),...(i===3&&isCountySandbox()?[['County relay',countyRelayMenu]]:[]),...(lootSnapshot(box).total?[['Take all supplies',nearby()===i&&shelterQuiet()?()=>quickLoot(box,name,()=>nearby()===i&&g.free.stock[i]===box,()=>rummage(i)):null]]:[])],'',lootLayout)
+ show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>',[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,()=>rummage(i)),...fuelSearchRows(i),...flashlightFindRows(i),...storageFindRows(i),...garageFindRows(i),...(i===0||i===2?[['Workbench',()=>workbench(i)]]:[]),...(i===1&&isCountySandbox()?[['Medical support',medicalSupport]]:[]),...(i===2&&isCountySandbox()?[['Mechanic support',mechanicSupport]]:[]),...(i===3&&isCountySandbox()?[['County relay',countyRelayMenu]]:[]),...(lootSnapshot(box).total?[['Take all supplies',nearby()===i&&shelterQuiet()?()=>quickLoot(box,name,()=>nearby()===i&&g.free.stock[i]===box,()=>rummage(i)):null]]:[])],'',lootLayout)
 }
 // Each recipe uses actual carried inputs. The clock advances once per
 // craft and output has one owner. Existing item repairs remain available.
@@ -6763,6 +6781,67 @@ function wreckMenu(){
   }:null])
  }
  show('loot','<small>'+districts[site][2]+' · Abandoned sedan</small><h2>Abandoned trunk</h2><p>'+(record?'Stored · '+inventory(record.stock)+(record.fuel?' · 1 sealed fuel can':''):'Unsearched. The vehicle is not roadworthy and the contents are not yet known.')+'</p>'+(record?'<div class="resource-stack"><strong>'+wreckLoad(record)+' / '+wreckCap+'</strong><span>Actual trunk load</span></div>':'')+'<p>Existing parked scenery only. Once inspected, store or take actual ordinary supplies here. Every trunk is finite and stays at this physical location; no fuel is extracted from the vehicle.</p>',rows,'',wreckLayout)
+}
+const flashlightCapacity=120
+function flashlightCharge(o){const n=Number(o?.charge);return Number.isFinite(n)&&n>1e-7?Math.min(flashlightCapacity,n):0}
+function flashlightPackId(){if(!isCountySandbox())return null;const b=g.free,on=b.flashlightOn,ids=kitIds('pack').filter(id=>b.kit.items[id].type==='flashlight');return ids.includes(on)?on:ids[0]||null}
+function lampBatteryIds(){return isCountySandbox()?kitIds('pack').filter(id=>g.free.kit.items[id].type==='lampBattery'):[]}
+function activeFlashlight(b=g?.free){
+ if(!isCountySandbox()||!b)return null
+ const o=b.kit?.items[b.flashlightOn]
+ return o?.type==='flashlight'&&o.place==='pack'&&flashlightCharge(o)>0?o:null
+}
+function toggleFlashlight(id){
+ if(!isCountySandbox())return false
+ const b=g.free,o=b.kit.items[id]
+ if(!o||o.type!=='flashlight'||o.place!=='pack')return false
+ if(b.flashlightOn===id){delete b.flashlightOn;fieldLog('Switched off the field flashlight.');save();return true}
+ if(!flashlightCharge(o))return false
+ b.flashlightOn=id;fieldLog('Switched on the finite field flashlight.');save();return true
+}
+function replaceFlashBattery(id){
+ if(!isCountySandbox())return false
+ const b=g.free,o=b.kit.items[id],battery=lampBatteryIds()[0]
+ if(!o||o.type!=='flashlight'||o.place!=='pack'||flashlightCharge(o)>0||!battery)return false
+ delete b.kit.items[battery];recalcKit();advanceField(5);o.charge=flashlightCapacity;delete b.flashlightOn;fieldLog('Fitted one finite replacement lamp battery.');save();return true
+}
+function flashlightStep(b,minutes){
+ if(!isCountySandbox()||!b.flashlightOn||minutes<=0)return
+ const o=activeFlashlight(b)
+ if(!o){delete b.flashlightOn;return}
+ o.charge=Math.max(0,flashlightCharge(o)-minutes)
+ if(o.charge<=1e-7){o.charge=0;delete b.flashlightOn;fieldLog('The field flashlight battery ran out.')}
+}
+function infectedSightRange(){
+ const base=g.quiet?5.3:12.8
+ return isCountySandbox()&&activeFlashlight()&&(g.night||g.free.cellarSession)?(g.quiet?8.4:15.2):base
+}
+let flashlightBeamCache=null
+function flashlightRayRange(angle,origin=g.p){
+ const dx=-Math.sin(angle),dz=-Math.cos(angle)
+ for(let d=.5;d<=8;d+=.5)if(!clear(origin[0]+dx*d,origin[1]+dz*d))return Math.max(.5,d-.25)
+ return 8
+}
+function flashlightVisual(night){
+ if(!activeFlashlight())return {x:0,z:0,ranges:[0,0,0],strength:0}
+ const angle=third?yaw:facing,old=flashlightBeamCache
+ if(!old||old.owner!==g||clock-old.at>.14||dist(old.p,g.p)>.3||Math.abs(Math.sin((old.angle-angle)/2))>.06){
+  flashlightBeamCache={owner:g,at:clock,p:g.p.slice(),angle,ranges:[-.6,0,.6].map(q=>flashlightRayRange(angle+q)).reverse()}
+ }
+ return {x:-Math.sin(angle),z:-Math.cos(angle),ranges:flashlightBeamCache.ranges,strength:.25+.75*night}
+}
+function flashlightFindRows(i){
+ if(!isCountySandbox())return []
+ const b=g.free,at=()=>nearby()===i&&shelterQuiet(),rows=[]
+ if(i===3&&!b.flashlightFound)rows.push(['Take field flashlight · 8 min',at()?()=>{
+  if(!at()||b.flashlightFound)return rummage(i)
+  advanceField(8);b.flashlightFound=true;b.kit.items.relayFlashlight={type:'flashlight',place:'pack',left:0,charge:flashlightCapacity};recalcKit();fieldLog('Recovered a charged field flashlight from the relay.');save();rummage(i)
+ }:null])
+ if([1,2].includes(i)&&!b.lampBatteryFound?.[i])rows.push(['Search spare lamp battery · 8 min',at()?()=>{
+  if(!at()||b.lampBatteryFound?.[i])return rummage(i)
+  advanceField(8);(b.lampBatteryFound??={})[i]=true;b.kit.items['lamp-battery-'+i]={type:'lampBattery',place:'pack',left:0};recalcKit();fieldLog('Recovered one spare lamp battery.');save();rummage(i)
+ }:null])
+ return rows
 }
 function toolInPack(type){return kitIds('pack').map(id=>g.free.kit.items[id]).find(o=>o.type===type&&o.left>0)}
 function garageFindRows(i){

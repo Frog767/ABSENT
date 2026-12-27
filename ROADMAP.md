@@ -938,3 +938,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Same-route conditional return estimate from the actual existing departure quote, without blocking otherwise valid one-way trips.
 - [x] Actual completed-drive record of fuel, wear, time, route, cargo and cumulative recorded distance.
 - [x] Bounded saved Road notebook and existing legacy/vehicle behavior preserved.
+
+### 1.37 Field Lamp
+- [x] Actual finite flashlight and two spare battery discoveries at existing local furniture.
+- [x] Exact saved charge consumption, automatic expiry/drop and real finite replacement.
+- [x] Directional bounded WebGL light with sampled local obstruction and original unlit render.
+- [x] Actual night perception tradeoff and quick pack/item controls, saved offline state and legacy unchanged.
