@@ -559,6 +559,9 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 398 | Actual independent procedural/spatial and interface effects level via real audio bus, no change to game AI hearing or master switch | `src/game-core.js` effectsBus, spatialOutput, fx, uiClip | Native level separation and actual mobile audio bus | Original native implementation, 2.09 |
 | 399 | Actual independent original dialogue volume on native/Howler/device fallback, preserved mute/subtitles and device-local saved channel mix | `src/game-core.js` playCast, say, soundMixMenu | Native preference and actual mobile dialogue playback | Original native implementation, 2.09 |
 
+| 400 | Actual original WebGL shader templates extracted into a separately maintained local versioned chunk with exact shader token/AST proof, reducing gameplay-core size while preserving rendered behavior and offline loading | `src/world-shaders.js`, `tools/toolchain/build-core.mjs`, `index.html` | Exact shader/template and actual mobile WebGL regression | Original native implementation, 2.10 |
+| 401 | Actual build coherence guard now includes the new shader module on startup and service-worker atomic install; rejects mixed versions before touching progress, includes exact asset hash/offline proof | `src/game-core.js`, `sw.js`, `test-offline.cjs` | Actual tampered worker install, missing/mixed startup test and real offline browser | Original native implementation, 2.10 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

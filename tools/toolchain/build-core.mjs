@@ -43,13 +43,23 @@ const semantic=tree=>JSON.stringify(tree,(key,value)=>['start','end','loc','rang
 assert.equal(semantic(emittedAst),semantic(ast),'emitted parse tree changed')
 const tm=new trace.TraceMap(map)
 for(const p of points){const n=emittedAst.body.find(n=>n.type==='FunctionDeclaration'&&n.id.name===p.name);assert(n);const got=trace.originalPositionFor(tm,{line:n.loc.start.line,column:n.loc.start.column});assert.equal(got.line,p.line,p.name);assert.equal(got.column,p.column,p.name);assert(got.source.endsWith('src/game-core.js'))}
+// Preserve the original shader templates exactly, separated from gameplay.
+// The generated build ID matches the core and service worker install checks.
+const shaderSource=fs.readFileSync(path.join(root,'src/world-shaders.js'),'utf8')
+const buildId=src.match(/const ABSENT_BUILD_ID=['"]([^'"]+)['"]/)?.[1];assert(buildId)
+const shaderMagic=new MagicString(shaderSource)
+shaderMagic.append("\nconst ABSENT_SHADER_BUILD="+JSON.stringify(buildId)+"\n//# sourceMappingURL=../tools/toolchain/world-shaders-v1.js.map\n")
+const shaderCode=shaderMagic.toString(),shaderMap=shaderMagic.generateMap({source:'../../src/world-shaders.js',file:'../../vendor/world-shaders-v1.js',includeContent:false,hires:'boundary'}).toString()
+const shaderAst=acorn.parse(shaderSource,{ecmaVersion:'latest',sourceType:'script'}),shaderEmittedAst=acorn.parse(shaderCode,{ecmaVersion:'latest',sourceType:'script'})
+assert.deepEqual(rawTokens(shaderCode).slice(0,rawTokens(shaderSource).length),rawTokens(shaderSource),'original shader tokens changed')
+assert.equal(semantic(shaderEmittedAst.body.slice(0,shaderAst.body.length)),semantic(shaderAst.body),'original shader AST changed')
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),scripts=[...html.matchAll(/<script src="(vendor\/[^"]+\.js)"/g)].map(m=>m[1])
 const lazy=[...code.matchAll(/\.src=['"](vendor\/[^'"]+\.js)['"]/g)].map(m=>m[1])
 const seen=[...new Set([...scripts,...lazy])],external=[]
-for(const f of seen){const source=f==='vendor/game-core-v1.js'?code:fs.readFileSync(path.join(root,f),'utf8');const [imports]=lexer.parse(source);for(const i of imports)if(typeof i.n==='string'&&/^(https?:|\/\/)/i.test(i.n))external.push({f,url:i.n})}
+for(const f of seen){const source=f==='vendor/game-core-v1.js'?code:f==='vendor/world-shaders-v1.js'?shaderCode:fs.readFileSync(path.join(root,f),'utf8');const [imports]=lexer.parse(source);for(const i of imports)if(typeof i.n==='string'&&/^(https?:|\/\/)/i.test(i.n))external.push({f,url:i.n})}
 assert.deepEqual(external,[]);assert(scripts.includes('vendor/game-core-v1.js'));assert(!html.includes('<script>'))
-const outputs=[['vendor/game-core-v1.js',code],['tools/toolchain/game-core-v1.js.map',map]]
+const outputs=[['vendor/game-core-v1.js',code],['tools/toolchain/game-core-v1.js.map',map],['vendor/world-shaders-v1.js',shaderCode],['tools/toolchain/world-shaders-v1.js.map',shaderMap]]
 for(const [f,data] of outputs){const p=path.join(root,f);if(process.argv.includes('--check'))assert.equal(fs.readFileSync(p,'utf8'),data);else fs.writeFileSync(p,data)}
-const report={canonicalBytes:Buffer.byteLength(src),emittedBytes:Buffer.byteLength(code),identicalTokenStream:true,identicalParseTree:true,indexBytes:Buffer.byteLength(html),topLevelStatements:ast.body.length,verifiedMappings:points,offlineChunks:seen.length,externalImports:external}
+const report={canonicalBytes:Buffer.byteLength(src),emittedBytes:Buffer.byteLength(code),identicalTokenStream:true,identicalParseTree:true,shaderBytes:Buffer.byteLength(shaderCode),identicalShaderTemplates:true,indexBytes:Buffer.byteLength(html),topLevelStatements:ast.body.length,verifiedMappings:points,offlineChunks:seen.length,externalImports:external}
 fs.writeFileSync(path.join(here,'report.json'),JSON.stringify(report,null,2)+'\n')
 console.log('Acorn parse, MagicString emitted core, TraceMapping anchors and ES module offline import scan passed.',report)

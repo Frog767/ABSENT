@@ -1,4 +1,4 @@
-# ABSENT 2.09 · Sound Balance
+# ABSENT 2.10 · Separate Skies
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1155,3 +1155,7 @@ The existing three specialist residents now have independent selectable work pri
 - Independent local ambience level controls actual wind, rain, annex draft and finite local stove sounds, retaining the existing shelter acoustic attenuation and simulated weather.
 - Independent effects level controls the actual procedural footstep/impact/noise audio and existing interface clips, separate from game AI hearing and the master mute.
 - Independent dialogue level controls existing native or Howler audio and device speech fallback, preserving separate dialogue/master mute, subtitles and no external audio fetch. Original 100% levels and device-local saved preferences are retained.
+
+## 2.10 · Separate Skies
+- Move the original WebGL shader templates into their own locally authored, separately emitted module, preserving exact original source tokens and template structure. The main gameplay core shrinks and both remain offline-ready and under the release byte cap.
+- The service worker and startup now verify the shader build alongside HTML and gameplay core. A mismatched shader release fails closed before saved progress changes. Actual shader module hash, VM harness and offline cache proof cover the new split.

@@ -1302,3 +1302,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual independent rain/wind/shelter ambience level.
 - [x] Actual independent procedural, spatial and UI effects volume, game hearing unchanged.
 - [x] Actual dialogue volume across existing playback paths and persisted device mix.
+
+### 2.10 Separate Skies
+- [x] Actual original shader module extracted, exact token/AST and source map retained, main core size reduced.
+- [x] Actual offline shader chunk cache and mixed-release fail-closed version coherence without save mutation.

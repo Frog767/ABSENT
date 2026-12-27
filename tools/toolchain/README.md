@@ -8,3 +8,5 @@ quality-check.cjs runs actual scoped ESLint, HTML-validate and Stylelint on the 
 The 1.97 build and later preserve canonical source comments and attribution, but omit ordinary comments from the shipped core while retaining line breaks and checking exact raw JavaScript token equivalence. Release byte budgets are unchanged; sourcemap anchors and offline import scan are still verified.
 
 The 2.05 build also compacts indentation and other horizontal whitespace only in gaps outside tokens and comments; every original line break is preserved for JavaScript automatic semicolon insertion. The generated and original parse trees and raw token sequences must agree, and verified source-map anchors use the actual generated coordinates. The release audit's original byte cap remains unchanged.
+
+The 2.10 build emits the original WebGL vertex and fragment templates as a local versioned shader chunk, preserving exact shader tokens/AST and build identity. The service worker rejects mixed HTML, core or shader versions at install. The canonical shader source and generated source map stay separately maintained.
