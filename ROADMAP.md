@@ -320,3 +320,8 @@ Len can become a persistent second resident at Red Pine after his original Coldw
 ## 0.17 · Orchard Harvest
 
 A bounded, renewable daily food source complements the spring and Red Pine garden. Picking fruit takes time and requires a quiet approach; fresh items occupy individual inventory slots with independent expiry. Existing finite loot and visitor deals do not reset. The store and stash systems use the same existing item records.
+
+
+## 0.18 · Empty Stomach
+
+Two reversible deprivation bands affect stamina capacity and movement. Rest and travel use the same limits and show warnings; the player can still reach renewable supplies, eat/drink to recover, and escape. Successors no longer inherit their predecessor's thirst and hunger. Story and drills remain isolated. Long-term lethal deprivation is deferred until failure paths and resource balance are fully verified.

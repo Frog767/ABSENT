@@ -2050,3 +2050,36 @@ run(`{
  menu()
 }`)
 console.log('Orchard Harvest: daily quota, safe access, time cost, individual expiry, consumption, stash, reload and finite crate passed')
+
+run(`{
+ const story=JSON.stringify(read())
+ const press=(prefix)=>{
+  const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(prefix))
+  if(!row||!actions[row[1]])throw Error(prefix+' unavailable')
+  actions[row[1]]()
+ }
+ create(true);start(true);g.foes.forEach(f=>f.hp=0)
+ g.hunger=g.thirst=0;g.quiet=false;g.run=false
+ const base=pace()
+ if(needLimits().cap!==100)throw Error('default limits')
+ g.thirst=84;g.hunger=0;g.stam=100
+ advanceField(10)
+ if(needLimits().cap!==70||g.stam!==70||Math.abs(pace()-base*.92)>1e-8)throw Error('depletion band')
+ g.thirst=95;advanceField(0)
+ if(needLimits().cap!==45||g.stam!==45||Math.abs(pace()-base*.8)>1e-8)throw Error('severe band')
+ fieldPack();if(!ui.innerHTML.includes('Maximum stamina 45'))throw Error('pack warning')
+ if(!timePreview(1).includes('Max stamina 45'))throw Error('preview warning')
+ g.water=1;press('Drink');if(needLimits().cap!==100||g.stam!==45)throw Error('recovery cap or instant refill')
+ g.hunger=98;g.thirst=0;g.stam=100;save();menu();actions[0]()
+ if(g.stam!==45||needLimits().cap!==45)throw Error('legacy reload')
+ g.food=1;fieldPack();press('Eat');if(g.hunger!==33||needLimits().cap!==100)throw Error('meal reversal')
+ g.hunger=0;g.thirst=87;g.foes.forEach(f=>f.hp=0);g.p=[-8,-7.1];takeRest(60)
+ if(g.stam!==70||g.thirst<93)throw Error('rest bypass')
+ g.hunger=99;g.thirst=99;g.hp=1;hurt()
+ if(!g.legacy||g.hunger||g.thirst||g.stam!==100)throw Error('successor needs')
+ if(JSON.stringify(read())!==story)throw Error('story save')
+ training(2);g.hunger=g.thirst=100
+ if(needLimits().cap!==100||needLimits().pace!==1)throw Error('drill isolation')
+ menu()
+}`)
+console.log('Empty Stomach: reversible severity, movement, cap, previews, old save, food, rest, succession and drill isolation passed')

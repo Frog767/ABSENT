@@ -1,4 +1,4 @@
-# ABSENT 0.17 · Orchard Harvest
+# ABSENT 0.18 · Empty Stomach
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -25,7 +25,11 @@ Start at Red Pine Diner. You can stay with June or go straight out into the coun
 - Give June a bottle or a meal. She chooses a run based on your injuries, the locker and the rain filter. She goes out once a day and returns after 90 game minutes. Check the locker and the journal. Helping her again improves the return. You can meet her at the destination.
 - Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
 - One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
-- Robin can inherit the pack once. You can continue for as many days as you survive. Needs currently slow stamina recovery and prevent sleep at high levels. Hunger alone cannot end a run.
+- Robin can inherit the pack once. You can continue for as many days as you survive. Needs slow stamina recovery, reduce maximum stamina and walking/running speed at severe levels, and prevent sleep when supplies are too low. Hunger alone cannot end a run.
+
+## Empty Stomach
+
+Hunger and thirst now affect maximum stamina and movement as well as recovery. At 85% thirst or 90% hunger, stamina caps at 70 and movement slows by 8%. At 95% thirst or 98% hunger, stamina caps at 45 and movement slows by 20%. Check the Pack and rest/travel preview for warnings. Eating and drinking remove the penalty as needs drop; stamina then recovers normally. Rest cannot give more stamina than your current needs permit. Existing saves gain these reversible effects, and successors start with fresh needs. The story and drills are unchanged.
 
 ## Orchard Harvest
 
