@@ -1259,3 +1259,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Original region-specific solid outbuilding roof silhouettes and varied materials.
 - [x] Original clearly boarded frontage, shallow foundation and corner relief, existing collision.
 - [x] Original purpose-specific vents, chimney, fascia and exterior seams, legacy preserved.
+
+### 2.01 Your Hands
+- [x] Actual optional mirrored bottom touch controls without changing input or upper HUD.
+- [x] Actual adjustable normalized movement stick size in portrait and landscape.
+- [x] Actual fine/standard/steady deadzone preference and safe input release, locally persisted.

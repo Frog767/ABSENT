@@ -1,4 +1,4 @@
-# ABSENT 2.00 · County Silhouettes
+# ABSENT 2.01 · Your Hands
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1112,3 +1112,8 @@ The existing three specialist residents now have independent selectable work pri
 - Original district outbuildings that were plain dark blocks now have site-dependent timber, plaster or metal materials and pitched, mono-slope or hipped roofs. Actual enterable rooms and legacy geometry remain intact.
 - Formerly featureless solid frontage has shallow closed shutters, boarded openings, foundation relief and corner trim. This does not introduce false enterable buildings or change the actual collision footprint.
 - Industrial and residential-looking sites receive restrained original roof vents, chimney detail, fascia and weathered side seams, creating recognizable silhouettes without extra loot or new colliders.
+
+## 2.01 · Your Hands
+- Choose action buttons for the left or right thumb. The actual movement stick and gameplay controls swap sides without changing camera directions, keyboard behavior or input actions. The default remains unchanged.
+- Choose small, standard or large actual movement stick size; the live input uses the displayed size and safe-area layout in portrait and landscape.
+- Choose fine, standard or steady joystick deadzone response. Full-deflection speed stays unchanged, accidental drift is controlled by the selected response, and all options persist locally across reloads and save modes.

@@ -525,6 +525,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 373 | Original actual solid outbuilding fascia has color/material foundation relief, corner trim and clearly boarded or shuttered frontage without changing actual access | `src/game-core.js` drawCountyOutbuilding | Native no collision/loot change, mobile visual check | Original native implementation, 2.00 |
 | 374 | Original purpose-specific roof vents/chimneys, ridges and exterior seams replace empty roof silhouettes, real regional collision and legacy mode remain intact | `src/game-core.js` drawCountyOutbuilding, buildCell | Native actual district variation and actual mobile screenshots | Original native implementation, 2.00 |
 
+| 375 | Actual optional left/right action-hand layout swaps live touch joystick and combat controls with intact input directions, upper HUD and defaults | `src/game-core.js` setTouchPreferences; `index.html` | Native preference guard and actual mobile mirrored tap/movement | Original native implementation, 2.01 |
+| 376 | Actual adjustable small/standard/large movement stick geometry with normalized input against displayed size and safe-area orientation | `src/game-core.js` touchStickVector; `index.html` | Native equal normalized movement and actual portrait/landscape bounds | Original native implementation, 2.01 |
+| 377 | Actual independent fine/standard/steady thumb deadzone response retains full movement, safe release and local persisted preferences across saves | `src/game-core.js` touchStickVector, setTouchPreferences | Native exact input thresholds and actual mobile reload | Original native implementation, 2.01 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

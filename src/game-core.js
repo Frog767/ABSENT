@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2000-1'
+const ABSENT_BUILD_ID='2010-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1340,14 +1340,17 @@ function release(e){
  if(e&&e.pointerId!==stick.id)return
  stick.id=null;stick.x=stick.y=0;nub.style.transform=''
 }
+function touchStickVector(x,y,width,preset='standard'){
+ const len=Math.hypot(x,y),reach=Math.max(1,width*.32),unit=Math.min(1,len/reach),dead=preset==='fine'?.06:preset==='steady'?.20:.12
+ const gain=Math.max(0,(unit-dead)/(1-dead))/(len||1),v=unit*reach/(len||1)
+ return {x:x*gain,y:y*gain,nx:x*v,ny:y*v}
+}
 function drag(e){
  if(e.pointerId!==stick.id)return
  const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2
- const len=Math.hypot(x,y),reach=r.width*.32,unit=Math.min(1,len/reach)
- const gain=Math.max(0,(unit-.12)/.88)/(len||1)
- stick.x=x*gain;stick.y=y*gain
- const v=unit*reach/(len||1)
- nub.style.transform='translate('+x*v+'px,'+y*v+'px)'
+ const q=touchStickVector(x,y,r.width,touchDeadzone)
+ stick.x=q.x;stick.y=q.y
+ nub.style.transform='translate('+q.nx+'px,'+q.ny+'px)'
 }
 pad.onpointerdown=e=>{
  if(mode!=='play'||stick.id!==null||e.button!==0)return
@@ -1473,6 +1476,35 @@ let readableUI=false,compactHUD=false,compactHUDExplicit=false
 try{readableUI=localStorage.getItem('absent-readable')==='on';const saved=localStorage.getItem('absent-compact-hud');compactHUDExplicit=saved==='on'||saved==='off';compactHUD=saved==='on'}catch{}
 let lowProfileControls=null
 try{const saved=localStorage.getItem('absent-low-profile-controls');if(saved==='on'||saved==='off')lowProfileControls=saved==='on'}catch{}
+let mirrorTouch=false,touchStickSize='standard',touchDeadzone='standard'
+function readTouchPreferences(){
+ try{mirrorTouch=localStorage.getItem('absent-touch-mirror')==='on'
+  const size=localStorage.getItem('absent-touch-stick-size'),dead=localStorage.getItem('absent-touch-deadzone')
+  touchStickSize=['small','standard','large'].includes(size)?size:'standard';touchDeadzone=['fine','standard','steady'].includes(dead)?dead:'standard'
+ }catch{}
+}
+function applyTouchPreferences(){
+ const classes=document.body?.classList
+ classes?.toggle('mirrored-touch',mirrorTouch)
+ classes?.toggle('small-touch-stick',touchStickSize==='small');classes?.toggle('large-touch-stick',touchStickSize==='large')
+}
+function setTouchPreferences(key,value){
+ if(key==='mirror'&&typeof value==='boolean')mirrorTouch=value
+ else if(key==='size'&&['small','standard','large'].includes(value))touchStickSize=value
+ else if(key==='deadzone'&&['fine','standard','steady'].includes(value))touchDeadzone=value
+ else return false
+ release();dropCameraTouches()
+ try{localStorage.setItem('absent-touch-mirror',mirrorTouch?'on':'off');localStorage.setItem('absent-touch-stick-size',touchStickSize);localStorage.setItem('absent-touch-deadzone',touchDeadzone)}catch{}
+ applyTouchPreferences();return true
+}
+readTouchPreferences();applyTouchPreferences()
+function touchPreferencesMenu(){
+ const label=key=>({small:'Small',standard:'Standard',large:'Large',fine:'Fine response',steady:'Steady response'})[key]
+ show('settings','<small>Blackwater County · Touch accessibility</small><h2>Touch layout</h2><p>Move with your '+(mirrorTouch?'right':'left')+' thumb and use action buttons with your '+(mirrorTouch?'left':'right')+' thumb. Stick size changes the visible pad; input still uses the actual pad dimensions. Fine response starts movement with less thumb deflection; steady response ignores a little more accidental drift. Full movement at the outer reach is unchanged.</p>',[
+  ['Back to settings',settings],['Action hand · '+(mirrorTouch?'Left':'Right'),()=>{setTouchPreferences('mirror',!mirrorTouch);touchPreferencesMenu()}],
+  ...['small','standard','large'].map(key=>['Stick size · '+label(key)+(touchStickSize===key?' · Selected':''),touchStickSize===key?null:()=>{setTouchPreferences('size',key);touchPreferencesMenu()}]),
+  ...['fine','standard','steady'].map(key=>['Stick response · '+label(key)+(touchDeadzone===key?' · Selected':''),touchDeadzone===key?null:()=>{setTouchPreferences('deadzone',key);touchPreferencesMenu()}])])
+}
 function lowProfileActive(){return lowProfileControls??(touchDevice&&!!isCountySandbox())}
 function toggleLowProfile(){lowProfileControls=!lowProfileActive();try{localStorage.setItem('absent-low-profile-controls',lowProfileControls?'on':'off')}catch{}settings()}
 function compactHudActive(){return compactHUDExplicit?compactHUD:!!isCountySandbox()}
@@ -1630,7 +1662,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.00 · COUNTY SILHOUETTES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.01 · YOUR HANDS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1706,16 +1738,16 @@ const settingsLayout={shell:'settings-shell',groups:[
 ]}
 function quickFieldGuide(){
  const sections=[
- ['Move and look','Drag the left stick to move. Push farther for speed and release to stop. In survival tap View to change cameras. Pinch the isometric scene with two fingers to zoom, or swipe to look around. County isometric interiors gently zoom closer; disable Camera indoor focus in settings if desired. Map marks routes and building entrances.'],
+ ['Move and look','Drag the movement stick to move (left by default). Push farther for speed and release to stop. In survival tap View to change cameras. Pinch the isometric scene with two fingers to zoom, or swipe to look around. County isometric interiors gently zoom closer; disable Camera indoor focus in settings if desired. Map marks routes and building entrances.'],
  ['Search and survive','Gold crates and furniture hold real supplies. Stand still while searching. Sneaking is slower but quieter; move or fight to cancel. Pack contains food, water, tools, clothing and first aid. Clean or dress wounds in First aid. Ground lets you drop or collect bundles. Visit the garage for tools and the Orchard for a larger pack.'],
- ['Defend or escape','Use Sneak, Sprint, Dodge, Strike and Shove on the right. A carried flashlight adds a Lamp switch near View; the remaining charge is shown when on. Aim a strike or shove with the stick. When infected plant their feet and lean in, dodge sideways and strike only if there is an opening; sprint away if you need to escape. While sneaking, throw a stone using the camera or stick. Make distance before using a menu.'],
+ ['Defend or escape','Use Sneak, Sprint, Dodge, Strike and Shove on the action side (right by default). A carried flashlight adds a Lamp switch near View; the remaining charge is shown when on. Aim a strike or shove with the stick. When infected plant their feet and lean in, dodge sideways and strike only if there is an opening; sprint away if you need to escape. While sneaking, throw a stone using the camera or stick. Make distance before using a menu.'],
  ['Keyboard','WASD or arrows move; E interacts; C toggles quiet steps; Shift sprints; F strikes; G shoves; X dodges; T throws a stone; L switches a carried flashlight; Space calls out; Esc pauses. Q/R turn, V changes view, Z changes shoulder, and +/− zoom.']
  ]
  const guide=sections.map(([title,body],i)=>'<details class="settings-guide" '+(i===0?'open':'')+'><summary>'+title+'</summary><p>'+body+'</p></details>').join('')
  show('settings','<small>Blackwater County · Field guide</small><h2>How to play</h2>'+guide,[['Back to settings',settings]],'',{shell:'settings-shell',groups:[{title:'',kind:'settings-start',match:()=>true}]})
 }
 function settings(){
- const rows=[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+(third?boom.toFixed(1)+' m':Math.round(isoScale*100)+'%'),()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Camera indoor focus · '+(indoorFocusOn?'on':'off'),()=>{indoorFocusToggle();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{selectManualGraphics();settings()}],['Adaptive graphics · '+(adaptiveGraphics?'on':'off'),()=>{toggleAdaptiveGraphics();settings()}],[fxaaLabel(),()=>{toggleFXAA();settings()}],['Readable text · '+(readableUI?'on':'off'),()=>{toggleReadableUI();settings()}],[mapUiLanguage==='es'?'Idioma de Map Room · Español':'Map Room language · English',toggleMapLocale],['Survival HUD · '+(compactHudActive()?'Compact':'Standard'),toggleCompactHUD],['Touch controls · '+(lowProfileActive()?'Low profile':'Standard'),toggleLowProfile],['Device checks',deviceChecks],['Quick field guide',quickFieldGuide],['Back',()=>g?pack():menu()]]
+ const rows=[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+(third?boom.toFixed(1)+' m':Math.round(isoScale*100)+'%'),()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Camera indoor focus · '+(indoorFocusOn?'on':'off'),()=>{indoorFocusToggle();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{selectManualGraphics();settings()}],['Adaptive graphics · '+(adaptiveGraphics?'on':'off'),()=>{toggleAdaptiveGraphics();settings()}],[fxaaLabel(),()=>{toggleFXAA();settings()}],['Readable text · '+(readableUI?'on':'off'),()=>{toggleReadableUI();settings()}],[mapUiLanguage==='es'?'Idioma de Map Room · Español':'Map Room language · English',toggleMapLocale],['Survival HUD · '+(compactHudActive()?'Compact':'Standard'),toggleCompactHUD],['Touch controls · '+(lowProfileActive()?'Low profile':'Standard'),toggleLowProfile],['Touch controls · Layout and response',touchPreferencesMenu],['Device checks',deviceChecks],['Quick field guide',quickFieldGuide],['Back',()=>g?pack():menu()]]
  show('settings','<small>Blackwater County · Preferences</small><h2>Controls &amp; settings</h2><p class="settings-lead">Adjust the field interface, graphics, audio and readability. The quick guide is separate.</p>',rows,'',settingsLayout)
 }
 window.addEventListener('pagehide',()=>{if(g&&!g.free&&!g.dead)save()});
