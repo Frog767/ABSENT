@@ -994,3 +994,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Read-only known address register with current home first and retained previous claims.
 - [x] Actual recorded barrier, project, searched furniture load, fruit storage, collector and finite stove status, no unsearched stock reveal.
 - [x] Local/county map and journal access with saved physical shelter approach waypoint, no remote actions.
+
+### 1.48 Outpost Pack
+- [x] Store only surplus above active pack goals in actual local searched private furniture, with exact furniture load and heavy-first priority.
+- [x] Refill active goals from actual private stock up to normal carried capacity, preserving unconfigured resources and individual gear.
+- [x] Exact reversible-direction quote, stale and remote access guard, actual surface revision and saved ownership.

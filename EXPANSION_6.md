@@ -291,6 +291,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 214 | Read-only individual shelter record shows real barrier condition, known searched furniture load, actual fitted bed/worktable/stove/collector and independent cellar fruit storage | `src/game-core.js` shelterRegisterDetail, knownShelterRows | Native actual recorded stocks and finite heat; actual mobile details | Original native implementation, 1.47 |
 | 215 | Map, county routes and journal link to shelter register and dedicated saved physical approach compass, existing arrival clearing and original local shelter restrictions | `src/game-core.js` markShelter, supplyWaypoint, frame | Native saved route and unchanged claim; actual mobile map access and offline waypoint | Original native implementation, 1.47 |
 
+
+| 216 | Local searched Fir Street furniture offers explicit store-surplus batch for active actual carried goals, heavy scrap first and correct furniture/gear capacity | `src/game-core.js` firGoalQuote, firGoalMenu | Native exact weight and goals; actual mobile outpost storage | Original native implementation, 1.48 |
+| 217 | Independent reciprocal refill transfers actual ordinary private stock into missing active pack goals, water first and bounded carry capacity without touching gear | `src/game-core.js` firGoalQuote, firGoalCommit | Native exact private refill, existing individual gear; actual mobile transfer | Original native implementation, 1.48 |
+| 218 | Exact before/after quote rejects stale resources, goals, load and remote access, updates physical movable furniture surface and persists exact ownership | `src/game-core.js` firGoalAccess, firGoalCommit | Native stale/remote/revision/reload; actual mobile stale quote and offline | Original native implementation, 1.48 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

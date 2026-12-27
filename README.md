@@ -1,4 +1,4 @@
-# ABSENT 1.47 · Shelter Register
+# ABSENT 1.48 · Outpost Pack
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -869,3 +869,7 @@ The survivor's actual temporary wraps now have small cloth details attached to t
 ## 1.47 · Shelter Register
 
 The local map, county map and field notes now offer one read-only register of actual known Fir Street shelter addresses, with the current claimed home first. It shows recorded door/window condition, previously searched furniture's known actual stored load, prepared bed, work table, collected untreated rain, actual stove heat and the private fruit shelf. Unsearched furniture and unknown addresses are never revealed. A shelter stays recorded when changing claims; all actual fitting, rest and transfers still require the existing local conditions. The dedicated shelter compass can mark the known entrance approach without claiming or remotely operating it. It replaces the current waypoint, persists in the local save, and clears at arrival.
+
+## 1.48 · Outpost Pack
+
+Any already-searched Fir Street furniture can optionally store only carried ordinary supplies above enabled Pack goals, or refill the same goals from that furniture. Storage starts with heavy scrap and stops at the real furniture limit, accounting for individual stored gear; refill starts with water and stops at actual pack capacity. Unconfigured goals are left alone. The two-direction screen quotes exact pack and furniture loads and each resource before and after. A move requires the original furniture to be physically within reach in a quiet area, and any stock, load or goal change invalidates the quoted batch. The original individual storage actions remain available; movable furniture's actual surface contents update when moved supplies change.
