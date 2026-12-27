@@ -551,3 +551,7 @@ The final seven fifth-expansion models become visible resource illustrations and
 ## 0.74 · Inventory Atlas
 
 Twenty additional item thumbnails are rendered from the game's existing credited models, including tools, gardening gear, first aid, raw water, clothing, food, cooking and storage. They appear on actual owned resource and equipment cards and their details; counts, actions, expiry and condition remain authoritative. The source mapping is in the developer proof directory. This improves inventory recognition without adding or counting new external resources.
+
+## 0.75 · Clear HUD
+
+The survival HUD, action buttons and movement pad now match the new interface styling with quieter translucent surfaces, consistent shapes, preserved large mobile touch targets and visible condition warnings. Empty survival objective lines are suppressed; actual soaked-clothing and exhaustion warnings appear only when relevant. Action indices, raw combat, movement, accessibility and existing compact/standard HUD setting remain unchanged.

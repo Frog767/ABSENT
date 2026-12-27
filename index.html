@@ -248,6 +248,20 @@ body.readable .panel p,body.readable .panel small{color:#f2eee2}
 
 .resource-stack .item-thumb{width:58px;height:58px;object-fit:contain;margin-right:4px}
 .gear h2 .item-thumb{width:58px;height:58px;object-fit:contain;vertical-align:middle;margin-right:8px}
+
+/* Native HUD refinement: same touch targets and action indices, quieter surfaces. */
+#ui .hud{background:linear-gradient(115deg,#091517e0,#102124a8);border:1px solid #70877c70;border-left:2px solid #d5b380;border-radius:6px;box-shadow:0 4px 20px #02080b4a;padding:8px 11px}
+#ui .hud #task[hidden]{display:none}#ui .hud .breath{height:5px;background:#172423e3;border-radius:2px}
+#ui .pause button{position:relative;border-radius:6px;background:#0d1a1ed9;border-color:#81968a6e;min-height:44px;min-width:52px;text-align:center;font:13px/1.2 Atkinson,Arial,sans-serif;box-shadow:0 3px 9px #0004}
+#ui .bar{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#ui .bar button{border-radius:8px;background:#102326d9;border-color:#81948c72;color:#e5e7db;font:14px/1.2 Atkinson,Arial,sans-serif;min-height:46px;box-shadow:0 3px 12px #0005}
+#ui .bar button.primary{background:#d5b380;color:#152527;border-color:#e7c795;font-weight:700}
+#ui .bar #strike{background:#773d34db;border-color:#ad7568a1}#ui .bar #toss{border-color:#8eb5a5;color:#d5e9de;background:#193735d9}
+#ui .bar .spent{opacity:.65}
+#stick{background:radial-gradient(circle,#0d1e20b8 0 40%,#253a38a8 42% 62%,#0d1e20a0 64%);border-color:#cbb99c8b;box-shadow:inset 0 1px 18px #03100fac,0 4px 12px #0004}
+#stick:before,#stick:after{background:#d3c0a539}#nub{background:radial-gradient(circle at 38% 27%,#e5cba2,#a78559);border-color:#f0d9b3;box-shadow:0 2px 10px #0006}
+@media(max-height:500px){#ui .bar button{min-height:44px;font-size:13px}#ui .hud{padding:6px 9px}}
+
 </style></head><body><main aria-label="ABSENT game"><canvas id="world" role="img" aria-label="Visual game world"></canvas><canvas id="fx" aria-hidden="true"></canvas><div id="shade" aria-hidden="true"></div><div id="stick" role="group" aria-label="Movement joystick; use W A S D or arrow keys with a keyboard" hidden><div id="nub" aria-hidden="true"></div></div><div id="ui" class="menu"><section class="brand" aria-live="polite"><h1>ABSENT</h1><p>Loading Blackwater County…</p></section></div></main>
 <script src="vendor/game-libs-v8.js" defer></script>
 <script src="vendor/community-ai-v1.js" defer></script>

@@ -585,3 +585,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.74 Inventory Atlas
 - Extend actual item art to the existing carried gear catalog, from already credited geometry.
 - Preserve all inventory actions, counts, conditions, search and accessibility.
+
+### 0.75 Clear HUD
+- Refine existing mobile HUD visual hierarchy and touch surfaces, no changed combat controls or floating markers.
+- Show only actual survival warnings and preserve standard/compact preference.

@@ -1244,7 +1244,7 @@ function gearLayout(groupCount){return {shell:'gear-shell',groups:[
  {title:'Inventory items',kind:'gear-items',match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+'">'+html+'<div class="choices'+(layout?' grouped':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.74 · INVENTORY ATLAS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+'">'+html+'<div class="choices'+(layout?' grouped':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.75 · CLEAR HUD<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1392,11 +1392,11 @@ function hud(){
  const watch=g.free?(compact?'D':'Day ')+dayNumber()+' · '+time():'Day 0 · '+time()+(g.blindside?' · Blindside':g.infiltrate?' · Hush':g.escape?' · Breakaway':g.night?' · Last Stop':g.stage==4?' · Aftermath':'')
  const hearts='♥'.repeat(g.hp)+'♡'.repeat(3-g.hp)
  const status=compact?hearts+(g.quiet?' · Sneaking':running()?' · Sprint':''):g.name+'   '+hearts+' · '+(g.quiet?'Sneaking':running()?'Sprint':'Walk')
- const warning=g.free&&g.free.fatigue>=85?'Exhausted':''
+ const warning=g.free?[g.free.fatigue>=85?'Exhausted':'',clothingWetness()>=60?'Soaked':''].filter(Boolean).join(' · '):''
  const task=[objective(),warning].filter(Boolean).join(' · '),action=verb(),toast=until>clock?msg:''
  const label=[watch,status,task,action,toast,g.run,g.quiet].join('|')
  if(label!==lastHUD){
-  $('watch').textContent=watch;const taskNode=$('task');if(taskNode.textContent!==task)taskNode.textContent=task;taskNode.hidden=compact&&!task;$('condition').textContent=status
+  $('watch').textContent=watch;const taskNode=$('task');if(taskNode.textContent!==task)taskNode.textContent=task;taskNode.hidden=!!g.free&&!task;$('condition').textContent=status
   $('stance').textContent=g.quiet?'Stand':'Sneak';$('pace').textContent=g.run?'Walk':'Sprint'
   $('verb').textContent=action;$('toast').hidden=!toast;$('toast').textContent=toast
   lastHUD=label
