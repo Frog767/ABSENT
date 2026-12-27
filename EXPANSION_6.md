@@ -336,6 +336,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 241 | Long actions/rest integrate exact real stove expiry into heated then ordinary recovery, separate address and open barriers preserve existing local ownership and ordinary clothing drying | `src/game-core.js` thermalAfter, fieldSlice | Native exact expiry and independent barriers; actual mobile recovery | Original native implementation, 1.56 |
 | 242 | Existing weather report and time quote display actual warm sealed shelter minutes and projected recovery, persisted heat and cold strain without new fuel or legacy changes | `src/game-core.js` nutritionMenu, timePreview | Native exact forecast and reload; actual mobile offline | Original native implementation, 1.56 |
 
+
+| 243 | Actual Signal Hill service hut adds original shallow relay wall locker with one finite fuse, stable independent physical search and saved stock | `src/game-core.js` countyRooms, countyWallLocker, countyRoomFocus | Native actual reach and finite stock; actual mobile search | Original native geometry and implementation, 1.57 |
+| 244 | Actual Mercy Field aid station and Coldwater boathouse add distinct shallow emergency/boathouse wall lockers with real finite dressing and clean water, actual visible depletion | `src/game-core.js` countyRooms, countyWallLocker, countySurfaceItems | Native actual independent reach and saved depletion; actual mobile physical search | Original native geometry and implementation, 1.57 |
+| 245 | Extra fixtures use stable noncolliding search IDs, four-load ordinary storage and known-only room/supply records, preserving existing original fixture IDs, collision and legacy | `src/game-core.js` countyFixtureCapacity, countyRoomRecord, countyRoomFocus | Native exact identity/known stock and legacy; actual mobile offline | Original native implementation, 1.57 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

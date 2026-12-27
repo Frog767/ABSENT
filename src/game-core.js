@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1560-1'
+const ABSENT_BUILD_ID='1570-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1514,7 +1514,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.56 · WARM SHELTER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.57 · WALL LOCKERS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3202,13 +3202,13 @@ const districts=[
 // Each named county site has a concrete, finite original interior in sandbox.
 const countyRooms={
  1:{roofed:true,name:'Orchard packing shed',wall:0x74664b,material:MAT.peelingWood,floor:MAT.wornWood,fixtures:[['Produce crates',{food:2,water:1}],['Tool cupboard',{scrap:1,parts:1}]]},
- 2:{roofed:true,name:'Signal Hill service hut',wall:0x53676a,material:MAT.corrugated,floor:MAT.wornConcrete,fixtures:[['Service desk',{parts:2}],['Drinking station',{water:2,food:1}]]},
+ 2:{roofed:true,name:'Signal Hill service hut',wall:0x53676a,material:MAT.corrugated,floor:MAT.wornConcrete,fixtures:[['Service desk',{parts:2}],['Drinking station',{water:2,food:1}],['Relay wall locker',{parts:1}]],wallLocker:0x546568},
  3:{name:'South Mill workshop',wall:0x655642,material:MAT.boards,floor:MAT.wornWood,fixtures:[['Workshop bench',{scrap:2,parts:1}],['Lunch cabinet',{food:2}]]},
- 4:{roofed:true,name:'Mercy Field aid station',wall:0x8c9590,material:MAT.plaster,floor:MAT.wornTile,fixtures:[['Medicine cabinet',{kits:2}],['Staff table',{water:1,food:1}]]},
+ 4:{roofed:true,name:'Mercy Field aid station',wall:0x8c9590,material:MAT.plaster,floor:MAT.wornTile,fixtures:[['Medicine cabinet',{kits:2}],['Staff table',{water:1,food:1}],['Emergency wall cabinet',{kits:1}]],wallLocker:0x81958c},
  5:{name:'Ash Freight dispatch office',wall:0x6f5847,material:MAT.corrugated,floor:MAT.wornConcrete,fixtures:[['Dispatch counter',{parts:1,scrap:1}],['Freight crate',{food:1,water:2}]]},
  6:{roofed:true,name:'Nine Pines forester hut',wall:0x6a623f,material:MAT.peelingWood,floor:MAT.wornWood,fixtures:[['Ration chest',{food:2,water:1}],['Maintenance rack',{scrap:2}]]},
  7:{name:'Red Hollow caretaker room',wall:0x79584e,material:MAT.plaster,floor:MAT.wornTile,fixtures:[['Pantry shelves',{food:2}],['First-aid drawer',{kits:1,water:1}]]},
- 8:{roofed:true,name:'Coldwater boathouse',wall:0x48636c,material:MAT.boards,floor:MAT.wornWood,fixtures:[['Fishing locker',{scrap:1,parts:1}],['Dry cabinet',{water:2,food:1}]]}
+ 8:{roofed:true,name:'Coldwater boathouse',wall:0x48636c,material:MAT.boards,floor:MAT.wornWood,fixtures:[['Fishing locker',{scrap:1,parts:1}],['Dry cabinet',{water:2,food:1}],['Boathouse wall locker',{water:1}]],wallLocker:0x647b78}
 }
 const cells=new Map()
 let countyGeometryMode=null,countyGeometryOwner=null,countyRoofCutSite=null
@@ -3216,7 +3216,7 @@ function countyRoomAt(site){
  const d=districts[site],r=countyRooms[site]
  if(!d||!r)return null
  const info=cellInfo(d[0]/64,d[1]/64),x=d[0]-Math.sign(info.x-d[0])*10,z=d[1]+13
- return {...r,site,x,z,front:z-4.5,spots:[[x-1.55,z+.75],[x+1.55,z+2.45]]}
+ return {...r,site,x,z,front:z-4.5,spots:[[x-1.55,z+.75],[x+1.55,z+2.45],...(r.wallLocker?[[x+2.22,z-1.3]]:[])]}
 }
 function countyRoomZone(site,x,z,pad=0){
  const r=countyRoomAt(site);return !!r&&Math.abs(r.x-x)<2.5+pad&&Math.abs(r.z-z)<4.5+pad
@@ -3325,10 +3325,10 @@ function observeCountyRoom(){
 function countyRoomRecord(site){
  const r=countyRoomAt(site),known=countyRoomKnown(site)
  if(!r||!known)return (g.free?.countyRumors?.[site]?'Reported shelter · Not explored':'Not explored')+countyRadioSummary(site)
- const stocks=g.free.countyInteriors?.[site]||{},searched=[0,1].filter(i=>Object.hasOwn(stocks,i))
+ const stocks=g.free.countyInteriors?.[site]||{},searched=r.fixtures.map((_,i)=>i).filter(i=>Object.hasOwn(stocks,i))
  const remaining=searched.reduce((n,i)=>n+lootSnapshot(stocks[i]).total,0)
  const d=countyDoorState(r),door=d.broken?'door splintered':d.closed?'door shut':'door open'
- return (r.roofed?'Intact roof':'Damaged roof')+' · '+door+' · '+searched.length+'/2 searched'+(searched.length?' · '+remaining+' known supplies':'')+(searched.some(n=>kitIds(countyGearPlace(site,n)).length)?' · '+searched.reduce((sum,n)=>sum+kitIds(countyGearPlace(site,n)).length,0)+' equipment finds':'')+countyRadioSummary(site)
+ return (r.roofed?'Intact roof':'Damaged roof')+' · '+door+' · '+searched.length+'/'+r.fixtures.length+' searched'+(searched.length?' · '+remaining+' known supplies':'')+(searched.some(n=>kitIds(countyGearPlace(site,n)).length)?' · '+searched.reduce((sum,n)=>sum+kitIds(countyGearPlace(site,n)).length,0)+' equipment finds':'')+countyRadioSummary(site)
 }
 function countyRoomEntrance(site){
  const r=countyRoomAt(site);return r?[r.x,r.front-1.2,'ENTRANCE']:null
@@ -3483,7 +3483,7 @@ function countyRoomFocus(p=g?.p){
  if(!r||!countyRoomZone(site,...p,-.14))return null
  let best=null,range=1.55
  for(const [n,at] of r.spots.entries()){
-  const d=dist(p,at);if(d<range){best={r,n,at,id:100+site*2+n};range=d}
+  const d=dist(p,at);if(d<range){best={r,n,at,id:n<2?100+site*2+n:160+site};range=d}
  }
  return best
 }
@@ -3496,7 +3496,7 @@ function countyInteriorStock(focus){
 }
 // A searched shelf is a real, finite regional cache. It still uses exactly
 // the same resource counters that supply the player's pack and existing loot.
-function countyFixtureCapacity(focus){return focus.n===0?8:6}
+function countyFixtureCapacity(focus){return focus.n===0?8:focus.n===1?6:4}
 function countyStoreLimit(focus,key,stock){
  if(!Object.hasOwn(goods,key))return 0
  const unit=key==='scrap'?2:1
@@ -3567,7 +3567,7 @@ function refreshCountyRoom(site){
  gl.deleteBuffer(tile.model.b);cells.set(key,{i:tile.i,j:tile.j,...fresh})
 }
 function countySurfaceItems(r,n){
- const initial=r.fixtures[n][1],source=g.free.countyInteriors?.[r.site]?.[n]??initial,limit=n===0?8:6
+ const initial=r.fixtures[n][1],source=g.free.countyInteriors?.[r.site]?.[n]??initial,limit=countyFixtureCapacity({n})
  return Object.keys(goods).flatMap(key=>Array(Math.max(0,Math.min(limit,Math.floor(Number(source[key])||0)))).fill(key)).slice(0,limit)
 }
 function countySurface(r,n,x,z,y){
@@ -3584,6 +3584,23 @@ function countySurface(r,n,x,z,y){
    box(a,b,y,.105,.2,.09,0xc7a675)
    for(const side of [-1,1])box(a,b+side*.08,y,.111,.045,.096,0x86928e)
   }else for(let t=0;t<3;t++)box(a,b,y+t*.05,.246,.2,.049,t===1?0x5c554a:0x918572)
+ }
+}
+// Shallow wall-mounted storage occupies only the existing wall's blocked
+ // strip. It adds a new searchable fixture without trapping older saves.
+function countyWallLocker(r,n,a,b){
+ const k=r.wallLocker
+ box(a+.07,b,.73,.10,1.02,1.02,k,MAT.corrugated)
+ for(const z of [b-.46,b+.46]){box(a,z,.72,.24,.07,.98,0x514f49);box(a-.08,z,1.74,.25,.09,.06,0x4d4d46)}
+ box(a,b,.72,.24,.96,.062,k,MAT.wornConcrete)
+ box(a,b,1.15,.24,.96,.062,k,MAT.wornConcrete)
+ box(a,b,1.69,.24,.96,.08,k,MAT.corrugated)
+ for(const [i,key] of countySurfaceItems(r,n).entries()){
+  const z=b+(i-1.5)*.19,x=a-.055,y=1.21
+  if(key==='water')houseItem('water',x,z,y,.125,.125,.27)
+  else if(key==='kits')houseItem('aid',x,z,y,.15,.17,.10)
+  else if(key==='food')cylinder(x,z,y,.067,.14,0xa34a34,7)
+  else box(x,z,y,.13,.14,.085,key==='parts'?0xc7a675:0x817861)
  }
 }
 function drawCountyRoom(r,hard){
@@ -3613,6 +3630,7 @@ function drawCountyRoom(r,hard){
  }
  // Left work surface and right cabinet are the actual collision/search locations.
  for(const [n,[a,b]] of r.spots.entries()){
+  if(n===2){countyWallLocker(r,n,a,b);continue}
   const k=site===4?0x78877f:site===2||site===5?0x47534d:0x725c46
   const h=n===0?.89:1.35
   const fitted=fifthFitted('interiors',countyFurniture[site][n],a,b,.24,1.14,.84,h,0)

@@ -1039,3 +1039,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual existing local stove in sealed house gives finite cold-strain recovery benefit only while physically inside.
 - [x] Exact elapsed heat expiry splits normal and warmed recovery; open barriers and independent address state remain meaningful.
 - [x] Existing weather report and time quote show real warm shelter duration/projection, actual saved heat/strain and legacy preserved.
+
+### 1.57 Wall Lockers
+- [x] Distinct actual reachable Signal Hill relay wall locker with finite fuse and physical shallow original geometry.
+- [x] Distinct actual Mercy Field emergency cabinet and Coldwater boathouse locker with finite site-specific medicine/water and visible contents.
+- [x] Stable extra search IDs, actual separate capacity/known stock and room records, original positions and old fixture identities preserved.

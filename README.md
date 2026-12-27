@@ -1,4 +1,4 @@
-# ABSENT 1.56 · Warm Shelter
+# ABSENT 1.57 · Wall Lockers
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -905,3 +905,7 @@ The field weather panel now offers a read-only three-hour Weather window at thir
 ## 1.56 · Warm Shelter
 
 The existing actual local Fir Street stove can now speed cold-strain recovery while the player is physically inside its own sealed house with both openings shut. Recovery uses only the real remaining heat interval, automatically returning to normal shelter recovery at the exact expiry during longer rests or actions. The two addresses remain independent, and opening either entrance removes the added benefit without inventing heat or fuel. Explicit drying still uses its original separate action and time; ordinary shelter warmth does not dry clothing faster. The weather report and time quote show actual local heat duration and cold-strain recovery, with exact saved state and no legacy change.
+
+## 1.57 · Wall Lockers
+
+Three actual existing county interiors have additional distinct shallow wall-mounted supply fixtures: Signal Hill's relay wall locker, Mercy Field's emergency cabinet and Coldwater's boathouse wall locker. Each occupies the existing wall's blocked strip rather than introducing a new obstacle or moving old saved positions. Each holds only one actual initial ordinary supply relevant to its site, respectively a fuse, dressing and clean water. The new fixtures have their own stable search IDs, finite four-load ordinary capacity, actual visible contents and exact saved stock; original two fixtures keep their identities and resources. Known room records and the supply ledger only include newly searched lockers, and existing local storage and June collection can use these real recorded supplies. No legacy rooms change.
