@@ -61,3 +61,23 @@ export function bundleDrop(){
  for(let i=0;i<43;i++){samples.push(Math.max(0,bag.position.y-.1));world.step(1/60)}
  samples[samples.length-1]=0;return samples;
 }
+
+import {openDB} from 'idb';
+let backupDatabase;
+function backupDB(){
+ if(!backupDatabase)backupDatabase=openDB('absent-blackwater-backups',1,{
+  upgrade(db){if(!db.objectStoreNames.contains('saves'))db.createObjectStore('saves')}
+ }).catch(e=>{backupDatabase=null;throw e});
+ return backupDatabase;
+}
+export async function backupRead(key){
+ const db=await backupDB();return db.get('saves',key);
+}
+export async function backupWrite(key,text,prior){
+ const db=await backupDB(),tx=db.transaction('saves','readwrite'),store=tx.objectStore('saves');
+ const old=await store.get(key);
+ if(old?.current!==text){
+  await store.put({current:text,previous:old?.current||prior||null,at:Date.now()},key);
+ }
+ await tx.done;
+}

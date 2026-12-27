@@ -152,7 +152,7 @@
  .gear h2,.loot h2{font-size:28px;margin:5px 0}
 }
 </style></head><body><canvas id="world"></canvas><canvas id="fx"></canvas><div id="shade"></div><div id="stick" aria-label="Movement joystick" hidden><div id="nub"></div></div><main id="ui"></main>
-<script src="vendor/game-libs-v3.js"></script>
+<script src="vendor/game-libs-v4.js"></script>
 <script src="vendor/field-assets-v1.js"></script>
 <script src="vendor/props-v1.js"></script>
 <script>
@@ -707,7 +707,57 @@ function touchView(){
 }
 
 function read(key=slot){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
-function save(){if(g?.drill)return;try{localStorage.setItem(g.free?wildSlot:slot,JSON.stringify(g))}catch{blocked=true}}
+// LocalStorage remains authoritative and compatible with every older save.
+// IndexedDB mirrors successful checkpoints asynchronously, never replacing
+// an intact save or circumventing a recorded final death.
+let backupQueue=Promise.resolve(),backupFailure=false
+function backupEnabled(){try{return !!globalThis.indexedDB}catch{return false}}
+function validBackup(text,key){
+ if(!text)return null
+ try{
+  const d=JSON.parse(text)
+  if(!d||typeof d.name!=='string'||!Number.isInteger(d.hp)||d.hp<0||d.hp>3||!Array.isArray(d.p)||d.p.length!==2||d.p.some(v=>!Number.isFinite(v))||!!d.free!==(key===wildSlot))return null
+  if(d.free&&(!Number.isFinite(d.free.minutes)||d.free.minutes<0||typeof d.free!=='object'||Array.isArray(d.free)))return null
+  return d
+ }catch{return null}
+}
+function queueBackup(key,text,prior){
+ if(!backupEnabled()||!validBackup(text,key))return
+ backupQueue=backupQueue.then(()=>ABSENTLib.backupWrite(key,text,validBackup(prior,key)?prior:null)).then(()=>{backupFailure=false},()=>{backupFailure=true})
+}
+function save(){
+ if(!g||g.drill)return
+ const key=g.free?wildSlot:slot
+ let prior=null,text
+ try{text=JSON.stringify(g)}catch{blocked=true;return}
+ try{prior=localStorage.getItem(key);localStorage.setItem(key,text)}catch{blocked=true}
+ queueBackup(key,text,prior)
+}
+function backupMenu(){
+ const token=()=>menu()
+ show('pack','<small>Local recovery</small><h2>Save backups</h2><p>Checking a separate local copy of each save…</p>',[['Back',token]])
+ const stillHere=()=>mode==='pack'&&actions[0]===token
+ ;(async()=>{
+  await backupQueue
+  const rows=[['Back',menu]],lines=[]
+  for(const [key,name] of [[wildSlot,'Survival'],[slot,'Story']]){
+   try{
+    let primary=null
+    try{primary=validBackup(localStorage.getItem(key),key)}catch{}
+    const r=await ABSENTLib.backupRead(key),copy=validBackup(r?.current,key)||validBackup(r?.previous,key),raw=validBackup(r?.current,key)?r.current:r?.previous
+    lines.push(name+' · '+(primary?'Active save intact'+(primary.dead?' (final loss)':'') : copy?'Local backup available':'No backup yet'))
+    if(!primary&&copy&&!copy.dead)rows.push(['Restore '+name.toLowerCase()+' backup',()=>show('pack','<small>Recovery · '+name+'</small><h2>Restore local copy?</h2><p>'+safe(copy.name)+' · '+(copy.free?'Day '+(Math.floor(copy.free.minutes/1440)+1):'Story checkpoint')+'<br>Only a missing or unreadable save can be restored. Your other mode stays unchanged.</p>',[
+     ['Cancel',backupMenu],['Restore',()=>{
+      try{
+       if(validBackup(localStorage.getItem(key),key))return backupMenu()
+       localStorage.setItem(key,raw);menu();notice(name+' backup restored')
+      }catch{show('pack','<h2>Restore unavailable</h2><p>This browser is not allowing local writes. The backup was not removed.</p>',[['Back',backupMenu]])}
+     }]] )])
+   }catch{lines.push(name+' · Backup unavailable in this browser')}
+  }
+  if(stillHere())show('pack','<small>Local recovery</small><h2>Save backups</h2><p>'+lines.join('<br>')+'</p><p>Backups remain on this browser or installed app. They are not cloud saves; clearing all site data may erase both copies.'+(backupFailure?' The latest backup could not be written.':'')+'</p>',rows)
+ })()
+}
 function notice(s){msg=s;until=clock+3.6}
 let textureNoise
 // Listener stays at the survivor. Orbit and zoom change the screen, not range.
@@ -915,7 +965,7 @@ function linesFor(t,s){
  }
 }
 let paintAfter=0
-function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.27 · FOUND OBJECTS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.28 · SAFE KEEPING<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -930,7 +980,7 @@ function menu(){
  show('menu','<small>Blackwater County</small><h1>ABSENT</h1><p>Some things never return.</p>',[
  ...(wild&&!wild.dead?[['Continue survival · '+safe(wild.name),()=>{g=wild;play()}]]:[]),
  ...(s&&!s.dead?[['Continue story · '+safe(s.name),()=>{g=s;play()}]]:[]),
- ['New survival',()=>create(true)],['Street drills',practice],['New story',()=>create()],['Controls & settings',settings]])
+ ['New survival',()=>create(true)],['Street drills',practice],['New story',()=>create()],['Controls & settings',settings],...(backupEnabled()?[['Save backups',backupMenu]]:[])])
 }
 function create(free=false){show('setup','<small>Blackwater County</small><h2>'+(free?'Open survival':'Before the rain')+'</h2><label>First name<input id="name" value="Alex" maxlength="16"></label><label>Morning shift<select id="job"><option>Mechanic</option><option>Paramedic</option></select></label><label>Jacket<select id="coat"><option>Ochre</option><option>Sea glass</option><option>Rust</option></select></label>'+(free?'<p>June has the diner. Try Map → 17 Fir St. Close the door and open Pack → House to settle in. Pinch to zoom overhead or tap View for the other camera. Search the town, share supplies or head out alone. After one death Robin can carry on. Your story save stays separate.</p>':'<label>Campaign<select id="diff"><option>Story · Retry after a loss</option><option>Survival · Permanent death and succession</option></select></label>')+'<p>'+(read(free?wildSlot:slot)?'Starting replaces your '+(free?'survival':'story')+' save.':'Progress saves in this browser.')+'</p>',[[free?'Move in':'Start the morning',()=>start(free)],['Back',menu]])}
 function start(free=false){gaitAngle=Math.PI;let job=$('job').selectedIndex;yaw=Math.PI;pitch=.35;facing=yaw;g={name:safe($('name').value).trim()||'Alex',job,coat:$('coat').selectedIndex,hard:free||!!$('diff').selectedIndex,p:job?[8,-6]:[-8,10],e:[3,0],hp:3,kits:job?1:0,parts:job?0:1,loot:[false,false,false,false],stage:0,quiet:false,trust:0,events:[],noise:0,grace:0,t:0,legacy:false,rest:false}

@@ -99,6 +99,18 @@ const server=http.createServer((req,res)=>{
   await p.evaluate(()=>menu());await tap('New story');await tap('Start the morning');await tap('Pick up');
   await p.waitForFunction(()=>voiceHowl?.playing()===true,{},{timeout:20000});
   await tap('Head to the diner');assert.equal(await p.evaluate(()=>voiceHowl),null);
+  // Recovery test runs only in this throwaway browser context; delete a
+  // fixture slot, never user storage. Active saves must not be replaceable.
+  await p.evaluate(async()=>{save();await backupQueue;menu()});
+  await tap('Save backups');await p.getByText(/Survival · Active save intact/).waitFor();
+  assert.equal(await button(/Restore survival backup/).count(),0);
+  const priorStory=await p.evaluate(()=>localStorage.getItem(slot));
+  await p.evaluate(()=>{localStorage.removeItem(wildSlot);menu()});
+  await tap('Save backups');await button('Restore survival backup').waitFor();await tap('Restore survival backup');await tap('Restore');
+  await button(/Continue survival/).waitFor();
+  assert.equal(await p.evaluate(()=>localStorage.getItem(slot)),priorStory);
+  await tap(/Continue survival/);
+  assert.equal((await state()).breakfast,true);
   assert.equal(errors.length,0,errors.join('; '));
   console.log('PASS actual WebGL, mobile touch, simultaneous stance, pack, orientation, view, save/reload and offline Continue',await state());
  }finally{if(b)await b.close();server.close()}

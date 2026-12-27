@@ -1,5 +1,5 @@
-ABSENT optional library bundle v3
-Pinned easystarjs 0.4.4, heap 0.2.6, rbush 4.0.1, quickselect 3.0.0, xstate 5.33.5, OpenSimplex 3.0.0 and Howler 2.2.4, Cannon-es 0.20.0.
+ABSENT optional library bundle v4
+Pinned easystarjs 0.4.4, heap 0.2.6, rbush 4.0.1, quickselect 3.0.0, xstate 5.33.5, OpenSimplex 3.0.0 and Howler 2.2.4, Cannon-es 0.20.0, idb 8.0.4.
 All upstream algorithms retained; bundled/minified for browser use. Heap is a JS port of Python 2.7.2 heapq; no algorithm modifications by ABSENT.
 
 === easystarjs ===
@@ -175,3 +175,11 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+
+=== idb 8.0.4 ===
+ISC License (ISC)
+Copyright (c) 2016, Jake Archibald <jaffathecake@gmail.com>
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.

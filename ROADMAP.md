@@ -374,3 +374,8 @@ Free Standard UAL2 Quaternius animation samples, Poly Haven 64×64 forest-floor 
 ## 0.27 · Found Objects
 
 Use free Kenney Furniture, Food and Nature meshes, converted offline with glTF Transform 4.5.1 into the original renderer. Only selected radio, pear and rocks are rendered; landmarks/collision are preserved. Cannon-es 0.20.0 fixed-step visual bundle drop groundwork for movable objects; saved bundle position and inventory stay deterministic. Local compact offline assets, provenance and reconstruction source included.
+
+
+## 0.28 · Safe Keeping
+
+idb 8.0.4 provides per-mode local backup transactions, a previous fallback and a missing/corrupt-save recovery menu. The original localStorage slots are authoritative, and an intact save or recorded final loss cannot be overwritten. Both modes independently recover without touching the other. Local browser storage can still be evicted or cleared; cloud sync is not implemented.

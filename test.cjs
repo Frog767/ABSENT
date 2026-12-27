@@ -7,7 +7,7 @@ const spoken=[]
 ctx.SpeechSynthesisUtterance=class{constructor(text){if(!text)throw Error('empty speech');this.text=text}}
 ctx.window.speechSynthesis={getVoices:()=>[{name:'Samantha',lang:'en-US'},{name:'Daniel',lang:'en-US'}],speak:u=>spoken.push(u),cancel:noop}
 vm.createContext(ctx)
-vm.runInContext(fs.readFileSync('vendor/game-libs-v3.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/game-libs-v4.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/field-assets-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/props-v1.js','utf8'),ctx)
 vm.runInContext(src,ctx)
@@ -2413,3 +2413,16 @@ run(`{
  menu()
 }`)
 console.log('Found Objects: imported meshes, fixed-step physics sample, bundle accounting and save passed')
+
+run(`{
+ const story=JSON.stringify(read())
+ create(true);start(true)
+ const raw=JSON.stringify(g)
+ if(!validBackup(raw,wildSlot)||validBackup(raw,slot)||validBackup('bad',wildSlot)||validBackup('null',wildSlot))throw Error('validate backup')
+ if(validBackup(JSON.stringify({...g,p:[0,null]}),wildSlot))throw Error('invalid coordinates')
+ if(backupEnabled())throw Error('VM should not create database')
+ save();menu();actions[0]()
+ if(g.name!==JSON.parse(raw).name||JSON.stringify(read())!==story)throw Error('save compatibility')
+ menu()
+}`)
+console.log('Safe Keeping: mode separation, malformed snapshots and canonical legacy save passed')
