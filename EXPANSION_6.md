@@ -199,6 +199,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 149 | Completing real daily care resets that resident's actual consecutive missed streak without repeating the morning work or rewriting existing breakfast records | `src/game-core.js` residentCareGift, existing resident ledgers | Native streak rescue and no second work/morning record mutation; mobile actual shortage and reset | Original native implementation, 1.27 |
 | 150 | Roster and physical specialist menus link to actual care, with bounded separate receipts, saved state and unchanged legacy rules | `src/game-core.js` residentCareRows, communityMenu, medicalSupport, mechanicSupport | Native real receipts and save, actual mobile receipt and offline reload | Original native implementation, 1.27 |
 
+| 151 | Existing Mercy Field contact Inez can accept a real trust-based two-visit invitation after finite diner berth construction, with delayed 120-minute arrival | `src/game-core.js` countyContactTalk, pantrySupport, fieldSlice | Native actual trust/berth/arrival; mobile physical contact and invitation | Original native implementation, 1.28 |
+| 152 | Sixth resident consumes actual shared breakfast after existing residents, contributes to forecast and alarm, has real missed streak, late care and departure | `src/game-core.js` inezBreakfast, tableOrder, alarm, residentCareMenu | Native exact six-person ordered accounting; actual mobile six-person forecast | Original native implementation, 1.28 |
+| 153 | Assigned fully fed Inez moves one actual oldest eligible item from shared fresh shelf to shared powered cold cabinet, with capacity and privacy checks, no free food or heat | `src/game-core.js` inezPlan, inezWork | Native one real item identity, power/private rejection and no double shift; actual mobile transfer | Original native implementation, 1.28 |
+| 154 | Actual diner berth and resident visual, pantry work/rest/leave/care interface and bounded saved shift records plus community dashboard/contacts integration | `src/game-core.js` pantrySupport, inezAtHome, inezNote | Native actor, saved ownership and legacy; actual mobile records and offline | Original native implementation, 1.28 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

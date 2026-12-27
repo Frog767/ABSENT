@@ -889,3 +889,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Finite one-portion handovers from the carried pack, real time and no duplicate donation.
 - [x] Complete daily care resets actual consecutive shortage streak, without replaying work or rewriting morning record.
 - [x] Actual separate bounded care receipts and integrated resident support links with saved state.
+
+### 1.28 Pantry Keeper
+- [x] Existing rare Inez contact, two-step trust and finite actual berth with delayed arrival.
+- [x] Sixth resident's real breakfast, order, forecast, late care and departure.
+- [x] One actual oldest shared fresh-item transfer to a shared powered cold cabinet; respects privacy and capacity.
+- [x] Physical berth and actor, actual shift records, support controls and saved ownership.

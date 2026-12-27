@@ -1,4 +1,4 @@
-# ABSENT 1.27 · Late Care
+# ABSENT 1.28 · Pantry Keeper
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -789,3 +789,7 @@ At either an actual powered shelter stove or the fitted Red Pine kitchen, seal o
 ## 1.27 · Late Care
 
 If a resident actually missed part of today's morning breakfast but is still living with the community, you can bring the missing meal or bottle from your carried supplies. Len and Dee are managed from the community roster; Rhea and Noel from their clinic and garage support menus. You must be physically within reach of the actual local resident and safe from nearby infected. Each handover consumes one real carried ration and five game minutes. Partial help does not erase the shortage streak; completing both daily needs resets that resident's consecutive shortage count without repeating their morning work, changing the original breakfast record or generating any resource. A bounded record of actual late-care receipts is stored separately. The existing departure after four incomplete breakfasts and legacy survival remain unchanged.
+
+## 1.28 · Pantry Keeper
+
+Inez, the existing rare Mercy Field contact, can now join the community after two real acts of trust, a finite spare pantry berth at the diner (two scrap, two cloth and thirty game minutes), and a second in-person invitation within the agreed three-day window. She travels for 120 game minutes and becomes a sixth resident only when she arrives. Inez eats after the existing residents, using one actual shared meal and water; four incomplete breakfasts cause departure unless the player completes the day's care in time. When fed and assigned, she transfers one real oldest eligible item from the shared fresh shelf to the shared cold cabinet if space and at least fifteen minutes of current generator power remain. Private chilled food is never touched. She creates no food or fuel, and the actual item's identity and expiry are preserved. The diner contains her visible berth and resident, with rest/leave/care controls, actual pantry shift records, breakfast and arrival forecasts. Legacy survival remains unchanged.
