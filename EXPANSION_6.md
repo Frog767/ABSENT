@@ -83,6 +83,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 59 | Textured gravel and leaf/grass roadside verges alongside county roads soften unbroken ground transitions while keeping crossings open | `src/game-core.js` buildCell | Native same obstacle lists and all nine parking points, actual mobile district scene | Original native geometry using previously credited surfaces, 1.01 |
 | 60 | Shared resource-stack capacity numbers remain single-line on narrow touch views, with room for adjacent explanatory labels | `index.html` resource-stack styles | Actual mobile trunk capacity visual and bounds | Original native UI, 1.01 |
 
+| 61 | Two original procedurally generated deciduous cutout sprites with individually shaded small leaf clusters and branch silhouettes, packed in previously unused atlas pixels | `tools/foliage/build-town-foliage.py`, `vendor/fifth-world-surfaces-v1.png` | Pixel-exact preservation proof for previous texture/pine cells, both distinct alpha sprites and actual WebGL texture load | Original native procedural artwork, 1.02 |
+| 62 | All 241 central town trees use grounded textured conifer/broadleaf foliage instead of angular placeholder clusters, preserving placement and downstream RNG | `src/game-core.js` town tree generation, oakSprite, pineSprite | Native exact count/seed, combined static vertices 226605 → 147300; actual mobile portrait/landscape visual tests | Original native implementation, existing pine art and new original oak sprites, 1.02 |
+| 63 | Separate static town tree draw range uses the same existing foreground terrain cutaway as county foliage rather than obstructing the player with uncutted canopy | `src/game-core.js` townGrove, backdrop | Actual WebGL porch street scene, landscape and existing combat/camera regression | Original native implementation, 1.02 |
+| 64 | Sandbox orchard rows use leafy tree silhouettes while retaining their exact previous collision layout and original legacy geometry | `src/game-core.js` buildCell | Native exact all-nine-district obstacle comparison and actual mobile Orchard travel/offline | Original native implementation, 1.02 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

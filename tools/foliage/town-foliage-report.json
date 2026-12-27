@@ -1,0 +1,44 @@
+{
+  "originalCreator": "ABSENT native procedural foliage",
+  "oldAtlasSHA256": "57032450fe506b1590e40bb69a22eb1d168dedb5baa9d14f2af0204ffe20c1b5",
+  "newAtlasSHA256": "0c710f5cd71267d3f54be550ccf8f0aeee8c71e1f2933301c2a2379712d39dfd",
+  "oldMaterialAndPinePixelsUnchanged": true,
+  "sprites": [
+    {
+      "cell": [
+        0,
+        384,
+        256,
+        128
+      ],
+      "seed": 24101,
+      "size": [
+        133,
+        122
+      ],
+      "sha256": "2cc42e6683ee8e3981773bbf7ac971737d2d35d4e65670189d237229cd74a4c6",
+      "alphaRange": [
+        0,
+        255
+      ]
+    },
+    {
+      "cell": [
+        256,
+        384,
+        256,
+        128
+      ],
+      "seed": 88143,
+      "size": [
+        144,
+        122
+      ],
+      "sha256": "fbeda2c1a3241f6af8c397c4727d3945d26438febc92367e23e9f18dc72de012",
+      "alphaRange": [
+        0,
+        255
+      ]
+    }
+  ]
+}

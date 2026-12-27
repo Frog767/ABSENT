@@ -733,3 +733,10 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Replace angular county conifer canopies with textured existing cutouts, preserving physical obstacles.
 - [x] Two textured verge transitions alongside county roads; leave crossings open.
 - [x] Responsive single-line resource capacity count.
+
+
+### 1.02 Town Canopy
+- [x] Original green/autumn broadleaf alpha cutouts in unused existing atlas cells.
+- [x] Replace angular central town trees with grounded textured foliage; retain deterministic layout.
+- [x] Separate town tree draw range uses existing foreground cutaway and reduces visible occlusion.
+- [x] Sandbox orchard rows use broadleaf cutouts at original solid footprints.

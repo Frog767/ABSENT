@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1010-1'
+const ABSENT_BUILD_ID='1020-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -135,6 +135,14 @@ void main(){
   vec4 needle=texture2D(fifthSurfaceTexture,(origin+vec2(.5)+uvSprite*vec2(255.,511.))/vec2(1024.,512.));
   if(needle.a<.42)discard;
   base=needle.rgb*mix(vec3(.79,.885,.95),vec3(.51,.54,.72),dusk)*(.93+.08*grain);
+
+ }else if(surfaceKind>57.5&&surfaceKind<59.5){
+  if(fifthAtlasReady<.5)discard;
+  vec2 origin=vec2(floor(surfaceKind-57.5)*256.,384.);
+  vec2 uvSprite=vec2(color.g,1.-color.b);
+  vec4 leaf=texture2D(fifthSurfaceTexture,(origin+vec2(.5)+uvSprite*vec2(255.,127.))/vec2(1024.,512.));
+  if(leaf.a<.34)discard;
+  base=leaf.rgb*mix(vec3(.83,.90,.96),vec3(.52,.55,.68),dusk)*(.94+.07*grain);
  }
  vec2 b=abs(p)-8.;
  float wall=max(abs(b.x),abs(b.y));
@@ -372,12 +380,17 @@ function fifthFitted(group,name,x,z,y,w,d,h,angle=0){
 }
 // Alpha-cutout crossed foliage uses the existing interleaved position/color
 // layout: G/B hold local UV only for the two explicit sprite material tags.
-function pineSprite(x,z,h,angle,variant){
- const tag=56+(variant%2),width=h*(variant%2?.55:.43)
+function foliageBillboard(x,z,h,angle,tag,width){
  const push=(p,u,vv)=>{const red=tag*4+.5;if(cursor<0){v.push(p[0],p[1],p[2],red,u,vv);return}if(cursor+6>terrain.length){const grown=new Float32Array(terrain.length*2);grown.set(terrain);terrain=grown}terrain[cursor++]=p[0];terrain[cursor++]=p[1];terrain[cursor++]=p[2];terrain[cursor++]=red;terrain[cursor++]=u;terrain[cursor++]=vv}
  for(const a of [angle,angle+Math.PI/2]){const dx=Math.cos(a)*width/2,dz=Math.sin(a)*width/2,A=[x-dx,z-dz,.01],B=[x+dx,z+dz,.01],C=[x+dx,z+dz,h],D=[x-dx,z-dz,h];push(A,0,0);push(B,1,0);push(C,1,1);push(A,0,0);push(C,1,1);push(D,0,1)}
- // Trunk remains visible and spatially grounded before the cutout texture arrives.
+}
+function pineSprite(x,z,h,angle,variant){
+ foliageBillboard(x,z,h,angle,56+(variant%2),h*(variant%2?.55:.43))
  cylinder(x,z,.02,.10,h*.76,0x433c2e,6,.04)
+}
+function oakSprite(x,z,h,angle,variant){
+ foliageBillboard(x,z,h,angle,58+(variant%2),h*1.94)
+ cylinder(x,z,.02,.17,h*.53,0x493c30,7,.045)
 }
 function importedTree(name,x,z,h,angle=0){
  const model=ABSENTTrees[name],pts=ABSENTLib.modelVertices(model.v,x,z,0,h,angle)
@@ -503,7 +516,7 @@ for(let j=0;j<8;j++)slab(rand()*5.5-2.75,i+rand(),.125,.05+rand()*.4,.02+rand()*
 for(let a of [-1,1])for(let j=-2;j<3;j++)slab(j*.85,3.65*a,.14,.4,1,0xa1aba3)
 }
 
-const firTrees=[]
+const firTrees=[],townTrees=[],townFoliageCounts={pine:0,oak:0}
 for(let i=0;i<435;i++){
  const treeStart=v.length
  let x=rand()*60-30,z=rand()*60-30
@@ -528,12 +541,13 @@ for(let i=0;i<435;i++){
  beam([x,z,h*.38],[l,m,y],.055,0x4a3529)
  cone(l,m,y,h*.16,h*.165,j%2?0x996536:0xaa4f23,7);cone(l,m,y,h*.16,-h*.126,0x76442a,7)
  }}
- if(!(x< -14.5&&Math.abs(z)<14.6)&&isPine&&i%3!==0){v.length=treeStart;pineSprite(x,z,h,i*2.39996,i%2)}else if(!(x< -14.5&&Math.abs(z)<14.6)&&(Math.max(Math.abs(x),Math.abs(z))<23||i%13===0||i%4===0)){
-  v.length=treeStart
-  const kind=isPine?'pine':'oak',name=(Math.max(Math.abs(x),Math.abs(z))<22&&i%2===0)||i%13===0?kind+(i%2?'A':'B'):kind+'Far'
-  importedTree(name,x,z,h,i*2.39996)
- }
- if(x< -14.5&&Math.abs(z)<14.6)firTrees.push(...v.splice(treeStart))
+ // Retain the random draws above so every downstream placement stays
+ // identical. Only the rendered canopy and its dedicated draw range change.
+ v.length=treeStart
+ if(isPine){townFoliageCounts.pine++;pineSprite(x,z,h,i*2.39996,i%2)}
+ else{townFoliageCounts.oak++;oakSprite(x,z,h,i*2.39996,i%2)}
+ const destination=x< -14.5&&Math.abs(z)<14.6?firTrees:townTrees
+ destination.push(...v.splice(treeStart))
 }
 for(let [x,z] of [[-3.5,-4],[3.5,4],[-3.5,12],[3.5,-12]]){
 box(x,z,.1,.11,.11,4.4,0x233538);box(x-Math.sign(x)*.6,z,4.44,1.3,.1,.12,0x384447);let a=x-Math.sign(x)*1.18;box(a,z,4.35,.48,.35,.12,0xffcf80);lights.push([a,z,4.34])}
@@ -744,7 +758,7 @@ let land=(()=>{
  v=[];cursor=-1
  return {b,n:split.data.length/6,ranges:split.ranges,base:split.base,after:split.after}
 })()
-v=firTrees;const oldGrove=mesh()
+v=firTrees;const oldGrove=mesh();v=townTrees;const townGrove=mesh()
 const buildings=sites.map(([x,z,name,k],idx)=>{
 box(x,z,.21,6.1,6.1,3.3,0x899185,[MAT.dinerBrick,MAT.clinicCrack,MAT.brickPatch,MAT.weatheredBlue][idx])
 for(let i=-2;i<=2;i++){for(let t=0;t<2;t++){let part=(a,b,y,w,d,h,col)=>t?box(x+b,z+a,y,d,w,h,col):box(x+a,z+b,y,w,d,h,col)
@@ -1347,7 +1361,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.01 · FOREST VERGE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.02 · TOWN CANOPY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2780,7 +2794,7 @@ function backdrop(m){
  // The southern tree line projects over Fir Street in isometric view.
  // Give it the same foreground cutaway as the surrounding county canopy.
  gl.uniform1f(loc('scenery'),g?.free&&cx< -15&&cz>1?2:1)
- if(Math.abs(cx)<90&&Math.abs(cz)<90){drawLand(m);if(home||vehicleSite()===0)draw(titleSedan);if(!g?.free)draw(oldGrove)}
+ if(Math.abs(cx)<90&&Math.abs(cz)<90){drawLand(m);if(home||vehicleSite()===0)draw(titleSedan);gl.uniform1f(loc('scenery'),2);draw(townGrove);if(!g?.free)draw(oldGrove)}
  gl.uniform1f(loc('scenery'),2)
  for(let tile of cells.values())if(Math.abs(tile.i*64-cx)<82&&Math.abs(tile.j*64-cz)<82&&visible(tile.i*64,tile.j*64,51))draw(tile.model)
  gl.uniform1f(loc('scenery'),0)
@@ -3495,7 +3509,7 @@ function buildCell(i,j){
  for(let k of [-1,1])box(x+k*2.4,z-3,3.67,1.3,.32,.12,0xffcc75)
  }
  if(kind===0){
- for(let n=-3;n<=3;n++){cylinder(x+n*2,Z+18,0,.11,2,0x523925,6);cone(x+n*2,Z+18,1,1.35,2.2,0x605428);hard(x+n*2,Z+18,.3,.3)}
+ for(let n=-3;n<=3;n++){if(isCountySandbox())oakSprite(x+n*2,Z+18,3.2,n*2.39996,(n+3)%2);else{cylinder(x+n*2,Z+18,0,.11,2,0x523925,6);cone(x+n*2,Z+18,1,1.35,2.2,0x605428)}hard(x+n*2,Z+18,.3,.3)}
  }else if(kind===1){
  for(let a of [-3,3])for(let b of [2,7]){box(x+a,z+b,0,.2,.2,3.3,0x544432);hard(x+a,z+b,.2,.2)}
  box(x,z+4.5,3.3,7,6,.17,0x763e30)
