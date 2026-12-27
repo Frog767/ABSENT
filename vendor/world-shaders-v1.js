@@ -28,7 +28,7 @@ uniform float fenceMaskReady;
 uniform float polyAtlasReady,fourthAtlasReady,fifthAtlasReady;
 uniform float atmosphereQuality;
 uniform vec2 visualAid;
-uniform float compactSolidCutaway,countyGroundTransition;
+uniform float compactSolidCutaway,countyGroundTransition,countyTreeCutaway;
 uniform vec2 feet[4];
 uniform vec4 sightline;
 uniform vec3 seasonMist,seasonSky;
@@ -66,7 +66,19 @@ void main(){
  // The chase boom reaches seven metres. A fixed five-metre cut left the
  // far wall of the mill between the lens and the player at wide zoom.
  if(eye.w>0. && scenery>.5 && depth<eye.w-.46 && h>.32 && length(p-hero)<max(5.,eye.w+1.))discard;
- if(eye.w==0. && scenery>1.5 && scenery<2.5 && h>.26){
+ bool trunk=surfaceKind>62.5&&surfaceKind<63.5;
+ bool countyTrunk=countyTreeCutaway>.5&&trunk&&eye.w==0.&&scenery>1.5&&scenery<2.5&&mirror<.5;
+ if(countyTrunk){
+  // Keep an entire foreground trunk legible as a faint, rooted silhouette
+  // instead of leaving a hard stump below a screen-space cut.
+  vec2 rel=p-hero;
+  float front=dot(rel,eye.yx),side=abs(dot(rel,vec2(eye.x,-eye.y)));
+  float width=compactSolidCutaway>.5?1.28:1.75;
+  float reachDepth=compactSolidCutaway>.5?6.4:8.;
+  float cover=smoothstep(.16,.45,front)*(1.-smoothstep(reachDepth-1.5,reachDepth,front))*(1.-smoothstep(width*.45,width,side));
+  if(hash(floor(gl_FragCoord.xy))>1.-.91*cover)discard;
+ }
+ if(eye.w==0. && scenery>1.5 && scenery<2.5 && h>.26&&!countyTrunk){
   // Only cut foreground terrain. Project in world units so pinching or
   // rotating the phone cannot shift the clearing away from the survivor.
   vec2 rel=p-hero;
@@ -333,5 +345,5 @@ void main(){
  gl_FragColor=vec4(mirror<.5?readableGrade(grade):grade,opacity);
 }`})
 
-const ABSENT_SHADER_BUILD="2170-1"
+const ABSENT_SHADER_BUILD="2180-1"
 //# sourceMappingURL=../tools/toolchain/world-shaders-v1.js.map

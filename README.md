@@ -1,4 +1,4 @@
-# ABSENT 2.17 · Quiet Morning
+# ABSENT 2.18 · Through the Trees
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1190,3 +1190,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.17 · Quiet Morning
 
 - June now pauses, turns smoothly, walks a short clear strip beside the diner counter and occasionally reaches toward it instead of pacing through furniture. Her off-site trips, survival decisions, trade and existing story mode remain unchanged.
+
+## 2.18 · Through the Trees
+
+- Foreground pine and oak trunks now fade as rooted silhouettes in the county isometric camera instead of being sliced into isolated stumps. The balanced and wide camera settings remain separate, original story/third-person views and the actual trees’ geometry and collision are unchanged.

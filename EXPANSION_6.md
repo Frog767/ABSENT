@@ -580,6 +580,8 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 411 | Actual June diner home route stays in a verified clear counter strip, pauses, turns smoothly and matches walk stride to distance rather than pacing through booths | `src/game-core.js` | Native sampled path and actual mobile resident pose | Original native implementation, 2.17 |
 | 412 | Actual relaxed countertop idle gesture retargeted to June’s original arm rig, with eased start/end and unchanged combat, survival and story | `src/actor-render.js` | Native rig endpoints and actual mobile resident scene | Original native implementation, 2.17 |
 
+| 413 | Actual rooted foreground tree-trunk fade across the isometric survivor reveal, not a sliced stump; original geometry/collision and other cameras preserved | `src/world-shaders.js`, `src/game-core.js` | Native vertex geometry and actual mobile old/new raster and scene | Original native implementation, 2.18 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

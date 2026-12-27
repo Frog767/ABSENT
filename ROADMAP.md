@@ -1331,3 +1331,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 2.17 Quiet Morning
 - [x] Actual home resident visual route with real collision checks, smooth pauses/turns and distance-linked stride.
 - [x] Actual contained countertop idle motion using the original inverse-kinematics rig, no change to simulation.
+
+### 2.18 Through the Trees
+- [x] Actual isometric whole-trunk reveal with separate balanced/wide ranges and unchanged root geometry/collision.
