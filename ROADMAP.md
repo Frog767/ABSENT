@@ -552,3 +552,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.66 Morning Harvest
 - Optional direct garden breakfast connects genuine ripe crop stock and the shared table.
 - Existing default unchanged; exact crop deadline, portion and water use, no unnecessary preservation before meals.
+
+### 0.67 Irrigation Duty
+- Link existing finite irrigation catch to real manual and self-directed resident garden work.
+- Preserve clean bottle reserve and existing watering stages; no duplicated rain catch.

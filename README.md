@@ -519,3 +519,7 @@ Harvest ripe greens directly to Red Pine's fresh shelf, or share greens carried 
 ## 0.66 · Morning Harvest
 
 An optional garden breakfast agreement lets residents use two already-ripe portions directly from Red Pine's growing tray if the fresh shelf cannot supply a full meal, before opening a tin. It consumes actual crop portions and an actual bottle, respects the crop's original spoilage cut and does not require scrap. When enabled, June's optional preservation takes place after resident breakfasts and their morning work instead of first. The forecast separates actual shelf and ripe-tray meals without assuming future ripening. The old manual garden and original preservation ordering remain the default for existing saves.
+
+## 0.67 · Irrigation Duty
+
+Len's manual garden or optional self-directed watering job now takes one actual captured irrigation portion from the installed garden rain bucket before spending a clean shared bottle. This shares the identical saved finite catch with the watering-can interface; no water is duplicated and the clean-water reserve remains intact. If the bucket is empty or not installed, the original surplus-clean-bottle rule applies. A full actual breakfast is still needed, and a watered tray cannot be watered again in the same stage. The shift log records the rain-catch source and clean-water usage stays exact.

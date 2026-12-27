@@ -1164,7 +1164,7 @@ function ensureNotebook(back){
  show('journal','<small>Field notebook</small><h2>Local field notes</h2><p id="nbLoading">Opening local notebook…</p>',[['Back',fieldNotes]])
  return false
 }
-function show(m,html,buttons=[],after=''){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.66 · MORNING HARVEST<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.67 · IRRIGATION DUTY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -5703,7 +5703,7 @@ function gardenWaterMenu(){
   const bed=b.bed;if(!gardenAccess()||!bed?.crop||bed.due||!b.gardenWater?.hose||b.store.water<=1)return gardenWaterMenu()
   b.store.water--;wetBed(true,'The garden hose watered the ');save();gardenWaterMenu()
  }:null])
- show('gear','<small>Red Pine · Irrigation</small><h2>Garden water</h2><p>Rain catch: '+(w.bucket?(w.caught||0)+'/2':'Not fitted')+' · Can: '+(can?(can.water||0)+'/2':'Find one at the Orchard')+' · Hose: '+(w.hose?'Fitted':'Not fitted')+'</p><p>Captured rain in this bucket is irrigation only. A hose uses spare shared locker water and always keeps the last bottle. The original tray and bottle watering remain available.</p>',rows)
+ show('gear','<small>Red Pine · Irrigation</small><h2>Garden water</h2><p>Rain catch: '+(w.bucket?(w.caught||0)+'/2':'Not fitted')+' · Can: '+(can?(can.water||0)+'/2':'Find one at the Orchard')+' · Hose: '+(w.hose?'Fitted':'Not fitted')+'</p><p>Captured rain in this bucket is irrigation only. Len uses one captured portion first when assigned to water a dry tray. A hose uses spare shared locker water and always keeps the last bottle. The original tray and bottle watering remain available.</p>',rows)
 }
 function harvestCarry(place='pack'){
  const b=g.free,r=b.bed;if(!gardenAccess()||!r?.portions)return kitchen()
@@ -6337,6 +6337,8 @@ function residentStatus(b){
 }
 function optionalWorkReserve(b,key){const n=b.workReserves?.[key];return Number.isInteger(n)?Math.max(1,Math.min(5,n)):1}
 function spareWorkStock(b,key){return (b.store?.[key]||0)>optionalWorkReserve(b,key)}
+function irrigationAvailable(b){return !!b.gardenWater?.bucket&&b.gardenWater.caught>0}
+function residentWaterAvailable(b){return irrigationAvailable(b)||spareWorkStock(b,'water')}
 function workReserveMenu(){
  const b=g.free,at=()=>nearby()===0&&shelterQuiet(),rows=[['Back to community',communityMenu]]
  for(const key of ['water','scrap'])for(const step of [-1,1]){const n=optionalWorkReserve(b,key),next=n+step;rows.push([(step<0?'Lower ':'Raise ')+goods[key].toLowerCase()+' reserve'+(next>=1&&next<=5?' · '+next:''),at()&&next>=1&&next<=5?()=>{if(!at()||g.free!==b)return;const value=Math.max(1,Math.min(5,optionalWorkReserve(b,key)+step));b.workReserves??={};b.workReserves[key]=value;fieldLog('Optional work reserve · '+goods[key].toLowerCase()+' '+value+'.');save();workReserveMenu()}:null])}
@@ -6405,7 +6407,7 @@ function residentMorning(){
  if(l.auto&&typeof ABSENTCommunity==='object'){
   const facts={fed:true,watchPost:!!b.security,condition:b.security?.condition,
    repairable:!!b.security&&b.security.condition<3&&spareWorkStock(b,'scrap'),
-   plantable:!!r&&!r.crop,waterable:!!r?.crop&&!r.due&&spareWorkStock(b,'water'),
+   plantable:!!r&&!r.crop,waterable:!!r?.crop&&!r.due&&residentWaterAvailable(b),
    preservable:!!r?.crop&&r.portions>=2&&spareWorkStock(b,'scrap')}
   try{
    const planned=ABSENTCommunity.planResidentDuty(facts)
@@ -6422,8 +6424,8 @@ function residentMorning(){
  if(!r||job===null&&!l.work)return
  if(job==='plant'||job===null&&!r.crop){
   r.crop='cress';r.stage=0;l.done='Planted cress'
- }else if(job==='water'||job===null&&!r.due&&spareWorkStock(b,'water')){
-  s.water--;r.due=b.minutes+seeds[r.crop].interval;l.done='Watered '+seeds[r.crop].name.toLowerCase()
+ }else if(job==='water'||job===null&&!r.due&&residentWaterAvailable(b)){
+  const fromCatch=irrigationAvailable(b);if(fromCatch)b.gardenWater.caught--;else s.water--;r.due=b.minutes+seeds[r.crop].interval;l.done='Watered '+seeds[r.crop].name.toLowerCase()+(fromCatch?' from rain catch':'')
  }else if(job==='preserve'||job===null&&r.portions>=2&&spareWorkStock(b,'scrap')){
   s.scrap--;r.portions-=2;s.food++;l.done='Sealed one tin'
   if(!r.portions)clearBed()
@@ -6510,7 +6512,7 @@ function communityMenu(){
   }:null])
  }
  rows.push(['Breakfast forecast',tableForecastMenu],['Spare cot · '+(b.dee?.arrives?'Dee en route':b.dee?'Dee at home':b.deeCot?'Ready':'Not fitted'),deeMenu],[mapText('history'),resourceHistoryMenu],['Resident shift notes',shiftNotesMenu],['Optional work reserves',workReserveMenu])
- show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2><p>'+runStatus(b)+'<br>'+rationStatus(b)+'</p><p>'+residentStatus(b)+(l?'<br>Assignment · '+(l.auto?'Self-directed':l.maintenance?'Maintenance':l.guard?'Perimeter watch':l.work?'Garden':'Rest')+(l.restRota?'<br>Rest rota · '+residentWorkStreak(l)+'/2 completed shifts'+(residentWorkStreak(l)>=2?' · Next full breakfast is followed by scheduled rest':''):'')+(l.maintenance&&!l.auto&&!(l.restRota&&residentWorkStreak(l)>=2)?'<br>Next maintenance, if breakfast is complete: '+safe(maintenancePlan(b).label):'')+'<br>One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using a spare bottle, or seal two ripe portions using spare scrap. One job per day; respects the optional work reserve floors. The optional rest rota schedules one rest day after two completed work shifts; breakfast is still owed and no other job occurs that morning. Incomplete breakfast or an idle day resets the streak. Maintenance is optional: clean a nearly clogged filter, repair the reinforced fence using one spare locker scrap, or clear a sufficiently full refuse station, in that order. It never also grants a watch or garden job. Self-directed work is optional: Len chooses among watch, garden and rest, prioritising a damaged perimeter or ripe food. It spends no extra breakfast; disabling it restores his manual assignment. Four incomplete breakfasts in a row cause him to leave, with a warning after the third.':'<br>Help Len at Coldwater, then offer him a spare bed.')+'</p><p>'+deeStatus(b)+'</p><p>Locker · '+inventory(b.store)+'<br>Fresh meals at next 08:00 · '+freshMeals(nextBreakfast())+'</p>',rows)
+ show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2><p>'+runStatus(b)+'<br>'+rationStatus(b)+'</p><p>'+residentStatus(b)+(l?'<br>Assignment · '+(l.auto?'Self-directed':l.maintenance?'Maintenance':l.guard?'Perimeter watch':l.work?'Garden':'Rest')+(l.restRota?'<br>Rest rota · '+residentWorkStreak(l)+'/2 completed shifts'+(residentWorkStreak(l)>=2?' · Next full breakfast is followed by scheduled rest':''):'')+(l.maintenance&&!l.auto&&!(l.restRota&&residentWorkStreak(l)>=2)?'<br>Next maintenance, if breakfast is complete: '+safe(maintenancePlan(b).label):'')+'<br>One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using one captured irrigation portion (or a spare clean bottle), or seal two ripe portions using spare scrap. One job per day; respects the optional work reserve floors. The optional rest rota schedules one rest day after two completed work shifts; breakfast is still owed and no other job occurs that morning. Incomplete breakfast or an idle day resets the streak. Maintenance is optional: clean a nearly clogged filter, repair the reinforced fence using one spare locker scrap, or clear a sufficiently full refuse station, in that order. It never also grants a watch or garden job. Self-directed work is optional: Len chooses among watch, garden and rest, prioritising a damaged perimeter or ripe food. It spends no extra breakfast; disabling it restores his manual assignment. Four incomplete breakfasts in a row cause him to leave, with a warning after the third.':'<br>Help Len at Coldwater, then offer him a spare bed.')+'</p><p>'+deeStatus(b)+'</p><p>Locker · '+inventory(b.store)+'<br>Fresh meals at next 08:00 · '+freshMeals(nextBreakfast())+'</p>',rows)
 }
 function disperse(x,z){
  let f=g.foes.find(o=>o.hp)
