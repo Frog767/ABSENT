@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1490-1'
+const ABSENT_BUILD_ID='1500-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1512,7 +1512,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.49 · TRUNK COLLECTION<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.50 · FIELD HANDOFF<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -5686,6 +5686,7 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
   s[item]+=n
   b.note=n?'I left '+n+' × '+goods[item].toLowerCase()+' in the locker. Check the bottom shelf.':'I came back empty. The cache was unavailable.'
   fieldLog('June returned with '+n+' × '+goods[item].toLowerCase()+'.')
+  if(cache&&isCountySandbox())recordCollection(b,t,n)
   b.trip=null
  }
 }
@@ -7840,7 +7841,7 @@ function countyCourierLimit(site,fixture,item){
 }
 function countyCourierMenu(){
  if(!isCountySandbox())return diner()
- const b=g.free,rows=[['Back to diner',diner]]
+ const b=g.free,rows=[['Back to diner',diner],['Collection notebook',collectionNotebook]]
  if(b.helped&&!b.trip)for(const [site,r] of Object.entries(countyRooms))for(const [n,entry] of r.fixtures.entries()){
   const stock=countyCourierStock(site,n);if(stock&&lootSnapshot(stock).total)rows.push([r.name+' · '+entry[0],()=>countyCourierItems(Number(site),n)])
  }
@@ -7867,7 +7868,7 @@ function countyCourierQuote(site,fixture,item){
  for(const cost of ['food','water'])rows.push(['Send June · spare '+(cost==='food'?'meal':'bottle'),ready()&&b.store[cost]>1?()=>{
   if(!ready()||b.store[cost]<=1)return countyCourierQuote(site,fixture,item)
   b.store[cost]--;b.lastRun=dayNumber()
-  b.trip={kind:'county-cache',site,fixture,item,requested:amount,n:0,picked:false,pickup:b.minutes+road+10,back:b.minutes+duration,duration,place:r.name}
+  b.trip={kind:'county-cache',site,fixture,item,cost,sent:b.minutes,requested:amount,n:0,picked:false,pickup:b.minutes+road+10,back:b.minutes+duration,duration,place:r.name}
   fieldLog('June took one spare '+goods[cost].toLowerCase()+' for '+r.name+'.');save();diner()
  }:null])
  show('rounds','<small>'+r.name+' · '+r.fixtures[fixture][0]+'</small><h2>Send a collection run?</h2><p>Request up to '+amount+' × '+goods[item].toLowerCase()+' · pickup in '+(road+10)+' min · home around '+Math.ceil(duration)+' min later. The locker must have a spare ration; another trip cannot run today.</p><p>'+(!countyCourierReady()?'June is unavailable or the diner is unsafe.':'Actual pickup may be smaller if you remove supplies beforehand. No extra porch-light or breakfast items are created.')+'</p>',rows)
@@ -7891,7 +7892,7 @@ function wreckCourierQuote(site,item){
  const rows=[['Back to trunk',()=>wreckCourierItems(site)]]
  for(const cost of ['food','water'])rows.push(['Send June · spare '+(cost==='food'?'meal':'bottle'),ready()&&b.store[cost]>1?()=>{
   if(!ready()||b.store[cost]<=1)return wreckCourierQuote(site,item)
-  b.store[cost]--;b.lastRun=dayNumber();b.trip={kind:'county-cache',source:'wreck',site,item,requested:amount,n:0,picked:false,pickup:b.minutes+road+10,back:b.minutes+duration,duration,place:name}
+  b.store[cost]--;b.lastRun=dayNumber();b.trip={kind:'county-cache',source:'wreck',site,item,cost,sent:b.minutes,requested:amount,n:0,picked:false,pickup:b.minutes+road+10,back:b.minutes+duration,duration,place:name}
   fieldLog('June took one spare '+goods[cost].toLowerCase()+' for '+name+'.');save();diner()
  }:null])
  show('rounds','<small>'+safe(name)+'</small><h2>Send a trunk collection?</h2><p>Request up to '+amount+' × '+goods[item].toLowerCase()+' · pickup in '+(road+10)+' min · returns around '+duration+' min. The source is the actual inspected trunk, not an unsearched car.</p><p>Actual pickup may be smaller or empty if stock changes or the visible route is unsafe. No extra items are generated; the last meal or bottle stays home.</p>',rows)
@@ -8016,10 +8017,43 @@ function juneClose(){
  if(g.foes.some(f=>f.hp&&dist(f.p,g.p)<4.5&&sight(f.p,g.p)))return null
  return j.p
 }
+function collectionHandoffReady(t,b=g.free){
+ return isCountySandbox()&&g.free===b&&b.trip===t&&t.kind==='county-cache'&&t.picked===true&&!t.taken&&Number.isInteger(t.n)&&t.n>1&&Object.hasOwn(goods,t.item)&&!!juneClose()&&shelterQuiet()
+}
+function collectionHandoff(t,b){
+ if(collectionHandoffReady(t,b)){
+  t.n--;t.taken=true;t.handed=1;g[t.item]++;fieldLog('June handed you one actual '+goods[t.item].toLowerCase()+' from the recorded collection. The rest is for Red Pine.');save()
+ }
+ play()
+}
+function collectionRecords(b=g.free){
+ if(!Array.isArray(b?.collectionNotes))return []
+ return b.collectionNotes.filter(r=>r&&['fixture','wreck'].includes(r.source)&&districts[r.site]&&Object.hasOwn(goods,r.item)&&Number.isFinite(r.returned)&&['requested','delivered','handed'].every(k=>Number.isInteger(r[k])&&r[k]>=0)&&r.delivered+r.handed<=r.requested).slice(-12)
+}
+function recordCollection(b,t,delivered){
+ if(!districts[t.site]||!Object.hasOwn(goods,t.item)||!Number.isInteger(t.requested)||!Number.isInteger(delivered)||delivered<0)return
+ const handed=t.handed===1?1:0
+ if(delivered+handed>t.requested)return
+ const row={source:t.source==='wreck'?'wreck':'fixture',site:t.site,item:t.item,requested:t.requested,delivered,handed,returned:t.back}
+ if(Number.isFinite(t.sent))row.sent=t.sent
+ if(['food','water'].includes(t.cost))row.cost=t.cost
+ b.collectionNotes=[...collectionRecords(b),row].slice(-12)
+}
+function collectionNotebook(){
+ if(!isCountySandbox())return countyCourierMenu()
+ const b=g.free,t=b.trip?.kind==='county-cache'?b.trip:null,notes=collectionRecords(b).slice().reverse()
+ const active=t?'<p><strong>Current '+(t.source==='wreck'?'trunk':'fixture')+' run · '+routeName(t)+'</strong><br>'+t.requested+' requested · '+(t.picked?(t.n+(t.handed||0))+' collected · '+t.n+' carried by June · '+(t.handed||0)+' handed to player':'Pickup pending')+'<br>Return '+clockLabel(t.back)+'</p>':'<p>No active collection.</p>'
+ const history=notes.map(r=>'<p><strong>Day '+(1+Math.floor(r.returned/1440))+' · '+safe(districts[r.site][2])+' · '+(r.source==='wreck'?'Trunk':'Fixture')+'</strong><br>'+r.requested+' requested '+goods[r.item].toLowerCase()+' · '+(r.delivered+r.handed)+' collected · '+r.handed+' handed to you · '+r.delivered+' delivered'+(r.cost?'<br>Spent one spare '+goods[r.cost].toLowerCase():'')+'</p>').join('')
+ show('rounds','<small>Red Pine · Actual collection trips</small><h2>Collection notebook</h2>'+active+(history||'<p>No completed collection records.</p>')+'<p>Up to twelve actual completed collections, with the player handoff separately counted. No earlier unrecorded trips or private stock are reconstructed.</p>',[['Back to collection',countyCourierMenu],['Resume',play]])
+}
 function talkJune(){
  const t=g.free.trip
  if(!t||!juneClose())return play()
- if(t.kind==='county-cache')return talk(routeName(t),'June',t.picked?'“I’ve collected '+t.n+' from the '+(t.source==='wreck'?'trunk':'cache')+'. I’ll put them in the locker when I get home.”':'“I’m heading to the recorded '+(t.source==='wreck'?'trunk':'cache')+'. I’ll only take what is actually there.”',[['Leave',play]])
+ if(t.kind==='county-cache'){
+  const b=g.free,source=t.source==='wreck'?'trunk':'cache',name=goods[t.item].toLowerCase()
+  return talk(routeName(t),'June',t.picked?'“I collected '+(t.n+(t.handed||0))+' from the '+source+'. '+(t.handed?'You have one; ':'')+'I’ll put '+t.n+' in the locker when I get home.”':'“I’m heading to the recorded '+source+'. I’ll only take what is actually there.”',[...(t.picked&&t.n>1&&!t.taken?[['Take one '+name+' · Rest goes home',collectionHandoffReady(t,b)?()=>collectionHandoff(t,b):null]]:[]),['Leave',play]])
+ }
+
  const name=goods[t.item].toLowerCase()
  talk(routeName(t),'June',t.taken?'“That one’s yours. I’ll leave the rest at Red Pine.”':'“Here. You can carry one '+name+' now, or I’ll take the lot home. I’ll be back in '+Math.ceil(t.back-g.free.minutes)+' minutes.”',[
   ...(!t.taken?[['Take one '+name,()=>{

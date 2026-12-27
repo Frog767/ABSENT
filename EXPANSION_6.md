@@ -301,6 +301,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 220 | Actual one daily trunk collection spends genuine spare ration, computes travel and actor approach from real trunk point, collects finite actual stock only at midpoint | `src/game-core.js` wreckCourierQuote, meetJune, fieldSlice | Native exact costs and midpoint; actual mobile real stock change | Original native implementation, 1.49 |
 | 221 | Trunk source and actual collected ownership persist through return and reload, preserving sealed fuel, existing county fixture collection, danger and legacy | `src/game-core.js` fieldSlice, talkJune, runStatus | Native actual delayed delivery and legacy; actual mobile offline return | Original native implementation, 1.49 |
 
+
+| 222 | Actual safe local encounter with June after a county fixture or trunk pickup offers one real collected unit if more than one remains, last reserved for Red Pine | `src/game-core.js` collectionHandoffReady, talkJune | Native actual local encounter and last-unit guard; actual mobile handoff | Original native implementation, 1.50 |
+| 223 | Exact one-time custody change reduces actual later locker delivery, rejects pre-pickup/remote/duplicate and preserves original collection clocks | `src/game-core.js` collectionHandoff, fieldSlice | Native exact finite conservation and saved state; actual mobile delivery | Original native implementation, 1.50 |
+| 224 | Collection notebook tracks actual active requested/collected/handed/cargo and last twelve completed source, recorded cost, delivered and player handoff receipts | `src/game-core.js` collectionNotebook, recordCollection | Native exact receipt/legacy/reload; actual mobile notebook and offline | Original native implementation, 1.50 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

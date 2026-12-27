@@ -1004,3 +1004,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual inspected county trunks join June's known-source collection list, excluding unsearched cars and individual fuel.
 - [x] Real spare ration, daily limit, actual trunk travel point and finite clock pickup and return with actual existing stock only.
 - [x] Trunk collection state persists independently, respects actual changes before pickup and original local danger/legacy behavior.
+
+### 1.50 Field Handoff
+- [x] Actual safe local post-pickup June encounter may hand one collected unit to the player, leaving the last for the shared locker.
+- [x] Exact handoff ownership reduces actual return delivery, rejects pre-pickup, remote and repeated use, persists active state.
+- [x] Actual current collection and bounded completed receipt notebook records real requested, handed, delivered, source and recorded cost.

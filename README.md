@@ -1,4 +1,4 @@
-# ABSENT 1.49 · Trunk Collection
+# ABSENT 1.50 · Field Handoff
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -877,3 +877,7 @@ Any already-searched Fir Street furniture can optionally store only carried ordi
 ## 1.49 · Trunk Collection
 
 June's existing daily cache collection can now visit an actual previously inspected abandoned trunk with ordinary supplies. It lists those known trunks separately, uses the actual trunk point for travel and local encounter, costs one genuine spare meal or bottle, and obeys the same one-run-per-day limit. She collects up to five load units of one resource at the real midpoint, two scrap maximum, only if the actual stock remains. Player collection beforehand reduces the amount and a nearby observed unsafe approach can make her return empty. Delivery to Red Pine occurs only on return, including after offline reload. Sealed fuel and individual equipment remain where they are; the existing county fixture collection and original ordinary supply runs stay intact.
+
+## 1.50 · Field Handoff
+
+After a real county fixture or abandoned trunk collection, a player who reaches June's actual safe local encounter may ask her for one of the already collected ordinary supplies, only once, only if she has more than one. The last unit remains for Red Pine. The action checks actual collection state and local proximity again, subtracts that exact unit from her cargo and adds it to the player's pack. Her later delivery is reduced by exactly one. The collection notebook lists current requested, collected, carried and handed quantities, and up to twelve actual completed collection receipts with source, actual cost where recorded, player handoff and delivered stock. It does not fabricate old receipts or add supplies.
