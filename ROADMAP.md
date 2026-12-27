@@ -1014,3 +1014,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Deterministic bounded recent-weather moisture memory and gradual road drying across travel and saves.
 - [x] Existing anchored asphalt/rut/puddle/reflection shading follows actual retained moisture with current rain splashes, no extra pass.
 - [x] Actual tread sound distinguishes damp outdoor surfaces from roofed locations and the existing weather readout reports road state.
+
+### 1.52 Rain Cover
+- [x] Existing county infected movement hearing uses bounded actual current heavy rain masking only when both positions are outdoors.
+- [x] Original direct vision, immediate crouch proximity, discrete noises, dry/roofed hearing, and legacy perception preserved.
+- [x] Existing mobile weather report explains partial outdoor cover from actual current rain and remains consistent after reload.

@@ -311,6 +311,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 226 | Actual existing world-space asphalt, worn wheel paths, local puddles and lamp reflections respond to retained moisture; splashes remain current-rain-only and legacy shader remains unchanged | `src/game-core.js` fragment shader, frame | Actual mobile WebGL uniforms and visual comparison, native regression | Original native shader, 1.51 |
 | 227 | Existing infected tread sound uses same actual dampness, excludes roofed rooms and cellars, and existing weather readout exposes qualitative surface state | `src/game-core.js` wetSurfaceStep, nutritionMenu | Native actual shelter distinction; actual mobile weather display | Original native implementation, 1.51 |
 
+
+| 228 | Actual current heavy county rain reduces infected outdoor movement-hearing radius by a bounded amount, using both actual actor positions | `src/game-core.js` movementHearingRange, rainMaskAt, infected | Native actual infected alert comparison; actual mobile browser simulation | Original native implementation, 1.52 |
+| 229 | Dry and roofed movement hearing, direct sight, immediate crouch proximity and original discrete noise events remain unchanged despite rain masking | `src/game-core.js` rainCoveredPoint, infected | Native actual dry and direct sight and indoor guards; actual mobile browser | Original native implementation, 1.52 |
+| 230 | Existing weather report explains actual current heavy-rain acoustic cover without adding HUD clutter, tied to existing clock and reload | `src/game-core.js` nutritionMenu | Native actual conditional hint and legacy; actual mobile weather display/offline | Original native implementation, 1.52 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

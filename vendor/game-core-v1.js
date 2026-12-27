@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1510-1'
+const ABSENT_BUILD_ID='1520-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1515,7 +1515,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.51 · AFTER THE RAIN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.52 · RAIN COVER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3005,9 +3005,21 @@ function groundMoisture(minutes){
  return Math.max(moistureCached,clamp01((seasonalRain(minutes)-.15)/.68))
 }
 function roadMoistureLabel(minutes){const n=groundMoisture(minutes);return n>=.65?'Wet road':n>=.35?'Damp road':n>=.15?'Drying road':'Mostly dry road'}
+function rainCoveredPoint(p){
+ return !!(g.free.cellarSession||firInside(p)||countyWeatherCovered(p)||sites.some(([x,z])=>Math.abs(p[0]-x)<2.84&&Math.abs(p[1]-z)<2.84))
+}
+function rainMaskAt(minutes){return isCountySandbox()?Math.max(0,Math.min(1,(seasonalRain(minutes)-.48)/.30)):0}
+function movementHearingRange(f,minutes=g.free?.minutes){
+ const base=bodyDrag?7:g.quiet?1.25:running()?15:4.5
+ if(!isCountySandbox()||!Number.isFinite(minutes)||!f?.p)return base
+ const mask=rainMaskAt(minutes);if(!mask||rainCoveredPoint(g.p)||rainCoveredPoint(f.p))return base
+ // Only actual heavy rain masks movement outdoors; do not mask immediate
+ // contact, discrete calls, impacts, searching, generators or line of sight.
+ return Math.max(1.25,base*(1-.32*mask))
+}
 function wetSurfaceStep(p,minutes){
  if(!isCountySandbox())return rainfall(minutes)>.35&&!sites.some(([x,z])=>Math.abs(p[0]-x)<2.84&&Math.abs(p[1]-z)<2.84)
- if(g.free.cellarSession||firInside(p)||countyWeatherCovered(p)||sites.some(([x,z])=>Math.abs(p[0]-x)<2.84&&Math.abs(p[1]-z)<2.84))return false
+ if(rainCoveredPoint(p))return false
  return groundMoisture(minutes)>.35
 }
 const particleAtlas=typeof Image==='function'?new Image():null
@@ -4659,7 +4671,7 @@ function infected(f,dt){
  let d=dist(f.p,g.p),dx=g.p[0]-f.p[0],dz=g.p[1]-f.p[1]
  let front=-(dx*Math.sin(f.angle)+dz*Math.cos(f.angle))>d*(f.alert?-.08:.32)
  let sees=d<infectedSightRange()&&(front||d<1.5)&&sight(f.p,g.p)
- let hears=walking&&d<(bodyDrag?7:g.quiet?1.25:running()?15:4.5)
+ let hears=walking&&d<movementHearingRange(f)
  const sound=f.sound||(!sees&&!hears&&investigatePorch(f))
  f.sound=null
  if(g.infiltrate&&sees)g.spotted=true
@@ -6733,7 +6745,7 @@ function trackIntake(type){
 function nutritionMenu(){
  const b=g.free,n=b.nutrition?.day===dayNumber()?b.nutrition:{kcal:0,protein:0,water:0,untracked:0}
  const weather=climateProfile(b.minutes),comfort=exposedComfort(b.minutes,clothingWetness(),worn('Head')?.type==='hat',!!worn('Torso')?.left)
- show('pack','<small>Blackwater · Day '+dayNumber()+'</small><h2>Field nutrition and weather</h2><p>Recorded modelled provisions today · '+Math.round(n.kcal)+' kcal · '+Math.round(n.protein*10)/10+' g protein · '+Math.round(n.water)+' g water in food/drinks'+(n.untracked?' · '+n.untracked+' untracked servings':'')+'.</p><p>Fictional fixed generic food portions from public USDA data; hunger and thirst bars remain the gameplay authority. This is not personal nutrition advice.</p><p>Clothing wetness '+Math.round(clothingWetness())+'% · Oilskin reduces wetting; shelter dries clothing. Seasonal estimate '+Math.round(weather.temperature)+' °C · '+(weatherSheltered()?'Sheltered':comfort.cold?'Cold exposure':'Comfortable for now')+' · Month '+weather.month+' · '+(weather.wet?'Wet pattern':'Drier pattern')+'</p>'+(isCountySandbox()?'<p>Outdoor surfaces · '+roadMoistureLabel(b.minutes)+' · '+Math.round(groundMoisture(b.minutes)*100)+'% fictional surface moisture. Roads can remain damp after rain stops. This is a visual and sound condition, not a new movement penalty.</p>':''),[['Back to pack',fieldPack]])
+ show('pack','<small>Blackwater · Day '+dayNumber()+'</small><h2>Field nutrition and weather</h2><p>Recorded modelled provisions today · '+Math.round(n.kcal)+' kcal · '+Math.round(n.protein*10)/10+' g protein · '+Math.round(n.water)+' g water in food/drinks'+(n.untracked?' · '+n.untracked+' untracked servings':'')+'.</p><p>Fictional fixed generic food portions from public USDA data; hunger and thirst bars remain the gameplay authority. This is not personal nutrition advice.</p><p>Clothing wetness '+Math.round(clothingWetness())+'% · Oilskin reduces wetting; shelter dries clothing. Seasonal estimate '+Math.round(weather.temperature)+' °C · '+(weatherSheltered()?'Sheltered':comfort.cold?'Cold exposure':'Comfortable for now')+' · Month '+weather.month+' · '+(weather.wet?'Wet pattern':'Drier pattern')+'</p>'+(isCountySandbox()?'<p>Outdoor surfaces · '+roadMoistureLabel(b.minutes)+' · '+Math.round(groundMoisture(b.minutes)*100)+'% fictional surface moisture. Roads can remain damp after rain stops. This is a visual and sound condition, not a new movement penalty.'+(rainMaskAt(b.minutes)>.3?' Heavy rain can mask some outdoor movement sounds; nearby infected and direct sightings remain dangerous.':'')+'</p>':''),[['Back to pack',fieldPack]])
 }
 // Practice is earned only by successfully completing existing finite tasks.
 // Old saves begin untrained; no retroactive reward or extra stock.

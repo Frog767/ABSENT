@@ -1,4 +1,4 @@
-# ABSENT 1.51 · After the Rain
+# ABSENT 1.52 · Rain Cover
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -885,3 +885,7 @@ After a real county fixture or abandoned trunk collection, a player who reaches 
 ## 1.51 · After the Rain
 
 County roads now retain a bounded fictional surface moisture value derived from the last three hours of existing game weather, then dry gradually. The same clock reconstructs the surface after travel or offline reload; rain data, clothing wetting, harvesting and existing movement rules remain unchanged. Existing road-space asphalt darkening, wheel ruts, local puddles and lamp reflections vary with retained moisture rather than instant precipitation alone, while visible splashes still require actual current rain. Outdoor infected tread sound uses the same dampness and remains dry in actual roofed rooms and cellars. The existing weather report describes the actual visual road condition; legacy weather appearance and simulation are not changed.
+
+## 1.52 · Rain Cover
+
+Actual heavy ongoing game rain now masks some outdoor movement sound for infected when both the survivor and the listener are outside. The bounded effect increases with the real current rain, never removes immediate close detection, and does not change direct vision, discrete calls, combat impacts, thrown-stone sounds, generators, searching or existing patrol behavior. Dry conditions and actual roofed rooms/cellars retain the original movement-hearing range. The weather report explains when heavy rain provides partial acoustic cover. This is an optional consequence of the existing county weather simulation, not a guarantee of safety or a new movement rule. Legacy modes retain their original perception.
