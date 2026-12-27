@@ -1,4 +1,4 @@
-# ABSENT 1.69 · Specialist Orders
+# ABSENT 1.70 · Personal Effects
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -957,3 +957,8 @@ Already searched regional building fixtures now offer the same proven two-direct
 ## 1.69 · Specialist Orders
 
 The existing three specialist residents now have independent selectable work priorities from their local support panels. Rhea may aim for one, three, five or eight shared dressings, still spending the actual donated cloth and spare water for each successful shift. Noel may defer the original repair until the real parked sedan reaches 25%, 50% or 75% condition; the actual spare scrap and local safety rules remain unchanged. Inez may chill earliest-expiring food, complete meals first, or fruit and greens first, falling back to actual eligible food if no preferred category exists. Each default is exactly the original behavior. Changing a policy requires the real resident and accessible quiet support location, never grants a second shift or creates materials, and stays with that resident's saved record.
+
+## 1.70 · Personal Effects
+- Four original muted field jacket colours join the three existing options.
+- Five complexion choices use the actual near and distant character mesh, with old saves retaining their original appearance.
+- Choose a charcoal cap, olive cap or no casual cap; actual equipped headwear overrides the cosmetic selection. No survival advantage or inventory change.

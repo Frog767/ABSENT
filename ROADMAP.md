@@ -1104,3 +1104,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Rhea's selectable actual shared dressing target changes real one-shift work eligibility with original finite inputs and default.
 - [x] Noel's selectable actual sedan condition threshold defers or permits original repair at real location and protected scrap cost.
 - [x] Inez's selectable actual shared-food chilling priority preserves real power/space/expiry and legacy default, policies persist independently.
+
+### 1.70 Personal Effects
+- [x] Four additional actual jacket palettes with original indices preserved.
+- [x] Five actual face complexions at both mesh distances.
+- [x] Three selectable casual headwear appearances, with equipment taking priority and old saves retaining default.

@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1690-1'
+const ABSENT_BUILD_ID='1700-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -969,7 +969,7 @@ if(idx===1||idx===2){
 }
 return mesh()})
 let g=null,mode='menu',cw,ch,scale,ca,sa,cx,cz,ratio,quality=1,sound=true,ac,wind,keys={},path=[],msg='',until=0,actions=[],clock=0,autosave=0,walking=false,blocked=false
-const slot='absent-day-zero-01',paint=[0xf4a24b,0x83cacc,0xc96b68],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),copy=o=>JSON.parse(JSON.stringify(o)),safe=s=>String(s).replace(/[<>&"']/g,'')
+const slot='absent-day-zero-01',paint=[0xf4a24b,0x83cacc,0xc96b68,0x657054,0x565e66,0x80684e,0x4c626c],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),copy=o=>JSON.parse(JSON.stringify(o)),safe=s=>String(s).replace(/[<>&"']/g,'')
 const wildSlot='absent-blackwater-free-01'
 const sandboxSlot='absent-blackwater-sandbox-01'
 function isCountySandbox(d=g){return d?.free?.worldMode==='county-v1'}
@@ -1515,7 +1515,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.69 · SPECIALIST ORDERS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.70 · PERSONAL EFFECTS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1540,8 +1540,8 @@ function menu(){
  ...(s&&!s.dead?[['Continue story · '+safe(s.name),()=>{g=s;play()}]]:[]),
  ...(updateReady?[['Update ready · refresh game',saveAndRefresh]]:[]),['New county sandbox',()=>create(true,true)],['New survival',()=>create(true)],['Street drills',practice],['New story',()=>create()],['Controls & settings',settings],...(backupEnabled()?[['Save backups',backupMenu]]:[])],'',menuLayout)
 }
-function create(free=false,sandbox=false){show('setup','<small>Blackwater County</small><h2>'+(sandbox?'County sandbox':free?'Open survival':'Before the rain')+'</h2><label>First name<input id="name" value="Alex" maxlength="16"></label><label>Morning shift<select id="job"><option>Mechanic</option><option>Paramedic</option></select></label><label>Jacket<select id="coat"><option>Ochre</option><option>Sea glass</option><option>Rust</option></select></label>'+(sandbox?'<label>Background<select id="sandboxCareer"><option>Untrained survivor</option><option>Tradesperson</option><option>Store worker</option><option>Gardener</option><option>Cook</option><option>Angler</option></select></label><label>Starting location<select id="sandboxStart"><option>Red Pine Diner</option><option>14 Fir Street</option><option>Orchard road</option><option>Random county stop</option></select></label><p>Persistent patrols remember your actions across travel and rest. Prolonged severe hunger or thirst leave physical strain that takes time to recover. Start where you choose. The old survival and story saves are not touched.':'')+(free?'<p>June has the diner. Try Map → 17 Fir St. Close the door and open Pack → House to settle in. Pinch to zoom overhead or tap View for the other camera. Search the town, share supplies or head out alone. After one death Robin can carry on. Your story save stays separate.</p>':'<label>Campaign<select id="diff"><option>Story · Retry after a loss</option><option>Survival · Permanent death and succession</option></select></label>')+'<p>'+(read(sandbox?sandboxSlot:free?wildSlot:slot)?'Starting replaces your '+(sandbox?'county sandbox':free?'survival':'story')+' save.':'Progress saves in this browser.')+'</p>',[[free?'Move in':'Start the morning',()=>start(free,sandbox)],['Back',menu]])}
-function start(free=false,sandbox=false){gaitAngle=Math.PI;let job=$('job').selectedIndex;yaw=Math.PI;pitch=.35;facing=yaw;g={name:safe($('name').value).trim()||'Alex',job,coat:$('coat').selectedIndex,hard:free||!!$('diff').selectedIndex,p:job?[8,-6]:[-8,10],e:[3,0],hp:3,kits:job?1:0,parts:job?0:1,loot:[false,false,false,false],stage:0,quiet:false,trust:0,events:[],noise:0,grace:0,t:0,legacy:false,rest:false}
+function create(free=false,sandbox=false){show('setup','<small>Blackwater County</small><h2>'+(sandbox?'County sandbox':free?'Open survival':'Before the rain')+'</h2><label>First name<input id="name" value="Alex" maxlength="16"></label><label>Morning shift<select id="job"><option>Mechanic</option><option>Paramedic</option></select></label><label>Jacket<select id="coat"><option>Ochre</option><option>Sea glass</option><option>Rust</option><option>Field olive</option><option>Charcoal</option><option>Weathered tan</option><option>Slate blue</option></select></label><label>Complexion<select id="complexion"><option>Warm light</option><option>Light</option><option>Medium</option><option>Deep</option><option>Dark</option></select></label><label>Everyday headwear<select id="headwear"><option>Charcoal cap</option><option>No cap</option><option>Olive cap</option></select></label><p>Appearance is cosmetic; equipped protective clothing still takes precedence.</p>'+(sandbox?'<label>Background<select id="sandboxCareer"><option>Untrained survivor</option><option>Tradesperson</option><option>Store worker</option><option>Gardener</option><option>Cook</option><option>Angler</option></select></label><label>Starting location<select id="sandboxStart"><option>Red Pine Diner</option><option>14 Fir Street</option><option>Orchard road</option><option>Random county stop</option></select></label><p>Persistent patrols remember your actions across travel and rest. Prolonged severe hunger or thirst leave physical strain that takes time to recover. Start where you choose. The old survival and story saves are not touched.':'')+(free?'<p>June has the diner. Try Map → 17 Fir St. Close the door and open Pack → House to settle in. Pinch to zoom overhead or tap View for the other camera. Search the town, share supplies or head out alone. After one death Robin can carry on. Your story save stays separate.</p>':'<label>Campaign<select id="diff"><option>Story · Retry after a loss</option><option>Survival · Permanent death and succession</option></select></label>')+'<p>'+(read(sandbox?sandboxSlot:free?wildSlot:slot)?'Starting replaces your '+(sandbox?'county sandbox':free?'survival':'story')+' save.':'Progress saves in this browser.')+'</p>',[[free?'Move in':'Start the morning',()=>start(free,sandbox)],['Back',menu]])}
+function start(free=false,sandbox=false){gaitAngle=Math.PI;let job=$('job').selectedIndex;yaw=Math.PI;pitch=.35;facing=yaw;g={name:safe($('name').value).trim()||'Alex',job,coat:$('coat').selectedIndex,complexion:$('complexion').selectedIndex,headwear:$('headwear').selectedIndex,hard:free||!!$('diff').selectedIndex,p:job?[8,-6]:[-8,10],e:[3,0],hp:3,kits:job?1:0,parts:job?0:1,loot:[false,false,false,false],stage:0,quiet:false,trust:0,events:[],noise:0,grace:0,t:0,legacy:false,rest:false}
  if(free){
   g.p=[-8,-7.1];g.grace=6
   const worldSeed=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)
@@ -1826,7 +1826,7 @@ function hurt(attacker){
  if(g.drill)return score(false)
  g.grace=4;resetMotion();g.stam=100
 if(!g.hard){g.hp=3;g.p=[-8,-6];spawn();g.e=[4,0];save();return talk('Story mode','Try again','Resume at the diner with your choices intact.',[['Retry',play]])}
-if(!g.legacy){if(isCountySandbox()){rememberPatrol();delete g.free.skills;delete g.free.searchedPractice;g.free.career='none';delete g.free.bleedOpen;delete g.free.bleedWrapUntil;delete g.free.bloodLoss;delete g.free.coldStrain;if(g.free.kit){delete g.free.kit.risk;delete g.free.kit.ease}}if(g.free){delete g.free.cellarSession;g.free.injuries=[];g.free.fatigue=0;delete g.free.wetness;delete g.free.needStrain;delete g.free.nutrition;g.hunger=0;g.thirst=0}let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.hp=3;g.p=[8,-6];if(isCountySandbox())persistentSpawn();else spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
+if(!g.legacy){if(isCountySandbox()){rememberPatrol();delete g.free.skills;delete g.free.searchedPractice;g.free.career='none';delete g.free.bleedOpen;delete g.free.bleedWrapUntil;delete g.free.bloodLoss;delete g.free.coldStrain;if(g.free.kit){delete g.free.kit.risk;delete g.free.kit.ease}}if(g.free){delete g.free.cellarSession;g.free.injuries=[];g.free.fatigue=0;delete g.free.wetness;delete g.free.needStrain;delete g.free.nutrition;g.hunger=0;g.thirst=0}let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.complexion=0;g.headwear=0;g.hp=3;g.p=[8,-6];if(isCountySandbox())persistentSpawn();else spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
 g.dead=true;save();talk('Survival · Final loss','The line goes quiet',g.free?'You survived into day '+dayNumber()+'. The diner falls silent.':'There is nobody left to carry the message.',[['Return to title',menu]])}
 // Dense immutable streamed cells use a spatial index. Small cells retain
 // the cheaper original linear check. Strict-edge semantics do not change.
@@ -2229,12 +2229,15 @@ function heroWrapMask(){
  return live|((spent&~live)<<3)
 }
 function wrapColour(mask,flag){return mask&flag?0xc5c0a2:mask&(flag<<3)?0x81725b:0}
+const heroComplexions=[0xd4a180,0xe0ba9b,0xbd825d,0x94603f,0x6e4633]
+const heroLipColours=[0xa66b59,0xb7837a,0x995a51,0x754838,0x583933]
+function heroAppearance(){return {complexion:heroComplexions[g?.complexion]===undefined?0:Number(g.complexion),headwear:[0,1,2].includes(g?.headwear)?g.headwear:0}}
 function costume(k,hero,sick,variant,far){
  const points=[],indices=[],sides=far?6:10,wear=hero?heroVisualWear():{wet:0,back:0,feet:0},wrap=hero?heroWrapMask():0
  if(hero)k=visualTint(k,wear.wet,true)
  // Distinct former occupations without changing rigs, collision or behaviour.
  if(sick)k=[0x795044,0x646d51,0x5e7e7d,0x675e50][variant]??k
- const skin=sick?0xa0a18c:variant===1?0x9b6348:0xd4a180, dark=0x29292a
+ const appearance=hero?heroAppearance():null,skin=sick?0xa0a18c:hero?heroComplexions[appearance.complexion]:variant===1?0x9b6348:0xd4a180, dark=0x29292a
  const pants=sick?[0x4a3f3a,0x394344,0x485e62,0x413d38][variant]:hero?0x3a4545:0x383a42
  // Each ring is [height,width,depth,back offset,bone,amount from next bone,next bone height,colour].
  function loft(id,x,rows,color,n=sides){
@@ -2280,7 +2283,7 @@ function costume(k,hero,sick,variant,far){
  if(!far){
   const start=points.length
   const hair=sick?0x362d28:0x3e2c20
-  const palette=[skin,hair,sick?0x827562:variant===1?0x824c3d:0xa66b59,
+  const palette=[skin,hair,sick?0x827562:hero?heroLipColours[appearance.complexion]:variant===1?0x824c3d:0xa66b59,
     sick?0xe3ca89:0xcfcabe,sick?0x8e865f:0x5d786b,0x252628]
   for(const [u,w,h,shade,mat] of ABSENTHuman.v){
    const c=palette[mat]
@@ -2365,9 +2368,8 @@ function costume(k,hero,sick,variant,far){
   }
   if(wear.feet)for(const leg of [3,6])patch(leg+1,0,-.086,-.305,.135,.018,.045,wear.feet===2?0x8f8066:0x69604f)
   if(worn('Head'))loft(2,0,[[.165,.133,.157],[.245,.141,.158],[.32,.11,.126],[.37,0,0]],0x953921)
-  else loft(2,0,[[.182,.125,.148],[.208,.13,.151],[.254,.126,.14],[.298,.096,.1],[.32,0,0]],0x394142)
-  patch(2,0,-.153,.203,.216,.151,.018,0x232e30)
-  patch(2,0,.145,.202,.097,.015,.024,0x181d20)
+  else if(appearance.headwear!==1)loft(2,0,[[.182,.125,.148],[.208,.13,.151],[.254,.126,.14],[.298,.096,.1],[.32,0,0]],appearance.headwear===2?0x60664b:0x394142)
+  if(worn('Head')||appearance.headwear!==1){patch(2,0,-.153,.203,.216,.151,.018,appearance.headwear===2&&!worn('Head')?0x3d4534:0x232e30);patch(2,0,.145,.202,.097,.015,.024,0x181d20)}
  }else if(k===0x99a2ce)loft(2,0,[[.03,.064,.066,.141],[.15,.102,.092,.135],[.192,0,0,.13]],0x3e2c20)
  return {points,indices,verts:new Float32Array(points.length*3)}
 }
@@ -2879,7 +2881,7 @@ function person([x,z],k,m,walker=false,angle=0,hero=false,stun=0,foe=null,localS
  if(hero&&worn('Torso'))k=0x587674
  const wear=hero?heroVisualWear():null
  const outfit=hero&&g.free?[worn('Back')?.type,!!worn('Head'),worn('Feet')?.type,wear.wet,wear.back,wear.feet,heroWrapMask()].join(':'):''
- const far=distTo>8,id=foe?.id||0,key=[k,hero,walker,id,far,outfit].join('/')
+ const far=distTo>8,id=foe?.id||0,appearance=hero?heroAppearance():null,key=[k,hero,walker,id,far,outfit,appearance?.complexion,appearance?.headwear].join('/')
  if(!bodies.has(key)){
   if(hero&&heroBodyKeys.size>=36){const oldest=heroBodyKeys.values().next().value;heroBodyKeys.delete(oldest);bodies.delete(oldest)}
   bodies.set(key,costume(k,hero,walker,id,far));if(hero)heroBodyKeys.add(key)
@@ -3106,7 +3108,7 @@ function backdrop(m){
 let roof=sites.map(([x,z],i)=>{
  let hide=!home&&(follow?Math.max(Math.abs(x-cx),Math.abs(z-cz))<3.63||Math.max(Math.abs(x-cx-si*offset*ca),Math.abs(z-cz-co*offset*ca))<3.6:(Math.abs(x-cx)<4.7&&Math.abs(z-cz)<4.7||Math.abs((x-cx)-(z-cz))<6.3&&x+z-cx-cz>0&&x+z-cx-cz<8.7))
  return !hide})
-let count=0,heroCount=0;if(!home){person(g.p,paint[g.coat],walking&&mode=='play',false,gaitAngle,true);heroCount=v.length/6;actors();groundModels();wildlifeModels();forageModels();homeHeatModels();cellarFruitModels();if(g.camp)box(-8,-9.94,1.42,.65,.44,.4,g.camp=='Clinic'?0xe55949:0x77a49b);if(g.power)box(-8,-10,2.1,3,.1,.18,0xffc16e)
+let count=0,heroCount=0;if(!home){person(g.p,paint[g.coat]??paint[0],walking&&mode=='play',false,gaitAngle,true);heroCount=v.length/6;actors();groundModels();wildlifeModels();forageModels();homeHeatModels();cellarFruitModels();if(g.camp)box(-8,-9.94,1.42,.65,.44,.4,g.camp=='Clinic'?0xe55949:0x77a49b);if(g.power)box(-8,-10,2.1,3,.1,.18,0xffc16e)
 if(g.dog){let d=g.dog;penny(...d,Math.atan2(d[0]-g.p[0],d[1]-g.p[1]),dist(g.p,d)>1.45)}
 else penny(18,4.98,.25,false)
 if(g.result&&g.result!=='line')for(let j=0;j<6;j++)box(15+j*2.4,3.27,.16,.51,.23,.12,0xffdf85)

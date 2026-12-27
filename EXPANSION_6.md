@@ -401,6 +401,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 280 | Actual local Noel work priority chooses parked sedan repair threshold 25/50/75, retaining actual safety, one shift and protected spare scrap rules | `src/game-core.js` specialistOrder, noelPlan, noelWork | Native exact threshold and real condition/cost; actual mobile mechanic | Original native implementation, 1.69 |
 | 281 | Actual Inez local pantry priority can prefer complete meals or small food before earliest expiry fallback, preserving existing shared stock/power/space, original defaults and saved per-resident policy | `src/game-core.js` inezPlan, specialistOrderAccess | Native exact selection and save; actual mobile support/offline | Original native implementation, 1.69 |
 
+| 282 | Four muted additional actual playable jacket palettes, with original three indices and equipped torso override intact | `src/game-core.js` create, paint, costume | Native actual mesh colour and saved choice; mobile setup and offline reload | Original native implementation, 1.70 |
+| 283 | Five actual playable face complexions across close and distant mesh, with wardrobe caches keyed on the chosen tone and old defaults | `src/game-core.js` heroAppearance, costume, person | Native actual face geometry palettes; mobile choice and save | Original native implementation, 1.70 |
+| 284 | Selectable actual casual cap, no cap or olive cap, preserving equipped wool cap priority and no stat advantage | `src/game-core.js` heroAppearance, costume, create | Native actual face mesh geometry and colour; mobile selection and save | Original native implementation, 1.70 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
