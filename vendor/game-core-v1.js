@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1630-1'
+const ABSENT_BUILD_ID='1640-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1515,7 +1515,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.63 · COUNTY ROOFLINES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.64 · SIDE HATCH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3228,6 +3228,56 @@ function countyDoorState(r){
  const d=g.free?.countyDoors?.[r.site],wear=Math.max(0,Math.min(3,Math.floor(Number(d?.wear)||0)))
  return {closed:!!d?.closed&&wear<3,wear,broken:wear>=3}
 }
+// Alternate service entrances at three specific county buildings.
+function countyHatchPoint(r){return [1,5,8].includes(r?.site)?[r.x-2.4,r.z+2.55]:null}
+function countyHatchState(r){
+ const state=g.free?.countyHatches?.[r.site],wear=Math.max(0,Math.min(3,Math.floor(Number(state?.wear)||0)))
+ return {open:!!state?.open||wear>=3,wear,broken:wear>=3}
+}
+function countyHatchFocus(p=g?.p){
+ if(!p||!isCountySandbox()||g.free.cellarSession)return null
+ const r=countyRoomAt(here(p).site),at=countyHatchPoint(r)
+ return at&&Math.abs(p[0]-at[0])<1.25&&Math.abs(p[1]-at[1])<1.02?r:null
+}
+function countyHatchOccupied(r){
+ const [x,z]=countyHatchPoint(r)
+ return [g,...(g.foes||[])].some(o=>o?.hp&&Math.abs(o.p[0]-x)<.52&&Math.abs(o.p[1]-z)<1.02)
+}
+function countyHatchWrite(r,open,wear){
+ (g.free.countyHatches??={})[r.site]={open:!!open,wear};refreshCountyRoom(r.site)
+}
+function countyHatchNoise(r,radius){
+ const [x,z]=countyHatchPoint(r);fx('rustle')
+ for(const f of g.foes||[])if(f.hp&&dist(f.p,[x,z])<radius){f.sound=[x+(f.p[0]>x?.4:-.4),z];f.way=null}
+}
+function countyHatchMenu(r){
+ if(!r||countyHatchFocus()?.site!==r.site)return play()
+ const b=g.free,s=countyHatchState(r),inside=countyRoomZone(r.site,...g.p,-.21),current=()=>g.free===b&&countyHatchFocus()?.site===r.site
+ const available=()=>current()&&!countyHatchOccupied(r),safe=()=>available()&&shelterQuiet()
+ const rows=[['Step away',play]]
+ if(s.broken)rows.push(['Restore side hatch · 2 scrap · 30 min',inside&&safe()&&g.scrap>=2?()=>{
+  if(!safe()||!countyRoomZone(r.site,...g.p,-.21)||!countyHatchState(r).broken||g.scrap<2)return countyHatchMenu(r)
+  g.scrap-=2;advanceField(30);countyHatchWrite(r,false,0);countyHatchNoise(r,10);fieldLog(r.name+' · Restored the side hatch.');save();play()
+ }:null])
+ else if(s.open)rows.push(['Slide hatch shut',available()?()=>{
+  const d=countyHatchState(r);if(!available()||d.broken||!d.open)return countyHatchMenu(r)
+  countyHatchWrite(r,false,d.wear);countyHatchNoise(r,3);fieldLog(r.name+' · Shut side hatch.');save();play()
+ }:null])
+ else rows.push(['Slide hatch open from inside',inside&&available()?()=>{
+  const d=countyHatchState(r);if(!available()||!countyRoomZone(r.site,...g.p,-.21)||d.open)return countyHatchMenu(r)
+  countyHatchWrite(r,true,d.wear);countyHatchNoise(r,4);fieldLog(r.name+' · Opened side hatch.');save();play()
+ }:null])
+ show('house','<small>'+r.name+'</small><h2>Side service hatch</h2><p>'+(s.broken?'Splintered · opening cannot close':s.open?'Open · use the gap to enter or leave':'Shut · '+(3-s.wear)+'/3 impacts remaining')+'</p><p>Open from inside and return through the same real opening. A closed hatch is not an indestructible barrier. Keep the opening clear, and shut or repair it before using the room as shelter.</p>',rows)
+}
+function countyHatchBreach(f,dt){
+ if(!isCountySandbox())return false
+ const r=!g.free.cellarSession&&f.hp&&f.alert&&f.seen?countyRoomAt(here(f.p).site):null,at=countyHatchPoint(r)
+ if(!at||countyHatchState(r).open||Math.abs(f.p[0]-at[0])>1.25||Math.abs(f.p[1]-at[1])>1.04||((f.p[0]-at[0])*(f.seen[0]-at[0])>0&&dist(f.seen,at)>1.1)){if(f.hatchPound)delete f.hatchPound;return false}
+ f.angle=Math.atan2(f.p[0]-at[0],f.p[1]-at[1]);f.hatchPound=(f.hatchPound||0)+dt;f.uncoil=Math.max(0,1-Math.abs(.7-f.hatchPound)*4)
+ if(f.hatchPound>=.85){f.hatchPound=0;fx('impact',f);const damage=countyHatchState(r).wear+1;countyHatchWrite(r,damage>=3,damage)
+  if(damage>=3){f.way=null;f.seen=[at[0]+Math.sign(at[0]-f.p[0])*1.1,at[1]];f.checking=false;fieldLog(r.name+' · Side hatch gave way.')}save()}
+ return true
+}
 function countyDoorFocus(p=g?.p){
  if(!p||!isCountySandbox()||g.free.cellarSession)return null
  const r=countyRoomAt(here(p).site)
@@ -3293,6 +3343,7 @@ function countyRestReason(r,minutes){
  if(countyRoomInterior()?.site!==r.site)return 'Move inside first'
  if(!r.roofed)return 'Roof damaged · exposed to weather'
  if(!countyDoorState(r).closed)return 'Close or restore the door first'
+ if(countyHatchPoint(r)&&countyHatchState(r).open)return 'Close or restore the side hatch first'
  if(!shelterQuiet())return 'Clear nearby danger first'
  if(!canAffordRest(minutes))return 'Eat or drink first'
  return ''
@@ -3393,7 +3444,7 @@ function countyRoomRecord(site){
  const stocks=g.free.countyInteriors?.[site]||{},searched=r.fixtures.map((_,i)=>i).filter(i=>Object.hasOwn(stocks,i))
  const remaining=searched.reduce((n,i)=>n+lootSnapshot(stocks[i]).total,0)
  const d=countyDoorState(r),door=d.broken?'door splintered':d.closed?'door shut':'door open'
- return (r.roofed?'Intact roof':'Damaged roof')+' · '+door+' · '+searched.length+'/'+r.fixtures.length+' searched'+(searched.length?' · '+remaining+' known supplies':'')+(searched.some(n=>kitIds(countyGearPlace(site,n)).length)?' · '+searched.reduce((sum,n)=>sum+kitIds(countyGearPlace(site,n)).length,0)+' equipment finds':'')+(g.free.countyCots?.[site]?' · Road cot fitted':'')+(g.free.countyWater?.[site]?' · Road collector '+countyWaterCount(g.free.countyWater[site])+'/3'+(g.free.countyWater[site].filter?' · Filter '+countyFilterLeft(g.free.countyWater[site])+'/3':''):'')+countyRadioSummary(site)
+ return (r.roofed?'Intact roof':'Damaged roof')+' · '+door+(countyHatchPoint(r)?(countyHatchState(r).broken?' · hatch broken':countyHatchState(r).open?' · hatch open':' · hatch shut'):'')+' · '+searched.length+'/'+r.fixtures.length+' searched'+(searched.length?' · '+remaining+' known supplies':'')+(searched.some(n=>kitIds(countyGearPlace(site,n)).length)?' · '+searched.reduce((sum,n)=>sum+kitIds(countyGearPlace(site,n)).length,0)+' equipment finds':'')+(g.free.countyCots?.[site]?' · Road cot fitted':'')+(g.free.countyWater?.[site]?' · Road collector '+countyWaterCount(g.free.countyWater[site])+'/3'+(g.free.countyWater[site].filter?' · Filter '+countyFilterLeft(g.free.countyWater[site])+'/3':''):'')+countyRadioSummary(site)
 }
 function countyRoomEntrance(site){
  const r=countyRoomAt(site);return r?[r.x,r.front-1.2,'ENTRANCE']:null
@@ -3706,7 +3757,16 @@ function drawCountyRoom(r,hard){
  box(x,z,.11,5,9,.13,0x736c5a,floor)
  const barrier=(a,b,w,d,h)=>{box(a,b,.24,w,d,h,wall,material);hard(a,b,w,d)}
  // Damaged roof and low cutaway frontage expose a genuine traversable interior.
- barrier(x-2.4,z,.2,9,cut?1.65:2.2);barrier(x+2.4,z,.2,9,reveal?.54:cut?1.65:2.2);barrier(x,z+4.4,5,.2,reveal?.72:2.2)
+ const hatch=countyHatchPoint(r)
+ if(hatch){
+  const [a,b]=hatch,state=countyHatchState(r),h=cut?1.65:2.2
+  barrier(a,z-1.35,.2,6.3,h);barrier(a,z+3.90,.2,1.2,h)
+  for(const side of [-1,1])box(a,b+side*.755,.24,.26,.09,h,0x594b40,MAT.wornWood)
+  box(a,b,.24+h-.12,.28,1.60,.12,0x655747,MAT.corrugated)
+  if(!state.open){box(a,b,.24,.15,1.50,h-.12,0x68746f,MAT.corrugated);hard(a,b,.2,1.50);box(a-.095,b+.51,.99,.058,.13,.07,0xa5956e)}
+  else if(state.broken)for(const side of [-1,1])box(a,b+side*.68,.24,.12,.13,.44,0x6c5e4e)
+ }else barrier(x-2.4,z,.2,9,cut?1.65:2.2)
+ barrier(x+2.4,z,.2,9,reveal?.54:cut?1.65:2.2);barrier(x,z+4.4,5,.2,reveal?.72:2.2)
  barrier(x-1.68,front,1.64,.2,cut?1.3:2.2);barrier(x+1.68,front,1.64,.2,cut?1.3:2.2)
  for(const a of [-2.33,2.33]){box(x+a,z,reveal&&a>0?.78:1.91,.42,9,reveal&&a>0?.12:.18,0x353f3d,MAT.roof);box(x+a,front,.22,.28,.26,1.95,0x514938)}
  if(reveal)box(x,z+4.4,.96,5,.26,.10,0x353f3d,MAT.roof)
@@ -4873,7 +4933,7 @@ function infected(f,dt){
   }
   f.react-=dt;return
  }
- if(!f.wind&&!f.charge&&(firBreach(f,dt)||countyDoorBreach(f,dt)||redPineDoorBreach(f,dt)))return
+ if(!f.wind&&!f.charge&&(firBreach(f,dt)||countyDoorBreach(f,dt)||countyHatchBreach(f,dt)||redPineDoorBreach(f,dt)))return
  if(f.wind>0){
   f.wind=Math.max(0,f.wind-dt)
   if(!f.wind)f.charge=.19
@@ -6472,7 +6532,7 @@ function knownRegionalShelters(b=g.free){
   if(!r?.roofed||!countyRoomKnown(site))continue
   const d=countyDoorState(r),w=b.countyWater?.[site],cot=!!b.countyCots?.[site],stocks=b.countyInteriors?.[site]||{}
   const searched=r.fixtures.map((_,i)=>i).filter(i=>Object.hasOwn(stocks,i)),load=searched.reduce((n,i)=>n+lootSnapshot(stocks[i]).weight,0)
-  rows.push({site,name:r.name,door:d.broken?'Broken':d.closed?'Shut · '+(3-d.wear)+'/3':'Open',cot,reserve:w?countyWaterCount(w):null,filter:w?.filter?countyFilterLeft(w):null,load,searched:searched.length,fixtures:r.fixtures.length,p:countyRoomEntrance(site).slice(0,2)})
+  rows.push({site,name:r.name,door:d.broken?'Broken':d.closed?'Shut · '+(3-d.wear)+'/3':'Open',hatch:countyHatchPoint(r)?countyHatchState(r).open?'Open/Broken':'Shut':null,cot,reserve:w?countyWaterCount(w):null,filter:w?.filter?countyFilterLeft(w):null,load,searched:searched.length,fixtures:r.fixtures.length,p:countyRoomEntrance(site).slice(0,2)})
  }
  return rows.sort((a,c)=>Number(!!c.cot||c.reserve!=null)-Number(!!a.cot||a.reserve!=null)||dist(g.p,a.p)-dist(g.p,c.p)||a.site-c.site)
 }
@@ -6480,7 +6540,7 @@ function regionalShelterDetail(site,back){
  const row=knownRegionalShelters().find(r=>r.site===site)
  if(!row)return shelterRegisterMenu(back)
  const cards='<div class="base-summary"><div><small>Door</small><strong>'+row.door+'</strong></div><div><small>Known load</small><strong>'+row.load+'</strong></div><div><small>Rain collector</small><strong>'+(row.reserve==null?'—':row.reserve+'/3')+'</strong></div><div><small>Filter</small><strong>'+(row.filter==null?'—':row.filter+'/3')+'</strong></div></div>'
- show('pack','<small>County · Known regional refuge</small><h2>'+safe(row.name)+'</h2>'+cards+'<p>Road cot · '+(row.cot?'Fitted':'Not fitted')+'<br>Fixtures '+row.searched+'/'+row.fixtures+' searched</p><p>Actual recorded refuge and project state only, not a live safety guarantee. A regional refuge is not a private claim. Supplies, rest, fitting and operation still require actual physical access.</p>',[['Back to shelter register',()=>shelterRegisterMenu(back)],['Mark regional entrance',g.free.cellarSession?null:()=>{if(!knownRegionalShelters().some(r=>r.site===site))return shelterRegisterMenu(back);markCountyRoom(site);save()}]])
+ show('pack','<small>County · Known regional refuge</small><h2>'+safe(row.name)+'</h2>'+cards+'<p>Road cot · '+(row.cot?'Fitted':'Not fitted')+(row.hatch?'<br>Side hatch · '+row.hatch:'')+'<br>Fixtures '+row.searched+'/'+row.fixtures+' searched</p><p>Actual recorded refuge and project state only, not a live safety guarantee. A regional refuge is not a private claim. Supplies, rest, fitting and operation still require actual physical access.</p>',[['Back to shelter register',()=>shelterRegisterMenu(back)],['Mark regional entrance',g.free.cellarSession?null:()=>{if(!knownRegionalShelters().some(r=>r.site===site))return shelterRegisterMenu(back);markCountyRoom(site);save()}]])
 }
 function shelterRegisterMenu(back=map){
  if(!isCountySandbox())return back()
@@ -6917,6 +6977,7 @@ function fieldVerb(){
  if(redPineDoorNear())return 'Diner door'
  const contact=countyContactNear();if(contact)return 'Talk to '+contact.def.name
  const door=countyDoorFocus();if(door)return 'Door'
+ if(countyHatchFocus())return 'Side hatch'
  if(corpseFocus())return 'Search body'
  if(bodyFocus())return 'Body'
  if(spot)return spot.label
@@ -6942,6 +7003,7 @@ function fieldAction(){
  if(redPineDoorNear())return redPineDoorMenu()
  const contact=countyContactNear();if(contact)return countyContactTalk()
  const door=countyDoorFocus();if(door)return countyDoorMenu(door)
+ const hatch=countyHatchFocus();if(hatch)return countyHatchMenu(hatch)
  const body=corpseFocus();if(body)return startCorpseSearch(body)
  const depleted=bodyFocus();if(depleted)return corpseLootMenu(depleted)
  if(spot)return startSearch(8+spot.h.id*5+spot.i)

@@ -1,4 +1,4 @@
-# ABSENT 1.63 · County Rooflines
+# ABSENT 1.64 · Side Hatch
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -933,3 +933,7 @@ Nearby county room interiors now lower only their foreground east and south-faci
 ## 1.63 · County Rooflines
 
 The five intact regional interiors now have distinct original roof forms instead of identical flat slabs: Orchard's low packing-shed gable, Signal Hill's sloped corrugated utility roof, Mercy Field's shallow hipped clinic roof, Nine Pines' steeper forester gable with chimney, and Coldwater's tall boathouse gable. Actual pitched surfaces, matching fascia, ridge caps, metal seams and locally specific details share the existing static cell geometry. The original footprint, solid walls and pathing remain unchanged. Nearby interior cutaway and ruined roofs retain their original behavior; the new roof geometry is only visible from outside when intact.
+
+## 1.64 · Side Hatch
+
+Orchard packing shed, Ash Freight dispatch office and Coldwater boathouse now have one genuine physical side service hatch. It defaults shut in new and existing saves, preserving the original solid building footprint. A player inside can slide the hatch open, walk through the actual gap, leave it open for return or shut it after clearing the opening. Infected with an actual observed target can batter the closed hatch using the original local awareness model; three hits break the frame and the existing quiet inside repair action costs two real scrap and thirty minutes to restore it. An open or broken hatch prevents secure regional rest or fitting projects. These are fictional building and gameplay rules; the original front door and other sites remain unchanged.

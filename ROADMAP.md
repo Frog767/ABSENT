@@ -1074,3 +1074,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Distinct original Orchard packing-shed, forester and boathouse pitched roofs with individual trim and silhouette.
 - [x] Distinct Signal Hill lean-to corrugated utility and Mercy Field shallow hipped clinic roof geometry.
 - [x] Existing exterior/cutaway geometry rendering, actual unchanged collision and original ruined/legacy areas.
+
+### 1.64 Side Hatch
+- [x] Actual alternate service openings at Orchard, Ash Freight and Coldwater default sealed and preserve original footprint.
+- [x] Physical inside opening, alternate crossing and exterior closure, actual observed infected breach and finite local restoration.
+- [x] Secure shelter checks and actual known regional record include independent side hatch condition, saved separately from door.

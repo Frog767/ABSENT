@@ -371,6 +371,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 262 | Signal Hill service hut gains sloping corrugated utility roof and Mercy Field aid station a shallow hipped roof, preserving actual intact room shell | `src/game-core.js` countyRoofline, countyRoofStyle | Native actual distinct geometry; actual mobile exterior render | Original native geometry, 1.63 |
 | 263 | Existing intact county exterior roof geometry transitions back to genuine local room cutaway, identical collision blocks and original ruined/legacy scenes | `src/game-core.js` drawCountyRoom, countyRoofline | Native exact blocks and reveal; actual mobile WebGL and offline | Original native implementation, 1.63 |
 
+
+| 264 | Actual Orchard, Ash Freight and Coldwater rooms have independent physical side service hatch opening with default sealed old saves and unchanged original shell outside the gap | `src/game-core.js` countyHatchPoint, drawCountyRoom | Native actual gap/closed collision and stable sites; actual mobile crossing | Original native geometry and implementation, 1.64 |
+| 265 | Actual local inside opening, safe clear exterior closure, observed infected damage and two-scrap thirty-minute physical restoration | `src/game-core.js` countyHatchMenu, countyHatchBreach | Native exact observed breach and repair; actual mobile action | Original native implementation, 1.64 |
+| 266 | Actual open/broken side hatch condition prevents secure regional shelter actions, known register reflects state and independent save preserves original door/legacy | `src/game-core.js` countyRestReason, countyRoomRecord, countyHatchState | Native actual closure/rest and saved independent state; actual mobile offline | Original native implementation, 1.64 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
