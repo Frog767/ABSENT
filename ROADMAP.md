@@ -1381,3 +1381,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual county ground/storage tab navigation retaining existing actions.
 - [x] Actual finite selected bulk pickup with exact quote and revalidation.
 - [x] Actual finite selected drop/storage transfer with capacity and ownership.
+
+### 2.32 Fieldwear
+- [x] Actual bounded near hero rounded clothing and arm profile geometry.
+- [x] Actual rounded carried-pack roll and curved straps on existing spine bone.

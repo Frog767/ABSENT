@@ -1,7 +1,8 @@
 'use strict'
 // Original actor mesh construction and visual pose declarations.
+function countyHeroDetail(hero,far){return !!hero&&!far&&isCountySandbox()}
 function costume(k,hero,sick,variant,far){
- const points=[],indices=[],sides=far?6:10,wear=hero?heroVisualWear():{wet:0,back:0,feet:0},wrap=hero?heroWrapMask():0
+ const detail=countyHeroDetail(hero,far),points=[],indices=[],sides=far?6:detail?14:10,wear=hero?heroVisualWear():{wet:0,back:0,feet:0},wrap=hero?heroWrapMask():0
  if(hero)k=visualTint(k,wear.wet,true)
  // Distinct former occupations without changing rigs, collision or behaviour.
  if(sick)k=[0x795044,0x646d51,0x5e7e7d,0x675e50][variant]??k
@@ -28,6 +29,20 @@ function costume(k,hero,sick,variant,far){
    points.push([b,x+(i&1?.5:-.5)*w,y+(i&2?.5:-.5)*l,z+(i&4?.5:-.5)*h,0,0,(c>>16)*f/255,((c>>8)&255)*f/255,(c&255)*f/255])
   }
   for(let i of [0,1,3,0,3,2,4,6,7,4,7,5,0,4,5,0,5,1,2,3,7,2,7,6,0,2,6,0,6,4,1,5,7,1,7,3])indices.push(base+i)
+ }
+ // Rounded fabric roll and narrow straps follow the same original spine
+ // bone. This is a capped cylindrical sewn pack accessory, not collision.
+ function roundRoll(b,x,y,z,width,depth,height,c,band=false){
+  const rings=band?[[-.5,1],[.5,1]]:[[-.5,0],[-.485,.74],[-.40,1],[.40,1],[.485,.74],[.5,0]],n=12
+  let prev=-1
+  for(const [dx,scale] of rings){
+   const base=points.length
+   for(let i=0;i<n;i++){
+    const u=2*Math.PI*i/n,co=Math.cos(u),si=Math.sin(u),shade=.83+.10*co+.07*si
+    points.push([b,x+width*dx,y+depth*co*scale,z+height*si*scale,0,0,(c>>16)*shade/255,((c>>8)&255)*shade/255,(c&255)*shade/255])
+    if(prev>=0){const j=(i+1)%n;indices.push(prev+i,base+i,base+j,prev+i,base+j,prev+j)}
+   }prev=base
+  }
  }
  // Pelvis, chest, collar and neck
  loft(0,0,[[-.105,.01,.01],[-.085,.18,.12],[.02,.21,.155],[.115,.184,.133]],pants)
@@ -79,7 +94,8 @@ function costume(k,hero,sick,variant,far){
   loft(leg+2,0,[[.101,.071,.077],[.013,.081,.095],[-.045,.086,.15,-.046],[-.082,.086,.157,-.056],[-.105,.089,.155,-.056,leg+2,0,0,0x171718],[-.112,0,0]],0x493a2f)
   if(!far){patch(leg,.094*j,0,-.19,.055,.139,.145,0x454d48);patch(leg,.097*j,0,-.128,.059,.151,.038,0x576057)}
   let sleeve=sick&&(j>0||variant===2)?skin:k
-  loft(arm,0,[[.103,0,0],[.074,.075,.073],[.018,.103,.11],[-.063,.096,.101],[-.198,.083,.079],[-.27,.077,.075,0,arm,.45,.025],[-.032,.079,.083,0,arm+1,0,0,sleeve],[-.127,.072,.071,0,arm+1,0,0,sleeve],[-.235,.052,.054,0,arm+1,0,0,sleeve],[-.26,.059,.062,0,arm+1,0,0,dark],[-.292,.046,.051,0,arm+1,0,0,dark]],k)
+  const armRows=[[.103,0,0],[.074,.075,.073],[.018,.103,.11],[-.063,.096,.101],...(detail?[[-.125,.092,.091]]:[]),[-.198,.083,.079],...(detail?[[-.234,.080,.077]]:[]),[-.27,.077,.075,0,arm,.45,.025],[-.032,.079,.083,0,arm+1,0,0,sleeve],[-.127,.072,.071,0,arm+1,0,0,sleeve],...(detail?[[-.180,.063,.064,0,arm+1,0,0,sleeve]]:[]),[-.235,.052,.054,0,arm+1,0,0,sleeve],[-.26,.059,.062,0,arm+1,0,0,dark],[-.292,.046,.051,0,arm+1,0,0,dark]]
+  loft(arm,0,armRows,k)
   loft(arm+1,0,[[-.272,.041,.042],[-.316,.054,.065],[-.37,.047,.045],[-.39,0,0]],hero?0x382d26:skin)
   if(hero&&j===1&&wrapColour(wrap,1)){const c=wrapColour(wrap,1);loft(arm+1,0,[[-.085,.082,.085],[-.118,.079,.079],[-.155,.074,.075],[-.194,.068,.069]],c);patch(arm+1,.065,0,-.142,.031,.064,.038,visualTint(c,1))}
   if(hero&&j===1&&wrapColour(wrap,2)){const c=wrapColour(wrap,2);loft(leg+1,0,[[-.085,.09,.095,.01],[-.13,.094,.096,.01],[-.17,.087,.091,.01],[-.203,.083,.086,.01]],c);patch(leg+1,.078,0,-.15,.027,.072,.043,visualTint(c,1))}
@@ -122,10 +138,10 @@ function costume(k,hero,sick,variant,far){
   patch(1,0,.359,.118,.276,.028,.05,0x777454)
   patch(1,0,.371,.027,.091,.01,.026,0xd8c6a0)
   patch(1,0,.372,.027,.026,.01,.09,0xd8c6a0)
-  patch(1,0,.244,.243,.413,.174,.116,0x6a543e)
+  if(detail)roundRoll(1,0,.244,.243,.413,.087,.058,visualTint(0x6a543e,wear.back));else patch(1,0,.244,.243,.413,.174,.116,0x6a543e)
   for(let j of [-1,1]){
    patch(1,.139*j,.005,.151,.05,.313,.203,visualTint(0x39362d,wear.back))
-   patch(1,.139*j,.256,.245,.032,.19,.127,dark)
+   if(detail)roundRoll(1,.139*j,.244,.243,.032,.091,.062,dark,true);else patch(1,.139*j,.256,.245,.032,.19,.127,dark)
    patch(1,.139*j,.335,.048,.025,.021,.216,0x2c3029)
    patch(1,.139*j,.347,.15,.037,.017,.036,0xa89973)
    patch(1,j*.19,.216,.01,.066,.124,.147,0x515747)
@@ -290,7 +306,7 @@ function person([x,z],k,m,walker=false,angle=0,hero=false,stun=0,foe=null,localS
  if(hero&&worn('Torso'))k=0x587674
  const wear=hero?heroVisualWear():null
  const outfit=hero&&g.free?[worn('Back')?.type,!!worn('Head'),worn('Feet')?.type,wear.wet,wear.back,wear.feet,heroWrapMask()].join(':'):''
- const far=distTo>8,id=foe?.id||0,appearance=hero?heroAppearance():null,key=[k,hero,walker,id,far,outfit,appearance?.complexion,appearance?.headwear].join('/')
+ const far=distTo>8,id=foe?.id||0,appearance=hero?heroAppearance():null,key=[k,hero,walker,id,far,outfit,appearance?.complexion,appearance?.headwear,countyHeroDetail(hero,far)].join('/')
  if(!bodies.has(key)){
   if(hero&&heroBodyKeys.size>=36){const oldest=heroBodyKeys.values().next().value;heroBodyKeys.delete(oldest);bodies.delete(oldest)}
   bodies.set(key,costume(k,hero,walker,id,far));if(hero)heroBodyKeys.add(key)
@@ -340,5 +356,5 @@ function penny(x,z,angle,m){
  turnMesh(start,x,z,angle,.166)
 }
 
-const ABSENT_ACTOR_BUILD="2310-1"
+const ABSENT_ACTOR_BUILD="2320-1"
 //# sourceMappingURL=../tools/toolchain/actor-render-v1.js.map

@@ -1,4 +1,4 @@
-# ABSENT 2.31 · Groundwork
+# ABSENT 2.32 · Fieldwear
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1254,3 +1254,8 @@ The existing three specialist residents now have independent selectable work pri
 - The county ground/portable storage panel now separates Pick up, Drop and Storage actions into accessible mobile tabs, with actual nearby stock and persistent Back/Resume controls. Individual actions remain available.
 - When several ordinary supplies are available, a local pickup quote can move a selected quantity with exact projected pack weight and stale/remote/danger checks.
 - A local drop/storage quote can place several owned ordinary supplies at once, respecting exact remaining container capacity, weighted scrap, and current position. No free stock, unintended time advance or legacy changes.
+
+## 2.32 · Fieldwear
+
+- The near county survivor uses more rounded anatomical clothing sections, including finer elbow and forearm profiles on the unchanged original skeleton. Distant, legacy and NPC rigs retain the previous geometry and workload.
+- The visible pack now has a rounded fabric roll and narrow curved straps instead of a rectangular top block. Existing pack ownership, wet/worn appearance and collision are unchanged.

@@ -617,6 +617,9 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 433 | Actual local bulk pickup selected quantities with exact projected pack load, strict stale/danger/remote and real stock conservation, original item actions unchanged | `src/game-core.js` | Native conservation and actual mobile transfer/reload | Original native implementation, 2.31 |
 | 434 | Actual local bulk drop/storage with exact finite weighted capacity, real new ground pile/counter ownership, stale and remote guards | `src/game-core.js` | Native capacity and actual mobile container transfer/reload | Original native implementation, 2.31 |
 
+| 435 | Actual higher-resolution rounded near county hero clothing sections and smoother elbow/forearm profile, unchanged skeleton, far, NPC and legacy geometry | `src/actor-render.js` | Native mesh budget/invariance and actual mobile close view | Original native implementation, 2.32 |
+| 436 | Actual rounded carried pack fabric roll with curved straps on the original spine bone, visually replaces block while preserving ownership, wear and collision | `src/actor-render.js` | Native geometry/wear/ownership and actual mobile close view | Original native implementation, 2.32 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
