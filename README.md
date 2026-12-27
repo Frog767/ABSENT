@@ -1,4 +1,4 @@
-# ABSENT 1.94 · Low Visibility
+# ABSENT 1.95 · Cook Before Dark
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1082,3 +1082,8 @@ The existing three specialist residents now have independent selectable work pri
 - Actual infected outdoor visual detection fades gradually with the existing dusk/light cycle; a lit field flashlight still exposes the carrier. Interior and legacy ranges stay unchanged.
 - Heavy outdoor rain independently reduces distant visual detection while existing near contact, hearing and obstruction rules remain.
 - Weather window and exposed route previews report actual lower-visibility minutes derived from the same sky and rain clock. These estimates do not move time or reveal enemies.
+
+## 1.95 · Cook Before Dark
+- County fish preparation now lists actual remaining freshness and presents the earliest expiry first. Expiring batches that cannot finish safely are excluded.
+- A real batch quote plans up to three fish from existing clean water, remaining stove heat, needs and sequential cooking experience. It previews each fish’s actual finish time.
+- Confirm the batch to cook in order: each real fish consumes one water and actual game time, earns actual cooking practice and receives independent freshness and warmth. Stale or interrupted plans cannot spend resources remotely or cook spoiled ingredients.

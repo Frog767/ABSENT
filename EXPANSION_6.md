@@ -501,6 +501,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 355 | Actual heavy rain independently attenuates distant outdoor visual detection, while geometry, near contact, calls and hearing retain their existing rules | `src/game-core.js` outdoorVisibilityAt, infectedSightRange | Native deterministic weather/detection and mobile AI | Original native implementation, 1.94 |
 | 356 | Actual weather outlook and real exposed route preview display predicted lower-visibility minutes from the same simulation clock; no resources or time advance | `src/game-core.js` routeWeatherWindow, routeWeatherLine, weatherOutlookMenu | Native precise interval and mobile forecast | Original native implementation, 1.94 |
 
+| 357 | Actual county fish preparation lists physical carried fish in earliest-expiry order with real remaining freshness on individual options | `src/game-core.js` fishCookingIds, cookFish | Native real item order and mobile kitchen | Original native implementation, 1.95 |
+| 358 | Actual batch cookery planner quotes up to three eligible fish with exact finite water/heat, needs and changing cooking skill, rejects expired ingredients and stale quote | `src/game-core.js` fishCookingPlan, cookFish | Native exact sequential times and mobile confirmation | Original native implementation, 1.95 |
+| 359 | Actual confirmed batch uses one physical fish and water per step, advances clock, records practice and sets independent real expiry/warmth at each finish | `src/game-core.js` cookFish | Native exact resources and outputs; actual mobile offline reload | Original native implementation, 1.95 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

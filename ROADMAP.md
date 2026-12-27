@@ -1229,3 +1229,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual gradual outdoor dusk visibility affects infected detection without changing interior or legacy ranges.
 - [x] Actual heavy rain attenuates outdoor visual detection independently of hearing and obstruction.
 - [x] Actual lower-visibility duration in weather outlook and exposed route preview.
+
+### 1.95 Cook Before Dark
+- [x] Actual county carried fish expiry ordering and freshness labels.
+- [x] Actual batch cooking plan with finite water, heat, needs and sequential experience.
+- [x] Actual confirmed sequential fish ownership, elapsed time, independent expiry and warmth.

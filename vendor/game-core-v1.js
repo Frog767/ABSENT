@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1940-1'
+const ABSENT_BUILD_ID='1950-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1631,7 +1631,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.94 · LOW VISIBILITY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.95 · COOK BEFORE DARK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -8810,14 +8810,45 @@ function wildlifeMenu(o){
  ['Back to crate',()=>trailCache(o)],
  ['Observe wildlife · 10 min',at()&&g.quiet&&present&&!seen?()=>{if(!at()||!g.quiet||b.deerFled===dayNumber()||b.deerSeen===dayNumber())return wildlifeMenu(o);b.deerSeen=dayNumber();advanceField(10);fieldLog('You observed a deer at the orchard. Noise scares it away; it returns on another day.');save();wildlifeMenu(o)}:null],['Leave',play]])
 }
+// Stable earliest-expiry order, with actual skill steps and finite heat.
+function fishCookingIds(b=g.free){
+ return kitIds('pack').filter(id=>b.kit.items[id].type==='fishRaw').sort((a,c)=>(Number(b.kit.items[a].until)||0)-(Number(b.kit.items[c].until)||0)||a.localeCompare(c))
+}
+function fishCookingPlan(powered,b=g.free){
+ const plan=[];let total=0,xp=skillExperience('cooking')
+ for(const id of fishCookingIds(b)){
+  if(plan.length>=3||plan.length>=g.water)break
+  const o=b.kit.items[id],minutes=xp>=12?16:xp>=5?18:20
+  if(!(o.until>b.minutes+total+minutes))continue
+  if(!powered(total+minutes)||!canAffordRest(total+minutes))break
+  total+=minutes;plan.push({id,o,minutes,end:b.minutes+total});xp++
+ }
+ return {plan,total}
+}
 function cookFish(houseFocus=null,countyFocus=null){
- const b=g.free,k=b.kit,owner=g,at=()=>g===owner&&(countyFocus?countyStovePowered(countyFocus,skillMinutes('cooking',20),b):houseFocus?houseCookAccess(houseFocus)&&houseStovePowered(houseFocus,skillMinutes('cooking',20)):nearby()===0&&shelterQuiet())
+ const b=g.free,k=b.kit,owner=g,powered=minutes=>g===owner&&(countyFocus?countyStovePowered(countyFocus,minutes,b):houseFocus?houseCookAccess(houseFocus)&&houseStovePowered(houseFocus,minutes):nearby()===0&&shelterQuiet())
+ const at=()=>powered(skillMinutes('cooking',20))
  const name=countyFocus?.name||houseFocus?.name||'Red Pine',back=countyFocus?()=>countyStoveMenu(countyFocus):houseFocus?()=>houseStoveMenu(houseFocus):kitchen,again=()=>cookFish(houseFocus,countyFocus),rows=[['Back to kitchen',back]]
- for(const id of kitIds('pack').filter(id=>k.items[id].type==='fishRaw')){
+ const apply=(id,o,minutes)=>{g.water--;advanceField(minutes);o.type='fishCooked';o.until=b.minutes+patterns.fishCooked[4];if(isCountySandbox())o.warmUntil=b.minutes+warmMealDuration;trainFieldSkill('cooking')}
+ if(isCountySandbox()){
+  const quote=fishCookingPlan(powered,b),valid=()=>{
+   if(g!==owner||g.free!==b)return false
+   const now=fishCookingPlan(powered,b);return now.total===quote.total&&now.plan.length===quote.plan.length&&now.plan.every((r,i)=>r.id===quote.plan[i].id&&r.o===quote.plan[i].o&&r.end===quote.plan[i].end)
+  }
+  if(quote.plan.length>=2)rows.push(['Prepare '+quote.plan.length+' fish together · '+quote.total+' min',()=>{
+   if(!valid())return again()
+   show('kitchen','<small>'+name+' · Cookery plan</small><h2>Cook in expiry order</h2><p>'+quote.plan.map((r,i)=>(i+1)+'. Fish · '+Math.ceil(r.o.until-b.minutes)+' min fresh · ready '+clockLabel(r.end%1440)+' ('+r.minutes+' min)').join('<br>')+'</p><p>'+quote.plan.length+' clean water · '+quote.total+' min of actual work'+(countyFocus||houseFocus?' and existing stove heat':'')+'.</p><p>'+timePreview(quote.total)+'</p><p>Each fish has its own eight-hour freshness and limited warmth from the actual finishing time. No progress or ingredient changes until confirmed.</p>',[['Back to fish',again],['Cook batch · '+quote.total+' min',()=>{
+    if(!valid())return again();let done=0
+    for(const r of quote.plan){if(!powered(r.minutes)||!canAffordRest(r.minutes)||g.water<1||k.items[r.id]!==r.o||r.o.type!=='fishRaw'||r.o.place!=='pack'||r.o.until<=b.minutes+r.minutes||skillMinutes('cooking',20)!==r.minutes)break;apply(r.id,r.o,r.minutes);done++}
+    if(done){fieldLog(name+' · Prepared '+done+' actual fish in expiry order.');save()}again()
+   }]])
+  }])
+ }
+ for(const id of isCountySandbox()?fishCookingIds(b):kitIds('pack').filter(id=>k.items[id].type==='fishRaw')){
   const o=k.items[id],minutes=skillMinutes('cooking',20),ok=at()&&g.water>0&&o.until>b.minutes+minutes
-  rows.push(['Cook fish · 1 water · '+minutes+' min'+(o.until<=b.minutes+minutes?' · Not fresh enough':''),ok?()=>{
+  rows.push(['Cook fish · 1 water · '+minutes+' min'+(o.until<=b.minutes+minutes?' · Not fresh enough':isCountySandbox()?' · '+Math.ceil(o.until-b.minutes)+' min fresh':''),ok?()=>{
    if(!at()||k.items[id]!==o||o.place!=='pack'||g.water<1||o.until<=b.minutes+skillMinutes('cooking',20))return again()
-   g.water--;advanceField(skillMinutes('cooking',20));o.type='fishCooked';o.until=b.minutes+patterns.fishCooked[4];if(isCountySandbox())o.warmUntil=b.minutes+warmMealDuration;trainFieldSkill('cooking');fieldLog('Cooked the fish at '+name+'.');save();again()
+   apply(id,o,skillMinutes('cooking',20));fieldLog('Cooked the fish at '+name+'.');save();again()
   }:null])
  }
  show('kitchen','<small>'+name+' · Cookery</small><h2>Prepare fish</h2><p>Use one clean bottle for preparation and '+skillMinutes('cooking',20)+' minutes. A cooked fish is one meal, keeps for eight hours and can be shared with a resident. Never use spoiled raw fish.</p><p>Clean water '+g.water+'</p>',rows)
