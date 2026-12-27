@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1030-1'
+const ABSENT_BUILD_ID='1040-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1361,7 +1361,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.03 · RED PINE DOOR<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.04 · HOME WATCH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -5070,7 +5070,7 @@ function advanceField(minutes,effort=1,resting=false,exposedRoute=false){
    morningRound()
    recordResourceHistory()
   }
-  if(cut===nextNight)securityNight()
+  if(cut===nextNight)securityNight(exposedRoute||vehicleTransit||dist(g.p,[-8,-8])>38)
  }
  if(!minutes)fieldSlice(0,effort,false,end,resting,exposedRoute)
 }
@@ -6880,21 +6880,32 @@ function securityNightProjection(b,at=b.minutes){
  if(!sec)return null
  const rain=rainfall(at)>.70?1:0,guard=(b.len?.guard||b.len?.auto)&&!b.len?.arrives&&sec.guardDay===day?1:0,tidy=tidyBonus(b,day)
  const pressure=Math.max(0,1+rain-guard-tidy),absorbed=pressure>0&&sec.fence?.condition>0?1:0,loss=pressure-absorbed
- return {day,at,rain,guard,tidy,pressure,absorbed,loss,condition:Math.max(0,sec.condition-loss),fence:sec.fence?Math.max(0,sec.fence.condition-absorbed):null}
+ const condition=Math.max(0,sec.condition-loss),plan={day,at,rain,guard,tidy,pressure,absorbed,loss,condition,fence:sec.fence?Math.max(0,sec.fence.condition-absorbed):null}
+ // Abstract offscreen pressure can reach an existing shut entrance only
+ // after the outer watch condition is exhausted. Physical active attacks
+ // remain the sole source of impacts while the player is at Red Pine.
+ const door=redPineDoorState(b)
+ if(door){plan.doorWear=door.wear;plan.doorExposed=!!door.closed&&loss>0&&condition===0;plan.doorAwayWear=Math.min(redPineDoorMax,door.wear+Number(plan.doorExposed))}
+ return plan
 }
-function securityNight(){
+function securityNight(away=dist(g.p,[-8,-8])>38){
  const b=g.free,sec=b.security,day=dayNumber()
  if(!sec||sec.lastNight===day)return
  const plan=securityNightProjection(b);sec.lastNight=day
  if(plan.absorbed){sec.fence.condition=plan.fence;fieldLog('The reinforced fence absorbed one level of night pressure.')}
  sec.condition=plan.condition
  sec.report=plan.loss?'Night pressure wore the perimeter down to '+sec.condition+'/3.':'The watch held. No perimeter wear tonight.'
+ if(away&&plan.doorExposed){
+  redPineDoorWrite(plan.doorAwayWear<redPineDoorMax,plan.doorAwayWear)
+  const doorReport=plan.doorAwayWear>=redPineDoorMax?'Away check · The diner entrance failed after the outer perimeter gave way.':'Away check · The exposed diner door lost one impact of condition.'
+  sec.report+=' '+doorReport;fieldLog(doorReport)
+ }
  fieldLog(sec.report)
 }
 function securityForecast(){
  const b=g.free;if(!b.security)return securityMenu()
  const next=(Math.floor((b.minutes-1320)/1440)+1)*1440+1320,p=securityNightProjection(b,next),sec=b.security
- show('rounds','<small>Red Pine · Planning</small><h2>Next perimeter check</h2><p>Day '+p.day+' · '+clockLabel(next)+' · '+Math.ceil(next-b.minutes)+' min away</p><p>Base pressure · 1<br>Heavy rain · +'+p.rain+'<br>Completed watch · −'+p.guard+'<br>Cleared refuse · −'+p.tidy+'</p><p>Projected pressure · '+p.pressure+'<br>Fence absorbs · '+p.absorbed+'<br>Perimeter wear · '+p.loss+'<br>Perimeter condition · '+sec.condition+'/3 → '+p.condition+'/3'+(p.fence==null?'':'<br>Fence condition · '+sec.fence.condition+'/2 → '+p.fence+'/2')+'</p><p>Conditional on current installed projects and completed tasks. Tomorrow’s breakfast, assignments and maintenance are not assumed complete. The forecast spends nothing and does not advance the clock.</p>',[['Back',securityMenu]])
+ show('rounds','<small>Red Pine · Planning</small><h2>Next perimeter check</h2><p>Day '+p.day+' · '+clockLabel(next)+' · '+Math.ceil(next-b.minutes)+' min away</p><p>Base pressure · 1<br>Heavy rain · +'+p.rain+'<br>Completed watch · −'+p.guard+'<br>Cleared refuse · −'+p.tidy+'</p><p>Projected pressure · '+p.pressure+'<br>Fence absorbs · '+p.absorbed+'<br>Perimeter wear · '+p.loss+'<br>Perimeter condition · '+sec.condition+'/3 → '+p.condition+'/3'+(p.fence==null?'':'<br>Fence condition · '+sec.fence.condition+'/2 → '+p.fence+'/2')+(p.doorWear==null?'':'<br>Diner door · '+(redPineDoorMax-p.doorWear)+'/4 → '+(redPineDoorMax-p.doorAwayWear)+'/4 if away at check'+(p.doorExposed?' · Outer perimeter exhausted':' · No extra away damage'))+'</p><p>Conditional on current installed projects and completed tasks. Tomorrow’s breakfast, assignments and maintenance are not assumed complete. The forecast spends nothing and does not advance the clock.</p>',[['Back',securityMenu]])
 }
 const redPineDoorPoint=[-8,-5.07],redPineDoorMax=4
 function redPineDoorState(b=g?.free){
@@ -7488,13 +7499,14 @@ function lenAtHome(){
  const h=b.minutes%1440
  // Work takes place near the tray for a short period after breakfast.
  // Follow the clear centre doorway, never walk through the wall.
- const watching=guardReady(b),maint=l.maintenance&&!l.auto&&['Cleaned rain filter','Repaired reinforced fence','Cleared refuse station'].includes(l.done),working=l.day===dayNumber()&&l.done&&l.done!=='Scheduled rest'&&(watching||(l.work||l.auto)&&b.bed||maint)&&h>=480&&h<570
+ const watching=guardReady(b),maint=l.maintenance&&!l.auto&&['Cleaned rain filter','Repaired reinforced fence','Cleared refuse station','Repaired diner door','Restored diner door'].includes(l.done),working=l.day===dayNumber()&&l.done&&l.done!=='Scheduled rest'&&(watching||(l.work||l.auto)&&b.bed||maint)&&h>=480&&h<570
  const wave=Math.sin(g.t*.35)
  const home=[-7.24,-8.2+wave*.37],garden=watching?[-9,-3.45]:[-5.9,-3.45]
  let p=home,angle=wave>0?0:Math.PI,walk=.2,stride=g.t*.35
  if(working){
+  const doorJob=maint&&l.done.includes('diner door'),shut=redPineDoorState()?.closed
   const u=Math.min(1,(h-480)/12,(570-h)/12)
-  const route=maint?(l.done==='Cleared refuse station'?[home,[-8,-5.3],[-8,-3.45],[-4.25,-3.45],[-4.25,-6.65]]:[home,[-8,-5.3],[-8,-3.45],l.done==='Cleaned rain filter'?[-10.15,-3.45]:[-9.7,-3.45]]):[home,[-8,-5.3],[-8,-3.45],garden]
+  const route=doorJob||shut?[home,[-8,-6.07]]:maint?(l.done==='Cleared refuse station'?[home,[-8,-5.3],[-8,-3.45],[-4.25,-3.45],[-4.25,-6.65]]:[home,[-8,-5.3],[-8,-3.45],l.done==='Cleaned rain filter'?[-10.15,-3.45]:[-9.7,-3.45]]):[home,[-8,-5.3],[-8,-3.45],garden]
   const steps=route.length-1,segment=Math.min(steps-1,Math.floor(u*steps)),v=u*steps-segment
   const a=route[segment],z=route[segment+1]
   p=[a[0]+(z[0]-a[0])*v,a[1]+(z[1]-a[1])*v]
@@ -7505,7 +7517,7 @@ function lenAtHome(){
  // Keep the decorative resident on the safe side of the wall even when
  // the player or infected have displaced nearby scenery or changed lanes.
  if(!clear(...p))p=home
- return {p,walk,angle,stride,onDuty:!!working,animation:working&&walk===0?(maint?'maintenance':l.done.startsWith('Watered')?'water':null):null}
+ return {p,walk,angle,stride,onDuty:!!working,animation:working&&walk===0&&(!redPineDoorState()?.closed||l.done.includes('diner door'))?(maint?'maintenance':l.done.startsWith('Watered')?'water':null):null}
 }
 function canInviteDee(b){return !!b.deeCot&&!b.dee&&(!b.deeLeft||dayNumber()>=b.deeLeft.day+2)&&!(b.deeLeft?.arrives>b.minutes)}
 function inviteDee(){
@@ -7516,16 +7528,16 @@ function inviteDee(){
 function deeAtHome(){
  const b=g?.free,d=b?.dee;if(!d||d.arrives||dist(g.p,[-8,-8])>24)return null
  const h=b.minutes%1440,wave=Math.sin(g.t*.32),home=[-8.55,-8.2+wave*.22]
- const working=d.day===dayNumber()&&['Cleaned rain filter','Repaired reinforced fence','Cleared refuse station'].includes(d.done)&&h>=480&&h<570
+ const working=d.day===dayNumber()&&['Cleaned rain filter','Repaired reinforced fence','Cleared refuse station','Repaired diner door','Restored diner door'].includes(d.done)&&h>=480&&h<570
  let p=home,walk=.12,angle=wave>0?0:Math.PI,stride=g.t*.3
  if(working){
   const target=d.done==='Cleared refuse station'?[-4.25,-6.65]:d.done==='Cleaned rain filter'?[-10.15,-3.45]:[-9.7,-3.45]
-  const route=[home,[-8,-5.3],[-8,-3.45],...(d.done==='Cleared refuse station'?[[-4.25,-3.45]]:[]),target]
+  const route=d.done.includes('diner door')||redPineDoorState()?.closed?[home,[-8,-6.07]]:[home,[-8,-5.3],[-8,-3.45],...(d.done==='Cleared refuse station'?[[-4.25,-3.45]]:[]),target]
   const u=Math.min(1,(h-480)/12,(570-h)/12),n=route.length-1,i=Math.min(n-1,Math.floor(u*n)),v=u*n-i,a=route[i],z=route[i+1],dir=h<525?1:-1
   p=[a[0]+(z[0]-a[0])*v,a[1]+(z[1]-a[1])*v];walk=u>=1?0:1;angle=u>=1?Math.PI/2:Math.atan2((a[0]-z[0])*dir,(a[1]-z[1])*dir);stride=(h-480)*.58
  }
  if(!clear(...p))p=home
- return {p,walk,angle,stride,animation:working&&!walk?'maintenance':null}
+ return {p,walk,angle,stride,animation:working&&!walk&&(!redPineDoorState()?.closed||d.done.includes('diner door'))?'maintenance':null}
 }
 function deeStatus(b){
  const d=b.dee
@@ -7558,6 +7570,7 @@ function deeWork(){
  const scrap=s.scrap,water=s.water
  if(d.food&&d.water&&d.maintenance){const job=maintenancePlan(b).kind
   if(job==='filter'){b.filterUsed=0;d.done='Cleaned rain filter'}
+  else if(job==='door'){d.done=repairResidentDoor(b)||'Maintenance checked · no eligible job'}
   else if(job==='fence'){s.scrap--;b.security.fence.condition++;d.done='Repaired reinforced fence'}
   else if(job==='refuse'){b.hygiene.refuse=0;b.hygiene.cleanedDay=dayNumber();d.done='Cleared refuse station'}
   else d.done='Maintenance checked · no eligible job'
@@ -7570,7 +7583,7 @@ function deeMenu(){
  if(!b.deeCot)rows.push(['Fit a spare cot · 2 pack scrap',at()&&g.scrap>=2?()=>{if(!at()||b.deeCot||g.scrap<2)return deeMenu();g.scrap-=2;b.deeCot=true;fieldLog('You fitted a spare cot at Red Pine.');save();deeMenu()}:null])
  if(d&&!d.arrives)rows.push([d.maintenance?'Let Dee rest':'Assign Dee to maintenance',at()?()=>{if(!at()||b.dee!==d||d.arrives)return deeMenu();d.maintenance=!d.maintenance;fieldLog(d.maintenance?'Dee agreed to one morning maintenance job.':'You gave Dee time off.');save();deeMenu()}:null])
  if(d)rows.push(['Ask Dee to leave',at()?()=>{if(!at()||b.dee!==d)return deeMenu();show('rounds','<small>Red Pine · Dee</small><h2>Say goodbye?</h2><p>Dee will return to Red Hollow. She will no longer take a breakfast. The fitted cot stays.</p>',[['Let Dee stay',deeMenu],['Say goodbye',()=>{if(!at()||b.dee!==d)return deeMenu();deeDeparture(b,false);save();deeMenu()}]])}:null])
- show('rounds','<small>Red Pine · Second resident</small><h2>Spare cot</h2><p>'+deeStatus(b)+'</p><p>Fit the cot with two pack scrap. Dee is a rotating visitor at Red Hollow; complete her original trade before inviting her. She takes one meal and bottle each morning; June’s enabled breakfast is first, and the resident order is configurable once both join. Optional work follows resident breakfasts. A full breakfast lets Dee clean the filter, repair the fence using surplus scrap, or clear refuse. Four incomplete breakfasts in a row cause her to leave. Rest stops her work, not her meals.</p><p>Locker · '+inventory(b.store)+'</p>',rows)
+ show('rounds','<small>Red Pine · Second resident</small><h2>Spare cot</h2><p>'+deeStatus(b)+'</p><p>Fit the cot with two pack scrap. Dee is a rotating visitor at Red Hollow; complete her original trade before inviting her. She takes one meal and bottle each morning; June’s enabled breakfast is first, and the resident order is configurable once both join. Optional work follows resident breakfasts. A full breakfast lets Dee clean the filter, repair the diner entrance or reinforced fence using surplus scrap, or clear refuse. Four incomplete breakfasts in a row cause her to leave. Rest stops her work, not her meals.</p><p>Locker · '+inventory(b.store)+'</p>',rows)
 }
 function residentStatus(b){
  const l=b.len
@@ -7589,7 +7602,25 @@ function workReserveMenu(){
  for(const key of ['water','scrap'])for(const step of [-1,1]){const n=optionalWorkReserve(b,key),next=n+step;rows.push([(step<0?'Lower ':'Raise ')+goods[key].toLowerCase()+' reserve'+(next>=1&&next<=5?' · '+next:''),at()&&next>=1&&next<=5?()=>{if(!at()||g.free!==b)return;const value=Math.max(1,Math.min(5,optionalWorkReserve(b,key)+step));b.workReserves??={};b.workReserves[key]=value;fieldLog('Optional work reserve · '+goods[key].toLowerCase()+' '+value+'.');save();workReserveMenu()}:null])}
  show('rounds','<small>Red Pine · Shared resources</small><h2>Optional work reserves</h2><p>Protect a minimum of one to five locker water bottles and scrap pieces from optional automatic gardening, crop preserving and maintenance repairs. Resident breakfasts, explicit player actions and June’s existing supply trips still follow their own rules.</p><p>Water · '+b.store.water+' stock · reserve '+optionalWorkReserve(b,'water')+'<br>Scrap · '+b.store.scrap+' stock · reserve '+optionalWorkReserve(b,'scrap')+'</p>',rows)
 }
+function redPineDoorMaintenancePlan(b){
+ const door=redPineDoorState(b)
+ if(!door||door.wear<2)return null
+ const cost=door.broken?2:1
+ if((b.store?.scrap||0)-cost<optionalWorkReserve(b,'scrap'))return null
+ if(g.free===b&&dist(g.p,redPineDoorPoint)<38&&(redPineDoorOccupied()||redPineDoorOccupied(false)||(g.foes||[]).some(f=>f.hp&&dist(f.p,redPineDoorPoint)<6)))return null
+ return {kind:'door',cost,label:(door.broken?'Restore':'Repair')+' diner door · '+cost+' spare scrap'}
+}
+function repairResidentDoor(b){
+ const plan=redPineDoorMaintenancePlan(b),door=redPineDoorState(b)
+ if(!plan||!door)return null
+ b.store.scrap-=plan.cost;redPineDoorWrite(!door.broken&&door.closed,0)
+ return door.broken?'Restored diner door':'Repaired diner door'
+}
 function maintenancePlan(b){
+ // Retain the established filter priority; urgent entrance repair is the
+ // next real job, before the old reinforced fence and sanitation jobs.
+ if(b.filter&&filterLeft(b)<=rainCatchRate(b))return {kind:'filter',label:'Clean rain filter'}
+ const doorJob=redPineDoorMaintenancePlan(b);if(doorJob)return doorJob
  if(typeof ABSENTShiftTools==='object')return ABSENTShiftTools.maintenance({filter:!!b.filter,remaining:filterLeft(b),threshold:rainCatchRate(b),fence:!!b.security?.fence,condition:b.security?.fence?.condition??2,scrap:b.store.scrap,scrapReserve:optionalWorkReserve(b,'scrap'),bin:!!b.hygiene?.bin,refuse:b.hygiene?.refuse||0})
  if(b.filter&&filterLeft(b)<=rainCatchRate(b))return {kind:'filter',label:'Clean rain filter'}
  if(b.security?.fence&&b.security.fence.condition<2&&spareWorkStock(b,'scrap'))return {kind:'fence',label:'Repair reinforced fence · 1 spare scrap'}
@@ -7644,6 +7675,7 @@ function residentMorning(){
  if(l.maintenance&&!l.auto){
   const job=maintenancePlan(b).kind
   if(job==='filter'){b.filterUsed=0;l.done='Cleaned rain filter'}
+  else if(job==='door'){l.done=repairResidentDoor(b)||'Maintenance checked · no eligible job'}
   else if(job==='fence'){s.scrap--;b.security.fence.condition++;l.done='Repaired reinforced fence'}
   else if(job==='refuse'){b.hygiene.refuse=0;b.hygiene.cleanedDay=dayNumber();l.done='Cleared refuse station'}
   else l.done='Maintenance checked · no eligible job'
@@ -7759,7 +7791,7 @@ function communityMenu(){
  }
  if(isCountySandbox())rows.push(['Medical support',medicalSupport])
  rows.push(['Breakfast forecast',tableForecastMenu],['Spare cot · '+(b.dee?.arrives?'Dee en route':b.dee?'Dee at home':b.deeCot?'Ready':'Not fitted'),deeMenu],[mapText('history'),resourceHistoryMenu],['Resident shift notes',shiftNotesMenu],['Optional work reserves',workReserveMenu])
- show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2><div class="resident-overview"><p>'+runStatus(b)+'<br>'+rationStatus(b)+'</p><p>'+residentStatus(b)+(l?'<br>Assignment · '+(l.auto?'Self-directed':l.maintenance?'Maintenance':l.guard?'Perimeter watch':l.work?'Garden':'Rest')+(l.restRota?'<br>Rest rota · '+residentWorkStreak(l)+'/2 completed shifts'+(residentWorkStreak(l)>=2?' · Next full breakfast is followed by scheduled rest':''):'')+(l.maintenance&&!l.auto&&!(l.restRota&&residentWorkStreak(l)>=2)?'<br>Next maintenance, if breakfast is complete: '+safe(maintenancePlan(b).label):''):'<br>Help Len at Coldwater, then offer him a spare bed.')+'</p><p>'+deeStatus(b)+'</p>'+(isCountySandbox()?'<p>'+rheaStatus(b)+'</p>':'')+'<p>Locker · '+inventory(b.store)+'<br>Fresh meals at next 08:00 · '+freshMeals(nextBreakfast())+'</p></div><details class="resident-guide"><summary>How community routines work</summary><p>'+('One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using one captured irrigation portion (or a spare clean bottle), or seal two ripe portions using spare scrap. One job per day; respects the optional work reserve floors. The optional rest rota schedules one rest day after two completed work shifts; breakfast is still owed and no other job occurs that morning. Incomplete breakfast or an idle day resets the streak. Maintenance is optional: clean a nearly clogged filter, repair the reinforced fence using one spare locker scrap, or clear a sufficiently full refuse station, in that order. It never also grants a watch or garden job. Self-directed work is optional: Len chooses among watch, garden and rest, prioritising a damaged perimeter or ripe food. It spends no extra breakfast; disabling it restores his manual assignment. Four incomplete breakfasts in a row cause him to leave, with a warning after the third.')+'</p></details>',rows,'',residentLayout)
+ show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2><div class="resident-overview"><p>'+runStatus(b)+'<br>'+rationStatus(b)+'</p><p>'+residentStatus(b)+(l?'<br>Assignment · '+(l.auto?'Self-directed':l.maintenance?'Maintenance':l.guard?'Perimeter watch':l.work?'Garden':'Rest')+(l.restRota?'<br>Rest rota · '+residentWorkStreak(l)+'/2 completed shifts'+(residentWorkStreak(l)>=2?' · Next full breakfast is followed by scheduled rest':''):'')+(l.maintenance&&!l.auto&&!(l.restRota&&residentWorkStreak(l)>=2)?'<br>Next maintenance, if breakfast is complete: '+safe(maintenancePlan(b).label):''):'<br>Help Len at Coldwater, then offer him a spare bed.')+'</p><p>'+deeStatus(b)+'</p>'+(isCountySandbox()?'<p>'+rheaStatus(b)+'</p>':'')+'<p>Locker · '+inventory(b.store)+'<br>Fresh meals at next 08:00 · '+freshMeals(nextBreakfast())+'</p></div><details class="resident-guide"><summary>How community routines work</summary><p>'+('One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using one captured irrigation portion (or a spare clean bottle), or seal two ripe portions using spare scrap. One job per day; respects the optional work reserve floors. The optional rest rota schedules one rest day after two completed work shifts; breakfast is still owed and no other job occurs that morning. Incomplete breakfast or an idle day resets the streak. Maintenance is optional: clean a nearly clogged filter, repair a damaged diner entrance or reinforced fence using spare locker scrap, or clear a sufficiently full refuse station, in that order. It never also grants a watch or garden job. Self-directed work is optional: Len chooses among watch, garden and rest, prioritising a damaged perimeter or ripe food. It spends no extra breakfast; disabling it restores his manual assignment. Four incomplete breakfasts in a row cause him to leave, with a warning after the third.')+'</p></details>',rows,'',residentLayout)
 }
 function disperse(x,z){
  let f=g.foes.find(o=>o.hp)

@@ -747,3 +747,10 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Open/close from both sides; collision, line of sight and occupied threshold.
 - [x] Alerted observed-target infected can batter and destroy the door.
 - [x] Interior repair/rebuild requires materials and quiet; doors persist across reload.
+
+
+### 1.04 Home Watch
+- [x] Exactly-once conditional offscreen entrance damage after failed perimeter.
+- [x] Read-only forecast with explicit away condition, active-site isolation.
+- [x] Fed maintenance resident real door repair/restoration uses protected shared stock.
+- [x] Visible resident path stays inside a closed gate; recorded door work and state persist.

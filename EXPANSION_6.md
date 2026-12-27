@@ -93,6 +93,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 67 | Real infected awareness drives entrance damage and four-impact breach, with no unobserved target knowledge or anonymous pressure hits | `src/game-core.js` redPineDoorBreach, infected | Native unalerted/same-side rejection, real infected breach; actual mobile observed damage | Original native implementation, 1.03 |
 | 68 | Safe interior finite material repairs and restoration of a broken entrance, independent saved wear and closure, legacy isolation | `src/game-core.js` redPineDoorWrite, redPineDoorMenu | Native elapsed time, ownership, full restoration and persistence; actual mobile repair and offline reload | Original native implementation, 1.03 |
 
+| 69 | Conditional overnight offscreen door damage only when shut outer protection is exhausted, applied once at the real 22:00 event, never as an invented impact in the active base | `src/game-core.js` securityNight, advanceField | Native no duplicate/night home isolation, actual mobile away travel check and saved breach | Original native implementation, 1.04 |
+| 70 | Read-only next-watch forecast now shows explicitly conditional remaining diner door condition if away, using the same deterministic night calculation | `src/game-core.js` securityNightProjection, securityForecast | Native exact forecast/no mutation and existing formula parity, actual mobile forecast | Original native implementation, 1.04 |
+| 71 | Len or Dee can repair actual damaged entrance as one fed maintenance job using shared scrap, reserve floor, safety, exact shift record, and no duplicate repair | `src/game-core.js` redPineDoorMaintenancePlan, repairResidentDoor, maintenancePlan | Native cost, reserves, two-resident contention and safety; actual mobile breakfast repair and notes | Original native implementation, 1.04 |
+| 72 | Home resident visual routes stay inside when the real gate is shut, and assigned entrance repair has its interior work position | `src/game-core.js` lenAtHome, deeAtHome | Native actual position with gate shut, broad mobile world/animation regression | Original native implementation, 1.04 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
