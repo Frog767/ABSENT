@@ -499,3 +499,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - Optional virtualized quick carried-equipment directory and original item actions; normal/reduced-motion menu check.
 - Local GPU-catalogue and real WASM capability checks; no telemetry, no network benchmark dependency and no measured performance claim.
 - Real mobile stick comparison and independent standardized browser audio sample check. All 50 third-expansion source uses complete after verified publication.
+
+### 0.55 Maintenance Shift
+- Optional resident upkeep role with real filter/fence/refuse state, ordered breakfast and one-job-per-day accounting.
+- Preserve last scrap and manual/self-directed assignment choices; no new free resources or surprise automatic maintenance on older saves.
