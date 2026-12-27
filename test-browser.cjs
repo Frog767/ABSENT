@@ -98,7 +98,7 @@ const server=http.createServer((req,res)=>{
   await tap(/Diner/);await tap('Search pantry');await tap(/Take clean cloth/);
   await tap('Back to diner');await tap('Workbench');await tap(/Craft field dressing/);
   assert.equal(await p.evaluate(()=>g.kits),beforeCraft.kits+1);
-  assert.equal(await p.evaluate(()=>g.water),beforeCraft.water-1);
+  assert.equal(await p.evaluate(()=>g.water),beforeCraft.water-1);assert.equal(await p.evaluate(()=>skillCount('workbench')),1);
   if(process.env.ABSENT_SCREENSHOTS)await p.screenshot({path:path.join(process.env.ABSENT_SCREENSHOTS,'absent-workbench.png'),timeout:30000});
   console.log('Craft fixture passed');
   // Real menu drop uses the physics sampler, but persistent stock
@@ -136,7 +136,9 @@ const server=http.createServer((req,res)=>{
   assert.equal(await p.evaluate(()=>kitIds('pack').filter(id=>g.free.kit.items[id].type==='fishCooked').length),1);
   assert.equal(await p.evaluate(()=>g.water),1);
   await tap('Back to kitchen');await tap('Back to diner');await tap('Step away');
-  console.log('Living County fishing, local particle atlas and cooking passed');
+  assert.deepEqual(await p.evaluate(()=>[skillCount('workbench'),skillCount('fishing'),skillCount('cooking')]),[1,1,1]);
+  await tap('Pack');await tap('Field skills');await p.getByText('Learn by doing',{exact:true}).waitFor();await tap('Back to pack');await tap('Resume');
+  console.log('Living County fishing, local particle atlas, cooking and native practice menu passed');
   // Real cellar transition and isolated saved patrols, not a chapter cutscene.
   await p.evaluate(()=>{const h=firHomes[1];g.p=[-22,h.z];g.foes.forEach(f=>f.hp=0);houseMenu(h)});
   await tap('Inspect cellar hatch');assert.equal(await p.evaluate(()=>!!g.free.cellarSession),true);

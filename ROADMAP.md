@@ -479,3 +479,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - Optional compact survival HUD with unchanged movement/combat/interaction buttons; persistent heart/stamina/time and danger labels.
 - Severe exhaustion is visible in both survival HUD layouts. Original story HUD and standard layout preserved.
 - Test live mobile browser portrait/landscape, readable warning and accessible stamina semantics; installed physical iPhone testing remains outstanding.
+
+### 0.51 Learn by Doing
+- Bounded practical skills progress from successful original tasks, with modest time reductions and no resource multiplication.
+- Actual craft, catch, and cooking progression checks; offline save migration and story isolation.
+- Third 50-resource expansion approved; track real uses and exact publication separately in EXPANSION_3.md.

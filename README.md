@@ -443,3 +443,7 @@ Developer-only tools review all 20 actual atlas tiles, verify alternative compre
 ## 0.50 · Quiet Interface
 
 Optional Compact survival HUD uses less space on a phone as it removes the redundant name and normal walking caption while keeping health, clock, stamina, critical survival warnings and all original touch controls. Wounds, hunger, thirst, depletion, heavy pack, fever and severe exhaustion stay visible. Original Standard HUD remains default, and the preference persists offline. Touch targets retain their original sizes; stamina now exposes an accessible meter and unchanged warning text is not repeatedly replaced.
+
+## 0.51 · Learn by Doing
+
+Survivors learn Handwork, Fishing and Cookery by completing actual workbench crafting and ordinary patches, fish catches and fish preparation. Failed actions, menus, equipment preparation and old completed tasks earn nothing. After five completed tasks, time cost is ten percent lower (rounded down); after twelve, twenty percent lower. Resource cost, finite yield, access, threat checks and spoilage remain unchanged. View skill records in Pack → Field skills. Skills carry across save/reload; older saves start untrained. Story checkpoints remain independent.

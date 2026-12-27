@@ -1122,7 +1122,7 @@ function ensureNotebook(back){
  show('journal','<small>Field notebook</small><h2>Local field notes</h2><p id="nbLoading">Opening local notebook…</p>',[['Back',fieldNotes]])
  return false
 }
-function show(m,html,buttons=[],after=''){closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.50 · QUIET INTERFACE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.51 · LEARN BY DOING<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -4756,6 +4756,17 @@ function nutritionMenu(){
  const weather=climateProfile(b.minutes)
  show('pack','<small>Blackwater · Day '+dayNumber()+'</small><h2>Field nutrition and weather</h2><p>Recorded modelled provisions today · '+Math.round(n.kcal)+' kcal · '+Math.round(n.protein*10)/10+' g protein · '+Math.round(n.water)+' g water in food/drinks'+(n.untracked?' · '+n.untracked+' untracked servings':'')+'.</p><p>Fictional fixed generic food portions from public USDA data; hunger and thirst bars remain the gameplay authority. This is not personal nutrition advice.</p><p>Seasonal estimate '+Math.round(weather.temperature)+' °C · Month '+weather.month+' · '+(weather.wet?'Wet pattern':'Drier pattern')+'</p>',[['Back to pack',fieldPack]])
 }
+// Practice is earned only by successfully completing existing finite tasks.
+// Old saves begin untrained; no retroactive reward or extra stock.
+const fieldSkillNames={workbench:'Handwork',fishing:'Fishing',cooking:'Cookery'}
+function skillCount(key,b=g?.free){const n=b?.skills?.[key];return Number.isInteger(n)?Math.max(0,Math.min(20,n)):0}
+function skillRank(key){const n=skillCount(key);return n>=12?'Competent':n>=5?'Practised':'Learning'}
+function skillMinutes(key,base){const n=skillCount(key);return Math.max(1,base-(n>=12?Math.floor(base*.2):n>=5?Math.floor(base*.1):0))}
+function trainFieldSkill(key){if(!g?.free||!Object.prototype.hasOwnProperty.call(fieldSkillNames,key))return;const b=g.free,next=Math.min(20,skillCount(key,b)+1);b.skills={...Object.fromEntries(Object.keys(fieldSkillNames).map(k=>[k,skillCount(k,b)])),[key]:next}}
+function fieldSkillsMenu(){
+ const lines=Object.entries(fieldSkillNames).map(([key,name])=>'<p><strong>'+name+' · '+skillRank(key)+'</strong><br>'+skillCount(key)+' recorded tasks · '+(skillCount(key)>=12?'20% time saving':skillCount(key)>=5?'10% time saving':'No time saving yet')+'</p>').join('')
+ show('pack','<small>Survivor · Practice</small><h2>Learn by doing</h2><p>Record successful workbench projects, fish catches and fish preparation. Five tasks improve familiarity; twelve improve technique. Time savings are rounded down. Costs, outputs, stock, injuries and safety checks remain unchanged.</p>'+lines,[['Back to pack',fieldPack]])
+}
 function fieldPack(){
  const b=g.free,h=firInside(g.p),loc=pileNear(),state=kitStatus()
  show('pack','<small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>'+kitLabel('Back')+'</h2>'+fieldSummary()+'<p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+(conditionName()?'<br>'+conditionName()+' · Slower movement · Maximum stamina '+needLimits().cap+' / 100. Eat and drink to recover.':'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(rawBottles().length?'<br>Untreated water · '+rawBottles().length:'')+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.len||b.lenLeft?'<br>'+residentStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p>',[
@@ -4763,7 +4774,7 @@ function fieldPack(){
  ['Drink',g.water&&g.thirst>=1?()=>{g.water--;trackIntake('water');g.thirst=Math.max(0,g.thirst-65);play()}:null],
  ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],
  ['Call out',()=>{play();call()}],['Journal',fieldNotes],
- ['Field nutrition and weather',nutritionMenu],['Controls & settings',settings],['Save and exit',()=>{save();menu()}]])
+ ['Field nutrition and weather',nutritionMenu],['Field skills',fieldSkillsMenu],['Controls & settings',settings],['Save and exit',()=>{save();menu()}]])
 }
 function transfer(from,to,key,back){
  if(from[key]>0){from[key]--;to[key]=(to[key]||0)+1;save()}
@@ -4909,22 +4920,22 @@ function workbench(i){
  const enough=r=>clothIds().length>=r.cloth&&g.water>=(r.water||0)&&g.scrap>=(r.scrap||0)
  const spend=(n)=>{for(const id of clothIds().slice(0,n))delete k.items[id];recalcKit()}
  for(const r of benchRecipes){
-  const label='Craft '+r.name.toLowerCase()+' · '+r.cloth+' cloth'+(r.water?' + 1 water':'')+(r.scrap?' + 1 scrap':'')+' · '+r.minutes+' min'
+  const minutes=skillMinutes('workbench',r.minutes),label='Craft '+r.name.toLowerCase()+' · '+r.cloth+' cloth'+(r.water?' + 1 water':'')+(r.scrap?' + 1 scrap':'')+' · '+minutes+' min'
   rows.push([label,benchAccess(i)&&enough(r)?()=>{
    if(!benchAccess(i)||!enough(r))return workbench(i)
    spend(r.cloth);g.water-=r.water||0;g.scrap-=r.scrap||0
-   advanceField(r.minutes)
+   advanceField(skillMinutes('workbench',r.minutes))
    if(r.out==='kits')g.kits++
    else k.items['crafted'+ ++k.serial]={type:r.out,place:'pack',left:patterns[r.out][3]}
-   recalcKit();fieldLog('Workbench · Crafted '+r.name.toLowerCase()+'.');uiClip('craft-select');save();workbench(i)
+   recalcKit();trainFieldSkill('workbench');fieldLog('Workbench · Crafted '+r.name.toLowerCase()+'.');uiClip('craft-select');save();workbench(i)
   }:null])
  }
  for(const id of kitIds('pack')){
   const o=k.items[id],p=patterns[o.type]
   if(!['satchel','daypack','frame','coat'].includes(o.type)||o.left>=p[3])continue
-  rows.push(['Patch '+p[0].toLowerCase()+' · 1 cloth · 10 min',benchAccess(i)&&clothIds().length?()=>{
+  rows.push(['Patch '+p[0].toLowerCase()+' · 1 cloth · '+skillMinutes('workbench',10)+' min',benchAccess(i)&&clothIds().length?()=>{
    if(!benchAccess(i)||!clothIds().length||k.items[id]?.place!=='pack'||o.left>=p[3])return workbench(i)
-   spend(1);advanceField(10);o.left=Math.min(p[3],o.left+Math.ceil(p[3]/2));fieldLog('Workbench · Patched '+p[0].toLowerCase()+'.');save();workbench(i)
+   spend(1);advanceField(skillMinutes('workbench',10));o.left=Math.min(p[3],o.left+Math.ceil(p[3]/2));trainFieldSkill('workbench');fieldLog('Workbench · Patched '+p[0].toLowerCase()+'.');save();workbench(i)
   }:null])
  }
  for(const id of kitIds('pack')){
@@ -5095,11 +5106,11 @@ function fishingMenu(o){
   if(!at()||!g.scrap||b.fishing?.gear)return fishingMenu(o)
   g.scrap--;advanceField(15);b.fishing={gear:true};fieldLog('Prepared reusable fishing tackle at Coldwater.');save();fishingMenu(o)
  }:null])
- else rows.push(['Fish · 25 min',at()&&fishingLeft()?()=>{
+ else rows.push(['Fish · '+skillMinutes('fishing',25)+' min',at()&&fishingLeft()?()=>{
   if(!at()||!fishingLeft())return fishingMenu(o)
   const f=b.fishing;if(f.day!==dayNumber()){f.day=dayNumber();f.taken=0}f.taken++
-  advanceField(25);k.items['fish'+ ++k.serial]={type:'fishRaw',place:'pack',left:0,until:b.minutes+patterns.fishRaw[4]}
-  recalcKit();fieldLog('Caught a fresh fish at Coldwater.');save();fishingMenu(o)
+  advanceField(skillMinutes('fishing',25));k.items['fish'+ ++k.serial]={type:'fishRaw',place:'pack',left:0,until:b.minutes+patterns.fishRaw[4]}
+  recalcKit();trainFieldSkill('fishing');fieldLog('Caught a fresh fish at Coldwater.');save();fishingMenu(o)
  }:null])
  show('loot','<small>Coldwater · Fishing</small><h2>Spring pool</h2><p>'+fishingLeft()+' catch opportunities today. One tackle preparation is reusable. Fish spoil after four hours; cook them at Red Pine before eating.</p>',[...rows,['Leave',play]])
 }
@@ -5114,13 +5125,13 @@ function cookFish(){
  const b=g.free,k=b.kit,at=()=>nearby()===0&&shelterQuiet()
  const rows=[['Back to kitchen',kitchen]]
  for(const id of kitIds('pack').filter(id=>k.items[id].type==='fishRaw')){
-  const o=k.items[id],ok=at()&&g.water>0&&o.until>b.minutes+20
-  rows.push(['Cook fish · 1 water · 20 min'+(o.until<=b.minutes+20?' · Not fresh enough':''),ok?()=>{
-   if(!at()||k.items[id]!==o||o.place!=='pack'||g.water<1||o.until<=b.minutes+20)return cookFish()
-   g.water--;advanceField(20);o.type='fishCooked';o.until=b.minutes+patterns.fishCooked[4];fieldLog('Cooked the fish at Red Pine.');save();cookFish()
+  const o=k.items[id],minutes=skillMinutes('cooking',20),ok=at()&&g.water>0&&o.until>b.minutes+minutes
+  rows.push(['Cook fish · 1 water · '+minutes+' min'+(o.until<=b.minutes+minutes?' · Not fresh enough':''),ok?()=>{
+   if(!at()||k.items[id]!==o||o.place!=='pack'||g.water<1||o.until<=b.minutes+skillMinutes('cooking',20))return cookFish()
+   g.water--;advanceField(skillMinutes('cooking',20));o.type='fishCooked';o.until=b.minutes+patterns.fishCooked[4];trainFieldSkill('cooking');fieldLog('Cooked the fish at Red Pine.');save();cookFish()
   }:null])
  }
- show('kitchen','<small>Red Pine · Cookery</small><h2>Prepare fish</h2><p>Use one clean bottle for preparation and 20 minutes. A cooked fish is one meal, keeps for eight hours and can be shared with a resident. Never use spoiled raw fish.</p><p>Clean water '+g.water+'</p>',rows)
+ show('kitchen','<small>Red Pine · Cookery</small><h2>Prepare fish</h2><p>Use one clean bottle for preparation and '+skillMinutes('cooking',20)+' minutes. A cooked fish is one meal, keeps for eight hours and can be shared with a resident. Never use spoiled raw fish.</p><p>Clean water '+g.water+'</p>',rows)
 }
 const filterCapacity=12
 function filterLeft(b){return Math.max(0,filterCapacity-(b.filterUsed||0))}
