@@ -1024,3 +1024,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Persistent bounded fictional cold exposure follows real game weather, actual clothing wetness and protection, exact partial weather intervals.
 - [x] Existing shelter, rest and warm drying recover accumulated strain at finite rates; actual stamina and movement caps combine with other needs.
 - [x] Actual condition and time preview report cold strain and cap, offline state and succession/legacy isolation.
+
+### 1.54 Warm Meal
+- [x] Actual freshly cooked fish and hot meal portions receive independent forty-five-minute warmth clocks, no change to spoilage or recipe costs.
+- [x] Only actual consumption of still-warm carried meal eases bounded accumulated cold strain, no instant HP or clothing changes.
+- [x] Individual warmth readout, expiry, chilled storage cooling and offline/legacy ownership preserved.

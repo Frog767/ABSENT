@@ -321,6 +321,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 232 | Accumulated cold strain recovers gradually in shelter, at rest or actual warm drying, with bounded movement/stamina penalties combined with existing need limits | `src/game-core.js` needLimits, thermalAfter | Native exact rates and caps; actual mobile recovery | Original native implementation, 1.53 |
 | 233 | Existing time quote and actual condition/weather readouts display predicted cold strain and stamina limitation, saved independently and cleared at succession, legacy unaffected | `src/game-core.js` timePreview, coldStrainHint, nutritionMenu | Native actual forecast/legacy and saved state; actual mobile offline | Original native implementation, 1.53 |
 
+
+| 234 | Actual newly cooked fish and hot-pot portions have finite separate forty-five-minute warmth clocks, existing ingredients, output and freshness unchanged | `src/game-core.js` prepareHotPotAt, cookFish, warmFoodLeft | Native actual recipe and expiry; actual mobile physical shelter cooking | Original native implementation, 1.54 |
+| 235 | Actual eating of still-warm carried portion eases bounded fictional cold strain by up to eight points, cooled leftovers grant no extra warmth or healing | `src/game-core.js` warmMealEffect, kitUse | Native actual consumption and finite relief; actual mobile warm/cool consumption | Original native implementation, 1.54 |
+| 236 | Actual item and Food Clock warmth readout, elapsed cooling and chilled cabinet storage, saved individual warmth and legacy isolation | `src/game-core.js` kitHint, kitMove, warmFoodLeft | Native actual cold cabinet and offline state; actual mobile food clock | Original native implementation, 1.54 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

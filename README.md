@@ -1,4 +1,4 @@
-# ABSENT 1.53 · Cold Strain
+# ABSENT 1.54 · Warm Meal
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -893,3 +893,7 @@ Actual heavy ongoing game rain now masks some outdoor movement sound for infecte
 ## 1.53 · Cold Strain
 
 The county sandbox now tracks bounded fictional cold exposure strain from actual ambient game temperature, clothing wetness, wool cap and oilskin condition. Existing quarter-hour weather boundaries and the actual clothing comfort threshold govern the elapsed exposure, including exact partial slots. Cold strain builds slowly outdoors, recovers gradually in warmer conditions or shelter, and recovers faster when resting or using an existing warm drying station; it does not instantly disappear when clothing dries. Severe accumulated exposure can temporarily reduce stamina and movement, combining with existing hunger, thirst and injury limits without changing the other systems. The existing condition/weather readout and time quotes show actual predicted cold strain and stamina cap. The state saves, clears on character succession, and never applies to legacy modes. This is fictional survival-game balancing rather than medical guidance.
+
+## 1.54 · Warm Meal
+
+Actual freshly cooked fish and hot-pot portions in the county sandbox keep their own finite forty-five-minute warmth interval distinct from their existing food freshness. Eating a genuinely warm portion through the existing actual consumption action eases fictional accumulated cold strain by at most eight points. It does not heal injuries or dry clothing, and an ordinary cooled leftover has no extra effect. The warmth clock expires during all game time or can end sooner by storing a portion in the cold cabinet. The pack's actual item and food clock display the remaining warmth separately, with the original recipe costs, portions, expiry and ownership preserved. Legacy meals remain unchanged. This is a fictional game mechanic, not real medical or food-handling advice.

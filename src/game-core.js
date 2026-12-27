@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1530-1'
+const ABSENT_BUILD_ID='1540-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1514,7 +1514,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.53 · COLD STRAIN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.54 · WARM MEAL<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -5243,6 +5243,15 @@ function kitTick(dt){
   if(k.strain>=5){k.strain-=5;wearDown(worn('Back'))}
  }
 }
+const warmMealDuration=45,warmMealRelief=8
+function warmFoodLeft(o,b=g.free){
+ return isCountySandbox()&&o&&['stew','fishCooked'].includes(o.type)&&Number.isFinite(o.warmUntil)&&o.until>b.minutes?(o.warmUntil-b.minutes>1e-8?Math.min(warmMealDuration,o.warmUntil-b.minutes):0):0
+}
+function warmMealEffect(o,b=g.free){
+ if(!warmFoodLeft(o,b))return
+ const before=strainLevel(b.coldStrain);b.coldStrain=Math.max(0,before-warmMealRelief)
+ if(before>b.coldStrain)fieldLog('A freshly cooked warm meal eased fictional cold strain by '+Math.round(before-b.coldStrain)+' points.')
+}
 function kitUse(id){
  const k=g.free.kit,o=k.items[id]
  if(!o||o.place!=='pack')return false
@@ -5257,6 +5266,7 @@ function kitUse(id){
  else if(a==='meds'&&fever())delete k.risk
  else if(a==='tabs'&&g.hp<3&&!(k.ease>g.free.minutes))k.ease=g.free.minutes+90
  else return false
+ if(o.until)warmMealEffect(o)
  if(o.until||!--o.left){unclip(id);delete k.items[id]}
  fieldLog('Used '+patterns[a][0].toLowerCase()+'.');recalcKit();save()
  return true
@@ -5271,7 +5281,8 @@ function kitHint(o){
  if(o.type==='wateringCan')return (o.water||0)+'/2 irrigation portions'
  if(o.until){
   const t=Math.ceil(o.until-g.free.minutes)
-  return t<=0?'Spoiled':t>=60?Math.floor(t/60)+'h '+t%60+'m left':t+'m left'
+  const freshness=t<=0?'Spoiled':t>=60?Math.floor(t/60)+'h '+t%60+'m left':t+'m left'
+  const warmth=warmFoodLeft(o);return freshness+(warmth>1e-8?' · Warm '+Math.ceil(warmth-1e-8)+'m':'')
  }
  return p[3]?o.left?o.left+'/'+p[3]+(p[1]==='Care'?' uses':''):'Broken':''
 }
@@ -5355,7 +5366,7 @@ function kitMove(id,place){
  const k=g.free.kit,item=k.items[id],old=item.place
  if(old!==place&&k.piles[place]&&!canStore(place,patterns[item.type][2]))return false
  if(old==='pack'&&g.impact&&k.slots.Main===id)return false
- if(place!=='pack'&&g.free.flashlightOn===id)delete g.free.flashlightOn;unclip(id);item.place=place;cleanPile(old);recalcKit();save()
+ if(place!=='pack'&&g.free.flashlightOn===id)delete g.free.flashlightOn;if(isCountySandbox()&&place===coldShelf)delete item.warmUntil;unclip(id);item.place=place;cleanPile(old);recalcKit();save()
  return true
 }
 function groundView(){
@@ -6193,7 +6204,7 @@ function houseStoveMenu(h){
   rows.push(['Prepare fish',ready()&&houseStovePowered(h,skillMinutes('cooking',20))?()=>cookFish(h):null])
   rows.push(['Cook hot pot · 1 tin + 1 fresh crop + 1 water · 15 min',ready()&&houseStovePowered(h,15)&&g.food&&g.water&&cookedTin().length?()=>prepareHotPotAt(()=>ready()&&houseStovePowered(h,15),back,h.name):null])
  }
- show('gear','<small>'+h.name+' · Cookery and warmth</small><h2>Shelter cooking station</h2><div class="base-summary"><div><small>Heat</small><strong>'+(stove?houseStoveLeft(h)+'m':'—')+'</strong></div><div><small>Fuel</small><strong>'+fuelIds().length+'</strong></div><div><small>Water</small><strong>'+g.water+'</strong></div></div><details class="base-context"><summary>'+(houseCookNear(h)?'At the kitchen counter':'Approach the actual kitchen counter')+'</summary><p>Build only in a claimed secure house. The optional local station uses a real sealed game fuel can per ninety-minute run. The original fish and hot-meal recipes keep their actual material costs, spoilage limits and time. Cooking cannot finish beyond the remaining heat. The station belongs to this address. These are fictional game abstractions, not real cooking procedures.</p></details>',rows,'',houseCookLayout)
+ show('gear','<small>'+h.name+' · Cookery and warmth</small><h2>Shelter cooking station</h2><div class="base-summary"><div><small>Heat</small><strong>'+(stove?houseStoveLeft(h)+'m':'—')+'</strong></div><div><small>Fuel</small><strong>'+fuelIds().length+'</strong></div><div><small>Water</small><strong>'+g.water+'</strong></div></div><details class="base-context"><summary>'+(houseCookNear(h)?'At the kitchen counter':'Approach the actual kitchen counter')+'</summary><p>Build only in a claimed secure house. The optional local station uses a real sealed game fuel can per ninety-minute run. The original fish and hot-meal recipes keep their actual material costs, spoilage limits and time. Freshly cooked portions stay warm for forty-five game minutes. Cooking cannot finish beyond the remaining heat. The station belongs to this address. These are fictional game abstractions, not real cooking procedures.</p></details>',rows,'',houseCookLayout)
 }
 function houseBedNear(h){
  if(!isCountySandbox()||firInside(g.p)!==h)return false
@@ -7621,7 +7632,7 @@ function cookFish(houseFocus=null){
   const o=k.items[id],minutes=skillMinutes('cooking',20),ok=at()&&g.water>0&&o.until>b.minutes+minutes
   rows.push(['Cook fish · 1 water · '+minutes+' min'+(o.until<=b.minutes+minutes?' · Not fresh enough':''),ok?()=>{
    if(!at()||k.items[id]!==o||o.place!=='pack'||g.water<1||o.until<=b.minutes+skillMinutes('cooking',20))return again()
-   g.water--;advanceField(skillMinutes('cooking',20));o.type='fishCooked';o.until=b.minutes+patterns.fishCooked[4];trainFieldSkill('cooking');fieldLog('Cooked the fish at '+(houseFocus?houseFocus.name:'Red Pine')+'.');save();again()
+   g.water--;advanceField(skillMinutes('cooking',20));o.type='fishCooked';o.until=b.minutes+patterns.fishCooked[4];if(isCountySandbox())o.warmUntil=b.minutes+warmMealDuration;trainFieldSkill('cooking');fieldLog('Cooked the fish at '+(houseFocus?houseFocus.name:'Red Pine')+'.');save();again()
   }:null])
  }
  show('kitchen','<small>'+(houseFocus?houseFocus.name:'Red Pine')+' · Cookery</small><h2>Prepare fish</h2><p>Use one clean bottle for preparation and '+skillMinutes('cooking',20)+' minutes. A cooked fish is one meal, keeps for eight hours and can be shared with a resident. Never use spoiled raw fish.</p><p>Clean water '+g.water+'</p>',rows)
@@ -8665,7 +8676,7 @@ function prepareHotPotAt(at,back,where){
  const b=g.free,id=cookedTin()[0]
  if(!at()||!g.food||!g.water||!id)return back()
  delete b.kit.items[id];g.food--;g.water--;recalcKit();advanceField(15)
- for(let i=0;i<2;i++)b.kit.items['stew'+ ++b.kit.serial]={type:'stew',place:'pack',left:0,until:b.minutes+480}
+ for(let i=0;i<2;i++)b.kit.items['stew'+ ++b.kit.serial]={type:'stew',place:'pack',left:0,until:b.minutes+480,...(isCountySandbox()?{warmUntil:b.minutes+warmMealDuration}:{})}
  recalcKit();fieldLog(where==='Red Pine'?'Cooked two hot pot meals from carried ingredients.':'Cooked two hot pot meals from carried ingredients at '+where+'.');save();back()
 }
 function poweredKitchen(){
