@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2050-1'
+const ABSENT_BUILD_ID='2060-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1669,7 +1669,7 @@ const baseLayout={shell:'base-shell',tabs:true,groups:[
 const packLayout={shell:'pack-shell',tabs:true,groups:[
  {title:'Items',kind:'items-tab',match:s=>/^(Detailed inventory|Eat$|Drink$|Ground|Food clock)/.test(s)||s.includes('class="pack-item')},
  {title:'Equipment',kind:'equipment-tab',match:s=>/^(Quick |Swap |Belt |Equip |Use )/.test(s)||s.includes('class="pack-slot')},
- {title:'Condition',kind:'condition-tab',match:s=>/^(First aid|Field nutrition)/.test(s)},
+ {title:'Condition',kind:'condition-tab',match:s=>/^(First aid|Field nutrition|Pack review)/.test(s)},
  {title:'More',kind:'more-tab',match:s=>!/^(Resume)$/.test(s)},
  {dock:true,match:()=>true}
 ]}
@@ -1696,7 +1696,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.05 · LIGHTER LOAD<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.06 · PACK CHECK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -6780,6 +6780,7 @@ function saveGearScroll(group){if(ui.firstElementChild)gearScrollPositions.set(g
 function openGear(){gearSession();gearMenu(gearLastGroup)}
 function gearMenu(group='All'){
  if(group==='Pack')return fieldPack()
+ if(group==='Review')return packReviewMenu()
  if(group==='Directory')return itemDirectory()
  gearSession();gearLastGroup=group
  const owner=g,k=g.free.kit,all=orderedPack(),pinned=Object.values(k.slots)
@@ -8161,6 +8162,54 @@ function packKind(type){const kind=patterns[type][1];return kind==='Weapon'?'Too
 function packStackArt(key){
  return itemThumbnail(key)||(ABSENTUI.filled[key]?'<svg viewBox="0 0 512 512" aria-hidden="true" fill="currentColor">'+ABSENTUI.filled[key]+'</svg>':key==='parts'?'<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="11" y="12" width="22" height="20" rx="3" fill="#c69d59"/><rect x="17" y="4" width="4" height="10" fill="#cbd2ca"/><rect x="25" y="4" width="4" height="10" fill="#cbd2ca"/><path d="M16 22h12M19 17l7 10" stroke="#5d4730" stroke-width="2"/></svg>':'<span class="empty-slot" aria-hidden="true">•</span>')
 }
+// Actual ownership and the existing load formula; no automatic discard.
+function packWeightRows(b=g.free){
+ const k=b.kit,rows=[]
+ for(const key of Object.keys(goods)){const amount=g[key]||0;if(amount>0)rows.push({id:'stack:'+key,key,name:goods[key],weight:amount*(key==='scrap'?2:1),amount,slot:null,goal:packGoalValue(key,b)})}
+ for(const id of orderedPack()){
+  const o=k.items[id],p=patterns[o.type]
+  if(o.place==='pack'&&p[2]>0)rows.push({id,name:p[0],weight:p[2],slot:slots11.find(a=>k.slots[a]===id)||null,amount:1,goal:0,type:o.type})
+ }
+ return rows.sort((a,c)=>c.weight-a.weight||a.name.localeCompare(c.name)||a.id.localeCompare(c.id))
+}
+function packMaintenanceRows(b=g.free){
+ const k=b.kit
+ return orderedPack().map(id=>{const o=k.items[id],p=patterns[o.type];if(!p[3]||p[1]==='Care'||o.left>=p[3])return null
+  const slot=slots11.find(a=>k.slots[a]===id)||null,ratio=Math.max(0,o.left)/p[3]
+  return {id,name:p[0],left:o.left,max:p[3],slot,ratio,critical:!!slot&&ratio<=.25}
+ }).filter(Boolean).sort((a,c)=>Number(c.critical)-Number(a.critical)||Number(!!c.slot)-Number(!!a.slot)||a.ratio-c.ratio||a.name.localeCompare(c.name))
+}
+function packCapacityOptions(b=g.free){
+ const k=b.kit,load=loadUnits()
+ return orderedPack().filter(id=>patterns[k.items[id].type][1]==='Back').map(id=>{
+  const o=k.items[id],p=patterns[o.type],capacity=o.left>0?p[4]:5
+  return {id,name:p[0],capacity,excess:Math.max(0,load-capacity),current:k.slots.Back===id,usable:o.left>0,left:o.left,max:p[3]}
+ }).sort((a,c)=>Number(c.current)-Number(a.current)||c.capacity-a.capacity||c.left-a.left)
+}
+function packReviewCapacityQuote(row){
+ const b=g.free,k=b.kit,o=k.items[row.id],owner=g,again=packReviewMenu
+ if(!o||!slotEligible(o,'Back'))return again()
+ const capacity=packCapacityOptions(b).find(q=>q.id===row.id),quotedLoad=loadUnits(),quotedOld=kitCapacity()
+ if(!capacity||capacity.current)return again()
+ show('gear','<small>Pack · Actual carrying capacity</small><h2>Equip '+safe(capacity.name)+'?</h2><p>Load stays '+loadUnits()+'. Capacity '+kitCapacity()+' → '+capacity.capacity+' · '+(capacity.excess?'Heavy by '+capacity.excess:'Within capacity')+'.</p><p>The current pack stays in your inventory. A worn-out bag falls back to five capacity. This action does not discard or create supplies.</p>',[['Back to pack review',again],['Equip this backpack',()=>{
+  if(g!==owner||g.free!==b||k.items[row.id]!==o||!slotEligible(o,'Back'))return again()
+  if(loadUnits()!==quotedLoad||kitCapacity()!==quotedOld||JSON.stringify(packCapacityOptions(b).find(q=>q.id===row.id))!==JSON.stringify(capacity))return packReviewCapacityQuote(row)
+  fitItem(row.id,'Back');again()
+ }]])
+}
+function packReviewMenu(){
+ if(!isCountySandbox())return fieldPack()
+ const b=g.free,load=loadUnits(),capacity=kitCapacity(),weight=packWeightRows(b),maintenance=packMaintenanceRows(b),bags=packCapacityOptions(b),owner=g
+ const rows=[['Back to pack',fieldPack],['Resume',play]],valid=()=>g===owner&&g.free===b
+ for(const q of weight)rows.push(['Load · '+safe(q.name)+'<small>'+q.weight+' load'+(q.amount>1?' · '+q.amount+' units':'')+(q.slot?' · Equipped '+safe(q.slot):q.goal?' · Goal '+q.goal:'')+'</small>',()=>{if(!valid())return fieldPack();if(q.key)return stackMenu(q.key,'Review');return itemMenu(q.id,'Review')}])
+ for(const q of maintenance)rows.push(['Condition · '+safe(q.name)+'<small>'+q.left+'/'+q.max+(q.slot?' · '+safe(q.slot):' · In pack')+(q.critical?' · Critical wear':'')+'</small>',()=>valid()?itemMenu(q.id,'Review'):fieldPack()])
+ for(const q of bags)rows.push(['Backpack · '+safe(q.name)+'<small>'+q.capacity+' capacity · '+(q.excess?'Heavy by '+q.excess:'Within capacity')+(q.current?' · Worn':'')+(q.usable?'':' · Broken')+'</small>',valid()&&q.usable&&!q.current?()=>packReviewCapacityQuote(q):null])
+ const cards='<div class="base-summary"><div><small>Load</small><strong>'+load+'</strong></div><div><small>Capacity</small><strong>'+capacity+'</strong></div><div><small>Over capacity</small><strong>'+Math.max(0,load-capacity)+'</strong></div></div>'
+ show('pack','<small>Survivor · Actual carried gear</small><h2>Pack review</h2>'+cards,rows,'',{shell:'pack-review-shell',tabs:true,groups:[
+  {title:'Weight',kind:'cold-take',match:s=>s.startsWith('Load ·'),intro:'<p>Heaviest actual carried items and stacks first. Equipped pieces and selected resource goals are marked; nothing is dropped automatically.</p>'},
+  {title:'Condition',kind:'cold-store',match:s=>s.startsWith('Condition ·'),intro:maintenance.length?'<p>Damaged gear, most critical equipped items first. Select an item to use its existing repair actions.</p>':'<p>No damaged durable equipment carried.</p>'},
+  {title:'Backpacks',kind:'cold-settings',match:s=>s.startsWith('Backpack ·'),intro:bags.length?'<p>Compare actual carrying capacity at the current load. Broken bags fall back to five capacity; old bags remain carried when you equip another.</p>':'<p>No backpack carried. Base capacity is five.</p>'},{dock:true,match:()=>true}]})
+}
 function packItemRows(){
  const k=g.free.kit
  const card=(id,kind,name,detail,art)=>'<span class="pack-item" data-pack-key="'+safe(id)+'" data-kind="'+safe(kind)+'" data-name="'+safe(name)+'" data-detail="'+safe(detail)+'">'+art+'<strong>'+safe(name)+'</strong><small>'+safe(detail)+'</small></span>'
@@ -8281,7 +8330,7 @@ function fieldPack(){
  show('pack','<div class="pack-heading"><small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>Survivor pack</h2><span>'+kitLabel('Back')+'</span></div>'+fieldSummary(false),[
  ['Resume',play],...(b.cellarSession?[['Cellar ladder',cellarMenu]]:[]),['Detailed inventory',openGear],...(isCountySandbox()&&foodClockRows(b).length?[['Food clock · '+foodClockRows(b).length+' portions',()=>{panelTabs['food-clock-shell']=0;foodClockMenu()}]]:[]),[loc?'Ground · Pick up':'Ground · Drop',groundView],...(isCountySandbox()&&flashlightPackId()?[['Flashlight · '+(activeFlashlight()?'On':'Off')+' · '+Math.ceil(flashlightCharge(b.kit.items[flashlightPackId()]))+' min',()=>{toggleFlashlight(flashlightPackId());fieldPack()}]]:[]),...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>{g.food--;trackIntake('tin');g.hunger=Math.max(0,g.hunger-65);play()}:null],
  ['Drink',g.water&&g.thirst>=1?()=>{g.water--;trackIntake('water');g.thirst=Math.max(0,g.thirst-65);play()}:null],
- ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],
+ ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],...(isCountySandbox()?[['Pack review',packReviewMenu]]:[]),
  ['Call out',()=>{play();call()}],['Journal',fieldNotes],...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(fieldPack)],['Pack goals · '+packGoalStatus(),()=>packGoalsMenu(fieldPack)]]:[]),
  ['Field nutrition and weather',nutritionMenu],['Field skills',fieldSkillsMenu],['Controls & settings',settings],...(updateReady?[['Save & update game',saveAndRefresh]]:[]),['Save and exit',()=>{save();menu()}],...packItemRows(),...packSlotRows()],'',layout)
  attachPackFilter();restorePackScroll()

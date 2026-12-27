@@ -1,4 +1,4 @@
-# ABSENT 2.05 · Lighter Load
+# ABSENT 2.06 · Pack Check
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1136,3 +1136,8 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.05 · Lighter Load
 - Further reduce the actual shipped mobile core by removing redundant horizontal whitespace outside tokens and retained comments. Canonical code, line breaks, exact raw tokens, parse tree and verified source map remain intact; the original release size budget is unchanged.
 - Device checks now show genuine local core startup, decoded resource size, recorded network transfer and resource loading duration when the browser supplies them. Zero transfer is reported honestly as no network bytes recorded, not a guaranteed offline/cache claim. No telemetry or external testing.
+
+## 2.06 · Pack Check
+- A compact pack review lists exact existing weight contributions, heaviest first, with equipped items and resource goals labelled. It opens the original individual item/stack actions; no automatic discard.
+- The condition view lists real worn or damaged equipment, prioritising critical equipped pieces, and opens original repair actions.
+- Compare actual carried backpacks against the current total load, including broken fallback capacity, and confirm an existing equipment change without silently discarding the old bag.

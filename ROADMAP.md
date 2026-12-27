@@ -1283,3 +1283,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 2.05 Lighter Load
 - [x] Actual smaller payload via token-gap whitespace compaction with exact parse/tree/token/source map proof.
 - [x] Actual local startup timing and browser-reported resource size/transfer diagnostics.
+
+### 2.06 Pack Check
+- [x] Actual physical heaviest-first load contributions with original action navigation.
+- [x] Actual worn/critical durable equipment maintenance review.
+- [x] Actual current load and carried backpack capacity comparison plus explicit equip action.

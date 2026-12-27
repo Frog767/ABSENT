@@ -544,6 +544,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 387 | Actual smaller shipped mobile core through token-gap whitespace compaction preserving all line breaks, canonical source, raw tokens, parse tree and source-map anchors, unchanged byte budget | `tools/toolchain/build-core.mjs` | Exact generated token/AST/mapping proof plus actual full mobile regression | Original native implementation, 2.05 |
 | 388 | Actual local runtime core startup and browser resource timing/decoded and recorded transfer size in Device checks, clear missing data and no telemetry | `src/game-core.js` localCoreLoadStats, localCoreLoadText, deviceChecks | Native guarded timing data and actual mobile performance API/offline view | Original native implementation, 2.05 |
 
+| 389 | Actual pack weight review lists physical stack/item load contributions, equipped and goal indicators, sortable heaviest first and direct existing resource actions, no auto discard | `src/game-core.js` packWeightRows, packReviewMenu | Native actual load sum and mobile navigation | Original native implementation, 2.06 |
+| 390 | Actual durable gear maintenance view sorts critical equipped items before other damaged gear and opens the original repair actions without spending on display | `src/game-core.js` packMaintenanceRows, packReviewMenu | Native real item condition and mobile repair navigation | Original native implementation, 2.06 |
+| 391 | Actual carried backpack capacity comparison/confirmation shows current load and excess, broken fallback and real equipped change while retaining old bag | `src/game-core.js` packCapacityOptions, packReviewCapacityQuote | Native exact capacity and actual mobile selection/save | Original native implementation, 2.06 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
