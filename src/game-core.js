@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2470-1'
+const ABSENT_BUILD_ID='2480-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1468,7 +1468,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.47 · FIELD PLAN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.48 · PATH QUEUE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -4712,7 +4712,7 @@ function firstDayFacts(){
 function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
  if(!isCountySandbox())return back()
  const b=g.free,f=firstDayFacts(),n=f.needs,owner=g
- const detail=f.dinerHere?'<div class="field-report-row"><strong>Pantry</strong><span>'+(f.pantryOpened?f.pantryStock.food+' meals · '+f.pantryStock.water+' bottles recorded':'Not checked')+'</span></div>':''
+ const detail=f.dinerHere?'<div class="field-report-row"><strong>Pantry</strong><span>'+(f.pantryOpened?f.pantryStock.food+' meal'+(f.pantryStock.food===1?'':'s')+' · '+f.pantryStock.water+' bottle'+(f.pantryStock.water===1?'':'s')+' recorded':'Not checked')+'</span></div>':''
  const report='<div class="field-report-body"><section class="field-report-card"><h3>Suggested next step</h3><p class="field-report-hint"><strong>'+safe(f.priority)+'</strong></p><p class="field-report-hint">'+safe(f.advice)+'</p></section><section class="field-report-card"><h3>What you have</h3><div class="field-report-grid three">'+fieldReportMetric('Sealed meals',n.food)+fieldReportMetric('Clean bottles',n.water)+fieldReportMetric('Fresh food',n.readyFood)+'</div><div class="field-report-row"><strong>Hunger '+n.hunger+'% · Thirst '+n.thirst+'%</strong><span>Fatigue '+n.fatigue+'%</span></div>'+detail+'</section><section class="field-report-card"><h3>Where you are</h3><div class="field-report-row"><strong>'+safe(f.place)+'</strong><span>'+(f.covered?'Under cover':'Exposed outdoors')+'</span></div><div class="field-report-row'+(!f.quiet?' caution':'')+'"><strong>'+(f.quiet?'Quiet for now':'Nearby danger')+'</strong><span>'+(f.night?'Night / low light':'Daylight')+'</span></div><p class="field-report-hint">Start small: inspect containers, carry provisions, rest when safe. This plan reads current conditions only; it does not advance time or control the game.</p></section></div>'
  const rows=[[backLabel,back],['Open map',map],['Resume',play]]
  if(f.quiet&&f.dinerHere)rows.splice(1,0,['Open local diner',()=>{if(g!==owner||g.free!==b||!firstDayFacts().quiet||!firstDayFacts().dinerHere)return firstDayPlan(back,backLabel);diner()}])

@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 800003,
-  "emittedBytes": 757149,
+  "canonicalBytes": 800072,
+  "emittedBytes": 757218,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21203,
@@ -41,12 +41,12 @@
       "column": 0
     }
   ],
-  "infectedBytes": 16254,
+  "infectedBytes": 16958,
   "identicalInfectedDeclarations": true,
   "infectedMappings": [
     {
       "name": "infected",
-      "line": 184,
+      "line": 194,
       "column": 0
     },
     {
@@ -56,12 +56,12 @@
     },
     {
       "name": "countyScentObservation",
-      "line": 159,
+      "line": 169,
       "column": 0
     },
     {
       "name": "detour",
-      "line": 104,
+      "line": 116,
       "column": 0
     }
   ],

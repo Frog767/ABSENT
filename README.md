@@ -1,4 +1,4 @@
-# ABSENT 2.47 · Field Plan
+# ABSENT 2.48 · Path Queue
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1330,3 +1330,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.47 · Field Plan
 
 - Optional first-day guidance in the early pack and ongoing journal reads the actual local position, threat state, carried provisions, known pantry and needs to suggest one practical next action. No forced tutorial, time cost, invented stock or remote interaction. Local diner/house actions are rechecked and route into their existing menus.
+
+## 2.48 · Path Queue
+
+- The actual bounded infected detour search now uses an original stable binary heap instead of repeatedly scanning its full priority frontier. Existing costs, insertion-order ties, obstacle checks, expansion cap and fallback are unchanged. Deterministic route parity and actual frontier comparisons measure the improvement, not a claimed phone FPS increase.

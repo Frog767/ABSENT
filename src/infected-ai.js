@@ -101,19 +101,29 @@ function sight(a,b){
  return true
 }
 
+// Stable binary heap keeps the original A* local search priority and
+// insertion-order tie break without scanning the entire frontier each step.
+function detourQueueLess(a,b){return a.cost<b.cost||a.cost===b.cost&&a.order<b.order}
+function detourQueuePush(heap,node){
+ let i=heap.length;heap.push(node)
+ while(i>0){const parent=(i-1)>>1;if(!detourQueueLess(node,heap[parent]))break;heap[i]=heap[parent];i=parent}heap[i]=node
+}
+function detourQueuePop(heap){
+ const top=heap[0],last=heap.pop()
+ if(heap.length){let i=0;while(i*2+1<heap.length){let child=i*2+1;if(child+1<heap.length&&detourQueueLess(heap[child+1],heap[child]))child++;if(!detourQueueLess(heap[child],last))break;heap[i]=heap[child];i=child}heap[i]=last}
+ return top
+}
 function detour(a,b){
- const open=[{p:a,n:0}],used=new Set()
- let best=open[0]
+ const open=[{p:a,n:0,cost:0,order:0}],used=new Set()
+ let best=open[0],order=1
  for(let i=0;i<230&&open.length;i++){
-  let idx=0
-  for(let j=1;j<open.length;j++)if(open[j].cost<open[idx].cost)idx=j
-  let cur=open.splice(idx,1)[0],p=cur.p
+  const cur=detourQueuePop(open),p=cur.p
   if(dist(p,b)<dist(best.p,b))best=cur
   if(i&&sight(p,b)){best=cur;break}
   for(let [x,z] of [[1,0],[-1,0],[0,-1],[0,1]]){
    let q=[p[0]+x*.5,p[1]+z*.5],id=Math.round(q[0]*2)+','+Math.round(q[1]*2)
    if(used.has(id)||!clear(...q))continue
-   used.add(id);open.push({p:q,prev:cur,n:cur.n+1,cost:cur.n*.5+dist(q,b)*1.16})
+   used.add(id);detourQueuePush(open,{p:q,prev:cur,n:cur.n+1,cost:cur.n*.5+dist(q,b)*1.16,order:order++})
   }
  }
  while(best.prev&&!sight(a,best.p))best=best.prev

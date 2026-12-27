@@ -17,7 +17,7 @@ const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req
  await p.screenshot({path:'/tmp/absent-247-plan-portrait.png'})
  await tap('Open local diner');await tap('Search pantry');await tap('Take tinned meal · 3');await tap('Take clean water · 2')
  const loot=await state();assert.equal(loot.food,2);assert.equal(loot.water,2);assert.deepEqual(loot.stock,{food:2,water:1})
- await tap('Back to diner');await tap('Open pack');await tap('First day plan');await p.getByText('Choose a short outing',{exact:true}).waitFor();await p.getByText('2 meals · 1 bottles recorded',{exact:true}).waitFor()
+ await tap('Back to diner');await tap('Open pack');await tap('First day plan');await p.getByText('Choose a short outing',{exact:true}).waitFor();await p.getByText('2 meals · 1 bottle recorded',{exact:true}).waitFor()
  const planTime=await state();await p.setViewportSize({width:844,height:390})
  const rects=await p.locator('.field-report-actions button').evaluateAll(bs=>bs.map(b=>{const r=b.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,height:r.height}}))
  assert.ok(rects.length===4&&rects.every(r=>r.left>=0&&r.right<=845&&r.top>=0&&r.bottom<=391&&r.height>=44),JSON.stringify(rects))

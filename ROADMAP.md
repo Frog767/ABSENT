@@ -1441,3 +1441,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.47 Field Plan
 - [x] Actual state-aware optional early-game plan, local navigation and persistent journal access.
+
+### 2.48 Path Queue
+- [x] Actual original infected route search uses stable priority heap with exact old route parity and fewer frontier comparisons.

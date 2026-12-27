@@ -670,3 +670,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 461 | Actual dry/wet natural-ground footstep hearing uses existing gradual road/verge profile, rain and wall masks, and a real local field-report cue | `src/survival-clock.js`, `src/infected-ai.js` | Actual infected hearing with live surface fixtures | Original native implementation, 2.46 |
 
 | 462 | Actual optional current-state first-day plan gives one relevant priority, real local facts and guarded local navigation | `src/game-core.js` | Fresh mobile journey via actual UI and read-only legacy parity | Original native implementation, 2.47 |
+
+| 463 | Actual bounded infected detour uses a stable binary priority heap with exact old route results and measured frontier comparison reduction | `src/infected-ai.js` | Actual scene route parity and mobile WebGL regression | Original native implementation, 2.48 |
