@@ -494,3 +494,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - Finite seed-stable one-time discarded freight search, no duplicated resources; original hollow garden tray mesh.
 - Bounded fixed-prop transform cache for mobile rendering.
 - Independent checks for actual threat states, original/moved furniture geometry, native calendar and original audio. Exploratory test-fixture cluster review and concurrency-limited reproduction.
+
+### 0.54 Field Ready
+- Optional virtualized quick carried-equipment directory and original item actions; normal/reduced-motion menu check.
+- Local GPU-catalogue and real WASM capability checks; no telemetry, no network benchmark dependency and no measured performance claim.
+- Real mobile stick comparison and independent standardized browser audio sample check. All 50 third-expansion source uses complete after verified publication.

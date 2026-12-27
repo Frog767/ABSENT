@@ -459,3 +459,9 @@ The asset pipeline now uses glTF Transform's separate functions package to expli
 A single discarded freight bundle can be inspected safely at the freight yard. It consumes fifteen minutes whether empty or useful and yields at most one scrap or part. The original campaign seed deterministically fixes its outcome; it cannot repeat on reload or through stale actions. Existing crates and survivor resources do not refill. The built garden tray now has a real hollow JSCAD-derived geometric shape in its original footprint, and fixed scene-model vertex transforms are bounded and reused instead of recalculating each frame.
 
 Developer checks compare actual threat observations to a Behavior3 tree, check 4,448 original and moved Fir furniture interior positions with Rapier, compare 731 native calendar days with date-fns, apply ML K-means to the existing seven real fixture days (exploratory only), verify original audio playback with Web Audio Engine, and reproduce the exact three asset bundles with p-limit bounded conversion. No alternative engine or telemetry.
+
+## 0.54 · Field Ready
+
+The optional Quick item directory in Pack → Inventory filters actual carried equipment and displays a bounded scrolling window for much larger inventories. Tap an item to open its original equip/use/repair/drop menu; no ledger changes occur simply by browsing. A restrained opening fade honors reduced-motion preferences. Device checks use bundled local mobile GPU data and actual WASM feature checks, without network calls, tracking, measured-FPS claims or automatic graphics changes.
+
+The native mobile stick is retained after actual touch comparison against NippleJS. A developer-only Standardized Audio Context test verifies that the original Annex WAV is correctly decoded and gain-processed in a real browser. Full 250-resource ledger tracks 200 initial additions plus 50 further approved additions; no spend, no re-counting of prior source uses.

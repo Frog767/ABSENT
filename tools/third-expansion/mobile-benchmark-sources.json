@@ -1,0 +1,19 @@
+{
+  "package": "detect-gpu",
+  "version": "5.0.70",
+  "license": "MIT",
+  "source": "https://www.npmjs.com/package/detect-gpu/v/5.0.70",
+  "originalFiles": {
+    "m-samsung.json": "7a6fcf18dd271f0b0679883671b7217fca8e7addd08a6d62170383bd0e9c248a",
+    "m-powervr.json": "7749987a3c4f0d9f4a16e0187da1371b0eb6825185e6ad89a74c4070e755dd27",
+    "m-nvidia.json": "44de5f78b547a5c51caae2e37d768fd41da8540b2cbd9eb5628d3bf162065a52",
+    "m-mali.json": "0fa6ec8d9f386ef023510831f00b7848deed6f0364371746bbfe8aad0a318594",
+    "m-mali-t.json": "f100bfdf0d2a80ec67e398b4b2da9eb7751ee4171687b0f640e7218ed4af5d37",
+    "m-intel.json": "5e2ec3c17ace2b5ce318d4329ef4c60469e8eb735d4cf6d4d03a33ac81efa166",
+    "m-apple.json": "ab747829bfe01a85088d725fcdf1732cc505ff00afe9dedcd37d1f56f0e9deb9",
+    "m-apple-ipad.json": "e51be7c247c3150e04f765c2858e474bbee70a17eb8278d2bdd2b3196b225ef6",
+    "m-adreno.json": "7c45c9d5a40e36576f696e1dcc6d616439938793cac15b58f8161ca6e9da9eda"
+  },
+  "derived": "mobile-benchmarks.json, removed version header and retained actual rows",
+  "noRuntimeNetwork": true
+}

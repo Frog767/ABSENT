@@ -1086,6 +1086,32 @@ function toggleCompactHUD(){compactHUD=!compactHUD;try{localStorage.setItem('abs
 function applyReadableUI(){document.body?.classList?.toggle('readable',readableUI)}
 applyReadableUI()
 function toggleReadableUI(){readableUI=!readableUI;try{localStorage.setItem('absent-readable',readableUI?'on':'off')}catch{}applyReadableUI()}
+let mobileToolsLoad=null,directoryCleanup=null,mobileFade=null
+function loadMobileTools(){
+ if(typeof ABSENTMobileTools==='object')return Promise.resolve(ABSENTMobileTools)
+ if(!mobileToolsLoad)mobileToolsLoad=new Promise((ok,no)=>{const script=document.createElement('script');script.src='vendor/mobile-tools-v1.js';script.onload=()=>ok(ABSENTMobileTools);script.onerror=()=>{mobileToolsLoad=null;script.remove();no(Error('Local interface tools unavailable'))};document.head.appendChild(script)})
+ return mobileToolsLoad
+}
+function closeMobileTools(){if(directoryCleanup){directoryCleanup.destroy();directoryCleanup=null}if(mobileFade){try{mobileFade.cancel()}catch{}mobileFade=null}}
+let dirQuery=''
+function itemDirectory(){
+ const b=g.free,k=b.kit
+ const all=orderedPack().filter(id=>k.items[id]&&patterns[k.items[id].type]).map(id=>{const o=k.items[id],slot=slots11.find(a=>k.slots[a]===id);return {id,label:patterns[o.type][0],detail:(slot||'In pack')+' · '+kitHint(o)}})
+ show('gear','<small>'+loadText()+'</small><h2>Quick item directory</h2><p>Carried items only. Search by name, condition or slot. Select an item to open the original item actions.</p><label for="directorySearch">Find equipment</label><input id="directorySearch" type="search" maxlength="80" value="'+safe(dirQuery)+'" placeholder="Name or condition"><p id="directoryCount" role="status"></p><div id="directoryViewport" tabindex="0" aria-label="Carried items" class="directory-viewport"><div id="directoryItems" class="directory-items"></div></div>',[['Back to pack',fieldPack],['Original inventory',()=>gearMenu('Worn')],['Resume',play]])
+ const owner=$('directoryViewport'),items=$('directoryItems'),input=$('directorySearch')
+ const matches=()=>all.filter(row=>(row.label+' '+row.detail).toLowerCase().includes(dirQuery.toLowerCase()))
+ const pick=id=>{if(g?.free===b&&k.items[id]?.place==='pack')itemMenu(id,'Directory')}
+ const setCount=rows=>{$('directoryCount').textContent=rows.length+' / '+all.length+' carried items';return rows}
+ const fallback=()=>{if($('directoryViewport')!==owner)return;const rows=setCount(matches());items.innerHTML='';for(const row of rows){const bt=document.createElement('button');bt.type='button';bt.textContent=row.label+' · '+row.detail;bt.onclick=()=>pick(row.id);items.appendChild(bt)}input.oninput=()=>{dirQuery=input.value.trim().slice(0,80);fallback()}}
+ if(!owner)return
+ loadMobileTools().then(lib=>{if(g?.free!==b||$('directoryViewport')!==owner)return;directoryCleanup=lib.mountDirectory(owner,items,setCount(matches()),pick);mobileFade=lib.gentleFade(owner);input.oninput=()=>{dirQuery=input.value.trim().slice(0,80);directoryCleanup?.update(setCount(matches()))}}).catch(fallback)
+}
+function deviceChecks(){
+ show('settings','<small>Local device compatibility</small><h2>Device checks</h2><p>Optional checks run locally. GPU tier is an estimate, not measured performance. No telemetry, network benchmark services or automatic graphics changes.</p><p id="deviceResult" role="status">Checking device capabilities…</p>',[['Back',settings]])
+ const owner=$('deviceResult')
+ if(!owner)return
+ loadMobileTools().then(lib=>lib.deviceReport(gl)).then(report=>{if($('deviceResult')!==owner)return;const estimate=report.type==='BENCHMARK'?'Estimated GPU tier '+report.tier+' (catalogue comparison, not measured game FPS).':'No matching local GPU benchmark; use your preferred graphics setting.';owner.textContent=estimate+' WebAssembly SIMD: '+(report.simd?'supported':'not available')+'. Bulk memory: '+(report.bulk?'supported':'not available')+'. Threads: '+(report.threads?'supported':'not available')+'. Original renderer remains unchanged.'}).catch(()=>{if($('deviceResult')===owner)owner.textContent='Compatibility check unavailable. Original graphics settings remain unchanged.'})
+}
 let notebookTrap=null,notebookFloat=null,notebookLoad=null
 let mapUiCleanup=null,mapUiScript=null,mapUiLanguage='en'
 try{mapUiLanguage=localStorage.getItem('absent-map-language')==='es'?'es':'en'}catch{}
@@ -1123,7 +1149,7 @@ function ensureNotebook(back){
  show('journal','<small>Field notebook</small><h2>Local field notes</h2><p id="nbLoading">Opening local notebook…</p>',[['Back',fieldNotes]])
  return false
 }
-function show(m,html,buttons=[],after=''){closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.53 · SECOND CHANCES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.54 · FIELD READY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1159,7 +1185,7 @@ function talk(k,t,s,b,custom){
  actions.push(()=>{if(!voiceOn)voiceSetting();$('voiceToggle').textContent='Mute';$('voiceStatus').textContent=status();playCast(lines)},()=>{voiceSetting();$('voiceToggle').textContent=voiceOn?'Mute':'Unmute';$('voiceStatus').textContent=status();playCast(lines)})
  playCast(lines)
 }
-function settings(){show('settings','<small>Field guide</small><h2>How to play</h2><p>Drag the left stick to move. In survival tap View to change cameras. Pinch the isometric scene with two fingers to zoom. Use Pack → Inventory for tools, clothing and repairs. Search the garage for a hammer. Use Ground to leave a bundle or collect one. Reopen the Orchard crate for a frame pack. In First aid, clean new wounds or dress them before fever sets in. Swipe to look around or use Q and R to turn. V switches view. Push farther for speed. Release to stop. Choose a dotted route from Map. Use the right buttons to sneak, call out and interact.</p><p>WASD or arrows move across the screen. E interacts, C toggles quiet steps. While sneaking, aim with the camera or stick and tap Throw stone (T). Space calls out and Esc pauses. Shift sprints, F strikes, G shoves, X dodges. Aim a strike or shove with the stick or movement keys. Watch their shoulders. When they plant a foot and lean in, dodge sideways, let go of the stick and strike as they stumble. Sprint for a full escape instead. Z changes shoulder. Use + and − to zoom. Sprinting attracts infected. Search gold crates for supplies. In open survival, stand still while searching. Sneaking takes longer but makes less noise. Move or fight to stop. If caught, break free or retreat. Treat injuries from the pack.</p>',[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+(third?boom.toFixed(1)+' m':Math.round(isoScale*100)+'%'),()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],[fxaaLabel(),()=>{toggleFXAA();settings()}],['Readable text · '+(readableUI?'on':'off'),()=>{toggleReadableUI();settings()}],[mapUiLanguage==='es'?'Idioma de Map Room · Español':'Map Room language · English',toggleMapLocale],['Survival HUD · '+(compactHUD?'Compact':'Standard'),toggleCompactHUD],['Back',()=>g?pack():menu()]])}
+function settings(){show('settings','<small>Field guide</small><h2>How to play</h2><p>Drag the left stick to move. In survival tap View to change cameras. Pinch the isometric scene with two fingers to zoom. Use Pack → Inventory for tools, clothing and repairs. Search the garage for a hammer. Use Ground to leave a bundle or collect one. Reopen the Orchard crate for a frame pack. In First aid, clean new wounds or dress them before fever sets in. Swipe to look around or use Q and R to turn. V switches view. Push farther for speed. Release to stop. Choose a dotted route from Map. Use the right buttons to sneak, call out and interact.</p><p>WASD or arrows move across the screen. E interacts, C toggles quiet steps. While sneaking, aim with the camera or stick and tap Throw stone (T). Space calls out and Esc pauses. Shift sprints, F strikes, G shoves, X dodges. Aim a strike or shove with the stick or movement keys. Watch their shoulders. When they plant a foot and lean in, dodge sideways, let go of the stick and strike as they stumble. Sprint for a full escape instead. Z changes shoulder. Use + and − to zoom. Sprinting attracts infected. Search gold crates for supplies. In open survival, stand still while searching. Sneaking takes longer but makes less noise. Move or fight to stop. If caught, break free or retreat. Treat injuries from the pack.</p>',[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+(third?boom.toFixed(1)+' m':Math.round(isoScale*100)+'%'),()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],[fxaaLabel(),()=>{toggleFXAA();settings()}],['Readable text · '+(readableUI?'on':'off'),()=>{toggleReadableUI();settings()}],[mapUiLanguage==='es'?'Idioma de Map Room · Español':'Map Room language · English',toggleMapLocale],['Survival HUD · '+(compactHUD?'Compact':'Standard'),toggleCompactHUD],['Device checks',deviceChecks],['Back',()=>g?pack():menu()]])}
 window.addEventListener('pagehide',()=>{if(g&&!g.free&&!g.dead)save()});
 function scene(title,body,ids,buttons){
  const lines=ids.map(i=>cast[i])
@@ -1303,7 +1329,7 @@ function hud(){
 }
 function time(){let n=g.free?Math.floor(g.free.minutes):g.night?1112+Math.floor((g.t-g.since)/6):432+Math.floor(g.t/6)+(g.rest?120:0);return clockLabel(n)}
 function clockLabel(minutes){let n=Math.floor(minutes);return String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
-function play(){closeMapUI();closeNotebookUI();followDistance=0;prepare();if(g.free?.overhead&&!manualView)third=false
+function play(){closeMobileTools();closeMapUI();closeNotebookUI();followDistance=0;prepare();if(g.free?.overhead&&!manualView)third=false
  walking=false;g.speed=0;dropCameraTouches();silence();release();pad.hidden=false;mode='play';ui.className='';lastHUD='';path=[];keys={};actions=[pack,sneak,sprint,interact,map,fight,dodge,shove,toss,touchView];save();if(blocked)notice('Local saves unavailable in this browser');hud()}
 function sneak(){g.run=false;g.quiet=!g.quiet}
 // Resolve against the same obstructions as movement. A throw cannot pass
@@ -4004,11 +4030,12 @@ function organizePack(){
  })
 }
 function gearMenu(group='Worn'){
+ if(group==='Directory')return itemDirectory()
  const k=g.free.kit,all=orderedPack(),pinned=Object.values(k.slots)
  const groups=['Worn','Tools','Clothes','Care','Food','Water','Materials']
  const matches=(o,g)=>g==='Tools'?['Weapon','Back'].includes(o):g==='Clothes'?['Torso','Head','Feet'].includes(o):g===o
  const searching=group==='Search',list=searching?ABSENTLib.searchItems(all.map(id=>{const p=patterns[k.items[id].type];return {id,name:p[0],kind:p[1],detail:p[5]}}),gearQuery):group==='Worn'?pinned:all.filter(id=>matches(patterns[k.items[id].type][1],group))
- const rows=[['Back to pack',fieldPack],['Resume',play],['Organise pack',organizePack],['Search equipment',()=>{if(searching)gearQuery=$('gearSearch').value.trim().slice(0,80);else gearQuery='';gearMenu('Search')}]]
+ const rows=[['Back to pack',fieldPack],['Resume',play],['Organise pack',organizePack],['Search equipment',()=>{if(searching)gearQuery=$('gearSearch').value.trim().slice(0,80);else gearQuery='';gearMenu('Search')}],['Quick item directory',()=>{dirQuery='';itemDirectory()}]]
  for(const name of groups)rows.push([name+' · '+(name==='Worn'?pinned.length:all.filter(id=>matches(patterns[k.items[id].type][1],name)).length),name===group?null:()=>gearMenu(name)])
  for(const id of list){
   const o=k.items[id],slot=slots11.find(a=>k.slots[a]===id)

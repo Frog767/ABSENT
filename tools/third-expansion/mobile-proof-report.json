@@ -1,0 +1,73 @@
+{
+  "nativeStick": {
+    "x": 0.6603856266432953,
+    "y": 0
+  },
+  "nipplejs": {
+    "events": [
+      {
+        "type": "start"
+      },
+      {
+        "type": "move",
+        "x": 0,
+        "y": 0,
+        "distance": 0
+      },
+      {
+        "type": "move",
+        "x": 0.25,
+        "y": 0,
+        "distance": 15
+      },
+      {
+        "type": "move",
+        "x": 0.4666666666666667,
+        "y": 0,
+        "distance": 28
+      },
+      {
+        "type": "move",
+        "x": 0.6666666666666666,
+        "y": 0,
+        "distance": 40
+      },
+      {
+        "type": "move",
+        "x": 0.8666666666666667,
+        "y": 0,
+        "distance": 52
+      },
+      {
+        "type": "end"
+      }
+    ],
+    "release": true
+  },
+  "standardizedAudio": {
+    "rate": 16000,
+    "renderedSamples": 16000,
+    "maxError": 2.3916363716194877e-7
+  },
+  "virtualDirectory": {
+    "fixtureCount": 160,
+    "initialMounted": 9,
+    "searchAndReturn": true,
+    "underlyingItemsUnchanged": true
+  },
+  "motionNormalAnimation": true,
+  "motionReducedPreference": true,
+  "detectGpu": {
+    "actualLocalFixture": {
+      "type": "BENCHMARK",
+      "tier": 3,
+      "estimatedFps": 61,
+      "gpu": "apple a14 gpu",
+      "simd": true,
+      "bulk": true,
+      "threads": true
+    },
+    "networkRequests": 0
+  },
+  "offlineDirectory": true
+}

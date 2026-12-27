@@ -16,6 +16,10 @@ body.readable .panel{font-size:17px;line-height:1.54}
 body.readable .panel h2,body.readable .panel small{font-family:Atkinson,Arial,sans-serif;letter-spacing:.015em}
 body.readable .panel button{font-size:15px;line-height:1.35}
 body.readable .panel p,body.readable .panel small{color:#f2eee2}
+.directory-viewport{height:min(38vh,320px);min-height:150px;overflow:auto;overscroll-behavior:contain;border:1px solid #657b70;border-radius:5px;touch-action:pan-y;padding:0;margin:8px 0}
+.directory-items{position:relative;min-height:0;width:100%}
+.directory-row{position:absolute;left:0;top:0;width:100%;box-sizing:border-box;text-align:left;padding:6px 12px!important;min-height:44px;overflow:hidden;border-radius:0!important;background:#1e3030!important;color:#fff0d4!important}
+.directory-row strong,.directory-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.directory-row small{font-size:11px;color:#b6c8c1}
 .nb-search,.nb-editor{width:100%;font:16px/1.5 Atkinson,Arial,sans-serif;background:#0a181c;color:#f2eee2;border:1px solid #95ada6;border-radius:6px;padding:12px;user-select:text;touch-action:manipulation}
 .nb-editor{min-height:150px;resize:vertical}
 .nb-list{display:grid;gap:8px;margin:12px 0}.nb-card{display:block!important;text-align:left!important;padding:12px;background:#172b2e;color:#f4eee3;border:1px solid #90a99d;min-height:48px;overflow-wrap:anywhere}

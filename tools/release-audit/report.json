@@ -1,6 +1,6 @@
 {
-  "version": "0.53.0",
-  "cache": "0530",
+  "version": "0.54.0",
+  "cache": "0540",
   "images": [
     {
       "file": "app-180.png",
@@ -95,8 +95,9 @@
     "vendor/map-overlays-v1.js": 13470,
     "vendor/field-salvage-v1.js": 2215,
     "vendor/garden-tray-v1.js": 1588,
-    "vendor/game-core-v1.js": 376084,
+    "vendor/game-core-v1.js": 380067,
     "vendor/recovery-v1.js": 10141,
+    "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,
     "vendor/notebook-v1.js": 208708,
     "vendor/garage-props-v1.js": 336624,

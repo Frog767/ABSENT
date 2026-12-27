@@ -1,0 +1,36 @@
+const dep=n=>require(require.resolve(n,{paths:[process.env.ABSENT_BROWSER_DEPS||__dirname]}))
+const chromium=dep('@sparticuz/chromium').default,{chromium:pw}=dep('playwright-core')
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),root=path.resolve(process.argv[2]||__dirname)
+const {spawnSync}=require('child_process'),dev=process.env.ABSENT_THIRD_DEPS||path.join(root,'tools/third-expansion'),built=path.join(require('os').tmpdir(),'absent-dev-mobile-test.js')
+const bundle=spawnSync(process.execPath,[require.resolve('esbuild/bin/esbuild',{paths:[dev]}),path.join(dev,'browser-dev-tools.mjs'),'--bundle','--format=iife','--global-name=ABSENTDevMobile','--minify','--outfile='+built],{encoding:'utf8'})
+if(bundle.status!==0)throw Error(bundle.stderr)
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2','.webmanifest':'application/manifest+json'}
+const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req.url,'http://localhost').pathname.replace(/^\/ABSENT\//,'')||'index.html');if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)})
+;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
+ b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
+ const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[],remote=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:')&&!r.url().startsWith('data:')&&!r.url().startsWith('blob:'))remote.push(r.url())})
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=n=>p.getByRole('button',{name:n,exact:true}).tap({timeout:20000})
+ await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New survival');await tap('Move in')
+ const cdp=await ctx.newCDPSession(p),touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:0}]})
+ const stickBox=await p.locator('#stick').boundingBox(),sx=stickBox.x+stickBox.width/2,sy=stickBox.y+stickBox.height/2
+ await touch('touchStart',sx,sy);await touch('touchMove',sx+28,sy);const native=await p.evaluate(()=>({x:stick.x,y:stick.y}));await touch('touchEnd',0,0);assert(native.x>0&&Math.abs(native.y)<.15);assert(await p.evaluate(()=>stick.id===null&&stick.x===0&&stick.y===0))
+ // Real touch comparison against the original stick, in an isolated zone; no runtime replacement.
+ await p.addScriptTag({path:built});await p.evaluate(()=>{const zone=document.createElement('div');zone.id='testNipple';zone.style='position:fixed;inset:0;z-index:100000;background:#111;touch-action:none';document.body.append(zone);window.__stickFixture=ABSENTDevMobile.comparisonStick(zone)})
+ await touch('touchStart',120,180);await p.waitForTimeout(140);for(const x of [135,148,160,172]){await touch('touchMove',x,180);await p.waitForTimeout(80)}await touch('touchEnd',0,0);await p.waitForTimeout(140)
+ const events=await p.evaluate(()=>{const e=__stickFixture.events.slice();__stickFixture.destroy();document.querySelector('#testNipple').remove();return e});const move=events.find(e=>e.type==='move'&&e.x>.1);assert(move&&events.some(e=>e.type==='start')&&events.some(e=>e.type==='end'),JSON.stringify(events))
+ const audio=await p.evaluate(async()=>ABSENTDevMobile.audioCheck(await fetch('vendor/annex-draft-loop.wav').then(r=>r.arrayBuffer())));assert(audio.maxError<.00001,JSON.stringify(audio))
+ // Use a fixture with many actual inventory objects; no quantities are modified by directory.
+ const before=await p.evaluate(()=>{const k=g.free.kit;for(let i=0;i<160;i++)k.items['directory-test-'+String(i).padStart(3,'0')]={type:i===159?'raw':'cloth',place:'pack',left:0};recalcKit();return JSON.stringify(k.items)})
+ await tap('Pack');await tap('Inventory');await tap('Quick item directory');await p.locator('.directory-row').first().waitFor()
+ const initial=await p.locator('.directory-row').count();assert(initial>0&&initial<30);assert(await p.evaluate(()=>mobileFade!==null));if(process.env.ABSENT_SCREENSHOTS)await p.screenshot({path:path.join(process.env.ABSENT_SCREENSHOTS,'directory.png')});assert((await p.locator('#directoryCount').textContent()).includes('carried items'))
+ await p.locator('#directoryViewport').evaluate(el=>el.scrollTop=el.scrollHeight);await p.waitForFunction(()=>Array.from(document.querySelectorAll('.directory-row')).some(e=>e.dataset.itemId==='directory-test-159'))
+ await p.locator('#directorySearch').fill('untreated');await p.waitForFunction(()=>document.querySelector('#directoryCount').textContent.startsWith('1 /'));await p.locator('.directory-row').first().tap();await p.getByRole('heading',{name:/Untreated/i}).waitFor();await tap('Back');await p.locator('#directorySearch').waitFor();assert.equal(await p.locator('#directorySearch').inputValue(),'untreated')
+ assert.equal(await p.evaluate(()=>JSON.stringify(g.free.kit.items)),before)
+ await p.emulateMedia({reducedMotion:'reduce'});await tap('Back to pack');await tap('Inventory');await tap('Quick item directory');await p.locator('.directory-row').first().waitFor();assert(await p.evaluate(()=>mobileFade===null))
+ await tap('Back to pack');await tap('Controls & settings');await tap('Device checks');await p.waitForFunction(()=>document.querySelector('#deviceResult').textContent.includes('WebAssembly'))
+ const gpu=await p.evaluate(()=>ABSENTMobileTools.deviceReport(gl,{renderer:'apple a14 gpu',isMobile:true,isIpad:false,screenSize:{width:390,height:844}}));assert.equal(gpu.type,'BENCHMARK');assert(Number.isFinite(gpu.tier));assert.equal(typeof gpu.simd,'boolean');assert.equal(typeof gpu.bulk,'boolean');assert.equal(typeof gpu.threads,'boolean')
+ await p.evaluate(()=>{save();menu()});await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:60000});await ctx.setOffline(true);await p.reload({waitUntil:'domcontentloaded',timeout:60000});await p.getByRole('button',{name:/Continue survival/}).tap();await tap('Pack');await tap('Inventory');await tap('Quick item directory');await p.locator('.directory-row').first().waitFor()
+ assert.deepEqual(errors,[]);assert.deepEqual(remote,[])
+ const report={nativeStick:native,nipplejs:{events,release:true},standardizedAudio:audio,virtualDirectory:{fixtureCount:160,initialMounted:initial,searchAndReturn:true,underlyingItemsUnchanged:true},motionNormalAnimation:true,motionReducedPreference:true,detectGpu:{actualLocalFixture:gpu,networkRequests:remote.length},offlineDirectory:true}
+ fs.writeFileSync(path.join(root,'tools/third-expansion/mobile-proof-report.json'),JSON.stringify(report,null,2)+'\n');console.log('Native and Nipple real touch comparison, standardized audio sample parity, virtual inventory and reduced motion, offline GPU/WASM checks passed.')
+ }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1})
