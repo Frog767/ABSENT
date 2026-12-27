@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='0900-1'
+const ABSENT_BUILD_ID='0910-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1347,7 +1347,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.90 · COUNTY DOORS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.91 · COUNTY SHELTER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2862,7 +2862,7 @@ let i=goal(),mark=g.infiltrate?[8,-5.9,'CLINIC']:g.escape?[-8,-5.9,'DINER']:g.pi
 }
 if(g.wound>0){c.strokeStyle='rgba(192,39,22,'+g.wound+')';c.lineWidth=38;c.strokeRect(0,0,cw,ch)}
 }
-let indoors=g&&(g.free?.cellarSession||firInside(g.p)||sites.some(s=>Math.abs(s[0]-g.p[0])<2.84&&Math.abs(s[1]-g.p[1])<2.84))
+let indoors=g&&weatherSheltered()
 const rain=indoors?0:shower
 if(wind)wind.gain.value=(voiceHowl?.playing()||linePlayer&&!linePlayer.paused)?.012:.025+rain*.05
 if(!home&&g?.free&&walking&&running()&&rain<.25&&particleReady()&&quality===1){const [px,py,r]=project(...g.p,.10);if(r>0){c.save();c.globalAlpha=.18;c.drawImage(particleAtlas,64,0,64,64,px-13,py-8,26,16);c.restore()}}
@@ -2884,17 +2884,17 @@ const districts=[
 [-256,-2048,'Coldwater','A dog’s brass tag hangs from the dispatch mast. It reads PENNY.']]
 // Each named county site has a concrete, finite original interior in sandbox.
 const countyRooms={
- 1:{name:'Orchard packing shed',wall:0x74664b,material:MAT.peelingWood,floor:MAT.wornWood,fixtures:[['Produce crates',{food:2,water:1}],['Tool cupboard',{scrap:1,parts:1}]]},
- 2:{name:'Signal Hill service hut',wall:0x53676a,material:MAT.corrugated,floor:MAT.wornConcrete,fixtures:[['Service desk',{parts:2}],['Drinking station',{water:2,food:1}]]},
+ 1:{roofed:true,name:'Orchard packing shed',wall:0x74664b,material:MAT.peelingWood,floor:MAT.wornWood,fixtures:[['Produce crates',{food:2,water:1}],['Tool cupboard',{scrap:1,parts:1}]]},
+ 2:{roofed:true,name:'Signal Hill service hut',wall:0x53676a,material:MAT.corrugated,floor:MAT.wornConcrete,fixtures:[['Service desk',{parts:2}],['Drinking station',{water:2,food:1}]]},
  3:{name:'South Mill workshop',wall:0x655642,material:MAT.boards,floor:MAT.wornWood,fixtures:[['Workshop bench',{scrap:2,parts:1}],['Lunch cabinet',{food:2}]]},
- 4:{name:'Mercy Field aid station',wall:0x8c9590,material:MAT.plaster,floor:MAT.wornTile,fixtures:[['Medicine cabinet',{kits:2}],['Staff table',{water:1,food:1}]]},
+ 4:{roofed:true,name:'Mercy Field aid station',wall:0x8c9590,material:MAT.plaster,floor:MAT.wornTile,fixtures:[['Medicine cabinet',{kits:2}],['Staff table',{water:1,food:1}]]},
  5:{name:'Ash Freight dispatch office',wall:0x6f5847,material:MAT.corrugated,floor:MAT.wornConcrete,fixtures:[['Dispatch counter',{parts:1,scrap:1}],['Freight crate',{food:1,water:2}]]},
- 6:{name:'Nine Pines forester hut',wall:0x6a623f,material:MAT.peelingWood,floor:MAT.wornWood,fixtures:[['Ration chest',{food:2,water:1}],['Maintenance rack',{scrap:2}]]},
+ 6:{roofed:true,name:'Nine Pines forester hut',wall:0x6a623f,material:MAT.peelingWood,floor:MAT.wornWood,fixtures:[['Ration chest',{food:2,water:1}],['Maintenance rack',{scrap:2}]]},
  7:{name:'Red Hollow caretaker room',wall:0x79584e,material:MAT.plaster,floor:MAT.wornTile,fixtures:[['Pantry shelves',{food:2}],['First-aid drawer',{kits:1,water:1}]]},
- 8:{name:'Coldwater boathouse',wall:0x48636c,material:MAT.boards,floor:MAT.wornWood,fixtures:[['Fishing locker',{scrap:1,parts:1}],['Dry cabinet',{water:2,food:1}]]}
+ 8:{roofed:true,name:'Coldwater boathouse',wall:0x48636c,material:MAT.boards,floor:MAT.wornWood,fixtures:[['Fishing locker',{scrap:1,parts:1}],['Dry cabinet',{water:2,food:1}]]}
 }
 const cells=new Map()
-let countyGeometryMode=null,countyGeometryOwner=null
+let countyGeometryMode=null,countyGeometryOwner=null,countyRoofCutSite=null
 function countyRoomAt(site){
  const d=districts[site],r=countyRooms[site]
  if(!d||!r)return null
@@ -2964,6 +2964,38 @@ function countyDoorBreach(f,dt){
  }
  return true
 }
+// Some rooms retain a complete roof; the others remain visibly ruined.
+function countyRoomInterior(p=g?.p){
+ if(!p||!isCountySandbox()||g.free.cellarSession)return null
+ const r=countyRoomAt(here(p).site)
+ return r&&countyRoomZone(r.site,...p,-.21)?r:null
+}
+function countyWeatherCovered(p=g?.p){return !!countyRoomInterior(p)?.roofed}
+function countyRestReason(r,minutes){
+ if(countyRoomInterior()?.site!==r.site)return 'Move inside first'
+ if(!r.roofed)return 'Roof damaged · exposed to weather'
+ if(!countyDoorState(r).closed)return 'Close or restore the door first'
+ if(!shelterQuiet())return 'Clear nearby danger first'
+ if(!canAffordRest(minutes))return 'Eat or drink first'
+ return ''
+}
+function countyRoomMenu(r){
+ if(!r||countyRoomInterior()?.site!==r.site)return play()
+ const owner=g,state=countyDoorState(r),status=r.roofed?'Intact roof · sheltered from rain':'Damaged roof · exposed to rain'
+ const reason=countyRestReason(r,30)
+ const rows=[['Leave',play]]
+ if(r.roofed)for(const minutes of [15,30,60]){
+  rows.push(['Rest '+minutes+' min',()=>{const blocked=countyRestReason(r,minutes)
+   show('alarm','<small>'+r.name+' · '+minutes+' min</small><h2>Take shelter</h2><p>'+timePreview(minutes,true)+'</p>',[
+    ['Back',()=>countyRoomMenu(r)],[blocked||'Rest here',blocked?null:()=>{
+     if(g!==owner||countyRestReason(r,minutes))return countyRoomMenu(r)
+     resetMotion();advanceField(minutes,1,true);g.stam=Math.min(needLimits().cap,g.stam+minutes*.8);g.tired=0;g.grace=3
+     patrolRefresh();fieldLog('You rested for '+minutes+' min at '+r.name+'.');save();countyRoomMenu(r)
+    }],['Leave',play]])
+  }])
+ }
+ show('house','<small>'+r.name+'</small><h2>County shelter</h2><p>'+status+'<br>Door: '+(state.broken?'splintered':state.closed?'shut · '+(3-state.wear)+'/3 impacts remaining':'open')+'</p><p>'+(reason?reason:'Quiet room · short rest available')+'</p><p>Rest spends actual time, food and water needs continue, and local threats may return. This is a temporary refuge, not a permanent safehouse.</p>',rows)
+}
 function countyRoomFocus(p=g?.p){
  if(!p||!isCountySandbox()||g.free.cellarSession)return null
  const site=here(p).site,r=countyRoomAt(site)
@@ -3029,14 +3061,15 @@ function countySurface(r,n,x,z,y){
  }
 }
 function drawCountyRoom(r,hard){
- const {x,z,front,wall,material,floor,site}=r
+ const {x,z,front,wall,material,floor,site}=r,cut=!r.roofed||countyRoofCutSite===site
  box(x,z,.11,5,9,.13,0x736c5a,floor)
  const barrier=(a,b,w,d,h)=>{box(a,b,.24,w,d,h,wall,material);hard(a,b,w,d)}
  // Damaged roof and low cutaway frontage expose a genuine traversable interior.
- barrier(x-2.4,z,.2,9,1.65);barrier(x+2.4,z,.2,9,1.65);barrier(x,z+4.4,5,.2,2.2)
- barrier(x-1.68,front,1.64,.2,1.3);barrier(x+1.68,front,1.64,.2,1.3)
+ barrier(x-2.4,z,.2,9,cut?1.65:2.2);barrier(x+2.4,z,.2,9,cut?1.65:2.2);barrier(x,z+4.4,5,.2,2.2)
+ barrier(x-1.68,front,1.64,.2,cut?1.3:2.2);barrier(x+1.68,front,1.64,.2,cut?1.3:2.2)
  for(const a of [-2.33,2.33]){box(x+a,z,1.91,.42,9,.18,0x353f3d,MAT.roof);box(x+a,front,.22,.28,.26,1.95,0x514938)}
- box(x,z+3.95,2.44,5,1.08,.19,0x353f3d,MAT.roof)
+ if(cut)box(x,z+3.95,2.44,5,1.08,.19,0x353f3d,MAT.roof)
+ else box(x,z,2.44,5.38,9.38,.19,0x353f3d,MAT.roof)
  box(x,front,.24,1.55,.32,.08,0x655747,MAT.wornConcrete)
  const d=countyDoorState(r),wood=0x66503a
  for(const a of [-.82,.82])box(x+a,front,.24,.095,.18,1.94,0x4d4338,MAT.wornWood)
@@ -3306,7 +3339,7 @@ function buildCell(i,j){
  seed=old;return {blocks,model:mesh(),info}
 }
 function stream(){
- const layoutMode=isCountySandbox()?'county-interiors':'legacy';if(layoutMode!==countyGeometryMode||(layoutMode==='county-interiors'&&countyGeometryOwner!==g)){for(const o of cells.values())gl.deleteBuffer(o.model.b);cells.clear();countyGeometryMode=layoutMode;countyGeometryOwner=layoutMode==='county-interiors'?g:null}
+ const layoutMode=isCountySandbox()?'county-interiors':'legacy';if(layoutMode!==countyGeometryMode||(layoutMode==='county-interiors'&&countyGeometryOwner!==g)){for(const o of cells.values())gl.deleteBuffer(o.model.b);cells.clear();countyGeometryMode=layoutMode;countyGeometryOwner=layoutMode==='county-interiors'?g:null;countyRoofCutSite=null}
  if(g?.free?.cellarSession){
   const annex=!!g.free.cellarSession.annex,a=annex?-37:-38,b=38,key=a+','+b
   for(const [k,o] of cells)if(k!==key){gl.deleteBuffer(o.model.b);cells.delete(k)}
@@ -3314,6 +3347,10 @@ function stream(){
   return
  }
 
+ if(isCountySandbox()&&g?.p){
+  const near=countyRoomAt(here().site),cut=near?.roofed&&countyRoomZone(near.site,...g.p,2.5)?near.site:null
+  if(cut!==countyRoofCutSite){const previous=countyRoofCutSite;countyRoofCutSite=cut;if(previous)refreshCountyRoom(previous);if(cut)refreshCountyRoom(cut)}
+ }
  const i=Math.round(cx/64),j=Math.round(cz/64)
  for(let [k,o] of cells)if(Math.abs(o.i-i)>1||Math.abs(o.j-j)>1){gl.deleteBuffer(o.model.b);cells.delete(k)}
  for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++){
@@ -4351,7 +4388,7 @@ function kitHit(){
  fieldLog(patterns[item.type][0]+' took the hit.');save()
  return true
 }
-function weatherSheltered(){return !!(g.free?.cellarSession||firInside(g.p)||sites.some(([x,z])=>Math.abs(x-g.p[0])<2.84&&Math.abs(z-g.p[1])<2.84))}
+function weatherSheltered(){return !!(g.free?.cellarSession||firInside(g.p)||countyWeatherCovered()||sites.some(([x,z])=>Math.abs(x-g.p[0])<2.84&&Math.abs(z-g.p[1])<2.84))}
 function clothingWetness(b=g?.free){return Number.isFinite(b?.wetness)?Math.max(0,Math.min(100,b.wetness)):0}
 // Integrate using fixed quarter-hour weather samples. Walking, long travel
 // and sleep use the same boundaries; the result is independent of frame rate.
@@ -4807,7 +4844,7 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
  }
  if(minutes>0)b.wetness=wetnessAfter(b.wetness,b.minutes,end,!exposedRoute&&weatherSheltered(),!!worn('Torso')?.left)
  b.minutes=end;kitTime(minutes)
- const boots=worn('Feet'),weatherEffort=!resting&&!b.cellarSession&&!firInside(g.p)&&nearby()<0&&boots?.type==='rubberBoots'&&boots.left>0&&rainfall(b.minutes)>.6?effort*.84:effort
+ const boots=worn('Feet'),weatherEffort=!resting&&!b.cellarSession&&!firInside(g.p)&&!countyWeatherCovered()&&nearby()<0&&boots?.type==='rubberBoots'&&boots.left>0&&rainfall(b.minutes)>.6?effort*.84:effort
  b.fatigue=fatigueAfter(b.fatigue,minutes,weatherEffort,resting)
  if(b.len?.arrives&&b.minutes>=b.len.arrives){
   delete b.len.arrives
@@ -5465,6 +5502,7 @@ function fieldVerb(){
  const h=firInside(g.p);if(h)return claimed(h)?'Safehouse':'House'
  const door=countyDoorFocus();if(door)return 'Door'
  const room=countyRoomFocus();if(room)return 'Search '+room.r.fixtures[room.n][0].toLowerCase()
+ if(countyRoomInterior())return 'Shelter'
  if(g.free.garageShutter?.installed&&garageShutterNear())return 'Shutter'
  if(vehicleNear())return 'Vehicle'
  if(serviceCoverNear())return 'Cover'
@@ -5481,6 +5519,7 @@ function fieldAction(){
  const h=firInside(g.p);if(h)return houseMenu(h)
  const door=countyDoorFocus();if(door)return countyDoorMenu(door)
  const room=countyRoomFocus();if(room)return startSearch(room.id)
+ const shelter=countyRoomInterior();if(shelter)return countyRoomMenu(shelter)
  if(g.free.garageShutter?.installed&&garageShutterNear())return garageShutterMenu()
  if(vehicleNear())return vehicleMenu()
  if(serviceCoverNear())return serviceCoverMenu()

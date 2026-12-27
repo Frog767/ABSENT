@@ -38,6 +38,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 25 | County door threat pressure: an infected with an observed target can pound, damage and ultimately breach the door; no remote or unobserved knowledge | `src/game-core.js` countyDoorBreach, infected | Native awareness, real AI damage and breach, actual mobile live pursuit test | Original native implementation, 0.90 |
 | 26 | Repair damaged or restore splintered county doors from inside only with actual scrap, elapsed game time and a quiet clear work area | `src/game-core.js` countyDoorMenu, countyDoorWrite | Finite repair materials, time, noisy interaction and save behavior | Original native implementation, 0.90 |
 
+| 27 | Weather shelter at five intact county roofs; the other three damaged buildings remain exposed, using actual wetness/drying and outdoor fatigue rules | `src/game-core.js` countyWeatherCovered, weatherSheltered, fieldSlice | Native all eight roof conditions, real mobile interior/outdoor weather state and drying | Original native implementation, 0.91 |
+| 28 | Roof cutaway on physical approach: full roof from outside, open visibility near or inside, only affected static cell rebuilt | `src/game-core.js` countyRoofCutSite, stream, drawCountyRoom | Native cell identity/roof change and actual mobile outside/inside screenshots | Original native implementation, 0.91 |
+| 29 | Temporary county shelter rest: 15/30/60 minute choices, real fatigue and stamina recovery, thirst/hunger/time consequences, requires intact shut door and nearby safety | `src/game-core.js` countyRoomMenu, countyRestReason, advanceField | Native safety/time/needs and real mobile closed-door rest, exposed-room block and offline save | Original native implementation, 0.91 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

@@ -665,3 +665,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Existing infected awareness drives real finite barrier damage and breach.
 - [x] Material/time-gated repair and restoration; noise and independent persistence.
 - [x] Safe legacy migration: previously enterable rooms default open.
+
+### 0.91 County Shelter
+- [x] Distinct roof integrity with real shelter/weather and drying effects.
+- [x] Local full-roof/cutaway transition preserving loaded neighbours and collision.
+- [x] Temporary gated rest with real time, health needs and local threats.
+- [x] No change to Story or original Survival shelter rules.
