@@ -433,6 +433,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 304 | Actual independent saved road stove uses one sealed game fuel can for 90 elapsed minutes, gives warmth only in secured rooms and shows real active burner that expires while away | `src/game-core.js` countyStoveLeft, shelterHeatUntil, homeHeatModels | Native finite fuel and heat/security; actual mobile visual and save | Original native implementation, 1.77 |
 | 305 | Actual fish, hot-pot, preserved fruit and clothing-dry recipes reuse the proven finite heat and materials in regional refuges; remote/stale work rejected | `src/game-core.js` countyStoveMenu, cookFish, prepareHotPotAt, heatDryQuote | Native food and resource conservation, actual mobile cook and offline progress | Original native implementation, 1.77 |
 
+| 306 | Actual two-, four- or six-hour sleep at the physically fitted regional cot, preserving existing safety, hunger/thirst, weather, local patrol and fatigue integration | `src/game-core.js` countySleepReason, countySleepQuote | Native actual elapsed time and needs; mobile fit and sleep | Original native implementation, 1.78 |
+| 307 | Actual dawn/dusk alarm options derive from the local simulation clock only when within eligible sleep horizon, with stale clock/locality confirmation checks | `src/game-core.js` countySleepOptions, countySleepQuote | Native exact alarm target and stale no-op; actual mobile local alarm | Original native implementation, 1.78 |
+| 308 | Actual saved per-refuge before/after sleep summary shows real fatigue, cold, wetness, hunger and thirst and exact elapsed time, no speculative benefit | `src/game-core.js` countySleepSummary, countySleepVitals | Native exact vitals and independent record; mobile offline resume | Original native implementation, 1.78 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

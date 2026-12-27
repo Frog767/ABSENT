@@ -1144,3 +1144,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual local roofed refuge cooking station fitting uses finite materials, occupancy checks, elapsed time and true collision.
 - [x] Actual saved finite fuel interval, secure room warmth effect and visibly active burner.
 - [x] Actual existing fresh cooking and drying recipes use the new independent local heat and real supplies.
+
+### 1.78 Long Road Rest
+- [x] Actual longer regional sleep at fitted cot under real local safety and needs restrictions.
+- [x] Actual time-based dawn/dusk alarm options with confirmation and stale clock checks.
+- [x] Actual saved local before/after sleep vitals and elapsed clock summary.

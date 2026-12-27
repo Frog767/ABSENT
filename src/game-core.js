@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1770-1'
+const ABSENT_BUILD_ID='1780-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1520,7 +1520,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.77 · ROAD KITCHEN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.78 · LONG ROAD REST<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3499,6 +3499,52 @@ function countyStoveMenu(r){
  const detail=countyStoveNear(r)?countyStoveSecure(r,b)?'At the cooking point':'Secure the openings first':'Approach the right-wall cooking point'
  show('gear','<small>'+r.name+' · Local cookery and warmth</small><h2>Road kitchen</h2><div class="base-summary"><div><small>Heat</small><strong>'+(stove?Math.ceil(countyStoveLeft(r,b))+'m':'—')+'</strong></div><div><small>Fuel</small><strong>'+fuelIds().length+'</strong></div><div><small>Water</small><strong>'+g.water+'</strong></div></div><p>'+detail+'</p><p>Use actual saved fuel and existing recipes. Heat runs down with the game clock, including while away. No free food, fuel or private claim. These are fictional game abstractions, not real stove instructions.</p>',rows,'',{...houseCookLayout,shell:'road-cook-shell',groups:houseCookLayout.groups.map(group=>group.kind==='house-cook-stove'?{...group,match:s=>/^(Fit road stove|Start stove|Stop stove)/.test(s)}:group)})
 }
+// A fitted regional cot supports longer sleep, subject to the same actual
+// local safety, needs, warmth and clock integration as ordinary shelter rest.
+function countySleepOptions(b=g.free){
+ const rows=[120,240,360].map(minutes=>({minutes,label:'Sleep '+minutes/60+' hours'}))
+ const current=b.minutes%1440
+ for(const [at,label] of [[360,'Wake at dawn'],[1110,'Wake at dusk']]){
+  const minutes=(at-current+1440)%1440
+  if(minutes<=60||minutes>360+1e-7)continue
+  const same=rows.find(r=>Math.abs(r.minutes-minutes)<1e-7)
+  if(same)same.label+=' · '+label
+  else rows.push({minutes,label})
+ }
+ return rows.sort((a,c)=>a.minutes-c.minutes)
+}
+function countySleepReason(r,b,minutes){
+ if(!isCountySandbox()||g.free!==b||countyRoomInterior()?.site!==r.site)return 'Move inside this refuge first'
+ if(!b.countyCots?.[r.site]||!countyCotNear(r))return 'Approach a fitted road cot'
+ if(minutes<=60||minutes>360+1e-7)return 'Choose two to six hours or a nearby alarm'
+ return countyRestReason(countyRoomAt(r.site),minutes)
+}
+function countySleepVitals(b=g.free){return {fatigue:Number(b.fatigue)||0,cold:strainLevel(b.coldStrain),wet:clothingWetness(b),hunger:g.hunger,thirst:g.thirst}}
+function countySleepSummary(r,record){
+ const back=()=>countyRoomMenu(countyRoomAt(r.site))
+ if(!record||!record.before||!record.after)return back()
+ const stat=(key,label)=>'<div><small>'+label+'</small><strong>'+Math.round(Number(record.before[key])||0)+'% → '+Math.round(Number(record.after[key])||0)+'%</strong></div>'
+ show('alarm','<small>'+r.name+' · Last road sleep</small><h2>How you woke</h2><p>Day '+(1+Math.floor(record.end/1440))+' · '+clockLabel(record.end%1440)+' · '+Math.round(record.end-record.start)+' min elapsed</p><div class="base-summary">'+stat('fatigue','Fatigue')+stat('cold','Cold strain')+stat('wet','Wetness')+stat('hunger','Hunger')+stat('thirst','Thirst')+'</div><p>The actual world clock advanced. Patrols, supplies and needs were not reset. Check your surroundings before leaving.</p>',[['Back to shelter',back],['Resume',play]])
+}
+function countySleepQuote(r,b,choice){
+ const site=r.site,minutes=choice.minutes,start=b.minutes,back=()=>countySleepMenu(countyRoomAt(site)),reason=()=>g.free!==b||b.minutes!==start?'Time changed · Select a fresh alarm':countySleepReason(r,b,minutes)
+ const blocked=reason(),rate=countyCotRate(r,b)
+ show('alarm','<small>'+r.name+' · Road cot</small><h2>'+choice.label+'</h2><p>'+timePreview(minutes,true,false,1,false,rate)+'</p><p>Sleep consumes actual time, hunger and thirst. Local patrols may have changed by the time you wake. No immunity or free supplies.</p>',[['Back to alarms',back],[blocked||'Sleep now',blocked?null:()=>{
+  if(reason()||countyCotRate(r,b)!==rate)return back()
+  const before=countySleepVitals(b);resetMotion();advanceField(minutes,1,true,false,rate);g.stam=Math.min(needLimits().cap,g.stam+minutes*.8);g.tired=0;g.grace=3;patrolRefresh()
+  const record={start,end:b.minutes,before,after:countySleepVitals(b)}
+  ;(b.countySleepLog??={})[site]=record;fieldLog('Slept '+Math.round(minutes)+' min at '+r.name+'.');save();countySleepSummary(r,record)
+ }],['Resume',play]])
+}
+function countySleepMenu(r){
+ const b=g.free,local=countyRoomInterior()?.site===r.site
+ if(!isCountySandbox()||!local||!b.countyCots?.[r.site])return countyRoomMenu(r)
+ const rows=countySleepOptions(b).map(choice=>{
+  const reason=countySleepReason(r,b,choice.minutes)
+  return [choice.label+' · '+Math.round(choice.minutes)+' min'+(reason?' · '+reason:''),reason?null:()=>countySleepQuote(r,b,choice)]
+ })
+ show('alarm','<small>'+r.name+' · Fitted road cot</small><h2>Set an alarm</h2><p>Longer sleep requires the fitted cot, a secure roof and closed openings, a quiet room and sufficient food and water needs. Wake at the actual clock time you choose.</p>',[['Back to shelter',()=>countyRoomMenu(r)],...rows,['Resume',play]])
+}
 function countyRoomMenu(r){
  if(!r||countyRoomInterior()?.site!==r.site)return play()
  r=countyRoomAt(r.site)
@@ -3508,6 +3554,8 @@ function countyRoomMenu(r){
  if(!r.roofed){const repair=countyRoofRepairReason(r.site,b);rows.push(['Mend roof · 3 scrap + 1 fuse + 2 cloth · 60 min'+(repair?' · '+repair:''),repair?null:()=>countyRoofRepairQuote(r,b)])}
  if(r.roofed)rows.push(['Road rain collector · '+(b.countyWater?.[r.site]?countyWaterCount(b.countyWater[r.site])+'/3':'Not fitted'),()=>countyWaterMenu(r)],['Road kitchen · '+(b.countyStoves?.[r.site]?Math.ceil(countyStoveLeft(r,b))+' min heat':'Not fitted'),()=>countyStoveMenu(r)])
  if(r.roofed&&!b.countyCots?.[r.site])rows.push(['Fit roadside cot · 2 cloth + 1 scrap · 25 min',countyCotFitReady(r,b)?()=>countyCotFit(r,b):null])
+ if(r.roofed&&b.countyCots?.[r.site])rows.push(['Long sleep · road cot',()=>countySleepMenu(r)])
+ if(b.countySleepLog?.[r.site])rows.push(['Last road sleep summary',()=>countySleepSummary(r,b.countySleepLog[r.site])])
  if(r.roofed)for(const minutes of [15,30,60]){
   rows.push(['Rest '+minutes+' min',()=>{const blocked=countyRestReason(r,minutes),rate=countyCotRate(r)
    show('alarm','<small>'+r.name+' · '+minutes+' min</small><h2>Take shelter</h2><p>'+timePreview(minutes,true,false,1,false,rate)+'</p>',[

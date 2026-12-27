@@ -1,4 +1,4 @@
-# ABSENT 1.77 · Road Kitchen
+# ABSENT 1.78 · Long Road Rest
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -997,3 +997,8 @@ The existing three specialist residents now have independent selectable work pri
 - Build a small finite fictional cooking station at a secured roofed regional refuge with actual local materials and time.
 - Use a real sealed game fuel can per 90-minute run; actual plot heat runs down while away, only secured rooms receive the warmth effect, and the burner visibly cools.
 - Reuse proven local fish, hot-pot, fruit-preserving and clothing-drying recipes with actual carried ingredients and finite heat, without giving free food or fuel.
+
+## 1.78 · Long Road Rest
+- A fitted cot at a secured regional refuge supports two, four or six hours of actual sleep, using real time and simulated needs.
+- Dawn/dusk wake-up choices appear only if they fall within the next six hours and beyond the short-rest period; confirmation checks the actual clock and location.
+- The saved local sleep summary compares actual fatigue, cold strain, clothing wetness, hunger and thirst before and after the rest.
