@@ -1,4 +1,4 @@
-# ABSENT 1.29 · Fair Table
+# ABSENT 1.30 · Worn Identities
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -797,3 +797,7 @@ Inez, the existing rare Mercy Field contact, can now join the community after tw
 ## 1.29 · Fair Table
 
 The shared table can optionally rotate all actual eligible residents, rather than permanently putting later arrivals last. In Community → Records → Breakfast forecast, choose Rotate all residents. The actual eligible roster shifts by one position each game day; arrival or departure changes the roster, and the forecast uses the same order as the real morning allocation. June's previously enabled breakfast remains first. The existing fixed Len/Dee priority and alternate option remain, and the fixed default is unchanged. Every resident's breakfast consumes the same real food and water before any optional job, with Len's shift record continuing to exclude other residents' meal water. The rotation is saved locally and can be disabled; no legacy modes or supplies change.
+
+## 1.30 · Worn Identities
+
+The four existing infected variants now read as distinct former inhabitants: a weathered work jacket with real layered seams and pockets, a faded maintenance vest using the existing credited CC0 workwear mesh in its near-distance version, a muted scrub blouse with short sleeves and pocket, and a rain coat with high collar and dropped hood. Both near and reduced far meshes retain distinct palettes and silhouettes while keeping the original skeleton, head asset, patrol behavior, combat ranges, collision, physics and save data. The original hero and friendly resident mesh fixtures are byte-for-byte unchanged. These details reuse existing credited assets and original geometry; no new external asset or runtime dependency is added.

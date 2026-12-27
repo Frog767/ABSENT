@@ -208,6 +208,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 156 | A single shared ordered roster now drives both actual breakfast allocation and conditional forecast, including real timed arrivals and departures | `src/game-core.js` tableOrder, residentMorning | Native six-person exact allocation, membership and no duplicate meal; actual mobile successive mornings | Original native implementation, 1.29 |
 | 157 | All actual breakfasts still precede optional jobs and Len's shift water ledger excludes other breakfast consumption; opt-in choice persists and legacy remains unchanged | `src/game-core.js` residentMorning, recordResidentShift | Native old table/shift regression and actual resource conservation; actual mobile offline policy | Original native implementation, 1.29 |
 
+| 158 | Existing work-jacket infected gains layered worn pockets, seam and cuff geometry plus muted apparel palette; near and reduced far profiles remain bounded | `src/game-core.js` costume | Native distinct finite mesh profile; actual WebGL wardrobe scene | Original native geometry, 1.30 |
+| 159 | Maintenance infected uses already credited CC0 modular workwear mesh for close view and original reduced distant vest accents with distinct worn palette | `src/game-core.js` costume | Native valid near/far mesh and preserved asset provenance; actual WebGL scene | Original native fitting of previously credited clothing asset, 1.30 |
+| 160 | Scrub and raincoat infected have individual sleeve, blouse, pocket, collar and dropped hood details; original hero/friendly meshes remain exactly identical and physics unchanged | `src/game-core.js` costume | Native exact original hero/friendly fixture, bounded mesh, broad physics regression; actual mobile views/offline | Original native geometry, 1.30 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

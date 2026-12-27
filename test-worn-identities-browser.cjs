@@ -1,0 +1,18 @@
+const dep=n=>require(require.resolve(n,{paths:[process.env.ABSENT_BROWSER_DEPS||__dirname]}))
+const chromium=dep('@sparticuz/chromium').default,{chromium:pw}=dep('playwright-core')
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),root=path.resolve(process.argv[2]||__dirname)
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2','.webmanifest':'application/manifest+json'}
+const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req.url,'http://localhost').pathname.replace(/^\/ABSENT\//,'')||'index.html');if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)})
+;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
+ b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
+ const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message))
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=n=>p.getByRole('button',{name:n,exact:typeof n==='string'}).tap({timeout:20000})
+ await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New county sandbox');await tap('Move in')
+ await p.waitForFunction(()=>fifthAtlasReady===true,{},{timeout:60000})
+ const measure=await p.evaluate(()=>{const colors=[0x734438,0x444b3d,0x4d5155,0x71604d];return colors.map((c,i)=>[costume(c,false,true,i,false).points.length,costume(c,false,true,i,true).points.length])});assert.equal(measure.length,4);assert.ok(measure.every(([near,far])=>near>far))
+ await p.evaluate(()=>{g.p=[0,0];cx=0;cz=0;g.grace=80;g.free.minutes=720;g.night=false;stream();if(third)toggleView();changeIsoScale(1.4);let foes=g.foes;if(foes.length<4){spawn();foes=g.foes}const pts=[[-2.2,0],[2.2,0],[0,-2.2],[0,2.2]];if(!foes.length)throw Error('Need actual foe fixture');g.foes=Array.from({length:4},(_,i)=>copy(foes[i%foes.length]));g.foes.forEach((f,i)=>{f.id=i;f.p=pts[i];f.home=pts[i].slice();f.hp=3;f.alert=f.wind=f.charge=f.react=f.exposed=0;f.wait=20;f.moving=false;f.visiblePlayer=false;f.angle=f.bodyAngle=i*Math.PI/2});hud()})
+ await p.waitForTimeout(350);assert.equal(await p.evaluate(()=>gl.getError()),0);await p.screenshot({path:'/tmp/absent-130-infected-portrait.png'});await p.setViewportSize({width:844,height:390});await p.waitForTimeout(200);await p.screenshot({path:'/tmp/absent-130-infected-landscape.png'});assert.equal(await p.evaluate(()=>gl.getError()),0)
+ await tap('View');await p.waitForTimeout(150);assert.equal(await p.evaluate(()=>gl.getError()),0);await p.screenshot({path:'/tmp/absent-130-infected-third.png'})
+ await p.evaluate(()=>{save();menu()});await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:60000});await ctx.setOffline(true);await p.reload({waitUntil:'domcontentloaded',timeout:60000});await tap(/Continue sandbox/);assert.deepEqual(errors,[])
+ console.log('Actual WebGL distinct infected near/far apparel, portrait/landscape and third person, preserved playable save and offline renderer passed.')
+ }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1})

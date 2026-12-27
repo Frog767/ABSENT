@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1290-1'
+const ABSENT_BUILD_ID='1300-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1475,7 +1475,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.29 · FAIR TABLE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.30 · WORN IDENTITIES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2160,8 +2160,10 @@ function solveChain(a,b,pole,len){
 }
 function costume(k,hero,sick,variant,far){
  const points=[],indices=[],sides=far?6:10
+ // Distinct former occupations without changing rigs, collision or behaviour.
+ if(sick)k=[0x795044,0x646d51,0x5e7e7d,0x675e50][variant]??k
  const skin=sick?0xa0a18c:variant===1?0x9b6348:0xd4a180, dark=0x29292a
- const pants=sick?[0x3c3635,0x333c41,0x464637,0x413937][variant]:hero?0x3a4545:0x383a42
+ const pants=sick?[0x4a3f3a,0x394344,0x485e62,0x413d38][variant]:hero?0x3a4545:0x383a42
  // Each ring is [height,width,depth,back offset,bone,amount from next bone,next bone height,colour].
  function loft(id,x,rows,color,n=sides){
   let prev=-1
@@ -2188,10 +2190,10 @@ function costume(k,hero,sick,variant,far){
  loft(0,0,[[-.105,.01,.01],[-.085,.18,.12],[.02,.21,.155],[.115,.184,.133]],pants)
  // Selected CC0 modular clothing occupies the existing two-bone torso.
  // Near hero keeps their original palette; local male survivors wear a worn work vest.
- const garment=!far&&(hero?'hoodie':!sick&&k===0x8a7557?'worker':null)
+ const garment=!far&&(hero?'hoodie':(!sick&&k===0x8a7557||sick&&variant===1)?'worker':null)
  if(garment){
   const data=ABSENTClothes[garment],base=points.length
-  const palette=garment==='hoodie'?[k]:[0xb59a5d,0xb06d4f,0x938a72]
+  const palette=garment==='hoodie'?[k]:sick?[0x79805f,0x676c51,0x99917a]:[0xb59a5d,0xb06d4f,0x938a72]
   for(const [b,u,w,h,t,dz,shade,mat] of data.v){
    const c=palette[mat]
    points.push([b,u,w,h,t,dz,(c>>16)*shade/255,((c>>8)&255)*shade/255,(c&255)*shade/255])
@@ -2233,12 +2235,35 @@ function costume(k,hero,sick,variant,far){
   loft(leg,0,[[.061,.074,.084],[0,.11,.121],[-.14,.108,.112],[-.31,.093,.097],[-.386,.087,.09,0,leg,.42,.024],[-.038,.083,.086,0,leg+1],[-.14,.085,.087,.013,leg+1],[-.298,.061,.066,0,leg+1],[-.33,.073,.075,0,leg+1],[-.392,.059,.067,0,leg+1]],pants)
   loft(leg+2,0,[[.101,.071,.077],[.013,.081,.095],[-.045,.086,.15,-.046],[-.082,.086,.157,-.056],[-.105,.089,.155,-.056,leg+2,0,0,0x171718],[-.112,0,0]],0x493a2f)
   if(!far){patch(leg,.094*j,0,-.19,.055,.139,.145,0x454d48);patch(leg,.097*j,0,-.128,.059,.151,.038,0x576057)}
-  let sleeve=sick&&j>0?skin:k
+  let sleeve=sick&&(j>0||variant===2)?skin:k
   loft(arm,0,[[.103,0,0],[.074,.075,.073],[.018,.103,.11],[-.063,.096,.101],[-.198,.083,.079],[-.27,.077,.075,0,arm,.45,.025],[-.032,.079,.083,0,arm+1,0,0,sleeve],[-.127,.072,.071,0,arm+1,0,0,sleeve],[-.235,.052,.054,0,arm+1,0,0,sleeve],[-.26,.059,.062,0,arm+1,0,0,dark],[-.292,.046,.051,0,arm+1,0,0,dark]],k)
   loft(arm+1,0,[[-.272,.041,.042],[-.316,.054,.065],[-.37,.047,.045],[-.39,0,0]],hero?0x382d26:skin)
   if(sick&&!far){
    for(let i=0;i<6;i++)patch(1,j*(.04+.026*(i%4)),-.177,.202-i*.031,.024+i*.007,.012,.045,0x512421)
    patch(arm+1,0,-.071,-.102,.068,.02,.12,0x492421)
+  }
+ }
+ if(sick){
+  // Keep visual workwear variation at both distance levels, with the
+  // near level retaining real apparel details and the existing head asset.
+  if(variant===0){
+   patch(1,0,-.164,.123,.028,.022,.30,0x49352d)
+   patch(1,-.117,-.166,.143,.105,.035,.085,0x6a4638)
+   if(!far){patch(1,-.117,-.184,.177,.11,.012,.018,0xaa8066);patch(1,.132,-.165,.135,.08,.027,.065,0x694638);for(const arm of [9,11])patch(arm,0,0,-.198,.15,.16,.035,0x574338)}
+  }else if(variant===1){
+   if(far){for(const side of [-1,1])patch(1,side*.13,-.155,.158,.055,.036,.233,0x8d9071);patch(1,0,-.158,.02,.36,.025,.045,0x99947e)}
+   else{patch(1,0,-.185,.015,.32,.013,.033,0x85866e);patch(1,.113,-.175,.122,.066,.013,.045,0x4d5650)}
+  }else if(variant===2){
+   // Scrub blouse silhouette, subtle neckline, practical chest pocket.
+   loft(1,0,[[.018,.212,.153],[.06,.205,.149],[.096,.198,.14]],0x56706e)
+   patch(1,-.106,-.165,.129,.099,.026,.096,0x77918d)
+   if(!far){patch(1,-.106,-.180,.164,.10,.012,.016,0x9bad9f);patch(1,.113,-.168,.178,.039,.014,.061,0x6e7973)}
+  }else if(variant===3){
+   // Rain coat's layered high collar and dropped hood retain the face.
+   loft(1,0,[[.208,.205,.152],[.253,.153,.131],[.309,.112,.115]],0x494b42)
+   loft(2,0,[[.057,.095,.08,.09],[.096,.134,.105,.081],[.17,.137,.108,.069],[.21,.095,.075,.076]],0x53584b)
+   patch(1,0,-.176,.112,.022,.022,.25,0x43463c)
+   if(!far){for(const side of [-1,1])patch(1,side*.14,-.153,.055,.09,.035,.079,0x5c5b4d)}
   }
  }
  if(hero){

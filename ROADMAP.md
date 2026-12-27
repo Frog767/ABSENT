@@ -900,3 +900,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Optional deterministic whole-roster daily rotation with existing fixed and alternate priorities preserved.
 - [x] One actual order shared by real breakfasts and conditional forecast, including timed arrivals and departures.
 - [x] All resident meals before jobs, correct Len shift accounting, saved option and actual resource conservation.
+
+### 1.30 Worn Identities
+- [x] Four native distinct infected apparel profiles, palettes and silhouettes at near and reduced far distance.
+- [x] Reuse credited workwear mesh for maintenance infected, plus original scrub and raincoat features.
+- [x] Bounded original mesh generation and exact unchanged hero/resident rigs; actual WebGL portrait/landscape/third-person and offline.
