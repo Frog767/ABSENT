@@ -1249,3 +1249,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual local observed roadside glass discovery and persistent personal clearing.
 - [x] Actual known-only map, travel and road hazard journal.
 - [x] Actual local walking guide avoids recorded noisy patch and leaves free manual movement.
+
+### 1.99 Breakfast Basket
+- [x] Actual eligible fresh breakfast donation planner, complete shared half meal, protect equipped food.
+- [x] Actual sealed meal and water shortage quote above existing pack goals.
+- [x] Actual confirmed physical local transfer, reject stale/remote plan, preserve normal breakfast.

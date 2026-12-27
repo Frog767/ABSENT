@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1980-1'
+const ABSENT_BUILD_ID='1990-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1630,7 +1630,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.98 · WATCH YOUR STEP<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.99 · BREAKFAST BASKET<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -9126,9 +9126,40 @@ function tableForecast(b,at=nextBreakfast()){
  const rows=order.map((row,i)=>({...row,food:i<fresh+tins,water:i<water}))
  return {at,need,fresh,shelf,garden,tins,water,shortFood:Math.max(0,need-fresh-tins),shortWater:Math.max(0,need-water),rows}
 }
+// A voluntary transfer fills only the next actual forecast shortage.
+// Existing pack goals and clipped belt food are left untouched by default.
+function breakfastBasketQuote(b=g.free){
+ const f=tableForecast(b),k=b.kit,at=f.at,shared=sharedFresh(at),half=shared.filter(id=>smallMealFoods.includes(k.items[id].type)).length%2
+ let need=f.shortFood,odd=half,items=[]
+ const pinned=new Set(Object.values(k.slots)),eligible=kitIds('pack').filter(id=>{const o=k.items[id];return !pinned.has(id)&&shareableFood(o.type)&&o.until>at}).sort((a,c)=>k.items[a].until-k.items[c].until||a.localeCompare(c))
+ const whole=eligible.filter(id=>wholeMealFoods.includes(k.items[id].type)),small=eligible.filter(id=>smallMealFoods.includes(k.items[id].type))
+ while(need>0){
+  const takeSmall=odd?1:2,group=small.length>=takeSmall?small.slice(0,takeSmall):[]
+  if(!whole.length&&!group.length)break
+  const ids=whole.length&&(!group.length||k.items[whole[0]].until<=k.items[group[0]].until)?[whole.shift()]:small.splice(0,takeSmall)
+  if(smallMealFoods.includes(k.items[ids[0]].type))odd=0
+  items.push(...ids.map(id=>({id,type:k.items[id].type,until:k.items[id].until})));need--
+ }
+ const minimumFood=packGoalValue('food',b),minimumWater=packGoalValue('water',b)
+ const tins=Math.min(need,Math.max(0,g.food-minimumFood)),water=Math.min(f.shortWater,Math.max(0,g.water-minimumWater))
+ return {at,beforeFood:f.shortFood,beforeWater:f.shortWater,minimumFood,minimumWater,packFood:g.food,packWater:g.water,items,tins,water,afterFood:need-tins,afterWater:f.shortWater-water,storeFood:b.store.food||0,storeWater:b.store.water||0}
+}
+function breakfastBasketMenu(){
+ if(!isCountySandbox())return tableForecastMenu()
+ const owner=g,b=g.free,q=breakfastBasketQuote(b),k=b.kit,refs=q.items.map(r=>k.items[r.id]),local=()=>g===owner&&g.free===b&&nearby()===0&&shelterQuiet()
+ const total=q.items.length+q.tins+q.water
+ const valid=()=>local()&&JSON.stringify(breakfastBasketQuote(b))===JSON.stringify(q)&&refs.every((o,i)=>k.items[q.items[i].id]===o)
+ const cards='<div class="base-summary"><div><small>Meal shortage</small><strong>'+q.beforeFood+' → '+q.afterFood+'</strong></div><div><small>Bottle shortage</small><strong>'+q.beforeWater+' → '+q.afterWater+'</strong></div><div><small>Pack goals</small><strong>'+q.minimumFood+' meal · '+q.minimumWater+' water</strong></div></div>'
+ show('locker','<small>Red Pine · Shared breakfast</small><h2>Prepare breakfast basket</h2>'+cards+'<p>Transfer '+q.tins+' sealed meal'+(q.tins===1?'':'s')+' and '+q.water+' clean bottle'+(q.water===1?'':'s')+' into the actual shared locker.</p>'+(q.items.length?'<p>Fresh shelf: '+q.items.map(r=>safe(patterns[r.type][0])+' ('+Math.ceil(r.until-q.at)+' min fresh after breakfast)').join(' · ')+'</p>':'<p>No eligible fresh portions required or available.</p>')+'<p>Carried tins '+q.packFood+' → '+(q.packFood-q.tins)+' · bottles '+q.packWater+' → '+(q.packWater-q.water)+'. Only food that remains fresh at the next 08:00, and no equipped belt food. Existing carried minimum goals protect sealed meals and bottles. No food is eaten until the real breakfast; future arrivals or stock changes may change the forecast.</p>',[
+  ['Back to forecast',tableForecastMenu],['Set pack minimums',()=>packGoalsMenu(breakfastBasketMenu)],['Share planned breakfast supplies',local()&&total?()=>{
+   if(!valid())return breakfastBasketMenu()
+   for(const row of q.items)k.items[row.id].place=freshShelf
+   g.food-=q.tins;g.water-=q.water;b.store.food=(b.store.food||0)+q.tins;b.store.water=(b.store.water||0)+q.water;recalcKit();fieldLog('Shared '+total+' actual portions for the next breakfast, retaining the quoted pack minimums.');save();breakfastBasketMenu()
+  }:null]])
+}
 function tableForecastMenu(){
  const b=g.free,f=tableForecast(b),at=()=>g.free===b&&nearby()===0&&shelterQuiet()
- const rows=[['Back to community',communityMenu],['Shared locker',locker],['Garden breakfast · '+(b.gardenTable?'On':'Off'),b.bed&&at()?gardenTableMenu:null]]
+ const rows=[['Back to community',communityMenu],['Shared locker',locker],...(isCountySandbox()?[['Prepare breakfast basket',breakfastBasketMenu]]:[]),['Garden breakfast · '+(b.gardenTable?'On':'Off'),b.bed&&at()?gardenTableMenu:null]]
  if(b.len&&b.dee)for(const [id,label] of [['len','Len then Dee'],['dee','Dee then Len'],['alternate','Alternate residents each day']]){
   const chosen=tablePriority(b)===id
   rows.push([label+(chosen?' · Selected':''),!chosen&&at()?()=>{if(!at()||!b.len||!b.dee)return tableForecastMenu();b.tablePriority=id;fieldLog('Shared table priority · '+label+'.');save();tableForecastMenu()}:null])

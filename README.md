@@ -1,4 +1,4 @@
-# ABSENT 1.98 · Watch Your Step
+# ABSENT 1.99 · Breakfast Basket
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1102,3 +1102,8 @@ The existing three specialist residents now have independent selectable work pri
 - Road glass is now recorded only when you genuinely approach within sight or interact with the patch. Actual clearing remains the existing physical glove-and-time action.
 - The county map, recorded building and travel preview show known glass or personal clearing, and the field journal keeps a local observed hazard list. Unknown districts remain unmarked; no remote tracking.
 - Actual local dotted walking guidance avoids recorded uncleared glass with additional clearance, while allowing you to step out of a patch, walk manually or revisit it after cleaning. No new collision, automatic travel penalty or injury.
+
+## 1.99 · Breakfast Basket
+- Plan a real donation for the next recorded shared breakfast, using only actual packed food still edible at 08:00, including enough fresh fruit to complete an existing half meal. Equipped belt food is protected.
+- The plan adds only missing sealed meals and water above existing carried minimum goals, with exact before/after shortages and pack quantities. No automatic spending or simulated future rain.
+- Confirm at the actual diner to move only the quoted fresh items and stacked supplies into their real owners. A stale quote or remote location cannot transfer anything. The actual breakfast remains the original simulation.

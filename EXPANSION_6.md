@@ -517,6 +517,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 367 | Actual known-only county map, recorded shelter/travel quote and separate hazard journal reflect witnessed glass or personally cleared state, no unseen disclosure | `src/game-core.js` countyHazardRows, countyHazardJournal, countyWalkMenu | Native no unknown reveal and actual mobile map/journal | Original native implementation, 1.98 |
 | 368 | Actual bounded local walking guide avoids the recorded noisy glass ellipse with clearance, allows escape and manual movement, no new collision or travel cost | `src/game-core.js` countyLocalPath | Native exact real route geometry and actual mobile guide | Original native implementation, 1.98 |
 
+| 369 | Actual breakfast donation plan selects physical packed food edible at the real next 08:00, including completing an existing half meal, excluding equipped food | `src/game-core.js` breakfastBasketQuote | Native exact expiry and ownership; actual mobile plan | Original native implementation, 1.99 |
+| 370 | Actual shortage-only donation quotes sealed meals and clean bottles above existing pack goals, before/after shortage and pack quantities, no free resources | `src/game-core.js` breakfastBasketQuote, breakfastBasketMenu | Native exact resource goals and mobile quote | Original native implementation, 1.99 |
+| 371 | Actual confirmed local basket transaction transfers quoted fresh and stacked supplies to existing separate owners, rejects stale/remote quote, breakfast still consumes actual stock | `src/game-core.js` breakfastBasketMenu | Native exact future real breakfast and mobile offline ownership | Original native implementation, 1.99 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
