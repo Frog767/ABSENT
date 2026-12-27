@@ -296,6 +296,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 217 | Independent reciprocal refill transfers actual ordinary private stock into missing active pack goals, water first and bounded carry capacity without touching gear | `src/game-core.js` firGoalQuote, firGoalCommit | Native exact private refill, existing individual gear; actual mobile transfer | Original native implementation, 1.48 |
 | 218 | Exact before/after quote rejects stale resources, goals, load and remote access, updates physical movable furniture surface and persists exact ownership | `src/game-core.js` firGoalAccess, firGoalCommit | Native stale/remote/revision/reload; actual mobile stale quote and offline | Original native implementation, 1.48 |
 
+
+| 219 | June can select actual inspected nonempty abandoned trunks from the existing county collection menu, no unsearched cars or individual fuel/gear | `src/game-core.js` countyCourierMenu, wreckCourierItems | Native actual known source and carry eligibility; actual mobile request | Original native implementation, 1.49 |
+| 220 | Actual one daily trunk collection spends genuine spare ration, computes travel and actor approach from real trunk point, collects finite actual stock only at midpoint | `src/game-core.js` wreckCourierQuote, meetJune, fieldSlice | Native exact costs and midpoint; actual mobile real stock change | Original native implementation, 1.49 |
+| 221 | Trunk source and actual collected ownership persist through return and reload, preserving sealed fuel, existing county fixture collection, danger and legacy | `src/game-core.js` fieldSlice, talkJune, runStatus | Native actual delayed delivery and legacy; actual mobile offline return | Original native implementation, 1.49 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

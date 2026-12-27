@@ -999,3 +999,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Store only surplus above active pack goals in actual local searched private furniture, with exact furniture load and heavy-first priority.
 - [x] Refill active goals from actual private stock up to normal carried capacity, preserving unconfigured resources and individual gear.
 - [x] Exact reversible-direction quote, stale and remote access guard, actual surface revision and saved ownership.
+
+### 1.49 Trunk Collection
+- [x] Actual inspected county trunks join June's known-source collection list, excluding unsearched cars and individual fuel.
+- [x] Real spare ration, daily limit, actual trunk travel point and finite clock pickup and return with actual existing stock only.
+- [x] Trunk collection state persists independently, respects actual changes before pickup and original local danger/legacy behavior.

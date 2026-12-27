@@ -1,4 +1,4 @@
-# ABSENT 1.48 · Outpost Pack
+# ABSENT 1.49 · Trunk Collection
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -873,3 +873,7 @@ The local map, county map and field notes now offer one read-only register of ac
 ## 1.48 · Outpost Pack
 
 Any already-searched Fir Street furniture can optionally store only carried ordinary supplies above enabled Pack goals, or refill the same goals from that furniture. Storage starts with heavy scrap and stops at the real furniture limit, accounting for individual stored gear; refill starts with water and stops at actual pack capacity. Unconfigured goals are left alone. The two-direction screen quotes exact pack and furniture loads and each resource before and after. A move requires the original furniture to be physically within reach in a quiet area, and any stock, load or goal change invalidates the quoted batch. The original individual storage actions remain available; movable furniture's actual surface contents update when moved supplies change.
+
+## 1.49 · Trunk Collection
+
+June's existing daily cache collection can now visit an actual previously inspected abandoned trunk with ordinary supplies. It lists those known trunks separately, uses the actual trunk point for travel and local encounter, costs one genuine spare meal or bottle, and obeys the same one-run-per-day limit. She collects up to five load units of one resource at the real midpoint, two scrap maximum, only if the actual stock remains. Player collection beforehand reduces the amount and a nearby observed unsafe approach can make her return empty. Delivery to Red Pine occurs only on return, including after offline reload. Sealed fuel and individual equipment remain where they are; the existing county fixture collection and original ordinary supply runs stay intact.
