@@ -593,3 +593,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.76 Natural Ground
 - Replace tiny blocky ground vegetation with lighter deterministic blades.
 - Preserve original seed, original imported vegetation and collision/route tests.
+
+### 0.77 Inventory Focus
+- Live filtering without input replacement, real carried stacks and item results.
+- Restore navigation category and per-category scroll position while preserving save ownership and existing actions.

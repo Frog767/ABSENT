@@ -559,3 +559,7 @@ The survival HUD, action buttons and movement pad now match the new interface st
 ## 0.76 · Natural Ground
 
 The original deterministic meadow and rural ground-cover placements now render as tapered irregular grass blades instead of tiny cuboids or spikes. Existing CC0 imported grass and bush variants remain; static terrain seeds, collisions and route boundaries are unchanged. The lighter meshes preserve the existing contiguous meadow visibility culling and reduce block-shaped foreground clutter without adding another source asset or runtime request. Exact native comparison: meadow vertices 152,832 → 48,396 (68.3% reduction), whole base land 318,927 → 214,491; identical final RNG seed. These are geometry reductions, not measured physical iPhone FPS.
+
+## 0.77 · Inventory Focus
+
+Search now filters carried equipment and actual resource stacks immediately as the player types, updating only the result list and preserving the input, keyboard focus and existing action indices. Enter and the existing Search button still work. Inventory reopens the last category during the survivor session, and returning from an item detail preserves that category's scroll position. A different loaded game resets this transient UI state, leaving saved possessions untouched.
