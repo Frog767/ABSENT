@@ -7,9 +7,10 @@ const spoken=[]
 ctx.SpeechSynthesisUtterance=class{constructor(text){if(!text)throw Error('empty speech');this.text=text}}
 ctx.window.speechSynthesis={getVoices:()=>[{name:'Samantha',lang:'en-US'},{name:'Daniel',lang:'en-US'}],speak:u=>spoken.push(u),cancel:noop}
 vm.createContext(ctx)
-vm.runInContext(fs.readFileSync('vendor/game-libs-v7.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/game-libs-v8.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/field-assets-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/props-v2.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/lab-nature-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/food-data-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/climate-data-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/terrain-data-v1.js','utf8'),ctx)
@@ -35,6 +36,8 @@ vm.runInContext(fs.readFileSync('vendor/makehuman-head-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/modular-men-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/surface-atlas-v2.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/ui-assets-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/atmosphere-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/map-overlays-v1.js','utf8'),ctx)
 vm.runInContext(src,ctx)
 function run(s){return vm.runInContext(s,ctx)}
 run(`create();start();actions[0]();actions[0]();g.p=[0,0];
@@ -2590,3 +2593,34 @@ run(`{
  menu()
 }`)
 console.log('Below the Surface: real nutrition inputs, climate/terrain, finite cellar, layered stash, reload and patrol restore passed')
+
+run(`{
+ if(atmosphereSize!==64||atmospherePixels.length!==16384)throw Error('atmosphere atlas size')
+ if(!ABSENTAtmosphere.math.includes('fogFactorExp2')||!ABSENTAtmosphere.math.includes('PBRNeutralToneMapping')||ABSENTAtmosphere.math.includes('#pragma glslify'))throw Error('atmosphere glslify build')
+ for(let k=0;k<3;k++){
+  let count=0,sum=0,seen=new Set
+  for(let i=k;i<atmospherePixels.length;i+=4){count++;sum+=atmospherePixels[i];seen.add(atmospherePixels[i])}
+  if(seen.size<100||Math.abs(sum/count-128)>4)throw Error('atmosphere channel '+k)
+ }
+}`)
+console.log('Atmosphere: glslify math, three baked noise channels and dimensions passed')
+
+run(`{
+ const press=prefix=>{
+  const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(prefix))
+  if(!row||!actions[row[1]])throw Error(prefix+' unavailable in '+mode);actions[row[1]]()
+ }
+ create(true);start(true);const p=JSON.stringify(g.p)
+ county();press('Map layer · Routes')
+ if(g.free.mapLayer!=='terrain'||!ui.innerHTML.includes(ABSENTMapOverlays.paths.low)||!ui.innerHTML.includes('not a flood or safety forecast'))throw Error('terrain overlay')
+ press('Map layer · Terrain')
+ if(g.free.mapLayer!=='reach'||!ui.innerHTML.includes(ABSENTMapOverlays.paths.shared)||!ui.innerHTML.includes('Proximity only'))throw Error('reach overlay')
+ if(JSON.stringify(g.p)!==p)throw Error('map moved player')
+ save();menu();actions[0]();if(g.free.mapLayer!=='reach')throw Error('layer save')
+ const state={opacity:1},fade=ABSENTLib.toastFade(state,1000)
+ fade.update(1000);if(state.opacity!==1)throw Error('toast start')
+ fade.update(1300);if(!(state.opacity>0&&state.opacity<1))throw Error('toast ease')
+ fade.update(1600);if(state.opacity!==0)throw Error('toast end')
+ menu()
+}`)
+console.log('Clear Air: map overlay toggles, save isolation and Tween fade passed')

@@ -154,9 +154,10 @@
 }
 .gear h2,.locker h2,.diner h2,.pack h2,.kitchen h2{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:600;letter-spacing:.035em}.pockets svg{width:20px;height:20px;vertical-align:middle;margin-right:3px;color:#e7bd8c}
 </style></head><body><canvas id="world"></canvas><canvas id="fx"></canvas><div id="shade"></div><div id="stick" aria-label="Movement joystick" hidden><div id="nub"></div></div><main id="ui"></main>
-<script src="vendor/game-libs-v7.js"></script>
+<script src="vendor/game-libs-v8.js"></script>
 <script src="vendor/field-assets-v1.js"></script>
 <script src="vendor/props-v2.js"></script>
+<script src="vendor/lab-nature-v1.js"></script>
 <script src="vendor/msdf-sign-glyphs-v1.js"></script>
 <script src="vendor/food-data-v1.js"></script>
 <script src="vendor/climate-data-v1.js"></script>
@@ -182,6 +183,8 @@
 <script src="vendor/scan-props-v1.js"></script>
 <script src="vendor/ground-compressed-v1.js"></script>
 <script src="vendor/ui-assets-v1.js"></script>
+<script src="vendor/atmosphere-v1.js"></script>
+<script src="vendor/map-overlays-v1.js"></script>
 <script>
 'use strict'
 const $=id=>document.getElementById(id),ui=$('ui'),W=$('world'),F=$('fx'),c=F.getContext('2d'),gl=W.getContext('webgl',{antialias:true,alpha:false})
@@ -201,10 +204,12 @@ void main(){
 shader(gl.FRAGMENT_SHADER,`precision highp float;
 varying vec3 color,world;varying float depth,surfaceKind;
 uniform vec4 eye,cam;uniform vec2 pixels,hero,tilt;uniform float phase,scenery,dusk,mirror,wet,shower;
-uniform sampler2D reflection,groundTexture,surfaceAtlas;
+uniform sampler2D reflection,groundTexture,surfaceAtlas,atmosphereTexture;
+uniform float atmosphereQuality;
 uniform vec2 feet[4];
 uniform vec4 sightline;
 uniform float porch;
+${ABSENTAtmosphere.math}
 float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
 float noise(vec2 p){
  vec2 f=fract(p),u=f*f*(3.-2.*f),i=floor(p);
@@ -234,14 +239,23 @@ void main(){
  vec2 uv=p+vec2(.57,1.)*h;
  float grain=hash(floor(uv*75.));
  float cloud=noise(uv*1.12);
+ // A tiny pre-baked Ashima simplex channel softens large-scale variation;
+ // reduced graphics retains the original noise and avoids the new sample.
+ if(atmosphereQuality>.5)cloud=mix(cloud,texture2D(atmosphereTexture,uv*.17).g,.52);
  mist*=1.-.105*shower;
- vec3 base=color*mix(vec3(.79,.885,.95),vec3(.51,.54,.72),dusk)*(.935+.115*grain);
+ vec3 base=color*mix(vec3(.79,.885,.95),vec3(.51,.54,.72),dusk)*(.98+.04*grain);
  if(scenery>2.5){
    vec2 coord=vec2(atan(p.x,p.y)*5.,h*.14);
    float n=noise(coord+phase*.014)*.6+noise(coord*3.2+phase*.019)*.29+noise(coord*8.)*.11;
+   if(atmosphereQuality>.5){
+    float softCloud=texture2D(atmosphereTexture,coord*.22+vec2(phase*.003,phase*.001)).g;
+    n=mix(n,softCloud,.68);
+   }
    float level=clamp(h*.047+n*.27,0.,1.);
    vec3 sunset=vec3(.99,.57,.34)*exp(-abs(h-5.)*.15)*(.27+.35*dusk)*smoothstep(-20.,25.,p.x);
-   gl_FragColor=vec4(mix(mist,sky,level)+sunset*(1.-.57*shower)+(n-.5)*(.18+.08*shower),1.);return;
+   vec3 skyGrade=mix(mist,sky,level)+sunset*(1.-.57*shower)+(n-.5)*(.14+.05*shower);
+   if(atmosphereQuality>.5&&mirror<.5)skyGrade=absentTone(skyGrade);
+   gl_FragColor=vec4(skyGrade,1.);return;
  }
  // Explicit surface tags are encoded above the normalized vertex red.
  // Keep color tint, existing vertex stride and mesh layout.
@@ -264,7 +278,7 @@ void main(){
  float sheen=shower*smoothstep(.32,1.74,h);
  if(scenery<-.5){
   float weave=hash(floor(vec2(p.x-p.y,h)*vec2(115.,133.)));
-  base*=.86+.24*weave;
+  base*=.96+.08*weave;
   base+=vec3(.06,.092,.105)*smoothstep(.75,1.97,h);
   base+=vec3(.11,.063,.023)*lamp;
   base+=vec3(.038,.055,.073)*sheen;
@@ -300,12 +314,12 @@ void main(){
     sampleAt+=hit*splash*.039;
    }
    vec3 reflected=texture2D(reflection,sampleAt).rgb;
-   base*=.69+.23*grain+.24*cloud;
+   base*=.79+.08*grain+.19*cloud;
    base=mix(base,reflected,wet*(.11+.38*puddle)*smoothstep(.5,6.,depth));
    base+=amber*lamp*(.07+.15*puddle)*(1.+rip);
    base+=vec3(.04,.054,.061)*puddle*(.8+rip);
    base+=splash*(vec3(.24,.32,.39)+amber*lamp*.27);
-  }else base*=.78+.24*cloud+.08*grain;
+  }else base*=.81+.24*cloud+.02*grain;
   float r=length((p-hero)*vec2(1.15,.78));
   base*=.42+.58*smoothstep(.05,.7,r);
   if(scenery>.5){
@@ -330,13 +344,27 @@ void main(){
   float pavement=(1.-smoothstep(.2,.5,h))*(.28+.1*shower);
   base+=vec3(1.,.60,.24)*(glow*glow*(.13+.35*beam)*(reach+pavement)+.74*spot);
  }
- float fog=smoothstep(2.,eye.w>0.?50.-14.*shower:30.,depth);
+ float fogRange=eye.w>0.?50.-14.*shower:30.;
+ float fog=atmosphereQuality>.5?absentFog(depth,fogRange):smoothstep(2.,fogRange,depth);
  vec3 grade=mix(base,mist,fog*.97);
  float gray=dot(grade,vec3(.25,.62,.13));
  grade=mix(vec3(gray),grade,.81)*1.09-.04;
- float fleck=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.99,78.23)))*4143.1);
- grade+=(fleck-.5)*.034;
- if(h>.23&&h<3.75)grade*=.89+.16*noise(p*13.+h)+.065*grain;
+ if(h>.23&&h<3.75)grade*=.96+.06*noise(p*13.+h)+.02*grain;
+ // Roll off overbright highlights gently; don't apply display-space film
+ // grain into the reflected scene or run the costly noise per fragment.
+ if(mirror<.5){
+  if(atmosphereQuality>.5){
+   grade=absentTone(grade);
+   float filmFrame=mod(floor(phase*6.),64.);
+   vec2 filmUV=(gl_FragCoord.xy+vec2(mod(filmFrame*17.,64.),mod(filmFrame*29.,64.)))/64.;
+   vec4 film=texture2D(atmosphereTexture,filmUV);
+   float fleck=mix(film.r,film.b,mod(filmFrame,2.));
+   grade+=(fleck-.5)*.028;
+  }else{
+   float fleck=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.99,78.23)))*4143.1);
+   grade+=(fleck-.5)*.008;
+  }
+ }
  float opacity=1.;
  if(scenery< -1.5){
   vec2 d=(gl_FragCoord.xy-sightline.xy)/sightline.z;
@@ -387,7 +415,17 @@ gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,surfaceAtlas)
 gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,surfaceSize,surfaceSize,0,gl.RGBA,gl.UNSIGNED_BYTE,surfacePixels)
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)
-gl.generateMipmap(gl.TEXTURE_2D);gl.uniform1i(loc('surfaceAtlas'),2);gl.activeTexture(gl.TEXTURE0)
+gl.generateMipmap(gl.TEXTURE_2D);gl.uniform1i(loc('surfaceAtlas'),2)
+// Two film-grain frames and a seamless cloud tile, baked from actual
+// source GLSL by the development-only glslify builder. One tiny texture.
+const atmosphereTexture=gl.createTexture(),atmosphereSize=ABSENTAtmosphere.size
+const atmospherePixels=new Uint8Array(atmosphereSize*atmosphereSize*4)
+for(let i=0;i<atmospherePixels.length;i++)atmospherePixels[i]=parseInt(ABSENTAtmosphere.rgbaHex.slice(i*2,i*2+2),16)
+gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,atmosphereTexture)
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,atmosphereSize,atmosphereSize,0,gl.RGBA,gl.UNSIGNED_BYTE,atmospherePixels)
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)
+gl.uniform1i(loc('atmosphereTexture'),3);gl.activeTexture(gl.TEXTURE0)
 let v=[],seed=3145,rand=()=>((seed=seed*16807%2147483647)/2147483647)
 // Reuse one tightly packed staging buffer while streaming static terrain.
 // Dynamic actors keep their editable vertex array for per-frame transforms.
@@ -430,6 +468,12 @@ function foodShipItem(name,x,z,y,w,d,h,angle=0){
  const data=ABSENTFoodShips[name],a=Math.cos(angle),b=Math.sin(angle)
  const points=data.v.map(([u,v,t])=>[x+u*w*a-v*d*b,z+u*w*b+v*d*a,y+t*h])
  for(const [i,j,k,c] of data.f)tri(points[i],points[j],points[k],c)
+}
+// The free modular kit provides grounded wall fittings, not futuristic machinery.
+function labNatureItem(name,x,z,y,w,d,h,angle=0){
+ const data=ABSENTLabNature[name],a=Math.cos(angle),b=Math.sin(angle)
+ const pts=data.v.map(([u,v,t])=>[x+u*w*a-v*d*b,z+u*w*b+v*d*a,y+t*h])
+ for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],c)
 }
 function box(x,z,y,w,l,h,k,material=0){
 let A=[x-w/2,z-l/2,y],B=[x+w/2,z-l/2,y],D=[x+w/2,z+l/2,y],E=[x-w/2,z+l/2,y],up=p=>[p[0],p[1],p[2]+h],a=up(A),b=up(B),d=up(D),e=up(E)
@@ -536,6 +580,9 @@ if(n==='DINER'){
  for(let i=0;i<7;i++)B(-1.7+i*.52,-2.48,1.32,.2,.22,.34,i%2?0xd39137:0x495659)
  importedProp('benchWrench',x-.55,z-2,1.22,.32,.4)
 }else if(n==='CLINIC'){
+ // Flush with the existing walls: ordinary ventilation and a dead strip light.
+ labNatureItem('vent',x-2.65,z+.85,1.48,.72,.055,.46,-Math.PI/2)
+ labNatureItem('light',x+1.4,z-2.60,2.15,1.18,.09,.16,0)
  for(let i of [-1,1]){B(i*2,.8,.23,1.17,2.34,.51,0x658d8e);B(i*2,.8,.74,1.23,2.32,.22,0xcdded6);B(i*2,.02,.96,.88,.57,.12,0xffffff)}
  B(0,-2.54,1.31,.25,.09,.85,0xac3a33);B(0,-2.54,1.62,.8,.09,.25,0xac3a33)
 }else{
@@ -865,7 +912,8 @@ function backupMenu(){
   if(stillHere())show('pack','<small>Local recovery</small><h2>Save backups</h2><p>'+lines.join('<br>')+'</p><p>Backups remain on this browser or installed app. They are not cloud saves; clearing all site data may erase both copies.'+(backupFailure?' The latest backup could not be written.':'')+'</p>',rows)
  })()
 }
-function notice(s){msg=s;until=clock+3.6}
+let toastTween=null,toastVisual={opacity:1}
+function notice(s){msg=s;until=clock+3.6;toastVisual={opacity:1};toastTween=ABSENTLib.toastFade(toastVisual,(clock+3)*1000)}
 let textureNoise
 // Listener stays at the survivor. Orbit and zoom change the screen, not range.
 const audible=new Set()
@@ -1089,7 +1137,7 @@ function linesFor(t,s){
  }
 }
 let paintAfter=0
-function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.35 · BELOW THE SURFACE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.36 · CLEAR AIR<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1243,6 +1291,8 @@ function hud(){
   $('verb').textContent=action;$('toast').hidden=!toast;$('toast').textContent=toast
   lastHUD=label
  }
+ if(toastTween&&toast)toastTween.update(clock*1000)
+ $('toast').style.opacity=toast?String(toastVisual.opacity):'1'
  const energy=$('stamina')
  energy.style.transform='scaleX('+Math.max(0,g.stam/100)+')'
  energy.style.background=g.stam<22?'#ed7353':'#85d2b0'
@@ -2084,7 +2134,7 @@ let night=g?.free?fieldDusk(g.free.minutes):g?.night?1:home?.64:0
 if(g?.free?.cellarSession)night=.88
 else if(g?.free&&night>.58){const moon=moonField(dayNumber());night*=1-.085*moon.fraction}
 const shower=home?.53:g.free?.cellarSession?0:g.free?seasonalRain(g.free.minutes):g.night?.23:g.rest?.12:g.stage>=1&&g.stage<3?1:.35
-gl.uniform1f(loc('shower'),shower)
+gl.uniform1f(loc('shower'),shower);gl.uniform1f(loc('atmosphereQuality'),quality===1?1:0)
 gl.uniform1f(loc('dusk'),night)
 gl.uniform1f(loc('porch'),g?.free&&porchOn(g.free)?1:0)
 gl.clearColor(.44-night*.17,.54-night*.25,.555-night*.165,1)
@@ -2314,7 +2364,14 @@ function buildCell(i,j){
  }
  box(X,Z,-.2,64,64,.18,inner?tint:fieldColor(tint,ABSENTLib.groundTint(i,j)*.65+terrainRelief(i,j)*.35))
  if(!inner){
- for(let q=0;q<4;q++)importedProp('rock',X+(q%2?1:-1)*(13+q*3),Z+(q<2?1:-1)*(11+q*2),.03,.3+q*.06,q)
+ // Vary existing small decorative rock slots without a new collision or RNG draw.
+ for(let q=0;q<4;q++){
+  const a=X+(q%2?1:-1)*(13+q*3),b=Z+(q<2?1:-1)*(11+q*2)
+  if(q===0)labNatureItem('mossRock',a,b,.02,.34,.43,.29,.8)
+  else if(q===1&&hash(i+13,j)>.35)labNatureItem('mossLog',a,b,.01,.23,.56,.19,q)
+  else if(q===2&&hash(i,j+17)>.55)labNatureItem('mossStump',a,b,.01,.42,.35,.23,q)
+  else importedProp('rock',a,b,.03,.3+q*.06,q)
+ }
  for(let t=0;t<2;t++){
  let main=(t?j:i)%4===0
  let slab=(a,b,y,w,h,k,material=0)=>t?box(X+b,Z+a,y,h,w,0,k,material):box(X+a,Z+b,y,w,h,0,k,material)
@@ -2520,8 +2577,13 @@ function searchBox(){
 }
 function county(){
  if(g.free?.cellarSession)return cellarMenu()
+ const layer=g.free?.mapLayer||'routes',over=ABSENTMapOverlays
+ const path=(name,color,opacity)=>'<path d="'+over.paths[name]+'" fill="'+color+'" opacity="'+opacity+'" fill-rule="evenodd"/>'
+ const overlay=!g.free||layer==='routes'?'':layer==='terrain'?path('low','#4a90a1',.44)+path('high','#ac8a55',.42):path('reach','#5b886a',.4)+path('shared','#edc080',.5)+path('remote','#1b2223',.35)
+ const legend=layer==='terrain'?'Blue · relative low ground; ochre · ridges. Fictional terrain classes, not a flood or safety forecast.':layer==='reach'?'Green · 750 m district reach; amber · overlapping reach. Proximity only, not territory ownership or guaranteed safety. Remote areas '+over.stats.remote+'%.':'Blue marks your position.'
+
  let pins=districts.map(([x,z,n],i)=>'<circle fill="#ffc381" cx="'+(150+x*.06)+'" cy="'+(150+z*.06)+'" r="9"/><text text-anchor="middle" x="'+(150+x*.06)+'" y="'+(154+z*.06)+'">'+(i+1)+'</text>').join('')
- show('county','<small>Blackwater · 5 × 5 km · North up</small><h2>County routes</h2><svg viewBox="0 0 300 300" style="display:block;margin:auto;width:min(100%,31vh);font:bold 11px monospace;background:#213735"><defs><pattern id="roads" width="15.36" height="15.36" patternUnits="userSpaceOnUse" x="150" y="150"><path d="M0 15.36V0H15.36" fill="none" stroke="#59716a"/></pattern></defs><rect width="300" height="300" fill="url(#roads)"/>'+pins+'<circle cx="'+(150+g.p[0]*.06)+'" cy="'+(150+g.p[1]*.06)+'" r="5" fill="#64faff" stroke="black"/></svg><p>Blue marks your position. Travel advances the clock and increases thirst. Find the amber supply crate at each stop.</p>',[['Back',play],['Four Corners',()=>travel(0)],...districts.map(([x,z,n],i)=>[(i+1)+' · '+n+' · '+(dist(g.p,[x,z])/1000).toFixed(2)+' km'+(g.found[here([x,z]).key]?' ✓':''),()=>travel(i)])])
+ show('county','<small>Blackwater · 5 × 5 km · North up</small><h2>County routes</h2><svg viewBox="0 0 300 300" style="display:block;margin:auto;width:min(100%,31vh);font:bold 11px monospace;background:#213735"><defs><pattern id="roads" width="15.36" height="15.36" patternUnits="userSpaceOnUse" x="150" y="150"><path d="M0 15.36V0H15.36" fill="none" stroke="#59716a"/></pattern></defs><rect width="300" height="300" fill="url(#roads)"/>'+overlay+pins+'<circle cx="'+(150+g.p[0]*.06)+'" cy="'+(150+g.p[1]*.06)+'" r="5" fill="#64faff" stroke="black"/></svg><p>'+legend+' Travel advances the clock and increases thirst. Find the amber supply crate at each stop.</p>',[['Back',play],['Four Corners',()=>travel(0)],...(g.free?[[layer==='routes'?'Map layer · Routes':layer==='terrain'?'Map layer · Terrain':'Map layer · District reach',()=>{g.free.mapLayer=layer==='routes'?'terrain':layer==='terrain'?'reach':'routes';save();county()}]]:[]),...districts.map(([x,z,n],i)=>[(i+1)+' · '+n+' · '+(dist(g.p,[x,z])/1000).toFixed(2)+' km'+(g.found[here([x,z]).key]?' ✓':'')+(g.free&&layer==='terrain'?' · '+over.sites[i].terrain:g.free&&layer==='reach'?' · '+over.sites[i].nearbyDistricts.length+' nearby':''),()=>travel(i)])])
 }
 function underPressure(){
  return g.cool||g.evade||g.foes.some(f=>f.hp&&dist(f.p,g.p)<12&&(f.wind||f.charge||f.visiblePlayer||f.alert&&sight(f.p,g.p)))

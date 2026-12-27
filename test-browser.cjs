@@ -149,6 +149,17 @@ const server=http.createServer((req,res)=>{
   await tap('Pack');await tap('Field nutrition and weather');await p.getByText(/Seasonal estimate/).waitFor();
   await tap('Back to pack');await tap('Resume');
   console.log('Below the Surface actual cellar, finite loot, save/reload and nutrition report passed');
+  await p.evaluate(()=>county());await tap('Map layer · Routes');
+  await p.getByText(/relative low ground/).waitFor();
+  await tap('Map layer · Terrain');await p.getByText(/750 m district reach/).waitFor();
+  assert.equal(await p.evaluate(()=>g.free.mapLayer),'reach');await tap('Back');
+  assert.equal(await p.evaluate(()=>gl.getUniform(prog,loc('atmosphereQuality'))),1);
+  await tap('Pack');await tap('Controls & settings');await tap('Graphics · full');await tap('Back');await tap('Resume');
+  await p.waitForFunction(()=>gl.getUniform(prog,loc('atmosphereQuality'))===0);
+  await tap('Pack');await tap('Controls & settings');await tap('Graphics · reduced');await tap('Back');await tap('Resume');
+  await p.waitForFunction(()=>gl.getUniform(prog,loc('atmosphereQuality'))===1);
+  console.log('Clear Air actual map overlay and full/reduced graphics passed');
+
 
 
 

@@ -20,7 +20,7 @@ First 70 approved 27 December 2026 at 15:10; 30 more approved at 15:36. All 100 
 | 14 | bitECS | Manage a discrete high-volume entity system | Queued |
 | 15 | glTF Validator | Validate imported geometry assets at build time | 0.30: all three derived GLBs validated zero errors/warnings, Apache-2 dev-only |
 | 16 | Basis Universal | Offline compressed texture pipeline | 0.31: validated offline ETC1 texture blocks with ETC2 and fallback, Apache-2 dev-only |
-| 17 | Tween.js | Visual/state-independent transition interpolation | Queued |
+| 17 | Tween.js | Visual/state-independent transition interpolation | 0.36: actual non-gameplay toast fade, MIT |
 | 18 | fflate | Compressed optional save export | 0.30: compressed IndexedDB recovery copies, legacy text readable, MIT |
 | 19 | Tweakpane | Developer balancing and tuning controls | Queued |
 | 20 | Game-icons.net | Attributed inventory icons | 0.30: food and first aid resource icons by Delapouite, CC BY 3.0 |
@@ -31,7 +31,7 @@ First 70 approved 27 December 2026 at 15:10; 30 more approved at 15:36. All 100 
 | 25 | Fuse.js | Inventory search | 0.30: fuzzy carried-equipment search, Apache-2 |
 | 26 | TinyQueue | Prioritised scheduled events | 0.33: priority queue for discrete survival clock advances, ISC |
 | 27 | SunCalc | Sun, dusk, moon calculation | 0.33: fictional world moon phase and subtle night lighting, BSD |
-| 28 | WebGL Noise | Environment shader variation | Queued |
+| 28 | WebGL Noise | Environment shader variation | 0.36: actual Ashima simplex source compiled and baked cloud texture, dev-only MIT |
 | 29 | Stats.js | Developer frame performance measurement | Queued |
 | 30 | Spector.js | Developer WebGL diagnostic capture | Queued |
 | 31 | axe-core | Actual accessibility audit/regression | Queued |
@@ -53,7 +53,7 @@ First 70 approved 27 December 2026 at 15:10; 30 more approved at 15:36. All 100 
 | 47 | 3DTextures | Additional surface material | 0.31: Wood Planks 012 surface on original floor planks, CC0 |
 | 48 | KayKit Forest Nature | Distant foliage/clutter | 0.31: selected grass and shrub mesh details, free CC0 |
 | 49 | Materialize | Offline texture material authoring | 0.33: faithful GPL-3 offline source adaptation generated v2 brick-relief atlas; source alone separate from runtime |
-| 50 | GLSL Film Grain | Optional atmospheric grain, performance-tested | Queued |
+| 50 | GLSL Film Grain | Optional atmospheric grain, performance-tested | 0.36: actual upstream two grain frames baked and used subtly, MIT |
 | 51 | InkJS | Persistent branching interactions | 0.33: original branching Len duty conversation, MIT |
 | 52 | Tracery | Varied lore and survivor reports | 0.33: generated original daily bulletin records, dev-only |
 | 53 | JSON Rules Engine | Conditional world events | 0.33: rule-driven base inspection and saved report, ISC |
@@ -77,26 +77,26 @@ First 70 approved 27 December 2026 at 15:10; 30 more approved at 15:36. All 100 
 | 71 | Graphology | Persistent faction network | Queued |
 | 72 | @ankhzet/goap | Autonomous NPC planning | Queued |
 | 73 | Simple Statistics | Survival balance simulation | Queued |
-| 74 | Turf.js | Spatial trade and territory operations | Queued |
-| 75 | Polygon Clipping | Irregular base footprints | Queued |
-| 76 | D3 Contour | Flood and hazard contours | Queued |
+| 74 | Turf.js | Spatial trade and territory operations | 0.36: actual region membership classifications in county map overlay, MIT dev-only |
+| 75 | Polygon Clipping | Irregular base footprints | 0.36: actual district reach unions and overlap geometry, MIT dev-only |
+| 76 | D3 Contour | Flood and hazard contours | 0.36: actual fictional elevation low/high contour map, ISC dev-only |
 | 77 | USGS 3DEP | Public-domain elevation reference | 0.35: source-spectrum fictional terrain variation in streamed cells, federal PD |
 | 78 | NOAA Climate Data | Seasonal weather reference inputs | 0.35: monthly climate and deterministic seasonal visual/audio rain, federal PD |
 | 79 | USDA FoodData Central | In-game food nutrition reference | 0.35: tracked fictional food consumption ledger using exact generic inputs, CC0 |
 | 80 | Colyseus | Local prototype co-op, no paid hosting | Queued |
-| 81 | GLSLify | Developer-time shader modules | Queued |
-| 82 | Khronos Tone Mapping | Lighting/exposure reference | Queued |
-| 83 | GLSL Fog | Atmospheric distance fog | Queued |
+| 81 | GLSLify | Developer-time shader modules | 0.36: actual dev shader modules compiled to working atlas and math, MIT |
+| 82 | Khronos Tone Mapping | Lighting/exposure reference | 0.36: actual PBR Neutral reference highlight rolloff, Apache-2 |
+| 83 | GLSL Fog | Atmospheric distance fog | 0.36: actual exponential-squared fog in full graphics, MIT |
 | 84 | HSLuv | Perceptual environment colour | Queued |
 | 85 | MSDF Atlas Generator | World text and sign atlas | 0.35: actual offline Barlow MSDF-derived native road sign glyphs, MIT dev-only |
 | 86 | Oxipng | Developer PNG optimisation | 0.35: three losslessly optimized app icons (-24.76% bytes), MIT dev-only |
 | 87 | TWGL | Focused WebGL helpers | Queued |
 | 88 | KayKit Dungeon | Basements and tunnels | 0.35: accessible original isolated cellar with actual modular tiles/walls, free CC0 |
 | 89 | Quaternius Modular Ruins | Broken/abandoned structures | 0.35: rubble inside the cellar, CC0 |
-| 90 | Quaternius Modular Sci-Fi | Grounded labs/bunkers free subset | Queued |
+| 90 | Quaternius Modular Sci-Fi | Grounded labs/bunkers free subset | 0.36: cold clinic wall vent and strip light, free CC0 |
 | 91 | Quaternius Ships | Harbour or waterways | 0.34: small abandoned decorative Coldwater rowboat, CC0 |
 | 92 | Quaternius Ultimate Food | Food model variety | 0.34: stock-linked bread and decorative orchard apple, CC0 |
-| 93 | Quaternius Ultimate Nature | Terrain and foliage details | Queued |
+| 93 | Quaternius Ultimate Nature | Terrain and foliage details | 0.36: selected mossy stone/log/stump off-road detail, CC0 |
 | 94 | Kenney City Kit Industrial | Warehouse/factory scenery | 0.35: Ash Freight warehouse fitted to existing footprint, CC0 |
 | 95 | Kenney Train Kit | Rail scenery | 0.35: damaged railway visual crossing at Ash Freight, CC0 |
 | 96 | Kenney Impact Sounds | Original nonmusical foley | 0.34: actual confirmed shove and furniture movement foley, CC0 |
@@ -105,4 +105,4 @@ First 70 approved 27 December 2026 at 15:10; 30 more approved at 15:36. All 100 
 | 99 | Pixelmatch | Visual regression assertions | 0.35: repeatable controlled rendered fixture comparison and intentional change detection, ISC dev-only |
 | 100 | Fake IndexedDB | Offline recovery tests | 0.33: legacy record migration, separate slots, corrupt-current fallback tests, Apache-2 dev-only |
 
-0.35: 63/100 integrated; 37 queued. Dev dependencies are not served or cached as runtime resources. Runtime licence notices in vendor/THIRD_PARTY_NOTICES.txt.
+0.36: 74/100 integrated; 26 queued. Dev dependencies are not served or cached as runtime resources. Runtime licence notices in vendor/THIRD_PARTY_NOTICES.txt.

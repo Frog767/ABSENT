@@ -414,3 +414,8 @@ Optional renewable fishing and cooking integrate the existing load, expiry, safe
 ## 0.35 · Below the Surface
 
 Ten additional integrations: a finite, accessible, separate walkable cellar under Fir Street with layered ground items and the surface-patrol return ledger; actual industrial warehouse and rail pieces; official offline public world-input datasets for consumption tracking, weather and relief; crisp MSDF-derived signs, lossless icon reductions and actual rendered visual regression checks. Existing save data, collision footprints and hunting/fishing/garden loops remain intact.
+
+
+## 0.36 · Clear Air
+
+Eleven further source integrations: source-derived shader clarity/fog/tone/light variation, actual geographic-free fictional map overlay geometry, cosmetic toast easing and selected clinic/forest fittings. Preserve native WebGL1 renderer, reduced graphics fallback, save state, traversal and combat.

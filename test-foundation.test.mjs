@@ -9,7 +9,7 @@ import * as idbMock from 'fake-indexeddb'
 // Run from a temporary dev dependency folder so nothing is shipped to phones.
 const repo=process.env.ABSENT_REPO||path.dirname(fileURLToPath(import.meta.url))
 const ctx=vm.createContext({setTimeout,clearTimeout,setImmediate,clearImmediate})
-vm.runInContext(fs.readFileSync(path.join(repo,'vendor/game-libs-v7.js'),'utf8'),ctx)
+vm.runInContext(fs.readFileSync(path.join(repo,'vendor/game-libs-v8.js'),'utf8'),ctx)
 const lib=ctx.ABSENTLib
 const oldCheck=(d,survival)=>!!(d&&typeof d.name==='string'&&Number.isInteger(d.hp)&&d.hp>=0&&d.hp<=3&&Array.isArray(d.p)&&d.p.length===2&&d.p.every(Number.isFinite)&&!!d.free===survival&&(!d.free||(Number.isFinite(d.free.minutes)&&d.free.minutes>=0&&typeof d.free==='object'&&!Array.isArray(d.free))))
 describe('Field Tools foundation',()=>{
@@ -84,7 +84,7 @@ describe('Night Watch',()=>{
 describe('Local backup database regression',()=>{
  it('migrates a legacy text backup, retains prior valid copy and isolates slots',async()=>{
   const memory=vm.createContext({...idbMock,indexedDB:new idbMock.IDBFactory(),structuredClone,setTimeout,clearTimeout,setImmediate,clearImmediate})
-  vm.runInContext(fs.readFileSync(path.join(repo,'vendor/game-libs-v7.js'),'utf8'),memory)
+  vm.runInContext(fs.readFileSync(path.join(repo,'vendor/game-libs-v8.js'),'utf8'),memory)
   const l=memory.ABSENTLib,db=await new Promise((ok,fail)=>{
    const r=memory.indexedDB.open('absent-blackwater-backups',1)
    r.onupgradeneeded=()=>r.result.createObjectStore('saves')

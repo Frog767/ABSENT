@@ -11,13 +11,13 @@ const fetch=async req=>{if(offline)throw Error('network disabled');return new Re
 vm.runInNewContext(fs.readFileSync('sw.js','utf8'),{self,caches,fetch,Response,Request,URL})
 function fire(event,request){let pending;events[event]({request,waitUntil(p){pending=p},respondWith(p){pending=p}});return pending}
 ;(async()=>{
- await fire('install');assert.equal(files.size,99);assert(files.has(scope+'vendor/surface-atlas-v2.js'));assert(files.has(scope+'vendor/SURFACE_ASSET_NOTICES.txt'));assert(files.has(scope+'vendor/game-libs-v7.js'));assert(files.has(scope+'vendor/THIRD_PARTY_NOTICES.txt'));assert(files.has(scope+'vendor/field-assets-v1.js'));assert(files.has(scope+'vendor/FIELD_ASSET_NOTICES.txt'));assert(files.has(scope+'vendor/props-v2.js'));assert(files.has(scope+'vendor/PROP_ASSET_NOTICES.txt'));assert(files.has(scope+'vendor/ui-assets-v1.js'));assert(files.has(scope+'vendor/radio-static.wav'));assert(files.has(scope+'vendor/barlow-condensed-latin-600-normal.woff2'));await fire('activate');assert(claimed)
+ await fire('install');assert.equal(files.size,105);assert(files.has(scope+'vendor/atmosphere-v1.js'));assert(files.has(scope+'vendor/ATMOSPHERE_NOTICES.txt'));assert(files.has(scope+'vendor/surface-atlas-v2.js'));assert(files.has(scope+'vendor/SURFACE_ASSET_NOTICES.txt'));assert(files.has(scope+'vendor/game-libs-v8.js'));assert(files.has(scope+'vendor/THIRD_PARTY_NOTICES.txt'));assert(files.has(scope+'vendor/field-assets-v1.js'));assert(files.has(scope+'vendor/FIELD_ASSET_NOTICES.txt'));assert(files.has(scope+'vendor/props-v2.js'));assert(files.has(scope+'vendor/PROP_ASSET_NOTICES.txt'));assert(files.has(scope+'vendor/ui-assets-v1.js'));assert(files.has(scope+'vendor/radio-static.wav'));assert(files.has(scope+'vendor/barlow-condensed-latin-600-normal.woff2'));await fire('activate');assert(claimed)
  assert.deepEqual(deleted,['absent-blackwater-070'])
  offline=true
  const nav=url=>fire('fetch',{method:'GET',mode:'navigate',url})
  assert.equal(await (await nav(scope+'?from=home')).text(),read(scope+'index.html').toString())
  assert.equal(nav('https://frog767.github.io/'),undefined)
- assert.equal(await (await fire('fetch',new Request(scope+'vendor/game-libs-v7.js'))).text(),read(scope+'vendor/game-libs-v7.js').toString())
+ assert.equal(await (await fire('fetch',new Request(scope+'vendor/game-libs-v8.js'))).text(),read(scope+'vendor/game-libs-v8.js').toString())
  for(let i=0;i<29;i++){
   const url=scope+'voices/'+i+'.mp3',mp3=read(url),n=mp3.length
   assert(n>1000)

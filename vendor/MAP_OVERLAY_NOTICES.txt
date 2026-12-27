@@ -1,0 +1,126 @@
+ABSENT — fictional Blackwater county map overlays (offline-generated)
+These are generated fictional game overlays, not actual latitude/longitude
+or maps of anyone's location. The nine districts and 5 km map are original
+ABSENT landmarks. 750 m circular district catchments are explicit
+wayfinding estimates, not boundaries of ownership, guaranteed supplies,
+safe territory, or actual factions. The elevation field is the existing
+fictional rearrangement sourced by the ABSENT world-data pipeline, not real
+terrain heights or geography. Low (<0.32 normalized relief) and high
+(>=0.72 normalized relief) are caution terrain classes: low ground may
+collect rain and high ridges may be exposed in gameplay; not a measured
+flood or wind hazard map. No weather or location data is requested.
+Input fictional terrain-data-v1.js SHA256:
+6efd53b35482e4e37f2d9055a6820e5a3bf6c7129dcab79bafab63e228d7c709
+Original USGS public-domain spectrum source/fictional transform provenance:
+see TERRAIN_SOURCE_NOTICES.txt (or ABSENT WORLD_DATA_NOTICES.txt).
+The source's geographic coordinates, raw elevation and geodata are not
+included in the overlay output.
+
+Development-time libraries (pinned, no runtime libraries):
+Turf.js: @turf/helpers 7.5.1 and @turf/boolean-point-in-polygon 7.5.1,
+MIT, https://github.com/Turfjs/turf — actual planar membership predicates
+classify every district within the generated low/high terrain, shared
+reach and caution overlap shapes.
+Polygon Clipping 0.15.7, MIT, https://github.com/mfogel/polygon-clipping —
+real polygon intersections, multi-district union, overlapping catchment
+union, county complement, and near-district caution intersections.
+D3 Contour 4.0.3, ISC, https://github.com/d3/d3-contour — marching-squares
+contour polygons from the actual fictional 32x32 elevation values.
+The SVG geometry, metadata, and percentages are computed, not hand-drawn.
+None of these packages, code, transitive packages, original relief source
+data or third-party files need be bundled for runtime.
+
+Repro:
+Copy build.mjs, test.mjs, package.json/package-lock.json and the existing
+terrain-data-v1.js together into a temporary build directory. Use
+npm ci --ignore-scripts --no-audit --no-fund
+node build.mjs
+node test.mjs
+Output map-overlays-v1.js is 13,470 bytes, SHA256
+c9d46bf3e141a0fd65a650cbbb9ffb28dbf8c53780c17fef4439889ed4bb3e4a.
+Standalone equivalent JSON SHA256
+adc785f8eb41c5cae26a095f30ee0e6ea5a9ee8a0d29b10ffb8038bff709911b.
+Use one encoding; no extra runtime libraries.
+
+Validation: area conservation of district union + county complement,
+shared subset, low/high mutually disjoint, caution overlap subset; every
+district pin inside reach via Turf; real nonempty overlays; deterministic
+build; SVG path syntax and coordinates in 0..300; district order stable.
+
+Generated fictional map area percentages:
+within 750 m of district 51.4%, shared district proximity 7.7%, farther
+than 750 m 48.6%, low relief 24.7%, high relief 8.6%, caution region
+within district proximity 13.9%. Percentages rounded to 0.1% and based
+on the 32-sided circle approximations.
+
+=== @turf/helpers ===
+The MIT License (MIT)
+
+Copyright (c) 2017 TurfJS
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+=== @turf/boolean-point-in-polygon ===
+The MIT License (MIT)
+
+Copyright (c) 2017 TurfJS
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+=== polygon-clipping ===
+The MIT License (MIT)
+
+Copyright (c) 2018 Mike Fogel <mike@fogel.ca> - covers everything not specially attributed to others below.
+
+Copyright (c) 2016 Alexander Milevski <info@w8r.name> - covers all portions originally part of github:w8r/martinez, from which this project was forked on Febuary 2, 2018.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+=== d3-contour ===
+Copyright 2012-2026 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.

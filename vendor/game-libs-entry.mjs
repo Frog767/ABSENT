@@ -146,3 +146,8 @@ export async function inspectPerimeter(facts){
  const {events}=await engine.run(facts);
  return events.map(e=>e.params.line);
 }
+
+import {Tween,Easing} from '@tweenjs/tween.js';
+export function toastFade(state,start){
+ return new Tween(state).to({opacity:0},600).easing(Easing.Quadratic.Out).start(start)
+}

@@ -1,4 +1,4 @@
-# ABSENT 0.35 · Below the Surface
+# ABSENT 0.36 · Clear Air
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -295,7 +295,7 @@ Use Node 24+ on Linux. In a separate temporary directory, install dev-only pinne
 
 ### Rebuild the optional library bundle
 
-The committed browser bundle is generated from `vendor/game-libs-entry.mjs`. In a temporary directory install the pinned build inputs with `npm install --save-exact --ignore-scripts --no-audit --no-fund easystarjs@0.4.4 heap@0.2.6 rbush@4.0.1 quickselect@3.0.0 xstate@5.33.5 open-simplex-noise@3.0.0 howler@2.2.4 cannon-es@0.20.0 idb@8.0.4 gl-matrix@3.4.4 zod@4.6.7 seedrandom@3.0.5 fuse.js@7.5.0 fflate@0.8.4 tinyqueue@3.0.0 suncalc@2.1.4 inkjs@2.4.1 json-rules-engine@7.3.1 hash-it@6.0.1 clone@2.1.2 eventemitter2@6.4.9 jsonpath-plus@10.4.0 esbuild@0.28.2`, copy the entry file there, and run `node_modules/.bin/esbuild game-libs-entry.mjs --bundle --minify --format=iife --global-name=ABSENTLib --platform=browser --target=es2020 --outfile=game-libs-v7.js`. Copy the result only after checking the notices and regression tests. If changing library versions, use a new bundle filename and update the cache list.
+The committed browser bundle is generated from `vendor/game-libs-entry.mjs`. In a temporary directory install the pinned build inputs with `npm install --save-exact --ignore-scripts --no-audit --no-fund easystarjs@0.4.4 heap@0.2.6 rbush@4.0.1 quickselect@3.0.0 xstate@5.33.5 open-simplex-noise@3.0.0 howler@2.2.4 cannon-es@0.20.0 idb@8.0.4 gl-matrix@3.4.4 zod@4.6.7 seedrandom@3.0.5 fuse.js@7.5.0 fflate@0.8.4 tinyqueue@3.0.0 suncalc@2.1.4 inkjs@2.4.1 json-rules-engine@7.3.1 hash-it@6.0.1 clone@2.1.2 eventemitter2@6.4.9 jsonpath-plus@10.4.0 @tweenjs/tween.js@25.0.0 esbuild@0.28.2`, copy the entry file there, and run `node_modules/.bin/esbuild game-libs-entry.mjs --bundle --minify --format=iife --global-name=ABSENTLib --platform=browser --target=es2020 --outfile=game-libs-v8.js`. Copy the result only after checking the notices and regression tests. If changing library versions, use a new bundle filename and update the cache list.
 
 
 ## 0.29 · Field Tools
@@ -353,3 +353,10 @@ A browser playtest also uncovered an empty-patrol-list edge case during county t
 The field nutrition/weather panel tracks the fictional survivor's consumed modeled portions using verified generic public USDA source records, including calorie, protein and water estimates with untracked servings clearly identified. This does not change survival difficulty or provide real nutritional guidance. NOAA normals add seasonal visual/audio rain variation and in-game temperature; the original time/filter and gameplay weather logic remain authoritative. USGS-derived fictional relief varies streamed off-road terrain shading without reproducing real geography or changing traversable heights. Oxipng reduced three original app icons by 24.76% without altering pixels. Pixelmatch developer tooling compares actual deterministic WebGL screenshot fixtures and detects intentional visual changes; no external telemetry.
 
 [Expansion ledger](EXPANSION.md): 63/100. Development visual tool source, world input data, precise licenses and conversion reports are included. The game remains offline and original.
+
+
+## 0.36 · Clear Air
+
+The original WebGL renderer uses substantially reduced surface and screen grit, a tiny offline-baked Ashima cloud and original GLSL film-grain texture, exponential-squared fog and Khronos tone mapping. Full graphics uses the added 16KB texture and reduced graphics bypasses its added samples. No engine swap or hidden postprocessing spend. The county map cycles between normal routes, fictional low/high terrain relief and district proximity layers, actually authored using D3 Contour, Turf.js and Polygon Clipping. They are not real flood maps or guaranteed safe territory. Existing route buttons and world positions are unchanged. Toasts fade gently with Tween.js without altering any simulation clock. Grounded clinic vent/dead light and mossy logs/rocks/stumps add detail without changing blocker footprints.
+
+[Expansion ledger](EXPANSION.md): 74/100. Source shader build and map data pipeline are separate dev folders, no runtime network.
