@@ -181,6 +181,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 135 | Named resident status, actual arrivals, breakfast records and role details occupy the Roster tab instead of crowding every screen | `src/game-core.js` communityMenu | Native all original resident statuses preserved; actual mobile roster and landscape dock | Original native implementation, 1.23 |
 | 136 | Duties and Records tabs show actual assignments, conditional work check and real shared stock before their existing actions and detailed forecasts | `src/game-core.js` communityMenu | Native actual roles, records and legacy unchanged; actual mobile assignment and forecast | Original native implementation, 1.23 |
 
+| 137 | Warm drying uses twenty actual game minutes and a faster fictional sheltered wetness rate within the existing time/weather integrator, preserving hunger, thirst and elapsed community events | `src/game-core.js` heatDryQuote, wetnessAfter, advanceField | Native exact 24-point wetness reduction, needs and original passive drying; mobile actual drying | Original native implementation, 1.24 |
+| 138 | The same finite heat drying is available only at the actual quiet local stove or powered Red Pine kitchen, rejecting insufficient power and creating no fuel | `src/game-core.js` heatDryReady, houseStoveMenu, poweredKitchen | Native local and Red Pine power conservation; actual mobile both stations | Original native implementation, 1.24 |
+| 139 | Dedicated Warmth tab and conditional quote show exact projected clothing wetness and normal needs, with shared state preserved on reload and legacy unaffected | `src/game-core.js` houseCookLayout, timePreview, heatDryQuote | Native quote and saved state; actual mobile navigation and offline | Original native implementation, 1.24 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

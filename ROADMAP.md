@@ -867,3 +867,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Real community at-home/road and conditional breakfast shortage dashboard.
 - [x] Named roster moved into its own scoped scroll surface with preserved actual statuses.
 - [x] Separate duty previews and record/locker forecast summary, preserving original actions.
+
+### 1.24 Dry Shelter
+- [x] Finite local warmth action integrated with exact elapsed weather/needs and existing heat.
+- [x] Same actual action at Red Pine and independent shelter, with valid physical access and sufficient power only.
+- [x] Dedicated Warmth tab and exact conditional wetness/time quote, original passive drying and persistence.

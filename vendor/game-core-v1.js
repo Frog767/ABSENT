@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1230-1'
+const ABSENT_BUILD_ID='1240-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1476,7 +1476,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.23 · COMMUNITY BOARD<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.24 · DRY SHELTER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -3933,14 +3933,14 @@ function fatigueRecovery(){
  const value=g?.free?.fatigue||0
  return value>=90?.55:value>=70?.75:1
 }
-function timePreview(delta,resting=false,exposedRoute=false,effort=1,roadSheltered=false,restRate=1){
+function timePreview(delta,resting=false,exposedRoute=false,effort=1,roadSheltered=false,restRate=1,dryRate=.45){
  const b=g.free,end=b.minutes+delta,h=end%1440
  const hunger=Math.min(100,Math.floor(g.hunger+delta*hungerRate*effort+1e-8))
  const thirst=Math.min(100,Math.floor(g.thirst+delta*thirstRate*effort+1e-8))
  const morning=Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)
  const risk=(b.dee&&morning?(b.dee.missed>=3?' · Dee may leave if breakfast is short':' · Dee breakfast due'):'')+(b.len&&morning?(b.len.missed>=3?' · Len may leave if breakfast is short':' · Resident breakfast due'):'')+(b.rhea&&morning&&(!b.rhea.arrives||b.rhea.arrives<=end)?' · Rhea breakfast due':'')+(b.noel&&morning&&(!b.noel.arrives||b.noel.arrives<=end)?(b.noel.missed>=3?' · Noel may leave if breakfast is short':' · Noel breakfast due'):'')+(b.bed?.portions&&b.bed.due<=end?' · Greens expire by then':'')+(b.rations?.enabled&&Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)?' · Shared breakfast due':'')
  const watchDue=b.security&&Math.floor((b.minutes-1320)/1440)<Math.floor((end-1320)/1440)
- const sheltered=roadSheltered||!exposedRoute&&weatherSheltered(),oilskin=!!worn('Torso')?.left,cap=worn('Head')?.type==='hat',wetness=wetnessAfter(b.wetness,b.minutes,end,sheltered,oilskin)
+ const sheltered=roadSheltered||!exposedRoute&&weatherSheltered(),oilskin=!!worn('Torso')?.left,cap=worn('Head')?.type==='hat',wetness=wetnessAfter(b.wetness,b.minutes,end,sheltered,oilskin,dryRate)
  const comfort=exposedComfort(end,wetness,cap,oilskin),strain=isCountySandbox()?previewNeedStrain(b,delta,effort,resting):null,blood=isCountySandbox()?bloodPressureAfter(b.bloodLoss,openBleeding(b),delta,effort,resting):0,limits=needLimits(hunger,thirst,strain,blood)
  return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,effort,resting,restRate))+'% · Clothing wetness '+Math.round(wetness)+'%'+(!sheltered?' · Air '+Math.round(comfort.temperature)+'°C'+(comfort.cold?' · Cold exposure':''):'')+(limits.name?' · '+limits.name+' · Max stamina '+limits.cap:'')+(isCountySandbox()&&(openBleeding(b)||blood>0)?'<br>Blood-loss strain '+Math.round(blood)+'%'+(openBleeding(b)?' · Untreated bleeding continues':' · Recovering'):'')+risk+(watchDue?' · Perimeter night check due':'')
 }
@@ -4868,9 +4868,9 @@ function weatherSheltered(){return !!(vehicleTransit||g.free?.cellarSession||fir
 function clothingWetness(b=g?.free){return Number.isFinite(b?.wetness)?Math.max(0,Math.min(100,b.wetness)):0}
 // Integrate using fixed quarter-hour weather samples. Walking, long travel
 // and sleep use the same boundaries; the result is independent of frame rate.
-function wetnessAfter(value,start,end,sheltered,oilskin){
+function wetnessAfter(value,start,end,sheltered,oilskin,dryRate=.45){
  let wet=Number.isFinite(value)?Math.max(0,Math.min(100,value)):0
- if(sheltered)return Math.max(0,wet-(end-start)*.45)
+ if(sheltered)return Math.max(0,wet-(end-start)*dryRate)
  for(let t=start;t<end;){const slot=Math.floor(t/15),cut=Math.min(end,(slot+1)*15),rain=rainfall(slot*15+7.5)
   const rate=rain>.47?(oilskin?.08:.42)*(rain-.35)/.65:-.15
   wet=Math.max(0,Math.min(100,wet+(cut-t)*rate));t=cut
@@ -5288,7 +5288,7 @@ function fieldLog(line){
  g.events.push('Day '+dayNumber()+' · '+time()+' — '+line)
  if(g.events.length>100)g.events.shift()
 }
-function advanceField(minutes,effort=1,resting=false,exposedRoute=false,restRate=1){
+function advanceField(minutes,effort=1,resting=false,exposedRoute=false,restRate=1,dryRate=.45){
  const b=g.free,end=b.minutes+minutes
  // Resolve the same events at the same times when asleep or travelling.
  // The midnight visitor hold still depends on the original step size.
@@ -5298,7 +5298,7 @@ function advanceField(minutes,effort=1,resting=false,exposedRoute=false,restRate
   const nextNight=b.security?(Math.floor((b.minutes-1320)/1440)+1)*1440+1320:Infinity
   const cuts=[end,nextCheck,nextNight,b.bed?.due>b.minutes?b.bed.due:Infinity,b.trip?.back>b.minutes?b.trip.back:Infinity,b.trip?.kind==='county-cache'&&!b.trip.picked&&b.trip.pickup>b.minutes?b.trip.pickup:Infinity,b.len?.arrives>b.minutes?b.len.arrives:Infinity,b.dee?.arrives>b.minutes?b.dee.arrives:Infinity,b.rhea?.arrives>b.minutes?b.rhea.arrives:Infinity,b.noel?.arrives>b.minutes?b.noel.arrives:Infinity,b.groundsTask?.finish>b.minutes?b.groundsTask.finish:Infinity,b.nextRain>b.minutes?b.nextRain:Infinity]
   const cut=minutes>=1?ABSENTLib.fieldCut(cuts):Math.min(...cuts)
-  fieldSlice(cut-b.minutes,effort,minutes<1,cut,resting,exposedRoute,restRate)
+  fieldSlice(cut-b.minutes,effort,minutes<1,cut,resting,exposedRoute,restRate,dryRate)
   if(cut===nextCheck){
    if(!b.gardenTable&&b.bed?.tend&&b.helped&&!b.trip&&spareWorkStock(b,'scrap')&&b.bed.portions>=2)preserveCrop(true)
    shareBreakfast()
@@ -5312,9 +5312,9 @@ function advanceField(minutes,effort=1,resting=false,exposedRoute=false,restRate
   }
   if(cut===nextNight)securityNight(exposedRoute||vehicleTransit||dist(g.p,[-8,-8])>38)
  }
- if(!minutes)fieldSlice(0,effort,false,end,resting,exposedRoute,restRate)
+ if(!minutes)fieldSlice(0,effort,false,end,resting,exposedRoute,restRate,dryRate)
 }
-function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=false,restRate=1){
+function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=false,restRate=1,dryRate=.45){
  const b=g.free,s=b.store
  // A visible encounter stays put through midnight. Walking out of the
  // district, sleeping or taking a county route releases the old shift.
@@ -5323,7 +5323,7 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
   const i=here().site
   if(i>=0)b.hold={site:i,present:visiting(i)}
  }
- if(minutes>0)b.wetness=wetnessAfter(b.wetness,b.minutes,end,!exposedRoute&&weatherSheltered(),!!worn('Torso')?.left)
+ if(minutes>0)b.wetness=wetnessAfter(b.wetness,b.minutes,end,!exposedRoute&&weatherSheltered(),!!worn('Torso')?.left,dryRate)
  if(minutes>0&&b.coldReserve)coldStorageStep(b,b.minutes,end)
  b.minutes=end;kitTime(minutes);if(minutes>0&&b.groundsTask)groundDutyStep(b,end)
  const boots=worn('Feet'),weatherEffort=!resting&&!b.cellarSession&&!firInside(g.p)&&!countyWeatherCovered()&&nearby()<0&&boots?.type==='rubberBoots'&&boots.left>0&&rainfall(b.minutes)>.6?effort*.84:effort
@@ -5675,9 +5675,23 @@ function houseStoveLeft(h,b=g.free){
  return stove?Math.max(0,Math.ceil((Number(stove.until)||0)-b.minutes-1e-7)):0
 }
 function houseStovePowered(h,minutes=1){return !!firState(h)?.stove&&(Number(firState(h).stove.until)||0)-g.free.minutes+1e-7>=minutes}
+// A fictional warm drying session uses the existing finite power interval
+// and ordinary game time integrator. No second source of heat or free time.
+const heatedDryMinutes=20,heatedDryRate=1.2
+function heatDryReady(powered){
+ return isCountySandbox()&&weatherSheltered()&&clothingWetness()>0&&powered(heatedDryMinutes)
+}
+function heatDryQuote(powered,back,name){
+ const owner=g,b=g.free,ready=()=>g===owner&&g.free===b&&heatDryReady(powered)
+ if(!ready())return back()
+ const before=clothingWetness(),after=wetnessAfter(before,b.minutes,b.minutes+heatedDryMinutes,true,!!worn('Torso')?.left,heatedDryRate)
+ show('gear','<small>'+name+' · Warmth</small><h2>Dry clothing</h2><div class="resource-stack"><strong>'+Math.round(before)+'% → '+Math.round(after)+'%</strong><span>Projected clothing wetness</span></div><p>'+timePreview(heatedDryMinutes,false,false,1,false,1,heatedDryRate)+'</p><p>Uses 20 minutes of existing heat and normal game time. No extra fuel is created and no drying occurs when the station is off or you are outside. This is a fictional warm-air abstraction; not real stove safety advice.</p>',[
+  ['Back',back],['Dry clothing · 20 min',()=>{if(!ready())return back();const start=clothingWetness();advanceField(heatedDryMinutes,1,false,false,1,heatedDryRate);fieldLog(name+' · Clothing wetness '+Math.round(start)+'% to '+Math.round(clothingWetness())+'%.');save();back()}]])
+}
 const houseCookLayout={shell:'house-cook-shell',tabs:true,groups:[
  {title:'Meals',kind:'house-cook-meals',match:s=>/^(Prepare fish|Cook hot pot)/.test(s)},
  {title:'Stove',kind:'house-cook-stove',match:s=>/^(Fit portable stove|Start stove|Stop stove)/.test(s)},
+ {title:'Warmth',kind:'house-cook-warmth',match:s=>s.startsWith('Dry clothing')},
  {dock:true,match:()=>true}
 ]}
 function houseStoveMenu(h){
@@ -5699,10 +5713,12 @@ function houseStoveMenu(h){
    const id=fuelIds()[0];if(!ready()||houseStoveLeft(h)||!id)return back()
    delete b.kit.items[id];recalcKit();advanceField(5);stove.until=b.minutes+houseStoveDuration;houseWaterChanged(h,s);firNoise(h,'floor',8,[g.p[0],g.p[1]]);fieldLog(h.name+' · Started the finite game cooking station.');save();back()
   }:null])
+  const heat=minutes=>ready()&&houseStovePowered(h,minutes)
+  rows.push(['Dry clothing · '+Math.round(clothingWetness())+'% wet · 20 min',heatDryReady(heat)?()=>heatDryQuote(heat,back,h.name):null])
   rows.push(['Prepare fish',ready()&&houseStovePowered(h,skillMinutes('cooking',20))?()=>cookFish(h):null])
   rows.push(['Cook hot pot · 1 tin + 1 fresh crop + 1 water · 15 min',ready()&&houseStovePowered(h,15)&&g.food&&g.water&&cookedTin().length?()=>prepareHotPotAt(()=>ready()&&houseStovePowered(h,15),back,h.name):null])
  }
- show('gear','<small>'+h.name+' · Cookery</small><h2>Shelter cooking station</h2><div class="base-summary"><div><small>Heat</small><strong>'+(stove?houseStoveLeft(h)+'m':'—')+'</strong></div><div><small>Fuel</small><strong>'+fuelIds().length+'</strong></div><div><small>Water</small><strong>'+g.water+'</strong></div></div><details class="base-context"><summary>'+(houseCookNear(h)?'At the kitchen counter':'Approach the actual kitchen counter')+'</summary><p>Build only in a claimed secure house. The optional local station uses a real sealed game fuel can per ninety-minute run. The original fish and hot-meal recipes keep their actual material costs, spoilage limits and time. Cooking cannot finish beyond the remaining heat. The station belongs to this address. These are fictional game abstractions, not real cooking procedures.</p></details>',rows,'',houseCookLayout)
+ show('gear','<small>'+h.name+' · Cookery and warmth</small><h2>Shelter cooking station</h2><div class="base-summary"><div><small>Heat</small><strong>'+(stove?houseStoveLeft(h)+'m':'—')+'</strong></div><div><small>Fuel</small><strong>'+fuelIds().length+'</strong></div><div><small>Water</small><strong>'+g.water+'</strong></div></div><details class="base-context"><summary>'+(houseCookNear(h)?'At the kitchen counter':'Approach the actual kitchen counter')+'</summary><p>Build only in a claimed secure house. The optional local station uses a real sealed game fuel can per ninety-minute run. The original fish and hot-meal recipes keep their actual material costs, spoilage limits and time. Cooking cannot finish beyond the remaining heat. The station belongs to this address. These are fictional game abstractions, not real cooking procedures.</p></details>',rows,'',houseCookLayout)
 }
 function houseBedNear(h){
  if(!isCountySandbox()||firInside(g.p)!==h)return false
@@ -7788,6 +7804,7 @@ function poweredKitchen(){
    const id=rawBottles()[0];if(!mechAccess()||!b.cookPower||!powerAvailable(10)||!id)return poweredKitchen()
    delete b.kit.items[id];recalcKit();advanceField(10);g.water++;fieldLog('The powered kettle prepared one game water portion.');save();poweredKitchen()
   }:null])
+  if(isCountySandbox()){const heat=minutes=>mechAccess()&&b.cookPower&&powerAvailable(minutes);rows.push(['Dry clothing · '+Math.round(clothingWetness())+'% wet · 20 min',heatDryReady(heat)?()=>heatDryQuote(heat,poweredKitchen,'Red Pine'):null])}
   rows.push(['Cook hot pot · 1 tin + 1 fresh crop + 1 water · 15 min',safe&&powerAvailable(15)&&g.food&&g.water&&cookedTin().length?()=>{
    prepareHotPotAt(()=>mechAccess()&&b.cookPower&&powerAvailable(15),poweredKitchen,'Red Pine')
   }:null])

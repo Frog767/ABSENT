@@ -1,4 +1,4 @@
-# ABSENT 1.23 · Community Board
+# ABSENT 1.24 · Dry Shelter
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -773,3 +773,7 @@ Preferences now have four short directly accessible groups: survival controls, c
 ## 1.23 · Community Board
 
 The county community menu now opens with four real overview values: residents at home, residents on the road, expected next breakfasts, and projected missing meals/water at current stock. All original named resident status and arrival information stays in the Roster tab. Duties shows the actual current assignments and conditional work checks before the existing actions, and Records shows the real locker snapshot with a link to the detailed breakfast forecast and historical records. The fixed Back action and existing invitations, maintenance, ration rules and legacy community menu remain unchanged. Forecasts are conditional, not guarantees of future rain or supply returns.
+
+## 1.24 · Dry Shelter
+
+Wet clothing can be dried using the actual existing heat at an independent Fir Street cooking station or fitted Red Pine powered kitchen. One twenty-minute drying session requires enough remaining heat for the whole action and a quiet sheltered physical location. It advances the same normal game time, hunger, thirst and resident event scheduler, but the fictional clothing wetness falls at 1.2 percentage points per minute instead of ordinary indoor drying's 0.45. Confirm the actual projected wetness and needs before spending the heat. The local stove's dedicated Warmth tab and Red Pine kitchen use the same shared action, with no free fuel or duplicated resources. Normal passive drying, original recipes, and legacy survival remain unchanged. This is a fictional game abstraction, not real heating or drying advice.
