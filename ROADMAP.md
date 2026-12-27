@@ -1288,3 +1288,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual physical heaviest-first load contributions with original action navigation.
 - [x] Actual worn/critical durable equipment maintenance review.
 - [x] Actual current load and carried backpack capacity comparison plus explicit equip action.
+
+### 2.07 Behind the Wall
+- [x] Actual tighter county isometric solid foreground fade, wider foliage carve unaffected.
+- [x] Actual optional old wide cutaway local preference with unchanged collision and true shelter.

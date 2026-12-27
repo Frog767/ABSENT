@@ -1,4 +1,4 @@
-# ABSENT 2.06 · Pack Check
+# ABSENT 2.07 · Behind the Wall
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1141,3 +1141,7 @@ The existing three specialist residents now have independent selectable work pri
 - A compact pack review lists exact existing weight contributions, heaviest first, with equipped items and resource goals labelled. It opens the original individual item/stack actions; no automatic discard.
 - The condition view lists real worn or damaged equipment, prioritising critical equipped pieces, and opens original repair actions.
 - Compare actual carried backpacks against the current total load, including broken fallback capacity, and confirm an existing equipment change without silently discarding the old bag.
+
+## 2.07 · Behind the Wall
+- County isometric view uses a tighter local silhouette cutaway for ordinary solid facades, avoiding oversized holes in neighboring solid buildings while still revealing the survivor. The existing wide tree reveal, third-person and legacy rendering remain intact.
+- Players can restore the original wide county wall cutaway under Camera settings. The choice is device-local and does not change collision, AI perception, actual roof state or any survival inputs.

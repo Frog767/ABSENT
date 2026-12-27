@@ -548,6 +548,9 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 390 | Actual durable gear maintenance view sorts critical equipped items before other damaged gear and opens the original repair actions without spending on display | `src/game-core.js` packMaintenanceRows, packReviewMenu | Native real item condition and mobile repair navigation | Original native implementation, 2.06 |
 | 391 | Actual carried backpack capacity comparison/confirmation shows current load and excess, broken fallback and real equipped change while retaining old bag | `src/game-core.js` packCapacityOptions, packReviewCapacityQuote | Native exact capacity and actual mobile selection/save | Original native implementation, 2.06 |
 
+| 392 | Actual county isometric shader uses a smaller world-relative foreground solid silhouette aperture to reduce large disappearing facade holes, tree reveal and other camera/legacy unchanged | `src/game-core.js` compactSolidCutaway shader, solidCutawayValue | Native original-mode guard, actual mobile rendered facade comparison | Original native implementation, 2.07 |
+| 393 | Actual optional original wide wall cutaway available in Camera settings, device-local and independent of true openings, AI or collision | `src/game-core.js` toggleCountyCutaway, settings | Native preference and actual mobile screenshot/reload | Original native implementation, 2.07 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
