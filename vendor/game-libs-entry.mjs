@@ -37,3 +37,12 @@ export function gridPath(grid,start,end){
  search.calculate();
  return result;
 }
+
+import {makeNoise2D} from 'open-simplex-noise';
+import {Howl} from 'howler/dist/howler.core.min.js';
+// Deterministic visual variation, not world geometry or collision.
+const terrainNoise=makeNoise2D(3145);
+export function groundTint(x,z){return terrainNoise(x*.19,z*.19)}
+export function voiceClip(url,callbacks){
+ return new Howl({src:[url],html5:true,preload:true,...callbacks});
+}

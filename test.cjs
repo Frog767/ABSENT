@@ -7,7 +7,8 @@ const spoken=[]
 ctx.SpeechSynthesisUtterance=class{constructor(text){if(!text)throw Error('empty speech');this.text=text}}
 ctx.window.speechSynthesis={getVoices:()=>[{name:'Samantha',lang:'en-US'},{name:'Daniel',lang:'en-US'}],speak:u=>spoken.push(u),cancel:noop}
 vm.createContext(ctx)
-vm.runInContext(fs.readFileSync('vendor/game-libs-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/game-libs-v2.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/field-assets-v1.js','utf8'),ctx)
 vm.runInContext(src,ctx)
 function run(s){return vm.runInContext(s,ctx)}
 run(`create();start();actions[0]();actions[0]();g.p=[0,0];
@@ -2380,3 +2381,18 @@ run(`{
  menu()
 }`)
 console.log('Open Foundations: 7000 indexed collision comparisons, state machine, grid path and bounded fallback passed')
+
+run(`{
+ if(groundPixels.length!==4096||groundPixels.every(x=>x===groundPixels[0]))throw Error('texture payload')
+ if(ABSENTArt.feet.length!==2||ABSENTArt.watering.length!==2)throw Error('clips missing')
+ for(let i=-20;i<=20;i++){
+  const a=ABSENTLib.groundTint(i,3)
+  if(!Number.isFinite(a)||a!==ABSENTLib.groundTint(i,3))throw Error('noise determinism')
+  for(const frames of [...ABSENTArt.feet,...ABSENTArt.watering])if(clipPose(frames,i/17).some(x=>!Number.isFinite(x)))throw Error('clip interpolation')
+ }
+ create(true);start(true)
+ for(const f of g.foes){f.blend=1;f.paceBlend=.2;f.motion=2;f.wind=f.charge=f.recoil=0;const pose=poseRig(false,f,true,0,0);if(pose.flat(2).some(v=>!Number.isFinite(v)))throw Error('walk pose')}
+ const pose=poseRig(false,null,false,0,0,0,'water');if(pose.flat(2).some(v=>!Number.isFinite(v)))throw Error('watering pose')
+ menu()
+}`)
+console.log('Field Motion: CC0 texture and retarget samples, deterministic noise and finite rig poses passed')

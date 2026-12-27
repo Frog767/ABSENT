@@ -1,4 +1,4 @@
-# ABSENT 0.25 · Open Foundations
+# ABSENT 0.26 · Field Motion
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -26,6 +26,10 @@ Start at Red Pine Diner. You can stay with June or go straight out into the coun
 - Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
 - One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
 - Robin can inherit the pack once. You can continue for as many days as you survive. Needs slow stamina recovery, reduce maximum stamina and walking/running speed at severe levels, and prevent sleep when supplies are too low. Hunger alone cannot end a run.
+
+## Field Motion
+
+Ground gains a tiny locally bundled CC0 forest-floor texture from Poly Haven plus deterministic OpenSimplex shading (terrain colours only; landmarks and collision stay unchanged). Selected Quaternius CC0 Standard animation curves are sampled and retargeted to ABSENT's original rig: infected walking and Len's watering pose. Combat timing and movement remain the existing simulation. Howler handles existing original dialogue clips in real browsers, with the native audio path as fallback. The assets and dependency bundle remain offline, free and credited in [field asset notices](vendor/FIELD_ASSET_NOTICES.txt) and [library notices](vendor/THIRD_PARTY_NOTICES.txt).
 
 ## Open Foundations
 
@@ -283,4 +287,4 @@ Use Node 24+ on Linux. In a separate temporary directory, install dev-only pinne
 
 ### Rebuild the optional library bundle
 
-The committed browser bundle is generated from `vendor/game-libs-entry.mjs`. In a temporary directory install the pinned build inputs with `npm install --save-exact --ignore-scripts --no-audit --no-fund easystarjs@0.4.4 heap@0.2.6 rbush@4.0.1 quickselect@3.0.0 xstate@5.33.5 esbuild@0.28.2`, copy the entry file there, and run `node_modules/.bin/esbuild game-libs-entry.mjs --bundle --minify --format=iife --global-name=ABSENTLib --platform=browser --target=es2020 --outfile=game-libs-v1.js`. Copy the result only after checking the notices and regression tests. If changing library versions, use a new bundle filename and update the cache list.
+The committed browser bundle is generated from `vendor/game-libs-entry.mjs`. In a temporary directory install the pinned build inputs with `npm install --save-exact --ignore-scripts --no-audit --no-fund easystarjs@0.4.4 heap@0.2.6 rbush@4.0.1 quickselect@3.0.0 xstate@5.33.5 open-simplex-noise@3.0.0 howler@2.2.4 esbuild@0.28.2`, copy the entry file there, and run `node_modules/.bin/esbuild game-libs-entry.mjs --bundle --minify --format=iife --global-name=ABSENTLib --platform=browser --target=es2020 --outfile=game-libs-v2.js`. Copy the result only after checking the notices and regression tests. If changing library versions, use a new bundle filename and update the cache list.

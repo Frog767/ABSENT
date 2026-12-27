@@ -89,6 +89,10 @@ const server=http.createServer((req,res)=>{
   assert.equal(await p.evaluate(()=>g.kits),beforeCraft.kits+1);
   assert.equal(await p.evaluate(()=>g.water),beforeCraft.water-1);
   if(process.env.ABSENT_SCREENSHOTS)await p.screenshot({path:path.join(process.env.ABSENT_SCREENSHOTS,'absent-workbench.png'),timeout:30000});
+  // Real offline story dialogue path, including Howler and stop-on-skip.
+  await p.evaluate(()=>menu());await tap('New story');await tap('Start the morning');await tap('Pick up');
+  await p.waitForFunction(()=>voiceHowl?.playing()===true,{},{timeout:20000});
+  await tap('Head to the diner');assert.equal(await p.evaluate(()=>voiceHowl),null);
   assert.equal(errors.length,0,errors.join('; '));
   console.log('PASS actual WebGL, mobile touch, simultaneous stance, pack, orientation, view, save/reload and offline Continue',await state());
  }finally{if(b)await b.close();server.close()}

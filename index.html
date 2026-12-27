@@ -152,7 +152,8 @@
  .gear h2,.loot h2{font-size:28px;margin:5px 0}
 }
 </style></head><body><canvas id="world"></canvas><canvas id="fx"></canvas><div id="shade"></div><div id="stick" aria-label="Movement joystick" hidden><div id="nub"></div></div><main id="ui"></main>
-<script src="vendor/game-libs-v1.js"></script>
+<script src="vendor/game-libs-v2.js"></script>
+<script src="vendor/field-assets-v1.js"></script>
 <script>
 'use strict'
 const $=id=>document.getElementById(id),ui=$('ui'),W=$('world'),F=$('fx'),c=F.getContext('2d'),gl=W.getContext('webgl',{antialias:true,alpha:false})
@@ -172,7 +173,7 @@ void main(){
 shader(gl.FRAGMENT_SHADER,`precision highp float;
 varying vec3 color,world;varying float depth;
 uniform vec4 eye,cam;uniform vec2 pixels,hero,tilt;uniform float phase,scenery,dusk,mirror,wet,shower;
-uniform sampler2D reflection;
+uniform sampler2D reflection,groundTexture;
 uniform vec2 feet[4];
 uniform vec4 sightline;
 uniform float porch;
@@ -234,6 +235,8 @@ void main(){
  }
  base+=amber*(.35*pool*pool+.245*lamp);
  if(h<.235){
+  // Imported, very small CC0 surface texture, limited to low natural ground.
+  if(h<.14&&color.g>color.r&&color.g>color.b&&scenery>=0.)base*=.78+.39*texture2D(groundTexture,p*.19).r;
   float ao=smoothstep(3.1,4.95,wall);
   if(wall>3.)base*=.57+.43*ao;
   vec2 gridRoad=abs(mod(p+128.,256.)-128.);vec2 uvRoad=gridRoad.x<gridRoad.y?p:p.yx;
@@ -313,6 +316,16 @@ void main(){
 }`)
 gl.linkProgram(prog);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(.36,.47,.48,1)
 const uniforms={},loc=n=>uniforms[n]??(uniforms[n]=gl.getUniformLocation(prog,n)),cam=loc('cam'),tilt=loc('tilt')
+// The WebGL1 texture is power-of-two, locally bundled, and ready before
+// the first frame. Unit zero remains reserved for the rain reflection.
+const groundTexture=gl.createTexture()
+gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,groundTexture)
+const groundPixels=new Uint8Array(4096)
+for(let i=0;i<groundPixels.length;i++)groundPixels[i]=parseInt(ABSENTArt.forestHex.slice(i*2,i*2+2),16)
+gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,64,64,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,groundPixels)
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)
+gl.uniform1i(loc('groundTexture'),1);gl.uniform1i(loc('reflection'),0);gl.activeTexture(gl.TEXTURE0)
 let v=[],seed=3145,rand=()=>((seed=seed*16807%2147483647)/2147483647)
 // Reuse one tightly packed staging buffer while streaming static terrain.
 // Dynamic actors keep their editable vertex array for per-frame transforms.
@@ -798,7 +811,7 @@ window.addEventListener('visibilitychange',()=>{if(document.hidden)interruptPlay
 const cast=[["June", "Can you come by? I’m at the diner. Dad’s truck is parked outside. Same dent, same stupid bumper sticker. We sold that truck after the funeral."], ["Ellis", "My wife works dispatch. I can get a message through."], ["June", "He won’t tell me whose that is."], ["Ellis", "I’m Ellis."], ["June", "Take the relay key. I’ll stay here."], ["June", "Here. Take the relay key. I’ll wait for you."], ["June", "If I’m still at the diner, who signed him in?"], ["Ellis", "Dispatch found a call from the missing bus."], ["June", "That’s Dad. He always got the words wrong."], ["June", "That’s my handwriting."], ["Dad", "Keep the porch light on."], ["June", "There’s a message. Do you want me to play it?"], ["June", "We can take people in. Or we can keep this place quiet."]]
 cast.push(...[["June", "Listen. That's the bus turning over. Nobody's driven it since the road washed out."], ["June", "If you see a dog with a blue collar, that's Penny. She used to ride up front."], ["Ellis", "Red switch under the dash. You want the last call, not the live channel."], ["Nora", "This is Nora, county dispatch. I heard you on the radio. Please tell me you can still hear me."], ["Nora", "Unit nine, if you can hear me, give me two clicks. Anybody?"], ["Dad", "Penny, down. Stay with the bus. I'll be back before the lights come on."], ["Nora", "There's a woman in the pump house. I can light the way out for her, or keep this line open. I can't do both."], ["June", "I know what he sounds like. I also know who needs us right now."], ["Nora", "She's out. I can see her waving. Tell whoever turned those lights on, she made it."], ["Dad", "June? You were six. There was a mouse in the kitchen. We slept in the truck that night."], ["June", "I never told anybody about that mouse."], ["Nora", "That's my voice on the tape. That's my call sign. But I didn't work yesterday."], ["June", "Penny's asleep under the counter. She still smells like the seats on that bus."], ["Nora", "We can get her to your clinic. Keep that door open for us."], ["June", "The bridge is gone. Look at the clock in that photo. It hasn't happened yet."], ["June", "Leave the light on for her, okay? She hates the dark."]])
 const synth=window.speechSynthesis
-let linePlayer=null,session=0
+let linePlayer=null,voiceHowl=null,session=0
 function playCast(lines){
  silence()
  if(!voiceOn||!sound||!lines.length)return
@@ -819,10 +832,24 @@ function playCast(lines){
   }
   if(index<0)return fallback()
   if($('voiceStatus'))$('voiceStatus').textContent=who+' · Speaking'
-  a.onended=()=>{remaining.shift();next()}
-  a.onerror=fallback
-  a.src='voices/'+index+'.mp3'
-  a.play().catch(fallback)
+  const url='voices/'+index+'.mp3'
+  const native=()=>{
+   if(session!==id)return
+   a.onended=()=>{remaining.shift();next()}
+   a.onerror=fallback;a.src=url;a.play().catch(fallback)
+  }
+  // Howler handles HTML5 voice playback in real browsers. Leave the
+  // existing native path as a fallback and for the lightweight VM tests.
+  if(typeof navigator!=='undefined'&&navigator.userAgent&&typeof Audio.prototype?.canPlayType==='function'){
+   let settled=false,clip
+   function dispose(){if(voiceHowl===clip)voiceHowl=null;try{clip?.unload()}catch{}}
+   function failed(){if(settled||session!==id)return;settled=true;dispose();native()}
+   try{
+    clip=ABSENTLib.voiceClip(url,{onend:()=>{if(settled||session!==id)return;settled=true;dispose();remaining.shift();next()},onloaderror:failed,onplayerror:failed})
+    voiceHowl=clip;clip.play();return
+   }catch{failed();return}
+  }
+  native()
  }
  next()
 }
@@ -834,6 +861,7 @@ function silence(){
  for(const track of audible)track.volume.disconnect()
  audible.clear()
  session++
+ if(voiceHowl){const clip=voiceHowl;voiceHowl=null;try{clip.unload()}catch{}}
  if(linePlayer){linePlayer.onended=null;linePlayer.onerror=null;linePlayer.pause()}
 
  if(speaking.length){speaking=[];synth?.cancel()}
@@ -880,7 +908,7 @@ function linesFor(t,s){
  }
 }
 let paintAfter=0
-function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.25 · OPEN FOUNDATIONS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.26 · FIELD MOTION<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1504,7 +1532,11 @@ function costume(k,hero,sick,variant,far){
  }else if(k===0x99a2ce)loft(2,0,[[.03,.064,.066,.141],[.15,.102,.092,.135],[.192,0,0,.13]],0x3e2c20)
  return {points,indices,verts:new Float32Array(points.length*3)}
 }
-function poseRig(hero,foe,m,x,angle,localStride){
+function clipPose(frames,phase){
+ const f=((phase%1+1)%1)*frames.length,i=Math.floor(f),v=f-i
+ return frames[i].map((x,j)=>x+(frames[(i+1)%frames.length][j]-x)*v)
+}
+function poseRig(hero,foe,m,x,angle,localStride,animation){
  const time=g.t,run=hero?g.jog||0:foe?.paceBlend||0,wind=foe?.wind||0,charge=foe?.charge||0
  // Keep the loaded pose across the wind-up boundary, then ease the arms
  // and shoulders back from wherever contact interrupted the rush.
@@ -1564,6 +1596,14 @@ function poseRig(hero,foe,m,x,angle,localStride){
    const lead=(foe.lead||1)*j
    footZ-=lead*(.17*load+.105*drive)
    lift*=foe.id===2&&j<0?.48:.88
+   // Retarget the CC0 zombie gait as a visual layer; combat timings,
+   // movement, collision and pursuit remain the original simulation.
+   if(!wind&&!charge&&!load&&!stumble&&!foe.recoil&&run<.55){
+    const [z,y]=clipPose(ABSENTArt.feet[j<0?0:1],t/(2*Math.PI))
+    const blendClip=.52*blend*(1-run)
+    footZ=footZ*(1-blendClip)+z*blendClip
+    lift=lift*(1-blendClip)+y*blendClip
+   }
   }
   const lead=j===hand?-1:1,plant=hero?Math.min(.215,(g.plant||0)*.4)*hit:0
   const arc=hero&&g.evade?Math.sin((1-g.evade/.27)*Math.PI*2):0
@@ -1604,6 +1644,10 @@ function poseRig(hero,foe,m,x,angle,localStride){
     target=mix3(target,[.061*j,shoulder[1]-.601,shoulder[2]+.039],hit)
    }
   }
+  if(!hero&&!foe&&animation==='water'){
+   const sampled=clipPose(ABSENTArt.watering[j<0?0:1],time*.53)
+   target=mix3(target,add3(shoulder,sampled),.82)
+  }
   let [upper,fore]=solveChain(shoulder,target,[j*.72,.42,-1],.296)
   bones[arm]=upper;bones[arm+1]=fore
  }
@@ -1616,14 +1660,14 @@ function visible(x,z,r){
  const depth=offset-(dx*si+dz*co)*ca+eyeY*sa
  return depth+r>.1&&depth-r<61&&horiz<r+(depth+r)*cw*.5/scale
 }
-function person([x,z],k,m,walker=false,angle=0,hero=false,stun=0,foe=null,localStride){
+function person([x,z],k,m,walker=false,angle=0,hero=false,stun=0,foe=null,localStride,animation){
  let distTo=dist([x,z],g.p)
  if(!hero&&(distTo>24||!visible(x,z,2.5)))return
  if(hero&&worn('Torso'))k=0x587674
  const outfit=hero&&g.free?[worn('Back')?.type,!!worn('Head'),!!worn('Feet')].join(':'):''
  const far=distTo>8,id=foe?.id||0,key=[k,hero,walker,id,far,outfit].join('/')
  if(!bodies.has(key))bodies.set(key,costume(k,hero,walker,id,far))
- const {points,indices,verts}=bodies.get(key),bones=poseRig(hero,foe,m,x,angle,localStride)
+ const {points,indices,verts}=bodies.get(key),bones=poseRig(hero,foe,m,x,angle,localStride,animation)
  const ca=Math.cos(angle),sa=Math.sin(angle),floor=sites.some(([a,b])=>Math.abs(a-x)<3&&Math.abs(b-z)<3)?.202:.14
  let drop=foe&&!foe.hp?ease(1-(foe.fall||0)/.51):0
  const co=Math.cos(drop*Math.PI/2),si=Math.sin(drop*Math.PI/2)
@@ -1859,7 +1903,7 @@ if(g.wound>0){c.strokeStyle='rgba(192,39,22,'+g.wound+')';c.lineWidth=38;c.strok
 }
 let indoors=g&&(firInside(g.p)||sites.some(s=>Math.abs(s[0]-g.p[0])<2.84&&Math.abs(s[1]-g.p[1])<2.84))
 const rain=indoors?0:shower
-if(wind)wind.gain.value=linePlayer&&!linePlayer.paused?.012:.025+rain*.05
+if(wind)wind.gain.value=(voiceHowl?.playing()||linePlayer&&!linePlayer.paused)?.012:.025+rain*.05
 if(rain){
  const lean=-(.175+.079*Math.sin(clock*.77)+.045*Math.sin(clock*1.8))*(co-.45*si)
  rainLayer(rain,lean,false);rainLayer(rain,lean,true)
@@ -1981,7 +2025,12 @@ function buildCell(i,j){
  let X=i*64,Z=j*64,inner=!i&&!j,info=cellInfo(i,j),{x,z,site,kind}=info,blocks=[]
  const old=seed;seed=1+Math.floor(hash(i+41,j+97)*2000000000)
  const hard=(a,b,w,h)=>blocks.push([a,b,w/2+.2,h/2+.2])
- box(X,Z,-.2,64,64,.18,j< -11?0x454338:i>9?0x53523e:0x354435)
+ const tint=j< -11?0x454338:i>9?0x53523e:0x354435
+ const fieldColor=(color,n)=>{
+  const d=Math.round(n*13),ch=c=>Math.max(0,Math.min(255,c+d))
+  return ch(color>>16)*65536+ch((color>>8)&255)*256+ch(color&255)
+ }
+ box(X,Z,-.2,64,64,.18,inner?tint:fieldColor(tint,ABSENTLib.groundTint(i,j)))
  if(!inner){
  for(let t=0;t<2;t++){
  let main=(t?j:i)%4===0
@@ -2808,7 +2857,7 @@ function actors(){
  if(g.open)person([-6.34,-8-phase*1.36],0x679479,true,false,Math.cos(t)>0?0:Math.PI)
  }
  const len=lenAtHome()
- if(len)person(len.p,0x8a7557,len.walk,false,len.angle,false,0,null,len.stride)
+ if(len)person(len.p,0x8a7557,len.walk,false,len.angle,false,0,null,len.stride,len.animation)
  let local=here()
  if(local.site>=0){
  let p=traveler(local)
@@ -4550,7 +4599,7 @@ function lenAtHome(){
  // Keep the decorative resident on the safe side of the wall even when
  // the player or infected have displaced nearby scenery or changed lanes.
  if(!clear(...p))p=home
- return {p,walk,angle,stride}
+ return {p,walk,angle,stride,animation:working&&walk===0&&l.done.startsWith('Watered')?'water':null}
 }
 function residentStatus(b){
  const l=b.len

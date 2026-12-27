@@ -1,0 +1,25 @@
+Poly Haven — Forest Floor (CC0 1.0)
+https://polyhaven.com/a/forest_floor
+https://polyhaven.com/license
+Original 1K diffuse JPEG (MD5 d67f308e4b8be6a65989e8dc76ec40fe), downloaded from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_floor/forest_floor_diff_1k.jpg .
+ABSENT derivative: downsampled to a 64x64 grayscale repeat texture to keep the game small.
+
+Quaternius — Universal Animation Library 2, Standard (CC0 1.0)
+https://quaternius.com/packs/universalanimationlibrary2.html
+https://quaternius.itch.io/universal-animation-library-2
+Free Standard zip mirrored unchanged with SHA-256 4008ea208a604773a2b2177d965f0f5d3195498b5bf838c3f5785d68e95f2a68:
+https://github.com/WaviestSun/atelier-packs/releases/tag/packs-2
+Extracted Unreal-Godot/UAL2_Standard.glb (no root motion). Sampled Zombie_Walk_Fwd_Loop and Farm_Watering joints at 32 frames each, normalized and blended into ABSENT custom rig. No paid Source pack used.
+Thanks to Quaternius and contributing animator Gonzalo Furnier.
+-------------------------------------------------------
+License:
+CC0 1.0 Universal (CC0 1.0) 
+Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+
+------------------------------------------------------
+Models by @Quaternius
+Consider supporting me on Patreon!
+
+https://www.patreon.com/quaternius
+
