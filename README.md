@@ -1,4 +1,4 @@
-# ABSENT 0.19 · Clean Filter
+# ABSENT 0.20 · Fresh Table
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -26,6 +26,10 @@ Start at Red Pine Diner. You can stay with June or go straight out into the coun
 - Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
 - One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
 - Robin can inherit the pack once. You can continue for as many days as you survive. Needs slow stamina recovery, reduce maximum stamina and walking/running speed at severe levels, and prevent sleep when supplies are too low. Hunger alone cannot end a run.
+
+## Fresh Table
+
+Put fresh pears or bread rolls in **Diner → Shared locker → Fresh shelf**. Two unspoiled pears or one unspoiled bread roll count as one resident breakfast. June and Len eat the oldest available complete fresh meal before consuming a tin; both still need a bottle of water. The shelf displays current meals and meals that will remain fresh at the next 08:00 check. Food keeps its individual expiry and may be reclaimed or discarded; no food is added to the tin counter. A lone pear or food that expires at or before breakfast is not consumed.
 
 ## Clean Filter
 

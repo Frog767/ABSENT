@@ -879,7 +879,7 @@ function linesFor(t,s){
  }
 }
 let paintAfter=0
-function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.19 · CLEAN FILTER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.20 · FRESH TABLE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2146,7 +2146,7 @@ function searchBox(){
  if(g.found[o.key])return notice(away?'A note under a stone. “Back tomorrow.”':'Already searched')
  let loot=['Water and apples','A dressing and rations','Two bottles of water','Rations and coffee'][o.kind]
  let line=o.site>=0?districts[o.site][3]:['Someone has been eating here. The coals are warm.','A family has packed everything except the baby shoes.','The last call went unanswered.','A coat hangs by the door. The pockets are sewn shut.'][o.kind]
- if(away)line+='<br><br>Under a stone, a scrap of paper. “Back tomorrow. — '+visitors[o.site][0]+'”'
+ if(away)line+=o.site===8&&g.free.len?'<br><br>Len has left for Red Pine.':'<br><br>Under a stone, a scrap of paper. “Back tomorrow. — '+visitors[o.site][0]+'”'
  talk(o.site>=0?districts[o.site][2]:'Roadside cache',loot,line+(g.free&&o.site>=0?'<br><br>Once emptied, reopen this crate to stash supplies.':''),[['Take supplies',()=>{
  g.found[o.key]=true;g.food+=o.kind===2?0:1;g.water+=o.kind===2?2:o.kind===1?0:1;g.kits+=o.kind===1?1:0
  if(o.site>=0){
@@ -3832,6 +3832,52 @@ function waterStation(){
    fieldLog('You cleaned the rain filter.');save();waterStation()
   }:null],['Shared locker',locker]])
 }
+// Keep individual expiry and ownership in the existing inventory. The
+// shared food shelf is not interchangeable with the non-perishable tins.
+const freshShelf='shared-food'
+function sharedFresh(at=g.free.minutes){
+ const k=g.free.kit
+ return kitIds(freshShelf).filter(id=>k.items[id].until>at).sort((a,b)=>k.items[a].until-k.items[b].until)
+}
+function freshMeals(at=g.free.minutes){
+ const ids=sharedFresh(at),k=g.free.kit
+ return ids.filter(id=>k.items[id].type==='roll').length+Math.floor(ids.filter(id=>k.items[id].type==='pear').length/2)
+}
+function nextBreakfast(){
+ const b=g.free
+ return (Math.floor((b.minutes-480)/1440)+1)*1440+480
+}
+function breakfastFood(){
+ const b=g.free,k=b.kit,ids=sharedFresh(),roll=ids.find(id=>k.items[id].type==='roll'),pears=ids.filter(id=>k.items[id].type==='pear').slice(0,2)
+ const meal=roll&&(pears.length<2||k.items[roll].until<=k.items[pears[0]].until)?[roll]:pears.length===2?pears:[]
+ if(meal.length){
+  for(const id of meal)delete k.items[id]
+  return 'fresh food'
+ }
+ if(b.store.food>0){b.store.food--;return 'a tin'}
+ return ''
+}
+function freshShelfMenu(){
+ const b=g.free,k=b.kit,safe=()=>nearby()===0&&shelterQuiet(),rows=[['Back to locker',locker]]
+ const still=(id,place)=>safe()&&k.items[id]?.place===place
+ for(const id of kitIds(freshShelf)){
+  const o=k.items[id]
+  rows.push([(expired(o)?'Discard spoiled ':'Take ')+patterns[o.type][0].toLowerCase()+' · '+kitHint(o),safe()?()=>{
+   if(still(id,freshShelf)){
+    if(expired(o)){delete k.items[id];save()}else kitMove(id,'pack')
+   }
+   freshShelfMenu()
+  }:null])
+ }
+ for(const id of kitIds('pack').filter(id=>['pear','roll'].includes(k.items[id].type)&&!expired(k.items[id]))){
+  const o=k.items[id]
+  rows.push(['Share '+patterns[o.type][0].toLowerCase()+' · '+kitHint(o),safe()?()=>{
+   if(still(id,'pack')&&!expired(o))kitMove(id,freshShelf)
+   freshShelfMenu()
+  }:null])
+ }
+ show('locker','<small>Red Pine · Shared food</small><h2>Fresh shelf</h2><p>Share two fresh pears or one bread roll for a resident breakfast. They use fresh food before tins, oldest available meal first. The food keeps its original expiry. A lone pear is not a meal. Water is still needed.</p><p>Fresh meals now · '+freshMeals()+'<br>Still fresh at next 08:00 · '+freshMeals(nextBreakfast())+'</p>',rows)
+}
 function locker(){
  const s=g.free.store,buttons=[]
  for(const [k,n] of Object.entries(goods)){
@@ -3840,7 +3886,7 @@ function locker(){
   buttons.push(['Store '+n.toLowerCase()+' · '+(g[k]||0),g[k]?()=>transfer(g,s,k,locker):null])
  }
  const scroll=mode==='locker'?ui.firstElementChild?.scrollTop:0
- show('locker','<small>Red Pine Diner</small><h2>Shared locker</h2><p>'+inventory(s)+'</p><p>Pack · '+inventory(g)+'</p>',[['Back to diner',diner],...buttons])
+ show('locker','<small>Red Pine Diner</small><h2>Shared locker</h2><p>'+inventory(s)+'</p><p>Pack · '+inventory(g)+'</p>',[['Back to diner',diner],...buttons,['Fresh shelf · '+freshMeals()+' meals',freshShelfMenu]])
  if(scroll)ui.firstElementChild.scrollTop=scroll
 }
 // The same saved trip drives the home roster, the county actor and delivery.
@@ -3876,11 +3922,11 @@ function shareBreakfast(){
  const b=g.free,r=b.rations,s=b.store
  if(!r?.enabled||r.day===dayNumber())return
  r.day=dayNumber()
- r.food=s.food>0;r.water=s.water>0
- if(r.food)s.food--
+ const meal=breakfastFood()
+ r.food=!!meal;r.water=s.water>0
  if(r.water)s.water--
  r.missed=r.food&&r.water?0:(r.missed||0)+1
- fieldLog(r.food&&r.water?'June ate a meal and drank clean water from the locker.':'Red Pine breakfast was short of '+(!r.food&&!r.water?'food and water':!r.food?'food':'water')+'.')
+ fieldLog(r.food&&r.water?'June ate '+meal+' and drank clean water from the locker.':'Red Pine breakfast was short of '+(!r.food&&!r.water?'food and water':!r.food?'food':'water')+'.')
 }
 function rationStatus(b){
  const r=b.rations
@@ -3891,7 +3937,7 @@ function rationStatus(b){
 function rationPlan(){
  const b=g.free,r=b.rations
  const line=r?.day?'Last breakfast · Day '+r.day+' · '+(r.food?'Meal':'No meal')+' / '+(r.water?'Water':'No water')+(r.missed?' · '+r.missed+' incomplete in a row':''):'No breakfast recorded.'
- show('rounds','<small>Red Pine · Community</small><h2>Shared table</h2><p>'+rationStatus(b)+'</p><p>Reserve one tin and one bottle for June at 08:00, even while you are away. She eats what is available, including the last ration. Your pack stays yours.</p><p>A complete breakfast lets June bring one extra supply on trips she starts that day. Her existing morning-run permission is separate.</p><p>'+line+'</p><p>Locker · '+inventory(b.store)+'</p>',[
+ show('rounds','<small>Red Pine · Community</small><h2>Shared table</h2><p>'+rationStatus(b)+'</p><p>Reserve one meal (fresh shelf first, then a tin) and one bottle for June at 08:00, even while you are away. She eats what is available, including the last ration. Your pack stays yours.</p><p>A complete breakfast lets June bring one extra supply on trips she starts that day. Her existing morning-run permission is separate.</p><p>'+line+'</p><p>Locker · '+inventory(b.store)+'</p>',[
  ['Back to diner',diner],
  [r?.enabled?'Stop shared breakfast':'Start shared breakfast',()=>{
   const plan=b.rations??={}
@@ -4370,7 +4416,7 @@ function trade(){
 function inviteLen(){
  const b=g.free
  if(!b||b.len||!g.deals[8]||here().site!==8||!canTalk()||!shelterQuiet())return play()
- show('rounds','<small>Coldwater · Len</small><h2>A second bed</h2><p>“If there’s a place to sleep, I can look after the garden.”</p><p>Len will walk to Red Pine in 90 minutes. Every day at 08:00 he takes one meal and one water from the shared locker (after June’s breakfast, before her run). If both are available he can tend the tray. Your pack is untouched. You can ask him to leave from the diner.</p>',[
+ show('rounds','<small>Coldwater · Len</small><h2>A second bed</h2><p>“If there’s a place to sleep, I can look after the garden.”</p><p>Len will walk to Red Pine in 90 minutes. Every day at 08:00 he takes a fresh meal or tin and one bottle from the shared locker (after June’s breakfast, before her run). If both are available he can tend the tray. Your pack is untouched. You can ask him to leave from the diner.</p>',[
   ['Invite Len to Red Pine',()=>{
    if(b.len||!g.deals[8]||here().site!==8||!canTalk()||!shelterQuiet())return play()
    b.len={arrives:b.minutes+90,work:true};if(b.watch?.site===8)delete b.watch
@@ -4387,12 +4433,11 @@ function residentStatus(b){
 function residentMorning(){
  const b=g.free,l=b.len,s=b.store,r=b.bed
  if(!l||l.arrives||l.day===dayNumber())return
- l.day=dayNumber();l.food=s.food>0;l.water=s.water>0;delete l.done
- if(l.food)s.food--;if(l.water)s.water--
+ l.day=dayNumber();const meal=breakfastFood();l.food=!!meal;l.water=s.water>0;delete l.done;if(l.water)s.water--
  if(!l.food||!l.water){
   fieldLog('Len missed part of breakfast and rested instead of working.');return
  }
- fieldLog('Len ate a meal and drank clean water from the locker.')
+ fieldLog('Len ate '+meal+' and drank clean water from the locker.')
  if(!l.work||!r)return
  if(!r.crop){
   r.crop='cress';r.stage=0;l.done='Planted cress'
@@ -4422,7 +4467,7 @@ function communityMenu(){
     }]])
   }:null])
  }
- show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2><p>'+runStatus(b)+'<br>'+rationStatus(b)+'</p><p>'+residentStatus(b)+(l?'<br>Assignment · '+(l.work?'Garden':'Rest')+'<br>One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using a spare bottle, or seal two ripe portions using spare scrap. One job per day; retains the last water and scrap.':'<br>Help Len at Coldwater, then offer him a spare bed.')+'</p><p>Locker · '+inventory(b.store)+'</p>',rows)
+ show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2><p>'+runStatus(b)+'<br>'+rationStatus(b)+'</p><p>'+residentStatus(b)+(l?'<br>Assignment · '+(l.work?'Garden':'Rest')+'<br>One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using a spare bottle, or seal two ripe portions using spare scrap. One job per day; retains the last water and scrap.':'<br>Help Len at Coldwater, then offer him a spare bed.')+'</p><p>Locker · '+inventory(b.store)+'<br>Fresh meals at next 08:00 · '+freshMeals(nextBreakfast())+'</p>',rows)
 }
 function disperse(x,z){
  let f=g.foes.find(o=>o.hp)

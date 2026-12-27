@@ -2124,3 +2124,100 @@ run(`{
  menu()
 }`)
 console.log('Clean Filter: capacity, manual treatment, partial and blocked rain, safe cleaning, reload and clock ordering passed')
+
+run(`{
+ const story=JSON.stringify(read())
+ const press=(prefix)=>{
+  const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(prefix))
+  if(!row||!actions[row[1]])throw Error(prefix+' unavailable '+mode)
+  actions[row[1]]()
+ }
+ create(true);start(true);g.foes=[];g.p=[-8,-7.1]
+ const b=g.free,k=b.kit
+ const give=(id,type,until,place='pack')=>k.items[id]={type,place,left:0,until}
+ b.minutes=450;b.rations={enabled:true};b.len={work:false}
+ b.store.food=2;b.store.water=4
+ give('fresh-a','pear',530);give('fresh-b','pear',560);give('fresh-c','roll',600);give('fresh-d','pear',480);give('fresh-e','pear',570)
+ recalcKit();const load=loadUnits()
+ locker();press('Fresh shelf')
+ for(let i=0;i<2;i++)press('Share ripe pear')
+ press('Share bread roll')
+ if(freshMeals()!==2||freshMeals(nextBreakfast())!==2||loadUnits()!==load-3)throw Error('shared inventory accounting')
+ give('expired','pear',480,freshShelf)
+ give('lone','pear',580,freshShelf)
+ if(freshMeals()!==3||freshMeals(nextBreakfast())!==2)throw Error('expiry forecast')
+ save();menu();actions[0]();g.foes=[]
+ if(freshMeals(nextBreakfast())!==2)throw Error('fresh reload')
+ const now=g.free,items=now.kit.items
+ advanceField(30)
+ if(now.store.food!==2||now.store.water!==2||!now.rations.food||!now.len.food)throw Error('fresh breakfast accounting')
+ if(items['fresh-a']||items['fresh-b']||items['fresh-c']||!items.expired||!items.lone)throw Error('oldest complete meal or expiry')
+ g.p=[-8,-7.1];freshShelfMenu();press('Discard spoiled')
+ if(items.expired)throw Error('discard spoiled')
+ press('Take ripe pear')
+ if(items.lone.place!=='pack'||items.lone.until!==580)throw Error('reclaim original expiry')
+ advanceField(1440)
+ if(now.store.food!==0||now.store.water!==0)throw Error('tin fallback')
+ if(JSON.stringify(read())!==story)throw Error('story isolation')
+ menu()
+}`)
+console.log('Fresh Table: ownership, forecast, oldest meal, breakfast order, fallback, expiry and reload passed')
+
+// A seven-day resource-loop simulation with all existing survival systems.
+// Use actual menus, real travel/clock costs and reloads; nearby coordinates
+// isolate local approach and combat randomness, not the resource ledger.
+run(`{
+ const story=JSON.stringify(read())
+ const press=(prefix)=>{
+  const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(prefix))
+  if(!row||!actions[row[1]])throw Error(prefix+' unavailable '+mode+' day '+dayNumber())
+  actions[row[1]]()
+ }
+ const quiet=()=>g.foes.forEach(f=>f.hp=0)
+ const home=()=>{travel(0);press('Travel now');quiet();g.p=[-8,-7.1];diner()}
+ const visit=(i)=>{travel(i);press('Travel now');quiet();g.p=crate(here());searchBox()
+  if(!g.found[here().key]){press('Take supplies');searchBox()}
+ }
+ const stock=()=>g.free.store
+ const feed=()=>{
+  if(g.hunger>=60){if(!g.food){locker();press('Take tinned')}fieldPack();press('Eat')}
+  if(g.thirst>=45){if(!g.water){locker();press('Take clean')}fieldPack();press('Drink')}
+ }
+ create(true);start(true);quiet()
+ // Established base fixture: no resource injection after setup.
+ g.free.minutes=360;g.free.filter=true;g.free.bed={};g.free.helped=true;g.free.roundsOn=true
+ g.free.rations={enabled:true};g.free.len={work:true};g.free.order='food';g.deals[8]=true
+ g.free.store.food=4;g.free.store.water=4;g.free.store.scrap=2
+ g.food=3;g.water=3;g.hunger=0;g.thirst=0
+ for(let day=1;day<=7;day++){
+  const start=g.free.minutes
+  if(dayNumber()!==day||start%1440!==360)throw Error('day boundary '+day)
+  visit(1);press('Orchard harvest')
+  for(let j=0;j<3;j++)press('Pick one pear')
+  home();locker();press('Fresh shelf');press('Share ripe pear');press('Share ripe pear')
+  if(freshMeals(nextBreakfast())!==1)throw Error('fresh breakfast forecast day '+day)
+  const fruit=kitIds('pack').find(id=>g.free.kit.items[id].type==='pear'&&!expired(g.free.kit.items[id]))
+  if(g.hunger>0&&fruit)kitUse(fruit)
+  advanceField(start+120-g.free.minutes)
+  if(!g.free.rations.food||!g.free.rations.water||!g.free.len.food||!g.free.len.water)throw Error('missed resident breakfast day '+day)
+  visit(8);press('Spring bottles')
+  for(let j=0;j<3;j++)press('Collect untreated water')
+  home();waterStation()
+  if(filterLeft(g.free)<5)press('Clean filter')
+  for(let j=0;j<3;j++)press('Treat one bottle')
+  locker();while(g.water>3)press('Store clean')
+  // Keep the full day's reserves available while spending surplus on the player.
+  while(stock().food>3&&g.food<3)press('Take tinned')
+  while(stock().water>3&&g.water<3)press('Take clean')
+  advanceField(start+360-g.free.minutes);feed()
+  advanceField(360);feed()
+  advanceField(240);feed()
+  g.p=[-8,-7.1];quiet();diner();press('Sleep 8')
+  if(g.hp!==3||g.dead||g.hunger>=98||g.thirst>=95||g.free.fatigue>=70)throw Error('survival imbalance day '+day)
+  save();menu();actions[0]();quiet();g.p=[-8,-7.1]
+ }
+ if(dayNumber()!==8||!g.free.len||!g.free.filter||!g.deals[8]||JSON.stringify(read())!==story)throw Error('week reload')
+ console.log('Week-end reserves:',g.food,g.water,stock().food,stock().water,'filter',filterLeft(g.free))
+ menu()
+}`)
+console.log('Seven-day established-community resource loop: orchard, spring, travel, fresh meals, filter upkeep, sleep, resident work and nightly reloads passed')

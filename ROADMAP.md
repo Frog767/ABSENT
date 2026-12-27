@@ -330,3 +330,10 @@ Two reversible deprivation bands affect stamina capacity and movement. Rest and 
 ## 0.19 · Clean Filter
 
 A recurring base maintenance requirement links renewable water from the spring to rain collection. The installed filter has twelve bottles of capacity between free thirty-minute cleanings. Partial rain yields, clock ordering, unsafe service attempts, save compatibility and continued access to water are tested.
+
+
+## 0.20 · Fresh Table
+
+Renewable orchard fruit and the physical food inventory can support daily community meals. The fresh shelf preserves individual expiry and ownership. June and Len select complete, oldest available fresh meals before tins and retain their existing order, water cost and work conditions. Forecasts use actual expiry at the next breakfast. Fix Coldwater's absent-visitor note after Len moves to Red Pine.
+
+The deterministic seven-day established-community simulation starts with finite resources and no further injected items, disables infected combat and places the player near local interaction points while using actual travel, gather, treatment, sharing, eating, sleep and reload actions. Both residents receive every breakfast. The run finishes with 1 meal and 1 water in the pack, 4 tins and 11 bottles in the locker, and 7 filter uses remaining. This establishes a viable survival resource loop, not a proof of physical mobile performance or combat balance.
