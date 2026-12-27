@@ -660,3 +660,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 456 | Actual three-hour forecast comparisons at each interval, with fixed actions and accessible explanatory details | `src/survival-clock.js`, `index.html` | Actual mobile values and forecast accounting | Original native implementation, 2.41 |
 
 | 457 | Actual initial infected group call respects solid walls and gives only an observed caller location; direct cues still supersede | `src/infected-ai.js` | Actual mobile group encounter, wall reach and previous alert parity | Original native implementation, 2.42 |
+
+| 458 | Actual equipped near-player footwear has distinct shaped leather and rubber shaft profiles with real wear/grime colours on the original rig | `src/actor-render.js` | Actual mobile posed geometry, ownership, bounded render and legacy parity | Original native implementation, 2.43 |

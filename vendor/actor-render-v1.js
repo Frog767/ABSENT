@@ -4,6 +4,8 @@ function countyHeroDetail(hero,far){return !!hero&&!far&&isCountySandbox()}
 function costume(k,hero,sick,variant,far){
  const detail=countyHeroDetail(hero,far),points=[],indices=[],sides=far?6:detail?14:10,wear=hero?heroVisualWear():{wet:0,back:0,feet:0},wrap=hero?heroWrapMask():0
  const grime=hero?heroGrimeTier():0
+ const actualFootwear=detail?worn('Feet'):null,bootType=actualFootwear?.type,bootRubber=bootType==='rubberBoots'
+ const bootColour=bootType?grimeTint(visualTint(bootRubber?0x30483f:0x624c38,wear.feet),grime):0x493a2f
  if(hero)k=grimeTint(visualTint(k,wear.wet,true),grime)
  // Distinct former occupations without changing rigs, collision or behaviour.
  if(sick)k=[0x795044,0x646d51,0x5e7e7d,0x675e50][variant]??k
@@ -92,7 +94,18 @@ function costume(k,hero,sick,variant,far){
  for(let j of [-1,1]){
   let leg=j<0?3:6,arm=j<0?9:11
   loft(leg,0,[[.061,.074,.084],[0,.11,.121],[-.14,.108,.112],[-.31,.093,.097],[-.386,.087,.09,0,leg,.42,.024],[-.038,.083,.086,0,leg+1],[-.14,.085,.087,.013,leg+1],[-.298,.061,.066,0,leg+1],[-.33,.073,.075,0,leg+1],[-.392,.059,.067,0,leg+1]],pants)
-  loft(leg+2,0,[[.101,.071,.077],[.013,.081,.095],[-.045,.086,.15,-.046],[-.082,.086,.157,-.056],[-.105,.089,.155,-.056,leg+2,0,0,0x171718],[-.112,0,0 ]],hero?grimeTint(0x493a2f,grime):0x493a2f)
+  loft(leg+2,0,[[.101,.071,.077],[.013,.081,.095],[-.045,.086,.15,-.046],[-.082,.086,.157,-.056],[-.105,.089,.155,-.056,leg+2,0,0,0x171718],[-.112,0,0 ]],bootType?bootColour:hero?grimeTint(0x493a2f,grime):0x493a2f)
+  if(bootType){
+   // Actual worn footwear has a rounded profile rather than a cuboid over
+   // the shin. Both variants stay on the existing bones and collision.
+   const shaft=leg+1,edge=grimeTint(visualTint(bootRubber?0x47564a:0x43382e,wear.feet),grime)
+   const cuff=bootRubber?[[-.108,.098,.099,.01],[-.133,.096,.098,.01],[-.218,.091,.094,.009],[-.305,.078,.084,.001],[-.388,.069,.076,0]]:[[-.249,.079,.084,.005],[-.273,.083,.086,.005],[-.33,.079,.083,0],[-.389,.069,.075,0]]
+   loft(shaft,0,cuff,bootColour,12)
+   const top=cuff[0];loft(shaft,0,[[top[0]+.006,top[1]+.004,top[2]+.004,top[3]],[top[0]-.013,top[1]+.004,top[2]+.004,top[3]]],edge,12)
+   if(!bootRubber)for(let n=0;n<3;n++)patch(shaft,0,-.087,-.286-.027*n,.080,.016,.009,visualTint(0xb4a58b,wear.feet))
+   // Low rounded outsole stays within the existing foot silhouette.
+   loft(leg+2,0,[[-.083,.088,.157,-.055],[-.106,.089,.155,-.056]],0x242a28,12)
+  }
   if(!far){patch(leg,.094*j,0,-.19,.055,.139,.145,0x454d48);patch(leg,.097*j,0,-.128,.059,.151,.038,0x576057)}
   let sleeve=sick&&(j>0||variant===2)?skin:k
   const armRows=[[.103,0,0],[.074,.075,.073],[.018,.103,.11],[-.063,.096,.101],...(detail?[[-.125,.092,.091]]:[]),[-.198,.083,.079],...(detail?[[-.234,.080,.077]]:[]),[-.27,.077,.075,0,arm,.45,.025],[-.032,.079,.083,0,arm+1,0,0,sleeve],[-.127,.072,.071,0,arm+1,0,0,sleeve],...(detail?[[-.180,.063,.064,0,arm+1,0,0,sleeve]]:[]),[-.235,.052,.054,0,arm+1,0,0,sleeve],[-.26,.059,.062,0,arm+1,0,0,dark],[-.292,.046,.051,0,arm+1,0,0,dark]]
@@ -131,7 +144,7 @@ function costume(k,hero,sick,variant,far){
  }
  if(hero){
   if(wrapColour(wrap,4)){const c=wrapColour(wrap,4);loft(1,0,[[.073,.229,.187],[.095,.240,.185],[.136,.247,.183],[.158,.25,.178]],c);patch(1,-.12,-.19,.113,.083,.019,.055,visualTint(c,1))}
-  if(worn('Feet'))for(const leg of [3,6])patch(leg+1,0,0,-.31,.165,.185,.21,visualTint(worn('Feet').type==='rubberBoots'?0x263b35:0x5a3a27,wear.feet))
+  if(worn('Feet')&&!detail)for(const leg of [3,6])patch(leg+1,0,0,-.31,.165,.185,.21,visualTint(worn('Feet').type==='rubberBoots'?0x263b35:0x5a3a27,wear.feet))
   if(!g?.free||worn('Back')){
   // Canvas pack, roll, webbing, straps, carabiners, seams and stitched county cross.
   loft(1,0,[[-.111,0,0,.21],[-.09,.17,.095,.215],[.165,.193,.112,.216],[.272,.156,.095,.217],[.29,0,0,.206]],visualTint(0x465047,wear.back))
@@ -151,7 +164,7 @@ function costume(k,hero,sick,variant,far){
   if(worn('Back')?.type==='frame')for(const j of [-1,1])patch(1,j*.184,.305,.064,.035,.04,.57,0x939791)
   if(worn('Back')?.type==='daypack')patch(1,0,.371,.09,.28,.026,.084,0xb15b34)
   }
-  if(wear.feet)for(const leg of [3,6])patch(leg+1,0,-.086,-.305,.135,.018,.045,wear.feet===2?0x8f8066:0x69604f)
+  if(wear.feet&&!detail)for(const leg of [3,6])patch(leg+1,0,-.086,-.305,.135,.018,.045,wear.feet===2?0x8f8066:0x69604f)
   if(worn('Head'))loft(2,0,[[.165,.133,.157],[.245,.141,.158],[.32,.11,.126],[.37,0,0]],0x953921)
   else if(appearance.headwear!==1)loft(2,0,[[.182,.125,.148],[.208,.13,.151],[.254,.126,.14],[.298,.096,.1],[.32,0,0]],appearance.headwear===2?0x60664b:0x394142)
   if(worn('Head')||appearance.headwear!==1){patch(2,0,-.153,.203,.216,.151,.018,appearance.headwear===2&&!worn('Head')?0x3d4534:0x232e30);patch(2,0,.145,.202,.097,.015,.024,0x181d20)}
@@ -397,5 +410,5 @@ function penny(x,z,angle,m){
  turnMesh(start,x,z,angle,.166)
 }
 
-const ABSENT_ACTOR_BUILD="2420-1"
+const ABSENT_ACTOR_BUILD="2430-1"
 //# sourceMappingURL=../tools/toolchain/actor-render-v1.js.map

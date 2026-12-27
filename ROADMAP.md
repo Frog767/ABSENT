@@ -1426,3 +1426,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.42 Echoes
 - [x] Actual initial group call has local distance, solid-wall attenuation and coarse investigation without hidden-player targeting.
+
+### 2.43 Worn Soles
+- [x] Actual equipped near-hero work and rubber boots use distinct rounded silhouettes and saved wear/grime on the original rig.

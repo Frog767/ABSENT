@@ -1,4 +1,4 @@
-# ABSENT 2.42 · Echoes
+# ABSENT 2.43 · Worn Soles
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1310,3 +1310,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.42 · Echoes
 
 - The actual initial infected group call now respects solid barriers: nearby unobstructed infected investigate the real caller, muffled calls reach less far and only give a coarse caller location. Existing alerts are not reset, direct vision and local observations still supersede the cue, and no one receives the concealed survivor’s coordinates. Legacy game behavior remains unchanged.
+
+## 2.43 · Worn Soles
+
+- The near county survivor’s actual equipped work boots and rubber boots now have distinct curved shafts, cuff, leather lace details and consistent rounded sole geometry on the original animated bones. Real wear and grime tint the worn footwear; unequipped, far, resident and legacy geometry remain unchanged. No gear ownership, hitbox or movement effects change.
