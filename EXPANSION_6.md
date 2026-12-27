@@ -679,3 +679,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 466 | Actual worn near-hero oilskin has rounded shell, flared hem, collar and real condition tints on the original rig | `src/actor-render.js` | Actual mobile gear appearance, cache, wetness and original rig parity | Original native implementation, 2.50 |
 
 | 467 | Actual player footstep sound envelope responds to real terrain moisture, floor, glass and stance through existing original procedural audio | `src/game-core.js` | Actual WebAudio param and source playback proof, sound mix/AI isolation | Original native implementation, 2.51 |
+
+| 468 | Actual original local audio, mixing and effects declarations extracted to independent runtime with exact AST and atomic offline version checks | `src/audio-runtime.js`, `tools/toolchain/audio-extraction-proof.json` | Actual loaded audio and native mixed-build/offline tests | Original native architecture, 2.52 |

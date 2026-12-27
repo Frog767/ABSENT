@@ -1,0 +1,108 @@
+{
+  "previousCoreSha256": "29eea69d87fcac449138fd7957c8d15bc48ba99f28830f821167a8620a468b49",
+  "retainedOriginalAst": true,
+  "extractedExactAst": true,
+  "moved": [
+    {
+      "name": "soundField",
+      "bytes": 416,
+      "sha256": "5c7f48f7f9462bcc107c1694049880eeb53026b24971621108b58d832bc357f4"
+    },
+    {
+      "name": "placeSound",
+      "bytes": 316,
+      "sha256": "7527984c70c67b74ad272c180ff91041548b3cedad1ea0e7065272eaa7359a81"
+    },
+    {
+      "name": "updateFieldAudio",
+      "bytes": 363,
+      "sha256": "cad196f0adc382a118002597d9518ce192dfd2fcb77902f0c12029a2066f38b4"
+    },
+    {
+      "name": "mixGain",
+      "bytes": 54,
+      "sha256": "e87b977d191d9f5836403c5b5e3490e7f7e31f6812d62a9283fa6d7e6663dada"
+    },
+    {
+      "name": "audioMixOutput",
+      "bytes": 95,
+      "sha256": "7dd267c81412b6704c38b3a15c4aa8d96032e67b2f73e7fdaa1c474e203ac2cd"
+    },
+    {
+      "name": "applySoundMix",
+      "bytes": 473,
+      "sha256": "11cc94152471118e83a68c969c8f29b8446a0188d7271a6c6a0fe06b78528ab4"
+    },
+    {
+      "name": "setSoundMix",
+      "bytes": 234,
+      "sha256": "28f9a38c4b18bba955e03eb9ca805fd26fc41a364342cedcbebe4c4af3025dca"
+    },
+    {
+      "name": "soundMixMenu",
+      "bytes": 626,
+      "sha256": "4897d3c873107cdd96ee9d72718d4eb1512d372a46d40cd21b46f9f0b476f31e"
+    },
+    {
+      "name": "soundMixChannel",
+      "bytes": 380,
+      "sha256": "e4d19f18694a0f2c863a450be5bc004c2ec011252beb6d16e9261ae59efa69a7"
+    },
+    {
+      "name": "spatialOutput",
+      "bytes": 451,
+      "sha256": "fbd6fa1ac530ea734382e401299807626acad1d2f6a34e0abd596dc8e0c50ea1"
+    },
+    {
+      "name": "playerFootstepProfile",
+      "bytes": 840,
+      "sha256": "6213370570d9af139e02e0ec94fcebf3ae307281f2a554a6b094c728f3bdd7d4"
+    },
+    {
+      "name": "fx",
+      "bytes": 1744,
+      "sha256": "297860eff9d1f184255933e120b7c5dccc8570c885fc7d85cbdf6e09e8ee92c4"
+    },
+    {
+      "name": "audio",
+      "bytes": 803,
+      "sha256": "327d281e276f5b4a5c3afc3b25cee46b789f337cc5a257ac7f6a37f932082720"
+    },
+    {
+      "name": "uiClip",
+      "bytes": 304,
+      "sha256": "e2c65c3a57fdead381a89eeae45fd4d935bd9ee9379775b23d481c6ca0e4488f"
+    },
+    {
+      "name": "countyAcousticProfile",
+      "bytes": 591,
+      "sha256": "6485e17b11e444cb3869c94d33c16c783245690435fbc6d5a9da4f59039c093b"
+    },
+    {
+      "name": "countyStoveAudioSource",
+      "bytes": 251,
+      "sha256": "d244c7301ece0c9c083c9ab3115818b387da4085e25ebe988f707e19833481bc"
+    },
+    {
+      "name": "updateCountyStoveAudio",
+      "bytes": 824,
+      "sha256": "eac6190896cf15a5bcd29bb124c184307ac2ebfd5f1a3d364f4d71e229a93827"
+    },
+    {
+      "name": "updateAnnexAmbience",
+      "bytes": 661,
+      "sha256": "89d378e6db40f281d2e61e8ff1450892c40cc9bf584f17e2d9e77770c5df4da8"
+    },
+    {
+      "name": "updateRainAudio",
+      "bytes": 872,
+      "sha256": "1ee09b880dcfccd20e93b654da706c6cc5739452aa264bd88aaf8de1e1be7018"
+    },
+    {
+      "name": "note",
+      "bytes": 325,
+      "sha256": "1b367f3088bee3814bd05781ad443f57e008e43c74049609bf5b2062a77b700c"
+    }
+  ],
+  "bytesMoved": 10623
+}

@@ -1454,3 +1454,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.51 Field Footfalls
 - [x] Actual player procedural step audio responds to the current material and stance, original audio/AI separation kept.
+
+### 2.52 Audio Workshop
+- [x] Actual original local audio declarations separated with exact source/AST, source-map and atomic offline version guards.

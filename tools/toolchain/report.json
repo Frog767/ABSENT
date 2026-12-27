@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 801749,
-  "emittedBytes": 758738,
+  "canonicalBytes": 791197,
+  "emittedBytes": 748339,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21203,
@@ -65,12 +65,36 @@
       "column": 0
     }
   ],
-  "indexBytes": 53622,
-  "topLevelStatements": 1482,
+  "audioBytes": 10874,
+  "identicalAudioDeclarations": true,
+  "audioMappings": [
+    {
+      "name": "fx",
+      "line": 91,
+      "column": 0
+    },
+    {
+      "name": "audio",
+      "line": 122,
+      "column": 0
+    },
+    {
+      "name": "playerFootstepProfile",
+      "line": 80,
+      "column": 0
+    },
+    {
+      "name": "updateFieldAudio",
+      "line": 24,
+      "column": 0
+    }
+  ],
+  "indexBytes": 53679,
+  "topLevelStatements": 1462,
   "verifiedMappings": [
     {
       "name": "start",
-      "line": 1531,
+      "line": 1396,
       "column": 0
     },
     {
@@ -80,25 +104,25 @@
     },
     {
       "name": "play",
-      "line": 1771,
+      "line": 1636,
       "column": 0
     },
     {
       "name": "frame",
-      "line": 2777,
+      "line": 2642,
       "column": 0
     },
     {
       "name": "clear",
-      "line": 1868,
+      "line": 1733,
       "column": 0
     },
     {
       "name": "fieldNotes",
-      "line": 4736,
+      "line": 4601,
       "column": 0
     }
   ],
-  "offlineChunks": 72,
+  "offlineChunks": 73,
   "externalImports": []
 }

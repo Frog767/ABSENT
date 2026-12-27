@@ -1,4 +1,4 @@
-# ABSENT 2.51 · Field Footfalls
+# ABSENT 2.52 · Audio Workshop
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1347,3 +1347,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.51 · Field Footfalls
 
 - The actual player step sound now uses the existing procedural audio engine to distinguish covered floor, road, dry natural ground, mud and physical glass debris. The same gradual verge and moisture factors govern the sound envelope, with real quiet/sprint gain. Existing effect buses, mute preferences, AI cues and legacy footsteps remain unchanged.
+
+## 2.52 · Audio Workshop
+
+- Twenty existing original local audio, mixing, procedural effects and acoustic declarations now live in their own maintainable local runtime module, with exact original source/AST and source map proof. The new module shares the atomic service-worker and startup build check; all previous audio, mix and game behavior is preserved.
