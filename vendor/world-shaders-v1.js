@@ -28,7 +28,7 @@ uniform float fenceMaskReady;
 uniform float polyAtlasReady,fourthAtlasReady,fifthAtlasReady;
 uniform float atmosphereQuality;
 uniform vec2 visualAid;
-uniform float compactSolidCutaway;
+uniform float compactSolidCutaway,countyGroundTransition;
 uniform vec2 feet[4];
 uniform vec4 sightline;
 uniform vec3 seasonMist,seasonSky;
@@ -181,6 +181,16 @@ void main(){
  }else if(surfaceKind>61.5&&surfaceKind<62.5){
   base*=.90+.12*grain+.06*cloud;
  }
+ // The original town land ends at a square 64m edge and uses a
+ // different material from the streamed forest. Blend only their real low
+ // ground tops across a soft, world-anchored transition; no road/props change.
+ if(countyGroundTransition>.5&&scenery>.5&&h>-.04&&h<-.004&&
+   (surfaceKind<.5||(surfaceKind>9.5&&surfaceKind<10.5)||(surfaceKind>46.5&&surfaceKind<47.5))){
+  float edge=abs(max(abs(p.x),abs(p.y))-32.);
+  float transition=1.-smoothstep(0.,6.+2.8*cloud,edge);
+  vec3 shared=vec3(.216,.287,.215)*mix(vec3(.79,.885,.95),vec3(.51,.54,.72),dusk)*(.98+.04*grain);
+  base=mix(base,shared,transition);
+ }
  vec2 b=abs(p)-8.;
  float wall=max(abs(b.x),abs(b.y));
  float pool=max(0.,1.-length(b)/5.);
@@ -323,5 +333,5 @@ void main(){
  gl_FragColor=vec4(mirror<.5?readableGrade(grade):grade,opacity);
 }`})
 
-const ABSENT_SHADER_BUILD="2140-1"
+const ABSENT_SHADER_BUILD="2150-1"
 //# sourceMappingURL=../tools/toolchain/world-shaders-v1.js.map

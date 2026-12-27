@@ -572,6 +572,8 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 | 407 | Actual persistent survivor conversation record: last spoken time, stated stay and witnessed condition/trust with optional last-known entrance compass; excludes passive unseen contacts, legacy without invented timestamps | `src/game-core.js` | Native observed-only and legacy, actual mobile meeting, waypoint, offline save | Original native implementation, 2.14 |
 
+| 408 | Actual soft world-anchored natural-ground transition across the square town and streamed woodland boundary; preserves roads, props, geometry, older modes and collision | `src/world-shaders.js`, `src/game-core.js` | Actual mobile raster seam contrast, real county old/new scene, native mode isolation | Original native implementation, 2.15 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

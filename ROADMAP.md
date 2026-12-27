@@ -1320,3 +1320,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.14 Last Seen
 - [x] Actual persistent observed-only contact meeting history with last-known entrance compass and legacy records without fabricated dates.
+
+### 2.15 Woodland Edge
+- [x] Actual soft natural-ground transition across the town/streamed woodland edge without changing geometry or road surfaces.

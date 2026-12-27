@@ -1,4 +1,4 @@
-# ABSENT 2.14 · Last Seen
+# ABSENT 2.15 · Woodland Edge
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1177,3 +1177,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.14 · Last Seen
 
 - Field notes now keeps real local survivor conversations: last spoken time, stated stay, observed condition and trust, with an optional last-known meeting entrance compass. Previously confirmed legacy interactions remain readable without invented dates. This is not live tracking, and unseen survivors are never revealed.
+
+## 2.15 · Woodland Edge
+
+- The actual square town terrain boundary now blends gently into streamed woodland using the same low ground materials on either side. Roads, props, collision, original story terrain and underground scenes remain unchanged.
