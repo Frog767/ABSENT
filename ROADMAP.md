@@ -1394,3 +1394,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual obstruction-aware county movement hearing, exact legacy/discrete/direct vision rules.
 - [x] Actual coarse muffled-footstep investigation without hidden-player tracking.
 - [x] Actual second clear investigation probe from last observation only.
+
+### 2.35 Rest Planning
+- [x] Actual individual county community rest schedule planning and local toggles.
+- [x] Actual specialist independent rest after two completed jobs, same breakfast and stock.
+- [x] Actual Dee delayed grounds completion rather than assignment counts toward rest.

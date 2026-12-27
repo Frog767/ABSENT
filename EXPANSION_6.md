@@ -627,6 +627,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 440 | Actual muffled audible movement generates coarse clear observation and investigation, replans on observed change not hidden exact position, direct sight supersedes | `src/game-core.js` | Native and actual mobile real infected investigation | Original native AI, 2.34 |
 | 441 | Actual county infected can check a second distinct clear last-observation probe before alert expires; no information about hidden player, legacy first probe preserved | `src/game-core.js` | Native and actual mobile observed-only probe movement | Original native AI, 2.34 |
 
+| 442 | Actual Red Pine central rest-planning view with independent local resident toggles, completed-shift status and existing assignments | `src/game-core.js` | Native and actual mobile local management | Original native implementation, 2.35 |
+| 443 | Actual independent Dee/Rhea/Noel/Inez opt-in rest after two completed jobs, real breakfast unchanged and idle/shortage/scheduled rest reset without optional stock spend | `src/game-core.js` | Native multiday real tasks and actual mobile saved rota | Original native implementation, 2.35 |
+| 444 | Actual delayed Dee grounds duty only contributes to opted-in work streak on successful physical body clearance; incomplete duty resets, original assignment preserved | `src/game-core.js` | Native and actual mobile completion/interrupt accounting | Original native implementation, 2.35 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
