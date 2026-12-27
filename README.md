@@ -439,3 +439,7 @@ Portable local recovery files detect accidental corruption using CRC-32 and SHA-
 The maintenance annex adds a six-second original seamless filtered-noise draft, audible only in the annex during play and paused by menus/mute. The game now explicitly initializes the reflection and sightline shader inputs before rendering, fixing the two missing-uniform diagnostics found by real WebGL Lint playtesting.
 
 Developer-only tools review all 20 actual atlas tiles, verify alternative compression for the original Annex route geometry (not a runtime replacement), compare native save migrations with exact patch replay, check file hashes with a forced offline SHA-256 fallback, chart original sound characteristics and serialize an actual two-client loopback snapshot. The main game still uses its original geometry, single-player rules and existing storage.
+
+## 0.50 · Quiet Interface
+
+Optional Compact survival HUD uses less space on a phone as it removes the redundant name and normal walking caption while keeping health, clock, stamina, critical survival warnings and all original touch controls. Wounds, hunger, thirst, depletion, heavy pack, fever and severe exhaustion stay visible. Original Standard HUD remains default, and the preference persists offline. Touch targets retain their original sizes; stamina now exposes an accessible meter and unchanged warning text is not repeatedly replaced.

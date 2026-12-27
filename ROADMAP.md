@@ -474,3 +474,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - Local portable recovery: checksums, mode validation, explicit restore and no overwrite/final-loss bypass.
 - Original nonmusical Annex ambience, developer spectral analysis and shader initialization fix.
 - Offline asset/migration/snapshot tooling: native geometry and save behavior retained; future performance review should measure in real devices.
+
+### 0.50 Quiet Interface
+- Optional compact survival HUD with unchanged movement/combat/interaction buttons; persistent heart/stamina/time and danger labels.
+- Severe exhaustion is visible in both survival HUD layouts. Original story HUD and standard layout preserved.
+- Test live mobile browser portrait/landscape, readable warning and accessible stamina semantics; installed physical iPhone testing remains outstanding.
