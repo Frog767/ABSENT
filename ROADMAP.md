@@ -1124,3 +1124,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual quiet local damaged roof repair using finite real game supplies and elapsed in-game time.
 - [x] Patched regional roof geometry with genuine weather coverage, existing shelter rest and project eligibility.
 - [x] Repaired explored locations appear in actual regional refuge register and persist independently.
+
+### 1.74 Lived-in Rooms
+- [x] Role-specific original woven runners, clinic mat and boathouse tread.
+- [x] Weathered industrial floor service markings.
+- [x] Local threshold mats, material trim and scuffs, with unchanged walkable floor.

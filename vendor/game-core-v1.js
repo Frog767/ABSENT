@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1730-1'
+const ABSENT_BUILD_ID='1740-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1521,7 +1521,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.73 · MEND THE ROOF<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.74 · LIVED-IN ROOMS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3914,9 +3914,51 @@ function countyIdentity(r,cut,reveal){
   for(const b of [-.55,-.25]){B(-2.23,b,.41,.08,.08,1.55,0x806b4c);B(-2.19,b,1.46,.09,.20,.56,0x8d795b,MAT.wornWood)}
  }
 }
+// Original low-profile floor finishing and wear. All detail stays below
+// furniture and feet, so previously saved player positions stay traversable.
+function countyRoomFinish(r){
+ const {x,z,site}=r,B=(a,b,w,d,k,m=0,y=.247)=>box(x+a,z+b,y,w,d,0,k,m)
+ const cloth=[0,0x857252,0,0,0x657e75,0,0x76815b,0x886550,0x4b7779][site]
+ const work=[2,3,5].includes(site)
+ // Each original site retains its base floor, but has a visible worn route.
+ if(work){
+  const ink=site===2?0x9b9b70:site===3?0xae9060:0xa99b78
+  for(const side of [-1,1])for(let n=0;n<5;n++){
+   const d=-2.2+n*.90
+   B(side*.92,d,.055,.66,ink,0,.249)
+   if(n!==4)B(side*.92,d+.4,.038,.09,0x77735f,0,.25)
+  }
+  for(const side of [-1,1])for(let n=0;n<3;n++){B(side*(.48+n*.17),-2.75,.093,.32,ink,0,.249)}
+ }else{
+  // Woven runner, clinic washable mat, or boathouse rubber tread.
+  const a=site===4?.46:site===8?.52:.38,b=-1.36,w=site===4?1.40:1.26,d=site===7?2.62:2.22
+  B(a,b,w,d,cloth,site===4?MAT.wornTile:site===8?MAT.denim:MAT.carpet)
+  B(a-w/2+.095,b,.060,d-.08,0xa79a79,0,.250);B(a+w/2-.095,b,.060,d-.08,0xa79a79,0,.250)
+  for(const side of [-1,1])B(a,b+side*(d/2-.06),w-.10,.075,0x555847,0,.250)
+  if(site===6||site===7)for(let n=0;n<5;n++)B(a,b-.70+n*.34,w-.24,.034,site===7?0xb3a07b:0x9ca17d,MAT.carpet,.251)
+  if(site===8)for(let n=0;n<9;n++)B(a,b-.92+n*.22,w-.25,.028,0x425659,MAT.denim,.251)
+ }
+ // Visible threshold mat (outside the actual doorway swing); no pickup.
+ B(.02,-3.12,.92,.49,site===4?0x566d64:0x534e43,MAT.carpet,.259)
+ for(let n=0;n<5;n++)B(.02,-3.32+n*.10,.82,.023,0x807765,0,.260)
+ // Narrow floor trim remains flush with the existing wall's collision strip.
+ const trim=site===4?0x667b72:site===5||site===2?0x626761:0x655b48
+ for(const side of [-1,1])for(let n=0;n<7;n++){
+  const b=(n-3)*1.17
+  if(side===-1&&countyHatchPoint(r)&&Math.abs(b-2.55)<1.30)continue
+  B(side*2.22,b,.085,1.11,trim,0,.249)
+ }
+ for(let n=0;n<4;n++)B((n-1.5)*1.13,4.18,1.08,.09,trim,0,.249)
+ // Deterministic, faint scuffs concentrated near workbench legs and room edges.
+ for(let n=0;n<9;n++){
+  const side=n%2?1:-1,a=side*(1.35+hash(site*103,n)*.39),b=-.1+hash(n*93,site*59)*3.45
+  const ink=site===4?0x666c63:work?0x51554c:0x665e4c
+  countyWornPatch({x:x+a,z:z+b,angle:hash(site,n+48)*6.28,wide:.07+hash(n,site+21)*.12,long:.16+hash(n+73,site)*.26},.249,ink,site===4?MAT.wornTile:work?MAT.wornConcrete:MAT.wornWood)
+ }
+}
 function drawCountyRoom(r,hard){
  const {x,z,front,wall,material,floor,site}=r,cut=!r.roofed||countyRoofCutSite===site,reveal=countyRevealSite===site
- box(x,z,.11,5,9,.13,0x736c5a,floor)
+ box(x,z,.11,5,9,.13,0x736c5a,floor);countyRoomFinish(r)
  const barrier=(a,b,w,d,h)=>{box(a,b,.24,w,d,h,wall,material);hard(a,b,w,d)}
  // Damaged roof and low cutaway frontage expose a genuine traversable interior.
  const hatch=countyHatchPoint(r)

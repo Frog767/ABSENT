@@ -1,4 +1,4 @@
-# ABSENT 1.73 · Mend the Roof
+# ABSENT 1.74 · Lived-in Rooms
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -977,3 +977,8 @@ The existing three specialist residents now have independent selectable work pri
 - Repair damaged South Mill, Ash Freight or Red Hollow roofs, one room at a time, from inside a secured quiet room with 3 scrap, 1 fuse and 2 cloth. Work spends 60 in-game minutes while exposed.
 - Actual visible patchwork roof geometry persists, changes weather cover and enables the existing local rest, cot and rain collector projects when otherwise safe.
 - Repaired roofs become recorded regional refuges without providing any free supplies or a private claim.
+
+## 1.74 · Lived-in Rooms
+- Original floor runners, washable clinic flooring and boathouse treads make sleeping and work rooms visually distinct.
+- Industrial stations have weathered service-lane marks, not decorative pickups.
+- Local entrance mats, wall floor-trim and isolated scuffs ground each room while leaving actual doors, paths, collision and supplies unchanged.

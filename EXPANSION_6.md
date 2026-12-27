@@ -417,6 +417,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 292 | Repaired roofs have original visible patchwork mesh and actual weather cover, safely unlock existing local shelter rest, cot and rain collector projects; no collision or free supplies | `src/game-core.js` countyRoomAt, countyRoofline, countyWeatherCovered | Native roof geometry and real coverage; mobile outdoor render and rest gate | Original native implementation, 1.73 |
 | 293 | Repaired explored buildings independently persist, appear as patched on the actual room record and become eligible for regional refuge register | `src/game-core.js` countyRoomRecord, countyRoomAt, knownRegionalShelters | Native old save and independent state; actual mobile offline reload | Original native implementation, 1.73 |
 
+| 294 | Original role-specific visible woven floor runners, clinic mat and boathouse tread in actual enterable rooms, no new collision | `src/game-core.js` countyRoomFinish | Native bounded mesh/material data and actual mobile interior view | Original native implementation, 1.74 |
+| 295 | Original weathered industrial service-lane floor markings distinguish Signal Hill, South Mill and Ash Freight while leaving real work fixture access unchanged | `src/game-core.js` countyRoomFinish | Native actual visual variant and physical route bounds; mobile rendering | Original native implementation, 1.74 |
+| 296 | Original threshold mats, localized scuffed floor material polygons and room-specific wall-floor trim, preserving exact door and hatch collision | `src/game-core.js` countyRoomFinish, countyWornPatch | Native actual finite low profile geometry, no supply/seed changes; mobile offline persistence | Original native implementation, 1.74 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
