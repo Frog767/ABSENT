@@ -927,3 +927,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Small visible category plate on existing real container geometry.
 - [x] Label identity follows actual empty container pack-up/replacement, preserving capacity and contents.
 - [x] Actual named ground menu, journal, supply ledger, packed item hint and offline persistence.
+
+### 1.35 Abandoned Trunks
+- [x] Actual fixed car trunk proximity with twelve-minute first finite inspection and original collision.
+- [x] Individually owned finite sealed fuel can at two named real cars; no respawn.
+- [x] Eight-load independent actual trunk storage with finite transfers and exact capacity.
+- [x] Known-only supply ledger, physical waypoint and visible remaining fuel, saved depletion and legacy unchanged.

@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1340-1'
+const ABSENT_BUILD_ID='1350-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1476,7 +1476,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.34 · MARKED STORAGE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.35 · ABANDONED TRUNKS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -3949,9 +3949,9 @@ function supplyLedgerRows(b=g.free){
  if(!isCountySandbox()||!b?.kit)return []
  const rows=[],k=b.kit,goodKeys=Object.keys(goods)
  const point=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)
- const push=(id,label,stock,place,p=null)=>{
+ const push=(id,label,stock,place,p=null,extra=[])=>{
   const amounts=Object.fromEntries(goodKeys.map(key=>{const n=Number(stock?.[key]);return [key,Number.isFinite(n)?Math.max(0,Math.floor(n)):0]}))
-  const items=place?Object.entries(k.items).filter(([_,o])=>o?.place===place&&patterns[o.type]).map(([id,o])=>({id,name:patterns[o.type][0],spoiled:!!(o.until&&o.until<=b.minutes)})):[]
+  const items=[...(place?Object.entries(k.items).filter(([_,o])=>o?.place===place&&patterns[o.type]).map(([id,o])=>({id,name:patterns[o.type][0],spoiled:!!(o.until&&o.until<=b.minutes)})):[]),...extra]
   if(!goodKeys.some(key=>amounts[key])&&!items.length)return
   rows.push({id,label,amounts,items,p:point(p)?p.slice():null})
  }
@@ -3980,6 +3980,7 @@ function supplyLedgerRows(b=g.free){
  for(const [raw,stock] of Object.entries(b.bags||{})){const i=Number(raw),t=trails[i];if(!t||!stock)continue
   push('bag:'+i,districts[i][2]+' · '+t.title,stock,null,t.target.slice(0,2))
  }
+ for(const [raw,record] of Object.entries(b.wreckTrunks||{})){const i=Number(raw),p=wreckPoint(i);if(!p||!record?.stock)continue;push('wreck:'+i,districts[i][2]+' · Abandoned trunk',record.stock,null,p,record.fuel?[{id:'wreck-fuel-'+i,name:'Sealed fuel can',spoiled:false}]:[])}
  if(b.vehicle?.roadReady)push('vehicle','Sedan · '+districts[vehicleSite(b)][2]+' trunk',b.vehicle.cargo,sedanCargoPlace,vehicleParking(vehicleSite(b)))
  for(const [id,pile] of Object.entries(k.piles||{})){
   if(!pile||!point(pile.p))continue
@@ -4864,6 +4865,7 @@ function actors(){
  fourthSceneDetails()
  fifthStreetDetails()
  fifthItemDetails()
+ const wreckSite=here().site,wreck=wreckPoint(wreckSite);if(isCountySandbox()&&wreck&&g.free.wreckTrunks?.[wreckSite]?.fuel&&dist(g.p,wreck)<14&&visible(...wreck,1))mechanicProp('metal_jerrycan',wreck[0]+.43,wreck[1]+1.55,.86,.27,0)
  const sedan=vehiclePosition();if(isCountySandbox()&&g.free.vehicle?.roadReady&&!g.free?.cellarSession&&dist(g.p,sedan)<35)sedanArt(...sedan,0x914d38,vehicleWear())
  if(g.free&&!g.free.cellarSession&&dist(g.p,vehiclePoint)<22&&!g.free.vehicle?.rimFound&&!g.free.vehicle?.roadReady)garageProp('rusted_wheel_rim_01',-2.92,-11.6,.12,.48,.3)
  if(g.free&&!g.free.cellarSession&&g.free.garageShutter?.installed&&dist(g.p,[8,11.19])<24)garageFitted('rollershutter_door',8,11.19,g.free.garageShutter.closed?.18:2.24,1.88,.10,g.free.garageShutter.closed?2.15:.17,0)
@@ -6419,6 +6421,7 @@ function fieldVerb(){
  if(countyRoomInterior())return 'Shelter'
  if(g.free.garageShutter?.installed&&garageShutterNear())return 'Shutter'
  if(vehicleNear())return 'Vehicle'
+ if(wreckNear())return 'Abandoned car'
  if(serviceCoverNear())return 'Cover'
  if(forageNear())return 'Forage'
  if(atBox())return 'Crate'
@@ -6443,6 +6446,7 @@ function fieldAction(){
  const shelter=countyRoomInterior();if(shelter)return countyRoomMenu(shelter)
  if(g.free.garageShutter?.installed&&garageShutterNear())return garageShutterMenu()
  if(vehicleNear())return vehicleMenu()
+ if(wreckNear())return wreckMenu()
  if(serviceCoverNear())return serviceCoverMenu()
  if(forageNear())return forageMenu()
  if(atBox())return startSearch(-1)
@@ -6694,6 +6698,47 @@ function garageShutterMenu(){
  }:null])
  if(nearby()===2)rows.push(['Back to parts bench',()=>rummage(2)])
  show('gear','<small>Four Corners · Garage barrier</small><h2>Roller shutter</h2><p>'+(s.installed?s.closed?'Closed · blocks passage and sight':'Open':'Not installed')+'</p><p>A lowered shutter closes the existing garage doorway. Raise it from either side; never close it on an occupied threshold.</p>',rows)
+}
+// Named district cars already exist at these exact scenery coordinates.
+// Their optional trunk is a separate finite saved owner, never a new car.
+const wreckDefs={1:{stock:{food:1}},2:{stock:{parts:1}},3:{stock:{scrap:1}},4:{stock:{kits:1}},5:{stock:{scrap:1},fuel:true},6:{stock:{water:1}},7:{stock:{food:1,water:1}},8:{stock:{},fuel:true}}
+const wreckCap=8
+function wreckPoint(site){
+ if(!wreckDefs[site]||!districts[site])return null
+ const [x,z]=districts[site],o=cellInfo(x/64,z/64)
+ return [x+Math.sign(o.x-x)*1.7,z+9]
+}
+function wreckNear(){
+ if(!isCountySandbox()||g.free.cellarSession)return false
+ const p=wreckPoint(here().site)
+ return !!p&&dist(g.p,p)<2.65
+}
+function wreckLoad(record){return lootSnapshot(record?.stock||{}).weight+(record?.fuel?patterns.fuel[2]:0)}
+const wreckLayout={shell:'county-cache-shell',tabs:true,groups:[
+ {title:'Take',kind:'county-cache-take',match:s=>s.startsWith('Take ')||s.startsWith('Inspect ')},
+ {title:'Store',kind:'county-cache-store',match:s=>s.startsWith('Store ')},
+ {dock:true,match:()=>true}
+]}
+function wreckMenu(){
+ if(!wreckNear())return play()
+ const b=g.free,owner=g,site=here().site,def=wreckDefs[site],record=b.wreckTrunks?.[site],at=()=>g===owner&&g.free===b&&wreckNear()&&here().site===site&&shelterQuiet(),rows=[['Resume',play]]
+ if(!record)rows.push(['Inspect abandoned trunk · 12 min',at()?()=>{
+  if(!at()||b.wreckTrunks?.[site])return wreckMenu()
+  advanceField(12);(b.wreckTrunks??={})[site]={stock:{...def.stock},fuel:!!def.fuel};fieldLog(districts[site][2]+' · Inspected the actual abandoned trunk.');save();wreckMenu()
+ }:null])
+ else{
+  const valid=()=>at()&&b.wreckTrunks?.[site]===record
+  for(const [key,name] of Object.entries(goods)){
+   if(record.stock[key]>0)rows.push(['Take '+name.toLowerCase()+' · '+record.stock[key],valid()?()=>{if(!valid()||!record.stock[key])return wreckMenu();transfer(record.stock,g,key,wreckMenu)}:null])
+   const weight=key==='scrap'?2:1
+   if(g[key]>0)rows.push(['Store '+name.toLowerCase()+' · '+g[key],valid()&&wreckLoad(record)+weight<=wreckCap?()=>{if(!valid()||!g[key]||wreckLoad(record)+weight>wreckCap)return wreckMenu();transfer(g,record.stock,key,wreckMenu)}:null])
+  }
+  if(record.fuel)rows.push(['Take sealed fuel can',valid()?()=>{
+   if(!valid()||!record.fuel)return wreckMenu()
+   record.fuel=false;b.kit.items['wreck-fuel-'+site]={type:'fuel',place:'pack',left:0};recalcKit();fieldLog(districts[site][2]+' · Recovered a finite sealed fuel can from the trunk.');save();wreckMenu()
+  }:null])
+ }
+ show('loot','<small>'+districts[site][2]+' · Abandoned sedan</small><h2>Abandoned trunk</h2><p>'+(record?'Stored · '+inventory(record.stock)+(record.fuel?' · 1 sealed fuel can':''):'Unsearched. The vehicle is not roadworthy and the contents are not yet known.')+'</p>'+(record?'<div class="resource-stack"><strong>'+wreckLoad(record)+' / '+wreckCap+'</strong><span>Actual trunk load</span></div>':'')+'<p>Existing parked scenery only. Once inspected, store or take actual ordinary supplies here. Every trunk is finite and stays at this physical location; no fuel is extracted from the vehicle.</p>',rows,'',wreckLayout)
 }
 function toolInPack(type){return kitIds('pack').map(id=>g.free.kit.items[id]).find(o=>o.type===type&&o.left>0)}
 function garageFindRows(i){

@@ -1,4 +1,4 @@
-# ABSENT 1.34 · Marked Storage
+# ABSENT 1.35 · Abandoned Trunks
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -817,3 +817,7 @@ Set optional minimum carried amounts for the five original resources (tinned mea
 ## 1.34 · Marked Storage
 
 Placed crates and cardboard boxes can be given short personal names and optional muted category labels (food, water, medical, tools or mixed) when you are physically within safe reach. The colored plate is rendered on the actual container; the name also appears in the ground menu, journal and supply ledger. Labels belong to the container's actual identity, so an empty box keeps its name and color when packed up and placed elsewhere. Changing a label does not move or create any supplies, alter capacity, or allow remote storage access. The label can be removed at the actual container and remains saved locally. Legacy survival retains its original storage interface.
+
+## 1.35 · Abandoned Trunks
+
+The existing abandoned sedans at all eight named county districts now have individual searchable trunks tied to their actual parking coordinates and original collision. A safe first inspection takes twelve game minutes and reveals a small finite saved supply. Two particular trunks contain a single sealed game fuel can; each has a unique carried identity and never refills. Ordinary resources can also be stored and retrieved from each trunk, using the actual eight-load capacity (scrap weighs two). The supply ledger only includes a trunk after inspection, with real remaining contents, and can mark its physical location. An inspected trunk's remaining sealed can is visible on the car. These vehicles remain abandoned props, not additional drivable cars; resource extraction is a fictional search, not real-world fuel handling. Earlier crates, sedan and legacy modes retain their existing rules.

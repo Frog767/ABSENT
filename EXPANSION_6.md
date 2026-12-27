@@ -230,6 +230,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 173 | Actual empty container retains its label/category through pack-up and replacement with the same item ID and unchanged finite storage capacity/content | `src/game-core.js` putContainer, takeContainer, kitHint | Native exact identity, nonempty rejection and ownership; actual mobile move | Original native implementation, 1.34 |
 | 174 | Named actual storage appears in the local menu, journal and supply ledger, with optional saved category and offline state; legacy stays unchanged | `src/game-core.js` groundView, cacheNotes, supplyLedgerRows | Native actual named record and saved state; actual mobile ledger/offline | Original native implementation, 1.34 |
 
+| 175 | Existing eight named abandoned car props gain actual physical trunk proximity, one-time twelve-minute finite inspection and exact original collision | `src/game-core.js` wreckPoint, wreckNear, wreckMenu | Native actual car approach and no unsearched reveal; mobile safe physical inspection | Original native implementation, 1.35 |
+| 176 | Two named trunks hold one unique actual sealed fuel can each, with finite saved ownership and no respawn or extraction mechanics | `src/game-core.js` wreckDefs, wreckMenu | Native exact one-time item; actual mobile take and saved depletion | Original native implementation, 1.35 |
+| 177 | Independent eight-load abandoned trunk storage uses exact ordinary resource transfers, respecting scrap weight and saved location, no remote access | `src/game-core.js` wreckLoad, wreckMenu | Native exact capacity and transfers; mobile capacity rejection and transfer | Original native implementation, 1.35 |
+| 178 | Actual inspected trunk stock enters known-only supply ledger and physical waypoint, remaining fuel has a scene prop, and depletion persists while existing car collision/legacy remain unchanged | `src/game-core.js` supplyLedgerRows, actors, wreckMenu | Native known ledger and persistence; actual mobile waypoint and offline | Original native implementation and existing credited props, 1.35 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
