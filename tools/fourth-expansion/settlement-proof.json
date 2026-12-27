@@ -1,0 +1,106 @@
+{
+  "immer": {
+    "actualMaintenanceCases": 16,
+    "immutablePatches": 66,
+    "exactInverse": true
+  },
+  "fastJsonPatch": {
+    "actualMaintenanceCases": 16,
+    "operations": 66,
+    "exactReplayAndReverse": true
+  },
+  "linearSolver": {
+    "actualMaintenancePriorityCases": 16,
+    "oneJob": true,
+    "reservePreserved": true
+  },
+  "simjs": {
+    "actualNativeMorningEvents": [
+      {
+        "time": 480,
+        "day": 1,
+        "food": 2,
+        "water": 2,
+        "missed": 0
+      },
+      {
+        "time": 1920,
+        "day": 2,
+        "food": 1,
+        "water": 1,
+        "missed": 0
+      },
+      {
+        "time": 3360,
+        "day": 3,
+        "food": 0,
+        "water": 0,
+        "missed": 0
+      },
+      {
+        "time": 4800,
+        "day": 4,
+        "food": 0,
+        "water": 0,
+        "missed": 1
+      }
+    ],
+    "independentDiscreteEvents": [
+      {
+        "time": 480,
+        "day": 1,
+        "food": 2,
+        "water": 2,
+        "missed": 0
+      },
+      {
+        "time": 1920,
+        "day": 2,
+        "food": 1,
+        "water": 1,
+        "missed": 0
+      },
+      {
+        "time": 3360,
+        "day": 3,
+        "food": 0,
+        "water": 0,
+        "missed": 0
+      },
+      {
+        "time": 4800,
+        "day": 4,
+        "food": 0,
+        "water": 0,
+        "missed": 1
+      }
+    ]
+  },
+  "graphologyMetrics": {
+    "knownNodes": 8,
+    "knownEdges": 11,
+    "density": 0.39285714285714285,
+    "degree": {
+      "base": 0.42857142857142855,
+      "player": 1,
+      "june": 0.2857142857142857,
+      "person-0": 0.2857142857142857,
+      "person-2": 0.2857142857142857,
+      "person-3": 0.2857142857142857,
+      "person-6": 0.2857142857142857,
+      "person-8": 0.2857142857142857
+    }
+  },
+  "louvain": {
+    "actualKnownGraphCommunityCount": 3,
+    "modularity": 0.1652892561983471,
+    "knownNodesOnly": true,
+    "limitations": "Exploratory developer graph grouping, not new in-game factions or relationships."
+  },
+  "intervalTree": {
+    "actualVisibleScheduleMinutes": 101,
+    "matched": true,
+    "clearPositions": true,
+    "distinctWorkPose": true
+  }
+}

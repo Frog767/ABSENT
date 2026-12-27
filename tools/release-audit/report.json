@@ -1,6 +1,6 @@
 {
-  "version": "0.56.0",
-  "cache": "0560",
+  "version": "0.57.0",
+  "cache": "0570",
   "images": [
     {
       "file": "app-180.png",
@@ -102,7 +102,7 @@
     "vendor/map-overlays-v1.js": 13470,
     "vendor/field-salvage-v1.js": 2215,
     "vendor/garden-tray-v1.js": 1588,
-    "vendor/game-core-v1.js": 388463,
+    "vendor/game-core-v1.js": 390720,
     "vendor/recovery-v1.js": 10141,
     "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,
@@ -113,6 +113,7 @@
     "vendor/garden-props-v1.js": 102031,
     "vendor/mechanics-v1.js": 300678,
     "vendor/wildlife-v1.js": 154351,
-    "vendor/sortable-1.15.7.min.js": 45478
+    "vendor/sortable-1.15.7.min.js": 45478,
+    "vendor/community-csv-v1.js": 33315
   }
 }

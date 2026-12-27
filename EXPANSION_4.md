@@ -4,16 +4,16 @@ Layken approved a fourth 50-resource batch on 27 December at 18:25 local. First 
 
 | # | Resource and source | Version / license | Intended use | Status |
 |---:|---|---|---|---|
-| 1 | [immer](https://www.npmjs.com/package/immer/v/11.2.26) | 11.2.26; MIT | Atomic role/stock transaction fixture, immutable rollback and old save isolation | Shortlisted |
-| 2 | [fast-json-patch](https://www.npmjs.com/package/fast-json-patch/v/3.2.1) | 3.2.1; MIT | Reversible known community-event JSON patches and exact replay | Shortlisted |
-| 3 | [javascript-lp-solver](https://www.npmjs.com/package/javascript-lp-solver/v/1.2.0) | 1.2.0; Unlicense | Independent constrained allocation planner for scarce resident upkeep supplies | Shortlisted |
-| 4 | [simjs](https://www.npmjs.com/package/simjs/v/2.0.3) | 2.0.3; MIT | Discrete-event audit of morning breakfast/maintenance order and one-job caps | Shortlisted |
-| 5 | [graphology-metrics](https://www.npmjs.com/package/graphology-metrics/v/2.4.2) | 2.4.2; MIT | Known relationship graph centrality and community-dependency risks | Shortlisted |
-| 6 | [graphology-communities-louvain](https://www.npmjs.com/package/graphology-communities-louvain/v/2.0.2) | 2.0.2; MIT | Analysis of known contact community groupings, no invented factions | Shortlisted |
-| 7 | [interval-tree-1d](https://www.npmjs.com/package/interval-tree-1d/v/1.0.4) | 1.0.4; MIT | Detect overlapping scheduled resident jobs and travel intervals | Shortlisted |
+| 1 | [immer](https://www.npmjs.com/package/immer/v/11.2.26) | 11.2.26; MIT | Atomic role/stock transaction fixture, immutable rollback and old save isolation | 0.57: actual Immer scoped native maintenance state parity in 16 cases with exact inverse patches |
+| 2 | [fast-json-patch](https://www.npmjs.com/package/fast-json-patch/v/3.2.1) | 3.2.1; MIT | Reversible known community-event JSON patches and exact replay | 0.57: actual native 16-case JSON Patch exact apply/reverse, no save mutation |
+| 3 | [javascript-lp-solver](https://www.npmjs.com/package/javascript-lp-solver/v/1.2.0) | 1.2.0; Unlicense | Independent constrained allocation planner for scarce resident upkeep supplies | 0.57: actual native job priority and spare-scrap reserve matched using 16 LP models |
+| 4 | [simjs](https://www.npmjs.com/package/simjs/v/2.0.3) | 2.0.3; MIT | Discrete-event audit of morning breakfast/maintenance order and one-job caps | 0.57: actual SimJS discrete events match four native mornings and breakfast/missed counts |
+| 5 | [graphology-metrics](https://www.npmjs.com/package/graphology-metrics/v/2.4.2) | 2.4.2; MIT | Known relationship graph centrality and community-dependency risks | 0.57: graphology-metrics actual known network density and degree analysis |
+| 6 | [graphology-communities-louvain](https://www.npmjs.com/package/graphology-communities-louvain/v/2.0.2) | 2.0.2; MIT | Analysis of known contact community groupings, no invented factions | 0.57: Louvain independent actual known-contact graph grouping, no invented factions |
+| 7 | [interval-tree-1d](https://www.npmjs.com/package/interval-tree-1d/v/1.0.4) | 1.0.4; MIT | Detect overlapping scheduled resident jobs and travel intervals | 0.57: interval-tree query matches 101 actual native work-window minutes, clear path and work pose |
 | 8 | [ulid](https://www.npmjs.com/package/ulid/v/3.0.2) | 3.0.2; MIT | Stable event identifiers for newly recorded community notes or work history | Shortlisted |
 | 9 | [json-logic-js](https://www.npmjs.com/package/json-logic-js/v/2.0.5) | 2.0.5; MIT | Declarative safety/role predicates with actual native state parity | Shortlisted |
-| 10 | [csv-stringify](https://www.npmjs.com/package/csv-stringify/v/6.9.0) | 6.9.0; MIT | Export actual local resource history as a portable CSV, no external uploads | Shortlisted |
+| 10 | [csv-stringify](https://www.npmjs.com/package/csv-stringify/v/6.9.0) | 6.9.0; MIT | Export actual local resource history as a portable CSV, no external uploads | 0.57: CSV-stringify actual browser downloads exact recorded morning stock online/offline |
 | 11 | [fraction.js](https://www.npmjs.com/package/fraction.js/v/5.3.4) | 5.3.4; MIT | Exact ration/water fractional accounting or developer constraints | Shortlisted |
 | 12 | [json-schema-faker](https://www.npmjs.com/package/json-schema-faker/v/0.6.4) | 0.6.4; MIT | Generate validated synthetic settlement records for migration regression tests | Shortlisted |
 | 13 | [neverthrow](https://www.npmjs.com/package/neverthrow/v/8.2.0) | 8.2.0; MIT | Typed result guards for a new native action or developer transaction | Shortlisted |
@@ -56,3 +56,5 @@ Layken approved a fourth 50-resource batch on 27 December at 18:25 local. First 
 | 50 | [Wooden Garage Door](https://polyhaven.com/a/wooden_garage_door) — Dimitrios Savva | [CC0 1.0](https://polyhaven.com/license) | Garage door finish | 0.56: original diffuse MD5 verified, actual derived 44px tile and native rendered mesh material tag tested |
 
 **0.56 release: 35/50 fourth expansion implemented.** 15 remaining software resources shortlisted. No money spent.
+
+**0.57 release: 43/50 fourth expansion implemented.** Seven software sources shortlisted. No money spent.

@@ -1,0 +1,25 @@
+{
+  "name": "absent-fourth-expansion",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "csv-stringify": "6.9.0",
+    "esbuild": "0.28.2",
+    "fast-json-patch": "3.2.1",
+    "fraction.js": "5.3.4",
+    "graphology": "0.26.0",
+    "graphology-communities-louvain": "2.0.2",
+    "graphology-metrics": "2.4.2",
+    "immer": "11.2.26",
+    "interval-tree-1d": "1.0.4",
+    "javascript-lp-solver": "1.2.0",
+    "json-logic-js": "2.0.5",
+    "json-schema-faker": "0.6.4",
+    "lossless-json": "4.3.4",
+    "neverthrow": "8.2.0",
+    "simjs": "2.0.3",
+    "ts-pattern": "5.9.2",
+    "ulid": "3.0.2"
+  }
+}
