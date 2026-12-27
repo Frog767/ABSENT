@@ -12,14 +12,14 @@ Approved 27 December 2026. Use free licensed versions only. Each row is complete
 | 6 | Comlink | Off-thread world preparation | Queued |
 | 7 | Fast-check | Property regression tests | 0.29: 1,200 generated cases on shipped bundle, dev-only MIT |
 | 8 | Lucide | Mobile readable UI icons | 0.30: selected equipment category icons, ISC/Feather MIT |
-| 9 | ambientCG | Detailed surface textures | Queued |
+| 9 | ambientCG | Detailed surface textures | 0.31: Asphalt012 tagged road material, CC0 |
 | 10 | Freesound | Individually verified CC0 nonmusical sound effects | Queued |
 | 11 | KayKit Resource Bits | Resource props | Queued |
 | 12 | KayKit RPG Tools | Physical equipment and tools | Queued |
 | 13 | Yuka | NPC steering or interaction behavior | Queued |
 | 14 | bitECS | Manage a discrete high-volume entity system | Queued |
 | 15 | glTF Validator | Validate imported geometry assets at build time | 0.30: all three derived GLBs validated zero errors/warnings, Apache-2 dev-only |
-| 16 | Basis Universal | Offline compressed texture pipeline | Queued |
+| 16 | Basis Universal | Offline compressed texture pipeline | 0.31: validated offline ETC1 texture blocks with ETC2 and fallback, Apache-2 dev-only |
 | 17 | Tween.js | Visual/state-independent transition interpolation | Queued |
 | 18 | fflate | Compressed optional save export | 0.30: compressed IndexedDB recovery copies, legacy text readable, MIT |
 | 19 | Tweakpane | Developer balancing and tuning controls | Queued |
@@ -41,17 +41,17 @@ Approved 27 December 2026. Use free licensed versions only. Each row is complete
 | 35 | Quaternius Animated Fish | Fishing | Queued |
 | 36 | Quaternius Ultimate Buildings | New exterior variety | Queued |
 | 37 | Quaternius Downtown City MegaKit | Urban district objects | Queued |
-| 38 | Quaternius Modular Men | Survivor mesh variety | Queued |
+| 38 | Quaternius Modular Men | Survivor mesh variety | 0.31: fitted near hero hoodie and local worker vest, CC0 |
 | 39 | KayKit Restaurant Bits | Diner props | Queued |
 | 40 | KayKit City Builder Bits | Street clutter | Queued |
-| 41 | MakeHuman | Realistic character proportion mesh exports | Queued |
-| 42 | EZ-Tree | Natural foliage meshes and LOD | Queued |
-| 43 | Sketchfab CC0 | Individually verified scanned prop | Queued |
-| 44 | Smithsonian Open Access | Individually verified CC0 scan | Queued |
-| 45 | CGBookcase | PBR surface material | Queued |
-| 46 | TextureCan | Weathered surface material | Queued |
-| 47 | 3DTextures | Additional surface material | Queued |
-| 48 | KayKit Forest Nature | Distant foliage/clutter | Queued |
+| 41 | MakeHuman | Realistic character proportion mesh exports | 0.31: near anatomical head/eyes on original rig, core asset CC0 |
+| 42 | EZ-Tree | Natural foliage meshes and LOD | 0.31: six optimized natural tree templates, MIT dev-only |
+| 43 | Sketchfab CC0 | Individually verified scanned prop | 0.31: Chester Telegraph Relay verified listing, direct creator data CC0 |
+| 44 | Smithsonian Open Access | Individually verified CC0 scan | 0.31: distinct Morse-Vail Telegraph Key CC0 scan |
+| 45 | CGBookcase | PBR surface material | 0.31: concrete wall material on existing concrete pads, CC0 |
+| 46 | TextureCan | Weathered surface material | 0.31: weathered brick surface on Fir St 17, CC0 |
+| 47 | 3DTextures | Additional surface material | 0.31: Wood Planks 012 surface on original floor planks, CC0 |
+| 48 | KayKit Forest Nature | Distant foliage/clutter | 0.31: selected grass and shrub mesh details, free CC0 |
 | 49 | Materialize | Offline texture material authoring | Queued |
 | 50 | GLSL Film Grain | Optional atmospheric grain, performance-tested | Queued |
 | 51 | InkJS | Persistent branching interactions | Queued |
@@ -75,4 +75,4 @@ Approved 27 December 2026. Use free licensed versions only. Each row is complete
 | 69 | GLSL FXAA | Mobile-friendly antialiasing | Queued |
 | 70 | Barlow Condensed | Readable consistent type | 0.30: local Latin 600 UI headings, OFL 1.1 |
 
-0.30: 14/70 integrated; 56 queued. Dev dependencies are not served or cached as runtime resources. Runtime licence notices in vendor/THIRD_PARTY_NOTICES.txt.
+0.31: 25/70 integrated; 45 queued. Dev dependencies are not served or cached as runtime resources. Runtime licence notices in vendor/THIRD_PARTY_NOTICES.txt.

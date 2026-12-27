@@ -1,0 +1,47 @@
+ABSENT forest clutter — provenance and offline regeneration
+
+KayKit: Forest Nature Pack version 1.0 FREE tier
+Created/distributed by Kay Lousberg, https://www.kaylousberg.com
+Official free archive: https://kaylousberg.itch.io/kaykit-forest
+Free upload id 13520330, 6,435,630 bytes, advertised Free (6.1 MB).
+Original archive SHA-256:
+2ee83e63bb7695f2d884ec27ddf6fce020789a452e7d5c5b0bbdfc4f6ea1fc8c
+
+Verified creator's itch.io listing and original archive License.txt.
+Licence: Creative Commons Zero (CC0) 1.0 Universal.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Selected OBJ meshes from this archive:
+  Bush_2_A_Color1.obj -> bushRound
+  Bush_1_B_Color1.obj -> bushPatch
+  Bush_4_D_Color1.obj -> bushThicket
+  Grass_1_A_Singlesided_Color1.obj -> grassTuft
+  Grass_2_B_Singlesided_Color1.obj -> grassCluster
+  Rock_1_A_Color1.obj -> stoneAngular
+  Rock_3_B_Color1.obj -> stoneRound
+  forest_texture.png -> sampled per-triangle RGB colours, not shipped as image.
+
+The conversion retains the source geometry, normalizes size/pivot to the
+ABSENT renderer and samples/grades the licensed original texture atlas into
+flat material colour. No original textures, source archives or paid assets
+included in the game bundle. Download the FREE archive via the creator's
+"No thanks, just take me to the downloads" option; do not buy Extra or Source.
+Build with Python and Pillow:
+  python extract-kayforest.py forest-free.zip kayforest-v1.js
+See source archive license declaration retained below.
+
+
+	KayKit : Forest Nature Pack (1.0)
+
+	Created/distributed by Kay Lousberg (www.kaylousberg.com)
+	Creation date: 29/04/2025 17:00
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+
+	Support me by crediting Kay Lousberg, www.kaylousberg.com (this is not mandatory, but would be appreciated)
+

@@ -1,0 +1,51 @@
+ABSENT — derived surface luminance maps
+=======================================
+Source materials all published under Creative Commons CC0 1.0 Universal,
+https://creativecommons.org/publicdomain/zero/1.0/
+Attribution is retained here as provenance even though CC0 does not require it.
+Only the grayscale-derived 64x64 or optional 128x128 maps are shipped; original
+1K source files and archives are not required at runtime.
+
+R — Asphalt012, ambientCG
+Asset page: https://ambientcg.com/a/Asphalt012
+License: https://docs.ambientcg.com/license/
+Official free 1K JPG archive: https://ambientcg.com/get?file=Asphalt012_1K-JPG.zip
+Archive member: Asphalt012_1K-JPG_Color.jpg (1024x1024)
+Archive SHA-256: c077e5d1b21a4333829bb655043ee6a45ddcf82fef850528f91f4305ac11193d
+Source map SHA-256: c7a142a1c12f517024d1b4c92472c700af86cfe3bfc12263c4260e414d4c2c59
+
+G — Concrete Wall 01, cgbookcase.com / Dorian Zgraggen
+Asset page: https://www.cgbookcase.com/textures/concrete-wall-01
+License statement: https://www.cgbookcase.com/textures?category=All
+Official free 1K BaseColor PNG, linked from the asset's available maps:
+https://cgbookcase.b-cdn.net/textures/thumbnails/ConcreteWall01_1K/ConcreteWall01_1K_BaseColor.png
+1024x1024 actual BaseColor image (not a preview render). The free 2K ZIP CDN
+was returning HTTP 403; this official 1K base-color endpoint worked.
+Source map SHA-256: 22159b92b434b7509c6dd48f1113bedf30cc9295c37681cac04504e99ba3bb80
+
+B — Red Brick Wall Partially Plastered (Bricks 0018), TextureCan
+Asset page: https://www.texturecan.com/details/187/
+License: https://www.texturecan.com/terms/
+Official free 1K archive: https://www.texturecan.com/downloads/bricks_0018/bricks_0018_1k_ez99Zt.zip
+Archive member: bricks_0018_color_1k.jpg (1024x1024)
+Archive SHA-256: b114a51f558c42b8a6d68d9a38bf332db9ba9e0ad7157779445fe77b51c9e872
+Source map SHA-256: d8085e326b4f181e63969a3eaa9ed5ec7cb31b8834ed4a9e6f629f7a318202b7
+
+A — Wood Planks 012, 3DTextures.me / Katsukagi
+Asset page: https://3dtextures.me/2019/07/05/wood-planks-012/
+License: https://3dtextures.me/about/
+Creator's official linked public Google Drive folder:
+https://drive.google.com/open?id=14_FDf7Zki7C_rAhRGwOwWSozKpq-FY_T
+File Wood_planks_012_basecolor.jpg (1024x1024) in that folder:
+https://drive.google.com/file/d/1FWWYqMwAY-p5LkG7YDR72T4pvpfWfjSn/view
+Original download: https://drive.usercontent.google.com/download?id=1FWWYqMwAY-p5LkG7YDR72T4pvpfWfjSn&export=download
+Source map SHA-256: 4c76b3b99d7a593a0d7a17313be2b2c993b908dc425241906cbcf91d202cc1b7
+
+Derivation: source maps verified by SHA-256, converted to Pillow RGB-to-L
+luminance grayscale, Lanczos downsampled, 1% percentile contrast stretch
+and recentered around 128. One RGBA map with channels in the order above.
+Reproducible script prepare-surface-atlas.py, Pillow 13.0.0.
+64px atlas raw SHA-256: 4cf0a9696dc8279a42c0cb3e5eb3cd10927e0856c80cebd8d08b93c3ee625ba9
+64px JS SHA-256: f98980420217ca304ad7eba77e2d933689a514e98e6774bb4c673bb1b38a1073
+128px atlas raw SHA-256: 8fb64f06a023d073228e4568440b26f2ce713abcaa8e75cf556cc6f70a03bc9f
+128px JS SHA-256: 0f36cbc24c04d42ec558565c255f026cf7e434c2200936f6110c1860648242dd

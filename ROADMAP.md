@@ -389,3 +389,8 @@ Begin the approved seventy-resource expansion, using small purpose-specific inte
 ## 0.30 · Kit and Signal
 
 Nine further source integrations: real fuzzy carried-item search, backwards-readable compressed local backups, asset simplification and GLB validation (build-time), selected Lucide and attributed Game-icons symbols, local Barlow Condensed UI heading font, CC0 Kenney selection sound, and one original nonmusical ZzFX-generated radio-static clip. No gameplay collision or source inventory ownership changes. Keep the older offline-cache bundles for existing installed copies.
+
+
+## 0.31 · Weathered World
+
+Eleven further approved sources applied in a cohesive art pass, with existing world geometry, animation rig, procedural PRNG draw order, saves and collision intact: four CC0 material textures in one map, detailed human heads and two fitted garments, naturalized trees and shrub ground cover, two distinct public-domain scans, and a hardware-compatible Basis texture path with the old fallback. Optimized and sparse assets preserve the same draw batching.

@@ -1,4 +1,4 @@
-# ABSENT 0.30 · Kit and Signal
+# ABSENT 0.31 · Weathered World
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -312,3 +312,12 @@ Search carried equipment by name, category or purpose from Inventory → Search 
 The UI uses a local Barlow Condensed weight, selected Lucide equipment symbols, and two attributed Game-icons.net resource symbols. Crafting and the radio dial have short local sound effects (CC0 Kenney selection sound and original nonmusical ZzFX static). No network playback or paid content. The optimized Kenney props cut 584 to 432 source triangles and compact vertex payload by 27%; the derived GLBs pass Khronos validation. [EXPANSION.md](EXPANSION.md) tracks 14/70 resources after this release.
 
 Developer asset build: `vendor/convert-props-optimized.mjs` uses the pinned official Kenney source radio.glb, rock.glb, pear.glb and Textures/colormap.png (see original PROP_ASSET_NOTICES and the script's SHA-256 checks). In a temporary folder install `@gltf-transform/core@4.5.1 meshoptimizer@1.3.0 gltf-validator@2.0.0-dev.3.10`, then run the script with source and output dirs. `vendor/MESH_PIPELINE_REPORT.json` records the actual results. UI asset builder accepts the Lucide 1.96.0 icons dir and the pinned Game-icons source SVGs; see UI_ASSET_NOTICES. Original ZzFX sound generation is reproducible via `vendor/build-radio-static.mjs`.
+
+
+## 0.31 · Weathered World
+
+Near the player, the original rig uses a detailed MakeHuman CC0 head and selected Quaternius CC0 clothing fitted to the existing animated bones. Original far silhouettes, costumes, movement, hitboxes and game state remain intact. EZ-Tree foliage and selected KayKit forest shrubs and grasses make exterior shapes more organic without altering saved procedural placement or collision. The original game renderer and distant geometry remain in place.
+
+Four licensed CC0 source surfaces from ambientCG, CGBookcase, TextureCan and 3DTextures provide a compact 16KB texture atlas for asphalt, concrete, brick and wooden floors. The texture path supports an offline Basis Universal-derived higher-resolution forest-floor texture on compatible ETC1/ETC2 devices, with the previous uncompressed texture as fallback. The relay gains two actual public-domain Smithsonian telegraph scans: the Morse-Vail key and the Chester relay listed CC0 on Sketchfab and directly obtained from the creator's public source data. See the source-specific vendor notices and reproduction files. These are visual-only changes, not new interactions or physical collision.
+
+[Expansion ledger](EXPANSION.md): 25 of 70 approved sources integrated, no paid additions. The game remains an original isometric/third-person survival game, not a photorealistic remake.

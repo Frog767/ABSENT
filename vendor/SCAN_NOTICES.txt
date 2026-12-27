@@ -1,0 +1,15 @@
+Smithsonian Open Access — Morse-Vail Telegraph Key (1844)
+Credit: National Museum of American History, Smithsonian Institution, acquisition from Western Union Telegraph Co. (EM.181411; EDAN nmah_1096762).
+Official object and public-domain model rights: https://3d.si.edu/object/3d/morse-vail-telegraph-key:ed99f44d-3c60-4111-b666-e2908e1b64ef
+The media-specific rights notice states: "This media is in the public domain (free of copyright restrictions)." It permits copying, modification and distribution. See https://3d.si.edu/collections/openaccesshighlights (CC0 Open Access).
+Original metadata: https://3d-api.si.edu/content/document/3d_package:ed99f44d-3c60-4111-b666-e2908e1b64ef/document.json
+Original GLB: https://3d-api.si.edu/content/document/3d_package:ed99f44d-3c60-4111-b666-e2908e1b64ef/morse-telegraph-key-20k-512-thumb.glb
+Source SHA256 e39db50286254c107aba8fd214a997f71895e75b615d3a2eb843dd34e6c759b7 ; 154864 bytes; 20000 triangles.
+Derived JSON SHA256 d5c971cb6d5819f35e417a0037651dff6afb2d1979d79b7056c9e3dac77802ac ; 22977 bytes; 344 vertices, 700 triangles.
+Conversion: decoded with glTF Transform 4.5.1/Draco 1.5.9 (build-time only), welded and reduced with Blender 4.3.2, sampled base-color texture into per-triangle RGB, rotated axes to game coordinate (x,z,h) and normalized longest span to 1 with min height 0. No external textures or libraries are required by the generated JSON, preserving offline operation. Mesh is a reduced derivative, not a full scientific archival scan.
+
+Chester Telegraph Relay (1860), Smithsonian National Museum of American History EM.335588.
+Creator-published CC0 on Sketchfab: https://sketchfab.com/3d-models/chester-telegraph-relay-1b464109b4df435a959fd2cae00da1e4
+Original rights: https://3d.si.edu/object/3d/chester-telegraph-relay:d44e9327-834b-47b7-aad6-6c416c9e1cbb
+Direct public creator-hosted source linked from model listing: https://3d-api.si.edu/content/document/3d_package:d44e9327-834b-47b7-aad6-6c416c9e1cbb/telegraph-relay-20k-512-thumb.glb
+Source SHA-256 189ce0ae7c24357f43844cfeb1270b6722795e0302bd245558461b380d0d6e42; derived JSON SHA-256 861dbb221cc31f0e3e9a7014fc58acfb93b3103f5e1c908ba379dfeeedf688c2; 319 vertices, 698 triangles. Honor official orientation metadata using converter. Both scans from the public creator-hosted source, no authentication bypass; reduced RGB face colors for local offline rendering. The Morse-Vail key also has a CC0 Sketchfab listing https://sketchfab.com/3d-models/morse-vail-telegraph-key-a5b108e3132d46b696c36310c2314ed8 .

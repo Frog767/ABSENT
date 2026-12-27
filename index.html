@@ -157,6 +157,13 @@
 <script src="vendor/game-libs-v6.js"></script>
 <script src="vendor/field-assets-v1.js"></script>
 <script src="vendor/props-v2.js"></script>
+<script src="vendor/modular-men-v1.js"></script>
+<script src="vendor/makehuman-head-v1.js"></script>
+<script src="vendor/surface-atlas-v1.js"></script>
+<script src="vendor/trees-v1.js"></script>
+<script src="vendor/kayforest-v1.js"></script>
+<script src="vendor/scan-props-v1.js"></script>
+<script src="vendor/ground-compressed-v1.js"></script>
 <script src="vendor/ui-assets-v1.js"></script>
 <script>
 'use strict'
@@ -164,20 +171,20 @@ const $=id=>document.getElementById(id),ui=$('ui'),W=$('world'),F=$('fx'),c=F.ge
 if(!gl){ui.innerHTML='<section class="panel">3D graphics unavailable. Open this file in a browser with WebGL enabled.</section>';throw Error('WebGL unavailable')}
 const prog=gl.createProgram()
 function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
-shader(gl.VERTEX_SHADER,`attribute vec3 pos,col;uniform vec4 cam,eye;uniform vec2 tilt;uniform float mirror,scenery;varying vec3 color,world;varying float depth;
+shader(gl.VERTEX_SHADER,`attribute vec3 pos,col;uniform vec4 cam,eye;uniform vec2 tilt;uniform float mirror,scenery;varying vec3 color,world;varying float depth,surfaceKind;
 void main(){
  vec2 d=scenery>2.5?pos.xy:pos.xy-cam.xy;float a=dot(d,vec2(eye.x,-eye.y)),b=dot(d,eye.yx);
  float h=mix(pos.z,.26-pos.z,mirror)-eye.z;
  float z=eye.w-b*tilt.x-h*tilt.y;
  float q=h*tilt.x-b*tilt.y;
- world=pos;color=col;depth=z;
+ world=pos;surfaceKind=floor(col.r/4.);color=vec3(col.r-4.*surfaceKind,col.gb);depth=z;
  if(eye.w>0.)gl_Position=vec4(a*cam.z,q*cam.w,z*1.004-.24,z);
  else gl_Position=vec4(a*cam.z,q*cam.w,z*.012,1.);
 }`)
 shader(gl.FRAGMENT_SHADER,`precision highp float;
-varying vec3 color,world;varying float depth;
+varying vec3 color,world;varying float depth,surfaceKind;
 uniform vec4 eye,cam;uniform vec2 pixels,hero,tilt;uniform float phase,scenery,dusk,mirror,wet,shower;
-uniform sampler2D reflection,groundTexture;
+uniform sampler2D reflection,groundTexture,surfaceAtlas;
 uniform vec2 feet[4];
 uniform vec4 sightline;
 uniform float porch;
@@ -218,6 +225,15 @@ void main(){
    float level=clamp(h*.047+n*.27,0.,1.);
    vec3 sunset=vec3(.99,.57,.34)*exp(-abs(h-5.)*.15)*(.27+.35*dusk)*smoothstep(-20.,25.,p.x);
    gl_FragColor=vec4(mix(mist,sky,level)+sunset*(1.-.57*shower)+(n-.5)*(.18+.08*shower),1.);return;
+ }
+ // Explicit surface tags are encoded above the normalized vertex red.
+ // Keep color tint, existing vertex stride and mesh layout.
+ // One repeating atlas, never applied to actors, glass or road markings.
+ if(surfaceKind>.5){
+  vec2 mapUV=surfaceKind>2.5&&surfaceKind<3.5?vec2(p.x+p.y,h)*.75:p*.55;
+  vec4 detail=texture2D(surfaceAtlas,mapUV);
+  float lum=surfaceKind<1.5?detail.r:surfaceKind<2.5?detail.g:surfaceKind<3.5?detail.b:detail.a;
+  base*=.65+.70*lum;
  }
  vec2 b=abs(p)-8.;
  float wall=max(abs(b.x),abs(b.y));
@@ -326,16 +342,41 @@ const groundTexture=gl.createTexture()
 gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,groundTexture)
 const groundPixels=new Uint8Array(4096)
 for(let i=0;i<groundPixels.length;i++)groundPixels[i]=parseInt(ABSENTArt.forestHex.slice(i*2,i*2+2),16)
-gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,64,64,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,groundPixels)
+// Basis Universal transcodes ETC1 blocks offline; ETC2 RGB8 is compatible.
+function uploadGroundCompressed(){
+ try{
+  if(typeof atob!=='function'||!ABSENTGroundCompressed)return null
+  const a=ABSENTGroundCompressed
+  const etc1=gl.getExtension('WEBGL_compressed_texture_etc1')
+  const etc2=etc1?null:gl.getExtension('WEBGL_compressed_texture_etc')
+  const format=etc1?.COMPRESSED_RGB_ETC1_WEBGL||etc2?.COMPRESSED_RGB8_ETC2
+  if(typeof format!=='number')return null
+  const blocks=Uint8Array.from(atob(a.etc1),c=>c.charCodeAt(0))
+  if(a.width!==128||a.height!==128||blocks.length!==8192)return null
+  gl.compressedTexImage2D(gl.TEXTURE_2D,0,format,a.width,a.height,0,blocks)
+  return gl.getError()===gl.NO_ERROR?(etc1?'ETC1':'ETC2'):null
+ }catch{return null}
+}
+const groundTextureMode=uploadGroundCompressed()||'LUMINANCE'
+if(groundTextureMode==='LUMINANCE')gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,64,64,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,groundPixels)
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)
-gl.uniform1i(loc('groundTexture'),1);gl.uniform1i(loc('reflection'),0);gl.activeTexture(gl.TEXTURE0)
+gl.uniform1i(loc('groundTexture'),1);gl.uniform1i(loc('reflection'),0)
+// A single power-of-two texture carries four independent grayscale maps.
+const surfaceAtlas=gl.createTexture(),surfaceSize=ABSENTMaterials.size
+const surfacePixels=new Uint8Array(surfaceSize*surfaceSize*4)
+for(let i=0;i<surfacePixels.length;i++)surfacePixels[i]=parseInt(ABSENTMaterials.rgbaHex.slice(i*2,i*2+2),16)
+gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,surfaceAtlas)
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,surfaceSize,surfaceSize,0,gl.RGBA,gl.UNSIGNED_BYTE,surfacePixels)
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)
+gl.generateMipmap(gl.TEXTURE_2D);gl.uniform1i(loc('surfaceAtlas'),2);gl.activeTexture(gl.TEXTURE0)
 let v=[],seed=3145,rand=()=>((seed=seed*16807%2147483647)/2147483647)
 // Reuse one tightly packed staging buffer while streaming static terrain.
 // Dynamic actors keep their editable vertex array for per-frame transforms.
 let terrain=new Float32Array(131072),cursor=-1
-function tri(a,b,d,k,f=1){
- const red=(k>>16)*f/255,green=((k>>8)&255)*f/255,blue=(k&255)*f/255
+function tri(a,b,d,k,f=1,material=0){
+ const red=(k>>16)*f/255+4*material,green=((k>>8)&255)*f/255,blue=(k&255)*f/255
  if(cursor<0){
   v.push(a[0],a[1],a[2],red,green,blue,b[0],b[1],b[2],red,green,blue,d[0],d[1],d[2],red,green,blue)
   return
@@ -350,15 +391,19 @@ function tri(a,b,d,k,f=1){
   terrain[cursor++]=red;terrain[cursor++]=green;terrain[cursor++]=blue
  }
 }
-function quad(a,b,d,e,k,f){tri(a,b,d,k,f);tri(a,d,e,k,f)}
+function quad(a,b,d,e,k,f,material=0){tri(a,b,d,k,f,material);tri(a,d,e,k,f,material)}
 function importedProp(name,x,z,y,size,angle=0){
- const data=ABSENTProps[name]
+ const data=ABSENTProps[name]||ABSENTScans[name]||ABSENTForest[name]
  const pts=ABSENTLib.modelVertices(data.v,x,z,y,size,angle)
  for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],c,.88)
 }
-function box(x,z,y,w,l,h,k){
+function importedTree(name,x,z,h,angle=0){
+ const model=ABSENTTrees[name],pts=ABSENTLib.modelVertices(model.v,x,z,0,h,angle)
+ for(const [i,j,k,c] of model.f)tri(pts[i],pts[j],pts[k],c)
+}
+function box(x,z,y,w,l,h,k,material=0){
 let A=[x-w/2,z-l/2,y],B=[x+w/2,z-l/2,y],D=[x+w/2,z+l/2,y],E=[x-w/2,z+l/2,y],up=p=>[p[0],p[1],p[2]+h],a=up(A),b=up(B),d=up(D),e=up(E)
-quad(a,b,d,e,k);if(h){quad(A,B,b,a,k,.67);quad(A,E,e,a,k,.72);quad(A,B,D,E,k,.4);quad(E,D,d,e,k,.81);quad(B,D,d,b,k,.61)}
+quad(a,b,d,e,k,1,material);if(h){quad(A,B,b,a,k,.67,material);quad(A,E,e,a,k,.72,material);quad(A,B,D,E,k,.4,material);quad(E,D,d,e,k,.81,material);quad(B,D,d,b,k,.61,material)}
 }
 function cone(x,z,y,r,h,k,n=8){let at=i=>[x+r*Math.cos(i*6.283185/n),z+r*Math.sin(i*6.283185/n),y];for(let i=0;i<n;i++)tri(at(i),at(i+1),[x,z,y+h],k,.72+.21*Math.sin((i+.5)*6.28/n))}
 function beam(a,b,w,k){for(let i=0;i<3;i++){let f=(p,s)=>p.map((q,j)=>q+(i==j?s*w:0));quad(f(a,-1),f(b,-1),f(b,1),f(a,1),k)}}
@@ -381,10 +426,14 @@ for(let j=0;j<64;j++){
 }
 const heavens=mesh()
 box(0,0,-.1,64,64,.09,0x374b43)
-for(let i=0;i<4200;i++){let x=rand()*62-31,z=rand()*62-31;box(x,z,0,rand()*.55,rand()*.3,rand()*.09,rand()<.5?0x49594a:0x243f38)}
+for(let i=0;i<4200;i++){
+ let x=rand()*62-31,z=rand()*62-31,w=rand()*.55,l=rand()*.3,h=rand()*.09,c=rand()<.5?0x49594a:0x243f38
+ if(i%89===0&&Math.max(Math.abs(x),Math.abs(z))>16&&Math.min(Math.abs(x),Math.abs(z))>4)importedProp(i%178?'grassTuft':'bushRound',x,z,0,.4+w,i*2.39996)
+ else box(x,z,0,w,l,h,c)
+}
 for(let t=0;t<2;t++){
-let slab=(x,z,y,w,l,k)=>t?box(z,x,y,l,w,0,k):box(x,z,y,w,l,0,k)
-slab(0,0,.11,7.6,65,0x717874);slab(0,0,.12,6,65,0x353e43)
+let slab=(x,z,y,w,l,k,material=0)=>t?box(z,x,y,l,w,0,k,material):box(x,z,y,w,l,0,k,material)
+slab(0,0,.11,7.6,65,0x717874);slab(0,0,.12,6,65,0x353e43,1)
 for(let i=-30;i<31;i++){if(Math.abs(i)>3){for(let a of [-1,1]){slab(a*2.79,i,.13,.047,.94,0x9daba4);slab(a*.09,i,.13,.054,.94,0xce9c58);slab(a*3.41,i,.116,.74,.96,0x656c68)}}
 for(let j=0;j<8;j++)slab(rand()*5.5-2.75,i+rand(),.125,.05+rand()*.4,.02+rand()*.12,rand()<.5?0x465257:0x303a3d)}
 for(let a of [-1,1])for(let j=-2;j<3;j++)slab(j*.85,3.65*a,.14,.4,1,0xa1aba3)
@@ -397,7 +446,8 @@ for(let i=0;i<435;i++){
  if(Math.max(Math.abs(x),Math.abs(z))<15.65||Math.min(Math.abs(x),Math.abs(z))<3.8||x>12&&Math.abs(z)<12)continue
  let h=3.6+rand()*8
  cylinder(x,z,0,.14,h*.86,0x4c3930,6,.05)
- if(rand()<.78){
+ const isPine=rand()<.78
+ if(isPine){
  for(let j=0;j<6;j++){
   let r=h*(.21-j*.027),y=h*(.18+j*.125)
   let k=[0x132d29,0x18382f,0x244538,0x305443,0x395c4b,0x486453][j]
@@ -414,6 +464,11 @@ for(let i=0;i<435;i++){
  beam([x,z,h*.38],[l,m,y],.055,0x4a3529)
  cone(l,m,y,h*.16,h*.165,j%2?0x996536:0xaa4f23,7);cone(l,m,y,h*.16,-h*.126,0x76442a,7)
  }}
+ if(!(x< -14.5&&Math.abs(z)<14.6)&&(i%13===0||i%4===0)){
+  v.length=treeStart
+  const kind=isPine?'pine':'oak',name=i%13===0?kind+(i%2?'A':'B'):kind+'Far'
+  importedTree(name,x,z,h,i*2.39996)
+ }
  if(x< -14.5&&Math.abs(z)<14.6)firTrees.push(...v.splice(treeStart))
 }
 for(let [x,z] of [[-3.5,-4],[3.5,4],[-3.5,12],[3.5,-12]]){
@@ -421,7 +476,7 @@ box(x,z,.1,.11,.11,4.4,0x233538);box(x-Math.sign(x)*.6,z,4.44,1.3,.1,.12,0x38444
 for(let x=-24;x<=24;x+=12){box(x,-13,0,.18,.18,6,0x463c31);box(x,-13,5.6,.16,2.2,.13,0x40332e);for(let z of [-13.9,-12.1])for(let j=0;j<12;j++){let p=j=>[x+j,z,5.7-.62*Math.sin(j*Math.PI/12)];beam(p(j),p(j+1),.026,0x202929)}}
 function car(x,z,k){box(x,z,.22,1.85,3.9,.65,k);box(x,z-.18,.85,1.62,2.27,.62,0x23343b);box(x,z-.18,1.46,1.73,2.35,.11,k);for(let i of [-1,1]){for(let j of [-1,1]){box(x+.84*i,z+j*1.25,.12,.3,.62,.56,0x1c2425);box(x+i*.79,z-.18+j*1.09,.86,.1,.1,.65,k)}box(x+i*.63,z+1.96,.6,.37,.05,.2,0xf1c985)}box(x,z+1.97,.3,1.8,.09,.11,0x889090)}
 car(-1.55,-12,0x914d38);car(1.65,12,0x748b8a)
-for(let [x,z] of sites){box(x,z,.1,8.6,8.6,.08,0x686f69);box(x,z,.18,6,6,.03,0x9a8b76);for(let i=-2;i<3;i++){box(x+i,z,.214,.02,6,0,0x60594c);box(x,z+i,.214,6,.02,0,0x60594c)}
+for(let [x,z] of sites){box(x,z,.1,8.6,8.6,.08,0x686f69,2);box(x,z,.18,6,6,.03,0x9a8b76);for(let i=-2;i<3;i++){box(x+i,z,.214,.02,6,0,0x60594c);box(x,z+i,.214,6,.02,0,0x60594c)}
 box(x,z-2.8,.2,6,.22,2.3,0x8c988b);box(x-2.8,z,.2,.22,6,2.3,0x70827a);box(x,z-2,.2,4,.7,.91,0x5f4536);box(x,z-2,1.1,4.2,.85,.12,0xd2b891);box(x+1,z-2,1.22,.65,.4,.5,0x243536);box(x+1,z-1.78,1.4,.36,.04,.15,0xffbc66)}
 for(let j of [-1,1]){box(8+j*.87,5,0,.13,.14,10,0x485959);for(let i=3;i<10;i+=2)beam([8+j*.87,5,i],[8-j*.87,5,i+2],.06,0x83483d)}
 box(8,5,10,.12,.14,2,0xd9c6ac);box(8,5,12,.2,.2,.22,0xff3827)
@@ -446,6 +501,8 @@ if(n==='DINER'){
  for(let i of [-1,1]){B(i*2,.8,.23,1.17,2.34,.51,0x658d8e);B(i*2,.8,.74,1.23,2.32,.22,0xcdded6);B(i*2,.02,.96,.88,.57,.12,0xffffff)}
  B(0,-2.54,1.31,.25,.09,.85,0xac3a33);B(0,-2.54,1.62,.8,.09,.25,0xac3a33)
 }else{
+ importedProp('telegraph',x+.15,z-2,1.22,.43,0)
+ importedProp('chesterRelay',x-.55,z-2,1.22,.48,0)
  for(let i of [-1,1]){B(i*2.16,.45,.23,.93,1.62,1.89,0x38434c);for(let j=0;j<6;j++){B(i*2.16,1.29,.52+j*.25,.8,.08,.12,0x1b2323);B(i*2.33,1.34,.52+j*.25,.12,.05,.06,j%2?0xf2bf51:0x64ccb8)}}
 }}
 // Grass along the shoulder, fence posts and fallen leaves
@@ -972,7 +1029,7 @@ function linesFor(t,s){
  }
 }
 let paintAfter=0
-function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.30 · KIT AND SIGNAL<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.31 · WEATHERED WORLD<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1542,9 +1599,35 @@ function costume(k,hero,sick,variant,far){
  }
  // Pelvis, chest, collar and neck
  loft(0,0,[[-.105,.01,.01],[-.085,.18,.12],[.02,.21,.155],[.115,.184,.133]],pants)
- loft(0,0,[[.004,.205,.16],[.035,.224,.169],[.074,.207,.154,0,0,.18,-.119],[.157,.19,.142,0,0,.6,-.04],[.013,.205,.152,0,1],[.113,.234,.17,-.01,1],[.211,.248,.148,0,1],[.25,.194,.121,0,1],[.29,.09,.092,0,1]],k)
+ // Selected CC0 modular clothing occupies the existing two-bone torso.
+ // Near hero keeps their original palette; local male survivors wear a worn work vest.
+ const garment=!far&&(hero?'hoodie':!sick&&k===0x8a7557?'worker':null)
+ if(garment){
+  const data=ABSENTClothes[garment],base=points.length
+  const palette=garment==='hoodie'?[k]:[0xb59a5d,0xb06d4f,0x938a72]
+  for(const [b,u,w,h,t,dz,shade,mat] of data.v){
+   const c=palette[mat]
+   points.push([b,u,w,h,t,dz,(c>>16)*shade/255,((c>>8)&255)*shade/255,(c&255)*shade/255])
+  }
+  for(const n of data.i)indices.push(base+n)
+ }else loft(0,0,[[.004,.205,.16],[.035,.224,.169],[.074,.207,.154,0,0,.18,-.119],[.157,.19,.142,0,0,.6,-.04],[.013,.205,.152,0,1],[.113,.234,.17,-.01,1],[.211,.248,.148,0,1],[.25,.194,.121,0,1],[.29,.09,.092,0,1]],k)
+
  loft(1,0,[[.235,.128,.12],[.261,.127,.124],[.31,.094,.094],[.32,.069,.069]],hero?0x4f3924:k)
  loft(2,0,[[-.065,.071,.07],[.065,.075,.075]],skin)
+ // The official MakeHuman core asset is decimated into the original skull
+ // coordinate frame. Keep the far mesh, original skeleton, clothes and props.
+ if(!far){
+  const start=points.length
+  const hair=sick?0x362d28:0x3e2c20
+  const palette=[skin,hair,sick?0x827562:variant===1?0x824c3d:0xa66b59,
+    sick?0xe3ca89:0xcfcabe,sick?0x8e865f:0x5d786b,0x252628]
+  for(const [u,w,h,shade,mat] of ABSENTHuman.v){
+   const c=palette[mat]
+   points.push([2,u,w,h,0,0,(c>>16)*shade/255,((c>>8)&255)*shade/255,(c&255)*shade/255])
+  }
+  for(const i of ABSENTHuman.i)indices.push(start+i)
+  patch(1,0,-.172,.098,.018,.013,.266,dark)
+ }else{
  // Jaw, cheeks, temples, crown
  loft(2,0,[[.013,.046,.07,-.048],[.047,.086,.098,-.034],[.122,.114,.123,-.014],[.197,.111,.128],[.255,.098,.095],[.294,.029,.024]],skin)
  loft(2,0,[[.162,.113,.111,.026],[.22,.12,.134,.006],[.269,.104,.113,.01],[.301,.061,.078],[.31,0,0]],sick?0x362d28:0x3e2c20)
@@ -1556,7 +1639,7 @@ function costume(k,hero,sick,variant,far){
   }
   patch(2,0,-.14,.11,.026,.033,.044,skin)
   patch(2,0,-.133,.067,.058,.014,.009,0x633a34)
-  patch(1,0,-.172,.098,.018,.013,.266,dark)
+ }
  }
  for(let j of [-1,1]){
   let leg=j<0?3:6,arm=j<0?9:11
@@ -2101,8 +2184,8 @@ function buildCell(i,j){
  for(let q=0;q<4;q++)importedProp('rock',X+(q%2?1:-1)*(13+q*3),Z+(q<2?1:-1)*(11+q*2),.03,.3+q*.06,q)
  for(let t=0;t<2;t++){
  let main=(t?j:i)%4===0
- let slab=(a,b,y,w,h,k)=>t?box(X+b,Z+a,y,h,w,0,k):box(X+a,Z+b,y,w,h,0,k)
- slab(0,0,main?.119:.074,main?6:2.9,64,main?0x343737:0x645340)
+ let slab=(a,b,y,w,h,k,material=0)=>t?box(X+b,Z+a,y,h,w,0,k,material):box(X+a,Z+b,y,w,h,0,k,material)
+ slab(0,0,main?.119:.074,main?6:2.9,64,main?0x343737:0x645340,main?1:0)
  if(main)for(let d=-31;d<32;d+=4){slab(0,d,.123,.09,2,0xb09651);for(let a of [-1,1])slab(a*2.8,d,.124,.068,4,0x827f6e)}
  for(let q=0;q<45;q++)slab(rand()*2-1,rand()*64-32,main?.125:.078,.14,.35,main?0x484642:0x443936)
  }
@@ -2110,13 +2193,17 @@ function buildCell(i,j){
  let a=X+rand()*62-31,b=Z+rand()*62-31
  if(Math.abs(a-X)<4||Math.abs(b-Z)<4||Math.hypot(a-x,b-z)<8)continue
  let h=3+rand()*11
- cylinder(a,b,0,.23,h*.72,0x463931,5,.09);hard(a,b,.39,.39)
- for(let m=0;m<3;m++)cone(a,b,h*(.19+m*.2),h*(.27-m*.05),h*.48,[0x152521,0x223027,0x354033][m],7)
+ hard(a,b,.39,.39)
+ if(n%9===0&&h>=6.5)importedTree('pineFar',a,b,h,n*2.39996)
+ else{cylinder(a,b,0,.23,h*.72,0x463931,5,.09);for(let m=0;m<3;m++)cone(a,b,h*(.19+m*.2),h*(.27-m*.05),h*.48,[0x152521,0x223027,0x354033][m],7)}
  }
  for(let n=0;n<340;n++){
  let a=X+rand()*64-32,b=Z+rand()*64-32
  if(Math.min(Math.abs(a-X),Math.abs(b-Z))<3.2)continue
- cone(a,b,-.04,rand()*.75,.1+rand()*.55,rand()<.5?0x47513c:0x272f24,4)
+ const r=rand()*.75,h=.1+rand()*.55,k=rand()<.5?0x47513c:0x272f24
+ if(n%47===0)importedProp(n%94?'bushThicket':'bushRound',a,b,-.04,.45+r,n*2.39996)
+ else if(n%19===0)importedProp(n%38?'grassTuft':'grassCluster',a,b,-.04,h,n*2.39996)
+ else cone(a,b,-.04,r,h,k,4)
  }
  let side=Math.sign(x-X)
  for(let n=-2;n<=2;n++){
@@ -2141,8 +2228,9 @@ function buildCell(i,j){
  box(x,z,.015,10,8,.085,0x544e41)
  for(let n=0;n<18;n++){
  let a=x+side*(6+rand()*7),b=z-5+rand()*18,h=6+rand()*11
- cylinder(a,b,0,.18,h*.8,0x4f4030,6,.07);hard(a,b,.3,.3)
- for(let k=0;k<5;k++)cone(a,b,h*(.16+k*.135),h*(.24-k*.026),h*.42,0x172b24+k*0x060606,8)
+ hard(a,b,.3,.3)
+ if(n%6===0)importedTree(n%2?'pineA':'pineB',a,b,h,n*2.39996)
+ else{cylinder(a,b,0,.18,h*.8,0x4f4030,6,.07);for(let k=0;k<5;k++)cone(a,b,h*(.16+k*.135),h*(.24-k*.026),h*.42,0x172b24+k*0x060606,8)}
  }
  for(let n=-3;n<4;n++){
  let a=x+side*4.25,b=z+n*1.75
@@ -3723,28 +3811,28 @@ function firSurface(h,s,i){
 }
 function firModel(h,s,cut){
  cursor=0
- const B=(x,z,y,w,d,l,k)=>box(x-22,h.z+z*h.dir,y,w,d,l,k)
- const wall=h.paint,trim=h.trim,wood=0x77503a,dark=0x29292a
+ const B=(x,z,y,w,d,l,k,material=0)=>box(x-22,h.z+z*h.dir,y,w,d,l,k,material)
+ const wall=h.paint,trim=h.trim,wood=0x77503a,dark=0x29292a,wallMaterial=h.id===1?3:0
  B(0,0,.01,8.18,7.18,.14,0x524d43)
- for(let j=0;j<14;j++)for(const a of [-1,1])B(a*2,j*.49-3.18,.15,3.97,.481,.019,a<0?(j%2?0x978f77:0x8d886c):(j%2?0x825c42:0x906b4a))
+ for(let j=0;j<14;j++)for(const a of [-1,1])B(a*2,j*.49-3.18,.15,3.97,.481,.019,a<0?(j%2?0x978f77:0x8d886c):(j%2?0x825c42:0x906b4a),a>0?4:0)
  B(2,3.96,.095,2.7,1.32,.09,wood)
  for(let j=0;j<6;j++)B(2,3.43+j*.21,.19,2.72,.199,.036,0xae8660)
  B(2,3.8,.23,1.28,.59,.016,0x483731)
  for(let a of [-1,1]){
-  B(4*a,0,.16,.18,7.13,cut?.43:2.7,wall)
+  B(4*a,0,.16,.18,7.13,cut?.43:2.7,wall,wallMaterial)
   B(0,2.33*a,.16,.13,2.38,cut?.69:2.7,0xb3926b)
   B(0,1.17*a,.16,.18,.15,cut?.81:2.7,wood)
  }
- B(0,-3.5,.16,8,.17,cut?.65:2.7,wall)
- for(const [x,w] of [[-3.51,1.03],[0,2],[3.51,1.03]])B(x,3.5,.16,w,.16,cut?.46:2.7,wall)
+ B(0,-3.5,.16,8,.17,cut?.65:2.7,wall,wallMaterial)
+ for(const [x,w] of [[-3.51,1.03],[0,2],[3.51,1.03]])B(x,3.5,.16,w,.16,cut?.46:2.7,wall,wallMaterial)
  for(const slot of ['door','window']){
   const x=slot==='door'?2:-2
-  if(!cut)B(x,3.5,2.4,2,.18,.46,wall)
+  if(!cut)B(x,3.5,2.4,2,.18,.46,wall,wallMaterial)
   for(const a of [-1,1])B(x+a,3.51,.16,.12,.24,cut?.65:2.3,trim)
   if(!cut)B(x,3.52,2.38,2.14,.25,.14,trim)
   if(!s[slot]){
    if(slot==='window'){
-    B(x,3.5,.16,1.9,.15,.75,wall)
+    B(x,3.5,.16,1.9,.15,.75,wall,wallMaterial)
     B(x,3.5,.91,2.12,.26,.09,trim)
     if(!cut){
      B(x,3.5,1,1.93,.065,1.37,0x324654)

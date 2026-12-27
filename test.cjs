@@ -10,6 +10,13 @@ vm.createContext(ctx)
 vm.runInContext(fs.readFileSync('vendor/game-libs-v6.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/field-assets-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/props-v2.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/trees-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/kayforest-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/scan-props-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/ground-compressed-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/makehuman-head-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/modular-men-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/surface-atlas-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/ui-assets-v1.js','utf8'),ctx)
 vm.runInContext(src,ctx)
 function run(s){return vm.runInContext(s,ctx)}
@@ -2441,3 +2448,25 @@ run(`{
  menu()
 }`)
 console.log('Field Tools: new world seed and saved visitor rotation preserved')
+
+run(`{
+ if(ABSENTMaterials.size!==64||surfacePixels.length!==64*64*4)throw Error('surface atlas size')
+ for(let kind=1;kind<=4;kind++){
+  let mean=0,count=0,seen=new Set
+  for(let i=kind-1;i<surfacePixels.length;i+=4){mean+=surfacePixels[i];count++;seen.add(surfacePixels[i])}
+  if(Math.abs(mean/count-128)>1||seen.size<12)throw Error('surface atlas channel '+kind)
+  const old=v.slice();v.length=0
+  box(0,0,0,1,1,1,0x886644,kind)
+  for(let j=3;j<v.length;j+=6)if(Math.floor(v[j]/4)!==kind)throw Error('missing surface tag')
+  v.length=0;v.push(...old)
+ }
+}`)
+console.log('Surface Atlas: four licensed map channels, dimensions and material tags passed')
+
+run(`{
+ if(ABSENTGroundCompressed.width!==128||ABSENTGroundCompressed.height!==128||groundTextureMode!=='LUMINANCE')throw Error('ground fallback')
+ if(ABSENTHuman.v.length!==335||ABSENTHuman.i.length!==1917||ABSENTHuman.v.flat().some(n=>!Number.isFinite(n)))throw Error('anatomical head')
+ for(const d of Object.values(ABSENTClothes))if(d.v.flat().some(n=>!Number.isFinite(n))||d.i.some(i=>i>=d.v.length))throw Error('clothing index')
+ for(const d of [...Object.values(ABSENTTrees),...Object.values(ABSENTForest),...Object.values(ABSENTScans)])if(d.v.flat().some(n=>!Number.isFinite(n))||d.f.some(f=>f.slice(0,3).some(i=>i>=d.v.length)))throw Error('visual geometry index')
+}`)
+console.log('Weathered World: surface tags, finite head and clothes, tree/scan geometry and ground fallback passed')

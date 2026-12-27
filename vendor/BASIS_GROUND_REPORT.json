@@ -1,0 +1,22 @@
+{
+  "source": "https://polyhaven.com/a/forest_floor",
+  "sourceSHA256": "f12e5adea1741f9eb7a528bfc621f8267885b9530b74c3a8afdb823899bdbf0b",
+  "license": "CC0-1.0",
+  "tool": "Basis Universal v1.13 (Apache-2.0, official release)",
+  "toolSHA256": "38bb270382d4925317d7fc9b2445a93282e076ac7914ed499e75d6614add80e4",
+  "pillow": "13.0.0",
+  "width": 128,
+  "height": 128,
+  "basisValidated": true,
+  "basisBytes": 5390,
+  "basisSHA256": "fab0abe48bb8d3ccbbb3b12a5e850e27a8f1a38c8e7291b421a54e9cec5f7b58",
+  "gpuBlockFormat": "ETC1 RGB (ETC2 RGB8 backward compatible)",
+  "gpuBytes": 8192,
+  "gpuSHA256": "90748c4e0f7e63e9e490a4715a4f418207e8cd9b29fbe5506bcc7b59c9127216",
+  "uncompressedLuminanceBytes": 16384,
+  "uncompressedRGBBytes": 49152,
+  "MAE": 3.814208984375,
+  "RMSE": 4.975378832938252,
+  "PSNRdB": 34.194280524970274,
+  "shippedJSSHA256": "8f1a914e99be7e746113c6baf11ac5cc2d3d1467126f46d3ffb1fe5897280bd4"
+}
