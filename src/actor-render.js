@@ -3,11 +3,12 @@
 function countyHeroDetail(hero,far){return !!hero&&!far&&isCountySandbox()}
 function costume(k,hero,sick,variant,far){
  const detail=countyHeroDetail(hero,far),points=[],indices=[],sides=far?6:detail?14:10,wear=hero?heroVisualWear():{wet:0,back:0,feet:0},wrap=hero?heroWrapMask():0
- if(hero)k=visualTint(k,wear.wet,true)
+ const grime=hero?heroGrimeTier():0
+ if(hero)k=grimeTint(visualTint(k,wear.wet,true),grime)
  // Distinct former occupations without changing rigs, collision or behaviour.
  if(sick)k=[0x795044,0x646d51,0x5e7e7d,0x675e50][variant]??k
  const appearance=hero?heroAppearance():null,skin=sick?0xa0a18c:hero?heroComplexions[appearance.complexion]:variant===1?0x9b6348:0xd4a180, dark=0x29292a
- const pants=sick?[0x4a3f3a,0x394344,0x485e62,0x413d38][variant]:hero?0x3a4545:0x383a42
+ const pants=sick?[0x4a3f3a,0x394344,0x485e62,0x413d38][variant]:hero?grimeTint(0x3a4545,grime):0x383a42
  // Each ring is [height,width,depth,back offset,bone,amount from next bone,next bone height,colour].
  function loft(id,x,rows,color,n=sides){
   let prev=-1
@@ -91,7 +92,7 @@ function costume(k,hero,sick,variant,far){
  for(let j of [-1,1]){
   let leg=j<0?3:6,arm=j<0?9:11
   loft(leg,0,[[.061,.074,.084],[0,.11,.121],[-.14,.108,.112],[-.31,.093,.097],[-.386,.087,.09,0,leg,.42,.024],[-.038,.083,.086,0,leg+1],[-.14,.085,.087,.013,leg+1],[-.298,.061,.066,0,leg+1],[-.33,.073,.075,0,leg+1],[-.392,.059,.067,0,leg+1]],pants)
-  loft(leg+2,0,[[.101,.071,.077],[.013,.081,.095],[-.045,.086,.15,-.046],[-.082,.086,.157,-.056],[-.105,.089,.155,-.056,leg+2,0,0,0x171718],[-.112,0,0]],0x493a2f)
+  loft(leg+2,0,[[.101,.071,.077],[.013,.081,.095],[-.045,.086,.15,-.046],[-.082,.086,.157,-.056],[-.105,.089,.155,-.056,leg+2,0,0,0x171718],[-.112,0,0 ]],hero?grimeTint(0x493a2f,grime):0x493a2f)
   if(!far){patch(leg,.094*j,0,-.19,.055,.139,.145,0x454d48);patch(leg,.097*j,0,-.128,.059,.151,.038,0x576057)}
   let sleeve=sick&&(j>0||variant===2)?skin:k
   const armRows=[[.103,0,0],[.074,.075,.073],[.018,.103,.11],[-.063,.096,.101],...(detail?[[-.125,.092,.091]]:[]),[-.198,.083,.079],...(detail?[[-.234,.080,.077]]:[]),[-.27,.077,.075,0,arm,.45,.025],[-.032,.079,.083,0,arm+1,0,0,sleeve],[-.127,.072,.071,0,arm+1,0,0,sleeve],...(detail?[[-.180,.063,.064,0,arm+1,0,0,sleeve]]:[]),[-.235,.052,.054,0,arm+1,0,0,sleeve],[-.26,.059,.062,0,arm+1,0,0,dark],[-.292,.046,.051,0,arm+1,0,0,dark]]
@@ -344,7 +345,7 @@ function person([x,z],k,m,walker=false,angle=0,hero=false,stun=0,foe=null,localS
  if(!hero&&(distTo>24||!visible(x,z,2.5)))return
  if(hero&&worn('Torso'))k=0x587674
  const wear=hero?heroVisualWear():null
- const outfit=hero&&g.free?[worn('Back')?.type,!!worn('Head'),worn('Feet')?.type,wear.wet,wear.back,wear.feet,heroWrapMask()].join(':'):''
+ const outfit=hero&&g.free?[worn('Back')?.type,!!worn('Head'),worn('Feet')?.type,wear.wet,wear.back,wear.feet,heroWrapMask(),heroGrimeTier()].join(':'):''
  const far=distTo>8,id=foe?.id||0,appearance=hero?heroAppearance():null,key=[k,hero,walker,id,far,outfit,appearance?.complexion,appearance?.headwear,countyHeroDetail(hero,far)].join('/')
  if(!bodies.has(key)){
   if(hero&&heroBodyKeys.size>=36){const oldest=heroBodyKeys.values().next().value;heroBodyKeys.delete(oldest);bodies.delete(oldest)}

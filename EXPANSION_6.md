@@ -633,6 +633,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 | 445 | Actual near full-quality outdoor county hero posed mesh area-weighted directional lighting in original color stream, preserves geometry, palette, indoor/far/NPC/reduced/legacy and no new draws | `src/actor-render.js` | Native exact position/color scope and actual mobile close avatar scene | Original native rendering, 2.36 |
 
+| 446 | Actual bounded county survivor grime derived from actual wet natural-ground movement and physical corpse search/drag, persisted and reset on succession | `src/game-core.js`, `src/survival-clock.js` | Native exact and actual mobile movement/handling | Original native implementation, 2.37 |
+| 447 | Actual local personal care wash uses one carried clean bottle and ten elapsed minutes, removing up to 40 grime, timed preview and stale danger guards | `src/game-core.js` | Native conservation and actual mobile care/reload | Original native implementation, 2.37 |
+| 448 | Actual saved grime tiers tint the existing selected hero clothing and boots, unchanged geometry/pose, exact cache separation and legacy defaults | `src/actor-render.js` | Native vertex palettes and actual mobile appearance | Original native rendering, 2.37 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

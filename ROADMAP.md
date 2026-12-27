@@ -1402,3 +1402,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.36 Field Light
 - [x] Actual near outdoor hero posed-mesh smooth directional lighting in original vertex color stream.
+
+### 2.37 Field Grime
+- [x] Actual persistent county grime from physical wet ground and body handling.
+- [x] Actual finite local clothing wash with real time/needs.
+- [x] Actual grime tint tiers on current survivor clothing, independent of equipment geometry.

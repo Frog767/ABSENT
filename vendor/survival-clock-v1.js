@@ -165,6 +165,7 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
   const sheltered=!exposedRoute&&weatherSheltered(),oilskin=!!worn('Torso')?.left,cap=worn('Head')?.type==='hat'
   if(isCountySandbox())b.coldStrain=thermalAfter(b.coldStrain,b.wetness,b.minutes,end,sheltered,cap,oilskin,resting,dryRate,sheltered?shelterHeatUntil(b):0)
   b.wetness=wetnessAfter(b.wetness,b.minutes,end,sheltered,oilskin,dryRate)
+  countyMudStep(b,minutes,effort,walkingTime,resting,exposedRoute)
  }
  if(minutes>0&&b.coldReserve)coldStorageStep(b,b.minutes,end)
  if(minutes>0&&b.cellarShelf)cellarShelfStep(b,b.minutes,end)
@@ -220,5 +221,5 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
  }
 }
 
-const ABSENT_SURVIVAL_BUILD="2360-1"
+const ABSENT_SURVIVAL_BUILD="2370-1"
 //# sourceMappingURL=../tools/toolchain/survival-clock-v1.js.map

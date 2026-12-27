@@ -1,4 +1,4 @@
-# ABSENT 2.36 · Field Light
+# ABSENT 2.37 · Field Grime
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1280,3 +1280,9 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.36 · Field Light
 
 - The full-quality nearby county survivor now receives a restrained outdoor directional light from area-weighted normals on the actual posed mesh. Rounded limbs and the pack are shaded coherently as the character turns; the original jacket color, geometry, pose, collision and saved appearance remain unchanged. Reduced graphics, far/NPC/legacy and roofed interiors retain earlier rendering. No extra draw calls or GPU vertex attributes.
+
+## 2.37 · Field Grime
+
+- Actual county survivor grime accumulates gradually from wet natural-ground walking and successful physical body search/drag, never from dry pavement or reading a menu. It is saved per survivor and resets on succession. No illness or medical claim.
+- Pack → Condition → Personal care offers an explicit local wash using one carried clean bottle and ten real game minutes; it removes up to 40 grime with exact needs preview and stale/danger/remote checks.
+- Actual visible clothing and boots gain bounded dirt tint tiers from the saved grime state, preserving the selected palette and original pose geometry.

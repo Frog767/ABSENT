@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2360-1'
+const ABSENT_BUILD_ID='2370-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1437,7 +1437,7 @@ const baseLayout={shell:'base-shell',tabs:true,groups:[
 const packLayout={shell:'pack-shell',tabs:true,groups:[
 {title:'Items',kind:'items-tab',match:s=>/^(Detailed inventory|Eat$|Drink$|Ground|Food clock)/.test(s)||s.includes('class="pack-item')},
 {title:'Equipment',kind:'equipment-tab',match:s=>/^(Quick |Swap |Belt |Equip |Use )/.test(s)||s.includes('class="pack-slot')},
-{title:'Condition',kind:'condition-tab',match:s=>/^(First aid|Field nutrition|Pack review)/.test(s)},
+{title:'Condition',kind:'condition-tab',match:s=>/^(First aid|Field nutrition|Pack review|Personal care)/.test(s)},
 {title:'More',kind:'more-tab',match:s=>!/^(Resume)$/.test(s)},
 {dock:true,match:()=>true}
 ]}
@@ -1464,7 +1464,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.36 · FIELD LIGHT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.37 · FIELD GRIME<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1839,7 +1839,7 @@ if(g.hp){if(g.free)recordWound(attacker);save();return}
 if(g.drill)return score(false)
 g.grace=4;resetMotion();g.stam=100
 if(!g.hard){g.hp=3;g.p=[-8,-6];spawn();g.e=[4,0];save();return talk('Story mode','Try again','Resume at the diner with your choices intact.',[['Retry',play]])}
-if(!g.legacy){if(isCountySandbox()){rememberPatrol();delete g.free.skills;delete g.free.searchedPractice;g.free.career='none';delete g.free.bleedOpen;delete g.free.bleedWrapUntil;delete g.free.bloodLoss;delete g.free.coldStrain;if(g.free.kit){delete g.free.kit.risk;delete g.free.kit.ease}}if(g.free){delete g.free.cellarSession;g.free.injuries=[];g.free.fatigue=0;delete g.free.wetness;delete g.free.needStrain;delete g.free.nutrition;g.hunger=0;g.thirst=0}let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.complexion=0;g.headwear=0;g.hp=3;g.p=[8,-6];if(isCountySandbox())persistentSpawn();else spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
+if(!g.legacy){if(isCountySandbox()){rememberPatrol();delete g.free.skills;delete g.free.searchedPractice;g.free.career='none';delete g.free.bleedOpen;delete g.free.bleedWrapUntil;delete g.free.bloodLoss;delete g.free.coldStrain;if(g.free.kit){delete g.free.kit.risk;delete g.free.kit.ease}}if(g.free){delete g.free.cellarSession;g.free.injuries=[];g.free.fatigue=0;delete g.free.wetness;delete g.free.grime;delete g.free.needStrain;delete g.free.nutrition;g.hunger=0;g.thirst=0}let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.complexion=0;g.headwear=0;g.hp=3;g.p=[8,-6];if(isCountySandbox())persistentSpawn();else spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
 g.dead=true;save();talk('Survival · Final loss','The line goes quiet',g.free?'You survived into day '+dayNumber()+'. The diner falls silent.':'There is nobody left to carry the message.',[['Return to title',menu]])}
  
  
@@ -2218,6 +2218,37 @@ if(!item)return 0
 const max=patterns[item.type]?.[3]||0
 if(!max)return 0
 return item.left<=max*.15?2:item.left<=max*.5?1:0
+}
+ 
+ 
+function fieldGrime(b=g?.free){return isCountySandbox()&&b?strainLevel(b.grime):0}
+function addFieldGrime(b,amount){
+if(isCountySandbox()&&b===g.free&&Number.isFinite(amount)&&amount>0)b.grime=Math.min(100,fieldGrime(b)+amount)
+}
+function countyMudStep(b,minutes,effort,walkingTime,resting,exposedRoute){
+if(walkingTime&&walking&&!resting&&!exposedRoute&&isCountySandbox())addFieldGrime(b,minutes*effort*.25*softGroundFooting(g.p,b.minutes))
+}
+function heroGrimeTier(){const v=fieldGrime();return v>=65?2:v>=25?1:0}
+function grimeTint(c,tier){
+if(!tier)return c
+const f=tier===2?.23:.12,soil=[93,74,55]
+return ((Math.round((c>>16&255)*(1-f)+soil[0]*f)<<16)|(Math.round((c>>8&255)*(1-f)+soil[1]*f)<<8)|Math.round((c&255)*(1-f)+soil[2]*f))>>>0
+}
+function fieldCareReason(){
+if(!isCountySandbox()||!weatherSheltered())return 'Find shelter first'
+if(!shelterQuiet())return 'Too dangerous to wash up'
+if(fieldGrime()<1)return 'Clothes are clean enough'
+if(g.water<1)return 'Need a clean bottle'
+if(!canAffordRest(10))return 'Eat or drink first'
+return ''
+}
+function fieldCareMenu(){
+if(!isCountySandbox())return fieldPack()
+const b=g.free,dirty=fieldGrime(),reason=fieldCareReason(),owner=g,start=b.minutes,origin=g.p.slice()
+show('care','<small>Survivor · Clothing</small><h2>Personal care</h2><p>Field grime '+Math.round(dirty)+'%. A purely fictional clothing condition, not illness or a medical risk. Mud and physical body handling leave traces on gear.</p><p>Wash up with one clean bottle in quiet shelter and ten game minutes, removing up to 40 grime. Your hunger and thirst advance normally; no healing or free water.</p><p>'+timePreview(10)+'</p>',[['Back to pack',fieldPack],[reason||'Wash up · 1 clean bottle · 10 min',reason?null:()=>{
+if(g!==owner||g.free!==b||b.minutes!==start||dist(g.p,origin)>.01||fieldGrime()!==dirty||fieldCareReason())return fieldCareMenu()
+g.water--;advanceField(10);b.grime=Math.max(0,dirty-40);fieldLog('Washed field grime from clothing using one carried bottle.');save();fieldCareMenu()
+}],['Resume',play]])
 }
 function heroVisualWear(){
 if(!isCountySandbox())return {wet:0,back:0,feet:0}
@@ -5055,7 +5086,7 @@ const dx=p[0]-old[0],dz=p[1]-old[1],moved=Math.hypot(dx,dz)
 if(moved<1e-6)return
 const next=[d.f.p[0]+dx,d.f.p[1]+dz]
 if(!clear(...next)||!sight(d.f.p,next)||g.foes.some(f=>f.hp&&dist(f.p,next)<.65)){releaseBodyDrag(true);return}
-d.f.p=next;d.f.angle=Math.atan2(dx,dz);d.f.bodyAngle=d.f.angle;d.distance+=moved
+d.f.p=next;d.f.angle=Math.atan2(dx,dz);d.f.bodyAngle=d.f.angle;d.distance+=moved;addFieldGrime(g.free,moved*1.6)
 }
 
 function corpseHere(f,c){
@@ -5071,7 +5102,7 @@ function corpseLootMenu(f){
 const c=f?.corpse
 if(!corpseHere(f,c)||!shelterQuiet())return play()
 const valid=safeCorpseRecord(c);c.stock=valid.stock;c.clue=valid.clue
-if(!c.searched){c.searched=true;awardSearchPractice('corpse:'+c.id);if(c.clue!=null)fieldLog('Found a personal trace · '+corpseClues[c.clue]);rememberPatrol();save()}
+if(!c.searched){c.searched=true;addFieldGrime(g.free,12);awardSearchPractice('corpse:'+c.id);if(c.clue!=null)fieldLog('Found a personal trace · '+corpseClues[c.clue]);rememberPatrol();save()}
 const owner=g,stock=c.stock,rows=[['Leave',play],['Drag body',g.stam>=15?()=>{if(g===owner)beginBodyDrag(f)}:null]]
 for(const [key,label] of Object.entries(goods))if(stock[key]>0)rows.push(['Take '+label.toLowerCase(),()=>{
 if(g!==owner||!corpseHere(f,c)||!shelterQuiet()||f.corpse.stock!==stock||!stock[key])return play()
@@ -7785,12 +7816,12 @@ save();fieldPack()
 function fieldPack(){
 packScrollSession();if(packFilterOwner!==g)resetPackFilter()
 const b=g.free,owner=g,h=firInside(g.p),loc=pileNear(),state=kitStatus()
-const condition='<div class="field-condition"><h3>Survivor status</h3>'+(isCountySandbox()?'<p>'+staminaReviewText()+'</p>':'')+'<p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+(conditionName()?'<br>'+conditionName()+' · Slower movement · Maximum stamina '+needLimits().cap+' / 100. '+(isCountySandbox()&&(openBleeding()||strainLevel(b.bloodLoss)>=20)?'Treat bleeding and allow recovery time; address other needs as well.':/cold/i.test(conditionName())?'Rest in shelter and warm up to recover.':'Eat and drink to recover.'):'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(footingText()?'<br>'+footingText():'')+(rawBottles().length?'<br>Untreated water · '+rawBottles().length:'')+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.len||b.lenLeft?'<br>'+residentStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p></div>'
+const condition='<div class="field-condition"><h3>Survivor status</h3>'+(isCountySandbox()?'<p>'+staminaReviewText()+'</p><p>Field grime '+Math.round(fieldGrime())+'%'+(fieldGrime()>=25?' · Visible clothing dirt':'')+'</p>':'')+'<p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+(conditionName()?'<br>'+conditionName()+' · Slower movement · Maximum stamina '+needLimits().cap+' / 100. '+(isCountySandbox()&&(openBleeding()||strainLevel(b.bloodLoss)>=20)?'Treat bleeding and allow recovery time; address other needs as well.':/cold/i.test(conditionName())?'Rest in shelter and warm up to recover.':'Eat and drink to recover.'):'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(footingText()?'<br>'+footingText():'')+(rawBottles().length?'<br>Untreated water · '+rawBottles().length:'')+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.len||b.lenLeft?'<br>'+residentStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p></div>'
 const layout={...packLayout,groups:packLayout.groups.map(group=>group.kind==='items-tab'?{...group,intro:(isCountySandbox()&&packUseFeedback?.owner===g?'<p class="base-context" role="status">'+packUseFeedback.text+'</p>':'')+packFilterMarkup()}:group.kind==='condition-tab'?{...group,intro:condition}:group)}
 show('pack','<div class="pack-heading"><small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>Survivor pack</h2><span>'+kitLabel('Back')+'</span></div>'+fieldSummary(false),[
 ['Resume',play],...(b.cellarSession?[['Cellar ladder',cellarMenu]]:[]),['Detailed inventory',openGear],...(isCountySandbox()&&foodClockRows(b).length?[['Food clock · '+foodClockRows(b).length+' portions',()=>{panelTabs['food-clock-shell']=0;foodClockMenu()}]]:[]),[loc?'Ground · Pick up':'Ground · Drop',groundView],...(isCountySandbox()&&flashlightPackId()?[['Flashlight · '+(activeFlashlight()?'On':'Off')+' · '+Math.ceil(flashlightCharge(b.kit.items[flashlightPackId()]))+' min',()=>{toggleFlashlight(flashlightPackId());fieldPack()}]]:[]),...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>packConsume(owner,'food'):null],
 ['Drink',g.water&&g.thirst>=1?()=>packConsume(owner,'water'):null],
-['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],...(isCountySandbox()?[['Pack review',packReviewMenu]]:[]),
+['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],...(isCountySandbox()?[['Pack review',packReviewMenu],['Personal care',fieldCareMenu]]:[]),
 ['Call out',()=>{play();call()}],['Journal',fieldNotes],...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(fieldPack)],['Pack goals · '+packGoalStatus(),()=>packGoalsMenu(fieldPack)]]:[]),
 ['Field nutrition and weather',nutritionMenu],['Field skills',fieldSkillsMenu],['Controls & settings',settings],...(updateReady?[['Save & update game',saveAndRefresh]]:[]),['Save and exit',()=>{save();menu()}],...packItemRows(),...packSlotRows()],'',layout)
 attachPackFilter();restorePackScroll()
