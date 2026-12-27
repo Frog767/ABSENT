@@ -2283,3 +2283,39 @@ run(`{
  menu()
 }`)
 console.log('Home Faces: persistent home presence, garden route, clear ground, distant culling and no duplicate visitor passed')
+
+run(`{
+ const story=JSON.stringify(read())
+ const pick=prefix=>{
+  const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(prefix))
+  if(!row||!actions[row[1]])throw Error(prefix+' unavailable '+mode)
+  actions[row[1]]()
+ }
+ create(true);start(true);g.foes.forEach(f=>f.hp=0)
+ const h=firHomes[1],local=(x,z)=>[x-22,h.z+h.dir*z]
+ g.p=local(-2,2.3);g.scrap=5
+ const s=firState(h);s.windowBoard=true;s.windowWear=2
+ const entry=()=>firEntry({h,slot:'window',label:'Window'})
+ entry();if(!ui.innerHTML.includes('4/6 hits'))throw Error('condition')
+ const clock=g.free.minutes
+ pick('Reinforce boards')
+ if(g.scrap!==4||!s.windowBrace||barrierRemaining(s,'window')!==7||g.free.minutes!==clock+20)throw Error('reinforcement')
+ entry();pick('Repair boards')
+ if(g.scrap!==3||s.windowWear||barrierRemaining(s,'window')!==9||g.free.minutes!==clock+35)throw Error('repair')
+ const mesh=firModel(h,s,false)
+ save();menu();actions[0]()
+ let saved=firState(h)
+ if(!saved.windowBrace||barrierRemaining(saved,'window')!==9)throw Error('reinforcement reload')
+ const f=g.foes[0];Object.assign(f,{hp:2,p:local(-2,4.2),home:local(-2,4.2),seen:g.p.slice(),alert:7,wait:0})
+ for(let i=0;i<8;i++)if(!firBreach(f,.85)||!saved.windowBoard)throw Error('premature enhanced breach '+i)
+ if(!firBreach(f,.85)||saved.windowBoard||saved.windowBrace||!saved.shattered||!saved.window)throw Error('breach reset')
+ entry();const unsafe=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith('Restore window'))
+ if(!unsafe||actions[unsafe[1]])throw Error('repair during attack')
+ g.foes.forEach(f=>f.hp=0);entry();pick('Restore window')
+ if(saved.shattered||saved.window||g.scrap!==1||g.free.minutes!==clock+65||clear(...local(-2,3.5)))throw Error('restoration')
+ entry();pick('Lift sash')
+ if(!saved.window||!clear(...local(-2,3.5)))throw Error('restored opening')
+ if(JSON.stringify(read())!==story)throw Error('story slot')
+ menu()
+}`)
+console.log('Hold the Line: repaired damage, reinforcement, breach, safe restoration, costs, time and reload passed')

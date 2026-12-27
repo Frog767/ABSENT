@@ -1,4 +1,4 @@
-# ABSENT 0.22 · Home Faces
+# ABSENT 0.23 · Hold the Line
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -26,6 +26,10 @@ Start at Red Pine Diner. You can stay with June or go straight out into the coun
 - Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
 - One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
 - Robin can inherit the pack once. You can continue for as many days as you survive. Needs slow stamina recovery, reduce maximum stamina and walking/running speed at severe levels, and prevent sleep when supplies are too low. Hunger alone cannot end a run.
+
+## Hold the Line
+
+At either Fir Street house, stand inside near a window or door to check its condition in remaining hits. Ordinary boards withstand six impacts; reinforce an existing barricade for one scrap and 20 game minutes to withstand nine. Reinforcing preserves damage already sustained. Repair a damaged closed door, window or barricade for one scrap and 15 minutes. Rebuild a broken opening for two scrap and 30 minutes, restoring a functional unlocked door or window. Reinforcement is visible and lost if the boards are pulled down or breached. Maintenance requires a quiet area and a clear opening; work makes noise. The home floor plan reports each barrier's condition. Old saves retain existing boards and damage.
 
 ## Home Faces
 

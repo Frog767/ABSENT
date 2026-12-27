@@ -347,3 +347,8 @@ Len has a persistent shortage streak, warning, offscreen departure, recovery aft
 ## 0.22 · Home Faces
 
 A persistent recruited resident has a visible home routine derived from the existing ledger, including the garden path and a home idle pose. No extra saved NPC state or duplication, and the story stays unchanged. Add a repeatable actual Chromium mobile-emulation smoke test with WebGL software rendering, touch joystick and simultaneous stance, portrait/landscape, Pack, view switch, diner setting, save/reload and offline Continue. This is not physical iPhone testing.
+
+
+## 0.23 · Hold the Line
+
+Existing Fir Street barriers gain visible condition, repairs, a reinforced barricade tier and restoration of broken frames. Maintenance costs time and scarce materials, requires safe access from inside and creates noise. Infected breach thresholds and house rendering use the same persistent barrier state; existing ordinary boards and saved damage remain compatible.

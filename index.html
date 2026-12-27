@@ -879,7 +879,7 @@ function linesFor(t,s){
  }
 }
 let paintAfter=0
-function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.22 · HOME FACES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.23 · HOLD THE LINE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -3312,7 +3312,7 @@ function firPlan(h,preview){
 function houseMenu(h){
  if(firInside(g.p)!==h)return play()
  const s=firState(h),home=claimed(h),old=firHomes[g.free.safehouse],risk=firRisk(h)
- const state=slot=>s[slot]?'open':s[slot+'Board']?'boarded':'shut'
+ const state=slot=>s[slot]?'open':(s[slot+'Board']?(s[slot+'Brace']?'reinforced':'boarded'):'shut')+' · '+barrierRemaining(s,slot)+'/'+barrierLimit(s,slot)+' hits'
  const buttons=[['Resume',play]]
  if(home){
   buttons.push([risk||'Set alarm',risk?null:()=>alarm(h)])
@@ -3435,18 +3435,32 @@ function firOccupied(h,slot){
  const x=slot==='door'?-20:-24,z=h.z+3.5*h.dir
  return [g,...g.foes].some(o=>o.hp&&Math.abs(o.p[0]-x)<1.18&&Math.abs(o.p[1]-z)<.48)
 }
+function barrierLimit(s,slot){return s[slot+'Board']?(s[slot+'Brace']?9:6):slot==='door'?3:2}
+function barrierRemaining(s,slot){return s[slot]?0:Math.max(0,barrierLimit(s,slot)-(s[slot+'Wear']||0))}
 function firEntry({h,slot,label}){
- const s=firState(h),inside=!!firInside(g.p),door=slot==='door',board=slot+'Board',wear=slot+'Wear'
+ const s=firState(h),inside=firInside(g.p)===h,door=slot==='door',board=slot+'Board',wear=slot+'Wear',brace=slot+'Brace'
  const blocked=firOccupied(h,slot),locked=door&&s.locked&&!inside
  const options=[['Step away',play]]
  const add=(title,ok,act,radius)=>options.push([title,ok?()=>{
-  act();if(radius)firNoise(h,slot,radius)
+  if(act()===false)return firEntry({h,slot,label});if(radius)firNoise(h,slot,radius)
   fieldLog(h.name+' · '+title);play()
  }:null])
+ const workSafe=()=>firInside(g.p)===h&&firFocus()?.slot===slot&&!firOccupied(h,slot)&&shelterQuiet()
+ const work=(title,materials,minutes,needed,fn)=>{
+  const reason=!inside?'Work from inside':!workSafe()?'Clear the opening and area first':g.scrap<materials?'Need '+materials+' scrap':''
+  if(needed())add(title+(reason?' · '+reason:''),!reason,()=>{
+   if(!needed()||!workSafe()||g.scrap<materials)return false
+   g.scrap-=materials;advanceField(minutes);fn()
+  },12)
+ }
  let state=s[slot]?'Open':locked?'Locked':'Closed'
  if(s[board]){
-  state='Barricaded'
-  add('Pull down boards',true,()=>{s[board]=false;s[slot]=true;s[wear]=0},9)
+  state=s[brace]?'Reinforced':'Barricaded'
+  add('Pull down boards',true,()=>{s[board]=false;s[brace]=false;s[slot]=true;s[wear]=0},9)
+  if(inside){
+   work('Repair boards · 1 scrap · 15 min',1,15,()=>s[board]&&s[wear]>0,()=>{s[wear]=0})
+   work('Reinforce boards · 1 scrap · 20 min',1,20,()=>s[board]&&!s[brace],()=>{s[brace]=true})
+  }
  }else{
   if(s[slot]){
    if(door?!s.doorBroken:!s.shattered)add(blocked?'Step clear to close':'Close '+slot,!blocked,()=>{s[slot]=false},4)
@@ -3461,12 +3475,19 @@ function firEntry({h,slot,label}){
    if(inside)add('Lift sash',true,()=>{s.window=true},3)
    add('Break glass · Loud',true,()=>{s.window=true;s.shattered=true},24)
   }
-  if(inside)add(blocked?'Step clear to board up':'Board up · 1 scrap',!blocked&&g.scrap>0,()=>{
-   g.scrap--;s[slot]=false;s[board]=true;s[wear]=0
-  },12)
+  if(inside){
+   work(door?'Restore door · 2 scrap · 30 min':'Restore window · 2 scrap · 30 min',2,30,()=>door?s.doorBroken:s.shattered,()=>{
+    if(door){s.doorBroken=false;s.locked=false}else s.shattered=false
+    s[slot]=false;s[wear]=0;s[brace]=false
+   })
+   work('Repair '+slot+' · 1 scrap · 15 min',1,15,()=>!s[slot]&&s[wear]>0&&!(door?s.doorBroken:s.shattered),()=>{s[wear]=0})
+   add(blocked?'Step clear to board up':'Board up · 1 scrap',!blocked&&g.scrap>0,()=>{
+    g.scrap--;s[slot]=false;s[board]=true;s[brace]=false;s[wear]=0
+   },12)
+  }
  }
  const hint=locked?'A kitchen window faces the road.':s[board]?'Boards buy time. Removing them opens the gap and costs the wood.':s[slot]?'Walk through the opening.':inside?'Open Pack → House to settle in.':'Noise carries down the street.'
- show('entry','<small>'+h.name+' · '+state+'</small><h2>'+label+'</h2><p>'+hint+'</p><p>Scrap in pack · '+g.scrap+'</p>',options)
+ show('entry','<small>'+h.name+' · '+state+'</small><h2>'+label+'</h2><p>'+hint+'</p><p>'+(s[slot]?'Gap open':barrierRemaining(s,slot)+'/'+barrierLimit(s,slot)+' hits remaining')+'</p><p>Scrap in pack · '+g.scrap+'</p>',options)
 }
 function firSearch({h,i}){
  const s=firState(h),stock=(s.stock??={})[i]??={...firLoot[h.id][i]}
@@ -3492,8 +3513,8 @@ function firBreach(f,dt){
  f.uncoil=Math.max(0,1-Math.abs(.7-f.pound)*4)
  if(f.pound>=.85){
   f.pound=0;fx('impact',f);s[wear]=(s[wear]||0)+1
-  if(s[wear]>=(s[board]?6:slot==='door'?3:2)){
-   s[board]=false;s[slot]=true;s[wear]=0
+  if(s[wear]>=barrierLimit(s,slot)){
+   s[board]=false;s[slot+'Brace']=false;s[slot]=true;s[wear]=0
    if(slot==='window')s.shattered=true
    else{s.locked=false;s.doorBroken=true}
    f.way=null;f.seen=[x,z+Math.sign(z-f.p[1])*1.1];f.checking=false
@@ -3571,7 +3592,10 @@ function firModel(h,s,cut){
   }else if(slot==='window'&&s.shattered){
    for(let i=0;i<9;i++)B(x-.84+i*.21,3.32+.44*Math.sin(i*8),.18,.11,.09,.023,0xafe0db)
   }else if(slot==='door'&&!s.doorBroken)B(2.98,2.56,.18,.1,1.8,cut?.55:2.12,wood)
-  if(s[slot+'Board'])for(let k=0;k<3;k++)B(x,3.7,.42+k*(cut?.28:.67),2.22,.14,.2,0xbb8150)
+  if(s[slot+'Board']){
+   for(let k=0;k<3;k++)B(x,3.7,.42+k*(cut?.28:.67),2.22,.14,.2,0xbb8150)
+   if(s[slot+'Brace'])for(const a of [-1,1])B(x+a*.66,3.83,.28,.14,.13,cut?.97:2.06,0x806040)
+  }
  }
  // Enamel fridge, handles, cabinets and sink.
  B(-2.92,-2.81,.17,1.44,.84,cut?1.19:2,0xb4c4ae)
@@ -3636,7 +3660,7 @@ function drawFir(){
   const near=(x,z)=>Math.abs(x+22)<4.6&&Math.abs(z-h.z)<4.15
   let cut=near(...g.p)
   for(let d=.5;!cut&&d<(offset?offset*ca:6);d+=.5)cut=near(cx+si*d,cz+co*d)
-  const key=[cut,s.door,s.window,s.doorBroken,s.shattered,s.doorBoard,s.windowBoard,s.moved?.[2],s.moved?.[4],claimed(h),s.revision].join('/')
+  const key=[cut,s.door,s.window,s.doorBroken,s.shattered,s.doorBoard,s.windowBoard,s.doorBrace,s.windowBrace,s.moved?.[2],s.moved?.[4],claimed(h),s.revision].join('/')
   if(h.key!==key||h.source!==s){
    h.source=s
    if(h.model)gl.deleteBuffer(h.model.b)

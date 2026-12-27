@@ -72,6 +72,16 @@ const server=http.createServer((req,res)=>{
   assert.equal(await p.evaluate(()=>visiting(8)),false);
   await p.waitForTimeout(300);
   if(process.env.ABSENT_SCREENSHOTS)await p.screenshot({path:path.join(process.env.ABSENT_SCREENSHOTS,'absent-resident.png'),timeout:30000});
+  // Isolated safehouse fixture: operate real touch menu and verify saved
+  // barrier state, elapsed time and material expenditure in the browser.
+  await p.evaluate(()=>{const h=firHomes[1];g.p=[-24,h.z+2.3*h.dir];g.foes.forEach(f=>f.hp=0);g.scrap=3;const s=firState(h);s.windowBoard=true;s.windowWear=2;save();play()});
+  await tap(/Window/);await tap(/Reinforce boards/);
+  assert.equal(await p.evaluate(()=>firState(firHomes[1]).windowBrace),true);
+  assert.equal(await p.evaluate(()=>barrierRemaining(firState(firHomes[1]),'window')),7);
+  await tap(/Window/);await tap(/Repair boards/);
+  assert.equal(await p.evaluate(()=>barrierRemaining(firState(firHomes[1]),'window')),9);
+  assert.equal(await p.evaluate(()=>g.scrap),1);
+  if(process.env.ABSENT_SCREENSHOTS)await p.screenshot({path:path.join(process.env.ABSENT_SCREENSHOTS,'absent-barrier.png'),timeout:30000});
   assert.equal(errors.length,0,errors.join('; '));
   console.log('PASS actual WebGL, mobile touch, simultaneous stance, pack, orientation, view, save/reload and offline Continue',await state());
  }finally{if(b)await b.close();server.close()}
