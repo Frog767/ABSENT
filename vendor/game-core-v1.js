@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='0870-1'
+const ABSENT_BUILD_ID='0880-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1347,7 +1347,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.87 · SAFE UPDATES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.88 · COUNTY ROOMS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2882,7 +2882,77 @@ const districts=[
 [2048,-1792,'Nine Pines','Dad’s shift card has a second punch, six hours after the funeral.'],
 [-2048,1792,'Red Hollow','A woman on the radio wants to know if June still has the original tape.'],
 [-256,-2048,'Coldwater','A dog’s brass tag hangs from the dispatch mast. It reads PENNY.']]
+// Each named county site has a concrete, finite original interior in sandbox.
+const countyRooms={
+ 1:{name:'Orchard packing shed',wall:0x74664b,material:MAT.peelingWood,floor:MAT.wornWood,fixtures:[['Produce crates',{food:2,water:1}],['Tool cupboard',{scrap:1,parts:1}]]},
+ 2:{name:'Signal Hill service hut',wall:0x53676a,material:MAT.corrugated,floor:MAT.wornConcrete,fixtures:[['Service desk',{parts:2}],['Drinking station',{water:2,food:1}]]},
+ 3:{name:'South Mill workshop',wall:0x655642,material:MAT.boards,floor:MAT.wornWood,fixtures:[['Workshop bench',{scrap:2,parts:1}],['Lunch cabinet',{food:2}]]},
+ 4:{name:'Mercy Field aid station',wall:0x8c9590,material:MAT.plaster,floor:MAT.wornTile,fixtures:[['Medicine cabinet',{kits:2}],['Staff table',{water:1,food:1}]]},
+ 5:{name:'Ash Freight dispatch office',wall:0x6f5847,material:MAT.corrugated,floor:MAT.wornConcrete,fixtures:[['Dispatch counter',{parts:1,scrap:1}],['Freight crate',{food:1,water:2}]]},
+ 6:{name:'Nine Pines forester hut',wall:0x6a623f,material:MAT.peelingWood,floor:MAT.wornWood,fixtures:[['Ration chest',{food:2,water:1}],['Maintenance rack',{scrap:2}]]},
+ 7:{name:'Red Hollow caretaker room',wall:0x79584e,material:MAT.plaster,floor:MAT.wornTile,fixtures:[['Pantry shelves',{food:2}],['First-aid drawer',{kits:1,water:1}]]},
+ 8:{name:'Coldwater boathouse',wall:0x48636c,material:MAT.boards,floor:MAT.wornWood,fixtures:[['Fishing locker',{scrap:1,parts:1}],['Dry cabinet',{water:2,food:1}]]}
+}
 const cells=new Map()
+let countyGeometryMode=null
+function countyRoomAt(site){
+ const d=districts[site],r=countyRooms[site]
+ if(!d||!r)return null
+ const info=cellInfo(d[0]/64,d[1]/64),x=d[0]-Math.sign(info.x-d[0])*10,z=d[1]+13
+ return {...r,site,x,z,front:z-4.5,spots:[[x-1.55,z+.75],[x+1.55,z+2.45]]}
+}
+function countyRoomZone(site,x,z,pad=0){
+ const r=countyRoomAt(site);return !!r&&Math.abs(r.x-x)<2.5+pad&&Math.abs(r.z-z)<4.5+pad
+}
+function countyRoomFocus(p=g?.p){
+ if(!p||!isCountySandbox()||g.free.cellarSession)return null
+ const site=here(p).site,r=countyRoomAt(site)
+ if(!r||!countyRoomZone(site,...p,-.14))return null
+ let best=null,range=1.55
+ for(const [n,at] of r.spots.entries()){
+  const d=dist(p,at);if(d<range){best={r,n,at,id:100+site*2+n};range=d}
+ }
+ return best
+}
+function sameCountySearch(i){return countyRoomFocus()?.id===i}
+function countyInteriorStock(focus){
+ const b=g.free,site=focus.r.site,rooms=b.countyInteriors??={}
+ const room=rooms[site]??={}
+ if(!Object.hasOwn(room,focus.n)){room[focus.n]={...focus.r.fixtures[focus.n][1]};fieldLog(focus.r.name+' · Searched '+focus.r.fixtures[focus.n][0].toLowerCase()+'.')}
+ return room[focus.n]
+}
+function countyRoomSearch(focus){
+ if(!focus||!sameCountySearch(focus.id))return play()
+ const stock=countyInteriorStock(focus),label=focus.r.fixtures[focus.n][0]
+ const current=()=>sameCountySearch(focus.id)&&g.free.countyInteriors?.[focus.r.site]?.[focus.n]===stock&&!underPressure()
+ const back=()=>countyRoomSearch(countyRoomFocus())
+ const rows=[['Leave',play],...Object.entries(goods).filter(([key])=>stock[key]).map(([key,name])=>['Take '+name.toLowerCase()+' · '+stock[key],()=>{if(current()&&stock[key]>0){stock[key]--;g[key]=(g[key]||0)+1;save()}back()}])]
+ if(lootSnapshot(stock).total)rows.push(['Take all supplies',current()?()=>quickLoot(stock,label,current,back):null])
+ save();show('loot','<small>'+focus.r.name+' · '+loadText()+'</small><h2>'+label+'</h2><p>'+inventory(stock)+'</p><p>These are the actual remaining supplies in this particular container. The county remembers what you take.</p>',rows,'',lootLayout)
+}
+function drawCountyRoom(r,hard){
+ const {x,z,front,wall,material,floor,site}=r
+ box(x,z,.11,5,9,.13,0x736c5a,floor)
+ const barrier=(a,b,w,d,h)=>{box(a,b,.24,w,d,h,wall,material);hard(a,b,w,d)}
+ // Damaged roof and low cutaway frontage expose a genuine traversable interior.
+ barrier(x-2.4,z,.2,9,1.65);barrier(x+2.4,z,.2,9,1.65);barrier(x,z+4.4,5,.2,2.2)
+ barrier(x-1.68,front,1.64,.2,1.3);barrier(x+1.68,front,1.64,.2,1.3)
+ for(const a of [-2.33,2.33]){box(x+a,z,1.91,.42,9,.18,0x353f3d,MAT.roof);box(x+a,front,.22,.28,.26,1.95,0x514938)}
+ box(x,z+3.95,2.44,5,1.08,.19,0x353f3d,MAT.roof)
+ box(x,front,.24,1.55,.32,.08,0x655747,MAT.wornConcrete)
+ // Left work surface and right cabinet are the actual collision/search locations.
+ for(const [n,[a,b]] of r.spots.entries()){
+  const k=site===4?0x78877f:site===2||site===5?0x47534d:0x725c46
+  const h=n===0?.89:1.35
+  box(a,b,.24,1.14,.84,h,k,n===0?MAT.wornWood:MAT.corrugated);hard(a,b,1.14,.84)
+  box(a,b,.24+h,1.24,.92,.08,0x4b5149,n===0?MAT.wornWood:MAT.wornConcrete)
+  for(const q of [-1,1])box(a+q*.28,b-.435,.42,.25,.045,.42,k,material)
+  box(a,b-.455,.69,.25,.07,.05,0xaca79a)
+ }
+ // A weathered threshold and cracked plaster/paint are static details, not loot.
+ for(let q=-2;q<=2;q++){box(x+q*.7,z-3.65,.245,.18,.6,.012,0x6d6458,MAT.wornConcrete);box(x+q*.7,z+4.26,1.58,.15,.03,.44,0x57584e)}
+}
+
 function hash(i,j){let a=Math.imul(i,73856093)^Math.imul(j,19349663);a=Math.imul(a^(a>>>16),2246822519);return ((a^(a>>>13))>>>0)/4294967296}
 function cellInfo(i,j){
  let site=districts.findIndex(d=>d[0]===64*i&&d[1]===64*j),kind=site>0?site%4:Math.floor(hash(i,j)*4)
@@ -2995,7 +3065,7 @@ function buildCell(i,j){
  cursor=0
  let X=i*64,Z=j*64,inner=!i&&!j,info=cellInfo(i,j),{x,z,site,kind}=info,blocks=[]
  const old=seed;seed=1+Math.floor(hash(i+41,j+97)*2000000000)
- const hard=(a,b,w,h)=>blocks.push([a,b,w/2+.2,h/2+.2])
+ const hard=(a,b,w,h)=>blocks.push([a,b,w/2+.2,h/2+.2]),room=isCountySandbox()?countyRoomAt(site):null
  const tint=j< -11?0x454338:i>9?0x53523e:0x354435
  const fieldColor=(color,n)=>{
   const d=Math.round(n*13),ch=c=>Math.max(0,Math.min(255,c+d))
@@ -3022,6 +3092,7 @@ function buildCell(i,j){
  let a=X+rand()*62-31,b=Z+rand()*62-31
  if(Math.abs(a-X)<4||Math.abs(b-Z)<4||Math.hypot(a-x,b-z)<8)continue
  let h=3+rand()*11
+ if(room&&countyRoomZone(site,a,b,1.2))continue
  hard(a,b,.39,.39)
  if(n%3!==0)pineSprite(a,b,h,n*2.39996,n%2);else if(n%9===0&&h>=6.5)importedTree('pineFar',a,b,h,n*2.39996)
  else{cylinder(a,b,0,.23,h*.72,0x463931,5,.09);for(let m=0;m<3;m++)cone(a,b,h*(.19+m*.2),h*(.27-m*.05),h*.48,[0x152521,0x223027,0x354033][m],7)}
@@ -3030,6 +3101,7 @@ function buildCell(i,j){
  let a=X+rand()*64-32,b=Z+rand()*64-32
  if(Math.min(Math.abs(a-X),Math.abs(b-Z))<3.2)continue
  const r=rand()*.75,h=.1+rand()*.55,k=rand()<.5?0x47513c:0x272f24
+ if(room&&countyRoomZone(site,a,b,.35))continue
  if(n%47===0)importedProp(n%94?'bushThicket':'bushRound',a,b,-.04,.45+r,n*2.39996)
  else if(n%19===0)importedProp(n%38?'grassTuft':'grassCluster',a,b,-.04,h,n*2.39996)
  else grassClump(a,b,-.01,r,h*.62,k,n*2.39996)
@@ -3096,6 +3168,7 @@ function buildCell(i,j){
  if(site>0){
  for(let n=-2;n<=2;n++){let a=x+n*3;box(a,z-3,0,.16,.16,3.9,0x574635);box(a,z-3,3.7,.37,.37,.4,0xffc16b)}
  for(let n=0;n<3;n++){let a=X-Math.sign(x-X)*(10+6*n)
+ if(n===0&&room){drawCountyRoom(room,hard);continue}
  if(site===1&&n===0)importedProp('smallBarn',a,Z+13,0,9,0)
  else if(site===5&&n===0)importedProp('warehouse',a,Z+13,0,9,0,MAT.corrugated)
  else{box(a,Z+13,0,5,9,2.7+n*.7,0x504740);box(a,Z+13,2.7+n*.7,5.5,9.5,.2,0x2a3031);box(a,Z+8.45,1,3,.1,.8,0x956541)}
@@ -3118,6 +3191,7 @@ function buildCell(i,j){
  seed=old;return {blocks,model:mesh(),info}
 }
 function stream(){
+ const layoutMode=isCountySandbox()?'county-interiors':'legacy';if(layoutMode!==countyGeometryMode){for(const o of cells.values())gl.deleteBuffer(o.model.b);cells.clear();countyGeometryMode=layoutMode}
  if(g?.free?.cellarSession){
   const annex=!!g.free.cellarSession.annex,a=annex?-37:-38,b=38,key=a+','+b
   for(const [k,o] of cells)if(k!==key){gl.deleteBuffer(o.model.b);cells.delete(k)}
@@ -4668,7 +4742,7 @@ function checkSearch(){
  if(!scouting)return
  const {i,origin,start,seconds,quiet}=scouting
  if(walking||g.cool||g.evade||g.quiet!==quiet||g.stone&&!g.stone.landed||dist(g.p,origin)>.08||
-    (i>=8?!sameFirSearch(i):i<0?!atBox():nearby()!==i)){scouting=null;return}
+    (i>=100?!sameCountySearch(i):i>=8?!sameFirSearch(i):i<0?!atBox():nearby()!==i)){scouting=null;return}
  const elapsed=g.t-start
  if(!scouting.heard&&elapsed>=seconds*.24){
   scouting.heard=true
@@ -4683,7 +4757,8 @@ function checkSearch(){
  }
  if(elapsed>=seconds){
   awardSearchPractice(searchPracticeKey(i));scouting=null
-  if(i>=8)firSearch(firFocus())
+  if(i>=100)countyRoomSearch(countyRoomFocus())
+  else if(i>=8)firSearch(firFocus())
   else if(i<0)searchBox()
   else rummage(i)
  }
@@ -5273,6 +5348,7 @@ function fieldVerb(){
  if(scouting)return 'Stop'
  const spot=firFocus();if(spot)return spot.label
  const h=firInside(g.p);if(h)return claimed(h)?'Safehouse':'House'
+ const room=countyRoomFocus();if(room)return 'Search '+room.r.fixtures[room.n][0].toLowerCase()
  if(g.free.garageShutter?.installed&&garageShutterNear())return 'Shutter'
  if(vehicleNear())return 'Vehicle'
  if(serviceCoverNear())return 'Cover'
@@ -5287,6 +5363,7 @@ function fieldAction(){
  const spot=firFocus()
  if(spot)return spot.slot?firEntry(spot):startSearch(8+spot.h.id*5+spot.i)
  const h=firInside(g.p);if(h)return houseMenu(h)
+ const room=countyRoomFocus();if(room)return startSearch(room.id)
  if(g.free.garageShutter?.installed&&garageShutterNear())return garageShutterMenu()
  if(vehicleNear())return vehicleMenu()
  if(serviceCoverNear())return serviceCoverMenu()

@@ -647,3 +647,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Explicit synchronized shell/core/worker build identity and install rejection.
 - [x] Coherent cached HTML during a partially deployed update.
 - [x] Non-disruptive update notice and verified safe save/refresh.
+
+### 0.88 County Rooms
+- [x] Eight named county interiors with physical access and textured furnishings.
+- [x] Sixteen distinct finite searchable containers with persistence.
+- [x] Existing noise, search time and skills apply to county interiors.
+- [x] Original survival/story geometry and saves unchanged.
