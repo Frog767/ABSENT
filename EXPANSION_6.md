@@ -31,6 +31,9 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 20 | Enterable Coldwater boathouse with fishing locker and dry cabinet | `src/game-core.js` countyRooms[8] | Physical room entry, two finite independent fixtures, saved persistence | Original native geometry and previously credited textures, 0.88 |
 | 21 | Actual county interior scavenging loop: contextual noisy/timed search, two finite inventories per room that stay depleted across travel and saves, and stale/remote transfer checks | `src/game-core.js` countyRoomFocus, countyInteriorStock, countyRoomSearch, checkSearch, fieldAction | Native all 16 containers conservation/revisit, real mobile single/bulk loot and offline reload, legacy geometry unchanged | Original native implementation, 0.88 |
 
+| 22 | Sixteen county-room fixtures dressed with correctly fitted, previously credited furniture meshes rather than plain rectangular placeholders, preserving physical collision footprints | `src/game-core.js` countyFurniture, drawCountyRoom | Real fitted models, unchanged collision and native/mobile room traversal | Original native implementation, existing Poly Haven CC0 credited geometry, 0.89 |
+| 23 | Physical stock presentation: individual tins, bottles, first aid, fuses and scrap correspond to remaining inventory, visibly disappear after single or bulk looting and stay depleted after travel or reload | `src/game-core.js` countySurfaceItems, countySurface, refreshCountyRoom | Actual mesh vertex reduction and stock conservation, isolated district buffer refresh, mobile search/transfer and offline tests | Original native implementation and previously credited art, 0.89 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

@@ -653,3 +653,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Sixteen distinct finite searchable containers with persistence.
 - [x] Existing noise, search time and skills apply to county interiors.
 - [x] Original survival/story geometry and saves unchanged.
+
+### 0.89 County Furnishings
+- [x] Fit cabinet, shelf and bench geometry to existing county search fixtures.
+- [x] Render actual remaining ordinary stock; remove visual items after transfers.
+- [x] Rebuild only the affected district; isolate state on checkpoint changes.
+- [x] Preserve collision, finite ownership and saved inventory.

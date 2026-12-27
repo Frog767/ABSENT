@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='0880-1'
+const ABSENT_BUILD_ID='0890-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1347,7 +1347,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.88 · COUNTY ROOMS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.89 · COUNTY FURNISHINGS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2894,7 +2894,7 @@ const countyRooms={
  8:{name:'Coldwater boathouse',wall:0x48636c,material:MAT.boards,floor:MAT.wornWood,fixtures:[['Fishing locker',{scrap:1,parts:1}],['Dry cabinet',{water:2,food:1}]]}
 }
 const cells=new Map()
-let countyGeometryMode=null
+let countyGeometryMode=null,countyGeometryOwner=null
 function countyRoomAt(site){
  const d=districts[site],r=countyRooms[site]
  if(!d||!r)return null
@@ -2925,10 +2925,48 @@ function countyRoomSearch(focus){
  if(!focus||!sameCountySearch(focus.id))return play()
  const stock=countyInteriorStock(focus),label=focus.r.fixtures[focus.n][0]
  const current=()=>sameCountySearch(focus.id)&&g.free.countyInteriors?.[focus.r.site]?.[focus.n]===stock&&!underPressure()
- const back=()=>countyRoomSearch(countyRoomFocus())
- const rows=[['Leave',play],...Object.entries(goods).filter(([key])=>stock[key]).map(([key,name])=>['Take '+name.toLowerCase()+' · '+stock[key],()=>{if(current()&&stock[key]>0){stock[key]--;g[key]=(g[key]||0)+1;save()}back()}])]
- if(lootSnapshot(stock).total)rows.push(['Take all supplies',current()?()=>quickLoot(stock,label,current,back):null])
+ const back=()=>countyRoomSearch(countyRoomFocus()),changed=()=>refreshCountyRoom(focus.r.site)
+ const rows=[['Leave',play],...Object.entries(goods).filter(([key])=>stock[key]).map(([key,name])=>['Take '+name.toLowerCase()+' · '+stock[key],()=>{if(current()&&stock[key]>0){stock[key]--;g[key]=(g[key]||0)+1;changed();save()}back()}])]
+ if(lootSnapshot(stock).total)rows.push(['Take all supplies',current()?()=>quickLoot(stock,label,current,back,changed):null])
  save();show('loot','<small>'+focus.r.name+' · '+loadText()+'</small><h2>'+label+'</h2><p>'+inventory(stock)+'</p><p>These are the actual remaining supplies in this particular container. The county remembers what you take.</p>',rows,'',lootLayout)
+}
+// Previously credited CC0 furniture, visibly fitted into existing collision boxes.
+const countyFurniture=[
+ null,
+ ['painted_wooden_bench','painted_wooden_cabinet'],
+ ['painted_wooden_bench','Shelf_01'],
+ ['painted_wooden_bench','painted_wooden_cabinet_02'],
+ ['painted_wooden_cabinet','painted_wooden_bench'],
+ ['painted_wooden_bench','Shelf_01'],
+ ['painted_wooden_cabinet_02','Shelf_01'],
+ ['Shelf_01','painted_wooden_cabinet'],
+ ['painted_wooden_cabinet_02','painted_wooden_cabinet']
+]
+function refreshCountyRoom(site){
+ const d=districts[site],key=d&&d[0]/64+','+d[1]/64,tile=cells.get(key)
+ if(!tile)return
+ const fresh=buildCell(tile.i,tile.j)
+ gl.deleteBuffer(tile.model.b);cells.set(key,{i:tile.i,j:tile.j,...fresh})
+}
+function countySurfaceItems(r,n){
+ const initial=r.fixtures[n][1],source=g.free.countyInteriors?.[r.site]?.[n]??initial
+ return Object.keys(initial).flatMap(key=>Array(Math.max(0,Math.min(initial[key],Math.floor(Number(source[key])||0)))).fill(key))
+}
+function countySurface(r,n,x,z,y){
+ const items=countySurfaceItems(r,n)
+ for(const [i,key] of items.entries()){
+  const a=x+(i-(items.length-1)/2)*.29,b=z-.07
+  if(key==='food'){
+   cylinder(a,b,y,.097,.21,0xa34a34,7)
+   cylinder(a,b,y+.07,.098,.072,0xddc69e,7)
+   cylinder(a,b,y+.21,.095,.012,0xb1aaa0,7)
+  }else if(key==='water')houseItem('water',a,b,y,.154,.154,.351)
+  else if(key==='kits')houseItem('aid',a,b,y,.21,.26,.12)
+  else if(key==='parts'){
+   box(a,b,y,.105,.2,.09,0xc7a675)
+   for(const side of [-1,1])box(a,b+side*.08,y,.111,.045,.096,0x86928e)
+  }else for(let t=0;t<3;t++)box(a,b,y+t*.05,.246,.2,.049,t===1?0x5c554a:0x918572)
+ }
 }
 function drawCountyRoom(r,hard){
  const {x,z,front,wall,material,floor,site}=r
@@ -2944,10 +2982,13 @@ function drawCountyRoom(r,hard){
  for(const [n,[a,b]] of r.spots.entries()){
   const k=site===4?0x78877f:site===2||site===5?0x47534d:0x725c46
   const h=n===0?.89:1.35
-  box(a,b,.24,1.14,.84,h,k,n===0?MAT.wornWood:MAT.corrugated);hard(a,b,1.14,.84)
-  box(a,b,.24+h,1.24,.92,.08,0x4b5149,n===0?MAT.wornWood:MAT.wornConcrete)
-  for(const q of [-1,1])box(a+q*.28,b-.435,.42,.25,.045,.42,k,material)
-  box(a,b-.455,.69,.25,.07,.05,0xaca79a)
+  const fitted=fifthFitted('interiors',countyFurniture[site][n],a,b,.24,1.14,.84,h,0)
+  if(!fitted){
+   box(a,b,.24,1.14,.84,h,k,n===0?MAT.wornWood:MAT.corrugated)
+   box(a,b,.24+h,1.14,.84,.04,0x4b5149,n===0?MAT.wornWood:MAT.wornConcrete)
+  }
+  hard(a,b,1.14,.84)
+  countySurface(r,n,a,b,.24+h+(fitted?.004:.044))
  }
  // A weathered threshold and cracked plaster/paint are static details, not loot.
  for(let q=-2;q<=2;q++){box(x+q*.7,z-3.65,.245,.18,.6,.012,0x6d6458,MAT.wornConcrete);box(x+q*.7,z+4.26,1.58,.15,.03,.44,0x57584e)}
@@ -3191,7 +3232,7 @@ function buildCell(i,j){
  seed=old;return {blocks,model:mesh(),info}
 }
 function stream(){
- const layoutMode=isCountySandbox()?'county-interiors':'legacy';if(layoutMode!==countyGeometryMode){for(const o of cells.values())gl.deleteBuffer(o.model.b);cells.clear();countyGeometryMode=layoutMode}
+ const layoutMode=isCountySandbox()?'county-interiors':'legacy';if(layoutMode!==countyGeometryMode||(layoutMode==='county-interiors'&&countyGeometryOwner!==g)){for(const o of cells.values())gl.deleteBuffer(o.model.b);cells.clear();countyGeometryMode=layoutMode;countyGeometryOwner=layoutMode==='county-interiors'?g:null}
  if(g?.free?.cellarSession){
   const annex=!!g.free.cellarSession.annex,a=annex?-37:-38,b=38,key=a+','+b
   for(const [k,o] of cells)if(k!==key){gl.deleteBuffer(o.model.b);cells.delete(k)}
