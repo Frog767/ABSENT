@@ -599,6 +599,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 | 423 | Actual county pack basic provision use retains the inventory panel, records immediate exact needs and stock change, and saves without resuming world or losing filters | `src/game-core.js` | Native and actual mobile consecutive use, no time advance, offline | Original native implementation, 2.25 |
 
+| 424 | Actual Red Pine and claimed-home alarm screens consume owned meal/water before sleep, immediately recalculate without moving the world clock or losing selected shelter | `src/game-core.js` | Native and actual mobile safe preparation and blocked sleep | Original native implementation, 2.26 |
+| 425 | Actual regional fitted cot alarm supports finite carried meal/water preparation with local security and stale ownership guards | `src/game-core.js` | Native and actual mobile independent remote-refuge preparation | Original native implementation, 2.26 |
+
+| 426 | Actual saved home and roadside sleep summaries use adaptive two/three-column layouts without broken before/after numeric lines on mobile | `index.html`, `src/game-core.js` | Actual 390px mobile grid and content bounds, both home and cot | Original native implementation, 2.26 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

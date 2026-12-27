@@ -1,4 +1,4 @@
-# ABSENT 2.25 · Stay Packed
+# ABSENT 2.26 · Rest Prep
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1225,3 +1225,9 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.25 · Stay Packed
 
 - Eating or drinking a carried basic provision from the county pack now keeps the Items screen open, saves the updated inventory and needs immediately, and shows the actual amount remaining. You can eat and drink without reopening the inventory or unexpectedly resuming the world. Legacy modes retain their existing behavior.
+
+## 2.26 · Rest Prep
+
+- Red Pine and claimed-home alarm menus offer actual carried meals and clean bottles directly before sleep. The alarm choices recalculate from updated needs without resuming the world or giving free stock.
+- A fitted roadside cot has the same local, safe provision preparation. Disabled sleep choices become available when needs allow; dangerous or remote preparation remains blocked.
+- Both actual home and road-cot wake summaries now use two spacious columns on phones and three on wider screens, keeping before/after numbers on one line.

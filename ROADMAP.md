@@ -1358,3 +1358,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.25 Stay Packed
 - [x] Actual county inventory consumption stays in the current pack, with immediate saved need and stock updates.
+
+### 2.26 Rest Prep
+- [x] Actual home alarm preparation with finite carried provisions and fresh readiness.
+- [x] Actual independent regional cot preparation with strict locality, security and ownership.
+- [x] Responsive actual wake summaries with readable, unbroken before/after values on phone.

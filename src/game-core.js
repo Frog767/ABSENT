@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2250-1'
+const ABSENT_BUILD_ID='2260-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1434,7 +1434,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.25 · STAY PACKED<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.26 · REST PREP<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3197,7 +3197,7 @@ function countySleepSummary(r,record){
  const back=()=>countyRoomMenu(countyRoomAt(r.site))
  if(!record||!record.before||!record.after)return back()
  const stat=(key,label)=>'<div><small>'+label+'</small><strong>'+Math.round(Number(record.before[key])||0)+'% → '+Math.round(Number(record.after[key])||0)+'%</strong></div>'
- show('alarm','<small>'+r.name+' · Last road sleep</small><h2>How you woke</h2><p>Day '+(1+Math.floor(record.end/1440))+' · '+clockLabel(record.end%1440)+' · '+Math.round(record.end-record.start)+' min elapsed</p><div class="base-summary">'+stat('fatigue','Fatigue')+stat('cold','Cold strain')+stat('wet','Wetness')+stat('hunger','Hunger')+stat('thirst','Thirst')+'</div><p>The actual world clock advanced. Patrols, supplies and needs were not reset. Check your surroundings before leaving.</p>',[['Back to shelter',back],['Resume',play]])
+ show('alarm','<small>'+r.name+' · Last road sleep</small><h2>How you woke</h2><p>Day '+(1+Math.floor(record.end/1440))+' · '+clockLabel(record.end%1440)+' · '+Math.round(record.end-record.start)+' min elapsed</p><div class="base-summary sleep-summary">'+stat('fatigue','Fatigue')+stat('cold','Cold strain')+stat('wet','Wetness')+stat('hunger','Hunger')+stat('thirst','Thirst')+'</div><p>The actual world clock advanced. Patrols, supplies and needs were not reset. Check your surroundings before leaving.</p>',[['Back to shelter',back],['Resume',play]])
 }
 function countySleepQuote(r,b,choice){
  const site=r.site,minutes=choice.minutes,start=b.minutes,back=()=>countySleepMenu(countyRoomAt(site)),reason=()=>g.free!==b||b.minutes!==start?'Time changed · Select a fresh alarm':countySleepReason(r,b,minutes)
@@ -3216,7 +3216,7 @@ function countySleepMenu(r){
   const reason=countySleepReason(r,b,choice.minutes)
   return [choice.label+' · '+Math.round(choice.minutes)+' min'+(reason?' · '+reason:''),reason?null:()=>countySleepQuote(r,b,choice)]
  })
- show('alarm','<small>'+r.name+' · Fitted road cot</small><h2>Set an alarm</h2><p>Longer sleep requires the fitted cot, a secure roof and closed openings, a quiet room and sufficient food and water needs. Wake at the actual clock time you choose.</p>',[['Back to shelter',()=>countyRoomMenu(r)],...rows,['Resume',play]])
+ show('alarm','<small>'+r.name+' · Fitted road cot</small><h2>Set an alarm</h2><p>Longer sleep requires the fitted cot, a secure roof and closed openings, a quiet room and sufficient food and water needs. Wake at the actual clock time you choose.</p>',[['Back to shelter',()=>countyRoomMenu(r)],...rows,...restPrepRows(()=>g.free===b&&restPrepAllowed(countySleepReason(r,b,120)),()=>countySleepMenu(r)),['Resume',play]])
 }
 const countyLampCapacity=120
 function countyLampPoint(r){return [r.x-2.22,r.z-2.82]}
@@ -9441,6 +9441,16 @@ function shelterQuiet(){
 function canAffordRest(delta){
  return delta>=1&&delta<=480&&g.hunger+delta*hungerRate<=100&&g.thirst+delta*thirstRate<=100
 }
+function restPrepRows(valid,back){
+ if(!isCountySandbox())return []
+ const owner=g
+ const row=(key,need,label)=>[label+' · '+g[key]+' carried · '+Math.floor(g[need])+'% '+need,valid()&&g[key]>0&&g[need]>=1?()=>{
+  if(g!==owner||!isCountySandbox()||!valid()||g[key]<1||g[need]<1)return back()
+  g[key]--;trackIntake(key==='food'?'tin':'water');g[need]=Math.max(0,g[need]-65);save();back()
+ }:null]
+ return [row('food','hunger','Eat before sleep'),row('water','thirst','Drink before sleep')]
+}
+function restPrepAllowed(reason){return !reason||reason==='Eat or drink first'}
 function homeRestKey(h){return h?'house-'+h.id:'diner'}
 function homeRestReason(h,delta){
  // The county sleep screen must never allow remote or cellar rest.
@@ -9453,7 +9463,7 @@ function homeRestSummary(h,record){
  const back=()=>alarm(h),place=h?h.name:'Red Pine'
  if(!record||!Number.isFinite(record.start)||!Number.isFinite(record.end)||!record.before||!record.after)return back()
  const row=(key,label,suffix='%')=>'<div><small>'+label+'</small><strong>'+Math.round(Number(record.before[key])||0)+suffix+' → '+Math.round(Number(record.after[key])||0)+suffix+'</strong></div>'
- show('alarm','<small>'+place+' · Last sleep</small><h2>How you woke</h2><p>Day '+(1+Math.floor(record.end/1440))+' · '+clockLabel(record.end%1440)+' · '+Math.round(record.end-record.start)+' min slept</p><div class="base-summary">'+row('fatigue','Fatigue')+row('stamina','Stamina','')+row('cold','Cold strain')+row('wet','Wetness')+row('hunger','Hunger')+row('thirst','Thirst')+'</div><p>Actual outcomes at waking, not your current condition. The world clock and local patrols advanced.</p>',[['Back to alarms',back],['Resume',play]])
+ show('alarm','<small>'+place+' · Last sleep</small><h2>How you woke</h2><p>Day '+(1+Math.floor(record.end/1440))+' · '+clockLabel(record.end%1440)+' · '+Math.round(record.end-record.start)+' min slept</p><div class="base-summary sleep-summary">'+row('fatigue','Fatigue')+row('stamina','Stamina','')+row('cold','Cold strain')+row('wet','Wetness')+row('hunger','Hunger')+row('thirst','Thirst')+'</div><p>Actual outcomes at waking, not your current condition. The world clock and local patrols advanced.</p>',[['Back to alarms',back],['Resume',play]])
 }
 function homeRestVitals(){return {...countySleepVitals(),stamina:g.stam}}
 function takeRest(delta,h){
@@ -9503,8 +9513,8 @@ function alarm(h){
     ['Change time',()=>alarm(h)],[reason||'Sleep until '+clockLabel(now+delta),reason?null:()=>{
      if(isCountySandbox()&&(g!==owner||g.free!==b||b.minutes!==now||houseRestRate(h)!==rate))return alarm(h)
      takeRest(delta,h)
-    }],[backLabel,back]])
-  }]),...(isCountySandbox()&&b.homeSleepLog?.[homeRestKey(h)]?[['Last sleep summary',()=>homeRestSummary(h,b.homeSleepLog[homeRestKey(h)])]]:[])])
+    }],[backLabel,back],...restPrepRows(()=>g===owner&&g.free===b&&b.minutes===now&&restPrepAllowed(homeRestReason(h,delta)),()=>alarm(h))])
+  }]),...(isCountySandbox()&&b.homeSleepLog?.[homeRestKey(h)]?[['Last sleep summary',()=>homeRestSummary(h,b.homeSleepLog[homeRestKey(h)])]]:[]),...restPrepRows(()=>g.free===b&&b.minutes===now&&restPrepAllowed(homeRestReason(h,1)),()=>alarm(h))])
 }
 // A small opt-in base project; no changes to existing saves until built.
 // One daily condition loss from ordinary pressure, worse in heavy rain. A fed
