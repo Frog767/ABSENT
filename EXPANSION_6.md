@@ -592,6 +592,9 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 418 | Actual exposed wet natural-ground walking/sprint pace and sprint stamina adjustment based on retained moisture, smoothly bounded near visible road/path verges | `src/game-core.js` | Native real pace/drain and actual mobile wet/dry/road fixture | Original native implementation, 2.22 |
 | 419 | Actual intact rubber boot mitigation of soft footing, broken boot fallback, exact current Condition status with no HUD clutter | `src/game-core.js` | Native equipment and actual mobile worn-condition/pace fixture | Original native implementation, 2.22 |
 
+| 420 | Actual county shelter alarm list shows duration and current safety/needs reason, with stale clock/bed and remote location commit protection | `src/game-core.js` | Native and actual mobile alarm and blocked confirmation | Original native implementation, 2.23 |
+| 421 | Actual independent saved home sleep summaries derive six before/after stats from real world rest, not estimates | `src/game-core.js` | Native conservation and actual mobile offline reload | Original native implementation, 2.23 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

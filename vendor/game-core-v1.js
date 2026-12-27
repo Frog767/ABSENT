@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2220-1'
+const ABSENT_BUILD_ID='2230-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1435,7 +1435,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.22 · SOFT GROUND<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.23 · BEDTIME<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -9429,14 +9429,31 @@ return !underPressure()&&!g.foes.some(f=>f.hp&&dist(f.p,g.p)<6)
 function canAffordRest(delta){
 return delta>=1&&delta<=480&&g.hunger+delta*hungerRate<=100&&g.thirst+delta*thirstRate<=100
 }
+function homeRestKey(h){return h?'house-'+h.id:'diner'}
+function homeRestReason(h,delta){
+ 
+if(isCountySandbox()&&(g.free.cellarSession||(h?firInside(g.p)!==h:nearby()!==0)))return 'Return to the sleeping shelter'
+if(h&&(!claimed(h)||firRisk(h)))return 'Too dangerous to sleep'
+if(!h&&!shelterQuiet())return 'Too dangerous to sleep'
+return canAffordRest(delta)?'':'Eat or drink first'
+}
+function homeRestSummary(h,record){
+const back=()=>alarm(h),place=h?h.name:'Red Pine'
+if(!record||!Number.isFinite(record.start)||!Number.isFinite(record.end)||!record.before||!record.after)return back()
+const row=(key,label,suffix='%')=>'<div><small>'+label+'</small><strong>'+Math.round(Number(record.before[key])||0)+suffix+' → '+Math.round(Number(record.after[key])||0)+suffix+'</strong></div>'
+show('alarm','<small>'+place+' · Last sleep</small><h2>How you woke</h2><p>Day '+(1+Math.floor(record.end/1440))+' · '+clockLabel(record.end%1440)+' · '+Math.round(record.end-record.start)+' min slept</p><div class="base-summary">'+row('fatigue','Fatigue')+row('stamina','Stamina','')+row('cold','Cold strain')+row('wet','Wetness')+row('hunger','Hunger')+row('thirst','Thirst')+'</div><p>Actual outcomes at waking, not your current condition. The world clock and local patrols advanced.</p>',[['Back to alarms',back],['Resume',play]])
+}
+function homeRestVitals(){return {...countySleepVitals(),stamina:g.stam}}
 function takeRest(delta,h){
-if(h&&(!claimed(h)||firRisk(h)||!canAffordRest(delta)))return houseMenu(h)
-if(!h&&(!shelterQuiet()||!canAffordRest(delta)))return diner()
+const blocked=homeRestReason(h,delta)
+if(blocked==='Return to the sleeping shelter')return play()
+if(blocked)return h?houseMenu(h):diner()
 resetMotion()
-const rate=houseRestRate(h)
+const rate=houseRestRate(h),b=g.free,record=isCountySandbox()?{start:b.minutes,before:homeRestVitals()}:null
 advanceField(delta,1,true,false,rate)
 g.stam=needLimits().cap;g.tired=0;g.grace=5
 patrolRefresh()
+if(record){record.end=b.minutes;record.after=homeRestVitals();(b.homeSleepLog??={})[homeRestKey(h)]=record}
 fieldLog(h?'You woke at '+h.name+'.':'You woke to fresh tracks outside.')
 save();if(h)houseMenu(h);else diner()
 }
@@ -9468,11 +9485,14 @@ if(rate>1)add('Prepared-bed power nap',now+30)
 add('Short nap',now+60);add('Four hours',now+240);add('Eight hours',now+480)
 slots.sort((a,b)=>a.delta-b.delta)
 show('alarm','<small>'+name+' · '+time()+'</small><h2>Set an alarm</h2><p>Rest up to eight hours. Patrols change while you sleep. Check the cost before you settle in.</p>'+(rate>1?'<p>Prepared bed · 30% faster fatigue recovery; food and water costs unchanged.</p>':''),[
-[backLabel,back],...slots.map(({title,delta})=>[title+' · '+clockLabel(now+delta),()=>{
-const safe=h?claimed(h)&&!firRisk(h):shelterQuiet(),ok=canAffordRest(delta)
+[backLabel,back],...slots.map(({title,delta})=>[title+' · '+clockLabel(now+delta)+(isCountySandbox()?' · '+Math.ceil(delta)+' min'+(homeRestReason(h,delta)?' · '+homeRestReason(h,delta):'') : ''),()=>{
+const reason=homeRestReason(h,delta),owner=g
 show('alarm','<small>'+name+' · '+Math.ceil(delta)+' min</small><h2>'+title+'</h2><p>'+timePreview(delta,true,false,1,false,houseRestRate(h))+'</p>',[
-['Change time',()=>alarm(h)],[!safe?'Too dangerous to sleep':!ok?'Eat or drink first':'Sleep until '+clockLabel(now+delta),safe&&ok?()=>takeRest(delta,h):null],[backLabel,back]])
-}])])
+['Change time',()=>alarm(h)],[reason||'Sleep until '+clockLabel(now+delta),reason?null:()=>{
+if(isCountySandbox()&&(g!==owner||g.free!==b||b.minutes!==now||houseRestRate(h)!==rate))return alarm(h)
+takeRest(delta,h)
+}],[backLabel,back]])
+}]),...(isCountySandbox()&&b.homeSleepLog?.[homeRestKey(h)]?[['Last sleep summary',()=>homeRestSummary(h,b.homeSleepLog[homeRestKey(h)])]]:[])])
 }
  
  

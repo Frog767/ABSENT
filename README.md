@@ -1,4 +1,4 @@
-# ABSENT 2.22 · Soft Ground
+# ABSENT 2.23 · Bedtime
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1212,3 +1212,8 @@ The existing three specialist residents now have independent selectable work pri
 
 - Exposed wet natural ground now modestly slows walking and sprinting and adds sprint stamina cost based on retained actual game moisture. Roads, packed paths, sheltered floors, dry ground, dodge/combat and the older game modes keep their prior rules. The effect blends smoothly at verges.
 - Intact rubber work boots reduce this footing penalty; broken boots do not. The Condition view reports the current actual slowdown and sprint surcharge without adding a HUD marker.
+
+## 2.23 · Bedtime
+
+- County alarm choices show actual duration and the current reason an option is unsafe or unaffordable. Sleep confirmation rechecks shelter, clock, and bed rate instead of using a stale quote.
+- Red Pine and each claimed house retain their own last sleep summary, showing the actual fatigue, stamina, wetness, cold, hunger and thirst at waking. Older saves have no invented sleep history.

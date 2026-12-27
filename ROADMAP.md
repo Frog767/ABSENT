@@ -1348,3 +1348,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 2.22 Soft Ground
 - [x] Actual retained-moisture footing penalty on exposed natural ground with smooth road/path verges and actual sprint drain.
 - [x] Actual intact rubber boot mitigation with broken boot fallback and truthful current Condition readout.
+
+### 2.23 Bedtime
+- [x] Actual county alarm duration and readiness on the list, with stale quote and remote-rest guards.
+- [x] Actual persistent per-home before/after sleep outcome summary, no invented legacy history.
