@@ -1,4 +1,4 @@
-# ABSENT 1.83 · Word Given
+# ABSENT 1.84 · Abandoned Motors
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1027,3 +1027,8 @@ The existing three specialist residents now have independent selectable work pri
 - Rare contacts can receive a voluntary promise of one needed supply if you do not carry it, with an actual deadline within their existing visit. Fulfillment requires physical return and real transfer, earns trust, and replaces the ordinary gift.
 - A missed actual deadline diminishes trust once; an honest in-person release does not. Contacts who leave close the promise without unfair punishment.
 - Field notes track only actual recorded promises and allow a pending meeting location to be marked on the existing compass without tracking unknown survivors or moving automatically.
+
+## 1.84 · Abandoned Motors
+- Existing county wrecks gain actual original, site-dependent dents on the credited CC0 sedan mesh, staying within their original collision footprints.
+- Actual vehicle condition governs visible paint wear, rust patches and crack details, including the existing drivable sedan. The title and legacy model remain unchanged.
+- Inspected wreck trunks visibly lift the original lid and display actual remaining ordinary supplies and sealed fuel at the rear. Contents disappear when taken, persist when stored, and no new loot is generated.

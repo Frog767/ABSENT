@@ -457,6 +457,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 322 | Actual elapsed simulation resolves missed promise once with trust loss, while honest in-person release or a departing contact closes promise without penalty | `src/game-core.js` countyPromiseTick, countyPromiseResolve | Native actual deadline, one-time trust and independent states; actual mobile | Original native implementation, 1.83 |
 | 323 | Actual known-only recorded field journal promise list offers optional pending meeting-room marker, saved status and no unknown survivor reveal or automatic travel | `src/game-core.js` countyPromiseRows, countyPromisesMenu, fieldNotes | Native actual saved records and marker; actual mobile offline | Original native implementation, 1.83 |
 
+| 324 | Original bounded deterministic damage morph of existing credited CC0 county sedan mesh varies by actual wreck site without enlarging collision | `src/game-core.js` sedanDamageVertex, sedanArt | Native actual vertex bounds/variants and mobile WebGL | Original native implementation with previously credited CC0 source, 1.84 |
+| 325 | Actual sedan condition controls original locally faded rust faces and thin cracked glass marks on real wreck and drivable vehicle, without changing movement or legacy title model | `src/game-core.js` sedanProfile, sedanArt | Native actual condition-dependent mesh/material, mobile rendering | Original native implementation with previously credited CC0 source, 1.84 |
+| 326 | Actual inspected abandoned trunk has original lifted lid and physically visible finite rear cargo based on saved real stock, including sealed fuel; removal changes actual visual count | `src/game-core.js` wreckCargoItems, wreckCargoModels, wreckMenu | Native actual ownership/mesh and real mobile inspection/removal/reload | Original native implementation with previously credited CC0 source, 1.84 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

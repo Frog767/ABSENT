@@ -1174,3 +1174,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual rare contact supply promise with real local fulfillment, finite transfer and persistent trust.
 - [x] Actual simulated time resolves missed deadline once; local honest withdrawal or departing contact treated separately.
 - [x] Actual known-only field notes promise record and optional pending room entrance waypoint.
+
+### 1.84 Abandoned Motors
+- [x] Original bounded damage morphs differentiate actual county wrecks.
+- [x] Actual sedan condition-linked rust, paint and glass wear.
+- [x] Actual inspected trunk lid and visible finite rear cargo, preserving existing storage and collision.

@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1830-1'
+const ABSENT_BUILD_ID='1840-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -607,7 +607,7 @@ function sedanProfile(){
   let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],len=Math.hypot(...n)||1
   n=n.map(x=>x/len);const mid=a.map((x,q)=>(x+b[q]+d[q])/3)
   if(n[0]*mid[0]+n[1]*mid[1]+n[2]*(mid[2]-.17)<0)n=n.map(x=>-x)
-  return {i,j,k,c,n,material:c===data.paint?60:c===0x2f2f2f?61:c===0x1b1b1b?62:0}
+  return {i,j,k,c,n,mid,material:c===data.paint?60:c===0x2f2f2f?61:c===0x1b1b1b?62:0}
  })
  return sedanFaceCache
 }
@@ -616,12 +616,26 @@ function sedanTint(color,condition){
  const rgb=[color>>16&255,color>>8&255,color&255].map((v,i)=>Math.round(v*(1-fade)+[104,90,76][i]*fade))
  return rgb[0]<<16|rgb[1]<<8|rgb[2]
 }
-function sedanArt(x,z,paint,condition=50){
- const data=ABSENTStreetArt.sedan,pts=ABSENTLib.modelVertices(data.v,x,z,.12,3.9,0),tone=sedanTint(paint??data.paint,condition)
+function sedanDamageVertex(point,condition,variant){
+ if(variant==null)return point
+ const [x,z,y]=point,d=Math.max(0,Math.min(1,(65-condition)/65)),side=variant%2?1:-1,arm=variant%3===0?-1:1
+ const zone=Math.max(0,(arm*z-.25)/.25)*Math.max(.1,(side*x+.10)/.34)
+ const dent=Math.min(1,zone)*d
+ return [x*(1-.14*dent),z*(1-.11*dent),Math.max(0,y-.045*dent)]
+}
+function sedanArt(x,z,paint,condition=50,variant=null,openTrunk=false){
+ const data=ABSENTStreetArt.sedan,points=variant==null?data.v:data.v.map(p=>sedanDamageVertex(p,condition,variant)),pts=ABSENTLib.modelVertices(points,x,z,.12,3.9,0),tone=sedanTint(paint??data.paint,condition),weather=variant==null?0:Math.max(0,Math.min(1,(70-condition)/70))
  for(const f of sedanProfile()){
   const light=.79+.28*Math.max(0,f.n[0]*.40-f.n[1]*.30+f.n[2]*.86)
-  const k=f.material===60?tone:f.material===61?0x344951:f.c
-  tri(pts[f.i],pts[f.j],pts[f.k],k,f.material?light:f.c===0xd14d45||f.c===0xd1955a?1.05:light,f.material)
+  if(openTrunk&&f.material===60&&f.mid[1]<-.30&&f.mid[2]>.222&&Math.abs(f.mid[0])<.205)continue
+  const h=hash(f.i+(variant||0)*43,f.j+f.k),rust=f.material===60&&weather>0&&(f.mid[2]<.22||Math.abs(f.mid[1])>.34)&&h<weather*.11
+  const k=rust?0x8b6c52:f.material===60?tone:f.material===61?(weather>.65&&h<.25?0x52626a:0x344951):f.c
+  tri(pts[f.i],pts[f.j],pts[f.k],k,f.material?light:f.c===0xd14d45||f.c===0xd1955a?1.05:light,rust?MAT.rust:f.material)
+  if(f.material===61&&weather>.50&&h<weather*.12){
+   const a=pts[f.i],b=pts[f.j],c=pts[f.k],mid=a.map((v,j)=>(v+b[j]+c[j])/3)
+   beam([mid[0],mid[1],mid[2]+.006],[a[0],a[1],a[2]+.006],.003,0x918b7c)
+   beam([mid[0],mid[1],mid[2]+.006],[(b[0]+c[0])/2,(b[1]+c[1])/2,(b[2]+c[2])/2+.006],.003,0x918b7c)
+  }
  }
  // Fine door handles, panel seams and unmarked number plate inserts
  // follow the same source sedan footprint. They never enlarge collision.
@@ -633,6 +647,14 @@ function sedanArt(x,z,paint,condition=50){
  for(const side of [-1,1]){
   box(x,z+side*1.945,.39,.35,.032,.115,0x272d2b)
   box(x,z+side*1.962,.408,.29,.015,.075,0xb4b7a4)
+ }
+ if(openTrunk){
+  // Former lid is lifted in place, inside the original horizontal footprint.
+  box(x,z-1.59,.94,1.27,.61,.026,0x343a34,MAT.wornConcrete)
+  const a=[x-.68,z-1.26,1.14],b=[x+.68,z-1.26,1.14],c=[x+.65,z-1.86,1.63],e=[x-.65,z-1.86,1.63]
+  quad(a,b,c,e,tone,.95,MAT.corrugated);quad(a.map((n,i)=>i===2?n-.025:n),e.map((n,i)=>i===2?n-.025:n),c.map((n,i)=>i===2?n-.025:n),b.map((n,i)=>i===2?n-.025:n),0x525b53,.82,MAT.corrugated)
+  for(const [l,r] of [[a,b],[b,c],[c,e],[e,a]])beam(l,r,.018,0x62675d)
+  for(const side of [-1,1])beam([x+side*.57,z-1.72,.99],[x+side*.57,z-1.49,1.34],.015,0x73796e)
  }
 }
 function streetProp(name,x,z,y,size,angle=0,paint=null){
@@ -1528,7 +1550,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.83 · WORD GIVEN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.84 · ABANDONED MOTORS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -4592,7 +4614,7 @@ function buildCell(i,j){
   }
  }
  if(site>0||hash(i-5,j)>.6){
- const paint=[0x764033,0x555f52,0x817c67,0x454853][kind];if(isCountySandbox()&&site>0)sedanArt(X+side*1.7,Z+9,paint,20);else car(X+side*1.7,Z+9,paint);hard(X+side*1.7,Z+9,1.91,4)
+ const paint=[0x764033,0x555f52,0x817c67,0x454853][kind];if(isCountySandbox()&&site>0)sedanArt(X+side*1.7,Z+9,paint,20,site,!!g.free.wreckTrunks?.[site]);else car(X+side*1.7,Z+9,paint);hard(X+side*1.7,Z+9,1.91,4)
  for(let n=0;n<4;n++){
  let a=X+side*(4.6+n*.4),b=Z+5.5-n*.36
  cone(a,b,.12,.23,.67,0xb64c24);cone(a,b,.4,.14,.21,0xcccac4);box(a,b,.11,.54,.54,.05,0x272827)
@@ -5804,8 +5826,8 @@ function actors(){
  fourthSceneDetails()
  fifthStreetDetails()
  fifthItemDetails()
- const wreckSite=here().site,wreck=wreckPoint(wreckSite);if(isCountySandbox()&&wreck&&g.free.wreckTrunks?.[wreckSite]?.fuel&&dist(g.p,wreck)<14&&visible(...wreck,1))mechanicProp('metal_jerrycan',wreck[0]+.43,wreck[1]+1.55,.86,.27,0)
- const sedan=vehiclePosition();if(isCountySandbox()&&g.free.vehicle?.roadReady&&!g.free?.cellarSession&&dist(g.p,sedan)<35)sedanArt(...sedan,0x914d38,vehicleWear())
+ const wreckSite=here().site,wreck=wreckPoint(wreckSite);if(isCountySandbox()&&wreck&&g.free.wreckTrunks?.[wreckSite]&&dist(g.p,wreck)<14&&visible(...wreck,1))wreckCargoModels(wreckSite,wreck)
+ const sedan=vehiclePosition();if(isCountySandbox()&&g.free.vehicle?.roadReady&&!g.free?.cellarSession&&dist(g.p,sedan)<35)sedanArt(...sedan,0x914d38,vehicleWear(),0)
  if(g.free&&!g.free.cellarSession&&dist(g.p,vehiclePoint)<22&&!g.free.vehicle?.rimFound&&!g.free.vehicle?.roadReady)garageProp('rusted_wheel_rim_01',-2.92,-11.6,.12,.48,.3)
  if(g.free&&!g.free.cellarSession&&g.free.garageShutter?.installed&&dist(g.p,[8,11.19])<24)garageFitted('rollershutter_door',8,11.19,g.free.garageShutter.closed?.18:2.24,1.88,.10,g.free.garageShutter.closed?2.15:.17,0)
  if(g.free&&!g.free.cellarSession&&here().site===5){const a=crate(here());if(dist(g.p,a)<18)garageProp('industrial_storage_cart',a[0]+1.92,a[1]+.65,.14,.94,Math.PI/2)}
@@ -7977,6 +7999,22 @@ function wreckNear(){
  return !!p&&dist(g.p,p)<2.65
 }
 function wreckLoad(record){return lootSnapshot(record?.stock||{}).weight+(record?.fuel?patterns.fuel[2]:0)}
+function wreckCargoItems(record){
+ const stock=lootSnapshot(record?.stock||{}).counts
+ const list=Object.keys(goods).flatMap(key=>Array(Math.max(0,Math.min(4,stock[key]||0))).fill(key))
+ return list.slice(0,record?.fuel?3:4)
+}
+function wreckCargoModels(site,p){
+ const record=g.free.wreckTrunks?.[site];if(!record)return
+ for(const [n,key] of wreckCargoItems(record).entries()){
+  const x=p[0]-.41+(n%2)*.33,z=p[1]-1.48-Math.floor(n/2)*.24,y=.97
+  if(key==='food')cylinder(x,z,y,.075,.12,0x9b5344,8)
+  else if(key==='water')houseItem('water',x,z,y,.10,.10,.22)
+  else if(key==='kits')houseItem('aid',x,z,y,.16,.13,.08)
+  else box(x,z,y,.17,.12,.085,key==='parts'?0xb3a074:0x62695a)
+ }
+ if(record.fuel)mechanicProp('metal_jerrycan',p[0]+.41,p[1]-1.65,.97,.27,0)
+}
 const wreckLayout={shell:'county-cache-shell',tabs:true,groups:[
  {title:'Take',kind:'county-cache-take',match:s=>s.startsWith('Take ')||s.startsWith('Inspect ')},
  {title:'Store',kind:'county-cache-store',match:s=>s.startsWith('Store ')},
@@ -7987,7 +8025,7 @@ function wreckMenu(){
  const b=g.free,owner=g,site=here().site,def=wreckDefs[site],record=b.wreckTrunks?.[site],at=()=>g===owner&&g.free===b&&wreckNear()&&here().site===site&&shelterQuiet(),rows=[['Resume',play]]
  if(!record)rows.push(['Inspect abandoned trunk · 12 min',at()?()=>{
   if(!at()||b.wreckTrunks?.[site])return wreckMenu()
-  advanceField(12);(b.wreckTrunks??={})[site]={stock:{...def.stock},fuel:!!def.fuel};fieldLog(districts[site][2]+' · Inspected the actual abandoned trunk.');save();wreckMenu()
+  advanceField(12);(b.wreckTrunks??={})[site]={stock:{...def.stock},fuel:!!def.fuel};refreshCountyRoom(site);fieldLog(districts[site][2]+' · Inspected the actual abandoned trunk.');save();wreckMenu()
  }:null])
  else{
   const valid=()=>at()&&b.wreckTrunks?.[site]===record
