@@ -547,3 +547,7 @@ Eighteen new CC0 source model assets replace or detail the original furniture an
 ## 0.73 · Forest and Field Gear
 
 The final seven fifth-expansion models become visible resource illustrations and actual existing storage, kitchen, pantry and workshop/relay geometry. Four original 128px inventory thumbnails are rendered from the corresponding credited source geometry, not third-party preview renders. Realistic, original transparent pine sprite variants use two crossed world-space cutout planes with a tangible trunk, replace many old triangular conifer silhouettes, and preserve the native collision footprint and deterministic terrain generation. The existing 20 source textures occupy the identical left pixels of a combined 1024×512 atlas; foliage uses the right half of the same sampler, keeping the WebGL sampler count unchanged. Existing actors, inventory, save and combat logic remain intact.
+
+## 0.74 · Inventory Atlas
+
+Twenty additional item thumbnails are rendered from the game's existing credited models, including tools, gardening gear, first aid, raw water, clothing, food, cooking and storage. They appear on actual owned resource and equipment cards and their details; counts, actions, expiry and condition remain authoritative. The source mapping is in the developer proof directory. This improves inventory recognition without adding or counting new external resources.

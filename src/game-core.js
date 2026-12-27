@@ -1244,7 +1244,7 @@ function gearLayout(groupCount){return {shell:'gear-shell',groups:[
  {title:'Inventory items',kind:'gear-items',match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+'">'+html+'<div class="choices'+(layout?' grouped':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.73 · FOREST AND FIELD GEAR<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+'">'+html+'<div class="choices'+(layout?' grouped':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.74 · INVENTORY ATLAS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -4244,7 +4244,7 @@ function organizePack(){
  })
 }
 const stackGroups={food:'Food',water:'Water',kits:'Care',parts:'Materials',scrap:'Materials'}
-const itemArt={food:'russian_food_cans_01',water:'metal_jerrycan_green',scrap:'can_rusted',storageCrate:'plastic_crate_02'}
+const itemArt={food:'russian_food_cans_01',water:'metal_jerrycan_green',scrap:'can_rusted',storageCrate:'plastic_crate_02',cloth:'cloth',hammer:'hammer',toolPliers:'toolPliers',toolSaw:'toolSaw',workHammer:'workHammer',tirePump:'tirePump',safetyCanister:'safetyCanister',storageBox:'storageBox',gloves:'gloves',wateringCan:'wateringCan',produce:'produce',fuel:'fuel',kits:'kits',raw:'raw',rubberBoots:'rubberBoots',stew:'stew',pear:'pear',apple:'apple',banana:'banana',roll:'roll'}
 function itemThumbnail(key){return itemArt[key]?'<img class="item-thumb" alt="" src="vendor/item-art/'+itemArt[key]+'.png">':''}
 function stackMenu(key,group){
  if(!Object.hasOwn(goods,key))return gearMenu(group)
@@ -4262,7 +4262,7 @@ function stackMenu(key,group){
   const id=groundPile();if(!canStore(id,unit))return stackMenu(key,group)
   transfer(g,g.free.kit.piles[id].stock,key,()=>stackMenu(key,group))
  }:null],['Ground · Pick up / drop',groundView])
- show('gear','<small>Carried resource · '+stackGroups[key]+'</small><h2>'+label+'</h2><div class="resource-stack"><strong>'+g[key]+'</strong><span>Carried · '+(g[key]*unit)+' load</span></div><p>Each unit is the same saved resource used by the existing survival actions. Drop or use individual units.</p>',rows)
+ show('gear','<small>Carried resource · '+stackGroups[key]+'</small><h2>'+label+'</h2><div class="resource-stack">'+itemThumbnail(key)+'<strong>'+g[key]+'</strong><span>Carried · '+(g[key]*unit)+' load</span></div><p>Each unit is the same saved resource used by the existing survival actions. Drop or use individual units.</p>',rows)
 }
 function gearMenu(group='All'){
  if(group==='Directory')return itemDirectory()
@@ -4304,7 +4304,7 @@ function itemMenu(id,group){
   itemMenu(id,group)
  }:null])
  rows.push(['Drop here',!g.impact?()=>{kitMove(id,groundPile());groundView()}:null])
- show('gear','<small>'+p[1]+' · '+p[2]+' load</small><h2>'+itemIcon(o.type)+' '+p[0]+'</h2><p>'+kitHint(o)+(slot?' · '+slot:'')+'</p><p>'+p[5]+'</p>'+(p[1]==='Back'?'<p>Capacity '+p[4]+'. Without a working pack you can comfortably carry five.</p>':''),rows)
+ show('gear','<small>'+p[1]+' · '+p[2]+' load</small><h2>'+(itemThumbnail(o.type)||itemIcon(o.type))+' '+p[0]+'</h2><p>'+kitHint(o)+(slot?' · '+slot:'')+'</p><p>'+p[5]+'</p>'+(p[1]==='Back'?'<p>Capacity '+p[4]+'. Without a working pack you can comfortably carry five.</p>':''),rows)
 }
 function expired(o){return o.until&&o.until<=g.free.minutes}
 function useReason(o){

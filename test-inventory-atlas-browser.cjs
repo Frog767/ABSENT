@@ -1,0 +1,17 @@
+const dep=n=>require(require.resolve(n,{paths:[process.env.ABSENT_BROWSER_DEPS||__dirname]}))
+const chromium=dep('@sparticuz/chromium').default,{chromium:pw}=dep('playwright-core')
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),root=path.resolve(process.argv[2]||__dirname)
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2','.webmanifest':'application/manifest+json'}
+const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req.url,'http://localhost').pathname.replace(/^\/ABSENT\//,'')||'index.html');if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)})
+;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
+ b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
+ const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message))
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=n=>p.getByRole('button',{name:n,exact:typeof n==='string'}).tap({timeout:20000})
+ await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New survival');await tap('Move in')
+ await p.evaluate(()=>{g.p=[-8,-7.1];g.foes=[];const k=g.free.kit;for(const [type,art] of Object.entries(itemArt)){if(!patterns[type])continue;k.items['fixture-'+type]={type,place:'pack',left:patterns[type][3],until:patterns[type][1]==='Food'?g.free.minutes+240:0,...(type==='produce'?{crop:'lettuce'}:{})}}g.food=2;g.water=2;g.kits=1;g.scrap=2;recalcKit();gearMenu('All')})
+ const expected=await p.evaluate(()=>Object.keys(itemArt).length);await p.waitForFunction(expected=>document.querySelectorAll('.gear-items .item-thumb').length===expected&&[...document.querySelectorAll('.item-thumb')].every(i=>i.complete&&i.naturalWidth===128),expected)
+ await p.screenshot({path:'/tmp/absent-074-inventory.png'})
+ await tap(/Food ·/);assert.ok(await p.locator('.gear-items .item-thumb').count()>=5);await tap(/Fresh apple/);await p.locator('h2 .item-thumb').waitFor();await tap('Back')
+ await p.evaluate(()=>{save();menu()});await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:60000});await ctx.setOffline(true);await p.reload({waitUntil:'domcontentloaded',timeout:60000});await tap(/Continue survival/);await p.evaluate(()=>gearMenu('All'));await p.waitForFunction(expected=>document.querySelectorAll('.gear-items .item-thumb').length===expected&&[...document.querySelectorAll('.item-thumb')].every(i=>i.complete&&i.naturalWidth===128),expected);assert.deepEqual(errors,[])
+ console.log('All mapped source-geometry item cards loaded, category and item detail, offline mobile passed.')
+ }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1})

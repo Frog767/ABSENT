@@ -1,6 +1,6 @@
 {
-  "version": "0.73.0",
-  "cache": "0730",
+  "version": "0.74.0",
+  "cache": "0740",
   "images": [
     {
       "file": "app-180.png",
@@ -127,6 +127,146 @@
       "height": 576,
       "bytes": 89313,
       "sha256": "16d37b4e2aaa541295338af32217085273d3ffb47aa799ad3f53fe1b1951254f"
+    },
+    {
+      "file": "vendor/item-art/cloth.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 10795,
+      "sha256": "eccc3b3afd00ec1a97422c5acdd767aedd57d770177a91f5b5043dbe79330aed"
+    },
+    {
+      "file": "vendor/item-art/hammer.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 8527,
+      "sha256": "75b110f89892bbeb33f3fa0346f9ea399ced388874b1f408146050aba7849ab6"
+    },
+    {
+      "file": "vendor/item-art/toolPliers.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 7331,
+      "sha256": "19d23ccd639d337ea6290fbcf853282af00eab79edfb257673083d1189eb70a1"
+    },
+    {
+      "file": "vendor/item-art/toolSaw.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 6063,
+      "sha256": "29e4467a1c308f633ab1ea6f93776f274e7de910173e8a388727eb226aae3b21"
+    },
+    {
+      "file": "vendor/item-art/workHammer.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 4531,
+      "sha256": "3743ac5ea6b5e93d48db67754500c34d76b965fcf6764e1ae312e3b55fa19bd3"
+    },
+    {
+      "file": "vendor/item-art/tirePump.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 4600,
+      "sha256": "bec27a008e6112993bb55869fb61e7c40aaeca867a1b8e66cf0e104b31fbebed"
+    },
+    {
+      "file": "vendor/item-art/safetyCanister.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 8808,
+      "sha256": "3e595eecffac0b1cee759d265450c1b62810a141691899d5b16010729e715910"
+    },
+    {
+      "file": "vendor/item-art/storageBox.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 12888,
+      "sha256": "a2f610edb4afd9bcd2f82a5285056b7dc2a84420dcf3a88204d4391d79993421"
+    },
+    {
+      "file": "vendor/item-art/gloves.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 11743,
+      "sha256": "99810d0142ccda74cbc8b458bea51ce04bbdfeffa534be8f8225f34fb7fa7aef"
+    },
+    {
+      "file": "vendor/item-art/wateringCan.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 13330,
+      "sha256": "6e01d0d4916dde1cf42105f8823928d88c09ef368e2a27fcab5a2f61cf800c09"
+    },
+    {
+      "file": "vendor/item-art/produce.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 5409,
+      "sha256": "9655a1992b67160cb744cf3b3b2ddf01caa0ddacfd9ef45105a4270cb3a863f4"
+    },
+    {
+      "file": "vendor/item-art/fuel.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 10620,
+      "sha256": "6a66329dc22400cb7868fce59ccd14b96a9f7593dbc02c565035a47f53dec3be"
+    },
+    {
+      "file": "vendor/item-art/kits.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 9138,
+      "sha256": "ca9017f6b6b8545a65bb6cd563416b3ee503b7a3eacbab80184a086deb981d50"
+    },
+    {
+      "file": "vendor/item-art/raw.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 7495,
+      "sha256": "74b3bc511a462cfc5fee08f71df3b40d295e9ada7e5202a9e426f22f5ca5b5d4"
+    },
+    {
+      "file": "vendor/item-art/rubberBoots.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 10651,
+      "sha256": "e7bf2fd218d87199e60b1fa43a3bc1d0fb8e650e2f8d7759cacc6ccd84d72901"
+    },
+    {
+      "file": "vendor/item-art/stew.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 14929,
+      "sha256": "f3fc8a406d9f5408f1a62446c8ddbf88fd16298d0da0005544e64bbc8760d62e"
+    },
+    {
+      "file": "vendor/item-art/pear.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 4642,
+      "sha256": "8ba327791ded4445f9585f3b163705399bebcdeba04558cb233ccfe201aa9c23"
+    },
+    {
+      "file": "vendor/item-art/apple.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 13037,
+      "sha256": "a39a7e97f3b2aee490f164e89d74ac1dbad630a049bebd8065b8ed4d5fccada3"
+    },
+    {
+      "file": "vendor/item-art/banana.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 8451,
+      "sha256": "2a2cf2f361bb5ba80dfb22c5b6aacad24ac0965ed32a77ffc560c9db6d47e875"
+    },
+    {
+      "file": "vendor/item-art/roll.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 5721,
+      "sha256": "4e90bb90f339b85180b143215c2ff2f6e7db206d69c64d121c5100c423e8cf10"
     }
   ],
   "scripts": {
@@ -181,7 +321,7 @@
     "vendor/garden-tray-v1.js": 1588,
     "vendor/shift-tools-v1.js": 27623,
     "vendor/fifth-interiors-v1.js": 369077,
-    "vendor/game-core-v1.js": 429513,
+    "vendor/game-core-v1.js": 429912,
     "vendor/recovery-v1.js": 10141,
     "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,

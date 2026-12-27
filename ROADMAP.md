@@ -581,3 +581,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.73 Forest and Field Gear
 - Seven final source models in useful stock, storage and scenery roles; four genuine source-geometry item thumbnails.
 - Original alpha-cutout pine foliage, shared atlas sampler, no terrain collision or RNG change.
+
+### 0.74 Inventory Atlas
+- Extend actual item art to the existing carried gear catalog, from already credited geometry.
+- Preserve all inventory actions, counts, conditions, search and accessibility.

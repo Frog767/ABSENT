@@ -1,0 +1,82 @@
+{
+  "cloth": {
+    "file": "kaytools-v1.js",
+    "sourceModel": "clothFold"
+  },
+  "hammer": {
+    "file": "kaytools-v1.js",
+    "sourceModel": "benchHammer"
+  },
+  "toolPliers": {
+    "file": "garage-props-v1.js",
+    "sourceModel": "pliers"
+  },
+  "toolSaw": {
+    "file": "garage-props-v1.js",
+    "sourceModel": "rusted_hacksaw"
+  },
+  "workHammer": {
+    "file": "garage-props-v1.js",
+    "sourceModel": "cross_pein_hammer"
+  },
+  "tirePump": {
+    "file": "garage-props-v1.js",
+    "sourceModel": "tire_pump"
+  },
+  "safetyCanister": {
+    "file": "garage-props-v1.js",
+    "sourceModel": "korean_fire_extinguisher_01"
+  },
+  "storageBox": {
+    "file": "storage-models-v1.js",
+    "sourceModel": "cardboard_box_01"
+  },
+  "gloves": {
+    "file": "garden-props-v1.js",
+    "sourceModel": "garden_gloves_01"
+  },
+  "wateringCan": {
+    "file": "garden-props-v1.js",
+    "sourceModel": "watering_can_metal_01"
+  },
+  "produce": {
+    "file": "farm-art-v1.js",
+    "sourceModel": "lettuce4"
+  },
+  "fuel": {
+    "file": "mechanics-v1.js",
+    "sourceModel": "metal_jerrycan"
+  },
+  "kits": {
+    "file": "third-interior-v1.js",
+    "sourceModel": "medical_box"
+  },
+  "raw": {
+    "file": "third-interior-v1.js",
+    "sourceModel": "plastic_bottle_gallon"
+  },
+  "rubberBoots": {
+    "file": "comfort-props-v1.js",
+    "sourceModel": "rubber_boots"
+  },
+  "stew": {
+    "file": "comfort-props-v1.js",
+    "sourceModel": "pot_enamel_01"
+  },
+  "pear": {
+    "file": "props-v2.js",
+    "sourceModel": "pear"
+  },
+  "apple": {
+    "file": "fourth-supplies-v1.js",
+    "sourceModel": "food_apple_01"
+  },
+  "banana": {
+    "file": "fourth-supplies-v1.js",
+    "sourceModel": "bananas"
+  },
+  "roll": {
+    "file": "food-ships-v1.js",
+    "sourceModel": "bread"
+  }
+}
