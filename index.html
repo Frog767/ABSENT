@@ -215,7 +215,8 @@ void main(){
 shader(gl.FRAGMENT_SHADER,`precision highp float;
 varying vec3 color,world;varying float depth,surfaceKind;
 uniform vec4 eye,cam;uniform vec2 pixels,hero,tilt;uniform float phase,scenery,dusk,mirror,wet,shower;
-uniform sampler2D reflection,groundTexture,surfaceAtlas,atmosphereTexture;
+uniform sampler2D reflection,groundTexture,surfaceAtlas,atmosphereTexture,polySurfaceTexture;
+uniform float polyAtlasReady;
 uniform float atmosphereQuality;
 uniform vec2 feet[4];
 uniform vec4 sightline;
@@ -277,11 +278,23 @@ void main(){
  // Explicit surface tags are encoded above the normalized vertex red.
  // Keep color tint, existing vertex stride and mesh layout.
  // One repeating atlas, never applied to actors, glass or road markings.
- if(surfaceKind>.5){
+ if(surfaceKind>.5&&surfaceKind<4.5){
   vec2 mapUV=surfaceKind>2.5&&surfaceKind<3.5?vec2(p.x+p.y,h)*.75:p*.55;
   vec4 detail=texture2D(surfaceAtlas,mapUV);
   float lum=surfaceKind<1.5?detail.r:surfaceKind<2.5?detail.g:surfaceKind<3.5?detail.b:detail.a;
   base*=.65+.70*lum;
+ }else if(surfaceKind>4.5&&surfaceKind<24.5&&polyAtlasReady>.5){
+  // Packed source tiles have 2px wrap gutters and are sampled within the
+  // 44px interior only. Preserve authored material hue, avoid extra samples
+  // in untinted actors, glass, old materials, and road markings.
+  float slot=floor(surfaceKind+.5)-5.;
+  vec2 tile=vec2(mod(slot,4.),floor(slot/4.))*48.;
+  bool upright=surfaceKind==7.||surfaceKind==16.||surfaceKind==17.||surfaceKind==18.||surfaceKind==20.||surfaceKind==24.;
+  vec2 uv2=upright?vec2(p.x+p.y,h)*.82:p*.65;
+  if(surfaceKind==24.)uv2*=5.;
+  vec2 local=tile+vec2(2.5)+fract(uv2)*43.;
+  float detail=texture2D(polySurfaceTexture,local/256.).r;
+  base*=1.+(detail-.5)*mix(.36,.66,atmosphereQuality);
  }
  vec2 b=abs(p)-8.;
  float wall=max(abs(b.x),abs(b.y));
@@ -443,6 +456,21 @@ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,atmosphereSize,atmosphereSize,0,gl.RGBA,gl
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)
 gl.uniform1i(loc('atmosphereTexture'),3);gl.activeTexture(gl.TEXTURE0)
+const MAT=Object.freeze({asphalt:5,pavement:6,moss:7,roadDamage:8,gravel:9,forest:10,leaves:11,mud:12,soil:13,path:14,burned:15,plaster:16,boards:17,corrugated:18,grate:19,rust:20,roof:21,clinic:22,carpet:23,denim:24})
+const polySurfaceTexture=gl.createTexture();let polyAtlasReady=false
+gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,polySurfaceTexture)
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([128,128,128,255]))
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+gl.uniform1i(loc('polySurfaceTexture'),4);gl.activeTexture(gl.TEXTURE0)
+if(typeof Image==='function'){
+ const img=new Image();img.onload=()=>{
+  if(img.naturalWidth!==256||img.naturalHeight!==256)return
+  gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,polySurfaceTexture)
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)
+  polyAtlasReady=gl.getError()===gl.NO_ERROR;gl.activeTexture(gl.TEXTURE0)
+ };img.src='vendor/poly-surfaces-v1.png'
+}
 let v=[],seed=3145,rand=()=>((seed=seed*16807%2147483647)/2147483647)
 // Reuse one tightly packed staging buffer while streaming static terrain.
 // Dynamic actors keep their editable vertex array for per-frame transforms.
@@ -464,10 +492,10 @@ function tri(a,b,d,k,f=1,material=0){
  }
 }
 function quad(a,b,d,e,k,f,material=0){tri(a,b,d,k,f,material);tri(a,d,e,k,f,material)}
-function importedProp(name,x,z,y,size,angle=0){
+function importedProp(name,x,z,y,size,angle=0,material=0){
  const data=ABSENTProps[name]||ABSENTScans[name]||ABSENTForest[name]||ABSENTKayTools[name]||ABSENTKayDinerCity[name]||ABSENTFarmArt[name]||ABSENTUrban[name]||ABSENTIndustryArt[name]||ABSENTDungeonRuins[name]
  const pts=ABSENTLib.modelVertices(data.v,x,z,y,size,angle)
- for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],c,.88)
+ for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],c,.88,material)
 }
 function importedTree(name,x,z,h,angle=0){
  const model=ABSENTTrees[name],pts=ABSENTLib.modelVertices(model.v,x,z,0,h,angle)
@@ -576,7 +604,7 @@ for(let i=0;i<4200;i++){
 const meadowEnd=v.length
 for(let t=0;t<2;t++){
 let slab=(x,z,y,w,l,k,material=0)=>t?box(z,x,y,l,w,0,k,material):box(x,z,y,w,l,0,k,material)
-slab(0,0,.11,7.6,65,0x717874);slab(0,0,.12,6,65,0x353e43,1)
+slab(0,0,.11,7.6,65,0x717874,MAT.pavement);slab(0,0,.12,6,65,0x353e43,1)
 for(let i=-30;i<31;i++){if(Math.abs(i)>3){for(let a of [-1,1]){slab(a*2.79,i,.13,.047,.94,0x9daba4);slab(a*.09,i,.13,.054,.94,0xce9c58);slab(a*3.41,i,.116,.74,.96,0x656c68)}}
 for(let j=0;j<8;j++)slab(rand()*5.5-2.75,i+rand(),.125,.05+rand()*.4,.02+rand()*.12,rand()<.5?0x465257:0x303a3d)}
 for(let a of [-1,1])for(let j=-2;j<3;j++)slab(j*.85,3.65*a,.14,.4,1,0xa1aba3)
@@ -624,12 +652,12 @@ function streetProp(name,x,z,y,size,angle=0,paint=null){
 function car(x,z,k){if(Math.abs(x)<5&&Math.abs(z)<16){streetProp('sedan',x,z,.12,3.9,0,k);return}box(x,z,.22,1.85,3.9,.65,k);box(x,z-.18,.85,1.62,2.27,.62,0x23343b);box(x,z-.18,1.46,1.73,2.35,.11,k);for(let i of [-1,1]){for(let j of [-1,1]){box(x+.84*i,z+j*1.25,.12,.3,.62,.56,0x1c2425);box(x+i*.79,z-.18+j*1.09,.86,.1,.1,.65,k)}box(x+i*.63,z+1.96,.6,.37,.05,.2,0xf1c985)}box(x,z+1.97,.3,1.8,.09,.11,0x889090)}
 car(-1.55,-12,0x914d38);car(1.65,12,0x748b8a)
 streetProp('noParking',-3.45,-10.2,.12,2.1,Math.PI/2)
-for(let [x,z] of sites){box(x,z,.1,8.6,8.6,.08,0x686f69,2);box(x,z,.18,6,6,.03,0x9a8b76);for(let i=-2;i<3;i++){box(x+i,z,.214,.02,6,0,0x60594c);box(x,z+i,.214,6,.02,0,0x60594c)}
+for(let [x,z,n] of sites){box(x,z,.1,8.6,8.6,.08,0x686f69,2);box(x,z,.18,6,6,.03,0x9a8b76,n==='CLINIC'?MAT.clinic:0);for(let i=-2;i<3;i++){box(x+i,z,.214,.02,6,0,0x60594c);box(x,z+i,.214,6,.02,0,0x60594c)}
 box(x,z-2.8,.2,6,.22,2.3,0x8c988b);box(x-2.8,z,.2,.22,6,2.3,0x70827a);box(x,z-2,.2,4,.7,.91,0x5f4536);box(x,z-2,1.1,4.2,.85,.12,0xd2b891);box(x+1,z-2,1.22,.65,.4,.5,0x243536);box(x+1,z-1.78,1.4,.36,.04,.15,0xffbc66)}
 for(let j of [-1,1]){box(8+j*.87,5,0,.13,.14,10,0x485959);for(let i=3;i<10;i+=2)beam([8+j*.87,5,i],[8-j*.87,5,i+2],.06,0x83483d)}
 box(8,5,10,.12,.14,2,0xd9c6ac);box(8,5,12,.2,.2,.22,0xff3827)
 for(let [x,z,n,k] of sites){
-let B=(a,b,y,w,l,h,col)=>box(x+a,z+b,y,w,l,h,col)
+let B=(a,b,y,w,l,h,col,mat=0)=>box(x+a,z+b,y,w,l,h,col,mat)
 for(let side of [-1,1]){
  B(side*2.93,0,.22,.14,6,.32,k);B(side*1.96,2.93,.22,2,.14,.32,k);B(side*1.03,2.93,.22,.11,.16,.84,0xffc582)
 }
@@ -657,7 +685,7 @@ if(n==='DINER'){
 }else{
  importedProp('telegraph',x+.15,z-2,1.22,.43,0)
  importedProp('chesterRelay',x-.55,z-2,1.22,.48,0)
- for(let i of [-1,1]){B(i*2.16,.45,.23,.93,1.62,1.89,0x38434c);for(let j=0;j<6;j++){B(i*2.16,1.29,.52+j*.25,.8,.08,.12,0x1b2323);B(i*2.33,1.34,.52+j*.25,.12,.05,.06,j%2?0xf2bf51:0x64ccb8)}}
+ for(let i of [-1,1]){B(i*2.16,.45,.23,.93,1.62,1.89,0x38434c,MAT.rust);for(let j=0;j<6;j++){B(i*2.16,1.29,.52+j*.25,.8,.08,.12,0x1b2323);B(i*2.33,1.34,.52+j*.25,.12,.05,.06,j%2?0xf2bf51:0x64ccb8)}}
 }}
 // Grass along the shoulder, fence posts and fallen leaves
 for(let i=0;i<1450;i++){
@@ -715,7 +743,7 @@ function shelter(x,z){
  box(x+.8,z+.78,1,1.1,.04,1.45,0xded0ad)
  for(let j=0;j<10;j++)box(x+.8,z+.746,1.27+j*.1,.76,.025,.026,j==9?0xb0361f:0x475555)
 }
-box(21,0,.105,14,21,.009,0x4a5351)
+box(21,0,.105,14,21,.009,0x4a5351,MAT.asphalt)
 shelter(18,5.73)
 for(let i=0;i<6;i++){box(14.5+i*2.5,-7,.13,.075,6,0,0xcab58d);box(14.5+i*2.5,8.7,.13,.075,4.6,0,0xcab58d)}
 // County bus. Slatted grille, divided windows, stop lights, livery and mirrors.
@@ -1212,7 +1240,7 @@ function linesFor(t,s){
 }
 let paintAfter=0
 let packSorter=null
-function show(m,html,buttons=[],after=''){if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.40 · RED PINE WORKSHOP<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.41 · WEATHERED COUNTY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2369,7 +2397,7 @@ let night=g?.free?fieldDusk(g.free.minutes):g?.night?1:home?.64:0
 if(g?.free?.cellarSession)night=.88
 else if(g?.free&&night>.58){const moon=moonField(dayNumber());night*=1-.085*moon.fraction}
 const shower=home?.53:g.free?.cellarSession?0:g.free?seasonalRain(g.free.minutes):g.night?.23:g.rest?.12:g.stage>=1&&g.stage<3?1:.35
-gl.uniform1f(loc('shower'),shower);gl.uniform1f(loc('atmosphereQuality'),quality===1?1:0)
+gl.uniform1f(loc('shower'),shower);gl.uniform1f(loc('atmosphereQuality'),quality===1?1:0);gl.uniform1f(loc('polyAtlasReady'),polyAtlasReady?1:0)
 gl.uniform1f(loc('dusk'),night)
  const season=g?.free?seasonForDay(dayNumber()):ABSENTRenderPolish.palette.autumn
  gl.uniform3f(loc('seasonMist'),...season.mist);gl.uniform3f(loc('seasonSky'),...season.sky);gl.uniform1f(loc('seasonAmount'),g?.free?1:0)
@@ -2603,7 +2631,7 @@ function buildCell(i,j){
   const d=Math.round(n*13),ch=c=>Math.max(0,Math.min(255,c+d))
   return ch(color>>16)*65536+ch((color>>8)&255)*256+ch(color&255)
  }
- box(X,Z,-.2,64,64,.18,inner?tint:fieldColor(tint,ABSENTLib.groundTint(i,j)*.65+terrainRelief(i,j)*.35))
+ box(X,Z,-.2,64,64,.18,inner?tint:fieldColor(tint,ABSENTLib.groundTint(i,j)*.65+terrainRelief(i,j)*.35),inner?0:j>10?MAT.mud:i< -4?MAT.leaves:MAT.forest)
  if(!inner){
  // Vary existing small decorative rock slots without a new collision or RNG draw.
  for(let q=0;q<4;q++){
@@ -2616,7 +2644,7 @@ function buildCell(i,j){
  for(let t=0;t<2;t++){
  let main=(t?j:i)%4===0
  let slab=(a,b,y,w,h,k,material=0)=>t?box(X+b,Z+a,y,h,w,0,k,material):box(X+a,Z+b,y,w,h,0,k,material)
- slab(0,0,main?.119:.074,main?6:2.9,64,main?0x343737:0x645340,main?1:0)
+ slab(0,0,main?.119:.074,main?6:2.9,64,main?0x343737:0x645340,main?(site===3||site===5?MAT.roadDamage:1):MAT.gravel)
  if(main)for(let d=-31;d<32;d+=4){slab(0,d,.123,.09,2,0xb09651);for(let a of [-1,1])slab(a*2.8,d,.124,.068,4,0x827f6e)}
  for(let q=0;q<45;q++)slab(rand()*2-1,rand()*64-32,main?.125:.078,.14,.35,main?0x484642:0x443936)
  }
@@ -2658,7 +2686,7 @@ function buildCell(i,j){
  if(site===8){box(x+3.8,z+3.15,.105,2.8,1.65,.018,0x456b66);box(x+3.8,z+3.15,.124,2.35,1.24,0,0x527f7a)}
  if(site>0){
  waypointPaint(x,z,site)
- box(x,z,.015,10,8,.085,0x544e41)
+ box(x,z,.015,10,8,.085,site===5?0x49423a:site===1?0x526346:0x544e41,site===5?MAT.burned:site===1?MAT.path:0)
  for(let n=0;n<18;n++){
  let a=x+side*(6+rand()*7),b=z-5+rand()*18,h=6+rand()*11
  hard(a,b,.3,.3)
@@ -2699,7 +2727,7 @@ function buildCell(i,j){
  for(let n=-2;n<=2;n++){let a=x+n*3;box(a,z-3,0,.16,.16,3.9,0x574635);box(a,z-3,3.7,.37,.37,.4,0xffc16b)}
  for(let n=0;n<3;n++){let a=X-Math.sign(x-X)*(10+6*n)
  if(site===1&&n===0)importedProp('smallBarn',a,Z+13,0,9,0)
- else if(site===5&&n===0)importedProp('warehouse',a,Z+13,0,9,0)
+ else if(site===5&&n===0)importedProp('warehouse',a,Z+13,0,9,0,MAT.corrugated)
  else{box(a,Z+13,0,5,9,2.7+n*.7,0x504740);box(a,Z+13,2.7+n*.7,5.5,9.5,.2,0x2a3031);box(a,Z+8.45,1,3,.1,.8,0x956541)}
  hard(a,Z+13,5,9)
 }
@@ -4101,10 +4129,10 @@ function cellarCell(i,j){
  box(x,z,-.18,8,8,.16,0x302d29)
  for(let a=-3;a<=3;a+=2)for(let b=-3;b<=3;b+=2)importedProp((a+b)%4?'basementCrackedFloor':'basementFloor',x+a,z+b,-.12,2,0)
  for(let a=-3;a<=3;a+=2){
-  importedProp('basementWall',x+a,z-3.77,.02,2.4,0)
-  importedProp('basementWall',x+a,z+3.77,.02,2.4,Math.PI)
-  importedProp('basementWall',x-3.77,z+a,.02,2.4,Math.PI/2)
-  importedProp('basementWall',x+3.77,z+a,.02,2.4,-Math.PI/2)
+  importedProp('basementWall',x+a,z-3.77,.02,2.4,0,MAT.moss)
+  importedProp('basementWall',x+a,z+3.77,.02,2.4,Math.PI,MAT.moss)
+  importedProp('basementWall',x-3.77,z+a,.02,2.4,Math.PI/2,MAT.moss)
+  importedProp('basementWall',x+3.77,z+a,.02,2.4,-Math.PI/2,MAT.moss)
  }
  importedProp('ruinRubble',x+2.75,z-2.75,.04,.95,.6)
  box(x-1.8,z-1.8,.03,.92,.68,.76,0x74543c)
@@ -4153,7 +4181,7 @@ function annexCell(i,j){
  }
  for(const data of [ABSENTAnnexGeometry.route,ABSENTAnnexGeometry.deck]){
   const pts=data.v.map(([x,z,h])=>[...u.world(annexOrigin,x,z),h+.016])
-  for(const [a,b,c,col] of data.f)tri(pts[a],pts[b],pts[c],col)
+  for(const [a,b,c,col] of data.f)tri(pts[a],pts[b],pts[c],col,1,data===ABSENTAnnexGeometry.deck?MAT.grate:0)
  }
  for(const c of d.scatter){
   const [x,z]=u.world(annexOrigin,c.x,c.y)
@@ -4480,7 +4508,7 @@ function firSurface(h,s,i){
 function firModel(h,s,cut){
  cursor=0
  const B=(x,z,y,w,d,l,k,material=0)=>box(x-22,h.z+z*h.dir,y,w,d,l,k,material)
- const wall=h.paint,trim=h.trim,wood=0x77503a,dark=0x29292a,wallMaterial=h.id===1?3:0
+ const wall=h.paint,trim=h.trim,wood=0x77503a,dark=0x29292a,wallMaterial=h.id===1?3:MAT.plaster
  B(0,0,.01,8.18,7.18,.14,0x524d43)
  for(let j=0;j<14;j++)for(const a of [-1,1])B(a*2,j*.49-3.18,.15,3.97,.481,.019,a<0?(j%2?0x978f77:0x8d886c):(j%2?0x825c42:0x906b4a),a>0?4:0)
  B(2,3.96,.095,2.7,1.32,.09,wood)
@@ -4516,7 +4544,7 @@ function firModel(h,s,cut){
    for(let i=0;i<9;i++)B(x-.84+i*.21,3.32+.44*Math.sin(i*8),.18,.11,.09,.023,0xafe0db)
   }else if(slot==='door'&&!s.doorBroken)B(2.98,2.56,.18,.1,1.8,cut?.55:2.12,wood)
   if(s[slot+'Board']){
-   for(let k=0;k<3;k++)B(x,3.7,.42+k*(cut?.28:.67),2.22,.14,.2,0xbb8150)
+   for(let k=0;k<3;k++)B(x,3.7,.42+k*(cut?.28:.67),2.22,.14,.2,0xbb8150,MAT.boards)
    if(s[slot+'Brace'])for(const a of [-1,1])B(x+a*.66,3.83,.28,.14,.13,cut?.97:2.06,0x806040)
   }
  }
@@ -4553,7 +4581,7 @@ function firModel(h,s,cut){
  B(3.12,.15,.62,1.3,2.3,.21,0xd7c8a4)
  B(3.12,.53,.83,1.32,1.56,.11,h.id?0x597285:0x963d32)
  B(3.12,-.65,.83,.94,.47,.15,0xe7dabb)
- B(1.54,-.19,.176,1.27,3,.01,h.id?0x953f2e:0x496462)
+ B(1.54,-.19,.176,1.27,3,.01,h.id?0x953f2e:0x496462,MAT.carpet)
  for(let j of [-1,1])B(1.54,-.19+j*1.32,.19,1.15,.065,.009,trim)
  if(!cut){
   for(let j=0;j<13;j++){
@@ -4563,7 +4591,7 @@ function firModel(h,s,cut){
   for(let a of [-1,1]){
    B(a*4,3.55,.16,.18,.21,2.7,trim)
    B(a*4,0,2.78,.22,7.39,.15,trim)
-   for(let j=0;j<10;j++)B(0,a*(3.88-j*.4),2.9+j*.142,8.79,.46,.18,j%2?0x413e3e:0x504b46)
+   for(let j=0;j<10;j++)B(0,a*(3.88-j*.4),2.9+j*.142,8.79,.46,.18,j%2?0x413e3e:0x504b46,MAT.roof)
   }
   B(0,0,4.32,8.9,.35,.15,dark)
   B(-2.6,-1.8,2.9,.73,.83,1.47,0x803c32)
@@ -5420,7 +5448,7 @@ function counterItems(i,x,z){
  }
  if(stock.scrap)importedProp('scrapCog',a-.38,b,1.245,.16,.32)
  for(let j=1;j<stock.scrap;j++)box(a-.38,b,1.245+.064*j,.57,.23,.058,j%2?0x746252:0x635042)
- if(kitIds('t'+i).some(id=>g.free.kit.items[id]?.type==='cloth'))importedProp('clothFold',a+.15,b,1.245,.22,0)
+ if(kitIds('t'+i).some(id=>g.free.kit.items[id]?.type==='cloth'))importedProp('clothFold',a+.15,b,1.245,.22,0,MAT.denim)
  if(kitIds('t'+i).some(id=>g.free.kit.items[id]?.type==='hammer'))importedProp('benchHammer',a+.15,b+.15,1.245,.30,.6)
  for(let j=0;j<stock.parts;j++){
   const px=a+.36+j*.165
@@ -5460,7 +5488,7 @@ function dinerProps(){
   const r=b.bed,x=-5.91,z=-4.75
   box(x,z,.15,1.27,.42,.54,0x564539)
   box(x,z,.69,1.38,.52,.22,0x78847d)
-  box(x,z,.91,1.3,.46,.02,r.due?0x34281e:0x775338)
+  box(x,z,.91,1.3,.46,.02,r.due?0x34281e:0x775338,MAT.soil)
   if(r.crop==='lettuce'){for(let j=0;j<3;j++)importedProp('lettuce'+Math.min(4,r.stage+1),x-.42+j*.42,z,.93,.39,j*.75)}
   else if(r.stage)for(let j=0;j<7;j++){
    const px=x-.51+j*.17,h=.07+.07*r.stage+(j%3)*.021

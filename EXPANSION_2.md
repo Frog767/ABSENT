@@ -27,7 +27,7 @@ The list contains 45 pinned software/typography sources and 55 distinct individu
 | 19 | [jimp](https://www.npmjs.com/package/jimp/v/2.4.0) | Generate tightly cropped and resized original texture thumbnails offline. | 2.4.0; MIT | Shortlisted |
 | 20 | [@jridgewell/trace-mapping](https://www.npmjs.com/package/@jridgewell/trace-mapping/v/0.3.31) | Map compact production-module errors back to authored developer source. Replaces Sharp, already used in the original asset tooling. | 0.3.31; MIT | Shortlisted |
 | 21 | [draco3d](https://www.npmjs.com/package/draco3d/v/1.5.9) | Benchmark alternative geometry compression on one original asset offline. | 1.5.9; Apache-2.0 | Shortlisted |
-| 22 | [potpack](https://www.npmjs.com/package/potpack/v/2.1.0) | Pack a generated texture/decoration atlas into bounded dimensions. | 2.1.0; ISC | Shortlisted |
+| 22 | [potpack](https://www.npmjs.com/package/potpack/v/2.1.0) | Pack a generated texture/decoration atlas into bounded dimensions. | 2.1.0; ISC | 0.41: actual Potpack 20-cell packed layout drives native surface atlas |
 | 23 | [webgl-lint](https://www.npmjs.com/package/webgl-lint/v/1.11.4) | Detect silent WebGL API errors in a dedicated development playtest. | 1.11.4; MIT | Shortlisted |
 | 24 | [image-size](https://www.npmjs.com/package/image-size/v/2.4.0) | Enforce decoded texture size and asset budget preflight. | 2.4.0; MIT | 0.39: actual runtime PNG dimensions and max-size release audit |
 | 25 | [colorjs.io](https://www.npmjs.com/package/colorjs.io/v/0.7.1) | Perceptual and contrast checks for dark survival menus and weather. | 0.7.1; MIT | Shortlisted |
@@ -51,26 +51,26 @@ The list contains 45 pinned software/typography sources and 55 distinct individu
 | 43 | [meyda](https://www.npmjs.com/package/meyda/v/5.6.3) | Analyze nonmusical sound-effect spectral and loudness consistency offline. | 5.6.3; MIT | Shortlisted |
 | 44 | [fontkit](https://www.npmjs.com/package/fontkit/v/3.1.1) | Check original world-sign glyph coverage before atlas output. | 3.1.1; MIT | Shortlisted |
 | 45 | [@fontsource/atkinson-hyperlegible](https://www.npmjs.com/package/@fontsource/atkinson-hyperlegible/v/6.0.0) | Optional highly readable accessibility UI font, local subset only. | 6.0.0; OFL-1.1 | Shortlisted |
-| 46 | [Asphalt 02](https://polyhaven.com/a/asphalt_02) by Rob Tuytel | Damaged road and pothole edge surface, distinct from existing asphalt. | CC0, texture | Shortlisted |
-| 47 | [Concrete Pavement 02](https://polyhaven.com/a/concrete_pavement_02) by Charlotte Baglioni | Sidewalk panel seams and grime at clinic approach. | CC0, texture | Shortlisted |
-| 48 | [Concrete Moss](https://polyhaven.com/a/concrete_moss) by Rob Tuytel | Damp exterior cellar wall detail. | CC0, texture | Shortlisted |
-| 49 | [Road Damaged](https://polyhaven.com/a/road_damaged) by Dimitrios Savva | Derelict lane and worn road markings zone. | CC0, texture | Shortlisted |
-| 50 | [Gravel Road](https://polyhaven.com/a/gravel_road) by Amal Kumar | Rural gravel shoulder at orchard approach. | CC0, texture | Shortlisted |
-| 51 | [Forest Floor](https://polyhaven.com/a/forest_floor) by eye-candy.xyz | Forest floor in streamed wooded sites. | CC0, texture | Shortlisted |
-| 52 | [Forest Leaves 04](https://polyhaven.com/a/forest_leaves_04) by Rob Tuytel | Seasonal autumn leaf litter texture. | CC0, texture | Shortlisted |
-| 53 | [Brown Mud Leaves 01](https://polyhaven.com/a/brown_mud_leaves_01) by Rob Tuytel | Wet leaf-covered ditch and muddy trail. | CC0, texture | Shortlisted |
-| 54 | [Farm Soil](https://polyhaven.com/a/farm_soil) by Amal Kumar | Garden and optional future field plot surface. | CC0, texture | Shortlisted |
-| 55 | [Grass Path 2](https://polyhaven.com/a/grass_path_2) by Rob Tuytel | Trodden footpath connecting houses. | CC0, texture | Shortlisted |
-| 56 | [Burned Ground 01](https://polyhaven.com/a/burned_ground_01) by Rob Tuytel | Burned camp event landscape mark. | CC0, texture | Shortlisted |
-| 57 | [Damaged Plaster](https://polyhaven.com/a/damaged_plaster) by Amal Kumar | Weathered interior walls in abandoned house. | CC0, texture | Shortlisted |
-| 58 | [Distressed Painted Planks](https://polyhaven.com/a/distressed_painted_planks) by Rob Tuytel | Boarded windows visual detail. | CC0, texture | Shortlisted |
-| 59 | [Rusty Corrugated Iron](https://polyhaven.com/a/rusty_corrugated_iron) by Charlotte Baglioni | Ash Freight corrugated metal wall. | CC0, texture | Shortlisted |
-| 60 | [Metal Grate Rusty](https://polyhaven.com/a/metal_grate_rusty) by Rob Tuytel, Dimitrios Savva | Drain and pump room grate. | CC0, texture | Shortlisted |
-| 61 | [Green Metal Rust](https://polyhaven.com/a/green_metal_rust) by Rob Tuytel | Weathered utility cabinet panel. | CC0, texture | Shortlisted |
-| 62 | [Grey Roof Tiles](https://polyhaven.com/a/grey_roof_tiles) by Rob Tuytel | Worn house roofing. | CC0, texture | Shortlisted |
-| 63 | [Anti Skid Tiles](https://polyhaven.com/a/anti_skid_tiles) by Amal Kumar | Clinic hygiene-area floor. | CC0, texture | Shortlisted |
-| 64 | [Dirty Carpet](https://polyhaven.com/a/dirty_carpet) by Rohit Seervi | Abandoned living room fabric flooring. | CC0, texture | Shortlisted |
-| 65 | [Denim Fabric](https://polyhaven.com/a/denim_fabric) by Rob Tuytel | Low-res wearable material detail on original character rig. | CC0, texture | Shortlisted |
+| 46 | [Asphalt 02](https://polyhaven.com/a/asphalt_02) by Rob Tuytel | Damaged road and pothole edge surface, distinct from existing asphalt. | CC0, texture | 0.41: actual Route 9 bus yard worn asphalt |
+| 47 | [Concrete Pavement 02](https://polyhaven.com/a/concrete_pavement_02) by Charlotte Baglioni | Sidewalk panel seams and grime at clinic approach. | CC0, texture | 0.41: actual central sidewalk panel texture |
+| 48 | [Concrete Moss](https://polyhaven.com/a/concrete_moss) by Rob Tuytel | Damp exterior cellar wall detail. | CC0, texture | 0.41: actual mossed original cellar walls |
+| 49 | [Road Damaged](https://polyhaven.com/a/road_damaged) by Dimitrios Savva | Derelict lane and worn road markings zone. | CC0, texture | 0.41: actual selected damaged county main road surfaces |
+| 50 | [Gravel Road](https://polyhaven.com/a/gravel_road) by Amal Kumar | Rural gravel shoulder at orchard approach. | CC0, texture | 0.41: actual rural minor road gravel |
+| 51 | [Forest Floor](https://polyhaven.com/a/forest_floor) by eye-candy.xyz | Forest floor in streamed wooded sites. | CC0, texture | 0.41: actual streamed forest-region ground |
+| 52 | [Forest Leaves 04](https://polyhaven.com/a/forest_leaves_04) by Rob Tuytel | Seasonal autumn leaf litter texture. | CC0, texture | 0.41: actual leaf-covered western woodland region |
+| 53 | [Brown Mud Leaves 01](https://polyhaven.com/a/brown_mud_leaves_01) by Rob Tuytel | Wet leaf-covered ditch and muddy trail. | CC0, texture | 0.41: actual muddy northern/eastern streamed terrain region |
+| 54 | [Farm Soil](https://polyhaven.com/a/farm_soil) by Amal Kumar | Garden and optional future field plot surface. | CC0, texture | 0.41: actual growing tray soil surface |
+| 55 | [Grass Path 2](https://polyhaven.com/a/grass_path_2) by Rob Tuytel | Trodden footpath connecting houses. | CC0, texture | 0.41: actual orchard trodden path/pad texture |
+| 56 | [Burned Ground 01](https://polyhaven.com/a/burned_ground_01) by Rob Tuytel | Burned camp event landscape mark. | CC0, texture | 0.41: actual burned Ash Freight pad surface |
+| 57 | [Damaged Plaster](https://polyhaven.com/a/damaged_plaster) by Amal Kumar | Weathered interior walls in abandoned house. | CC0, texture | 0.41: actual plaster finish on original house walls |
+| 58 | [Distressed Painted Planks](https://polyhaven.com/a/distressed_painted_planks) by Rob Tuytel | Boarded windows visual detail. | CC0, texture | 0.41: actual distressed painted barricade boards |
+| 59 | [Rusty Corrugated Iron](https://polyhaven.com/a/rusty_corrugated_iron) by Charlotte Baglioni | Ash Freight corrugated metal wall. | CC0, texture | 0.41: actual corrugated Ash Freight warehouse finish |
+| 60 | [Metal Grate Rusty](https://polyhaven.com/a/metal_grate_rusty) by Rob Tuytel, Dimitrios Savva | Drain and pump room grate. | CC0, texture | 0.41: actual annex irregular grate/deck geometry |
+| 61 | [Green Metal Rust](https://polyhaven.com/a/green_metal_rust) by Rob Tuytel | Weathered utility cabinet panel. | CC0, texture | 0.41: actual weathered local relay cabinet metal |
+| 62 | [Grey Roof Tiles](https://polyhaven.com/a/grey_roof_tiles) by Rob Tuytel | Worn house roofing. | CC0, texture | 0.41: actual Fir Street roof tiles |
+| 63 | [Anti Skid Tiles](https://polyhaven.com/a/anti_skid_tiles) by Amal Kumar | Clinic hygiene-area floor. | CC0, texture | 0.41: actual original clinic anti-skid floor |
+| 64 | [Dirty Carpet](https://polyhaven.com/a/dirty_carpet) by Rohit Seervi | Abandoned living room fabric flooring. | CC0, texture | 0.41: actual abandoned house rug detail |
+| 65 | [Denim Fabric](https://polyhaven.com/a/denim_fabric) by Rob Tuytel | Low-res wearable material detail on original character rig. | CC0, texture | 0.41: actual stock-linked folded workcloth fabric detail |
 | 66 | [Portable Generator](https://polyhaven.com/a/portable_generator) by James Ray Cock | Visible portable power asset linked to new fuel upkeep. | CC0, model | 0.40: actual installed portable generator with finite fuel and timed workshop power |
 | 67 | [Garden Hose Wall Mounted 01](https://polyhaven.com/a/garden_hose_wall_mounted_01) by Kuutti Siitonen | Fixed house watering connection and garden support. | CC0, model | Shortlisted |
 | 68 | [Vintage Radio Transceiver](https://polyhaven.com/a/vintage_radio_transceiver) by Mateusz Sadek | Physical working radio prop and interaction. | CC0, model | 0.40: actual powered radio with finite daily unverified signal check |
@@ -107,4 +107,4 @@ The list contains 45 pinned software/typography sources and 55 distinct individu
 | 99 | [Abandoned workshop](https://polyhaven.com/a/abandoned_workshop) by Sergej Majboroda | Offline sampled industrial interior lighting reference. | CC0, hdri | Shortlisted |
 | 100 | [Abandoned Greenhouse](https://polyhaven.com/a/abandoned_greenhouse) by Andreas Mischok | Offline sampled bright filtered daylight reference for greenhouse. | CC0, hdri | Shortlisted |
 
-**0.40 release: 10/100 implemented.** 90 remain shortlisted. First three release-audit tools and seven workshop sources have working uses and licence evidence. No money spent.
+**0.41 release: 31/100 implemented.** 69 remain shortlisted. First three release-audit tools and seven workshop sources have working uses and licence evidence. No money spent.

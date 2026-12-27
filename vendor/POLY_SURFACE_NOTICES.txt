@@ -1,0 +1,22 @@
+ABSENT surface atlas derived from individual original Poly Haven CC0 textures. Free thanks to donations: https://polyhaven.com (https://polyhaven.com/license).
+These are small custom grayscale diffuse-detail tiles, not source-resolution textures or site images. Exact original source file links/MD5 and original author details: tools/material-atlas/source.json.
+5: Asphalt 02 by Rob Tuytel — https://polyhaven.com/a/asphalt_02
+6: Concrete Pavement 02 by Charlotte Baglioni — https://polyhaven.com/a/concrete_pavement_02
+7: Concrete Moss by Rob Tuytel — https://polyhaven.com/a/concrete_moss
+8: Road Damaged by Dimitrios Savva — https://polyhaven.com/a/road_damaged
+9: Gravel Road by Amal Kumar — https://polyhaven.com/a/gravel_road
+10: Forest Floor by eye-candy.xyz — https://polyhaven.com/a/forest_floor
+11: Forest Leaves 04 by Rob Tuytel — https://polyhaven.com/a/forest_leaves_04
+12: Brown Mud Leaves 01 by Rob Tuytel — https://polyhaven.com/a/brown_mud_leaves_01
+13: Farm Soil by Amal Kumar — https://polyhaven.com/a/farm_soil
+14: Grass Path 2 by Rob Tuytel — https://polyhaven.com/a/grass_path_2
+15: Burned Ground 01 by Rob Tuytel — https://polyhaven.com/a/burned_ground_01
+16: Damaged Plaster by Amal Kumar — https://polyhaven.com/a/damaged_plaster
+17: Distressed Painted Planks by Rob Tuytel — https://polyhaven.com/a/distressed_painted_planks
+18: Rusty Corrugated Iron by Charlotte Baglioni — https://polyhaven.com/a/rusty_corrugated_iron
+19: Metal Grate Rusty by Rob Tuytel, Dimitrios Savva — https://polyhaven.com/a/metal_grate_rusty
+20: Green Metal Rust by Rob Tuytel — https://polyhaven.com/a/green_metal_rust
+21: Grey Roof Tiles by Rob Tuytel — https://polyhaven.com/a/grey_roof_tiles
+22: Anti Skid Tiles by Amal Kumar — https://polyhaven.com/a/anti_skid_tiles
+23: Dirty Carpet by Rohit Seervi — https://polyhaven.com/a/dirty_carpet
+24: Denim Fabric by Rob Tuytel — https://polyhaven.com/a/denim_fabric

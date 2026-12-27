@@ -1,6 +1,6 @@
 {
-  "version": "0.40.0",
-  "cache": "0400",
+  "version": "0.41.0",
+  "cache": "0410",
   "images": [
     {
       "file": "app-180.png",
@@ -29,6 +29,13 @@
       "height": 128,
       "bytes": 7014,
       "sha256": "b82bc22c41064299ab054b636cd4b20bb998008bd6ac0b0a9044b5886d952ab9"
+    },
+    {
+      "file": "vendor/poly-surfaces-v1.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 32166,
+      "sha256": "460b36aa033bdd674c2499484738fe99c4b0ca75f2fca2ee74d201001bbab342"
     }
   ],
   "scripts": {

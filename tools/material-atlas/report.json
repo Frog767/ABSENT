@@ -1,0 +1,251 @@
+{
+  "atlasSHA256": "460b36aa033bdd674c2499484738fe99c4b0ca75f2fca2ee74d201001bbab342",
+  "size": [
+    256,
+    256
+  ],
+  "tile": 48,
+  "interior": 44,
+  "textures": [
+    {
+      "tag": 5,
+      "name": "asphalt_02",
+      "cell": [
+        0,
+        0
+      ],
+      "sourceMD5": "fa19772d4817754c3efab708c651f5a8",
+      "pixelHash": "c325ecb2334a05876f89a7cd07b59b27bbe9469f39497dbedce657d2bdd30955",
+      "median": 90.0,
+      "contrast": 24
+    },
+    {
+      "tag": 6,
+      "name": "concrete_pavement_02",
+      "cell": [
+        48,
+        0
+      ],
+      "sourceMD5": "bdee8d4deebb78609414453a5fb299e2",
+      "pixelHash": "569b9803a037fd579aa9c681522a5a1e48707c37253bc75ae86f4fcbb97b69ed",
+      "median": 125.0,
+      "contrast": 24
+    },
+    {
+      "tag": 7,
+      "name": "concrete_moss",
+      "cell": [
+        96,
+        0
+      ],
+      "sourceMD5": "7a867685b1d14b65020884573ae43dc4",
+      "pixelHash": "ea185211d593a9460f1aa74b287a520e50bd6a3e456898ba5f0a682402066fc9",
+      "median": 81.0,
+      "contrast": 24
+    },
+    {
+      "tag": 8,
+      "name": "road_damaged",
+      "cell": [
+        144,
+        0
+      ],
+      "sourceMD5": "83a4a1e4ffff72e32b56fbb3e3cfdedb",
+      "pixelHash": "e8f43ee11959afb64ba14e240d5bb19b42b6c4b2df54a994dd0e0afc687c9340",
+      "median": 61.0,
+      "contrast": 24
+    },
+    {
+      "tag": 9,
+      "name": "gravel_road",
+      "cell": [
+        0,
+        48
+      ],
+      "sourceMD5": "d259491a6cb5ca0e96d3941758f8bb47",
+      "pixelHash": "15d5f58d182710264b52c9f0c797870030097a0460c96a9829f91b7ef43f2980",
+      "median": 95.0,
+      "contrast": 24
+    },
+    {
+      "tag": 10,
+      "name": "forest_floor",
+      "cell": [
+        48,
+        48
+      ],
+      "sourceMD5": "d67f308e4b8be6a65989e8dc76ec40fe",
+      "pixelHash": "9892e2f8ad95e658e5c595cab86198edad12eead6520a38afdf7d1715af7d793",
+      "median": 133.0,
+      "contrast": 33.0
+    },
+    {
+      "tag": 11,
+      "name": "forest_leaves_04",
+      "cell": [
+        96,
+        48
+      ],
+      "sourceMD5": "4ab1368d2d0d7fee652caa5f71f706bf",
+      "pixelHash": "08e60e17fcc2beec201f9739fee3d50ee6fca1e1e2e5debf33759fe9147cc31c",
+      "median": 102.0,
+      "contrast": 32.0
+    },
+    {
+      "tag": 12,
+      "name": "brown_mud_leaves_01",
+      "cell": [
+        144,
+        48
+      ],
+      "sourceMD5": "5340848384f9bb19bfa6e7ac459683d7",
+      "pixelHash": "13a6d711f9934ef34d8e34c94d2d3acb237d6a077a3c12988c2e0e30ac23670b",
+      "median": 85.0,
+      "contrast": 24
+    },
+    {
+      "tag": 13,
+      "name": "farm_soil",
+      "cell": [
+        0,
+        96
+      ],
+      "sourceMD5": "29fad1e29469e644759032c3ade249fa",
+      "pixelHash": "02bd5c3b2b6cc1f4a33384f8330f0eaee43802e27df280c260ce119c3a3e1677",
+      "median": 68.0,
+      "contrast": 24
+    },
+    {
+      "tag": 14,
+      "name": "grass_path_2",
+      "cell": [
+        48,
+        96
+      ],
+      "sourceMD5": "48cebe95af233211c9469a9bfe2f42f2",
+      "pixelHash": "a70cfaaaca140f8ba0884bef09c55859540b7b4f78ff2854a7f900f2e734c3d8",
+      "median": 131.0,
+      "contrast": 40.0
+    },
+    {
+      "tag": 15,
+      "name": "burned_ground_01",
+      "cell": [
+        96,
+        96
+      ],
+      "sourceMD5": "dade07575754ec311051ff7be8c10af6",
+      "pixelHash": "25051dcea8051362e5a5f032cfd6e61a622f71f2923b9a54179d7046161d5c85",
+      "median": 87.0,
+      "contrast": 46.0
+    },
+    {
+      "tag": 16,
+      "name": "damaged_plaster",
+      "cell": [
+        144,
+        96
+      ],
+      "sourceMD5": "a8df39b93ebece3c1c84290e3e916ec1",
+      "pixelHash": "0bf276c3178d3d1d84b7a64718bc1c9a85ef6de4705d43bb0a560662a5720de8",
+      "median": 137.0,
+      "contrast": 51.0
+    },
+    {
+      "tag": 17,
+      "name": "distressed_painted_planks",
+      "cell": [
+        0,
+        144
+      ],
+      "sourceMD5": "5c877bc4140e757955f37de588494115",
+      "pixelHash": "677c9f07f3ba9dc6bb8d480cec93dbe9ba2b0323c0c2230dbcbed69f3212756d",
+      "median": 122.0,
+      "contrast": 24
+    },
+    {
+      "tag": 18,
+      "name": "rusty_corrugated_iron",
+      "cell": [
+        48,
+        144
+      ],
+      "sourceMD5": "6e30158f4ff9f8492cfc800803b484dd",
+      "pixelHash": "523a8cecdc63fd3bd81342c1448af0977324ecb1f89f19b64c89935c763dada1",
+      "median": 52.0,
+      "contrast": 24
+    },
+    {
+      "tag": 19,
+      "name": "metal_grate_rusty",
+      "cell": [
+        96,
+        144
+      ],
+      "sourceMD5": "96ca939eb6dd637959ee64d1a03bb2ab",
+      "pixelHash": "fac3423c3aacd99a010b671f734323cc932c2b1f9980267f8f45469b0d172983",
+      "median": 94.0,
+      "contrast": 24
+    },
+    {
+      "tag": 20,
+      "name": "green_metal_rust",
+      "cell": [
+        144,
+        144
+      ],
+      "sourceMD5": "f69d8c507961f0629019652162090917",
+      "pixelHash": "1d2813bb2e8a766c2c3378b6d3cd11a444f841e0d4b8c231d50bc4ea7cb93ac6",
+      "median": 69.0,
+      "contrast": 24
+    },
+    {
+      "tag": 21,
+      "name": "grey_roof_tiles",
+      "cell": [
+        0,
+        192
+      ],
+      "sourceMD5": "9a0d2c1ca66e79972c7c35cefa238cf7",
+      "pixelHash": "86606cb59fb5926ee707b63c0603de99355ff2f11a87c50f97b0658bc19b7787",
+      "median": 92.0,
+      "contrast": 28.0
+    },
+    {
+      "tag": 22,
+      "name": "anti_skid_tiles",
+      "cell": [
+        48,
+        192
+      ],
+      "sourceMD5": "03fcfd541a0549a4fd7ad3e0f00151c9",
+      "pixelHash": "6b02469562b3d9e1f45c629a9838af2770f157c739ac8839084ae4d6d1f82cfb",
+      "median": 112.0,
+      "contrast": 24
+    },
+    {
+      "tag": 23,
+      "name": "dirty_carpet",
+      "cell": [
+        96,
+        192
+      ],
+      "sourceMD5": "97c0a4b94e5660c117cc511b240aa3b3",
+      "pixelHash": "c643d33b5ebda42b643ebbc1b9974f8a2da51f277d86b1fefd91cd9b3da13745",
+      "median": 47.0,
+      "contrast": 24
+    },
+    {
+      "tag": 24,
+      "name": "denim_fabric",
+      "cell": [
+        144,
+        192
+      ],
+      "sourceMD5": "3835b5e277dd99784bfe68d985da14ae",
+      "pixelHash": "7c331238512f38cee18659d106a0a23e8e8435964b63a3a66dd54b1f9e7c360c",
+      "median": 106.0,
+      "contrast": 24
+    }
+  ]
+}

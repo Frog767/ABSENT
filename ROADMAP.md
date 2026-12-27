@@ -437,3 +437,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.40 workshop foundation
 - Finite fuel supplies, actual carried fuel ownership and a timed optional generator with stock-accounted powered repairs and a daily unverified radio check.
 - Realistic fitted mechanical props with lazy offline loading and authored YAML tuning; earlier systems remain independent.
+
+### 0.41 visual foundation
+- Twenty distinct real surface details on existing world surfaces, tightly packed into one offline local atlas; original geometry and collision unchanged and source colours retained.
