@@ -1266,7 +1266,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+'">'+html+'<div class="choices'+(layout?' grouped':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.82 · LASTING SURVIVAL STRAIN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+'">'+html+'<div class="choices'+(layout?' grouped':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.83 · SURVIVOR BACKGROUNDS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1284,13 +1284,13 @@ function menu(){
  ...(s&&!s.dead?[['Continue story · '+safe(s.name),()=>{g=s;play()}]]:[]),
  ['New county sandbox',()=>create(true,true)],['New survival',()=>create(true)],['Street drills',practice],['New story',()=>create()],['Controls & settings',settings],...(backupEnabled()?[['Save backups',backupMenu]]:[])],'',menuLayout)
 }
-function create(free=false,sandbox=false){show('setup','<small>Blackwater County</small><h2>'+(sandbox?'County sandbox':free?'Open survival':'Before the rain')+'</h2><label>First name<input id="name" value="Alex" maxlength="16"></label><label>Morning shift<select id="job"><option>Mechanic</option><option>Paramedic</option></select></label><label>Jacket<select id="coat"><option>Ochre</option><option>Sea glass</option><option>Rust</option></select></label>'+(sandbox?'<label>Starting location<select id="sandboxStart"><option>Red Pine Diner</option><option>14 Fir Street</option><option>Orchard road</option><option>Random county stop</option></select></label><p>Persistent patrols remember your actions across travel and rest. Prolonged severe hunger or thirst leave physical strain that takes time to recover. Start where you choose. The old survival and story saves are not touched.':'')+(free?'<p>June has the diner. Try Map → 17 Fir St. Close the door and open Pack → House to settle in. Pinch to zoom overhead or tap View for the other camera. Search the town, share supplies or head out alone. After one death Robin can carry on. Your story save stays separate.</p>':'<label>Campaign<select id="diff"><option>Story · Retry after a loss</option><option>Survival · Permanent death and succession</option></select></label>')+'<p>'+(read(sandbox?sandboxSlot:free?wildSlot:slot)?'Starting replaces your '+(sandbox?'county sandbox':free?'survival':'story')+' save.':'Progress saves in this browser.')+'</p>',[[free?'Move in':'Start the morning',()=>start(free,sandbox)],['Back',menu]])}
+function create(free=false,sandbox=false){show('setup','<small>Blackwater County</small><h2>'+(sandbox?'County sandbox':free?'Open survival':'Before the rain')+'</h2><label>First name<input id="name" value="Alex" maxlength="16"></label><label>Morning shift<select id="job"><option>Mechanic</option><option>Paramedic</option></select></label><label>Jacket<select id="coat"><option>Ochre</option><option>Sea glass</option><option>Rust</option></select></label>'+(sandbox?'<label>Background<select id="sandboxCareer"><option>Untrained survivor</option><option>Tradesperson</option><option>Store worker</option><option>Gardener</option><option>Cook</option><option>Angler</option></select></label><label>Starting location<select id="sandboxStart"><option>Red Pine Diner</option><option>14 Fir Street</option><option>Orchard road</option><option>Random county stop</option></select></label><p>Persistent patrols remember your actions across travel and rest. Prolonged severe hunger or thirst leave physical strain that takes time to recover. Start where you choose. The old survival and story saves are not touched.':'')+(free?'<p>June has the diner. Try Map → 17 Fir St. Close the door and open Pack → House to settle in. Pinch to zoom overhead or tap View for the other camera. Search the town, share supplies or head out alone. After one death Robin can carry on. Your story save stays separate.</p>':'<label>Campaign<select id="diff"><option>Story · Retry after a loss</option><option>Survival · Permanent death and succession</option></select></label>')+'<p>'+(read(sandbox?sandboxSlot:free?wildSlot:slot)?'Starting replaces your '+(sandbox?'county sandbox':free?'survival':'story')+' save.':'Progress saves in this browser.')+'</p>',[[free?'Move in':'Start the morning',()=>start(free,sandbox)],['Back',menu]])}
 function start(free=false,sandbox=false){gaitAngle=Math.PI;let job=$('job').selectedIndex;yaw=Math.PI;pitch=.35;facing=yaw;g={name:safe($('name').value).trim()||'Alex',job,coat:$('coat').selectedIndex,hard:free||!!$('diff').selectedIndex,p:job?[8,-6]:[-8,10],e:[3,0],hp:3,kits:job?1:0,parts:job?0:1,loot:[false,false,false,false],stage:0,quiet:false,trust:0,events:[],noise:0,grace:0,t:0,legacy:false,rest:false}
  if(free){
   g.p=[-8,-7.1];g.grace=6
   const worldSeed=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)
   g.free={overhead:touchDevice&&!manualView,injuries:[],worldSeed,rounds:visitorRounds(worldSeed),minutes:432,stock:{},store:{water:0,food:0,kits:0,parts:0,scrap:0},nextRain:1080}
-  if(sandbox){g.free.worldMode='county-v1';g.free.patrols={};const pick=$('sandboxStart').selectedIndex;g.p=pick===1?[-22,-8]:pick===2?districts[1].slice(0,2):pick===3?districts[1+Math.floor(Math.random()*8)].slice(0,2):[-8,-7.1];g.grace=8;fieldLog('You began a separate county sandbox. Patrols remember each sector.') }
+  if(sandbox){g.free.worldMode='county-v1';g.free.career=Object.keys(countyCareers)[$('sandboxCareer').selectedIndex]||'none';g.free.patrols={};const pick=$('sandboxStart').selectedIndex;g.p=pick===1?[-22,-8]:pick===2?districts[1].slice(0,2):pick===3?districts[1+Math.floor(Math.random()*8)].slice(0,2):[-8,-7.1];g.grace=8;fieldLog('You began a separate county sandbox. Patrols remember each sector.') }
   g.scrap=0;g.quiet=true;until=0
   return play()
  }
@@ -1536,7 +1536,7 @@ function hurt(attacker){
  if(g.drill)return score(false)
  g.grace=4;resetMotion();g.stam=100
 if(!g.hard){g.hp=3;g.p=[-8,-6];spawn();g.e=[4,0];save();return talk('Story mode','Try again','Resume at the diner with your choices intact.',[['Retry',play]])}
-if(!g.legacy){if(isCountySandbox())rememberPatrol();if(g.free){delete g.free.cellarSession;g.free.injuries=[];g.free.fatigue=0;delete g.free.wetness;delete g.free.needStrain;delete g.free.nutrition;g.hunger=0;g.thirst=0}let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.hp=3;g.p=[8,-6];if(isCountySandbox())persistentSpawn();else spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
+if(!g.legacy){if(isCountySandbox()){rememberPatrol();delete g.free.skills;delete g.free.searchedPractice;g.free.career='none'}if(g.free){delete g.free.cellarSession;g.free.injuries=[];g.free.fatigue=0;delete g.free.wetness;delete g.free.needStrain;delete g.free.nutrition;g.hunger=0;g.thirst=0}let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.hp=3;g.p=[8,-6];if(isCountySandbox())persistentSpawn();else spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
 g.dead=true;save();talk('Survival · Final loss','The line goes quiet',g.free?'You survived into day '+dayNumber()+'. The diner falls silent.':'There is nobody left to carry the message.',[['Return to title',menu]])}
 // Dense immutable streamed cells use a spatial index. Small cells retain
 // the cheaper original linear check. Strict-edge semantics do not change.
@@ -4572,7 +4572,7 @@ function startSearch(i){
  if(i<0?g.found[here().key]&&!redBag(here()):g.free.stock[i]&&!Object.values(g.free.stock[i]).some(Boolean))
   return i<0?searchBox():rummage(i)
  const quiet=g.quiet
- scouting={i,origin:g.p.slice(),start:g.t,seconds:(quiet?1.45:.72)*(hurtPart('arm')?1.5:1),quiet}
+ scouting={i,origin:g.p.slice(),start:g.t,seconds:(quiet?1.45:.72)*(hurtPart('arm')?1.5:1)*(isCountySandbox()?skillFactor('scavenging'):1),quiet}
  g.run=false
 }
 function sameFirSearch(i){const a=firFocus();return a&&!a.slot&&8+a.h.id*5+a.i===i}
@@ -4594,7 +4594,7 @@ function checkSearch(){
   }
  }
  if(elapsed>=seconds){
-  scouting=null
+  awardSearchPractice(searchPracticeKey(i));scouting=null
   if(i>=8)firSearch(firFocus())
   else if(i<0)searchBox()
   else rummage(i)
@@ -5229,13 +5229,22 @@ function nutritionMenu(){
 // Practice is earned only by successfully completing existing finite tasks.
 // Old saves begin untrained; no retroactive reward or extra stock.
 const fieldSkillNames={workbench:'Handwork',fishing:'Fishing',cooking:'Cookery'}
+const countySkillNames={...fieldSkillNames,scavenging:'Scavenging',gardening:'Gardening'}
+const countyCareers={none:['Untrained survivor',''],trade:['Tradesperson','workbench'],store:['Store worker','scavenging'],garden:['Gardener','gardening'],cook:['Cook','cooking'],angler:['Angler','fishing']}
+function availableSkills(){return isCountySandbox()?countySkillNames:fieldSkillNames}
+function career(){return countyCareers[g?.free?.career]||countyCareers.none}
+function skillExperience(key){return skillCount(key)+(isCountySandbox()&&career()[1]===key?5:0)}
+function skillFactor(key){const n=skillExperience(key);return n>=12?.8:n>=5?.9:1}
+function searchPracticeKey(i){return i<0?'box:'+here().key:'container:'+i}
+function awardSearchPractice(key){if(!isCountySandbox())return;const b=g.free,old=Array.isArray(b.searchedPractice)?b.searchedPractice:[];if(old.includes(key)||old.length>=128)return;b.searchedPractice=[...old,key];trainFieldSkill('scavenging')}
+function harvestMinutes(){return isCountySandbox()?skillMinutes('gardening',gardenGloves()?5:10):gardenGloves()?5:10}
 function skillCount(key,b=g?.free){const n=b?.skills?.[key];return Number.isInteger(n)?Math.max(0,Math.min(20,n)):0}
-function skillRank(key){const n=skillCount(key);return n>=12?'Competent':n>=5?'Practised':'Learning'}
-function skillMinutes(key,base){const n=skillCount(key);return Math.max(1,base-(n>=12?Math.floor(base*.2):n>=5?Math.floor(base*.1):0))}
-function trainFieldSkill(key){if(!g?.free||!Object.prototype.hasOwnProperty.call(fieldSkillNames,key))return;const b=g.free,next=Math.min(20,skillCount(key,b)+1);b.skills={...Object.fromEntries(Object.keys(fieldSkillNames).map(k=>[k,skillCount(k,b)])),[key]:next}}
+function skillRank(key){const n=skillExperience(key);return n>=12?'Competent':n>=5?'Practised':'Learning'}
+function skillMinutes(key,base){const n=skillExperience(key);return Math.max(1,base-(n>=12?Math.floor(base*.2):n>=5?Math.floor(base*.1):0))}
+function trainFieldSkill(key){if(!g?.free||!Object.prototype.hasOwnProperty.call(availableSkills(),key))return;const b=g.free,next=Math.min(20,skillCount(key,b)+1);b.skills={...Object.fromEntries(Object.keys(availableSkills()).map(k=>[k,skillCount(k,b)])),[key]:next}}
 function fieldSkillsMenu(){
- const lines=Object.entries(fieldSkillNames).map(([key,name])=>'<p><strong>'+name+' · '+skillRank(key)+'</strong><br>'+skillCount(key)+' recorded tasks · '+(skillCount(key)>=12?'20% time saving':skillCount(key)>=5?'10% time saving':'No time saving yet')+'</p>').join('')
- show('pack','<small>Survivor · Practice</small><h2>Learn by doing</h2><p>Record successful workbench projects, fish catches and fish preparation. Five tasks improve familiarity; twelve improve technique. Time savings are rounded down. Costs, outputs, stock, injuries and safety checks remain unchanged.</p>'+lines,[['Back to pack',fieldPack]])
+ const lines=Object.entries(availableSkills()).map(([key,name])=>'<p><strong>'+name+' · '+skillRank(key)+'</strong><br>'+skillCount(key)+' recorded tasks · '+(isCountySandbox()&&career()[1]===key?'Background familiarity · ':'')+(skillExperience(key)>=12?'20% time saving':skillExperience(key)>=5?'10% time saving':'No time saving yet')+'</p>').join('')
+ show('pack','<small>Survivor · Practice</small><h2>Learn by doing</h2><p>'+(isCountySandbox()?'Background: '+career()[0]+'. Successful searches of distinct containers and actual garden harvests now build experience as well. ':'')+'Record successful workbench projects, fish catches and fish preparation. Five tasks improve familiarity; twelve improve technique. Whole-minute time savings are rounded down. Costs, outputs, stock, injuries and safety checks remain unchanged.</p>'+lines,[['Back to pack',fieldPack]])
 }
 function fieldPack(){
  const b=g.free,h=firInside(g.p),loc=pileNear(),state=kitStatus()
@@ -6007,12 +6016,12 @@ function gardenWaterMenu(){
 }
 function harvestCarry(place='pack'){
  const b=g.free,r=b.bed;if(!gardenAccess()||!r?.portions)return kitchen()
- const gloves=gardenGloves(),crop=r.crop,until=Math.min(r.due,b.minutes+720),mins=gloves?5:10
+ const gloves=gardenGloves(),crop=r.crop,until=Math.min(r.due,b.minutes+720),mins=harvestMinutes()
  if(place===freshShelf&&until<=b.minutes+mins)return kitchen()
  if(gloves)gloves.left--
  r.portions--;b.kit.items['produce'+ ++b.kit.serial]={type:'produce',crop,place:place===freshShelf?freshShelf:'pack',left:0,until}
  if(!r.portions)clearBed()
- recalcKit();advanceField(mins);fieldLog((place===freshShelf?'Shared one portion of ':'Packed one portion of ')+seeds[crop].name.toLowerCase()+(gloves?' with gardening gloves.':'.'));save();kitchen()
+ recalcKit();advanceField(mins);if(isCountySandbox())trainFieldSkill('gardening');fieldLog((place===freshShelf?'Shared one portion of ':'Packed one portion of ')+seeds[crop].name.toLowerCase()+(gloves?' with gardening gloves.':'.'));save();kitchen()
 }
 function kitchen(){
  const b=g.free,r=b.bed
@@ -6036,7 +6045,7 @@ function kitchen(){
    if(!--r.portions)clearBed()
   })
   add('Seal 1 tin · 2 portions + 1 scrap',r.portions>=2&&g.scrap>=1,()=>preserveCrop())
-  buttons.push(['Harvest to pack · '+(gardenGloves()?5:10)+' min',gardenAccess()?()=>harvestCarry():null],['Harvest to fresh shelf · '+(gardenGloves()?5:10)+' min',gardenAccess()&&r.due>b.minutes+(gardenGloves()?5:10)?()=>harvestCarry(freshShelf):null])
+  buttons.push(['Harvest to pack · '+harvestMinutes()+' min',gardenAccess()?()=>harvestCarry():null],['Harvest to fresh shelf · '+harvestMinutes()+' min',gardenAccess()&&r.due>b.minutes+harvestMinutes()?()=>harvestCarry(freshShelf):null])
  }else{
   tip=r.due?'Soil is damp. Check the timer in your pack.':'The 18:00 rain waters a dry tray, even without a filter.'
   if(!r.due)add('Water tray · 1 bottle',g.water>=1,()=>wetBed())

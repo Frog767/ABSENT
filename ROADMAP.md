@@ -618,3 +618,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.82 Lasting Survival Strain
 - Sandbox-only gradual recovery from prolonged hunger and thirst; exact time integration.
 - Bounded stamina/pace, real food/water and rest recovery, no new lethal or medical mechanics.
+
+### 0.83 Survivor Backgrounds
+- [x] Separate sandbox starting backgrounds and saved familiarity.
+- [x] Learn scavenging via real unique completed searches; no repeat/cancellation reward.
+- [x] Learn gardening through finite actual produce harvesting.
+- [x] Preserve legacy skill behavior and separate successor experience.
