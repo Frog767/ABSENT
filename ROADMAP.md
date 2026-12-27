@@ -1089,3 +1089,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual county contact records when witnessed danger has passed, preserving original retreat/departure and calendar rules.
 - [x] Local quiet one-time five-minute reassurance after true recent danger earns one bounded trust point and no supplies.
 - [x] Distinct original contextual replies and saved prior help, non-transactional relationship route without changing legacy or recruitment costs.
+
+### 1.67 Regional Identity
+- [x] Eight actual county interiors have original distinct role-specific stationary wall details, no false supplies.
+- [x] Actual intact exterior facades use individual window frame colors and fixed shutter details, cutaway visibility respected.
+- [x] Original room footprints and physical item ownership unchanged; existing static geometry and offline rendering.

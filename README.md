@@ -1,4 +1,4 @@
-# ABSENT 1.66 · Safe Passage
+# ABSENT 1.67 · Regional Identity
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -945,3 +945,7 @@ Five roofed county sites have original physical noticeboards with separate fragm
 ## 1.66 · Safe Passage
 
 A rare county contact who genuinely observed nearby infected can now remember that the danger passed. Once calm, within the original actual encounter window and in a quiet area, the player may spend five game minutes waiting with them and earn one finite trust point, once per named survivor. Each has a short original contextual response. The action cannot be used on unobserved danger, during danger, after the survivor has departed, remotely, or repeatedly. It provides no new supplies and leaves the existing rare contact schedule, physical locations, trade, gifts and recruitment options intact. This offers a small non-transactional way to build a relationship through actual survival events.
+
+## 1.67 · Regional Identity
+
+The eight county interiors gain different original stationary role details rather than repeated blank rooms: packing trays, relay panel, timber rack, folded medical screen, dispatch pigeonholes, forester's cape, caretaker frames and a boathouse life-ring/paddle rack. Intact exterior views also show site-colored framed windows and fixed shutters. The details sit in the existing wall strips, remain visually visible in the improved cutaway, and do not become fake usable loot or introduce extra obstacles. The county collision, actual supplies, projects and camera transitions remain intact, with no extra render pass or external dependencies.

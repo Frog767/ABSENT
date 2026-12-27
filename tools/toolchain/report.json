@@ -1,8 +1,8 @@
 {
-  "canonicalBytes": 714771,
-  "emittedBytes": 714920,
+  "canonicalBytes": 717802,
+  "emittedBytes": 717951,
   "indexBytes": 45928,
-  "topLevelStatements": 1303,
+  "topLevelStatements": 1304,
   "verifiedMappings": [
     {
       "name": "start",
@@ -31,12 +31,12 @@
     },
     {
       "name": "fieldSlice",
-      "line": 5998,
+      "line": 6044,
       "column": 0
     },
     {
       "name": "fieldNotes",
-      "line": 4245,
+      "line": 4291,
       "column": 0
     }
   ],

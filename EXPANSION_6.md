@@ -386,6 +386,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 271 | Explicit local quiet five-minute reassurance after real recent danger grants one bounded trust point once, rejects remote/duplicate/unsafe, no generated supplies | `src/game-core.js` reassureCountyContact, countyContactTalk | Native exact time/trust/stock; actual mobile interaction | Original native implementation, 1.66 |
 | 272 | Four distinct original contextual replies reflect actual past reassurance and persist with existing rare contact relationship/recruitment state, legacy unaffected | `src/game-core.js` contactReassuranceLines, countyContactTalk | Native actual reply and save; actual mobile offline trust | Original native narrative, 1.66 |
 
+
+| 273 | Eight actual county interiors are visually individualized with original role-specific stationary wall details tied to each site's use | `src/game-core.js` countyIdentity | Native eight finite distinct meshes; actual mobile interior screenshots | Original native geometry, 1.67 |
+| 274 | Intact county building facades receive site-specific framed opaque windows and fixed shutter details, respecting original cutaway views | `src/game-core.js` countyIdentity, drawCountyRoom | Native exterior mesh differences; actual mobile view transition | Original native geometry, 1.67 |
+| 275 | Fixed detail uses existing wall strip without extra objects, storage, supplies or collision, preserving native streamed scene/legacy and offline state | `src/game-core.js` countyIdentity | Native no generated actual stock; actual mobile WebGL/offline | Original native implementation, 1.67 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1660-1'
+const ABSENT_BUILD_ID='1670-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1515,7 +1515,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.66 · SAFE PASSAGE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.67 · REGIONAL IDENTITY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3808,6 +3808,51 @@ function countyRoofline(r){
   if(style==='boathouse'){B(0,-d-.01,h-.39,.58,.09,.20,0x3c5457);for(const a of [-.18,0,.18])B(a,-d-.07,h-.38,.038,.025,.18,0x9caaa2)}
  }else B(0,0,base,w*2,d*2,.19,0x353f3d)
 }
+// Fixed, role-specific environment details remain inside wall-blocked strips.
+ // These are scenery, not additional simulated items or loot.
+function countyIdentity(r,cut,reveal){
+ const {x,z,front,site}=r,B=(a,b,y,w,d,h,k,m=0)=>box(x+a,z+b,y,w,d,h,k,m),C=(a,b,y,rad,h,k,n=8)=>cylinder(x+a,z+b,y,rad,h,k,n)
+ const windowInk=[0,0x6b755c,0x536c71,0x6b5b44,0x8a9b92,0x6d7370,0x66735b,0x88786a,0x5e8583][site]
+ if(!cut){
+  for(const side of [-1,1]){
+   const a=side*1.68,b=front-z-.115
+   B(a,b,.91,1.18,.07,.84,0x524e43,MAT.wornWood)
+   B(a,b-.045,1.00,1.02,.026,.66,windowInk)
+   for(const u of [-.32,0,.32])B(a+u,b-.067,1.00,.035,.026,.66,0x48534f)
+   B(a,b-.068,1.32,1.03,.025,.044,0x48534f);B(a,b-.07,.93,1.25,.10,.065,0x85877b)
+   if(site===2||site===5)for(let j=0;j<5;j++)B(a,b-.09,1.03+j*.12,.98,.033,.025,0x79827c,MAT.corrugated)
+  }
+ }
+ // Each scene has its own stationary role detail on the far wall(s).
+ if(site===1){ // packing gridded trays and a fixed sorting-scale dial
+  for(let j=0;j<3;j++)B(-2.25,-.55+j*.37,.70,.13,.32,.52,0x8b7554,MAT.wornWood)
+  for(let j=0;j<4;j++)B(-2.17,-.55+j*.24,.96,.08,.026,.31,0x4f5141)
+ }else if(site===2){ // relay switch panel and conduit housing
+  B(-2.25,-1.45,1.16,.16,.72,.65,0x536365,MAT.corrugated)
+  for(let j=0;j<3;j++)B(-2.15,-1.65+j*.20,1.32,.045,.11,.085,0x84978d)
+  B(-2.27,-1.45,1.82,.07,.07,.42,0x949b8d)
+ }else if(site===3){ // workshop timber rack, separated from actual salvage
+  for(let j=0;j<5;j++)B(-2.23,-1.60+j*.30,.38,.15,.22,1.48,0x786044,MAT.boards)
+  for(const h of [.61,1.40])B(-2.16,-1.0,h,.08,1.55,.07,0x4f5149,MAT.rust)
+ }else if(site===4){ // folded medical screen, mounted on the far wall strip
+  for(let j=0;j<3;j++)B(-2.23,-1.60+j*.29,.52,.12,.27,1.43,0x8c9990,MAT.plaster)
+  for(let j=0;j<4;j++)B(-2.16,-1.73+j*.29,.27,.055,.055,1.78,0x6e7774)
+  B(-2.17,-1.30,2.02,.08,1.00,.06,0xa4aca2)
+ }else if(site===5){ // dispatch pigeonholes, no letters or items generated
+  B(-2.24,-1.45,1.07,.16,1.21,.64,0x736248,MAT.wornWood)
+  for(let j=0;j<4;j++)B(-2.145,-1.85+j*.27,1.12,.045,.18,.40,0x343d39)
+  B(-2.14,-1.45,1.30,.04,1.05,.035,0xb0a48a)
+ }else if(site===6){ // hanging canvas rain cape and peg strip
+  B(-2.24,-1.1,1.72,.12,1.35,.11,0x66523b,MAT.wornWood)
+  for(let j=0;j<4;j++){B(-2.145,-1.55+j*.30,1.71,.08,.045,.11,0x7d7c6b)}
+  B(-2.21,-1.22,.65,.13,.52,1.0,0x656c51);B(-2.14,-1.22,1.37,.11,.66,.30,0x78816a)
+ }else if(site===7){ // caretaker picture frames and calendar
+  for(const [b,h,k] of [[-1.7,1.36,0x8f856e],[-1.05,1.47,0x737d70],[-.5,1.38,0xb6ab92]]){B(-2.25,b,h,.12,.46,.43,0x6c5843);B(-2.17,b,h+.055,.04,.35,.32,k)}
+ }else if(site===8){ // a fixed life-ring and paddle rack
+  for(let j=0;j<12;j++){const a=j*Math.PI/6,u=(j+1)*Math.PI/6;beam([x-2.19,z-1.5+Math.cos(a)*.37,1.3+Math.sin(a)*.37],[x-2.19,z-1.5+Math.cos(u)*.37,1.3+Math.sin(u)*.37],.075,j%3===0?0xb7b5a0:0xad6f4b)}
+  for(const b of [-.55,-.25]){B(-2.23,b,.41,.08,.08,1.55,0x806b4c);B(-2.19,b,1.46,.09,.20,.56,0x8d795b,MAT.wornWood)}
+ }
+}
 function drawCountyRoom(r,hard){
  const {x,z,front,wall,material,floor,site}=r,cut=!r.roofed||countyRoofCutSite===site,reveal=countyRevealSite===site
  box(x,z,.11,5,9,.13,0x736c5a,floor)
@@ -3882,6 +3927,7 @@ function drawCountyRoom(r,hard){
   box(a,b+.51,.69,.49,.32,.08,0xb8b69d)
   hard(a,b,.64,1.60)
  }
+ countyIdentity(r,cut,reveal)
  // A weathered threshold and cracked plaster/paint are static details, not loot.
  for(let q=-2;q<=2;q++){box(x+q*.7,z-3.65,.245,.18,.6,.012,0x6d6458,MAT.wornConcrete);if(!reveal)box(x+q*.7,z+4.26,1.58,.15,.03,.44,0x57584e)}
 }
