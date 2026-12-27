@@ -595,6 +595,8 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 420 | Actual county shelter alarm list shows duration and current safety/needs reason, with stale clock/bed and remote location commit protection | `src/game-core.js` | Native and actual mobile alarm and blocked confirmation | Original native implementation, 2.23 |
 | 421 | Actual independent saved home sleep summaries derive six before/after stats from real world rest, not estimates | `src/game-core.js` | Native conservation and actual mobile offline reload | Original native implementation, 2.23 |
 
+| 422 | Actual natural terrain shader darkens irregular world-anchored patches based on retained wet-ground moisture, not instantaneous rain; no extra textures/draws or legacy/floor/road changes | `src/world-shaders.js` | Native real material scope and actual WebGL raster/scene | Original native implementation, 2.24 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

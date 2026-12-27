@@ -1,4 +1,4 @@
-# ABSENT 2.23 · Bedtime
+# ABSENT 2.24 · Rain-soaked
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1217,3 +1217,7 @@ The existing three specialist residents now have independent selectable work pri
 
 - County alarm choices show actual duration and the current reason an option is unsafe or unaffordable. Sleep confirmation rechecks shelter, clock, and bed rate instead of using a stale quote.
 - Red Pine and each claimed house retain their own last sleep summary, showing the actual fatigue, stamina, wetness, cold, hunger and thirst at waking. Older saves have no invented sleep history.
+
+## 2.24 · Rain-soaked
+
+- Actual natural terrain darkens in irregular moisture-retaining patches after rain, matching the retained wet-ground movement state. Roads, pavement, floors, plants, geometry and older modes keep their previous rendering. No new textures or draw calls.

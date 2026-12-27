@@ -1,9 +1,9 @@
 {
-  "canonicalBytes": 812028,
-  "emittedBytes": 769376,
+  "canonicalBytes": 812032,
+  "emittedBytes": 769380,
   "identicalTokenStream": true,
   "identicalParseTree": true,
-  "shaderBytes": 19086,
+  "shaderBytes": 19785,
   "identicalShaderTemplates": true,
   "actorBytes": 19882,
   "identicalActorDeclarations": true,

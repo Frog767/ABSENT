@@ -210,6 +210,17 @@ void main(){
   vec3 shared=vec3(.216,.287,.215)*mix(vec3(.79,.885,.95),vec3(.51,.54,.72),dusk)*(.98+.04*grain);
   base=mix(base,shared,transition);
  }
+ // Retained rain visibly darkens the actual natural terrain tops. This
+ // is world-anchored and uses existing cloud/grain, not another texture or
+ // transparent overlay. Road decks, pavements, interiors and plants are
+ // different mesh heights/materials and retain their previous appearance.
+ if(countyGroundTransition>.5&&scenery>.5&&h>-.04&&h<-.004&&
+   (surfaceKind<.5||(surfaceKind>9.5&&surfaceKind<12.5)||(surfaceKind>46.5&&surfaceKind<47.5)||(surfaceKind>48.5&&surfaceKind<49.5))){
+  float soft=clamp((groundMoisture-.35)/.65,0.,1.);
+  float soak=soft*(.48+.52*smoothstep(.18,.82,cloud));
+  base*=mix(vec3(1.),vec3(.74,.79,.76),soak);
+  base+=vec3(.028,.020,.012)*soft*(.28+.72*cloud);
+ }
  vec2 b=abs(p)-8.;
  float wall=max(abs(b.x),abs(b.y));
  float pool=max(0.,1.-length(b)/5.);
@@ -362,5 +373,5 @@ void main(){
  gl_FragColor=vec4(mirror<.5?readableGrade(grade):grade,opacity);
 }`})
 
-const ABSENT_SHADER_BUILD="2230-1"
+const ABSENT_SHADER_BUILD="2240-1"
 //# sourceMappingURL=../tools/toolchain/world-shaders-v1.js.map

@@ -1352,3 +1352,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 2.23 Bedtime
 - [x] Actual county alarm duration and readiness on the list, with stale quote and remote-rest guards.
 - [x] Actual persistent per-home before/after sleep outcome summary, no invented legacy history.
+
+### 2.24 Rain-soaked
+- [x] Actual retained-moisture natural ground color patches, independent of roads and interiors.
