@@ -1054,3 +1054,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual regional roofed-room right-wall collector fitting uses finite real materials, time and local secure conditions.
 - [x] Independent three-portion untreated reserve follows the original scheduled rain event when present or away, real visible fill and known room record.
 - [x] Physical draw of one actual untreated item costs five game minutes, no invented clean water and saved regional ownership.
+
+### 1.60 Road Filter
+- [x] Optional independent regional filter fitting uses actual carried material/time and finite three-charge capacity, visibly attached local prop.
+- [x] Actual local stored or carried untreated water treatment consumes exactly one portion and one charge over fifteen game minutes, no extra water.
+- [x] Exhausted filter disabled, finite material/time servicing, actual local tabs, known record and offline ownership.

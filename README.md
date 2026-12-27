@@ -1,4 +1,4 @@
-# ABSENT 1.59 · Road Water
+# ABSENT 1.60 · Road Filter
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -917,3 +917,7 @@ Existing roofed county interiors can gain a simple actual roadside cot fitted ne
 ## 1.59 · Road Water
 
 A quiet secured roofed regional room can now gain its own small right-wall rain collector for two actual scrap, one cloth and twenty-five game minutes. The fitting occupies the existing blocked wall strip and has actual visible fill. Each independently fitted collector receives one untreated portion at the existing scheduled game rain event, up to three, whether the survivor is there or away. Draw one real untreated portion in five minutes by approaching the actual collector; the clean-water counter does not increase. Bring the untreated item to an existing game water-treatment station. Existing Red Pine and Fir Street water sources remain separate, and known county records show only fitted collectors.
+
+## 1.60 · Road Filter
+
+A fitted actual regional rain collector may gain an optional fictional local filter for one carried scrap, one cloth and twenty-five game minutes. It has three finite treatment charges. A fifteen-minute treatment action consumes one actual untreated stored portion or one actual carried untreated bottle and one filter charge, yielding exactly one normal clean-water resource. The exhausted filter cannot produce anything; servicing costs one real cloth and twenty minutes and restores only filter capacity, not water. The actual right-wall filter prop reflects ready or exhausted state, and the Collect/Treat/Projects tabs keep each local action distinct. Every regional filter retains its independent saved state. These are fictional game rules, not water-treatment or health guidance.

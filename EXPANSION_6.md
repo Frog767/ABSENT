@@ -351,6 +351,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 250 | Each actual fitted collector catches one untreated portion per existing rain event up to three, independent regional reserve, actual visible fill and known county record | `src/game-core.js` collectCountyRain, drawCountyRoom, countyRoomRecord | Native exact independent event/capacity; actual mobile rain state | Original native implementation, 1.59 |
 | 251 | Local five-minute draw moves one real reserve portion into an actual carried untreated item, never automatically clean water; saved stock and original legacy preserved | `src/game-core.js` countyWaterMenu, countyWaterCount | Native actual ownership and reload; actual mobile draw and offline | Original native implementation, 1.59 |
 
+
+| 252 | Actual fitted regional collector may fit an independent three-charge fictional filter with one carried scrap, one cloth and twenty-five game minutes, visible attached hardware | `src/game-core.js` countyFilterLeft, countyWaterMenu, drawCountyRoom | Native actual fitting and charge; actual mobile regional construction | Original native implementation and geometry, 1.60 |
+| 253 | Actual local treatment converts one existing stored or carried untreated portion to one clean water counter, spending one real charge and fifteen minutes | `src/game-core.js` countyWaterMenu | Native exact stored/carried conservation; actual mobile treatment | Original native implementation, 1.60 |
+| 254 | Exhausted filter cannot treat, actual cloth and time service restores charges only, local Collect/Treat/Projects tabs and ready/exhausted visual state save independently | `src/game-core.js` countyWaterMenu, countyRoomRecord, drawCountyRoom | Native finite charge/service and reload; actual mobile offline | Original native implementation, 1.60 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
