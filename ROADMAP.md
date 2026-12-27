@@ -811,3 +811,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Finite local filter using real cloth/scrap/time and four uses.
 - [x] Unique untreated pack bottle, clean treatment and service tied to actual house.
 - [x] Local status tabs and physical gauge persist after switching claimed shelter.
+
+
+### 1.14 Shelter Worktable
+- [x] Optional local handwork table with real claimed-house fit cost and physical access.
+- [x] Same existing actual recipes, repair outcomes, tool wear and skill progression.
+- [x] Worktable follows the actual movable table and persists at its separate address.

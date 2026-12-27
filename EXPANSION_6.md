@@ -137,6 +137,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 101 | Drawing a portion produces one actual untreated pack item; local treatment consumes exactly one stored portion and filter use for clean pack water, even when visiting a former claim | `src/game-core.js` houseWaterMenu, rawBottles | Native conservation and off-claim access, actual mobile draw and treat | Original native implementation, 1.13 |
 | 102 | Responsive house water Collect/Projects status with real gauge, separate physical address, persistent water/filter state and original collision | `src/game-core.js` houseWaterLayout, firModel, houseWaterChanged | Native exact two-address save, actual mobile interface and offline claim switch | Original native implementation, 1.13 |
 
+| 103 | Optional shelter worktable fitted at the actual existing table of a claimed and secure house with finite materials/time | `src/game-core.js` houseWorkbenchMenu, houseTableNear | Native actual build, material/time and physical access; actual mobile claim and fit | Original native implementation, 1.14 |
+| 104 | Fitted shelter table uses the same real field dressing, canvas pack, repair and handwork skill recipe function as the established workbench, with no remote or free outputs | `src/game-core.js` workbench, houseBenchAccess | Native exact costs, output and repair/stale rejection; actual mobile craft and repair | Original native implementation, 1.14 |
+| 105 | Fitted tools and crafting position follow the actual moved table and persist at the original house, with the real old access position invalidated | `src/game-core.js` firModel, firSearch, houseTableNear | Native moved physical position and saved ownership; actual mobile furniture shift and offline | Original native implementation, 1.14 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

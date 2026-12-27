@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1130-1'
+const ABSENT_BUILD_ID='1140-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1426,7 +1426,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.13 · INDEPENDENT SHELTER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.14 · SHELTER WORKTABLE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -5560,6 +5560,23 @@ function houseWaterMenu(h){
  if(!w)panelTabs['house-water-shell']=1
  show('pack','<small>'+h.name+' · Local provisions</small><h2>Rain collector</h2>'+cards+'<details class="base-context"><summary>'+(w?'Next rain · '+(houseWaterCount(s)<houseWaterCap?'1 untreated portion':'Collector full'):'Collector not fitted')+'</summary><p>Fit the collector at your claimed, quiet, closed shelter. It captures one untreated game portion at the existing 18:00 rain, up to four. Each house remains independent if you move camp. Draw a raw bottle for Red Pine or fit an optional local game filter using finite materials. A service restores four fictional filter uses. No real-world water treatment instructions.</p></details>',rows,'',houseWaterLayout)
 }
+function houseTableNear(h){
+ if(!isCountySandbox()||firInside(g.p)!==h)return false
+ const [x,z]=firPiece(firState(h),4)
+ return dist(g.p,[x-22,h.z+z*h.dir])<2.05
+}
+function houseBenchAccess(h){return isCountySandbox()&&!!firState(h)?.worktable&&houseTableNear(h)&&shelterQuiet()}
+function houseWorkbenchMenu(h){
+ if(!isCountySandbox()||firInside(g.p)!==h)return play()
+ const owner=g,s=firState(h),at=()=>g===owner&&firInside(g.p)===h&&houseTableNear(h)&&shelterQuiet()
+ if(s.worktable)return workbench(0,null,h)
+ const canFit=()=>at()&&claimed(h)&&!firRisk(h)&&g.scrap>=2&&clothIds().length>0
+ show('gear','<small>'+h.name+' · Work surface</small><h2>Fit work table</h2><p>Prepare the existing movable table as a local handwork station. It supports the same carried-material dressing, canvas pack and patch recipes as Red Pine, with no free output. Fit it while the shelter is claimed, quiet and closed.</p><p>'+(houseTableNear(h)?'At the table':'Approach the actual table')+' · Pack '+g.scrap+' scrap · '+clothIds().length+' cloth</p>',[
+  ['Back to house',()=>houseMenu(h)],['Fit work table · 2 scrap + 1 cloth · 25 min',canFit()?()=>{
+   if(!canFit()||s.worktable)return houseWorkbenchMenu(h)
+   g.scrap-=2;delete g.free.kit.items[clothIds()[0]];recalcKit();advanceField(25);s.worktable=true;houseWaterChanged(h,s);fieldLog(h.name+' · Prepared the local handwork table.');save();workbench(0,null,h)
+  }:null],['Resume',play]])
+}
 function houseMenu(h){
  if(firInside(g.p)!==h)return play()
  const s=firState(h),home=claimed(h),old=firHomes[g.free.safehouse],risk=firRisk(h)
@@ -5574,6 +5591,7 @@ function houseMenu(h){
     houseMenu(h)
    }]])
  }])
+ if(isCountySandbox()&&(home||s.worktable))buttons.push(['Work table · '+(s.worktable?'Ready':'Not fitted'),()=>houseWorkbenchMenu(h)])
  if(isCountySandbox()&&(home||s.water))buttons.push(['Rain collector · '+(s.water?houseWaterCount(s)+'/4 untreated':'Not fitted'),()=>houseWaterMenu(h)])
  if(h.id===1)buttons.push(['Inspect cellar hatch',!underPressure()&&shelterQuiet()?()=>enterCellar(h):null])
  buttons.push(['Open pack',()=>{panelTabs['pack-shell']=0;resetPackFilter();fieldPack()}],['Journal',fieldNotes]);if(home)buttons.push(['Bedside clock · '+time(),risk?null:()=>alarm(h)])
@@ -5770,6 +5788,7 @@ function firSearch({h,i}){
  show('loot','<small>'+h.name+' · Load '+loadUnits()+'/'+kitCapacity()+'</small><h2>'+firFurniture[i][4]+'</h2><p>'+(actions.length||kitIds('f'+h.id+i).length?h.story:'Picked clean.')+'</p>',[...actions,['Leave',play],
  ...findRows('f'+h.id+i,()=>firSearch({h,i})),
  ['Store supplies',()=>firStorage(h,i,stock)],
+ ...(isCountySandbox()&&i===4&&(claimed(h)||s.worktable)?[['Work table · '+(s.worktable?'Ready':'Not fitted'),()=>houseWorkbenchMenu(h)]]:[]),
  ...([2,4].includes(i)?[['Move '+firFurniture[i][4].toLowerCase(),()=>movePiece(h,i)]]:[]),
  [claimed(h)?'Safehouse':'House',()=>houseMenu(h)],...(lootSnapshot(stock).total?[['Take all supplies',sameFirSearch(8+h.id*5+i)&&shelterQuiet()?()=>quickLoot(stock,firFurniture[i][4],()=>sameFirSearch(8+h.id*5+i)&&firState(h)?.stock?.[i]===stock,()=>firSearch({h,i}),()=>{if(i===2||i===4){s.revision=(s.revision||0)+1;h.key=null}}):null]]:[])],'',lootLayout)
 }
@@ -5884,6 +5903,12 @@ function firModel(h,s,cut){
  }
  B(tx-.19,tz,.98,.34,.29,.042,0xe1d4b1)
  firSurface(h,s,4);firSurface(h,s,2)
+ if(isCountySandbox()&&s.worktable){
+  B(tx-.46,tz+.22,.984,.35,.23,.045,0x684e37,MAT.weatheredTimber)
+  B(tx-.46,tz+.22,1.028,.29,.18,.035,0x9d9884)
+  beam([tx-.63-22,h.z+(tz+.28)*h.dir,1.08],[tx-.28-22,h.z+(tz+.28)*h.dir,1.08],.033,0x414945)
+ }
+
  B(tx+.37,tz+.15,.98,.19,.2,.19,0xa95232)
  if(!fifthFitted('interiors',h.id?'painted_wooden_chair_02':'painted_wooden_chair_01',tx+.06-22,h.z+(tz+(s.moved?.[4] ? .34 : 1.04))*h.dir,.17,.58,.54,.87,h.dir===1?0:Math.PI))houseItem('stool',tx+.06-22,h.z+(tz+(s.moved?.[4] ? .34 : 1.04))*h.dir,.17,.72,.58,.38)
  const [dx,dz,dw,dd]=firPiece(s,2)
@@ -6331,11 +6356,11 @@ const benchRecipes=[
  {name:'Canvas pack',cloth:2,scrap:1,minutes:35,out:'satchel'}
 ]
 function benchAccess(i){return (i===0||i===2)&&nearby()===i&&shelterQuiet()}
-function workbench(i,countyFocus=null){
- const b=g.free,k=b.kit,owner=g,kind=countyBenchKind(countyFocus),aid=kind==='Aid station'
- const back=countyFocus?()=>countyRoomSearch(countyRoomFocus()):i===0?diner:()=>rummage(2)
- const at=()=>countyFocus?g===owner&&!!kind&&sameCountySearch(countyFocus.id)&&shelterQuiet():benchAccess(i)
- const again=()=>workbench(i,countyFocus),rows=[['Back',back]]
+function workbench(i,countyFocus=null,houseFocus=null){
+ const b=g.free,k=b.kit,owner=g,kind=houseFocus?'Shelter worktable':countyBenchKind(countyFocus),aid=kind==='Aid station'
+ const back=houseFocus?()=>houseMenu(houseFocus):countyFocus?()=>countyRoomSearch(countyRoomFocus()):i===0?diner:()=>rummage(2)
+ const at=()=>g===owner&&(houseFocus?houseBenchAccess(houseFocus):countyFocus?!!kind&&sameCountySearch(countyFocus.id)&&shelterQuiet():benchAccess(i))
+ const again=()=>workbench(i,countyFocus,houseFocus),rows=[['Back',back]]
 
  const enough=r=>clothIds().length>=r.cloth&&g.water>=(r.water||0)&&g.scrap>=(r.scrap||0)
  const spend=(n)=>{for(const id of clothIds().slice(0,n))delete k.items[id];recalcKit()}
@@ -6370,7 +6395,7 @@ function workbench(i,countyFocus=null){
    g.scrap--;t.left--;advanceField(15);o.left=Math.min(p[3],o.left+Math.ceil(p[3]/2));save();again()
   }:null])
  }
- show('gear','<small>'+(countyFocus?countyFocus.r.name:points[i][2])+' · '+loadText()+'</small><h2>'+(kind||'Workbench')+'</h2><p>Cloth '+clothIds().length+' · Scrap '+g.scrap+' · Water '+g.water+'</p><p>'+(at()?'Craft from carried resources. '+(aid?'This medical station only makes dressings.':'Patch damaged packs and coats here.')+' The world clock advances while you work.':'Reach the bench and clear nearby danger first.')+'</p>',rows,'',benchLayout)
+ show('gear','<small>'+(houseFocus?houseFocus.name:countyFocus?countyFocus.r.name:points[i][2])+' · '+loadText()+'</small><h2>'+(kind||'Workbench')+'</h2><p>Cloth '+clothIds().length+' · Scrap '+g.scrap+' · Water '+g.water+'</p><p>'+(at()?'Craft from carried resources. '+(aid?'This medical station only makes dressings.':'Patch damaged packs and coats here.')+' The world clock advances while you work.':'Reach the bench and clear nearby danger first.')+'</p>',rows,'',benchLayout)
 }
 // The hidden compartment belongs to the player. Only an explicit gift
 // travels outside it. Resolve the reply on inspection, never on the map.
