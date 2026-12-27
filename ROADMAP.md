@@ -1415,3 +1415,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 2.39 Infected Workshop
 - [x] Exact actual infected observation/patrol/pathfinding declarations extracted into AI source module.
 - [x] Atomic offline and startup version guard, exact source maps for AI chunk.
+
+### 2.40 Open Hands
+- [x] Actual post-render idle interval for paused-world panels while preserving immediate interaction redraw.
+- [x] Actual opt-in adaptive graphics counts previously discarded slow foreground frames.

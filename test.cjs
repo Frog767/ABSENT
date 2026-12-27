@@ -1568,7 +1568,7 @@ console.log('Alarm previews, cancellation, trip and crop collisions, short naps,
 run(`{
  create(true);start(true);g.foes.forEach(f=>f.hp=0)
  let draws=0;const render=actors;actors=()=>{draws++;render()}
- fieldPack();const tick=g.free.minutes
+ fieldPack();const tick=g.free.minutes;last=performance.now()
  for(let n=1;n<=120;n++)frame(last+1000/60)
  if(draws>13||draws<10||g.free.minutes!==tick)throw Error('menu cadence')
  const paused=draws

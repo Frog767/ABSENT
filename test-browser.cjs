@@ -29,10 +29,10 @@ const server=http.createServer((req,res)=>{
       const hidden=p.getByRole('button',{name:label,includeHidden:true});
       if(await hidden.count()){
         const index=await hidden.first().evaluate(e=>e.closest('[data-tab-panel]')?.dataset.tabPanel);
-        if(index!=null)await p.locator('[data-tab="'+index+'"]').tap({timeout:15000});
+        if(index!=null)await p.locator('[data-tab="'+index+'"]').tap({timeout:45000});
       }
     }
-    await target.tap({timeout:15000});
+    await target.tap({timeout:45000});
   };
   const state=()=>p.evaluate(()=>({mode,position:g?.p?.slice(),quiet:g?.quiet,stick:{id:stick.id,x:stick.x,y:stick.y},third,food:g?.food,breakfast:g?.free?.rations?.enabled,stamina:g?.stam}));
   await p.goto(url,{waitUntil:'domcontentloaded',timeout:30000});

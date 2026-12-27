@@ -652,3 +652,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 - Deepen character survival, skills, resource production, injuries, weather, fatigue, safehouse development, survivor interactions and community consequences.
 - Improve animation, sound design, interaction feedback and performance without weakening simulation or copying another title.
 - Keep a reproducible test and licence record for every published batch. Additional items are inserted here only when implemented and tested.
+
+| 453 | Actual paused-world paint cadence leaves an idle gap after each expensive draw, with responsive resize, panels and resume | `src/game-core.js` | Real browser touch and render cadence | Original native implementation, 2.40 |
+| 454 | Actual opt-in adaptive graphics observes sustained foreground stalls up to one second, preserving the user’s manual setting | `src/game-core.js` | Native slow-frame fixture and real browser resolution adjustment | Original native implementation, 2.40 |

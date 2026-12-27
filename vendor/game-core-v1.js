@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2390-1'
+const ABSENT_BUILD_ID='2400-2'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -741,7 +741,7 @@ if(current===.65&&mean<22&&high>=16)return 1
 return current
 }
 function sampleGameplayFrame(ms,now){
-if(mode!=='play'||document.hidden===true||!Number.isFinite(ms)||ms<5||ms>250)return
+if(mode!=='play'||document.hidden===true||!Number.isFinite(ms)||ms<5||ms>1000)return
 if(lastFrameSample&&now-lastFrameSample>1500){frameSamples=[];adaptiveLow=adaptiveHigh=0}
 lastFrameSample=now;frameSamples.push(ms);if(frameSamples.length>60)frameSamples.shift()
 if(frameSamples.length<24||now-lastFrameReview<500)return
@@ -1478,7 +1478,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.39 · INFECTED WORKSHOP<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.40 · OPEN HANDS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -2793,7 +2793,8 @@ updateFieldAudio()
  
  
 if(mode!=='play'&&now<paintAfter){requestAnimationFrame(frame);return}
-paintAfter=mode==='play'?0:now+(!g||mode==='story'?50:160)
+ 
+paintAfter=0
 let home=!g,portrait=cw<650;
 
 const focus=indoorFocusStep(home?1:indoorFocusTarget(g.p,portrait,third),dt)
@@ -2940,6 +2941,7 @@ const windLean=countyWind?(countyWind.x*co-countyWind.z*si)*(.14+.20*countyWind.
 const lean=windLean==null?-(.175+.079*Math.sin(clock*.77)+.045*Math.sin(clock*1.8))*(co-.45*si):windLean*(.86+.14*Math.sin(clock*.77))
 rainLayer(visibleRain(rain),lean,false);rainLayer(visibleRain(rain),lean,true)
 }
+if(mode!=='play')paintAfter=Math.max(now,performance.now())+(!g||mode==='story'?50:160)
 requestAnimationFrame(frame)}
  
 const districts=[

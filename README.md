@@ -1,4 +1,4 @@
-# ABSENT 2.39 · Infected Workshop
+# ABSENT 2.40 · Open Hands
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1296,3 +1296,8 @@ The existing three specialist residents now have independent selectable work pri
 
 - Actual infected observation, persistent patrol, route and behavior functions now live in an independent maintainable AI source module. All 20 original declarations match the previous source and retained core AST exactly, preserving existing behavior and saves.
 - The AI chunk is locally bundled with source mappings and an atomic startup/cache version guard, so mixed releases fail before saved state changes.
+
+## 2.40 · Open Hands
+
+- Modal background paints now leave a real idle interval after the draw completes rather than budgeting from its start. Slow devices get time for taps and scrolling; resizing, panel changes, and resume still redraw immediately.
+- Optional adaptive graphics and measured diagnostics now count sustained slow foreground frames up to one second instead of silently excluding them; saved manual preference and opt-in remain unchanged.
