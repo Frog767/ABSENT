@@ -852,3 +852,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Exact locality-dependent fatigue recovery, projected against the same elapsed time and needs.
 - [x] Prepared-bed thirty-minute nap with finite time and unchanged provisions cost.
 - [x] Actual Rhea and Noel arrival and morning-check alarm slots.
+
+### 1.21 Clear Controls
+- [x] Responsive lower-profile three-column controls with actual unchanged actions, full-width context row and 44px targets.
+- [x] Stable combat positions when contextual stone appears; active stance/pace visual feedback.
+- [x] Reversible locally saved layout preference; Standard remains available and legacy default.

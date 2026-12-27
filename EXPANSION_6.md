@@ -169,6 +169,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 126 | Thirty-minute prepared-bed power nap and exact conditional fatigue quote; original alarm, safety and resource requirements still apply | `src/game-core.js` alarm, timePreview, takeRest | Native quote and exact elapsed outcome, actual mobile interaction | Original native implementation, 1.20 |
 | 127 | Alarm slots track actual Rhea and Noel arrivals and morning check even without older residents, using the same time-event cuts | `src/game-core.js` alarm | Native actual due slots; actual mobile alarm navigation | Original native implementation, 1.20 |
 
+| 128 | Responsive lower-profile mobile action cluster reduces obstruction in portrait and landscape, with all original actions, full-width contextual row and at least 44px targets | `index.html` low-profile CSS, `src/game-core.js` hud | Native actual original handlers; actual narrow and landscape touch-target geometry | Original native implementation, 1.21 |
+| 129 | Fixed grid positions keep every attack and dodge stable when Throw stone appears; active stance/pace surface styling gives consistent state feedback | `index.html` low-profile CSS, `src/game-core.js` hud | Actual mobile before/after geometry and stance state | Original native implementation, 1.21 |
+| 130 | Explicit reversible touch-controls preference preserves Standard, defaults low profile only on county touch devices and survives offline reload while retaining legacy/keyboard actions | `src/game-core.js` lowProfileActive, toggleLowProfile, settings | Native setting and action identity; actual mobile Standard restoration and offline preference | Original native implementation, 1.21 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
