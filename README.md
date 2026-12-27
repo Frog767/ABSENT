@@ -1,4 +1,4 @@
-# ABSENT 1.72 · Pack Flow
+# ABSENT 1.73 · Mend the Roof
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -972,3 +972,8 @@ The existing three specialist residents now have independent selectable work pri
 - Tap an item or equipment slot in the Pack and return directly to the same section, instead of being redirected into the detailed inventory. Detailed inventory keeps its own category after equipping or using an item.
 - During a pack visit, each tab remembers its own scroll position and filtering remains intact when returning from an item. A fresh HUD pack visit starts clean.
 - Clear both search and category in a single tap, with actual unfiltered result counts restored immediately.
+
+## 1.73 · Mend the Roof
+- Repair damaged South Mill, Ash Freight or Red Hollow roofs, one room at a time, from inside a secured quiet room with 3 scrap, 1 fuse and 2 cloth. Work spends 60 in-game minutes while exposed.
+- Actual visible patchwork roof geometry persists, changes weather cover and enables the existing local rest, cot and rain collector projects when otherwise safe.
+- Repaired roofs become recorded regional refuges without providing any free supplies or a private claim.

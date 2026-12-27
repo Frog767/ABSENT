@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1720-1'
+const ABSENT_BUILD_ID='1730-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1521,7 +1521,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.72 · PACK FLOW<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.73 · MEND THE ROOF<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3225,7 +3225,8 @@ function countyRoomAt(site){
  const d=districts[site],r=countyRooms[site]
  if(!d||!r)return null
  const info=cellInfo(d[0]/64,d[1]/64),x=d[0]-Math.sign(info.x-d[0])*10,z=d[1]+13
- return {...r,site,x,z,front:z-4.5,spots:[[x-1.55,z+.75],[x+1.55,z+2.45],...(r.wallLocker?[[x+2.22,z-1.3]]:[])]}
+ const patched=!r.roofed&&isCountySandbox()&&g.free.countyRoofs?.[site]===true
+ return {...r,roofed:!!r.roofed||patched,patched,site,x,z,front:z-4.5,spots:[[x-1.55,z+.75],[x+1.55,z+2.45],...(r.wallLocker?[[x+2.22,z-1.3]]:[])]}
 }
 function countyRoomZone(site,x,z,pad=0){
  const r=countyRoomAt(site);return !!r&&Math.abs(r.x-x)<2.5+pad&&Math.abs(r.z-z)<4.5+pad
@@ -3418,11 +3419,36 @@ function collectCountyRain(b){
   w.count=countyWaterCount(w)+1;refreshCountyRoom(site);fieldLog(r.name+' · One untreated roadside rain portion collected.')
  }
 }
+const countyRoofCost={scrap:3,parts:1,cloth:2,minutes:60}
+function countyRoofRepairReason(site,b){
+ const r=countyRoomAt(site),c=countyRoofCost
+ if(!isCountySandbox()||g.free!==b||!r||countyRoomInterior()?.site!==site)return 'Move inside this room first'
+ if(r.roofed)return 'Roof already sheltered'
+ if(!countyDoorState(r).closed||countyHatchPoint(r)&&countyHatchState(r).open)return 'Secure the openings first'
+ if(!shelterQuiet())return 'Clear nearby danger first'
+ if(!canAffordRest(c.minutes))return 'Eat or drink first'
+ if(g.scrap<c.scrap||g.parts<c.parts||clothIds().length<c.cloth)return 'Need 3 scrap, 1 fuse and 2 cloth'
+ return ''
+}
+function countyRoofRepairQuote(r,b){
+ const site=r.site,c=countyRoofCost,ids=clothIds().slice(0,c.cloth),items=ids.map(id=>b.kit.items[id])
+ const back=()=>countyRoomMenu(countyRoomAt(site)),valid=()=>g.free===b&&!countyRoofRepairReason(site,b)&&ids.length===c.cloth&&ids.every((id,i)=>b.kit.items[id]===items[i]&&clothIds().includes(id))
+ if(!valid())return back()
+ show('house','<small>'+r.name+' · Road refuge project</small><h2>Mend the roof</h2><p>Repair the damaged roof with salvaged material. Until the work is complete the room is exposed to the weather.</p><p>3 scrap · 1 fuse · 2 cloth · 60 min<br>'+timePreview(c.minutes,false,false,1)+'</p><p>Creates a genuine sheltered refuge, not a permanent claim. The door and any side hatch must still be shut for rest.</p>',[['Back to shelter',back],['Mend roof · 60 min',()=>{
+  if(!valid())return back()
+  g.scrap-=c.scrap;g.parts-=c.parts;for(const id of ids)delete b.kit.items[id];recalcKit()
+  advanceField(c.minutes);(b.countyRoofs??={})[site]=true;(b.countyVisits??={})[site]=true
+  countyRoofCutSite=site;refreshCountyRoom(site);countyDoorNoise(countyRoomAt(site),9)
+  fieldLog(r.name+' · Patched the roof with salvaged materials.');save();back()
+ }],['Resume',play]])
+}
 function countyRoomMenu(r){
  if(!r||countyRoomInterior()?.site!==r.site)return play()
- const owner=g,b=g.free,state=countyDoorState(r),status=r.roofed?'Intact roof · sheltered from rain':'Damaged roof · exposed to rain'
+ r=countyRoomAt(r.site)
+ const owner=g,b=g.free,state=countyDoorState(r),status=r.roofed?(r.patched?'Patched roof · sheltered from rain':'Intact roof · sheltered from rain'):'Damaged roof · exposed to rain'
  const reason=countyRestReason(r,30)
  const rows=[['Leave',play]]
+ if(!r.roofed){const repair=countyRoofRepairReason(r.site,b);rows.push(['Mend roof · 3 scrap + 1 fuse + 2 cloth · 60 min'+(repair?' · '+repair:''),repair?null:()=>countyRoofRepairQuote(r,b)])}
  if(r.roofed)rows.push(['Road rain collector · '+(b.countyWater?.[r.site]?countyWaterCount(b.countyWater[r.site])+'/3':'Not fitted'),()=>countyWaterMenu(r)])
  if(r.roofed&&!b.countyCots?.[r.site])rows.push(['Fit roadside cot · 2 cloth + 1 scrap · 25 min',countyCotFitReady(r,b)?()=>countyCotFit(r,b):null])
  if(r.roofed)for(const minutes of [15,30,60]){
@@ -3487,7 +3513,7 @@ function countyRoomRecord(site){
  const stocks=g.free.countyInteriors?.[site]||{},searched=r.fixtures.map((_,i)=>i).filter(i=>Object.hasOwn(stocks,i))
  const remaining=searched.reduce((n,i)=>n+lootSnapshot(stocks[i]).total,0)
  const d=countyDoorState(r),door=d.broken?'door splintered':d.closed?'door shut':'door open'
- return (r.roofed?'Intact roof':'Damaged roof')+' · '+door+(countyHatchPoint(r)?(countyHatchState(r).broken?' · hatch broken':countyHatchState(r).open?' · hatch open':' · hatch shut'):'')+' · '+searched.length+'/'+r.fixtures.length+' searched'+(searched.length?' · '+remaining+' known supplies':'')+(searched.some(n=>kitIds(countyGearPlace(site,n)).length)?' · '+searched.reduce((sum,n)=>sum+kitIds(countyGearPlace(site,n)).length,0)+' equipment finds':'')+(g.free.countyNotices?.[site]?' · Notice read':'')+(g.free.countyCots?.[site]?' · Road cot fitted':'')+(g.free.countyWater?.[site]?' · Road collector '+countyWaterCount(g.free.countyWater[site])+'/3'+(g.free.countyWater[site].filter?' · Filter '+countyFilterLeft(g.free.countyWater[site])+'/3':''):'')+countyRadioSummary(site)
+ return (r.roofed?(r.patched?'Patched roof':'Intact roof'):'Damaged roof')+' · '+door+(countyHatchPoint(r)?(countyHatchState(r).broken?' · hatch broken':countyHatchState(r).open?' · hatch open':' · hatch shut'):'')+' · '+searched.length+'/'+r.fixtures.length+' searched'+(searched.length?' · '+remaining+' known supplies':'')+(searched.some(n=>kitIds(countyGearPlace(site,n)).length)?' · '+searched.reduce((sum,n)=>sum+kitIds(countyGearPlace(site,n)).length,0)+' equipment finds':'')+(g.free.countyNotices?.[site]?' · Notice read':'')+(g.free.countyCots?.[site]?' · Road cot fitted':'')+(g.free.countyWater?.[site]?' · Road collector '+countyWaterCount(g.free.countyWater[site])+'/3'+(g.free.countyWater[site].filter?' · Filter '+countyFilterLeft(g.free.countyWater[site])+'/3':''):'')+countyRadioSummary(site)
 }
 function countyRoomEntrance(site){
  const r=countyRoomAt(site);return r?[r.x,r.front-1.2,'ENTRANCE']:null
@@ -3805,9 +3831,18 @@ function countyWallLocker(r,n,a,b){
  // Intact sites use locally authored pitched geometry, never imply extra floors.
 function countyRoofStyle(site){return ({1:'packing',2:'utility',4:'clinic',6:'forester',8:'boathouse'})[site]||'damaged'}
 function countyRoofline(r){
- const {x,z,site,wall,material}=r,style=countyRoofStyle(site),base=2.44,w=2.72,d=4.73
+ const {x,z,site,wall,material}=r,style=r.patched?'patched':countyRoofStyle(site),base=2.44,w=2.72,d=4.73
  const P=(a,b,h)=>[x+a,z+b,h],Q=(a,b,c,e,k,f=1,m=MAT.roof)=>quad(P(...a),P(...b),P(...c),P(...e),k,f,m),T=(a,b,c,k,f=1,m=material)=>tri(P(...a),P(...b),P(...c),k,f,m),B=(a,b,y,ww,dd,hh,k,m=MAT.roof)=>box(x+a,z+b,y,ww,dd,hh,k,m)
- if(style==='utility'){
+ if(style==='patched'){
+  const ridge=2.99,k=site===5?0x6a7772:site===7?0x817866:0x786951
+  for(const side of [-1,1])for(let n=0;n<6;n++){
+   const a=-d+n*d/3,b=a+d/3
+   Q([side*w,a,base],[side*w,b,base],[0,b,ridge],[0,a,ridge],n%3===0?0x686f68:k,side<0?.86:1,MAT.corrugated)
+   beam(P(side*w,a,base+.025),P(0,a,ridge+.025),.019,0x96998b)
+  }
+  for(const side of [-1,1]){T([-2.5,side*4.5,base],[2.5,side*4.5,base],[0,side*4.5,ridge],wall,.91,material);beam(P(-w,side*d,base),P(0,side*d,ridge),.05,0x827d66);beam(P(w,side*d,base),P(0,side*d,ridge),.05,0x827d66)}
+  B(0,0,ridge-.015,.15,d*2+.08,.09,0x8d8b78,MAT.paintedRust)
+ }else if(style==='utility'){
   const high=3.22,low=2.46,k=0x71817e
   Q([-w,-d,low],[w,-d,high],[w,d,high],[-w,d,low],k,.96,MAT.corrugated)
   Q([-2.5,-4.5,base],[2.5,-4.5,base],[2.5,-4.5,high],[-2.5,-4.5,low],wall,.92,material)

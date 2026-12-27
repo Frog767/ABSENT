@@ -1119,3 +1119,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Direct cards and occupied equipment slots return to the source section; detailed inventory operations retain their own category.
 - [x] Each pack tab remembers its scroll position within a visit.
 - [x] Accessible one-tap reset of both actual search and category filters.
+
+### 1.73 Mend the Roof
+- [x] Actual quiet local damaged roof repair using finite real game supplies and elapsed in-game time.
+- [x] Patched regional roof geometry with genuine weather coverage, existing shelter rest and project eligibility.
+- [x] Repaired explored locations appear in actual regional refuge register and persist independently.

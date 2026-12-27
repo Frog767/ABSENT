@@ -413,6 +413,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 289 | Actual per-tab pack scroll memory restores location after switching sections or inspecting item while preserving filter; fresh HUD opening has clean state | `src/game-core.js` capturePackScroll, restorePackScroll, selectPanelTab | Native session ownership and actual mobile scroll/tab restoration | Original native implementation, 1.72 |
 | 290 | One-tap clear filters resets both live search query and category and restores current actual item counts, with accessible visible button only if active | `src/game-core.js` attachPackFilter; `index.html` | Native markup and actual mobile filtering and ownership | Original native implementation, 1.72 |
 
+| 291 | Actual local repair of damaged South Mill, Ash Freight and Red Hollow roofs with 3 scrap, 1 fuse, 2 cloth and 60 elapsed game minutes; stale and dangerous quotes rejected | `src/game-core.js` countyRoofRepairReason, countyRoofRepairQuote | Native exact actual cost/time and local safety; mobile real project | Original native implementation, 1.73 |
+| 292 | Repaired roofs have original visible patchwork mesh and actual weather cover, safely unlock existing local shelter rest, cot and rain collector projects; no collision or free supplies | `src/game-core.js` countyRoomAt, countyRoofline, countyWeatherCovered | Native roof geometry and real coverage; mobile outdoor render and rest gate | Original native implementation, 1.73 |
+| 293 | Repaired explored buildings independently persist, appear as patched on the actual room record and become eligible for regional refuge register | `src/game-core.js` countyRoomRecord, countyRoomAt, knownRegionalShelters | Native old save and independent state; actual mobile offline reload | Original native implementation, 1.73 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
