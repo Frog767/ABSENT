@@ -21,3 +21,5 @@ Rusty Painted Metal — Amal Kumar — https://polyhaven.com/a/rusty_painted_met
 Rusted Shutter — Dimitrios Savva — https://polyhaven.com/a/rusted_shutter — source MD5 17ff95fc323959984f0f3445bc195bf2
 
 ABSENT title art: original generated illustration for this project, no external game art; not an external expansion resource.
+
+Original generated two-pine alpha cutout asset for ABSENT; source-derived world texture pixels unchanged on left atlas half. Not a counted external expansion resource.

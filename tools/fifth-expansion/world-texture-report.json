@@ -207,5 +207,13 @@
       "sourceMD5": "17ff95fc323959984f0f3445bc195bf2",
       "pixelHash": "a01f14e54c03331af74f7a865bd32a6bbe5e8143e274eb69bc27a8e5add0f37b"
     }
-  ]
+  ],
+  "expandedAtlas": {
+    "size": [
+      1024,
+      512
+    ],
+    "sha256": "57032450fe506b1590e40bb69a22eb1d168dedb5baa9d14f2af0204ffe20c1b5",
+    "leftHalfPixelsIdentical": true
+  }
 }

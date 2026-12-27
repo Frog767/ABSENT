@@ -1,0 +1,54 @@
+{
+  "originalGeneratedImageSHA256": "7eefec213d26e1032edc3be1e2b5f76ef4cc8f28454244b3a430ed9607e09d77",
+  "size": [
+    1024,
+    512
+  ],
+  "sprites": [
+    {
+      "cell": [
+        512,
+        0,
+        256,
+        512
+      ],
+      "sourceCrop": [
+        248,
+        3,
+        588,
+        1013
+      ],
+      "renderedSize": [
+        168,
+        500
+      ],
+      "alphaRange": [
+        0,
+        255
+      ]
+    },
+    {
+      "cell": [
+        768,
+        0,
+        256,
+        512
+      ],
+      "sourceCrop": [
+        48,
+        9,
+        552,
+        1013
+      ],
+      "renderedSize": [
+        246,
+        490
+      ],
+      "alphaRange": [
+        0,
+        255
+      ]
+    }
+  ],
+  "atlasSHA256": "57032450fe506b1590e40bb69a22eb1d168dedb5baa9d14f2af0204ffe20c1b5"
+}

@@ -1,0 +1,170 @@
+{
+  "vintage_oil_lamp": {
+    "sourceMD5": "95aefcb2ccfad1f5e10dd69522ec09ed",
+    "trianglesBefore": 7208,
+    "trianglesAfter": 526,
+    "vertices": 439,
+    "maxRelativeError": 0.014069285243749619,
+    "beforeVertices": 4464,
+    "afterVertices": 4464,
+    "bounds": [
+      [
+        -0.1372,
+        0.1372
+      ],
+      [
+        -0.1346,
+        0.1346
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "colors": 132
+  },
+  "metal_jerrycan_green": {
+    "sourceMD5": "8816bb58283db5d391b6b57d00171df1",
+    "trianglesBefore": 9636,
+    "trianglesAfter": 692,
+    "vertices": 736,
+    "maxRelativeError": 0.038803115487098694,
+    "beforeVertices": 6736,
+    "afterVertices": 6736,
+    "bounds": [
+      [
+        -0.3596,
+        0.3605
+      ],
+      [
+        -0.1709,
+        0.1709
+      ],
+      [
+        0,
+        0.9998
+      ]
+    ],
+    "colors": 69
+  },
+  "can_rusted": {
+    "sourceMD5": "7c889968e168cac6b98bf4b08af35fd9",
+    "trianglesBefore": 3520,
+    "trianglesAfter": 420,
+    "vertices": 266,
+    "maxRelativeError": 0.018168168142437935,
+    "beforeVertices": 1908,
+    "afterVertices": 1908,
+    "bounds": [
+      [
+        -0.4113,
+        0.4062
+      ],
+      [
+        -0.4089,
+        0.4101
+      ],
+      [
+        0,
+        0.9976
+      ]
+    ],
+    "colors": 225
+  },
+  "russian_food_cans_01": {
+    "sourceMD5": "a9bc79ca5c80203ebc5e602aa31075fb",
+    "trianglesBefore": 1348,
+    "trianglesAfter": 430,
+    "vertices": 341,
+    "maxRelativeError": 0.015874195843935013,
+    "beforeVertices": 874,
+    "afterVertices": 874,
+    "bounds": [
+      [
+        -0.5,
+        0.5
+      ],
+      [
+        -0.1623,
+        0.1623
+      ],
+      [
+        0,
+        0.5964
+      ]
+    ],
+    "colors": 84
+  },
+  "brass_pan_01": {
+    "sourceMD5": "4baf504c0b665858296de702f93beda5",
+    "trianglesBefore": 4340,
+    "trianglesAfter": 419,
+    "vertices": 324,
+    "maxRelativeError": 0.0059629809111356735,
+    "beforeVertices": 2603,
+    "afterVertices": 2603,
+    "bounds": [
+      [
+        -0.2123,
+        0.2126
+      ],
+      [
+        -0.4953,
+        0.4999
+      ],
+      [
+        0,
+        0.1168
+      ]
+    ],
+    "colors": 126
+  },
+  "plastic_crate_02": {
+    "sourceMD5": "ab133a1d655e004fa2f22f039e24efbe",
+    "trianglesBefore": 5840,
+    "trianglesAfter": 520,
+    "vertices": 614,
+    "maxRelativeError": 0.020713169127702713,
+    "beforeVertices": 4744,
+    "afterVertices": 4744,
+    "bounds": [
+      [
+        -0.5,
+        0.5
+      ],
+      [
+        -0.3956,
+        0.3956
+      ],
+      [
+        0,
+        0.5026
+      ]
+    ],
+    "colors": 26
+  },
+  "vintage_flashlight": {
+    "sourceMD5": "6d504f26cdfb17fd728b7294134f7e4a",
+    "trianglesBefore": 10562,
+    "trianglesAfter": 707,
+    "vertices": 657,
+    "maxRelativeError": 0.02831515483558178,
+    "beforeVertices": 7169,
+    "afterVertices": 7169,
+    "bounds": [
+      [
+        -0.1566,
+        0.1562
+      ],
+      [
+        -0.4985,
+        0.4973
+      ],
+      [
+        0,
+        0.4717
+      ]
+    ],
+    "colors": 185
+  }
+}

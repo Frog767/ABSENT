@@ -577,3 +577,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.72 Lived-in Spaces
 - Eighteen real source models replace visible furniture or add functional building silhouettes.
 - More organic town tree geometry with bounded detail choices and unchanged collision.
+
+### 0.73 Forest and Field Gear
+- Seven final source models in useful stock, storage and scenery roles; four genuine source-geometry item thumbnails.
+- Original alpha-cutout pine foliage, shared atlas sampler, no terrain collision or RNG change.

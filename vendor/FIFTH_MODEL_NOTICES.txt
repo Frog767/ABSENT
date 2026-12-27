@@ -24,3 +24,5 @@ Russian Food Cans 01 — Kosan Aziz — https://polyhaven.com/a/russian_food_can
 Brass Pan 01 — Rico Cilliers — https://polyhaven.com/a/brass_pan_01 — source glTF MD5 4baf504c0b665858296de702f93beda5
 Plastic Crate 02 — Fabi_G — https://polyhaven.com/a/plastic_crate_02 — source glTF MD5 ab133a1d655e004fa2f22f039e24efbe
 Vintage Flashlight — Omar M. El-Safy — https://polyhaven.com/a/vintage_flashlight — source glTF MD5 6d504f26cdfb17fd728b7294134f7e4a
+
+Four menu item thumbnails rendered by ABSENT from the credited derived model geometry, not provider example art.

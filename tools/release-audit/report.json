@@ -1,6 +1,6 @@
 {
-  "version": "0.72.0",
-  "cache": "0720",
+  "version": "0.73.0",
+  "cache": "0730",
   "images": [
     {
       "file": "app-180.png",
@@ -88,10 +88,38 @@
     },
     {
       "file": "vendor/fifth-world-surfaces-v1.png",
-      "width": 512,
+      "width": 1024,
       "height": 512,
-      "bytes": 428240,
-      "sha256": "8589c20185992d3ffb0bc02221b993249951062648d42bf946937518b94d8f86"
+      "bytes": 779761,
+      "sha256": "57032450fe506b1590e40bb69a22eb1d168dedb5baa9d14f2af0204ffe20c1b5"
+    },
+    {
+      "file": "vendor/item-art/can_rusted.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 15205,
+      "sha256": "3e89279b5d7143f430f1d25bd895d68c738dd927cff9cf121d06cd6f3c2706eb"
+    },
+    {
+      "file": "vendor/item-art/metal_jerrycan_green.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 9103,
+      "sha256": "610a1c21a226f5b8797245b6e8a3c10297072aa8980f3e5a5c05e95363124761"
+    },
+    {
+      "file": "vendor/item-art/plastic_crate_02.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 12380,
+      "sha256": "1f36736b7cbabd0e927be000eb77e2bbbafceab3ace38b0404d7bed0b90a59d3"
+    },
+    {
+      "file": "vendor/item-art/russian_food_cans_01.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 9583,
+      "sha256": "49b1a5234fe0b1426854099aaa702915a1c773474a594559cde13306aa5615e7"
     },
     {
       "file": "vendor/absent-title-art-v1.jpg",
@@ -153,11 +181,12 @@
     "vendor/garden-tray-v1.js": 1588,
     "vendor/shift-tools-v1.js": 27623,
     "vendor/fifth-interiors-v1.js": 369077,
-    "vendor/game-core-v1.js": 426294,
+    "vendor/game-core-v1.js": 429513,
     "vendor/recovery-v1.js": 10141,
     "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,
     "vendor/notebook-v1.js": 208708,
+    "vendor/fifth-items-v1.js": 158681,
     "vendor/fifth-street-v1.js": 145713,
     "vendor/garage-props-v1.js": 336624,
     "vendor/comfort-props-v1.js": 243290,
