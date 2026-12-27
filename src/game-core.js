@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2020-1'
+const ABSENT_BUILD_ID='2030-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -447,12 +447,12 @@ function foliageBillboard(x,z,h,angle,tag,width){
  const push=(p,u,vv)=>{const red=tag*4+.5;if(cursor<0){v.push(p[0],p[1],p[2],red,u,vv);return}if(cursor+6>terrain.length){const grown=new Float32Array(terrain.length*2);grown.set(terrain);terrain=grown}terrain[cursor++]=p[0];terrain[cursor++]=p[1];terrain[cursor++]=p[2];terrain[cursor++]=red;terrain[cursor++]=u;terrain[cursor++]=vv}
  for(const a of [angle,angle+Math.PI/2]){const dx=Math.cos(a)*width/2,dz=Math.sin(a)*width/2,A=[x-dx,z-dz,.01],B=[x+dx,z+dz,.01],C=[x+dx,z+dz,h],D=[x-dx,z-dz,h];push(A,0,0);push(B,1,0);push(C,1,1);push(A,0,0);push(C,1,1);push(D,0,1)}
 }
-function pineSprite(x,z,h,angle,variant){
- foliageBillboard(x,z,h,angle,56+(variant%2),h*(variant%2?.55:.43))
+function pineSprite(x,z,h,angle,variant,widthScale=1){
+ foliageBillboard(x,z,h,angle,56+(variant%2),h*(variant%2?.55:.43)*widthScale)
  cylinder(x,z,.02,.10,h*.76,0x433c2e,6,.04)
 }
-function oakSprite(x,z,h,angle,variant){
- foliageBillboard(x,z,h,angle,58+(variant%2),h*1.94)
+function oakSprite(x,z,h,angle,variant,widthScale=1){
+ foliageBillboard(x,z,h,angle,58+(variant%2),h*1.94*widthScale)
  cylinder(x,z,.02,.17,h*.53,0x493c30,7,.045)
 }
 function importedTree(name,x,z,h,angle=0){
@@ -1686,7 +1686,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.02 · CLEARER VIEW<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.03 · CLEARING THE ROOFS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -4864,6 +4864,35 @@ function drawCountyOutbuilding(x,z,w,d,h,site,index,short=false){
  if(!short&&f.metal){const yy=f.form==='mono'?h+.35:ridge-.12;B(a*.38,b*.35,yy,.44,.38,.48,0x697773,MAT.paintedRust);B(a*.38,b*.35,yy+.48,.54,.48,.07,trim,MAT.corrugated)}
  if(!short&&[4,6,7].includes(site)&&f.form!=='mono'){B(-a*.43,b*.26,h+.45,.33,.37,.66,0x8b6d57,MAT.brokenBrick);B(-a*.43,b*.26,h+1.11,.44,.48,.08,0x56594e)}
 }
+// Only the original fixed county buildings constrain procedural greenery.
+// Ground clearance, eaves and the existing real openings are separate:
+ // no new blocker, tree location, loot or random world draw is introduced.
+function countyVegetationFootprints(info,X,Z){
+ if(info.site<=0)return []
+ const sign=Math.sign(info.x-X),out=[]
+ for(let n=0;n<3;n++)out.push({x:X-sign*(10+6*n),z:Z+13,w:2.8,d:4.8})
+ if(info.kind===3)out.push({x:info.x,z:info.z+5,w:3.3,d:2.3})
+ return out
+}
+function countyVegetationDistance(rects,x,z){
+ let nearest=Infinity
+ for(const r of rects)nearest=Math.min(nearest,Math.hypot(Math.max(0,Math.abs(x-r.x)-r.w),Math.max(0,Math.abs(z-r.z)-r.d)))
+ return nearest
+}
+function countyCanopyScale(rects,x,z,radius){
+ const clearance=countyVegetationDistance(rects,x,z)-.12
+ const scale=Math.min(1,clearance/Math.max(.01,radius))
+ return scale>=.62?scale:0
+}
+function countyGroundClear(rects,room,x,z,radius=0){
+ if(countyVegetationDistance(rects,x,z)<radius+.10)return false
+ // Existing functional exits must remain legible, without placing new props.
+ if(room){
+  if(Math.abs(x-room.x)<1.05+radius&&Math.abs(z-(room.front-.7))<.90+radius)return false
+  const hatch=countyHatchPoint(room);if(hatch&&Math.abs(x-(hatch[0]-.65))<.88+radius&&Math.abs(z-hatch[1])<.95+radius)return false
+ }
+ return true
+}
 function buildCell(i,j){
  if(g?.free?.cellarSession?.annex&&i===-37&&j===38)return annexCell(i,j)
  if(g?.free?.cellarSession&&i===-38&&j===38)return cellarCell(i,j)
@@ -4871,6 +4900,7 @@ function buildCell(i,j){
  let X=i*64,Z=j*64,inner=!i&&!j,info=cellInfo(i,j),{x,z,site,kind}=info,blocks=[]
  const old=seed;seed=1+Math.floor(hash(i+41,j+97)*2000000000)
  const hard=(a,b,w,h)=>blocks.push([a,b,w/2+.2,h/2+.2]),room=isCountySandbox()?countyRoomAt(site):null
+ const vegetation=isCountySandbox()?countyVegetationFootprints(info,X,Z):[]
  const tint=j< -11?0x454338:i>9?0x53523e:0x354435
  const fieldColor=(color,n)=>{
   const d=Math.round(n*13),ch=c=>Math.max(0,Math.min(255,c+d))
@@ -4881,6 +4911,7 @@ function buildCell(i,j){
  // Vary existing small decorative rock slots without a new collision or RNG draw.
  for(let q=0;q<4;q++){
   const a=X+(q%2?1:-1)*(13+q*3),b=Z+(q<2?1:-1)*(11+q*2)
+  if(isCountySandbox()&&!countyGroundClear(vegetation,room,a,b,.4))continue
   if(q===0)labNatureItem('mossRock',a,b,.02,.34,.43,.29,.8)
   else if(q===1&&hash(i+13,j)>.35)labNatureItem('mossLog',a,b,.01,.23,.56,.19,q)
   else if(q===2&&hash(i,j+17)>.55)labNatureItem('mossStump',a,b,.01,.42,.35,.23,q)
@@ -4905,8 +4936,9 @@ function buildCell(i,j){
  if(Math.abs(a-X)<4||Math.abs(b-Z)<4||Math.hypot(a-x,b-z)<8)continue
  let h=3+rand()*11
  if(room&&countyRoomZone(site,a,b,1.2))continue
+ const crown=countyCanopyScale(vegetation,a,b,h*(n%2?.55:.43)/2);if(!crown)continue
  hard(a,b,.39,.39)
- if(isCountySandbox()||n%3!==0)pineSprite(a,b,h,n*2.39996,n%2);else if(n%9===0&&h>=6.5)importedTree('pineFar',a,b,h,n*2.39996)
+ if(isCountySandbox()||n%3!==0)pineSprite(a,b,h,n*2.39996,n%2,crown);else if(n%9===0&&h>=6.5)importedTree('pineFar',a,b,h,n*2.39996)
  else{cylinder(a,b,0,.23,h*.72,0x463931,5,.09);for(let m=0;m<3;m++)cone(a,b,h*(.19+m*.2),h*(.27-m*.05),h*.48,[0x152521,0x223027,0x354033][m],7)}
  }
  for(let n=0;n<340;n++){
@@ -4914,6 +4946,7 @@ function buildCell(i,j){
  if(Math.min(Math.abs(a-X),Math.abs(b-Z))<3.2)continue
  const r=rand()*.75,h=.1+rand()*.55,k=rand()<.5?0x47513c:0x272f24
  if(room&&countyRoomZone(site,a,b,.35))continue
+ if(isCountySandbox()&&!countyGroundClear(vegetation,room,a,b,n%47===0?.8+r*.35:.26+r*.18))continue
  if(n%47===0)importedProp(n%94?'bushThicket':'bushRound',a,b,-.04,.45+r,n*2.39996)
  else if(n%19===0)importedProp(n%38?'grassTuft':'grassCluster',a,b,-.04,h,n*2.39996)
  else grassClump(a,b,-.01,r,h*.62,k,n*2.39996)
@@ -4943,8 +4976,9 @@ function buildCell(i,j){
  box(x,z,.015,10,8,.085,site===5?0x49423a:site===1?0x526346:0x544e41,site===5?MAT.debris:site===1?MAT.path:0)
  for(let n=0;n<18;n++){
  let a=x+side*(6+rand()*7),b=z-5+rand()*18,h=6+rand()*11
+ const crown=countyCanopyScale(vegetation,a,b,h*(n%2?.55:.43)/2);if(!crown)continue
  hard(a,b,.3,.3)
- if(isCountySandbox()||n%3!==0)pineSprite(a,b,h,n*2.39996,n%2);else if(n%6===0)importedTree(n%2?'pineA':'pineB',a,b,h,n*2.39996)
+ if(isCountySandbox()||n%3!==0)pineSprite(a,b,h,n*2.39996,n%2,crown);else if(n%6===0)importedTree(n%2?'pineA':'pineB',a,b,h,n*2.39996)
  else{cylinder(a,b,0,.18,h*.8,0x4f4030,6,.07);for(let k=0;k<5;k++)cone(a,b,h*(.16+k*.135),h*(.24-k*.026),h*.42,0x172b24+k*0x060606,8)}
  }
  for(let n=-3;n<4;n++){
@@ -4962,7 +4996,7 @@ function buildCell(i,j){
  for(let k of [-1,1])box(x+k*2.4,z-3,3.67,1.3,.32,.12,0xffcc75)
  }
  if(kind===0){
- for(let n=-3;n<=3;n++){if(isCountySandbox())oakSprite(x+n*2,Z+18,3.2,n*2.39996,(n+3)%2);else{cylinder(x+n*2,Z+18,0,.11,2,0x523925,6);cone(x+n*2,Z+18,1,1.35,2.2,0x605428)}hard(x+n*2,Z+18,.3,.3)}
+ for(let n=-3;n<=3;n++){const a=x+n*2,b=Z+18,crown=countyCanopyScale(vegetation,a,b,3.2*1.94/2);if(!crown)continue;if(isCountySandbox())oakSprite(a,b,3.2,n*2.39996,(n+3)%2,crown);else{cylinder(a,b,0,.11,2,0x523925,6);cone(a,b,1,1.35,2.2,0x605428)}hard(a,b,.3,.3)}
  }else if(kind===1){
  for(let a of [-3,3])for(let b of [2,7]){box(x+a,z+b,0,.2,.2,3.3,0x544432);hard(x+a,z+b,.2,.2)}
  box(x,z+4.5,3.3,7,6,.17,0x763e30)

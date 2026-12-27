@@ -1269,3 +1269,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual optional bounded scene midtone readability lift, original default.
 - [x] Actual separate gentler moving film grain across renderer modes.
 - [x] Actual gentler foreground rain streaks without changing simulated weather.
+
+### 2.03 Clearing the Roofs
+- [x] Actual procedural tree/roof intersection clearance and bounded crown narrowing.
+- [x] Actual ground greenery and real entrance approaches remain free of procedural clutter.
+- [x] Actual site groves and orchard use same deterministic clearances without new collision or RNG.

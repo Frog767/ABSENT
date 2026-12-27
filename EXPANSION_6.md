@@ -533,6 +533,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 379 | Actual optional film grain attenuation in both renderer quality modes, device-local and separate from real material/illumination grade | `src/game-core.js` visualAid, sceneGrain | Native persistent option and actual mobile shader uniform | Original native implementation, 2.02 |
 | 380 | Actual optional visual foreground rain density attenuation without changing genuine weather, AI, audio or wetness; independent persistent local choice | `src/game-core.js` visibleRain, rainLayer, visualComfortMenu | Native simulation invariance and real mobile setting/reload | Original native implementation, 2.02 |
 
+| 381 | Actual county procedural tree trunks/crowns no longer protrude into existing building roofs; viable neighboring crowns shrink according to real geometric clearance | `src/game-core.js` countyCanopyScale, pineSprite, buildCell | Native exact fixed shell tests, actual mobile roof screenshot | Original native implementation, 2.03 |
+| 382 | Actual procedural ground greenery, low rock and bush details avoid existing built shells and functional door/hatch approaches without changing original collision | `src/game-core.js` countyGroundClear, buildCell | Native geometry/exit preservation and actual mobile rendering | Original native implementation, 2.03 |
+| 383 | Actual fixed site pine grove and orchard apply the same roof clearance with no new placements, preserved original RNG and legacy geometry | `src/game-core.js` countyVegetationFootprints, oakSprite, buildCell | Native deterministic site cells and actual mobile screenshot | Original native implementation, 2.03 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

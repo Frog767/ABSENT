@@ -1,4 +1,4 @@
-# ABSENT 2.02 · Clearer View
+# ABSENT 2.03 · Clearing the Roofs
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1122,3 +1122,8 @@ The existing three specialist residents now have independent selectable work pri
 - Optional bounded scene midtone lift improves readability on a phone while retaining the original black floor, highlights and real night/dusk differences. Both renderer quality modes retain default grading.
 - Optional gentler moving film grain reduces visual noise without changing the actual material palette.
 - Optional gentler foreground rain keeps the same simulated weather, audio, wetness and infected perception, but reduces the visual streak density. All three preserve original defaults and persist independently on the device.
+
+## 2.03 · Clearing the Roofs
+- Fixed procedural trees protruding through real county roofs. Existing structure footprints protect the full visual foliage crown; nearby viable trees narrow naturally rather than add new obstacles, and intersecting trunks are removed.
+- Existing ground plants, rock details and bushes stay outside actual building shells and real door/hatch approaches; intentional planted roof-edge greenery is unchanged.
+- The actual nearby orchard and pine grove fit the same clearances without new tree placements or world random draws. Legacy world geometry is unchanged.
