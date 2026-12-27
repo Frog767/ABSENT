@@ -1,0 +1,22 @@
+const dep=n=>require(require.resolve(n,{paths:[process.env.ABSENT_BROWSER_DEPS||__dirname]}))
+const chromium=dep('@sparticuz/chromium').default,{chromium:pw}=dep('playwright-core')
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),root=path.resolve(process.argv[2]||__dirname)
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2','.webmanifest':'application/manifest+json'}
+const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req.url,'http://localhost').pathname.replace(/^\/ABSENT\//,'')||'index.html');if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)})
+;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
+ b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
+ const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message))
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=async n=>{const opts={name:n,exact:typeof n==='string'},target=p.getByRole('button',opts);if(!await target.count()){const hidden=p.getByRole('button',{...opts,includeHidden:true});if(await hidden.count()){const i=await hidden.first().evaluate(e=>e.closest('[data-tab-panel]')?.dataset.tabPanel);if(i!=null)await p.locator('[data-tab="'+i+'"]').tap({timeout:45000})}}await target.tap({timeout:45000})}
+ await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New county sandbox');await tap('Move in')
+ const plain=await p.evaluate(()=>{g.foes=[];g.grace=90;g.p=[1,20];g.free.minutes=720;third=true;manualView='third';boom=2.8;quality=1;g.quiet=false;const k=g.free.kit;delete k.slots.Torso;k.items.shellSample={type:'coat',place:'pack',left:3};recalcKit();stream();play();return costume(paint[g.coat],true,false,0,false).points.length})
+ await p.waitForTimeout(300);await p.screenshot({path:'/tmp/absent-250-jacket.png'})
+ await p.evaluate(()=>itemMenu('shellSample','Pack'));await tap('Wear');await tap('Resume')
+ const shell=await p.evaluate(()=>{const m=costume(paint[g.coat],true,false,0,false);return {wear:worn('Torso')?.type,points:m.points.length,indices:m.indices.length,hem:m.points.filter(r=>r[0]===0&&Math.abs(r[3]+.155)<.001).length,finite:m.points.every(r=>r.every(Number.isFinite))}})
+ assert.ok(shell.wear==='coat'&&shell.points<=2500&&shell.indices<15000&&shell.hem>=14&&shell.finite,JSON.stringify(shell))
+ await p.waitForTimeout(350);await p.screenshot({path:'/tmp/absent-250-shell.png'})
+ const proof=await p.evaluate(()=>{const c=paint[g.coat],before=costume(c,true,false,0,false),keys=[...heroBodyKeys];worn('Torso').left=1;g.free.wetness=70;g.free.grime=80;const after=costume(c,true,false,0,false);return {same:before.points.length===after.points.length&&after.points.every((r,i)=>r.slice(0,6).every((x,j)=>x===before.points[i][j])),changed:after.points.filter((r,i)=>r.slice(6).some((x,j)=>x!==before.points[i][j+6])).length,keys}})
+ assert.ok(proof.same&&proof.changed>0);await p.waitForTimeout(350);const cache=await p.evaluate(keys=>[...heroBodyKeys].some(k=>!keys.includes(k)),proof.keys);assert.ok(cache,'Worn coat cache not refreshed')
+ await p.screenshot({path:'/tmp/absent-250-shell-worn.png'});assert.equal(await p.evaluate(()=>gl.getError()),0)
+ await p.evaluate(()=>{save();menu()});await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:60000});await ctx.setOffline(true);await p.reload({waitUntil:'domcontentloaded',timeout:60000});await tap(/Continue sandbox/);assert.equal(await p.evaluate(()=>worn('Torso').type),'coat');assert.equal(await p.evaluate(()=>worn('Torso').left),1);assert.deepEqual(errors,[])
+ console.log('Actual mobile equipped oilskin shell, rounded hem, real condition colors and cache refresh, offline gear passed.',{plain,shell,changed:proof.changed,cache})
+ }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1})

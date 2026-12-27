@@ -675,3 +675,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 | 464 | Actual Len grounds rota counts completed route rather than assignment, with interruption and pending state | `src/game-core.js` | Actual delayed physical work, save and interrupted route | Original native implementation, 2.49 |
 | 465 | Actual specialist readiness respects scheduled rest, community duties show correct task labels and latest grounds outcome | `src/game-core.js` | Actual conditional roster readouts and unchanged stock | Original native implementation, 2.49 |
+
+| 466 | Actual worn near-hero oilskin has rounded shell, flared hem, collar and real condition tints on the original rig | `src/actor-render.js` | Actual mobile gear appearance, cache, wetness and original rig parity | Original native implementation, 2.50 |

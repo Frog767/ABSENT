@@ -1448,3 +1448,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 2.49 Duty Follow-through
 - [x] Actual Len grounds duty only counts on completed route; interrupted work resets rota.
 - [x] Actual specialist readiness and community duties reflect due rest and latest grounds outcome.
+
+### 2.50 Rain Shell
+- [x] Actual near worn oilskin distinct protective shell, real durability/wetness/grime and cache identity.

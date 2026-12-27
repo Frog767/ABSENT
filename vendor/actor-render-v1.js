@@ -4,9 +4,10 @@ function countyHeroDetail(hero,far){return !!hero&&!far&&isCountySandbox()}
 function costume(k,hero,sick,variant,far){
  const detail=countyHeroDetail(hero,far),points=[],indices=[],sides=far?6:detail?14:10,wear=hero?heroVisualWear():{wet:0,back:0,feet:0},wrap=hero?heroWrapMask():0
  const grime=hero?heroGrimeTier():0
+ const oilskin=detail&&worn('Torso')?.type==='coat',oilWear=oilskin?gearWearTier(worn('Torso')):0
  const actualFootwear=detail?worn('Feet'):null,bootType=actualFootwear?.type,bootRubber=bootType==='rubberBoots'
  const bootColour=bootType?grimeTint(visualTint(bootRubber?0x30483f:0x624c38,wear.feet),grime):0x493a2f
- if(hero)k=grimeTint(visualTint(k,wear.wet,true),grime)
+ if(hero)k=grimeTint(visualTint(oilskin?visualTint(0x526c67,oilWear):k,wear.wet,true),grime)
  // Distinct former occupations without changing rigs, collision or behaviour.
  if(sick)k=[0x795044,0x646d51,0x5e7e7d,0x675e50][variant]??k
  const appearance=hero?heroAppearance():null,skin=sick?0xa0a18c:hero?heroComplexions[appearance.complexion]:variant===1?0x9b6348:0xd4a180, dark=0x29292a
@@ -51,7 +52,7 @@ function costume(k,hero,sick,variant,far){
  loft(0,0,[[-.105,.01,.01],[-.085,.18,.12],[.02,.21,.155],[.115,.184,.133]],pants)
  // Selected CC0 modular clothing occupies the existing two-bone torso.
  // Near hero keeps their original palette; local male survivors wear a worn work vest.
- const garment=!far&&(hero?'hoodie':(!sick&&k===0x8a7557||sick&&variant===1)?'worker':null)
+ const garment=!far&&(hero?(oilskin?null:'hoodie'):(!sick&&k===0x8a7557||sick&&variant===1)?'worker':null)
  if(garment){
   const data=ABSENTClothes[garment],base=points.length
   const palette=garment==='hoodie'?[k]:sick?[0x79805f,0x676c51,0x99917a]:[0xb59a5d,0xb06d4f,0x938a72]
@@ -60,9 +61,22 @@ function costume(k,hero,sick,variant,far){
    points.push([b,u,w,h,t,dz,(c>>16)*shade/255,((c>>8)&255)*shade/255,(c&255)*shade/255])
   }
   for(const n of data.i)indices.push(base+n)
+ }else if(oilskin){
+  // Rounded protective shell on the same existing spine/hip bones. The
+  // flared hem, raised collar and low seams belong only to worn oilskin.
+  const edging=grimeTint(visualTint(0x344b46,oilWear),grime)
+  loft(0,0,[[-.155,.224,.158],[-.125,.23,.166],[-.065,.238,.171],[.035,.242,.174],[.074,.226,.161,0,0,.18,-.119],[.157,.209,.153,0,0,.6,-.04],[.013,.223,.163,0,1],[.113,.248,.178,-.009,1],[.211,.252,.164,0,1],[.255,.211,.136,0,1],[.29,.112,.102,0,1]],k,14)
+  loft(0,0,[[-.155,.228,.162],[-.132,.232,.168]],edging,14)
+  loft(1,0,[[.249,.124,.12],[.280,.135,.124],[.322,.112,.107],[.334,.080,.077]],edging,14)
+  patch(1,0,-.177,.105,.025,.016,.31,edging)
+  for(const side of [-1,1]){
+   patch(0,side*.13,-.172,.014,.10,.019,.11,visualTint(k,1))
+   patch(0,side*.13,-.184,.070,.11,.012,.023,edging)
+   patch(1,side*.13,-.167,.193,.076,.014,.028,edging)
+  }
  }else loft(0,0,[[.004,.205,.16],[.035,.224,.169],[.074,.207,.154,0,0,.18,-.119],[.157,.19,.142,0,0,.6,-.04],[.013,.205,.152,0,1],[.113,.234,.17,-.01,1],[.211,.248,.148,0,1],[.25,.194,.121,0,1],[.29,.09,.092,0,1]],k)
 
- loft(1,0,[[.235,.128,.12],[.261,.127,.124],[.31,.094,.094],[.32,.069,.069]],hero?0x4f3924:k)
+ if(!oilskin)loft(1,0,[[.235,.128,.12],[.261,.127,.124],[.31,.094,.094],[.32,.069,.069]],hero?0x4f3924:k)
  loft(2,0,[[-.065,.071,.07],[.065,.075,.075]],skin)
  // The official MakeHuman core asset is decimated into the original skull
  // coordinate frame. Keep the far mesh, original skeleton, clothes and props.
@@ -358,7 +372,7 @@ function person([x,z],k,m,walker=false,angle=0,hero=false,stun=0,foe=null,localS
  if(!hero&&(distTo>24||!visible(x,z,2.5)))return
  if(hero&&worn('Torso'))k=0x587674
  const wear=hero?heroVisualWear():null
- const outfit=hero&&g.free?[worn('Back')?.type,!!worn('Head'),worn('Feet')?.type,wear.wet,wear.back,wear.feet,heroWrapMask(),heroGrimeTier()].join(':'):''
+ const outfit=hero&&g.free?[worn('Back')?.type,!!worn('Head'),worn('Feet')?.type,wear.wet,wear.back,wear.feet,heroWrapMask(),heroGrimeTier(),countyHeroDetail(hero,false)?gearWearTier(worn('Torso')):0,!!worn('Torso')].join(':'):''
  const far=distTo>8,id=foe?.id||0,appearance=hero?heroAppearance():null,key=[k,hero,walker,id,far,outfit,appearance?.complexion,appearance?.headwear,countyHeroDetail(hero,far)].join('/')
  if(!bodies.has(key)){
   if(hero&&heroBodyKeys.size>=36){const oldest=heroBodyKeys.values().next().value;heroBodyKeys.delete(oldest);bodies.delete(oldest)}
@@ -410,5 +424,5 @@ function penny(x,z,angle,m){
  turnMesh(start,x,z,angle,.166)
 }
 
-const ABSENT_ACTOR_BUILD="2490-1"
+const ABSENT_ACTOR_BUILD="2500-1"
 //# sourceMappingURL=../tools/toolchain/actor-render-v1.js.map

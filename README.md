@@ -1,4 +1,4 @@
-# ABSENT 2.49 · Duty Follow-through
+# ABSENT 2.50 · Rain Shell
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1339,3 +1339,7 @@ The existing three specialist residents now have independent selectable work pri
 
 - Len’s optional rota now counts a grounds assignment only after the actual checked route finishes, matching Dee’s behavior; interrupted duty resets the streak and a pending assignment is clearly marked. Earlier saved completed shifts and immutable morning notes are retained.
 - Actual work-readiness projections now show scheduled rest for the three specialists before optional jobs, and the community duties and latest grounds outcome reflect real state rather than a stale assignment.
+
+## 2.50 · Rain Shell
+
+- Actual near-survivor oilskin clothing now uses a distinct rounded protective shell with flared hem, raised collar and low-profile seams on the original animated rig. Real coat durability, dirt and wetness tint the material and invalidate only the correct cached look. Removing the coat restores the selected underneath garment; far and legacy appearance and all protection rules stay unchanged.
