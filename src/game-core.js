@@ -1,0 +1,6033 @@
+'use strict'
+const $=id=>document.getElementById(id),ui=$('ui'),W=$('world'),F=$('fx'),c=F.getContext('2d'),gl=W.getContext('webgl',{antialias:true,alpha:false})
+if(!gl){ui.innerHTML='<section class="panel">3D graphics unavailable. Open this file in a browser with WebGL enabled.</section>';throw Error('WebGL unavailable')}
+const prog=gl.createProgram()
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
+shader(gl.VERTEX_SHADER,`attribute vec3 pos,col;uniform vec4 cam,eye;uniform vec2 tilt;uniform float mirror,scenery;varying vec3 color,world;varying float depth,surfaceKind;
+void main(){
+ vec2 d=scenery>2.5?pos.xy:pos.xy-cam.xy;float a=dot(d,vec2(eye.x,-eye.y)),b=dot(d,eye.yx);
+ float h=mix(pos.z,.26-pos.z,mirror)-eye.z;
+ float z=eye.w-b*tilt.x-h*tilt.y;
+ float q=h*tilt.x-b*tilt.y;
+ world=pos;surfaceKind=floor(col.r/4.);color=vec3(col.r-4.*surfaceKind,col.gb);depth=z;
+ if(eye.w>0.)gl_Position=vec4(a*cam.z,q*cam.w,z*1.004-.24,z);
+ else gl_Position=vec4(a*cam.z,q*cam.w,z*.012,1.);
+}`)
+shader(gl.FRAGMENT_SHADER,`precision highp float;
+varying vec3 color,world;varying float depth,surfaceKind;
+uniform vec4 eye,cam;uniform vec2 pixels,hero,tilt;uniform float phase,scenery,dusk,mirror,wet,shower;
+uniform sampler2D reflection,groundTexture,surfaceAtlas,atmosphereTexture,polySurfaceTexture,fenceWireMask;
+uniform float fenceMaskReady;
+uniform float polyAtlasReady;
+uniform float atmosphereQuality;
+uniform vec2 feet[4];
+uniform vec4 sightline;
+uniform vec3 seasonMist,seasonSky;
+uniform float seasonAmount;
+uniform float porch;
+${ABSENTAtmosphere.math}
+float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+float noise(vec2 p){
+ vec2 f=fract(p),u=f*f*(3.-2.*f),i=floor(p);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),u.x),u.y);
+}
+void main(){
+ vec2 p=world.xy;float h=world.z;
+ if(mirror>.5 && h<.22)discard;
+ // Actual CC0 source opacity for wire planes. Preserve see-through fencing.
+ if(surfaceKind>24.5&&surfaceKind<25.5){if(fenceMaskReady<.5||texture2D(fenceWireMask,vec2(p.x+p.y,h)*1.05).r<.28)discard;}
+ // The chase boom reaches seven metres. A fixed five-metre cut left the
+ // far wall of the mill between the lens and the player at wide zoom.
+ if(eye.w>0. && scenery>.5 && depth<eye.w-.46 && h>.32 && length(p-hero)<max(5.,eye.w+1.))discard;
+ if(eye.w==0. && scenery>1.5 && scenery<2.5 && h>.26){
+  // Only cut foreground terrain. Project in world units so pinching or
+  // rotating the phone cannot shift the clearing away from the survivor.
+  vec2 rel=p-hero;
+  float front=dot(rel,eye.yx);
+  if(front>.16){
+   vec2 plane=vec2(dot(rel,vec2(eye.x,-eye.y)),(h-.82)*tilt.x-front*tilt.y);
+   float r2=dot(plane,plane);
+   if(r2<7.84)discard;
+   if(r2<12.96 && hash(floor(gl_FragCoord.xy))>smoothstep(7.84,12.96,r2))discard;
+  }
+ }
+ vec3 mist=mix(vec3(.44,.54,.555),vec3(.27,.29,.39),dusk);
+ vec3 sky=mix(vec3(.13,.225,.29),vec3(.044,.063,.16),dusk);
+ // Offline HSLuv equal-lightness seasonal palettes, only in open survival.
+ // Keep the original dark/night relationship and visual recognition.
+ mist=mix(mist,seasonMist*(1.-.36*dusk),seasonAmount*.20);
+ sky=mix(sky,seasonSky*(1.-.52*dusk),seasonAmount*.16);
+ vec3 amber=vec3(1.,.55,.24);
+ vec2 uv=p+vec2(.57,1.)*h;
+ float grain=hash(floor(uv*75.));
+ float cloud=noise(uv*1.12);
+ // A tiny pre-baked Ashima simplex channel softens large-scale variation;
+ // reduced graphics retains the original noise and avoids the new sample.
+ if(atmosphereQuality>.5)cloud=mix(cloud,texture2D(atmosphereTexture,uv*.17).g,.52);
+ mist*=1.-.105*shower;
+ vec3 base=color*mix(vec3(.79,.885,.95),vec3(.51,.54,.72),dusk)*(.98+.04*grain);
+ if(scenery>2.5){
+   vec2 coord=vec2(atan(p.x,p.y)*5.,h*.14);
+   float n=noise(coord+phase*.014)*.6+noise(coord*3.2+phase*.019)*.29+noise(coord*8.)*.11;
+   if(atmosphereQuality>.5){
+    float softCloud=texture2D(atmosphereTexture,coord*.22+vec2(phase*.003,phase*.001)).g;
+    n=mix(n,softCloud,.68);
+   }
+   float level=clamp(h*.047+n*.27,0.,1.);
+   vec3 sunset=vec3(.99,.57,.34)*exp(-abs(h-5.)*.15)*(.27+.35*dusk)*smoothstep(-20.,25.,p.x);
+   vec3 skyGrade=mix(mist,sky,level)+sunset*(1.-.57*shower)+(n-.5)*(.14+.05*shower);
+   if(atmosphereQuality>.5&&mirror<.5)skyGrade=absentTone(skyGrade);
+   gl_FragColor=vec4(skyGrade,1.);return;
+ }
+ // Explicit surface tags are encoded above the normalized vertex red.
+ // Keep color tint, existing vertex stride and mesh layout.
+ // One repeating atlas, never applied to actors, glass or road markings.
+ if(surfaceKind>.5&&surfaceKind<4.5){
+  vec2 mapUV=surfaceKind>2.5&&surfaceKind<3.5?vec2(p.x+p.y,h)*.75:p*.55;
+  vec4 detail=texture2D(surfaceAtlas,mapUV);
+  float lum=surfaceKind<1.5?detail.r:surfaceKind<2.5?detail.g:surfaceKind<3.5?detail.b:detail.a;
+  base*=.65+.70*lum;
+ }else if(surfaceKind>4.5&&surfaceKind<24.5&&polyAtlasReady>.5){
+  // Packed source tiles have 2px wrap gutters and are sampled within the
+  // 44px interior only. Preserve authored material hue, avoid extra samples
+  // in untinted actors, glass, old materials, and road markings.
+  float slot=floor(surfaceKind+.5)-5.;
+  vec2 tile=vec2(mod(slot,4.),floor(slot/4.))*48.;
+  bool upright=surfaceKind==7.||surfaceKind==16.||surfaceKind==17.||surfaceKind==18.||surfaceKind==20.||surfaceKind==24.;
+  vec2 uv2=upright?vec2(p.x+p.y,h)*.82:p*.65;
+  if(surfaceKind==24.)uv2*=5.;
+  vec2 local=tile+vec2(2.5)+fract(uv2)*43.;
+  float detail=texture2D(polySurfaceTexture,local/256.).r;
+  base*=1.+(detail-.5)*mix(.36,.66,atmosphereQuality);
+ }
+ vec2 b=abs(p)-8.;
+ float wall=max(abs(b.x),abs(b.y));
+ float pool=max(0.,1.-length(b)/5.);
+ // Match all four staggered poles and both lamps beside the bus.
+ vec2 east=vec2(p.x-2.32,abs(p.y+4.)-8.);
+ vec2 west=vec2(p.x+2.32,abs(p.y-4.)-8.);
+ vec2 depot=vec2(abs(p.x-20.5)-5.5,p.y-2.47);
+ float d2=min(min(dot(east,east),dot(west,west)),dot(depot,depot));
+ float lamp=exp(-d2*.21)*(.72+.54*dusk);
+ float sheen=shower*smoothstep(.32,1.74,h);
+ if(scenery<-.5){
+  float weave=hash(floor(vec2(p.x-p.y,h)*vec2(115.,133.)));
+  base*=.96+.08*weave;
+  base+=vec3(.06,.092,.105)*smoothstep(.75,1.97,h);
+  base+=vec3(.11,.063,.023)*lamp;
+  base+=vec3(.038,.055,.073)*sheen;
+  base+=vec3(.038,.049,.069)*dusk*smoothstep(.7,1.7,h);
+ }
+ base+=amber*(.35*pool*pool+.245*lamp);
+ if(h<.235){
+  // Imported, very small CC0 surface texture, limited to low natural ground.
+  if(h<.14&&color.g>color.r&&color.g>color.b&&scenery>=0.)base*=.78+.39*texture2D(groundTexture,p*.19).r;
+  float ao=smoothstep(3.1,4.95,wall);
+  if(wall>3.)base*=.57+.43*ao;
+  vec2 gridRoad=abs(mod(p+128.,256.)-128.);vec2 uvRoad=gridRoad.x<gridRoad.y?p:p.yx;
+  if(abs(mod(uvRoad.x+128.,256.)-128.)<3.02 && h>.115){
+   float patch=noise(uvRoad*vec2(.84,.47))+noise(uvRoad*4.)*.26+grain*.064;
+   float puddle=smoothstep(.54-.09*shower,.785-.06*shower,patch);
+   // Water collects in worn wheel paths. Use road space so it stays
+   // anchored to the asphalt as the player looks around.
+   float lane=abs(mod(uvRoad.x+128.,256.)-128.);
+   float rut=1.-smoothstep(.06,.24,abs(abs(lane-1.5)-.78+.065*(cloud-.5)));
+   puddle=max(puddle,rut*(.15+.59*shower));
+   base*=1.-rut*(.095+.08*cloud);
+   float streak=sin(uvRoad.y*91.+phase*3.+uvRoad.x*12.);
+   float rip=noise(uvRoad*vec2(23.,51.)+vec2(0,phase*1.5))-.5;
+   vec2 sampleAt=gl_FragCoord.xy/pixels+vec2(rip*.006,rip*.019+streak*.0016);
+   float splash=0.;
+   if(wet>.5 && depth<13. && puddle>.15){
+    vec2 cell=p*2.25;
+    float jitter=hash(floor(cell));
+    float age=fract(phase*(.86+.8*jitter)+jitter*20.);
+    vec2 hit=fract(cell)-.5+.19*(fract(vec2(7.,13.)*jitter)-.5);
+    float crest=abs(length(hit)-(.015+.38*age));
+    splash=(1.-smoothstep(.011,.052,crest))*(1.-age)*shower*puddle*(1.-smoothstep(6.,13.,depth));
+    sampleAt+=hit*splash*.039;
+   }
+   vec3 reflected=texture2D(reflection,sampleAt).rgb;
+   base*=.79+.08*grain+.19*cloud;
+   base=mix(base,reflected,wet*(.11+.38*puddle)*smoothstep(.5,6.,depth));
+   base+=amber*lamp*(.07+.15*puddle)*(1.+rip);
+   base+=vec3(.04,.054,.061)*puddle*(.8+rip);
+   base+=splash*(vec3(.24,.32,.39)+amber*lamp*.27);
+  }else base*=.81+.24*cloud+.02*grain;
+  float r=length((p-hero)*vec2(1.15,.78));
+  base*=.42+.58*smoothstep(.05,.7,r);
+  if(scenery>.5){
+   float shade=1.;
+   for(int i=0;i<4;i++)shade=min(shade,smoothstep(.04,.68,length((p-feet[i])*vec2(1.31,.82))));
+   base*=.47+.53*shade;
+  }
+  if(wall<2.9&&h>.185)base*=.72+.28*smoothstep(0.,.66,2.9-wall);
+ }else{
+  base*=.8+.2*smoothstep(.12,.7,h);
+  if(color.r>.73&&color.g>.48&&color.b<.65)base+=amber*(.31+.34*dusk);
+ }
+ // A pair of caged lights under the diner awning. Clip spill to
+ // the front wall and taper the light across the wet approach.
+ if(porch>.5 && p.y>-4.95 && p.y<1. && abs(p.x+8.)<4. && h<2.96){
+  vec2 q=vec2(abs(p.x+8.)-.98,p.y+4.48);
+  float radial=dot(q,q);
+  float glow=max(0.,1.-.074*radial);
+  float beam=max(0.,1.-abs(q.x)*.77/(1.+.46*max(q.y,0.)));
+  float reach=max(0.,1.-abs(h-2.15)*.33);
+  float spot=1./(1.+6.*radial+7.*(h-2.15)*(h-2.15));
+  float pavement=(1.-smoothstep(.2,.5,h))*(.28+.1*shower);
+  base+=vec3(1.,.60,.24)*(glow*glow*(.13+.35*beam)*(reach+pavement)+.74*spot);
+ }
+ float fogRange=eye.w>0.?50.-14.*shower:30.;
+ float fog=atmosphereQuality>.5?absentFog(depth,fogRange):smoothstep(2.,fogRange,depth);
+ vec3 grade=mix(base,mist,fog*.97);
+ float gray=dot(grade,vec3(.25,.62,.13));
+ grade=mix(vec3(gray),grade,.81)*1.09-.04;
+ if(h>.23&&h<3.75)grade*=.96+.06*noise(p*13.+h)+.02*grain;
+ // Roll off overbright highlights gently; don't apply display-space film
+ // grain into the reflected scene or run the costly noise per fragment.
+ if(mirror<.5){
+  if(atmosphereQuality>.5){
+   grade=absentTone(grade);
+   float filmFrame=mod(floor(phase*6.),64.);
+   vec2 filmUV=(gl_FragCoord.xy+vec2(mod(filmFrame*17.,64.),mod(filmFrame*29.,64.)))/64.;
+   vec4 film=texture2D(atmosphereTexture,filmUV);
+   float fleck=mix(film.r,film.b,mod(filmFrame,2.));
+   grade+=(fleck-.5)*.028;
+  }else{
+   float fleck=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.99,78.23)))*4143.1);
+   grade+=(fleck-.5)*.008;
+  }
+ }
+ float opacity=1.;
+ if(scenery< -1.5){
+  vec2 d=(gl_FragCoord.xy-sightline.xy)/sightline.z;
+  // A low lid can align with the head in a crouch. Preserve the silhouette
+  // with a continuous fade over the entire figure instead of a cutout.
+  if(scenery< -2.5){
+   opacity-=sightline.w*(.61+.13*smoothstep(.14,1.12,h));
+  }else{
+   d.y*=.54;
+   opacity-=sightline.w*(1.-smoothstep(.55,1.,length(d)))*smoothstep(.56,1.12,h);
+  }
+ }
+ gl_FragColor=vec4(grade,opacity);
+}`)
+gl.linkProgram(prog);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(.36,.47,.48,1)
+const uniforms={},loc=n=>uniforms[n]??(uniforms[n]=gl.getUniformLocation(prog,n)),cam=loc('cam'),tilt=loc('tilt')
+// The WebGL1 texture is power-of-two, locally bundled, and ready before
+// the first frame. Unit zero remains reserved for the rain reflection.
+const groundTexture=gl.createTexture()
+gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,groundTexture)
+const groundPixels=new Uint8Array(4096)
+for(let i=0;i<groundPixels.length;i++)groundPixels[i]=parseInt(ABSENTArt.forestHex.slice(i*2,i*2+2),16)
+// Basis Universal transcodes ETC1 blocks offline; ETC2 RGB8 is compatible.
+function uploadGroundCompressed(){
+ try{
+  if(typeof atob!=='function'||!ABSENTGroundCompressed)return null
+  const a=ABSENTGroundCompressed
+  const etc1=gl.getExtension('WEBGL_compressed_texture_etc1')
+  const etc2=etc1?null:gl.getExtension('WEBGL_compressed_texture_etc')
+  const format=etc1?.COMPRESSED_RGB_ETC1_WEBGL||etc2?.COMPRESSED_RGB8_ETC2
+  if(typeof format!=='number')return null
+  const blocks=Uint8Array.from(atob(a.etc1),c=>c.charCodeAt(0))
+  if(a.width!==128||a.height!==128||blocks.length!==8192)return null
+  gl.compressedTexImage2D(gl.TEXTURE_2D,0,format,a.width,a.height,0,blocks)
+  return gl.getError()===gl.NO_ERROR?(etc1?'ETC1':'ETC2'):null
+ }catch{return null}
+}
+const groundTextureMode=uploadGroundCompressed()||'LUMINANCE'
+if(groundTextureMode==='LUMINANCE')gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,64,64,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,groundPixels)
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)
+gl.uniform1i(loc('groundTexture'),1);gl.uniform1i(loc('reflection'),0)
+// A single power-of-two texture carries four independent grayscale maps.
+const surfaceAtlas=gl.createTexture(),surfaceSize=ABSENTMaterials.size
+const surfacePixels=new Uint8Array(surfaceSize*surfaceSize*4)
+for(let i=0;i<surfacePixels.length;i++)surfacePixels[i]=parseInt(ABSENTMaterials.rgbaHex.slice(i*2,i*2+2),16)
+gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,surfaceAtlas)
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,surfaceSize,surfaceSize,0,gl.RGBA,gl.UNSIGNED_BYTE,surfacePixels)
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)
+gl.generateMipmap(gl.TEXTURE_2D);gl.uniform1i(loc('surfaceAtlas'),2)
+// Two film-grain frames and a seamless cloud tile, baked from actual
+// source GLSL by the development-only glslify builder. One tiny texture.
+const atmosphereTexture=gl.createTexture(),atmosphereSize=ABSENTAtmosphere.size
+const atmospherePixels=new Uint8Array(atmosphereSize*atmosphereSize*4)
+for(let i=0;i<atmospherePixels.length;i++)atmospherePixels[i]=parseInt(ABSENTAtmosphere.rgbaHex.slice(i*2,i*2+2),16)
+gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,atmosphereTexture)
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,atmosphereSize,atmosphereSize,0,gl.RGBA,gl.UNSIGNED_BYTE,atmospherePixels)
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)
+gl.uniform1i(loc('atmosphereTexture'),3);gl.activeTexture(gl.TEXTURE0)
+const MAT=Object.freeze({asphalt:5,pavement:6,moss:7,roadDamage:8,gravel:9,forest:10,leaves:11,mud:12,soil:13,path:14,burned:15,plaster:16,boards:17,corrugated:18,grate:19,rust:20,roof:21,clinic:22,carpet:23,denim:24})
+const polySurfaceTexture=gl.createTexture();let polyAtlasReady=false
+gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,polySurfaceTexture)
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([128,128,128,255]))
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+gl.uniform1i(loc('polySurfaceTexture'),4);gl.activeTexture(gl.TEXTURE0)
+if(typeof Image==='function'){
+ const img=new Image();img.onload=()=>{
+  if(img.naturalWidth!==256||img.naturalHeight!==256)return
+  gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,polySurfaceTexture)
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)
+  polyAtlasReady=gl.getError()===gl.NO_ERROR;gl.activeTexture(gl.TEXTURE0)
+ };img.src='vendor/poly-surfaces-v1.png'
+}
+const fenceWireMask=gl.createTexture();let fenceMaskReady=false
+gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,fenceWireMask)
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]))
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)
+gl.uniform1i(loc('fenceWireMask'),5);gl.activeTexture(gl.TEXTURE0)
+if(typeof Image==='function'){const img=new Image();img.onload=()=>{if(img.naturalWidth!==128||img.naturalHeight!==128)return;gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,fenceWireMask);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);fenceMaskReady=gl.getError()===gl.NO_ERROR;gl.activeTexture(gl.TEXTURE0)};img.src='vendor/fence-wire-mask.png'}
+let v=[],seed=3145,rand=()=>((seed=seed*16807%2147483647)/2147483647)
+// Reuse one tightly packed staging buffer while streaming static terrain.
+// Dynamic actors keep their editable vertex array for per-frame transforms.
+let terrain=new Float32Array(131072),cursor=-1
+function tri(a,b,d,k,f=1,material=0){
+ const red=(k>>16)*f/255+4*material,green=((k>>8)&255)*f/255,blue=(k&255)*f/255
+ if(cursor<0){
+  v.push(a[0],a[1],a[2],red,green,blue,b[0],b[1],b[2],red,green,blue,d[0],d[1],d[2],red,green,blue)
+  return
+ }
+ if(cursor+18>terrain.length){
+  const grown=new Float32Array(terrain.length*2)
+  grown.set(terrain);terrain=grown
+ }
+ for(let i=0;i<3;i++){
+  const p=i===0?a:i===1?b:d
+  terrain[cursor++]=p[0];terrain[cursor++]=p[1];terrain[cursor++]=p[2]
+  terrain[cursor++]=red;terrain[cursor++]=green;terrain[cursor++]=blue
+ }
+}
+function quad(a,b,d,e,k,f,material=0){tri(a,b,d,k,f,material);tri(a,d,e,k,f,material)}
+function importedProp(name,x,z,y,size,angle=0,material=0,light=null){
+ const data=ABSENTProps[name]||ABSENTScans[name]||ABSENTForest[name]||ABSENTKayTools[name]||ABSENTKayDinerCity[name]||ABSENTFarmArt[name]||ABSENTUrban[name]||ABSENTIndustryArt[name]||ABSENTDungeonRuins[name]
+ const pts=ABSENTLib.modelVertices(data.v,x,z,y,size,angle)
+ for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],light?lightColor(c,light,.24):c,.88,material)
+}
+function importedTree(name,x,z,h,angle=0){
+ const model=ABSENTTrees[name],pts=ABSENTLib.modelVertices(model.v,x,z,0,h,angle)
+ for(const [i,j,k,c] of model.f)tri(pts[i],pts[j],pts[k],c)
+}
+// CC0 fitted interior and survival props; each normalized asset occupies
+// exactly the old displayed dimensions. Inventory and collision stay native.
+function houseItem(name,x,z,y,w,d,h,angle=0){
+ const data=ABSENTHouseItems[name],a=Math.cos(angle),b=Math.sin(angle)
+ const pts=data.v.map(([u,v,t])=>[x+u*w*a-v*d*b,z+u*w*b+v*d*a,y+t*h])
+ for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],c)
+}
+// Real food/paddle-boat geometry fitted to native coordinates and colors.
+function foodShipItem(name,x,z,y,w,d,h,angle=0){
+ const data=ABSENTFoodShips[name],a=Math.cos(angle),b=Math.sin(angle)
+ const points=data.v.map(([u,v,t])=>[x+u*w*a-v*d*b,z+u*w*b+v*d*a,y+t*h])
+ for(const [i,j,k,c] of data.f)tri(points[i],points[j],points[k],c)
+}
+// The free modular kit provides grounded wall fittings, not futuristic machinery.
+function labNatureItem(name,x,z,y,w,d,h,angle=0){
+ const data=ABSENTLabNature[name],a=Math.cos(angle),b=Math.sin(angle)
+ const pts=data.v.map(([u,v,t])=>[x+u*w*a-v*d*b,z+u*w*b+v*d*a,y+t*h])
+ for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],c)
+}
+function box(x,z,y,w,l,h,k,material=0){
+let A=[x-w/2,z-l/2,y],B=[x+w/2,z-l/2,y],D=[x+w/2,z+l/2,y],E=[x-w/2,z+l/2,y],up=p=>[p[0],p[1],p[2]+h],a=up(A),b=up(B),d=up(D),e=up(E)
+quad(a,b,d,e,k,1,material);if(h){quad(A,B,b,a,k,.67,material);quad(A,E,e,a,k,.72,material);quad(A,B,D,E,k,.4,material);quad(E,D,d,e,k,.81,material);quad(B,D,d,b,k,.61,material)}
+}
+function cone(x,z,y,r,h,k,n=8){let at=i=>[x+r*Math.cos(i*6.283185/n),z+r*Math.sin(i*6.283185/n),y];for(let i=0;i<n;i++)tri(at(i),at(i+1),[x,z,y+h],k,.72+.21*Math.sin((i+.5)*6.28/n))}
+function beam(a,b,w,k){for(let i=0;i<3;i++){let f=(p,s)=>p.map((q,j)=>q+(i==j?s*w:0));quad(f(a,-1),f(b,-1),f(b,1),f(a,1),k)}}
+function mesh(){
+ const data=cursor<0?new Float32Array(v):terrain.subarray(0,cursor)
+ // TWGL's tree-shaken upstream buffer uploader preserves the original
+ // interleaved six-float vertex layout and native WebGL draw path.
+ const b=ABSENTTWGL.createBufferFromTypedArray(gl,data,gl.ARRAY_BUFFER,gl.STATIC_DRAW)
+ if(cursor<0)v=[]
+ cursor=-1
+ return {b,n:data.length/6}
+}
+const attributes={}
+function bindMesh(o){gl.bindBuffer(gl.ARRAY_BUFFER,o.b);for(let [i,name] of ['pos','col'].entries()){let a=attributes[name]??(attributes[name]=gl.getAttribLocation(prog,name));gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,i*12)}}
+function draw(o){bindMesh(o);gl.drawArrays(gl.TRIANGLES,o.first||0,o.n)}
+// Reorder only tiny noninteractive meadow geometry, preserving each triangle
+// and its material attributes. Native world collision, terrain, roads, buildings
+// and the world RNG remain unchanged. One VBO, contiguous bounded ranges.
+function meadowMesh(data,start,end,cell=8){
+ const bins=new Map(),out=new Float32Array(data.length),ranges=[]
+ out.set(data.slice(0,start),0);let pos=start
+ for(let at=start;at<end;at+=18){
+  const x=(data[at]+data[at+6]+data[at+12])/3,z=(data[at+1]+data[at+7]+data[at+13])/3,key=Math.floor(x/cell)+','+Math.floor(z/cell)
+  let bin=bins.get(key);if(!bin){bin={offsets:[],lo:[Infinity,Infinity,Infinity],hi:[-Infinity,-Infinity,-Infinity]};bins.set(key,bin)}
+  bin.offsets.push(at)
+  for(let k=0;k<18;k+=6)for(let i=0;i<3;i++){const n=data[at+k+i];bin.lo[i]=Math.min(bin.lo[i],n);bin.hi[i]=Math.max(bin.hi[i],n)}
+ }
+ for(const [,bin] of [...bins].sort(([a],[b])=>{const [ax,az]=a.split(',').map(Number),[bx,bz]=b.split(',').map(Number);return az-bz||ax-bx})){
+  const first=pos/6
+  for(const at of bin.offsets){for(let k=0;k<18;k++)out[pos++]=data[at+k]}
+  ranges.push({first,n:pos/6-first,lo:bin.lo,hi:bin.hi})
+ }
+ out.set(data.slice(end),pos)
+ return {data:out,ranges,base:start/6,after:end/6}
+}
+// All eight exact AABB corners use the original shader's clip transform.
+// Suppress a range only when every corner falls outside the same plane.
+// The tolerance protects float32 GPU rounding and touching boundaries.
+function meadowVisible(r,m,view){
+ const {cx,cz,co,si,ca,sa,scale,cw,ch,offset,eyeY}=view
+ let outside=63
+ for(let j=0;j<8;j++){
+  const x=(j&1?r.hi:r.lo)[0]-cx,z=(j&2?r.hi:r.lo)[1]-cz,height=(j&4?r.hi:r.lo)[2]
+  const a=x*co-z*si,b=x*si+z*co,h=(m?.26-height:height)-eyeY
+  const depth=offset-b*ca-h*sa,q=h*ca-b*sa,xx=a*2*scale/cw,yy=q*2*scale/ch,w=offset>0?depth:1,zz=offset>0?depth*1.004-.24:depth*.012
+  let mask=0,eps=.002+.00001*Math.abs(w)
+  if(w+xx<-eps)mask|=1;if(w-xx<-eps)mask|=2;if(w+yy<-eps)mask|=4;if(w-yy<-eps)mask|=8;if(w+zz<-eps)mask|=16;if(w-zz<-eps)mask|=32
+  outside&=mask;if(!outside)return true
+ }
+ return false
+}
+let meadowCull=true
+function drawLand(m){
+ bindMesh(land)
+ const view={cx,cz,co,si,ca,sa,scale,cw,ch,offset,eyeY}
+ if(!meadowCull){gl.drawArrays(gl.TRIANGLES,0,land.n);return}
+ // Adjacent eligible ranges stay a single draw; merge tiny gaps to avoid
+ // paying an extra mobile GPU submission for just a handful of triangles.
+ let first=0,end=land.base
+ const add=(a,b)=>{if(a-end<=360){end=b;return}if(end>first)gl.drawArrays(gl.TRIANGLES,first,end-first);first=a;end=b}
+ for(const r of land.ranges)if(meadowVisible(r,m,view))add(r.first,r.first+r.n)
+ if(land.after<land.n)add(land.after,land.n)
+ if(end>first)gl.drawArrays(gl.TRIANGLES,first,end-first)
+}
+const sites=[[-8,-8,'DINER',0xb45438],[8,-8,'CLINIC',0x4e8081],[-8,8,'GARAGE',0x996843],[8,8,'RELAY',0x5d7166]],lights=[]
+// Sky band and layered ridges
+for(let j=0;j<64;j++){
+ const a=(i,h,r=35)=>[Math.cos(i*Math.PI/32)*r,Math.sin(i*Math.PI/32)*r,h]
+ quad(a(j,-6),a(j+1,-6),a(j+1,80),a(j,80),0xcccccc)
+}
+const heavens=mesh()
+box(0,0,-.1,64,64,.09,0x374b43)
+const meadowStart=v.length
+for(let i=0;i<4200;i++){
+ let x=rand()*62-31,z=rand()*62-31,w=rand()*.55,l=rand()*.3,h=rand()*.09,c=rand()<.5?0x49594a:0x243f38
+ if(i%89===0&&Math.max(Math.abs(x),Math.abs(z))>16&&Math.min(Math.abs(x),Math.abs(z))>4)importedProp(i%178?'grassTuft':'bushRound',x,z,0,.4+w,i*2.39996)
+ else box(x,z,0,w,l,h,c)
+}
+const meadowEnd=v.length
+for(let t=0;t<2;t++){
+let slab=(x,z,y,w,l,k,material=0)=>t?box(z,x,y,l,w,0,k,material):box(x,z,y,w,l,0,k,material)
+slab(0,0,.11,7.6,65,0x717874,MAT.pavement);slab(0,0,.12,6,65,0x353e43,1)
+for(let i=-30;i<31;i++){if(Math.abs(i)>3){for(let a of [-1,1]){slab(a*2.79,i,.13,.047,.94,0x9daba4);slab(a*.09,i,.13,.054,.94,0xce9c58);slab(a*3.41,i,.116,.74,.96,0x656c68)}}
+for(let j=0;j<8;j++)slab(rand()*5.5-2.75,i+rand(),.125,.05+rand()*.4,.02+rand()*.12,rand()<.5?0x465257:0x303a3d)}
+for(let a of [-1,1])for(let j=-2;j<3;j++)slab(j*.85,3.65*a,.14,.4,1,0xa1aba3)
+}
+
+const firTrees=[]
+for(let i=0;i<435;i++){
+ const treeStart=v.length
+ let x=rand()*60-30,z=rand()*60-30
+ if(Math.max(Math.abs(x),Math.abs(z))<15.65||Math.min(Math.abs(x),Math.abs(z))<3.8||x>12&&Math.abs(z)<12)continue
+ let h=3.6+rand()*8
+ cylinder(x,z,0,.14,h*.86,0x4c3930,6,.05)
+ const isPine=rand()<.78
+ if(isPine){
+ for(let j=0;j<6;j++){
+  let r=h*(.21-j*.027),y=h*(.18+j*.125)
+  let k=[0x132d29,0x18382f,0x244538,0x305443,0x395c4b,0x486453][j]
+  for(let l=0;l<9;l++){
+   let t=l*.698+j*3.7
+   let a=(d,off,u)=>[x+Math.cos(t+off)*d,z+Math.sin(t+off)*d,y+u]
+   tri(a(r*(.7+rand()*.53),0,-rand()*r*.38),a(.52*r,-.8,.15*r),a(0,0,h*.29),k,.6+.4*rand())
+  }
+  cone(x,z,y,r*.76,h*.288,k,7)
+ }
+ }else{
+ for(let j=0;j<8;j++){
+ let a=j*2.4,r=rand()*h*.22,l=x+Math.sin(a)*r,m=z+Math.cos(a)*r,y=h*(.55+rand()*.38)
+ beam([x,z,h*.38],[l,m,y],.055,0x4a3529)
+ cone(l,m,y,h*.16,h*.165,j%2?0x996536:0xaa4f23,7);cone(l,m,y,h*.16,-h*.126,0x76442a,7)
+ }}
+ if(!(x< -14.5&&Math.abs(z)<14.6)&&(i%13===0||i%4===0)){
+  v.length=treeStart
+  const kind=isPine?'pine':'oak',name=i%13===0?kind+(i%2?'A':'B'):kind+'Far'
+  importedTree(name,x,z,h,i*2.39996)
+ }
+ if(x< -14.5&&Math.abs(z)<14.6)firTrees.push(...v.splice(treeStart))
+}
+for(let [x,z] of [[-3.5,-4],[3.5,4],[-3.5,12],[3.5,-12]]){
+box(x,z,.1,.11,.11,4.4,0x233538);box(x-Math.sign(x)*.6,z,4.44,1.3,.1,.12,0x384447);let a=x-Math.sign(x)*1.18;box(a,z,4.35,.48,.35,.12,0xffcf80);lights.push([a,z,4.34])}
+for(let x=-24;x<=24;x+=12){box(x,-13,0,.18,.18,6,0x463c31);box(x,-13,5.6,.16,2.2,.13,0x40332e);for(let z of [-13.9,-12.1])for(let j=0;j<12;j++){let p=j=>[x+j,z,5.7-.62*Math.sin(j*Math.PI/12)];beam(p(j),p(j+1),.026,0x202929)}}
+function streetProp(name,x,z,y,size,angle=0,paint=null){
+ const data=ABSENTStreetArt[name],pts=ABSENTLib.modelVertices(data.v,x,z,y,size,angle)
+ for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],paint!==null&&c===data.paint?paint:c)
+}
+function car(x,z,k){if(Math.abs(x)<5&&Math.abs(z)<16){streetProp('sedan',x,z,.12,3.9,0,k);return}box(x,z,.22,1.85,3.9,.65,k);box(x,z-.18,.85,1.62,2.27,.62,0x23343b);box(x,z-.18,1.46,1.73,2.35,.11,k);for(let i of [-1,1]){for(let j of [-1,1]){box(x+.84*i,z+j*1.25,.12,.3,.62,.56,0x1c2425);box(x+i*.79,z-.18+j*1.09,.86,.1,.1,.65,k)}box(x+i*.63,z+1.96,.6,.37,.05,.2,0xf1c985)}box(x,z+1.97,.3,1.8,.09,.11,0x889090)}
+car(-1.55,-12,0x914d38);car(1.65,12,0x748b8a)
+streetProp('noParking',-3.45,-10.2,.12,2.1,Math.PI/2)
+for(let [x,z,n] of sites){box(x,z,.1,8.6,8.6,.08,0x686f69,2);box(x,z,.18,6,6,.03,0x9a8b76,n==='CLINIC'?MAT.clinic:0);for(let i=-2;i<3;i++){box(x+i,z,.214,.02,6,0,0x60594c);box(x,z+i,.214,6,.02,0,0x60594c)}
+box(x,z-2.8,.2,6,.22,2.3,0x8c988b);box(x-2.8,z,.2,.22,6,2.3,0x70827a);box(x,z-2,.2,4,.7,.91,0x5f4536);box(x,z-2,1.1,4.2,.85,.12,0xd2b891);box(x+1,z-2,1.22,.65,.4,.5,0x243536);box(x+1,z-1.78,1.4,.36,.04,.15,0xffbc66)}
+for(let j of [-1,1]){box(8+j*.87,5,0,.13,.14,10,0x485959);for(let i=3;i<10;i+=2)beam([8+j*.87,5,i],[8-j*.87,5,i+2],.06,0x83483d)}
+box(8,5,10,.12,.14,2,0xd9c6ac);box(8,5,12,.2,.2,.22,0xff3827)
+for(let [x,z,n,k] of sites){
+let B=(a,b,y,w,l,h,col,mat=0)=>box(x+a,z+b,y,w,l,h,col,mat)
+for(let side of [-1,1]){
+ B(side*2.93,0,.22,.14,6,.32,k);B(side*1.96,2.93,.22,2,.14,.32,k);B(side*1.03,2.93,.22,.11,.16,.84,0xffc582)
+}
+B(0,2.79,.225,1.85,.52,.02,0xe7a366)
+for(let j=-2;j<=2;j++)B(j, -2.65,1.42,.79,.09,.64,j%2?k:0xd8ceac)
+if(n==='DINER'){
+ for(let i of [-1,1]){
+ B(i*2.16,1.12,.24,.92,1.95,.45,0xa83c2e);B(i*2.58,1.12,.6,.13,1.95,.63,0xb54232)
+ B(i*1.6,1.12,.24,.15,.15,.75,0x363c3c);B(i*1.6,1.12,.96,.79,1.48,.08,0xf3d8ac);B(i*1.6,1.13,1.04,.14,.14,.22,0xe2e6d9)}
+ for(let j=-1;j<=1;j++){B(j*.9,-.98,.25,.12,.12,.44,0x413d37);B(j*.9,-.98,.69,.42,.42,.12,0xc65439)}
+ importedProp('radio',x+1.6,z+1.12,1.05,.36,Math.PI)
+ importedProp('dinerStove',x-1.35,z-2,1.22,.62,0)
+ importedProp('dinerPot',x-1.35,z-2,1.22+.62*.159,.42,.35)
+}else if(n==='GARAGE'){
+ for(let i=0;i<4;i++){B(-2.15,.32,.24+i*.27,.92,.93,.23,0x212930);B(-2.15,.32,.48+i*.27,.49,.52,.03,0x55606a)}
+ B(2,1,.25,1.1,1.6,1.1,0x9f3c34);for(let j=0;j<3;j++)B(2,1.82,.48+j*.32,.79,.04,.06,0xc2bfa1)
+ for(let i=0;i<7;i++)B(-1.7+i*.52,-2.48,1.32,.2,.22,.34,i%2?0xd39137:0x495659)
+ importedProp('benchWrench',x-.55,z-2,1.22,.32,.4)
+}else if(n==='CLINIC'){
+ // Flush with the existing walls: ordinary ventilation and a dead strip light.
+ labNatureItem('vent',x-2.65,z+.85,1.48,.72,.055,.46,-Math.PI/2)
+ labNatureItem('light',x+1.4,z-2.60,2.15,1.18,.09,.16,0)
+ for(let i of [-1,1]){B(i*2,.8,.23,1.17,2.34,.51,0x658d8e);B(i*2,.8,.74,1.23,2.32,.22,0xcdded6);B(i*2,.02,.96,.88,.57,.12,0xffffff)}
+ B(0,-2.54,1.31,.25,.09,.85,0xac3a33);B(0,-2.54,1.62,.8,.09,.25,0xac3a33)
+}else{
+ importedProp('telegraph',x+.15,z-2,1.22,.43,0)
+ importedProp('chesterRelay',x-.55,z-2,1.22,.48,0)
+ for(let i of [-1,1]){B(i*2.16,.45,.23,.93,1.62,1.89,0x38434c,MAT.rust);for(let j=0;j<6;j++){B(i*2.16,1.29,.52+j*.25,.8,.08,.12,0x1b2323);B(i*2.33,1.34,.52+j*.25,.12,.05,.06,j%2?0xf2bf51:0x64ccb8)}}
+}}
+// Grass along the shoulder, fence posts and fallen leaves
+for(let i=0;i<1450;i++){
+ let x=rand()*32-16,z=rand()*32-16
+ if(Math.min(Math.abs(x),Math.abs(z))<3.8||Math.max(Math.abs(x),Math.abs(z))<12.4)continue
+ for(let j=0;j<4;j++)tri([x,z,.02],[x+.08,z+.05,.02],[x+rand()*.42-.18,z+rand()*.3,.12+rand()*.39],j%2?0x64754a:0x526641)
+}
+for(let i=0;i<490;i++){
+ let x=rand()*28-14,z=rand()*28-14
+ if(Math.min(Math.abs(x),Math.abs(z))<3.7)tri([x,z,.145],[x+.07,z+.05,.145],[x+.12,z-.03,.146],i%2?0xb17a42:0x855133)
+}
+for(let sign of [-1,1])for(let side of [-1,1]){
+ for(let j=5;j<=15;j+=2)box(j*sign,side*14.6,0,.18,.15,1.26,0x785b41)
+ for(let j of [.44,1])box(10*sign,side*14.6,j,10,.15,.17,0x937056)
+}
+for(let [x,z] of sites){
+ for(let j of [-1,1]){
+  box(x+j*3.73,z+3.77,.18,.47,.49,.51,0x604332)
+  for(let b of [-1,0,1])cone(x+j*3.73+b*.13,z+3.77,.67,.165,.44+rand()*.33,0x4b693f,6)
+ }
+ for(let i=0;i<4;i++){box(x+3.78,z-1+i*.56,.2,.24,.38,.32,0x536457);box(x+3.78,z-1+i*.56,.52,.28,.44,.06,0x26393c)}
+}
+for(let [x,z] of [[-4,4],[4,-4]]){
+ box(x,z,.1,.075,.075,2.4,0x596361)
+ box(x,z,2.31,1.5,.09,.28,0x246453);box(x,z,2.04,.09,1.36,.26,0x286654)
+ for(let i=-5;i<6;i++){box(x+i*.1,z+.05,2.4,.05,.02,.1,0xe5d6ae);box(x+.05,z+i*.1,2.13,.02,.05,.09,0xe5d6ae)}
+}
+// Route 9, an eastbound extension of the old county road.
+const depot=[20.7,-4.1,'BUS'],stop=[17.8,4.45,'STOP'],boxNine=[26,4.6,'PANEL'],post=[-12.6,-4.7,'POST'],points=[...sites,stop,depot,boxNine,post]
+function cylinder(x,z,y,r,h,k,n=12,top=r){
+ function pt(i,a,t){return [x+Math.cos(i*6.283185/n)*a,z+Math.sin(i*6.283185/n)*a,y+t]}
+ for(let i=0;i<n;i++){
+ let a=pt(i,top,h),b=pt(i+1,top,h)
+ quad(pt(i,r,0),pt(i+1,r,0),b,a,k,.73+.2*Math.sin(i*6.28/n))
+ tri(a,b,[x,z,y+h],k)
+ }}
+function wheel(x,z,y,r){
+ for(let i=0;i<16;i++){
+ let a=i*Math.PI/8,b=a+Math.PI/8
+ for(let j of [-1,1]){
+ const p=(t,m,u)=>[x+u*j,z+r*m*Math.cos(t),y+r*m*Math.sin(t)]
+ quad(p(a,1,0),p(b,1,0),p(b,1,.14),p(a,1,.14),0x121922,.75+.25*Math.sin(a))
+ quad(p(a,1,.14),p(b,1,.14),p(b,.55,.14),p(a,.55,.14),0x222529)
+ tri(p(a,.56,.15),p(b,.56,.15),p(a,0,.15),i%2?0x626567:0x878c86)
+ }}}
+function marker(x,z){
+ cylinder(x,z,.12,.32,.065,0x251f1e);cylinder(x,z,.18,.226,.55,0xff6332,8,.056);cylinder(x,z,.41,.159,.109,0xffeaba,8,.124)
+}
+function shelter(x,z){
+ for(let a of [-1.9,1.9])for(let b of [-.82,.82])cylinder(x+a,z+b,.1,.065,2.9,0x3a514e)
+ box(x,z,2.84,4.6,2.28,.18,0x486562);box(x,z-.97,2.77,3.93,.065,.07,0xffcf87)
+ for(let j=0;j<9;j++)box(x,z+.88,.28+j*.255,4,.1,.22,0x715746)
+ for(let i of [-1,1])box(x+i*1.4,z+.4,.14,.18,.64,.47,0x394747)
+ for(let i=0;i<4;i++)box(x,z+.09+i*.15,.59,3.57,.13,.09,0xb88351)
+ box(x+.8,z+.78,1,1.1,.04,1.45,0xded0ad)
+ for(let j=0;j<10;j++)box(x+.8,z+.746,1.27+j*.1,.76,.025,.026,j==9?0xb0361f:0x475555)
+}
+box(21,0,.105,14,21,.009,0x4a5351,MAT.asphalt)
+shelter(18,5.73)
+for(let i=0;i<6;i++){box(14.5+i*2.5,-7,.13,.075,6,0,0xcab58d);box(14.5+i*2.5,8.7,.13,.075,4.6,0,0xcab58d)}
+// County bus. Slatted grille, divided windows, stop lights, livery and mirrors.
+{
+ const x=22.5,z=-7.9
+ const B=(a,b,y,w,l,h,k)=>box(x+a,z+b,y,w,l,h,k)
+ B(0,0,.48,2.45,7.4,1.22,0xe2982f);B(0,0,1.67,2.38,7.24,1.12,0x213a44)
+ B(0,0,2.78,2.52,7.48,.33,0xe5a437);B(0,0,3.1,2.39,7.37,.13,0xffd68d)
+ B(0,4.14,.54,2.06,1,.88,0xcf8027);B(0,4.66,.67,1.1,.05,.7,0x1b2120)
+ B(0,4.68,.47,2.49,.16,.22,0x4c4843)
+ for(let j=0;j<6;j++)B(0,4.71,.73+j*.105,1,.04,.03,0xc7b796)
+ for(let a of [-1,1]){
+  for(let b of [-2.4,2.66])wheel(x+1.22*a,z+b,.634,.52)
+  for(let j=0;j<=7;j++)B(a*1.19,-3.54+j*1.01,1.6,.1,.1,1.26,0xffb640)
+  for(let h of [.67,1.25,1.58,2.42])B(a*1.236,0,h,.047,7.31,.076,0x222422)
+  for(let j=0;j<7;j++){B(a*.77,-3+j,1.6,.54,.26,.7,0x46504a);B(a*1.257,-3+j,1.12,.12,.033,.07,0xffd36d)}
+  B(a*.812,4.67,1.04,.38,.06,.22,0xffd882);B(a*.98,3.76,2.85,.31,.1,.17,0xff4233)
+  B(a*1.38,3.36,2.29,.49,.07,.055,0x252c2f);B(a*1.58,3.36,1.94,.18,.13,.4,0x262e30)
+  B(a*1.03,-3.71,.93,.2,.07,.31,0xb12020)
+  beam([x+a*.1,z+3.66,1.7],[x+a*1.02,z+3.66,2.18],.023,0x202322)
+ }
+ B(0,3.66,1.68,.065,.09,1.14,0xd4b78d);B(0,3.76,2.85,1.42,.07,.18,0x242728)
+ B(0,4.78,.52,.42,.05,.155,0xd3cda7)
+}
+for(let j=0;j<5;j++)marker(26+j*.4,-3+j*1.43)
+for(let j=0;j<3;j++){
+ let x=28.2+.16*j,z=-2.7+j*2.65
+ for(let b of [-1,1])box(x,z+.9*b,.12,.25,.19,1.1,0x252c29)
+ for(let a=-5;a<=5;a++)box(x,z+a*.23,.74,.29,.23,.45,a%2?0xd75633:0xd5d7c8)
+}
+box(26,5.87,.14,1.46,.75,1.83,0x5a6b64)
+for(let a of [-1,1]){
+ box(26+a*.33,5.46,.29,.59,.09,1.48,0x33463f)
+ for(let j=0;j<4;j++)box(26+a*.33,5.39,.49+j*.22,.44,.048,.045,0x73867b)
+ box(26+a*.33,5.39,1.54,.13,.07,.09,0xfa752e)
+}
+for(let j=0;j<2;j++){
+ let x=15+j*11
+ cylinder(x,4,.11,.088,5,0x394950)
+ box(x,3.2,5,.14,1.8,.14,0x26393f);box(x,2.47,4.91,.55,.63,.12,0xffdb8f)
+ lights.push([x,2.47,4.9])
+}
+for(let j=0;j<3;j++){
+ let x=-13.2+j*.53
+ box(x,-5.25,.11,.085,.09,1.09,0x60432c)
+ box(x,-5.25,1.12,.455,.68,.34,j===1?0xac4332:0x3f5c5f)
+ box(x,-4.89,1.22,.31,.025,.052,0x242629)
+}
+for(let j=0;j<43;j++){
+ let x=rand()*39-12,z=rand()*5.26-2.6
+ box(x,z,.151,.145,.209,0,0xbbaf91)
+ for(let b=0;b<3;b++)box(x,z+b*.035,.152,.115,.014,0,0x777067)
+}
+// Elevated water tank at the eastern treeline
+for(let a of [-1,1])for(let b of [-1,1]){
+ cylinder(19+1.78*a,-14+b*1.78,0,.108,10,0x514d42)
+ for(let i=1;i<10;i+=3){
+ beam([19+1.78*a,-14+b*1.78,i],[19-1.78*a,-14+b*1.78,i+3],.052,0x6a5645)
+ beam([19+1.78*a,-14+b*1.78,i],[19+1.78*a,-14-b*1.78,i+3],.052,0x6a5645)
+ }}
+cylinder(19,-14,8,.73,2,0x764839,20,3);cylinder(19,-14,10,3,3.8,0xb3a389,20)
+for(let h of [10,11.2,12.6,13.8])cylinder(19,-14,h,3.05,.13,0x483d35,20)
+cone(19,-14,13.9,3.4,1.34,0x6f4637,20)
+for(let x of [-10,-5,8,14,22])for(let z of [14,-14]){
+ if(x>13&&z>0)continue
+ if(x===8&&z===-14)importedProp('cityDumpster',x+.64,z,.23,1.02,0)
+ else for(let j=0;j<3;j++){if(x===-5&&z===14&&j===0)importedProp('cityHydrant',x,z,.23,.68,.35);else box(x+j*.64,z,.23,.5,.64,.79,0x314b42)}
+}
+// Glass, awnings and room fixtures.
+for(let [x,z,n,k] of sites){
+ for(let j of [-1,1]){
+  for(let i=0;i<4;i++){
+   box(x+j*2.84,z-2.2+i*1.4,.83,.065,1.25,1.35,0x415653)
+   box(x+j*2.80,z-2.2+i*1.4,.93,.055,1.11,1.15,0x81938d)
+   box(x+j*2.76,z-2.2+i*1.4,1.53,.05,1.11,.044,0x3d4542)
+  }
+  box(x+j*2.85,z,.35,.088,5.5,.45,k)
+  box(x+j*2.85,z,2.24,.117,5.55,.25,k)
+ }
+ for(let j=0;j<5;j++)box(x-1.74+.12*j,z-1.81,1.225,.075,.083,.1+j*.036,j%2?k:0xf0dbb3)
+ box(x+.03,z-2.6,2.32,2.3,.17,.065,0xffebb8)
+ for(let j=0;j<4;j++){
+  let a=x+1.99,b=z-1.36+j*.19
+  box(a,b,.22,.526,.074,1.06,0x644735)
+ }
+ if(n==='DINER'){
+  for(let j of [-1,1])for(let r of [1,1.37]){
+   cylinder(x+1.58*j,z+r,1.055,.11,.018,0xf9dcbc)
+   cylinder(x+1.58*j,z+r,1.075,.068,.116,0xcdb79c)
+   cylinder(x+1.58*j,z+r,1.192,.059,.003,0x543a28)
+  }
+ }
+}
+let land=(()=>{
+ const split=meadowMesh(v,meadowStart,meadowEnd)
+ const b=ABSENTTWGL.createBufferFromTypedArray(gl,split.data,gl.ARRAY_BUFFER,gl.STATIC_DRAW)
+ v=[];cursor=-1
+ return {b,n:split.data.length/6,ranges:split.ranges,base:split.base,after:split.after}
+})()
+v=firTrees;const oldGrove=mesh()
+const buildings=sites.map(([x,z,name,k],idx)=>{
+box(x,z,.21,6.1,6.1,3.3,0x899185)
+for(let i=-2;i<=2;i++){for(let t=0;t<2;t++){let part=(a,b,y,w,d,h,col)=>t?box(x+b,z+a,y,d,w,h,col):box(x+a,z+b,y,w,d,h,col)
+part(i,3.07,.9,.95,.12,1.88,0x354544);part(i,3.15,1.04,.83,.06,1.59,idx==0||i%2?0xf7b56d:0x53808a);part(i,3.2,2.22,.92,.02,.07,0x46433a);part(i,3.2,.5,.99,.06,.22,k)
+}}
+box(x,z+3.24,.22,1.24,.17,2.56,0x293a38);box(x,z+3.35,1,.94,.1,1.62,0xd29c62);box(x,z+3.42,1.38,.99,.05,.08,0x403c34)
+box(x,z,2.9,6.95,7.1,.33,k);box(x,z,3.25,7,7.13,.085,0xfec285);box(x,z,3.38,6.82,6.85,.32,k);box(x,z,3.71,6.5,6.54,.05,0x505d5a)
+box(x-1.6,z-1,3.77,1.5,1.4,.65,0x81908a);for(let j=0;j<5;j++)box(x-1.6,z-1.5+j*.22,4.43,1.2,.1,.02,0x364444)
+box(x,z+2.85,3.75,4.95,.23,1.32,0x233334);box(x,z+2.9,5.05,5,.28,.08,k)
+for(let t=0;t<2;t++){
+ const part=(a,b,h,w,l,d,col)=>t?box(x+b,z+a,h,l,w,d,col):box(x+a,z+b,h,w,l,d,col)
+ for(let j=0;j<13;j++)part(0,-3.09,.32+j*.195,6.12,.065,.16,j%2?0x677677:0x788483)
+ for(let j of [-1.7,1.7]){part(j,-3.15,1.16,1.34,.11,1.09,0x343e44);part(j,-3.23,1.26,1.17,.05,.9,0xd39a60);part(j,-3.27,1.26,.06,.05,.9,0x3e4949)}
+ for(let j of [-2.85,2.85])part(j,3.39,.18,.1,.1,2.78,0x505350)
+}
+// Residue on the window frames and worn paint below the drip edge.
+// Keep the opening and the silhouette of each business readable.
+for(let t=0;t<2;t++){
+ const panel=(l,r,low,high,depth,k)=>{
+  const at=(a,h)=>t?[x+depth,z+a,h]:[x+a,z+depth,h]
+  quad(at(l,low),at(r,low),at(r,high),at(l,high),k)
+ }
+ for(let j=0;j<22;j++){
+  const a=-2.92+j*.268,u=hash(j+idx*13,t+3)
+  panel(a,a+.025+u*.11,2.91-u*.23,2.91,3.052,0x525849)
+  panel(a,a+.21,.23,.29+u*.18,3.055,u>.5?0x5c5f50:0x6d705e)
+ }
+ // An open service call, a triage notice, and handwritten word of a convoy.
+ const sign=(idx===1?1:-1)*2.04
+ panel(sign-.19,sign+.19,1.34,1.89,3.214,0xd2c8a9)
+ panel(sign-.16,sign+.16,1.76,1.86,3.217,idx===1?0x933729:0x3b5149)
+ for(let j=0;j<4;j++)panel(sign-.15,sign+.12-(j%2)*.07,1.68-j*.067,1.698-j*.067,3.219,0x615d50)
+ if(idx===0||idx===1){
+  // Rough boards, two nail heads per end. Leave the doorway clear.
+  const u=idx===0?1.88:-1.88
+  for(const slope of [-.18,.11]){
+   const h=slope>0?1.99:1.34
+   const at=(a,b)=>t?[x+3.236,z+u+a,h+b+a*slope]:[x+u+a,z+3.236,h+b+a*slope]
+   quad(at(-.83,0),at(.83,0),at(.83,.19),at(-.83,.19),slope>0?0x775139:0x896447)
+   for(const side of [-.68,.68])for(const y of [.055,.14])
+    panel(u+side-.017,u+side+.017,h+y+side*slope,h+y+side*slope+.033,3.239,0x282523)
+  }
+ }
+}
+const letters={D:'6535556',I:'7222227',N:'5577755',E:'7446447',R:'6556655',C:'3444443',L:'4444447',G:'3445553',A:'2557555',Y:'5552222'}
+letters.D='6555556'
+for(let i=0;i<name.length;i++)for(let j=0;j<7;j++)for(let b=0;b<3;b++)
+ if(+letters[name[i]][j]&(4>>b))box(x+(i*4+b-name.length*2+1)*.19,z+3.005,4.86-j*.155,.16,.05,.135,0xffce7b)
+if(idx===0){
+ for(let j=-9;j<=9;j++){
+  let a=x+j*.344
+  let fabric=j%2?0xe1c9a4:0xb43724
+  quad([a-.172,z+3.14,2.91],[a+.172,z+3.14,2.91],[a+.172,z+3.87,2.55],[a-.172,z+3.87,2.55],fabric)
+  box(a,z+3.87,2.424,.34,.038,.13,fabric)
+ }
+ for(let j=-12;j<=12;j++)box(x+j*.195,z+3.013,3.834,.064,.05,.064,0xffaf54)
+}
+if(idx===1){
+ for(let j of [-1,1]){box(x+3.34,z+j*1.5,1.65,.14,1.18,.305,0xfe603d);box(x+3.34,z+j*1.5,1.21,.14,.305,1.18,0xfe603d)}
+}
+if(idx===2){
+ for(let j=0;j<11;j++)box(x+3.31,z, .25+.225*j,.07,4.77,.194,j%2?0x636762:0x757770)
+ for(let j of [-1,0,1])box(x+3.36,z+j,1.846,.08,.78,.3,0x2a3b41)
+}
+if(idx===3){
+ for(let i=-2;i<3;i++)for(let j=0;j<3;j++)box(x+i,z+3.245,1+j*.47,.83,.08,.065,0x3a4341)
+}
+if(idx===2||idx===3){
+ importedProp('facadeBrickwork',x+2.15,z-3.18,.62,.62,0)
+ importedProp('roofConduit',x-.40,z-1.47,3.82,1.2,.25)
+}
+if(idx===1||idx===2){
+ importedProp('downtownWindowFrame',x-.86,z-3.22,.93,1.58,0)
+ importedProp('downtownWindowFrame',x+.86,z-3.22,.93,1.58,0)
+ importedProp('downtownCornice',x,z-3.25,2.86,1.55,0)
+}
+return mesh()})
+let g=null,mode='menu',cw,ch,scale,ca,sa,cx,cz,ratio,quality=1,sound=true,ac,wind,keys={},path=[],msg='',until=0,actions=[],clock=0,autosave=0,walking=false,blocked=false
+const slot='absent-day-zero-01',paint=[0xf4a24b,0x83cacc,0xc96b68],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),copy=o=>JSON.parse(JSON.stringify(o)),safe=s=>String(s).replace(/[<>&"']/g,'')
+const wildSlot='absent-blackwater-free-01'
+// New touch survival saves can start overhead without changing older campaigns.
+const touchDevice=typeof navigator!=='undefined'&&navigator.maxTouchPoints>0
+let manualView=null,isoScale=1,offlineStatus=''
+try{
+ manualView=localStorage.getItem('absent-view')
+ isoScale=Math.max(.72,Math.min(1.85,Number(localStorage.getItem('absent-iso-zoom'))||1))
+}catch{}
+function offlineMessage(s){
+ offlineStatus=s
+ const node=$('offline')
+ if(node)node.textContent=s
+}
+async function prepareOffline(){
+ if(typeof navigator==='undefined'||!navigator.serviceWorker||location.protocol==='file:')return
+ offlineMessage('Preparing offline play…')
+ try{
+  await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
+  await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,45000))])
+  offlineMessage('Ready offline')
+ }catch{offlineMessage('Offline copy unavailable')}
+}
+const fingers=new Map()
+let pinch=0
+function dropCameraTouches(){
+ fingers.clear();pinch=0;look=null
+}
+function fingerGap(){
+ const [a,b]=fingers.values()
+ return Math.hypot(a.x-b.x,a.y-b.y)
+}
+function saveIsoScale(){try{localStorage.setItem('absent-iso-zoom',String(isoScale))}catch{}}
+function changeIsoScale(value){
+ isoScale=Math.max(.72,Math.min(1.85,value))
+}
+function touchView(){
+ toggleView()
+ hud()
+}
+
+function read(key=slot){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
+// LocalStorage remains authoritative and compatible with every older save.
+// IndexedDB mirrors successful checkpoints asynchronously, never replacing
+// an intact save or circumventing a recorded final death.
+let backupQueue=Promise.resolve(),backupFailure=false
+function backupEnabled(){try{return !!globalThis.indexedDB}catch{return false}}
+function validBackup(text,key){
+ if(!text)return null
+ try{
+  const d=JSON.parse(text)
+  if(!ABSENTLib.validCheckpoint(d,key===wildSlot))return null
+  return d
+ }catch{return null}
+}
+function queueBackup(key,text,prior){
+ if(!backupEnabled()||!validBackup(text,key))return
+ backupQueue=backupQueue.then(()=>ABSENTLib.backupWrite(key,text,validBackup(prior,key)?prior:null)).then(()=>{backupFailure=false},()=>{backupFailure=true})
+}
+function save(){
+ if(!g||g.drill)return
+ const key=g.free?wildSlot:slot
+ let prior=null,text
+ try{text=JSON.stringify(g)}catch{blocked=true;return}
+ try{prior=localStorage.getItem(key);localStorage.setItem(key,text)}catch{blocked=true}
+ queueBackup(key,text,prior)
+}
+function backupMenu(){
+ const token=()=>menu()
+ show('pack','<small>Local recovery</small><h2>Save backups</h2><p>Checking a separate local copy of each save…</p>',[['Back',token]])
+ const stillHere=()=>mode==='pack'&&actions[0]===token
+ ;(async()=>{
+  await backupQueue
+  const rows=[['Back',menu]],lines=[]
+  for(const [key,name] of [[wildSlot,'Survival'],[slot,'Story']]){
+   try{
+    let primary=null
+    try{primary=validBackup(localStorage.getItem(key),key)}catch{}
+    const r=await ABSENTLib.backupRead(key),copy=validBackup(r?.current,key)||validBackup(r?.previous,key),raw=validBackup(r?.current,key)?r.current:r?.previous
+    lines.push(name+' · '+(primary?'Active save intact'+(primary.dead?' (final loss)':'') : copy?'Local backup available':'No backup yet'))
+    if(!primary&&copy&&!copy.dead)rows.push(['Restore '+name.toLowerCase()+' backup',()=>show('pack','<small>Recovery · '+name+'</small><h2>Restore local copy?</h2><p>'+safe(copy.name)+' · '+(copy.free?'Day '+(Math.floor(copy.free.minutes/1440)+1):'Story checkpoint')+'<br>Only a missing or unreadable save can be restored. Your other mode stays unchanged.</p>',[
+     ['Cancel',backupMenu],['Restore',()=>{
+      try{
+       if(validBackup(localStorage.getItem(key),key))return backupMenu()
+       localStorage.setItem(key,raw);menu();notice(name+' backup restored')
+      }catch{show('pack','<h2>Restore unavailable</h2><p>This browser is not allowing local writes. The backup was not removed.</p>',[['Back',backupMenu]])}
+     }]] )])
+   }catch{lines.push(name+' · Backup unavailable in this browser')}
+  }
+  if(stillHere())show('pack','<small>Local recovery</small><h2>Save backups</h2><p>'+lines.join('<br>')+'</p><p>Backups remain on this browser or installed app. They are not cloud saves; clearing all site data may erase both copies.'+(backupFailure?' The latest backup could not be written.':'')+'</p>',rows)
+ })()
+}
+let toastTween=null,toastVisual={opacity:1}
+function notice(s){msg=s;until=clock+3.6;toastVisual={opacity:1};toastTween=ABSENTLib.toastFade(toastVisual,(clock+3)*1000)}
+let textureNoise
+// Listener stays at the survivor. Orbit and zoom change the screen, not range.
+const audible=new Set()
+function soundField(p){
+ const x=p[0]-g.p[0],z=p[1]-g.p[1],a=third?yaw:Math.PI/4
+ const d=Math.hypot(x,z),norm=Math.max(.85,d)
+ const pan=(x*Math.cos(a)-z*Math.sin(a))/norm
+ const rear=clamp01((x*Math.sin(a)+z*Math.cos(a))/norm)
+ const hidden=d>1.2&&!sight(g.p,p)
+ const level=(hidden?.39:1)*(1-.14*rear)/(1+.027*Math.max(0,d-1.5)**2)
+ return {pan:Math.max(-1,Math.min(1,pan)),level,cut: hidden?460:9100-7200*rear}
+}
+function placeSound(track,instant){
+ const {pan,level,cut}=soundField(track.actor.p)
+ const apply=(param,value)=>{
+  if(instant)param.value=value
+  else param.setTargetAtTime(value,ac.currentTime,.022)
+ }
+ if(track.stereo)apply(track.stereo.pan,pan)
+ apply(track.volume.gain,level)
+ apply(track.tone.frequency,cut)
+}
+function updateFieldAudio(){
+ updateRainAudio()
+ if(!audible.size)return
+ for(const track of audible){
+  if(!sound||mode!=='play'||track.owner!==g||ac.currentTime>=track.end){
+   track.volume.disconnect()
+   audible.delete(track)
+  }else if(ac.currentTime>=track.next){
+   placeSound(track,false)
+   track.next=ac.currentTime+.04
+  }
+ }
+}
+function spatialOutput(gain,actor,end){
+ const stereo=ac.createStereoPanner?.(),tone=ac.createBiquadFilter(),volume=ac.createGain()
+ tone.type='lowpass';tone.Q.value=-3
+ const channel={actor,owner:g,stereo,tone,volume,end,next:ac.currentTime+.04}
+ placeSound(channel,true)
+ gain.connect(tone).connect(volume)
+ if(stereo)volume.connect(stereo).connect(ac.destination)
+ else volume.connect(ac.destination)
+ audible.add(channel)
+}
+function fx(kind,f){
+ if(!sound||!ac||!textureNoise)return
+ const rustle=kind==='rustle',foot=kind==='tread'
+ if(foot&&dist(g.p,f.p)>13)return
+ const scuff=foot&&f.id===2&&Math.floor(((f.motion||0)+f.id)/Math.PI)%2===1
+ const wetStep=foot&&g.free&&rainfall(g.free.minutes)>.35&&!sites.some(([x,z])=>Math.abs(f.p[0]-x)<2.84&&Math.abs(f.p[1]-z)<2.84)
+ const t=ac.currentTime,voice=kind==='snarl',stone=kind==='stone',hit=kind==='impact',dur=scuff?.21:foot?.135:rustle?.38:voice?.55:hit?.17:.125
+ const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain()
+ src.buffer=textureNoise
+ filter.type=voice||stone||rustle?'bandpass':'lowpass';filter.Q.value=stone?8:voice?4:1.8
+ filter.frequency.setValueAtTime(scuff?1460:foot?(wetStep?1140:650):rustle?1850:stone?3600:voice?590-47*f.id:hit?1200:nearby()>=0?330:680,t)
+ filter.frequency.exponentialRampToValueAtTime(scuff?350:foot?112:rustle?540:stone?1450:voice?170:74,t+dur)
+ gain.gain.setValueAtTime(.001,t)
+ gain.gain.exponentialRampToValueAtTime(foot?(f.alert?.195:.107):rustle?(g.quiet?.055:.26):stone?.73:voice?.42:hit?.38:g.quiet?.032:.13,t+(voice?.079:.008))
+ gain.gain.exponentialRampToValueAtTime(.001,t+dur)
+ src.connect(filter).connect(gain)
+ if(f)spatialOutput(gain,f,t+(stone?.22:dur))
+ else gain.connect(ac.destination)
+ src.start(t,Math.random()*1.8,dur)
+ if(stone){
+  for(const delay of [.105,.17]){
+   const bounce=ac.createBufferSource()
+   bounce.buffer=textureNoise;bounce.connect(filter)
+   gain.gain.setValueAtTime(.17,t+delay)
+   gain.gain.exponentialRampToValueAtTime(.001,t+delay+.042)
+   bounce.start(t+delay,.7+delay,.044)
+  }
+ }
+}
+function audio(){try{if(!ac){ac=new AudioContext();let n=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;let source=ac.createBufferSource(),filter=ac.createBiquadFilter();filter.frequency.value=900;wind=ac.createGain();wind.gain.value=.04;textureNoise=n;source.buffer=n;source.loop=true;source.connect(filter).connect(wind).connect(ac.destination);source.start()}if(sound)ac.resume();else{ac.suspend();for(const clip of uiClips.values())clip.pause();if(porchRain)porchRain.pause()}}catch{}}
+const uiClips=new Map()
+function uiClip(name,extension='wav'){
+ if(!sound||typeof Audio!=='function')return
+ try{let clip=uiClips.get(name);if(!clip){clip=new Audio('vendor/'+name+'.'+extension);clip.volume=.24;uiClips.set(name,clip)}clip.currentTime=0;clip.play().catch(()=>{})}catch{}
+}
+let porchRain=null,rainNext=0
+function updateRainAudio(){
+ if(typeof Audio!=='function')return
+ const level=sound&&mode==='play'&&g?.free&&!g.free.cellarSession?Math.max(0,seasonalRain(g.free.minutes)-.36):0
+ if(!level){if(porchRain&&!porchRain.paused)porchRain.pause();return}
+ if(clock<rainNext)return;rainNext=clock+.35
+ try{if(!porchRain){porchRain=new Audio('vendor/rain-porch-loop.mp3');porchRain.loop=true}
+ porchRain.volume=Math.min(.20,level*.23);if(porchRain.paused&&!porchRain._pending){porchRain._pending=true;porchRain.play().then(()=>{if(!sound||mode!=='play')porchRain.pause()}).catch(()=>{rainNext=clock+1}).finally(()=>{porchRain._pending=false})}
+ }catch{}
+}
+function note(f,d=.4,vol=.055){if(!ac||!sound)return;let o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f;o.connect(a).connect(ac.destination);a.gain.setValueAtTime(vol,ac.currentTime);a.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}
+const pad=$('stick'),nub=$('nub'),stick={id:null,x:0,y:0}
+function release(e){
+ if(e&&e.pointerId!==stick.id)return
+ stick.id=null;stick.x=stick.y=0;nub.style.transform=''
+}
+function drag(e){
+ if(e.pointerId!==stick.id)return
+ const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2
+ const len=Math.hypot(x,y),reach=r.width*.32,unit=Math.min(1,len/reach)
+ const gain=Math.max(0,(unit-.12)/.88)/(len||1)
+ stick.x=x*gain;stick.y=y*gain
+ const v=unit*reach/(len||1)
+ nub.style.transform='translate('+x*v+'px,'+y*v+'px)'
+}
+pad.onpointerdown=e=>{
+ if(mode!=='play'||stick.id!==null||e.button!==0)return
+ e.preventDefault();pad.setPointerCapture(e.pointerId);stick.id=e.pointerId;drag(e)
+}
+pad.onpointermove=drag
+pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=release
+pad.oncontextmenu=e=>e.preventDefault()
+window.addEventListener('resize',()=>{release();dropCameraTouches()})
+// A phone may freeze the app immediately after the hidden event.
+function interruptPlay(){
+ if(pinch)saveIsoScale()
+ release();dropCameraTouches();keys={};silence()
+ if(mode==='play')pack()
+ if(g?.free&&!g.dead&&mode!=='setup')save()
+}
+window.addEventListener('pagehide',interruptPlay)
+window.addEventListener('visibilitychange',()=>{if(document.hidden)interruptPlay()})
+const cast=[["June", "Can you come by? I’m at the diner. Dad’s truck is parked outside. Same dent, same stupid bumper sticker. We sold that truck after the funeral."], ["Ellis", "My wife works dispatch. I can get a message through."], ["June", "He won’t tell me whose that is."], ["Ellis", "I’m Ellis."], ["June", "Take the relay key. I’ll stay here."], ["June", "Here. Take the relay key. I’ll wait for you."], ["June", "If I’m still at the diner, who signed him in?"], ["Ellis", "Dispatch found a call from the missing bus."], ["June", "That’s Dad. He always got the words wrong."], ["June", "That’s my handwriting."], ["Dad", "Keep the porch light on."], ["June", "There’s a message. Do you want me to play it?"], ["June", "We can take people in. Or we can keep this place quiet."]]
+cast.push(...[["June", "Listen. That's the bus turning over. Nobody's driven it since the road washed out."], ["June", "If you see a dog with a blue collar, that's Penny. She used to ride up front."], ["Ellis", "Red switch under the dash. You want the last call, not the live channel."], ["Nora", "This is Nora, county dispatch. I heard you on the radio. Please tell me you can still hear me."], ["Nora", "Unit nine, if you can hear me, give me two clicks. Anybody?"], ["Dad", "Penny, down. Stay with the bus. I'll be back before the lights come on."], ["Nora", "There's a woman in the pump house. I can light the way out for her, or keep this line open. I can't do both."], ["June", "I know what he sounds like. I also know who needs us right now."], ["Nora", "She's out. I can see her waving. Tell whoever turned those lights on, she made it."], ["Dad", "June? You were six. There was a mouse in the kitchen. We slept in the truck that night."], ["June", "I never told anybody about that mouse."], ["Nora", "That's my voice on the tape. That's my call sign. But I didn't work yesterday."], ["June", "Penny's asleep under the counter. She still smells like the seats on that bus."], ["Nora", "We can get her to your clinic. Keep that door open for us."], ["June", "The bridge is gone. Look at the clock in that photo. It hasn't happened yet."], ["June", "Leave the light on for her, okay? She hates the dark."]])
+const synth=window.speechSynthesis
+let linePlayer=null,voiceHowl=null,session=0
+function playCast(lines){
+ silence()
+ if(!voiceOn||!sound||!lines.length)return
+ if(typeof Audio==='undefined')return say(lines)
+ const id=session
+ let remaining=lines.slice()
+ if(!linePlayer)linePlayer=new Audio()
+ const a=linePlayer
+ function next(){
+  if(session!==id)return
+  if(!remaining.length){if($('voiceStatus'))$('voiceStatus').textContent='Dialogue on';return}
+  const [who,line]=remaining[0]
+  const index=cast.findIndex(([r,t])=>r===who&&t===line)
+  function fallback(){
+   if(session!==id)return
+   if($('voiceStatus'))$('voiceStatus').textContent=synth?'Device voice':'Subtitles only'
+   say(remaining)
+  }
+  if(index<0)return fallback()
+  if($('voiceStatus'))$('voiceStatus').textContent=who+' · Speaking'
+  const url='voices/'+index+'.mp3'
+  const native=()=>{
+   if(session!==id)return
+   a.onended=()=>{remaining.shift();next()}
+   a.onerror=fallback;a.src=url;a.play().catch(fallback)
+  }
+  // Howler handles HTML5 voice playback in real browsers. Leave the
+  // existing native path as a fallback and for the lightweight VM tests.
+  if(typeof navigator!=='undefined'&&navigator.userAgent&&typeof Audio.prototype?.canPlayType==='function'){
+   let settled=false,clip
+   function dispose(){if(voiceHowl===clip)voiceHowl=null;try{clip?.unload()}catch{}}
+   function failed(){if(settled||session!==id)return;settled=true;dispose();native()}
+   try{
+    clip=ABSENTLib.voiceClip(url,{onend:()=>{if(settled||session!==id)return;settled=true;dispose();remaining.shift();next()},onloaderror:failed,onplayerror:failed})
+    voiceHowl=clip;clip.play();return
+   }catch{failed();return}
+  }
+  native()
+ }
+ next()
+}
+let voices=[],speaking=[],voiceOn=true
+try{voiceOn=localStorage.getItem('absent-voice')!=='off'}catch{}
+function loadVoices(){voices=(synth?.getVoices()||[]).filter(v=>/^en/i.test(v.lang))}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices}
+function silence(){
+ if(porchRain&&!porchRain.paused)porchRain.pause()
+ for(const track of audible)track.volume.disconnect()
+ audible.clear()
+ session++
+ if(voiceHowl){const clip=voiceHowl;voiceHowl=null;try{clip.unload()}catch{}}
+ if(linePlayer){linePlayer.onended=null;linePlayer.onerror=null;linePlayer.pause()}
+
+ if(speaking.length){speaking=[];synth?.cancel()}
+}
+function pickVoice(role){
+ const pattern=role==='June'?/samantha|ava|victoria|karen|jenny|zira|aria|serena|susan|female/i:role==='Ellis'?/daniel|david|guy|aaron|alex|james|ryan/i:/fred|george|tom|ralph|arthur|reed/i
+ const score=v=>Number(pattern.test(v.name))*8+Number(/neural|natural|premium|enhanced/i.test(v.name))*4+Number(v.lang==='en-US')*2+Number(!!v.localService)
+ const ranked=voices.slice().sort((a,b)=>score(b)-score(a))
+ if(role==='June'||!ranked.length)return ranked[0]
+ const june=pickVoice('June'),ellis=role==='Dad'?pickVoice('Ellis'):null
+ return ranked.find(v=>v!==june&&v!==ellis)||ranked.find(v=>v!==june)||ranked[0]
+}
+function voiceSetting(){
+ voiceOn=!voiceOn;silence()
+ try{localStorage.setItem('absent-voice',voiceOn?'on':'off')}catch{}
+}
+function say(lines){
+ silence()
+ if(!synth||!voiceOn||!sound||!lines.length)return
+ loadVoices()
+ for(const [role,line] of lines){
+  let u=new SpeechSynthesisUtterance(line),v=pickVoice(role)
+  if(v)u.voice=v
+  u.lang=v?.lang||'en-US'
+  u.rate=role==='June'?.96:role==='Ellis'?.93:.83
+  u.pitch=role==='June'?1.06:role==='Ellis'?.93:.79
+  u.onerror=e=>{if(speaking.includes(u)&&!['canceled','interrupted'].includes(e.error)&&$('voiceStatus'))$('voiceStatus').textContent='Speech unavailable · Subtitles'}
+  speaking.push(u);synth.speak(u)
+ }
+}
+function linesFor(t,s){
+ let q=Array.from(s.matchAll(/“([^”]+)”/g),m=>m[1])
+ switch(t){
+ case '“Can you come by?”':return [['June',['Can you come by?',...q].join(' ')]]
+ case 'A voice at the back door':return [['Ellis',q[0]],['June',q[1]]]
+ case '“I’m Ellis.”':return [['Ellis','I’m Ellis.'],['June','Take the relay key. I’ll stay here.']]
+ case 'The knocking stops.':return [['June','Here. Take the relay key. I’ll wait for you.']]
+ case 'The other June':return [['June',q[0]]]
+ case 'The wrong words':return [['Ellis','Dispatch found a call from the missing bus.'],['June','That’s Dad. He always got the words wrong.'],...(g.tape?[['June',q[0]]]:[])]
+ case 'The porch light':return [['Dad',q[0]],...(g.tape?[['June',q[1]]]:[])]
+ case 'One message waiting':return [['June','There’s a message. Do you want me to play it?']]
+ case 'What should this place become?':return [['June','We can take people in. Or we can keep this place quiet.']]
+ default:return []
+ }
+}
+let paintAfter=0
+let packSorter=null
+let readableUI=false
+try{readableUI=localStorage.getItem('absent-readable')==='on'}catch{}
+function applyReadableUI(){document.body?.classList?.toggle('readable',readableUI)}
+applyReadableUI()
+function toggleReadableUI(){readableUI=!readableUI;try{localStorage.setItem('absent-readable',readableUI?'on':'off')}catch{}applyReadableUI()}
+let notebookTrap=null,notebookFloat=null,notebookLoad=null
+function closeNotebookUI(){
+ if(notebookTrap){try{notebookTrap()}catch{}notebookTrap=null}
+ if(notebookFloat){try{notebookFloat()}catch{}notebookFloat=null}
+}
+function ensureNotebook(back){
+ if(typeof ABSENTNotebook!=='undefined')return true
+ if(!notebookLoad&&typeof document.createElement==='function'){
+  const owner=g,script=document.createElement('script');script.src='vendor/notebook-v1.js';notebookLoad=script
+  script.onload=()=>{notebookLoad=null;if(g===owner&&mode==='journal'&&$('nbLoading'))back()}
+  script.onerror=()=>{notebookLoad=null;script.remove();if(g===owner&&$('nbLoading'))$('nbLoading').textContent='Notebook still loading. Go back and retry.'}
+  document.head.appendChild(script)
+ }
+ show('journal','<small>Field notebook</small><h2>Local field notes</h2><p id="nbLoading">Opening local notebook…</p>',[['Back',fieldNotes]])
+ return false
+}
+function show(m,html,buttons=[],after=''){closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.47 · LOCAL CORE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+ui.onpointerdown=e=>{
+ const id=+e.target.dataset.i
+ if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
+ e.preventDefault();audio();actions[id]();hud()
+}
+ui.onclick=e=>{let i=e.target.closest('button')?.dataset.i;if(mode==='play'&&e.detail&&[1,2,5,6,7,8,9].includes(+i))return;if(i!==undefined){audio();note(332,.1,.03);actions[+i]?.()}}
+function menu(){
+ bundleDrops.clear()
+ if(g?.free?.overhead&&!manualView)third=true
+ g=null
+ const wild=read(wildSlot),s=read()
+ show('menu','<small>Blackwater County</small><h1>ABSENT</h1><p>Some things never return.</p>',[
+ ...(wild&&!wild.dead?[['Continue survival · '+safe(wild.name),()=>{g=wild;play()}]]:[]),
+ ...(s&&!s.dead?[['Continue story · '+safe(s.name),()=>{g=s;play()}]]:[]),
+ ['New survival',()=>create(true)],['Street drills',practice],['New story',()=>create()],['Controls & settings',settings],...(backupEnabled()?[['Save backups',backupMenu]]:[])])
+}
+function create(free=false){show('setup','<small>Blackwater County</small><h2>'+(free?'Open survival':'Before the rain')+'</h2><label>First name<input id="name" value="Alex" maxlength="16"></label><label>Morning shift<select id="job"><option>Mechanic</option><option>Paramedic</option></select></label><label>Jacket<select id="coat"><option>Ochre</option><option>Sea glass</option><option>Rust</option></select></label>'+(free?'<p>June has the diner. Try Map → 17 Fir St. Close the door and open Pack → House to settle in. Pinch to zoom overhead or tap View for the other camera. Search the town, share supplies or head out alone. After one death Robin can carry on. Your story save stays separate.</p>':'<label>Campaign<select id="diff"><option>Story · Retry after a loss</option><option>Survival · Permanent death and succession</option></select></label>')+'<p>'+(read(free?wildSlot:slot)?'Starting replaces your '+(free?'survival':'story')+' save.':'Progress saves in this browser.')+'</p>',[[free?'Move in':'Start the morning',()=>start(free)],['Back',menu]])}
+function start(free=false){gaitAngle=Math.PI;let job=$('job').selectedIndex;yaw=Math.PI;pitch=.35;facing=yaw;g={name:safe($('name').value).trim()||'Alex',job,coat:$('coat').selectedIndex,hard:free||!!$('diff').selectedIndex,p:job?[8,-6]:[-8,10],e:[3,0],hp:3,kits:job?1:0,parts:job?0:1,loot:[false,false,false,false],stage:0,quiet:false,trust:0,events:[],noise:0,grace:0,t:0,legacy:false,rest:false}
+ if(free){
+  g.p=[-8,-7.1];g.grace=6
+  const worldSeed=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)
+  g.free={overhead:touchDevice&&!manualView,injuries:[],worldSeed,rounds:visitorRounds(worldSeed),minutes:432,stock:{},store:{water:0,food:0,kits:0,parts:0,scrap:0},nextRain:1080}
+  g.scrap=0;g.quiet=true;until=0
+  return play()
+ }
+ prepare();save();talk('07:12 · '+(job?'County clinic':'Bell’s garage'),'The second shift',job?'Your replacement is late. Three overnight calls, all from empty houses. You tuck a dressing into your bag. The phone rings again.':'You finish a repair on the school bus and pocket a spare fuse. The driver never shows. As you wipe your hands, the phone rings.',[['Pick up',()=>talk('June · Your sister','“Can you come by?”','“I’m at the diner. Dad’s truck is parked outside. Same dent, same stupid bumper sticker.” She pauses. “We sold that truck after the funeral.”',[['Head to the diner',play]])]])}
+function talk(k,t,s,b,custom){
+ const lines=custom||linesFor(t,s)
+ for(const [role,line] of lines)if(!s.includes(line)&&!t.includes(line)&&t!=='“Can you come by?”')s+=' <br>'+role+' · “'+line+'”'
+ const status=()=>!sound?'Sound off':voiceOn?'Dialogue on':'Dialogue muted'
+ const controls=lines.length?'<div class="voicebox"><small id="voiceStatus">'+status()+'</small>'+(sound?'<button data-i="'+b.length+'">Replay</button><button id="voiceToggle" data-i="'+(b.length+1)+'">'+(voiceOn?'Mute':'Unmute')+'</button>':'')+'</div>':''
+ show('story','<small>'+k+'</small><h2>'+t+'</h2><p>'+s+'</p>'+controls,b)
+ actions.push(()=>{if(!voiceOn)voiceSetting();$('voiceToggle').textContent='Mute';$('voiceStatus').textContent=status();playCast(lines)},()=>{voiceSetting();$('voiceToggle').textContent=voiceOn?'Mute':'Unmute';$('voiceStatus').textContent=status();playCast(lines)})
+ playCast(lines)
+}
+function settings(){show('settings','<small>Field guide</small><h2>How to play</h2><p>Drag the left stick to move. In survival tap View to change cameras. Pinch the isometric scene with two fingers to zoom. Use Pack → Inventory for tools, clothing and repairs. Search the garage for a hammer. Use Ground to leave a bundle or collect one. Reopen the Orchard crate for a frame pack. In First aid, clean new wounds or dress them before fever sets in. Swipe to look around or use Q and R to turn. V switches view. Push farther for speed. Release to stop. Choose a dotted route from Map. Use the right buttons to sneak, call out and interact.</p><p>WASD or arrows move across the screen. E interacts, C toggles quiet steps. While sneaking, aim with the camera or stick and tap Throw stone (T). Space calls out and Esc pauses. Shift sprints, F strikes, G shoves, X dodges. Aim a strike or shove with the stick or movement keys. Watch their shoulders. When they plant a foot and lean in, dodge sideways, let go of the stick and strike as they stumble. Sprint for a full escape instead. Z changes shoulder. Use + and − to zoom. Sprinting attracts infected. Search gold crates for supplies. In open survival, stand still while searching. Sneaking takes longer but makes less noise. Move or fight to stop. If caught, break free or retreat. Treat injuries from the pack.</p>',[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+(third?boom.toFixed(1)+' m':Math.round(isoScale*100)+'%'),()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],[fxaaLabel(),()=>{toggleFXAA();settings()}],['Readable text · '+(readableUI?'on':'off'),()=>{toggleReadableUI();settings()}],['Back',()=>g?pack():menu()]])}
+window.addEventListener('pagehide',()=>{if(g&&!g.free&&!g.dead)save()});
+function scene(title,body,ids,buttons){
+ const lines=ids.map(i=>cast[i])
+ const names=lines.map(l=>l[0])
+ talk('Last Stop  /  '+[...new Set(names)].join(' & '),title,body,buttons,lines)
+}
+function setStage(stage,event){
+ g.stage=stage;g.events.push(event);g.grace=5;play()
+}
+function beginNight(){
+ scene('The last service','June turns the radio down. A diesel engine coughs beyond the eastern trees. Stay until dusk to follow it. Your shelter will be ready when you leave.',[13,14],[
+ ['Stay until dusk · Start chapter two',()=>{
+ resetMotion();g.foes=null;g.night=true;g.since=g.t;g.hp=3;g.e=[12,-2];g.quiet=true
+ g.broadcast??=g.events.some(s=>s.includes('broadcast the message'))
+ setStage(5,'At dusk you heard the missing school bus beyond the trees.')
+ }],['Keep exploring this morning',play]])
+}
+function eastAction(i){
+ if(i===7){
+  if(g.photo)return notice('The empty envelope is addressed to June.')
+  g.photo=true;g.events.push('The old mailbox contained a photograph of the county bridge.');save()
+  return scene('Return to sender','Inside a damp envelope, the county bridge lies broken in the river. On the back someone has drawn a radio dial with a mark at 91.7.',[27],[['Keep the photograph',play]])
+ }
+ if(i===4&&g.stage===5)return scene('A blue collar','A dog is wedged under the seat. Her tag says PENNY. A brass key hangs beside it. Across the road, something is listening.',[g.open?15:28],[
+ ['Wait quietly for Penny',()=>{g.dog=[18,4.5];g.trust++;setStage(6,'You let Penny approach in her own time. She brought you the bus key.')}],
+ ['Take the spare under the bench · Make noise',()=>{pulse();g.noise=8;disperse(16,1);setStage(6,'The bench scraped the pavement. Penny stayed behind.')}]
+ ])
+ if(i===4&&g.stage>5&&!g.dog)return talk('Route 9 · Rain shelter','Still waiting','Penny lifts her head. The traffic has gone quiet.',[['Bring her along',()=>{g.dog=[18,4.5];g.events.push('You returned for Penny.');play()}],['Leave her here',play]])
+ if(i===5&&g.stage===6)return scene('The driver’s seat',g.open?'Ellis left a red tab on the recorder. You recognise his handwriting.':'The passenger list is blank except for a paw print. Three stations still have power.',[18],[
+ ['Tune the receiver',()=>tune(0)],['Step away',play]])
+ if(i===6&&g.stage===7)return panelChoice()
+ if(i===6&&g.stage===8)return conclude()
+ if(i===0&&g.stage===9)return returnHome()
+ if(i===0&&g.stage===10)return talk('Four Corners · After hours','Under the awning','June keeps a chair by the door. A few hours of quiet are yours.',[['Rest and recover',()=>{g.hp=3;disperse(20,4);g.grace=6;play()}],['Go back outside',play]])
+ if(i>=4){
+ notice(i===4?'An old bus timetable. The last departure is circled.':i===5?'The door is locked. Check the stop after dusk.':'The last circuit connects to the bus radio.')
+ return
+ }
+}
+function tune(n){
+ const f=['88.3','91.7','99.1','104.5'][n]
+ const hint=g.photo?'Your photo is marked 91.7.':g.open?'Ellis marked the second preset in red.':g.dog?'Penny pricks her ears at the second station.':'Listen for a familiar voice.'
+ const words=['A weather report repeats the same four seconds.','A man whistles. Then a dog barks, close to the microphone.','A woman is arguing with someone you can’t hear.','Static. In the gaps, a school bell.']
+ uiClip('radio-static');note([143,298,390,188][n],.26)
+ show('radio','<small>County dispatch · Bus 09</small><h2>'+f+' FM</h2><div class="dial"><i style="left:'+(10+n*26)+'%"></i></div><p>'+words[n]+'</p><p>'+hint+'</p>',[
+ ['Listen',()=>{if(n===1)return scene('The missing minute','A blue light appears on the roadside panel. Dispatch is waiting for a reply.',[g.broadcast?16:17],[['Follow the cable to the panel',()=>setStage(7,'You found Dad’s voice on 91.7 FM.')]])
+ if(n===2)return scene('Crossed lines','The caller reads out a date. It matches the one on the diner recording.',[24],[['Return to the dial',()=>{g.crossed=true;save();tune(n)}]])
+ notice('No reply.');tune((n+1)%4)}],
+ ['◀  Previous station',()=>tune((n+3)%4)],['Next station  ▶',()=>tune((n+1)%4)],['Get out',play]])
+}
+function panelChoice(){
+ const bonus=g.tape&&g.parts>0
+ scene('One good circuit','The floodlights and recorder share a fuse. '+(bonus?'The clinic clue revealed a bypass. Your spare fuse fits.':g.tape?'There’s a second socket. Check the garage for a spare fuse.':'The other socket has no label.'),[19,20],[
+ ['Light the road for the woman',()=>decide('road')],
+ ['Keep Dad on the line',()=>decide('line')],
+ ...(bonus?[['Use the spare fuse · Power both',()=>decide('both')]]:[]),['Check the town first',play]])
+}
+function decide(result){
+ g.result=result
+ if(result==='both')g.parts--
+ g.stage=8
+ g.events.push(result==='both'?'The archived recording and a spare fuse let you save both circuits.':result==='line'?'You kept the line open. The road went dark.':'You lit the road. The recording stopped.')
+ save();conclude()
+}
+function conclude(){
+ const rescue=g.result!=='line',message=g.result!=='road'
+ scene('What came through',rescue?'Footsteps crackle through the dispatch radio.':'The last window of the pump house goes dark. No one answers Nora.',[...(rescue?[21]:[]),...(message?[22]:[])],[['Return to June',()=>setStage(9,'You brought the dispatch report back towards the diner.')]])
+}
+function returnHome(){
+ const help=g.result!=='line'
+ const clips=[...(g.result!=='road'?[23]:[]),...(g.camp==='Clinic'&&help?[26]:[]),...(g.dog?[25]:[])]
+ const body=(help?g.camp==='Clinic'?'June clears a bed. A woman with a split lip curls up in a borrowed coat.':'Nora takes the woman to the fire station. Two mugs of tea wait for you in the diner.':'June moves the radio away from the window. Neither of you says the woman’s name.')+(g.crossed?' The second tape is still running. It has started recording this conversation.':' A bus ticket slips from the radio. It is stamped with tomorrow’s date.')
+ scene(g.result==='both'?'The extra seat':help?'A light on the road':'The kitchen mouse',body,clips,[['End chapter two · Stay in town',()=>{g.trust+=help?1:-1;setStage(10,'June remembers the night you chose '+(help?'the road.':'the voice.'))}],['Review the connections',review]])
+}
+function advanceDog(dt){
+ if(!g.dog)return
+ let a=g.dog,b=g.p,d=dist(a,b)
+ if(d>1.45)step(a,(b[0]-a[0])*dt*4.9/d,(b[1]-a[1])*dt*4.9/d)
+ if(d>5.5){for(let [x,z] of [[1,0],[-1,0],[0,1],[0,-1]])if(clear(b[0]+x,b[1]+z)){g.dog=[b[0]+x,b[1]+z];break}}
+}
+
+const goals=['Meet June at the diner','Find a fuse at the garage','Restore power at the relay','Take the call at the diner','Explore the crossroads']
+goals.push('Find Penny at the bus stop','Check the bus radio','Reach the road panel','Listen to dispatch','Get home to June','Explore after dark')
+function objective(){if(g.free)return [g.hp<3?'Wounded':'',g.hunger>=70?'Hungry':'',g.thirst>=70?'Thirsty':'',conditionName(),heavy()?'Heavy pack':'',fever()?'Fever':''].filter(Boolean).join(' · ');if(g.blindside)return 'Slip both rushes';if(g.infiltrate)return g.ready?'Throw a stone · Slip inside':'Reach the clinic unseen';if(g.escape)return g.ready?'Move to start · Reach the diner':'Reach the diner door';if(g.drill)return 'Practice · '+g.foes.filter(f=>f.hp).length+' left';return g.stage===4?(g.camp?'Return to June for Last Stop':'Set up shelter at the diner'):goals[g.stage]}
+function goal(){if(g.free)return -1;return [0,2,3,0,0,4,5,6,6,0,-1][g.stage]}
+function nearby(){
+ const i=sites.findIndex(([x,z])=>Math.abs(g.p[0]-x)<2.7&&Math.abs(g.p[1]-z)<3.32)
+ if(i>=0)return i
+ return points.findIndex((p,j)=>j>3&&dist(p,g.p)<2.26)
+}
+function verb(){if(g.free)return fieldVerb();if(g.escape)return 'Call out';if(g.drill)return 'Restart';if(!atBox()&&canTalk())return "Talk";if(dist(g.p,[0,0])>38&&!atBox())return 'County';if(atBox())return 'Search crate';let i=nearby();if(i<0)return 'Guide'
+ if(i===goal())return ['Talk to June','Take fuse','Power up','Answer',g.camp?'Last Stop':'Shelter','Penny','Receiver','Panel','Listen','June'][g.stage]
+ if(i>=4)return ['Bus stop','Bus','Panel','Mail'][i-4]
+ return ['Diner','First aid','Search','Radio'][i]}
+let lastHUD=''
+const combatKeys=[['strike',11],['dodge',18],['shove',24]]
+function hud(){
+ // Keep touch targets mounted while the clock, objective or stamina changes.
+ if(!lastHUD)ui.innerHTML=`
+  <div class="hud"><small id="watch"></small><br><span id="task"></span><div id="condition"></div><div class="breath"><i id="stamina"></i></div></div>
+  <div class="pause"><button data-i="0">Pack</button><br><button data-i="4">Map</button>${g.free?'<button data-i="9" id="swapView">View</button>':''}</div>
+  <div class="bar">
+   <button id="toss" data-i="8" hidden>Throw stone</button>
+   <button data-i="1" id="stance"></button><button data-i="2" id="pace"></button>
+   <button data-i="6" id="dodge">Dodge</button><button data-i="5" id="strike">Strike</button>
+   <button data-i="7" id="shove">Shove</button><button class="primary" data-i="3"><span id="verb"></span><span class="shortcut"> [E]</span></button>
+  </div><div id="toast" class="notice" hidden></div>`
+ const watch=g.free?'Day '+dayNumber()+' · '+time():'Day 0 · '+time()+(g.blindside?' · Blindside':g.infiltrate?' · Hush':g.escape?' · Breakaway':g.night?' · Last Stop':g.stage==4?' · Aftermath':'')
+ const status=g.name+'   '+('♥'.repeat(g.hp)+'♡'.repeat(3-g.hp))+' · '+(g.quiet?'Sneaking':running()?'Sprint':'Walk')
+ const task=objective(),action=verb(),toast=until>clock?msg:''
+ const label=[watch,status,task,action,toast,g.run,g.quiet].join('|')
+ if(label!==lastHUD){
+  $('watch').textContent=watch;$('task').textContent=task;$('condition').textContent=status
+  $('stance').textContent=g.quiet?'Stand':'Sneak';$('pace').textContent=g.run?'Walk':'Sprint'
+  $('verb').textContent=action;$('toast').hidden=!toast;$('toast').textContent=toast
+  lastHUD=label
+ }
+ if(toastTween&&toast)toastTween.update(clock*1000)
+ $('toast').style.opacity=toast?String(toastVisual.opacity):'1'
+ const energy=$('stamina')
+ energy.style.transform='scaleX('+Math.max(0,g.stam/100)+')'
+ energy.style.background=g.stam<22?'#ed7353':'#85d2b0'
+ const stoneButton=$('toss')
+ if(stoneButton.hidden!==!g.quiet)stoneButton.hidden=!g.quiet
+ if(g.quiet){
+  const readyIn=Math.max(0,Math.ceil((g.stoneReady||0)-g.t))
+  const caption=readyIn?'Stone · '+readyIn+'s':'Throw stone'
+  if(stoneButton.textContent!==caption)stoneButton.textContent=caption
+  stoneButton.disabled=!!readyIn
+ }
+ for(const [key,cost] of combatKeys){
+  const button=$(key)
+  if(key==='strike'&&button.textContent!=='Strike')button.textContent='Strike'
+  const state=g.stam<(key==='strike'?strikeCost():cost)?'spent':''
+  if(button.className!==state)button.className=state
+ }
+}
+function time(){let n=g.free?Math.floor(g.free.minutes):g.night?1112+Math.floor((g.t-g.since)/6):432+Math.floor(g.t/6)+(g.rest?120:0);return clockLabel(n)}
+function clockLabel(minutes){let n=Math.floor(minutes);return String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function play(){closeNotebookUI();followDistance=0;prepare();if(g.free?.overhead&&!manualView)third=false
+ walking=false;g.speed=0;dropCameraTouches();silence();release();pad.hidden=false;mode='play';ui.className='';lastHUD='';path=[];keys={};actions=[pack,sneak,sprint,interact,map,fight,dodge,shove,toss,touchView];save();if(blocked)notice('Local saves unavailable in this browser');hud()}
+function sneak(){g.run=false;g.quiet=!g.quiet}
+// Resolve against the same obstructions as movement. A throw cannot pass
+// through a wall, and a blocked throw spends no cooldown.
+function throwPoint(){
+ const a=aimInput()??(third?yaw:facing)
+ const x=-Math.sin(a),z=-Math.cos(a)
+ let r=0
+ for(let i=1;i<=50;i++){
+  const d=i*.2
+  if(!clear(g.p[0]+x*d,g.p[1]+z*d))break
+  r=d
+ }
+ return r>=2?{a,p:[g.p[0]+x*r,g.p[1]+z*r],duration:.28+r*.046}:null
+}
+function toss(){
+ if(!g.quiet)return notice('Sneak to throw a stone')
+ if(g.stoneReady>g.t||g.cool||g.evade)return
+ const aim=throwPoint()
+ if(!aim)return notice('No room to throw')
+ g.ready=false;facing=aim.a;g.guardUntil=0
+ g.stone={from:g.p.slice(),p:aim.p,start:g.t+.16,flight:aim.duration}
+ g.stoneReady=g.t+5;g.tosses=(g.tosses||0)+1
+}
+function flyStone(){
+ const s=g.stone
+ if(!s)return
+ const elapsed=g.t-s.start-s.flight
+ if(elapsed>=0&&!s.landed){
+  s.landed=true;fx('stone',s)
+  for(const f of g.foes){
+   if(!f.hp||f.wait||f.wind||f.charge)continue
+   const d=dist(f.p,s.p)
+   if(d>15||d>10&&!sight(f.p,s.p))continue
+   f.sound=s.p.slice()
+  }
+ }
+ if(elapsed>.85)g.stone=null
+}
+function call(){pulse();g.noise=4;note(540,.8);notice('Your voice carries across the street.')}
+function chart(){
+ const w=720,h=420,X=x=>Math.round((x+16)*15.65),Z=z=>Math.round((z+15)*14)
+ let rows=points.map(([x,z,n],i)=>{
+  let u=X(x),v=Z(z),highlight=goal()===i,ink=highlight?'#ffc888':'#c2d3c7'
+  if(i===7) v-=24
+  return '<g fill="'+ink+'">'+(i<4?'<rect x="'+(u-46)+'" y="'+(v-42)+'" width="92" height="84" fill="#3d504b" stroke="'+ink+'" rx="3"/><path stroke="#f6bb77" stroke-width="4" d="M'+(u-10)+' '+(v+42)+'h20"/>':'<circle cx="'+u+'" cy="'+v+'" r="6"/>')+'<text font-weight="bold" x="'+u+'" y="'+(v+(i<4?6:i==7?-13:27))+'">'+n+'</text></g>'
+ }).join('')
+ if(g.free)for(const h of firHomes)rows+='<rect x="-157" y="'+(Z(h.z)-48)+'" width="126" height="96" rx="4" fill="#42605a" stroke="#d1b482"/><text x="-94" y="'+(Z(h.z)+6)+'" fill="#f1d5a3">'+h.name+'</text>'
+ const x=X(g.p[0]),z=Z(g.p[1]),angle=-(third?yaw:Math.PI/4)*180/Math.PI
+ return '<svg aria-label="Town map with player heading" viewBox="'+(g.free?'-185 0 905 420':'0 0 720 420')+'" style="display:block;width:100%;margin-bottom:12px;font:18px monospace;text-anchor:middle;background:#182a29"><defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#293d39"/></pattern></defs><rect width="100%" height="100%" fill="url(#grid)"/><path d="M-185 210H720M250 0V420" stroke="#4d5d57" stroke-width="70"/><path d="M0 210H720M250 0V420" stroke="#c8bb90" fill="none" stroke-dasharray="12 10"/>'+rows+'<circle r="15" fill="#103233" stroke="#8addde" cx="'+x+'" cy="'+z+'"/><path fill="#93fbf8" transform="translate('+x+' '+z+') rotate('+angle+')" d="M0 -13L9 9L0 5L-9 9Z"/></svg>'
+}
+function map(){if(g.free?.cellarSession)return cellarMenu();if(g.drill)return pack();if(dist(g.p,[0,0])>38)return county();
+ show('map','<small>Four Corners · Select a walking route</small><h2>County Road 9</h2>'+chart(),
+ [['County · 25 km²',county],...(g.free?firHomes.map(h=>[h.name+(claimed(h)?' · Home':'')+' · '+Math.round(dist(g.p,[-20,h.z+4.5*h.dir]))+' m',()=>{
+  g.pin=null;delete g.free.bearing;play();route(-20,h.z+4.5*h.dir);notice(h.name+' · Follow the dotted line')
+ }]):[]),...points.map(([x,z,n],i)=>[(i===goal()?'◆ ':'')+n+' · '+Math.round(dist(g.p,[x,z]))+' m',()=>{g.pin=null;if(g.free)delete g.free.bearing;play();route(x,z+(i<4?1:0));notice('Follow the dotted line to '+n)}]),['Return',play]])
+}
+
+function pack(){if(g.free)return fieldPack();if(g.drill)return show('pack','<h2>Street drills</h2>',[['Resume',play],['Restart',()=>training(g.drill)],['Controls & settings',settings],['Title',menu]]);show('pack','<small>'+g.name+' · '+(g.hard?'Survival':'Story')+'</small><h2>'+objective()+'</h2><p>Health '+g.hp+'/3 · Dressings '+g.kits+' · Fuses '+g.parts+'<br>Diner power '+(g.camp||(g.power?'on':'off'))+' · '+(g.legacy?'Carrying the previous shift’s pack':'June is '+(g.trust>0?'close to you':g.trust<0?'guarded':'uncertain'))+'</p>',[['Resume',play],['Use dressing',g.hp<3&&g.kits?()=>{g.hp++;g.kits--;play()}:null],['Review choices',review],['Controls & settings',settings],['Provisions & call',supplies],['County map',county],['Save and exit',()=>{save();menu()}]])}
+function review(){talk('Discovered consequences','What carried over',g.events.join('<br><br>')||'No connections discovered yet.',[['Back to pack',pack]])}
+function interact(){if(g.free)return fieldAction();if(g.escape)return call();if(g.drill)return training(g.drill);if(atBox())return searchBox();if(canTalk())return trade();if(dist(g.p,[0,0])>38)return county();g.pin=null;let i=nearby()
+if(i===0&&g.stage===4&&g.camp)return beginNight()
+if(i>=4||i===0&&g.stage>=9)return eastAction(i)
+if(i===0&&g.night)return notice('June is listening to dispatch. Check your map.')
+if(i<0){let target=points[goal()]||sites.slice().sort((a,b)=>dist(a,g.p)-dist(b,g.p))[0];route(target[0],target[1]+(sites.includes(target)?1:0));return notice(target[2]+' · Follow the dots')}
+if(i==0&&g.stage==0)return talk('June · Red Pine Diner','A voice at the back door','A man is knocking, holding a folded bus timetable. “My wife works dispatch. I can get a message through.” June points to the blood on his cuff. “He won’t tell me whose that is.” The lights fail.',[['Let him in and give him a seat',()=>choice(true)],['Keep the door shut. Stay with June.',()=>choice(false)]])
+if(i==0&&g.stage==3&&!g.rest)return talk('Diner · Power restored','One message waiting','The machine blinks beside the heater. You can listen now or wait two hours in the warmth. Rest restores one heart and the stranger outside moves to the garage.',[['Listen now',ending],['Rest together for two hours',()=>{g.rest=true;g.hp=Math.min(3,g.hp+1);disperse(-5,6);g.events.push('You stayed by the heater until the street cleared.');save();ending()}],['Leave the diner',play]])
+if(i==0&&g.stage==3)return ending()
+if(i==0&&g.stage==4&&!g.camp)return talk('Aftermath · Your first shelter','What should this place become?','June has one working circuit and a cupboard of supplies. How should she use them?',[["Open a first-aid station · Gain two dressings",()=>camp('Clinic')],['Keep a quiet refuge · Recover fully',()=>camp('Refuge')],['Decide later',play]])
+if(i==0){if(g.rest)return notice('You’ve already rested here.');if(!g.power)return notice('No heat. Restore the relay first.');if(g.foes.some(f=>f.hp&&dist(g.p,f.p)<5))return notice('Too close to danger to rest.');return talk('Shelter · Diner','Wait out the downpour?','Skip two hours by the heater and recover one heart. The stranger in the street will move on to the garage. The recorded call stays on the machine.',[['Rest two hours',()=>{g.rest=true;g.hp=Math.min(3,g.hp+1);disperse(-5,6);g.events.push('The heater bought you two hours of rest.');play()}],['Stay awake',play]])}
+if(i===3&&g.power&&g.loot[1]&&!g.tape){g.tape=true;g.events.push('The clinic slip led to a second recording at the relay.');save();return talk('Relay archive · Channel two','The other June','There’s a channel number on the back of the intake slip. You turn the dial. June’s voice comes through, clear and close. “If I’m still at the diner, who signed him in?”',[['Keep listening to the rain',play]])}
+if(i===2&&g.night&&!g.extraFuse&&g.tape&&!g.parts&&!g.result){g.extraFuse=true;g.parts++;save();return notice('Found a spare fuse in the bus repair kit.')}
+if(i===3){if(g.stage===2&&g.parts){g.parts--;g.power=true;g.stage=3;g.events.push('The relay brought the diner’s heater and answering machine back to life.');note(220,2);play();notice('Power restored · A message is waiting.');return}return notice(g.power?'The relay hums.':'The diner holds the relay key.')}
+if(g.loot[i])return notice('Already searched.');g.loot[i]=true;if(i===1){g.kits+=2;g.events.push('You found a clinic intake slip dated tomorrow.');save();return talk('Clinic · Two dressings recovered','A carbon copy','On the bottom sheet of the intake pad you find an impression. “Bell, Edward. Driver. Brought in by June.” The date is tomorrow. Edward was the name of June’s father.',[['Keep the slip',play]])}else{g.parts++;if(g.stage===1)g.stage=2;notice('Spare fuse recovered')}note(465);save()}
+function camp(type){g.camp=type;if(type==='Clinic')g.kits+=2;else g.hp=3;g.events.push('June turned the diner into a '+type.toLowerCase()+'.');play();notice('Shelter established · '+type)}
+function choice(open){g.open=open;g.trust=open?-1:1;g.stage=g.parts?2:1;g.events.push(open?'You offered the stranger shelter. June keeps her distance.':'You stayed with June. She handed you the relay key herself.');save();note(196,2);note(293,2);talk('⋈  A choice will echo',open?'“I’m Ellis.”':'The knocking stops.',(open?'He writes a number on a napkin. June steps away.':'June squeezes your hand. Through the glass, the man disappears into the rain.')+' Outside, a figure drags itself towards a car alarm. June gives you the relay key. '+(g.parts?'Your spare fuse should fit.':'Find a fuse at the garage first.'),[['Step back into the rain',play]])}
+function ending(){let text=g.open?'Ellis has reached dispatch. His wife plays a recorded call from the missing bus. In the background, June’s father is singing the wrong words to the same old song.':'June has spent the morning tracing the number on the machine. The call came from the bus depot. The message is in the voice of June’s father. “Keep the porch light on.”'
+talk('07:11 · Recorded message',g.open?'The wrong words':'The porch light',text+(g.legacy?' Robin recognises the voice from the clinic.':'')+' The recording is dated tomorrow.'+(g.tape?' June reads the slip twice. “That’s my handwriting.”':''),[['Share the recording over the radio',()=>finish(true)],['Keep it in the family',()=>finish(false)]])}
+function finish(b){g.broadcast=b;g.stage=4;g.events.push(g.open?'Ellis made contact with dispatch because you let him inside.':'June traced the call while you were away because you stood by her.',b?'You broadcast the message. Other families heard it too.':'The recording stayed inside the diner.');save();note(146,3);note(220,3);talk('Chapter one complete · '+(g.legacy?'Legacy':'Day zero'),b?'An open frequency':'Just us',b?'One by one, voices crackle through the speaker. Six people recognise the voice. Each gives a different name.':'You pull the plug. For a while there’s only rain. Then the disconnected phone rings.',[['Continue exploring',play],['Review the consequences',review],['Return to title',menu]])}
+function hurt(attacker){
+ scouting=null
+ if(attacker&&g.free&&kitHit())return
+ g.run=false;g.hp--;g.grace=g.foes.filter(f=>f.hp&&dist(f.p,g.p)<2.75).length>1?.84:1.45;g.noise=0;g.wound=.42;note(57,.47,.11)
+ if(g.hp){if(g.free)recordWound(attacker);save();return}
+ if(g.drill)return score(false)
+ g.grace=4;resetMotion();g.stam=100
+if(!g.hard){g.hp=3;g.p=[-8,-6];spawn();g.e=[4,0];save();return talk('Story mode','Try again','Resume at the diner with your choices intact.',[['Retry',play]])}
+if(!g.legacy){if(g.free){delete g.free.cellarSession;g.free.injuries=[];g.free.fatigue=0;delete g.free.nutrition;g.hunger=0;g.thirst=0}let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.hp=3;g.p=[8,-6];spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
+g.dead=true;save();talk('Survival · Final loss','The line goes quiet',g.free?'You survived into day '+dayNumber()+'. The diner falls silent.':'There is nobody left to carry the message.',[['Return to title',menu]])}
+// Dense immutable streamed cells use a spatial index. Small cells retain
+// the cheaper original linear check. Strict-edge semantics do not change.
+function tileBlocked(tile,x,z){
+ if(tile.blocks.length<20)return tile.blocks.some(([a,b,r,s])=>Math.abs(a-x)<r&&Math.abs(b-z)<s)
+ if(!tile.blockIndex)tile.blockIndex=ABSENTLib.makeBlockIndex(tile.blocks)
+ return ABSENTLib.indexedBlocked(tile.blockIndex,x,z)
+}
+function clear(x,z){if(g?.free?.cellarSession?.annex)return ABSENTAnnexUtil.clear(annexOrigin,x,z)
+if(g?.free?.cellarSession&&(Math.abs(x+2432)>3.55||Math.abs(z-2432)>3.55))return false
+if(x< -17&&x> -27&&firSolid(x,z))return false
+if(Math.max(Math.abs(x),Math.abs(z))>2500)return false
+if(g?.free?.garageShutter?.closed&&Math.abs(x-8)<1.19&&Math.abs(z-11.19)<.28)return false
+ let tile=cells.get(Math.round(x/64)+','+Math.round(z/64))
+ if(tile&&tileBlocked(tile,x,z))return false
+if((x>20.98&&x<24.04&&z> -11.96&&z< -2.9)||(x>15.73&&x<20.3&&z>5.26&&z<6.99)||(Math.abs(x-26)<1&&Math.abs(z-5.87)<.75))return false
+if(Math.abs(x+1.55)<1.17&&Math.abs(z+12)<2.2||Math.abs(x-1.65)<1.17&&Math.abs(z-12)<2.2)return false
+for(let [a,b] of sites){let dx=Math.abs(x-a),dz=z-b;if(dx<3.35&&dz>-3.35&&dz<3.35&&(dx>2.42||dx>1.26&&dz>-.36&&dz<2.46||dz<-1.35||dz>2.46&&dx>.94))return false}return true}
+function step(p,x,z){if(clear(p[0]+x,p[1]))p[0]+=x;if(clear(p[0],p[1]+z))p[1]+=z}
+// Resolve steps, rushes and knockback against the same standing bodies.
+// Only the inward component is blocked. Overlapping old saves can move apart.
+function movePlayer(dx,dz){moveBody(null,dx,dz)}
+function moveBody(actor,dx,dz){
+ const p=actor?actor.p:g.p,steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.09))
+ for(let i=0;i<steps;i++){
+  const ox=p[0],oz=p[1]
+  let x=dx/steps,z=dz/steps
+  for(let k=actor?-1:0;k<g.foes.length;k++){
+   const other=g.foes[k]
+   if(other&&(other===actor||!other.hp))continue
+   const q=other?other.p:g.p,a=ox-q[0],b=oz-q[1],r=(actor&&other) ? .68 : .76
+   if(a*a+b*b>(r+.1)**2)continue
+   const d=Math.hypot(a,b)
+   if(d<.0001)continue
+   const inward=(a*x+b*z)/d+Math.max(0,d-r)
+   if(inward<0){x-=a*inward/d;z-=b*inward/d}
+  }
+  step(p,x,z)
+  // A wall slide or a second contact must not undo the first constraint.
+  for(let k=actor?-1:0;k<g.foes.length;k++){
+   const other=g.foes[k]
+   if(other&&(other===actor||!other.hp))continue
+   const q=other?other.p:g.p,r=(actor&&other) ? .68 : .76
+   const gap=(p[0]-q[0])**2+(p[1]-q[1])**2
+   if(gap<r*r-.000001&&gap<(ox-q[0])**2+(oz-q[1])**2-.000001){
+    p[0]=ox;p[1]=oz;break
+   }
+  }
+ }
+}
+// Test the corridor between the combatants, including bodies in front.
+function reachClear(f){
+ const x=f.p[0]-g.p[0],z=f.p[1]-g.p[1],length2=x*x+z*z
+ for(const h of g.foes){
+  if(h===f||!h.hp)continue
+  const a=h.p[0]-g.p[0],b=h.p[1]-g.p[1],along=a*x+b*z
+  if(along>0&&along<length2&&(a*z-b*x)**2<.105*length2)return false
+ }
+ return sight(g.p,f.p)
+}
+// Keep the same half-metre grid. Reuse a predecessor array and a queue
+// instead of building string keys and nested arrays for every step.
+let townGrid
+function townRoute(x,z){
+ const size=209,N=size*size
+ townGrid??={from:new Uint16Array(N),queue:new Uint16Array(N)}
+ const {from,queue}=townGrid
+ from.fill(0)
+ const start=(104+Math.round(g.p[1]*2))*size+104+Math.round(g.p[0]*2)
+ let best=start,score=Infinity,count=1
+ queue[0]=start;from[start]=start
+ function visit(k,u,v,parent){
+  if(from[k]||Math.abs(u)>=52||Math.abs(v)>=52)return
+  if(clear(u,v)){from[k]=parent;queue[count++]=k}
+  else from[k]=65535
+ }
+ for(let i=0;i<count;i++){
+  const a=queue[i],u=(a%size-104)*.5,v=(Math.floor(a/size)-104)*.5
+  const d=(u-x)**2+(v-z)**2
+  if(d<score){score=d;best=a;if(score<.09)break}
+  visit(a+1,u+.5,v,a);visit(a+size,u,v+.5,a)
+  visit(a-1,u-.5,v,a);visit(a-size,u,v-.5,a)
+ }
+ path=[]
+ for(let k=best;;k=from[k]){
+  path.push([(k%size-104)*.5,(Math.floor(k/size)-104)*.5])
+  if(k===start)break
+ }
+ path.reverse()
+}
+function route(x,z){if(dist(g.p,[x,z])>48&&!g.free){g.pin=0;return} for(let s of sites)if(dist(s,[x,z])<3.6){x=s[0];z=s[1]+1}
+if(Math.max(Math.abs(g.p[0]),Math.abs(g.p[1]))<51.5)return townRoute(x,z)
+let point=p=>p.map(n=>Math.round(n*2)/2),id=p=>p.join(),q=[point(g.p)],from=new Map([[id(q[0]),null]]),best=q[0]
+for(let i=0;i<q.length;i++){let a=q[i];if(dist(a,[x,z])<dist(best,[x,z]))best=a;if(dist(best,[x,z])<.3)break
+for(let [u,w] of [[.5,0],[0,.5],[-.5,0],[0,-.5]]){let b=[a[0]+u,a[1]+w];if(Math.abs(b[0])<52&&Math.abs(b[1])<52&&!from.has(id(b))&&clear(...b)){from.set(id(b),a);q.push(b)}}}
+path=[];while(best){path.unshift(best);best=from.get(id(best))}}
+function readDirection(){let p=g.p,x=+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),z=+(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0),dx=z+x,dz=z-x
+let speed=1
+if(!x&&!z){dx=stick.y+stick.x;dz=stick.y-stick.x;speed=Math.min(1,Math.hypot(stick.x,stick.y))}
+
+let angle=third?yaw:Math.PI/4,rx=(dx-dz)*.5,rz=(dx+dz)*.5
+dx=rx*Math.cos(angle)+rz*Math.sin(angle);dz=-rx*Math.sin(angle)+rz*Math.cos(angle)
+return {dx,dz,speed}}
+function update(dt){
+ if(g.ready){
+  if(!readDirection().speed&&!g.cool&&!g.noise){
+   if(third)yaw+=dt*2.25*((keys.r?1:0)-(keys.q?1:0))
+   hud();return
+  }
+  g.ready=false
+ }
+ advanceDog(dt);g.t+=dt;g.grace-=dt;g.noise-=dt;if(third)yaw+=dt*2.25*((keys.r?1:0)-(keys.q?1:0));let p=g.p,{dx,dz,speed}=readDirection()
+// Keep a loaded attack in view while stepping off its line. The camera and
+// stick remain independent. Explicit attack directions always take priority.
+const turnFree=g.swing<.12&&!g.brace&&(!g.stone||g.t>g.stone.start)
+let guard=null
+if(turnFree&&!running()&&!g.quiet){
+ if(g.guardUntil>g.t)guard=g.foes.find(f=>f.id===g.focusId&&f.hp&&dist(f.p,p)<3.25&&sight(p,f.p))
+ if(!guard&&!g.evade){
+  let nearest=1.87
+  for(const f of g.foes){
+   if(!f.hp||!(f.wind||f.charge))continue
+   const d=dist(f.p,p)
+   if(d<nearest&&reachClear(f)){guard=f;nearest=d}
+  }
+ }
+}
+if(guard)facing=Math.atan2(p[0]-guard.p[0],p[1]-guard.p[1])
+if(speed&&Math.hypot(dx,dz)>.001){
+ g.moveAngle=Math.atan2(-dx,-dz)
+ if(running()||g.quiet)g.guardUntil=0
+ if(turnFree&&!guard&&!g.evade)facing=g.moveAngle
+}
+while(path.length&&dist(p,path[0])<.65)path.shift()
+let len=Math.hypot(dx,dz),old=p.slice()
+ g.speed+=(speed*pace()-g.speed)*(1-Math.exp(-dt*24))
+ if(len&&!g.evade&&!g.impact&&!g.palms){
+  const mobility=g.brace>.12?.48:g.swing>.13?.38:1
+  movePlayer(dx*dt*g.speed*mobility/len,dz*dt*g.speed*mobility/len)
+ }else g.speed=0
+ let moved=dist(p,old);walking=moved>.00001
+ if(walking)g.travelAngle=Math.atan2(old[0]-p[0],old[1]-p[1])
+ const strideBefore=g.stride||0
+ g.jog=(g.jog||0)+((running()&&walking?clamp01((moved/dt-3)/3):0)-(g.jog||0))*(1-Math.exp(-dt*16))
+ g.stride=strideBefore+moved*(4.49-1.7*g.jog)
+ if(Math.floor(g.stride/Math.PI)!==Math.floor(strideBefore/Math.PI))fx('step')
+ g.guard=(g.guard||0)+((g.swing||g.cool||g.foes.some(f=>f.hp&&f.alert&&dist(f.p,g.p)<3.25)?1:0)-(g.guard||0))*Math.min(1,dt*12)
+ g.blend=(g.blend||0)+((walking?Math.min(1,moved/(dt*1.55)):0)-(g.blend||0))*Math.min(1,dt*17)
+ g.low=(g.low||0)+((g.quiet?1:0)-(g.low||0))*Math.min(1,dt*13)
+live(dt);if(mode!=="play")return
+ if(scouting){checkSearch();if(mode!=="play")return}
+ // Integrate turns with the same short substeps as collisions, even on slow frames.
+ const rate=g.swing||g.brace?39:guard||g.evade?21:16
+ gaitAngle+=angleGap(facing,gaitAngle)*(1-Math.exp(-dt*rate))
+ if(clock>autosave){save();autosave=clock+3}hud()}
+// Half-resolution planar reflection. Bind a separate blank texture during the mirror pass.
+const glass=gl.createTexture(),blank=gl.createTexture(),target=gl.createFramebuffer(),zbuf=gl.createRenderbuffer()
+function texture(t,w,h){
+ gl.bindTexture(gl.TEXTURE_2D,t)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
+}
+// Optional mobile FXAA: off by default, full graphics only, bounded
+// framebuffer allocation (RGBA + depth, maximum 1.2 million pixels).
+// Native antialiasing and the old reflection path stay available.
+let fxaaRequested=false,fxaaPass=null,fxaaUnavailable=false,fxaaActive=false,fxaaFrames=0
+try{fxaaRequested=localStorage.getItem('absent-fxaa')==='on'}catch{}
+const fxaaPixelLimit=1200000
+function fxaaLabel(){
+ if(!fxaaRequested)return 'FXAA edges · Off'
+ if(quality!==1)return 'FXAA edges · On (paused reduced)'
+ if(W.width*W.height>fxaaPixelLimit)return 'FXAA edges · On (paused large canvas)'
+ return fxaaUnavailable?'FXAA edges · On (native fallback)':'FXAA edges · On'
+}
+function toggleFXAA(){
+ fxaaRequested=!fxaaRequested;fxaaUnavailable=false
+ try{localStorage.setItem('absent-fxaa',fxaaRequested?'on':'off')}catch{}
+ if(!fxaaRequested){releaseFXAATarget();fxaaActive=false}
+ paintAfter=0
+}
+function releaseFXAATarget(){
+ const f=fxaaPass
+ if(!f)return
+ if(f.target)gl.deleteFramebuffer(f.target)
+ if(f.depth)gl.deleteRenderbuffer(f.depth)
+ if(f.color)gl.deleteTexture(f.color)
+ f.target=f.depth=f.color=null;f.w=f.h=0
+}
+function makeFXAAProgram(){
+ let p=null,vs=null,fs=null,quad=null
+ try{
+  function compile(type,source){
+   const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader)
+   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){const message=gl.getShaderInfoLog(shader);gl.deleteShader(shader);throw Error(message)}
+   return shader
+  }
+  vs=compile(gl.VERTEX_SHADER,ABSENTRenderPolish.vertex)
+  fs=compile(gl.FRAGMENT_SHADER,ABSENTRenderPolish.fragment)
+  p=gl.createProgram();gl.attachShader(p,vs);gl.attachShader(p,fs);gl.linkProgram(p)
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p))
+  const pos=gl.getAttribLocation(p,'aaPosition'),resolution=gl.getUniformLocation(p,'aaResolution'),sampler=gl.getUniformLocation(p,'aaColor')
+  if(pos<0||resolution===null||sampler===null)throw Error('FXAA locations missing')
+  quad=ABSENTTWGL.createBufferFromTypedArray(gl,new Float32Array([-1,-1,3,-1,-1,3]),gl.ARRAY_BUFFER,gl.STATIC_DRAW)
+  return {program:p,quad,pos,resolution,sampler,target:null,depth:null,color:null,w:0,h:0}
+ }catch(e){if(quad)gl.deleteBuffer(quad);if(p)gl.deleteProgram(p);throw e}
+ finally{if(vs)gl.deleteShader(vs);if(fs)gl.deleteShader(fs)}
+}
+function ensureFXAA(){
+ // Never allocate while reduced, unrequested or beyond explicit mobile limit.
+ if(!fxaaRequested||quality!==1||!W.width||!W.height||W.width*W.height>fxaaPixelLimit){
+  if(fxaaPass?.target)releaseFXAATarget()
+  return null
+ }
+ if(fxaaUnavailable)return null
+ try{
+  const max=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE))
+  if(W.width>max||W.height>max)throw Error('FXAA target exceeds device limit')
+  const f=fxaaPass||(fxaaPass=makeFXAAProgram())
+  if(!f.target||f.w!==W.width||f.h!==W.height){
+   releaseFXAATarget();f.w=W.width;f.h=W.height
+   f.target=gl.createFramebuffer();f.depth=gl.createRenderbuffer();f.color=gl.createTexture()
+   if(!f.target||!f.depth||!f.color)throw Error('FXAA target unavailable')
+   // Existing texture allocator: clamp-to-edge and linear, no mipmaps.
+   gl.activeTexture(gl.TEXTURE0);texture(f.color,f.w,f.h)
+   gl.bindFramebuffer(gl.FRAMEBUFFER,f.target)
+   gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,f.color,0)
+   gl.bindRenderbuffer(gl.RENDERBUFFER,f.depth)
+   gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,f.w,f.h)
+   gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,f.depth)
+   if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('FXAA framebuffer incomplete')
+   gl.bindFramebuffer(gl.FRAMEBUFFER,null)
+  }
+  return f
+ }catch(e){
+  fxaaUnavailable=true;gl.bindFramebuffer(gl.FRAMEBUFFER,null);releaseFXAATarget();gl.useProgram(prog)
+  console.warn('FXAA falling back to native antialiasing',e.message)
+  return null
+ }
+}
+function finishFXAA(f){
+ // Original 3D scene has already rendered to the complete offscreen target;
+ // the transparent 2D effects canvas and UI stay crisp, untouched by FXAA.
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W.width,W.height)
+ gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.useProgram(f.program)
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,f.color)
+ gl.uniform1i(f.sampler,0);gl.uniform2f(f.resolution,f.w,f.h)
+ gl.bindBuffer(gl.ARRAY_BUFFER,f.quad);gl.enableVertexAttribArray(f.pos)
+ gl.vertexAttribPointer(f.pos,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,3)
+ gl.disableVertexAttribArray(f.pos);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST)
+ fxaaFrames++
+}
+let rw=0,rh=0,reflectOK=false
+function allocate(){
+ rw=Math.max(1,Math.floor(W.width*.42));rh=Math.max(1,Math.floor(W.height*.42))
+ texture(blank,1,1);texture(glass,rw,rh)
+ gl.bindFramebuffer(gl.FRAMEBUFFER,target)
+ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,glass,0)
+ gl.bindRenderbuffer(gl.RENDERBUFFER,zbuf)
+ gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,rw,rh)
+ gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,zbuf)
+ reflectOK=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null)
+}
+function resize(){paintAfter=0;cw=innerWidth;ch=innerHeight;ratio=Math.min(1.7,devicePixelRatio)*quality;for(let el of [W,F]){el.width=cw*ratio;el.height=ch*ratio}allocate();if(fxaaPass?.target)releaseFXAATarget();fxaaUnavailable=false;gl.viewport(0,0,W.width,W.height);c.setTransform(ratio,0,0,ratio,0,0)}
+window.onresize=resize;resize()
+let shoulder=1
+try{let n=localStorage.getItem('absent-shoulder');if(n!==null&&[-1,0,1].includes(+n))shoulder=+n}catch{}
+function swapSide(){
+ shoulder=shoulder===1?-1:shoulder===-1?0:1
+ try{localStorage.setItem('absent-shoulder',shoulder)}catch{}
+ notice(shoulder===1?'Right shoulder':shoulder===-1?'Left shoulder':'Centred')
+}
+let third=true,yaw=Math.PI,pitch=.35,facing=Math.PI,look=null,offset=0,eyeY=0,co=0,si=0
+try{third=localStorage.getItem('absent-view')!=='iso'}catch{}
+function toggleView(){third=!third;dropCameraTouches();manualView=third?'third':'iso';try{localStorage.setItem('absent-view',third?'third':'iso')}catch{};notice(third?'Third person · Drag to look':'Isometric')}
+F.onpointerdown=e=>{
+ if(mode!=='play'||e.button!==0)return
+ if(!third){
+  if(fingers.size>=2)return
+  F.setPointerCapture(e.pointerId)
+  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+  if(fingers.size===2)pinch=fingerGap()
+  return
+ }
+ if(look)return
+ F.setPointerCapture(e.pointerId);look={id:e.pointerId,x:e.clientX,y:e.clientY}
+}
+F.onpointermove=e=>{
+ if(!third){
+  if(!fingers.has(e.pointerId))return
+  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+  if(fingers.size===2){
+   const distance=fingerGap()
+   if(pinch>12&&distance>12)changeIsoScale(isoScale*distance/pinch)
+   pinch=distance
+  }
+  return
+ }
+ if(!look||e.pointerId!==look.id)return
+ yaw-=(e.clientX-look.x)*.007;pitch=Math.max(.08,Math.min(.91,pitch+(e.clientY-look.y)*.005))
+ look.x=e.clientX;look.y=e.clientY
+}
+F.onpointerup=F.onlostpointercapture=F.onpointercancel=e=>{
+ if(fingers.delete(e.pointerId)){if(pinch)saveIsoScale();pinch=0}
+ if(look?.id===e.pointerId)look=null
+}
+function project(x,z,h=0){
+ let a=(x-cx)*co-(z-cz)*si,b=(x-cx)*si+(z-cz)*co
+ let d=offset?offset-b*ca-(h-eyeY)*sa:1
+ if(d<.17)return [-9999,-9999,0]
+ return [cw/2+a*scale/d,ch/2+(b*sa-(h-eyeY)*ca)*scale/d,scale/d]
+}
+onkeydown=e=>{let k=e.key.toLowerCase();if(mode!='play'){if(k=='escape'&&mode=='pack')play();return}if(k===' ')e.preventDefault();if(e.repeat)return;keys[k]=1;if(k==='f')fight();if(k==='g')shove();if(k==='t')toss();if(k==='x')dodge();if(k==='+'||k==='=')zoom(.6);if(k==='-')zoom(-.6);if(k==='z')swapSide();if(k==='v')toggleView();if(k=='e')interact();if(k=='c')sneak();if(k==' ')call();if(k=='escape')pack();if(k=='m')map()}
+onkeyup=e=>delete keys[e.key.toLowerCase()];onblur=interruptPlay
+// Tapered sections around an animated skeleton. Local forward is negative z.
+function limb(a,b,r,s,k,n=8){
+ let dx=b[0]-a[0],dz=b[1]-a[1],dy=b[2]-a[2],len=Math.hypot(dx,dz,dy)||1
+ dx/=len;dz/=len;dy/=len
+ let t=Math.hypot(dz,dy)||1,ax=0,az=dy/t,ay=-dz/t
+ if(!dy&&!dz){az=1;ay=0}
+ let bx=ay*dz-az*dy,bz=az*dx,by=-ay*dx
+ function vertex(p,w,i){
+  let x=Math.cos(i*2*Math.PI/n)*w,y=Math.sin(i*2*Math.PI/n)*w
+  return [p[0]+x*ax+y*bx,p[1]+x*az+y*bz,p[2]+x*ay+y*by]
+ }
+ for(let i=0;i<n;i++){
+ let A=vertex(a,r,i),B=vertex(a,r,i+1),C=vertex(b,s,i+1),D=vertex(b,s,i)
+ quad(A,B,C,D,k,.78+Math.cos(i*2*Math.PI/n)*.17)
+ tri(b,C,D,k,.93);tri(a,A,B,k,.63)
+ }}
+function oval(x,z,y,w,d,h,k,n=9){
+ function at(i,t){let u=i*6.283185/n;return [x+w*Math.cos(u)*Math.cos(t),z+d*Math.sin(u)*Math.cos(t),y+h*Math.sin(t)]}
+ for(let j=0;j<4;j++){
+ let a=(j-2)*.7854,b=a+.7854
+ for(let i=0;i<n;i++)quad(at(i,a),at(i+1,a),at(i+1,b),at(i,b),k,.52+j*.132+Math.cos(i*6.283/n)*.083)
+ }}
+function turnMesh(start,x,z,angle,level=0){
+ let sin=Math.sin(angle),cos=Math.cos(angle)
+ for(let i=start;i<v.length;i+=6){let a=v[i],b=v[i+1];v[i]=x+a*cos+b*sin;v[i+1]=z-a*sin+b*cos;v[i+2]+=level}
+}
+// Body space is [right, back, up]. A pose contains affine frames for the skeleton.
+// Bind a garment once. Adjacent bones share weighted vertices at each flex joint.
+const bodies=new Map(), XYZ=[[1,0,0],[0,1,0],[0,0,1]]
+const add3=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k]
+const sub3=(a,b)=>add3(a,b,-1)
+const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
+const norm3=a=>{let d=Math.hypot(...a)||1;return [a[0]/d,a[1]/d,a[2]/d]}
+const cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
+const mix3=(a,b,t)=>add3(a,sub3(b,a),t)
+const clamp01=x=>Math.min(1,Math.max(0,x))
+const ease=x=>{x=clamp01(x);return x*x*(3-2*x)}
+function atBone(M,x,y,z){return add3(add3(add3(M[0],M[1],x),M[2],y),M[3],z)}
+function rotateJoint(p,twist,bend,side=0){
+ const a=Math.cos(twist),b=Math.sin(twist),c=Math.cos(bend),d=Math.sin(bend)
+ let right=[a,-b,0],back=[b*c,a*c,d],up=[-b*d,-a*d,c]
+ return [p,add3(right,up,-side),back,add3(up,right,side)]
+}
+function section(A,B){
+ const z=norm3(sub3(A,B)),x=norm3(cross3([0,1,0],Math.abs(z[1])>.996?[0,z[1],.11]:z))
+ return [A,x,cross3(z,x),z]
+}
+// Resolve a two-bone chain toward an end effector with a preferred bend plane.
+function solveChain(a,b,pole,len){
+ let axis=norm3(sub3(b,a)),d=Math.min(len*1.999,Math.hypot(...sub3(b,a)))
+ let side=norm3(add3(pole,axis,-dot3(axis,pole)))
+ let mid=add3(add3(a,axis,d*.5),side,Math.sqrt(Math.max(0,len*len-d*d*.25)))
+ let end=add3(a,axis,d)
+ return [section(a,mid),section(mid,end),end]
+}
+function costume(k,hero,sick,variant,far){
+ const points=[],indices=[],sides=far?6:10
+ const skin=sick?0xa0a18c:variant===1?0x9b6348:0xd4a180, dark=0x29292a
+ const pants=sick?[0x3c3635,0x333c41,0x464637,0x413937][variant]:hero?0x3a4545:0x383a42
+ // Each ring is [height,width,depth,back offset,bone,amount from next bone,next bone height,colour].
+ function loft(id,x,rows,color,n=sides){
+  let prev=-1
+  for(let [z,w,h,y=0,b=id,blend=0,dz=0,c=color] of rows){
+   const base=points.length
+   for(let i=0;i<n;i++){
+    let u=Math.PI*2*i/n,co=Math.cos(u),si=Math.sin(u)
+    let shade=.83+.13*co+.07*si
+    points.push([b,x+w*co,y+h*si,z,blend,dz,(c>>16)*shade/255,((c>>8)&255)*shade/255,(c&255)*shade/255])
+    if(prev>=0){let j=(i+1)%n;indices.push(prev+i,base+i,base+j,prev+i,base+j,prev+j)}
+   }
+   prev=base
+  }
+ }
+ function patch(b,x,y,z,w,l,h,c){
+  let base=points.length
+  for(let i=0;i<8;i++){
+   let f=i&4?1:.66
+   points.push([b,x+(i&1?.5:-.5)*w,y+(i&2?.5:-.5)*l,z+(i&4?.5:-.5)*h,0,0,(c>>16)*f/255,((c>>8)&255)*f/255,(c&255)*f/255])
+  }
+  for(let i of [0,1,3,0,3,2,4,6,7,4,7,5,0,4,5,0,5,1,2,3,7,2,7,6,0,2,6,0,6,4,1,5,7,1,7,3])indices.push(base+i)
+ }
+ // Pelvis, chest, collar and neck
+ loft(0,0,[[-.105,.01,.01],[-.085,.18,.12],[.02,.21,.155],[.115,.184,.133]],pants)
+ // Selected CC0 modular clothing occupies the existing two-bone torso.
+ // Near hero keeps their original palette; local male survivors wear a worn work vest.
+ const garment=!far&&(hero?'hoodie':!sick&&k===0x8a7557?'worker':null)
+ if(garment){
+  const data=ABSENTClothes[garment],base=points.length
+  const palette=garment==='hoodie'?[k]:[0xb59a5d,0xb06d4f,0x938a72]
+  for(const [b,u,w,h,t,dz,shade,mat] of data.v){
+   const c=palette[mat]
+   points.push([b,u,w,h,t,dz,(c>>16)*shade/255,((c>>8)&255)*shade/255,(c&255)*shade/255])
+  }
+  for(const n of data.i)indices.push(base+n)
+ }else loft(0,0,[[.004,.205,.16],[.035,.224,.169],[.074,.207,.154,0,0,.18,-.119],[.157,.19,.142,0,0,.6,-.04],[.013,.205,.152,0,1],[.113,.234,.17,-.01,1],[.211,.248,.148,0,1],[.25,.194,.121,0,1],[.29,.09,.092,0,1]],k)
+
+ loft(1,0,[[.235,.128,.12],[.261,.127,.124],[.31,.094,.094],[.32,.069,.069]],hero?0x4f3924:k)
+ loft(2,0,[[-.065,.071,.07],[.065,.075,.075]],skin)
+ // The official MakeHuman core asset is decimated into the original skull
+ // coordinate frame. Keep the far mesh, original skeleton, clothes and props.
+ if(!far){
+  const start=points.length
+  const hair=sick?0x362d28:0x3e2c20
+  const palette=[skin,hair,sick?0x827562:variant===1?0x824c3d:0xa66b59,
+    sick?0xe3ca89:0xcfcabe,sick?0x8e865f:0x5d786b,0x252628]
+  for(const [u,w,h,shade,mat] of ABSENTHuman.v){
+   const c=palette[mat]
+   points.push([2,u,w,h,0,0,(c>>16)*shade/255,((c>>8)&255)*shade/255,(c&255)*shade/255])
+  }
+  for(const i of ABSENTHuman.i)indices.push(start+i)
+  patch(1,0,-.172,.098,.018,.013,.266,dark)
+ }else{
+ // Jaw, cheeks, temples, crown
+ loft(2,0,[[.013,.046,.07,-.048],[.047,.086,.098,-.034],[.122,.114,.123,-.014],[.197,.111,.128],[.255,.098,.095],[.294,.029,.024]],skin)
+ loft(2,0,[[.162,.113,.111,.026],[.22,.12,.134,.006],[.269,.104,.113,.01],[.301,.061,.078],[.31,0,0]],sick?0x362d28:0x3e2c20)
+ if(!far){
+  for(let j of [-1,1]){
+   patch(2,j*.048,-.126,.139,.04,.008,.012,sick?0xe3ca89:dark)
+   patch(2,j*.048,-.127,.159,.052,.012,.011,dark)
+   patch(2,j*.112,.001,.112,.019,.04,.057,skin)
+  }
+  patch(2,0,-.14,.11,.026,.033,.044,skin)
+  patch(2,0,-.133,.067,.058,.014,.009,0x633a34)
+ }
+ }
+ for(let j of [-1,1]){
+  let leg=j<0?3:6,arm=j<0?9:11
+  loft(leg,0,[[.061,.074,.084],[0,.11,.121],[-.14,.108,.112],[-.31,.093,.097],[-.386,.087,.09,0,leg,.42,.024],[-.038,.083,.086,0,leg+1],[-.14,.085,.087,.013,leg+1],[-.298,.061,.066,0,leg+1],[-.33,.073,.075,0,leg+1],[-.392,.059,.067,0,leg+1]],pants)
+  loft(leg+2,0,[[.101,.071,.077],[.013,.081,.095],[-.045,.086,.15,-.046],[-.082,.086,.157,-.056],[-.105,.089,.155,-.056,leg+2,0,0,0x171718],[-.112,0,0]],0x493a2f)
+  if(!far){patch(leg,.094*j,0,-.19,.055,.139,.145,0x454d48);patch(leg,.097*j,0,-.128,.059,.151,.038,0x576057)}
+  let sleeve=sick&&j>0?skin:k
+  loft(arm,0,[[.103,0,0],[.074,.075,.073],[.018,.103,.11],[-.063,.096,.101],[-.198,.083,.079],[-.27,.077,.075,0,arm,.45,.025],[-.032,.079,.083,0,arm+1,0,0,sleeve],[-.127,.072,.071,0,arm+1,0,0,sleeve],[-.235,.052,.054,0,arm+1,0,0,sleeve],[-.26,.059,.062,0,arm+1,0,0,dark],[-.292,.046,.051,0,arm+1,0,0,dark]],k)
+  loft(arm+1,0,[[-.272,.041,.042],[-.316,.054,.065],[-.37,.047,.045],[-.39,0,0]],hero?0x382d26:skin)
+  if(sick&&!far){
+   for(let i=0;i<6;i++)patch(1,j*(.04+.026*(i%4)),-.177,.202-i*.031,.024+i*.007,.012,.045,0x512421)
+   patch(arm+1,0,-.071,-.102,.068,.02,.12,0x492421)
+  }
+ }
+ if(hero){
+  if(worn('Feet'))for(const leg of [3,6])patch(leg+1,0,0,-.31,.165,.185,.21,worn('Feet').type==='rubberBoots'?0x263b35:0x5a3a27)
+  if(!g?.free||worn('Back')){
+  // Canvas pack, roll, webbing, straps, carabiners, seams and stitched county cross.
+  loft(1,0,[[-.111,0,0,.21],[-.09,.17,.095,.215],[.165,.193,.112,.216],[.272,.156,.095,.217],[.29,0,0,.206]],0x465047)
+  patch(1,0,.317,.058,.264,.073,.171,0x64674b)
+  patch(1,0,.359,.118,.276,.028,.05,0x777454)
+  patch(1,0,.371,.027,.091,.01,.026,0xd8c6a0)
+  patch(1,0,.372,.027,.026,.01,.09,0xd8c6a0)
+  patch(1,0,.244,.243,.413,.174,.116,0x6a543e)
+  for(let j of [-1,1]){
+   patch(1,.139*j,.005,.151,.05,.313,.203,0x39362d)
+   patch(1,.139*j,.256,.245,.032,.19,.127,dark)
+   patch(1,.139*j,.335,.048,.025,.021,.216,0x2c3029)
+   patch(1,.139*j,.347,.15,.037,.017,.036,0xa89973)
+   patch(1,j*.19,.216,.01,.066,.124,.147,0x515747)
+  }
+  if(worn('Back')?.type==='frame')for(const j of [-1,1])patch(1,j*.184,.305,.064,.035,.04,.57,0x939791)
+  if(worn('Back')?.type==='daypack')patch(1,0,.371,.09,.28,.026,.084,0xb15b34)
+  }
+  if(worn('Head'))loft(2,0,[[.165,.133,.157],[.245,.141,.158],[.32,.11,.126],[.37,0,0]],0x953921)
+  else loft(2,0,[[.182,.125,.148],[.208,.13,.151],[.254,.126,.14],[.298,.096,.1],[.32,0,0]],0x394142)
+  patch(2,0,-.153,.203,.216,.151,.018,0x232e30)
+  patch(2,0,.145,.202,.097,.015,.024,0x181d20)
+ }else if(k===0x99a2ce)loft(2,0,[[.03,.064,.066,.141],[.15,.102,.092,.135],[.192,0,0,.13]],0x3e2c20)
+ return {points,indices,verts:new Float32Array(points.length*3)}
+}
+function clipPose(frames,phase){
+ const f=((phase%1+1)%1)*frames.length,i=Math.floor(f),v=f-i
+ return frames[i].map((x,j)=>x+(frames[(i+1)%frames.length][j]-x)*v)
+}
+// An original Animated Zombie Pack action, independent of the UAL walk cycle.
+// Apply only in calm stationary patrol pauses and never drive gameplay state.
+function zombieIdleSample(foe,time,blend,run,wind,charge,load,recoil,stumble){
+ if(!foe?.hp||foe.moving||foe.alert||foe.checking||foe.visiblePlayer||foe.react||foe.wait||
+    wind||charge||load||recoil||stumble||blend>=.20||run>=.15)return null
+ const amount=ease(1-blend/.20)*ease(1-run/.15)
+ return clipPose(ABSENTZombieIdle.frames,time/ABSENTZombieIdle.duration+(foe.id||0)*.217).map(v=>v*amount)
+}
+function poseRig(hero,foe,m,x,angle,localStride,animation){
+ const time=g.t,run=hero?g.jog||0:foe?.paceBlend||0,wind=foe?.wind||0,charge=foe?.charge||0
+ // Keep the loaded pose across the wind-up boundary, then ease the arms
+ // and shoulders back from wherever contact interrupted the rush.
+ const loading=wind?ease(([.44,.34,.57,.48][foe.id]-wind)/.19):0
+ const drive=charge?ease((.19-charge)/.09):(foe?.follow||0)
+ const load=charge?1-drive:loading+(foe?.uncoil||0)
+ const recoil=(foe?.recoil||0)/.22,low=hero?g.low||0:0,roll=hero?Math.sin(Math.PI*g.evade/.27):0
+ const blend=hero?g.blend||0:foe?foe.blend||0:Number(m)||0
+ const t=hero?g.stride||0:foe?(foe.motion||0)+foe.id:localStride??(time*4.9+x)
+ const reachTime=g.counter?.15:.095
+ const hit=hero?ease(Math.min((reachTime+.245-g.swing)/reachTime,g.swing/.245)):0,hand=hero&&readyWeapon()?1:g.chain%2?1:-1
+ const castAge=hero&&g.stone&&!g.swing&&!g.brace&&!g.evade?time-g.stone.start:2
+ const castBack=ease((castAge+.16)/.09)*ease(-castAge/.09)
+ const releaseArm=ease((castAge+.075)/.095)*ease((.33-castAge)/.31)
+ const search=hero&&scouting?clamp01((time-scouting.start)/scouting.seconds):0
+ const reach=ease(search*4)*ease((1-search)*5)
+ const heavy=hero&&g.counter?hit:0
+ const stumble=foe?.exposed>time?Math.sin(Math.PI*clamp01((foe.exposed-time)/.59)):0
+ const idle=zombieIdleSample(foe,time,blend,run,wind,charge,load,recoil,stumble)
+ const shovePose=hero?ease(Math.min((.38-(g.brace||0))/.11,(g.brace||0)/.27)):0
+ const gait=hero?angleGap(g.travelAngle??angle,angle):foe?angleGap(foe.stepAngle??angle,angle):0
+ const strafe=Math.sin(gait),travel=Math.cos(gait)
+ const pend=Math.sin(t)*blend,stagger=hero?g.wound||0:0,limp=hero&&(g.hp===1||hurtPart('leg'))
+ let lean=(foe?.id===1?.42:foe?.id===2?.12:foe?.id===3?.34:foe?.hp?.23:.04)+low*.44+roll*.41+run*.28+hit*.24+shovePose*.33-recoil*.5-stagger*.4
+ if(foe)lean+=.4*drive-.23*load-.25*run
+ lean+=.26*stumble+.12*heavy+.46*reach+(idle?.[0]||0)
+ const lateral=hero&&g.dash?g.dash[0]*Math.cos(angle)-g.dash[1]*Math.sin(angle):0
+ const forward=hero&&g.dash?-g.dash[0]*Math.sin(angle)-g.dash[1]*Math.cos(angle):0
+ let side=foe?.hp?.11*Math.sin(t*.5+foe.id):pend*.036+lateral*roll*.24-strafe*blend*.082
+ if(idle)side+=idle[1]
+ if(hero){
+  // Load the outside leg, then let the shoulders settle over it on landing.
+  const landing=ease(1-Math.abs((g.evade||0)-.065)/.065)
+  side-=lateral*landing*.21
+  lean+=forward*roll*.15
+ }
+ let h=.912-.16*reach-.025*blend*Math.cos(2*t)-low*.305-.265*roll-.11*recoil-.08*stagger-.18*stumble-.05*heavy+(limp?Math.min(0,pend)*.08:0)+Math.sin(time*2.6+x)*.005
+ if(foe)h-=.105*load+.06*drive+.035*blend
+ let hip=rotateJoint([.032*pend,.063*load-.081*drive,h],pend*.115+strafe*blend*.19,0,side*.18)
+ let spine=rotateJoint(atBone(hip,0,-lean*.088,.195),-.18*pend+(.54*hit+.16*heavy)*hand+.38*releaseArm-.33*castBack+(idle?.[4]||0),lean,side)
+ let look=hero&&third?Math.max(-.56,Math.min(.56,angleGap(yaw,angle))):.13*Math.sin(time*.93+x)
+ if(foe?.visiblePlayer&&!wind&&!charge){
+  const toward=Math.atan2(foe.p[0]-g.p[0],foe.p[1]-g.p[1])
+  look=Math.max(-.56,Math.min(.56,angleGap(toward,angle)))
+ }
+ if(foe?.checking){
+  const to=foe.search||foe.seen
+  look=foe.moving||foe.react>0?Math.max(-.63,Math.min(.63,angleGap(Math.atan2(foe.p[0]-to[0],foe.p[1]-to[1]),angle))):.54*Math.sin(time*3.25+foe.id)
+ }
+ let skull=rotateJoint(atBone(spine,0,-.018,.293),look,lean*.48+Math.sin(time*2.7)*.035+(idle?.[2]||0),side+(foe?.hp?.13:0)+(idle?.[3]||0))
+ let bones=[hip,spine,skull]
+ for(let j of [-1,1]){
+  let leg=j<0?3:6,arm=j<0?9:11
+  let cycle=(t/(Math.PI*2)+(j<0?.5:0))%1,stance=.5-(foe?.21:.18)*run
+  let swing=cycle>stance?(cycle-stance)/(1-stance):0,step=blend*(cycle<=stance?cycle/stance-.5:.5-ease(swing))
+  let lift=blend*Math.sin(swing*Math.PI)*(.144+.125*run-.062*low)
+  let footZ=step*(foe?.64:.7+.02*run)
+  if(foe){
+   const lead=(foe.lead||1)*j
+   footZ-=lead*(.17*load+.105*drive)
+   lift*=foe.id===2&&j<0?.48:.88
+   // Retarget the CC0 zombie gait as a visual layer; combat timings,
+   // movement, collision and pursuit remain the original simulation.
+   if(!wind&&!charge&&!load&&!stumble&&!foe.recoil&&run<.55){
+    const [z,y]=clipPose(ABSENTArt.feet[j<0?0:1],t/(2*Math.PI))
+    const blendClip=.52*blend*(1-run)
+    footZ=footZ*(1-blendClip)+z*blendClip
+    lift=lift*(1-blendClip)+y*blendClip
+   }
+  }
+  const lead=j===hand?-1:1,plant=hero?Math.min(.215,(g.plant||0)*.4)*hit:0
+  const arc=hero&&g.evade?Math.sin((1-g.evade/.27)*Math.PI*2):0
+  // Reach into a punch with the opposite foot. Load one leg at a time during a dodge.
+  const leadSide=hero?g.dashLead||1:1
+  const phase=j*leadSide
+  const transfer=roll*phase*.23
+  const raised=Math.max(0,phase*arc)*.15
+  // Project planted steps onto the actual slide, including wall deflections.
+  let rail=Math.abs(strafe)*blend
+  // Stagger the rear foot so the ankles clear each other in a side shuffle.
+  const shuffle=footZ*strafe
+  let foot=[j*(.115+.079*rail)+transfer*lateral+shuffle*(j*shuffle<0?.42:.85),
+    footZ*travel+lead*plant-transfer*forward+j*.125*rail,.112+lift+raised]
+  let [thigh,shin,end]=solveChain(atBone(hip,.1*j,0,0),foot,[j*.19,-1,0],.437)
+  bones[leg]=thigh;bones[leg+1]=shin;bones[leg+2]=rotateJoint(end,-.07*j+.21*strafe*blend,-lift*1.1*travel)
+  let shoulder=atBone(spine,j*.222,0,.192)
+  let target=add3(shoulder,[j*.054,-step*.64-.082,-.55+.095*Math.abs(step)])
+  if(run){target[1]-=.19*run;target[2]+=(.185+step*.35)*run}
+  if(foe){
+   const ready=foe.reach??.28
+   const reach=ready+(.12-ready)*load+(1-ready)*drive
+   target[1]=shoulder[1]-.54*reach-step*(.29+.28*run)*(1-drive)
+   target[2]=shoulder[2]-.51+.49*reach+(j*.083+.055*Math.sin(t+2*j))*(1-drive)
+   target[0]+=j*(.025+.175*load+.15*stumble)
+   target[2]-=.26*stumble
+  }else if(hero){
+   let guard=clamp01((g.guard||0)+roll)
+   target=mix3(target,[j*.21,shoulder[1]-.31,shoulder[2]+.045],guard)
+   if(j===1&&castAge<.33){
+    target=mix3(target,[.31,shoulder[1]+.22,shoulder[2]+.32],castBack)
+    target=mix3(target,[.15,shoulder[1]-.52,shoulder[2]+.18],releaseArm)
+   }
+   if(reach)target=mix3(target,[.13*j+.061*Math.sin(13*search),shoulder[1]-.4,shoulder[2]-.29+j*.1*Math.sin(15*search)],reach)
+   if(shovePose)target=mix3(target,[j*.185,shoulder[1]-.59,shoulder[2]+.04],shovePose)
+   if(j===hand){
+    if(readyWeapon())target=mix3(target,[.32,shoulder[1]-.18,shoulder[2]-.25],.74)
+    target=mix3(target,[.061*j,shoulder[1]-.601,shoulder[2]+.039],hit)
+   }
+  }
+  if(!hero&&!foe&&animation==='water'){
+   const sampled=clipPose(ABSENTArt.watering[j<0?0:1],time*.53)
+   target=mix3(target,add3(shoulder,sampled),.82)
+  }
+  if(idle){const k=j<0?5:8;target[0]-=idle[k];target[1]+=idle[k+1];target[2]+=idle[k+2]}
+  let [upper,fore]=solveChain(shoulder,target,[j*.72,.42,-1],.296)
+  bones[arm]=upper;bones[arm+1]=fore
+ }
+ return bones
+}
+// Conservative bounds cover both the upright and reflected character.
+function visible(x,z,r){
+ const dx=x-cx,dz=z-cz,horiz=Math.abs(dx*co-dz*si)
+ if(!offset)return horiz<=cw*.5/scale+r
+ const depth=offset-(dx*si+dz*co)*ca+eyeY*sa
+ return depth+r>.1&&depth-r<61&&horiz<r+(depth+r)*cw*.5/scale
+}
+function lightBlend(base,sample,strength){
+ const scale=Math.max(...base)/Math.max(...sample)
+ return base.map((v,i)=>v*(1-strength)+sample[i]*scale*strength)
+}
+function lightColor(color,sample,strength){
+ const c=[color>>16&255,color>>8&255,color&255],rgb=lightBlend(c,sample,strength)
+ return rgb.reduce((n,v)=>n*256+Math.max(0,Math.min(255,Math.round(v))),0)
+}
+function countyLight(palette,minutes,shower,night){
+ const h=minutes%1440,daybreak=Math.max(0,1-Math.abs(h-365)/105)
+ let mist=palette.mist.slice(),sky=palette.sky.slice()
+ if(night>.45){mist=lightBlend(mist,ABSENTLightSamples.night,.18*night);sky=lightBlend(sky,ABSENTLightSamples.night,.22*night)}
+ if(daybreak){mist=lightBlend(mist,ABSENTLightSamples.dawn,.32*daybreak);sky=lightBlend(sky,ABSENTLightSamples.dawn,.35*daybreak)}
+ if(shower){mist=lightBlend(mist,ABSENTLightSamples.storm,.32*shower);sky=lightBlend(sky,ABSENTLightSamples.storm,.30*shower)}
+ return {mist,sky}
+}
+let garagePropsRequest=null,garagePropsRetryAt=0
+function ensureGarageProps(){
+ if(typeof ABSENTGarageProps!=='undefined')return true
+ if(!garagePropsRequest&&typeof document.createElement==='function'&&clock>=garagePropsRetryAt){
+  const script=document.createElement('script');script.src='vendor/garage-props-v1.js';garagePropsRequest=script
+  script.onload=()=>{garagePropsRequest=null;if(g?.free?.cellarSession?.annex){discardAnnexTile();stream()}}
+  script.onerror=()=>{garagePropsRequest=null;garagePropsRetryAt=clock+5;script.remove()};document.head.appendChild(script)
+ }
+ return false
+}
+function garageProp(name,x,z,y,size,angle=0){
+ if(!ensureGarageProps()){box(x,z,y,size*.55,size*.44,size*.35,0x595e54);return}
+ const data=ABSENTGarageProps[name],pts=ABSENTLib.modelVertices(data.v,x,z,y,size,angle)
+ for(const [i,j,k,c,tag=0] of data.f)tri(pts[i],pts[j],pts[k],c,.88,tag)
+}
+const garageShapeCache=new Map()
+function garageFitted(name,x,z,y,w,d,h,angle=0){
+ if(!ensureGarageProps()){box(x,z,y,w,d,h,0x646960);return}
+ const o=ABSENTGarageProps[name]
+ if(!garageShapeCache.has(name)){const bounds=[0,1,2].map(i=>{let lo=Infinity,hi=-Infinity;for(const p of o.v){lo=Math.min(lo,p[i]);hi=Math.max(hi,p[i])}return [lo,hi]});garageShapeCache.set(name,bounds)}
+ const bounds=garageShapeCache.get(name),a=Math.cos(angle),b=Math.sin(angle),pts=o.v.map(p=>{
+  const u=(p[0]-(bounds[0][0]+bounds[0][1])/2)*w/(bounds[0][1]-bounds[0][0]),v=(p[1]-(bounds[1][0]+bounds[1][1])/2)*d/(bounds[1][1]-bounds[1][0]),t=(p[2]-bounds[2][0])*h/(bounds[2][1]-bounds[2][0]);return [x+u*a-v*b,z+u*b+v*a,y+t]
+ });for(const [i,j,k,c,tag=0] of o.f)tri(pts[i],pts[j],pts[k],c,.88,tag)
+}
+let comfortRequest=null,comfortRetryAt=0
+function ensureComfort(){
+ if(typeof ABSENTComfort!=='undefined')return true
+ if(!comfortRequest&&typeof document.createElement==='function'&&clock>=comfortRetryAt){
+  const script=document.createElement('script');script.src='vendor/comfort-props-v1.js';comfortRequest=script
+  script.onload=()=>{comfortRequest=null};script.onerror=()=>{comfortRequest=null;comfortRetryAt=clock+5;script.remove()};document.head.appendChild(script)
+ }
+ return false
+}
+function comfortProp(name,x,z,y,size,angle=0){
+ if(!ensureComfort()){box(x,z,y,size*.48,size*.43,size*.34,0x585b55);return}
+ const d=ABSENTComfort[name],pts=ABSENTLib.modelVertices(d.v,x,z,y,size,angle)
+ for(const [i,j,k,c] of d.f)tri(pts[i],pts[j],pts[k],c,.88)
+}
+function comfortBed(x,z,y,dir){
+ const m=ABSENTComfort.old_bed_frame
+ const pts=m.v.map(([a,b,h])=>[x+a*(1.27/.452)*dir,z+b*(2.26/.998)*dir,y+h*(.98/.5986)])
+ for(const [i,j,k,c] of m.f)tri(pts[i],pts[j],pts[k],c,.88)
+}
+let storageRequest=null,storageRetryAt=0
+function ensureStorageModels(){
+ if(typeof ABSENTStorageModels!=='undefined')return true
+ if(!storageRequest&&typeof document.createElement==='function'&&clock>=storageRetryAt){
+  const script=document.createElement('script');script.src='vendor/storage-models-v1.js';storageRequest=script
+  script.onload=()=>{storageRequest=null};script.onerror=()=>{storageRequest=null;storageRetryAt=clock+5;script.remove()};document.head.appendChild(script)
+ }
+ return false
+}
+function storageProp(kind,x,z,y,size){
+ if(!ensureStorageModels()){box(x,z,y,size*.7,size*.58,size*.28,kind==='storageCrate'?0x57685f:0x9e7853);return}
+ const model=ABSENTStorageModels[kind==='storageCrate'?'plastic_crate_01':'cardboard_box_01'],pts=ABSENTLib.modelVertices(model.v,x,z,y,size,0)
+ for(const [i,j,k,c] of model.f)tri(pts[i],pts[j],pts[k],c,.9)
+}
+let gardenRequest=null,gardenRetryAt=0
+function ensureGardenProps(){
+ if(typeof ABSENTGardenProps!=='undefined')return true
+ if(!gardenRequest&&typeof document.createElement==='function'&&clock>=gardenRetryAt){
+  const script=document.createElement('script');script.src='vendor/garden-props-v1.js';gardenRequest=script
+  script.onload=()=>{gardenRequest=null}
+  script.onerror=()=>{gardenRequest=null;gardenRetryAt=clock+5;script.remove()}
+  document.head.appendChild(script)
+ }
+ return false
+}
+function gardenProp(name,x,z,y,size,angle=0,light=null){
+ if(!ensureGardenProps()){box(x,z,y,size*.46,size*.4,size*.35,0x6d715f);return}
+ const data=ABSENTGardenProps[name],pts=ABSENTLib.modelVertices(data.v,x,z,y,size,angle)
+ for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],light?lightColor(c,light,.24):c,.88)
+}
+let mechanicsRequest=null,mechanicsRetryAt=0
+function ensureMechanics(){
+ if(typeof ABSENTMechanics!=='undefined')return true
+ if(!mechanicsRequest&&typeof document.createElement==='function'&&clock>=mechanicsRetryAt){
+  const script=document.createElement('script');script.src='vendor/mechanics-v1.js';mechanicsRequest=script
+  script.onload=()=>{mechanicsRequest=null}
+  script.onerror=()=>{mechanicsRequest=null;mechanicsRetryAt=clock+5;script.remove()}
+  document.head.appendChild(script)
+ }
+ return false
+}
+function mechanicProp(name,x,z,y,size,angle=0,light=null){
+ if(!ensureMechanics()){box(x,z,y,size*.57,size*.45,size*.32,0x696457);return}
+ const data=ABSENTMechanics[name],pts=ABSENTLib.modelVertices(data.v,x,z,y,size,angle)
+ for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],light?lightColor(c,light,.23):c,.89)
+}
+let wildlifeRequest=null,wildlifeRetryAt=0
+function ensureWildlife(){
+ if(typeof ABSENTWildlife!=='undefined')return true
+ if(!wildlifeRequest&&typeof document.createElement==='function'&&clock>=wildlifeRetryAt){
+  const script=document.createElement('script');script.src='vendor/wildlife-v1.js'
+  wildlifeRequest=script
+  script.onload=()=>{wildlifeRequest=null;warmWildlifeFrames()}
+  script.onerror=()=>{wildlifeRequest=null;wildlifeRetryAt=clock+5;script.remove()}
+  document.head.appendChild(script)
+ }
+ return false
+}
+const wildlifeFrames={}
+function warmWildlifeFrames(){
+ if(typeof ABSENTWildlife!=='undefined'&&typeof Worker==='function')
+  ABSENTWildlifeClient.prepare(ABSENTWildlife,(name,frames)=>{if(!wildlifeFrames[name])wildlifeFrames[name]=frames})
+}
+
+function wildlifePose(name,t){
+ const data=ABSENTWildlife[name],m=data.motion
+ if(typeof atob!=='function')return data.model.v
+ if(!wildlifeFrames[name]){
+  const bytes=Uint8Array.from(atob(m.framesB64),c=>c.charCodeAt(0)),view=new DataView(bytes.buffer)
+  wildlifeFrames[name]=Int16Array.from({length:bytes.length/2},(_,i)=>view.getInt16(i*2,true))
+ }
+ const f=wildlifeFrames[name],step=m.vertices*3,u=((t/m.period)%1+1)%1*m.count,i=Math.floor(u),j=(i+1)%m.count,w=u-i
+ return data.model.v.map((_,v)=>[0,1,2].map(k=>(f[i*step+3*v+k]*(1-w)+f[j*step+3*v+k]*w)*m.scale))
+}
+function wildlifeModel(name,x,z,y,size,angle,t,still=false){
+ const data=ABSENTWildlife[name].model,p=ABSENTLib.modelVertices(still?data.v:wildlifePose(name,t),x,z,y,size,angle)
+ for(const [i,j,k,c] of data.f)tri(p[i],p[j],p[k],c)
+}
+// Deer simulation is transient and keyed to the current world/day. The
+// existing deerFled/deerSeen fields remain the sole persistent wildlife ledger.
+let deerLocal=null
+function deerPatrolPoint(o=here()){
+ const u=g.t*.22
+ return [o.x+5.6+Math.sin(u)*1.15,o.z+3.6+Math.cos(u)*1.15]
+}
+function liveDeerLocal(o=here()){
+ const a=deerLocal
+ return a&&g?.free&&o.site===1&&a.owner===g&&a.day===dayNumber()&&Math.abs(g.free.minutes-a.minutes)<2?a:null
+}
+function deerPosition(o=here()){
+ return liveDeerLocal(o)?.state.p.slice()||deerPatrolPoint(o)
+}
+function wildlifeModels(){
+ if(!g?.free)return
+ const o=here()
+ if((o.site!==1&&o.site!==8)||!ensureWildlife())return
+ const local=liveDeerLocal(o)
+ if(o.site===1&&(g.free.deerFled!==dayNumber()||local?.flightUntil>g.t)){
+  const p=deerPosition(o),pose=local?.state
+  if(dist(g.p,p)<16&&clear(...p)&&visible(...p,2))wildlifeModel('deer',p[0],p[1],.05,1.75,pose?.angle??g.t*.22+Math.PI/2,pose?.phase??g.t*.6,pose?.mode==='watch')
+ }
+ if(o.site===8&&fishingLeft()>0){
+  const x=o.x+3.8+Math.sin(g.t*.65)*.8,z=o.z+3.15+Math.cos(g.t*.65)*.35
+  if(dist(g.p,[x,z])<12&&visible(x,z,1))wildlifeModel('fish',x,z,.095,.38,g.t*.65+Math.PI/2,g.t)
+ }
+}
+function wildlifeStep(dt=1/60){
+ if(!g?.free||here().site!==1){deerLocal=null;return}
+ const o=here(),day=dayNumber(),target=deerPatrolPoint(o)
+ let local=liveDeerLocal(o)
+ if(g.free.deerFled===day&&!(local?.flightUntil>g.t)){deerLocal=null;return}
+ // A legacy patrol point can initially fall inside a tree. Prefer a nearby
+ // clear spawn, and recover only before the animal has entered flight.
+ if(local&&!(local.flightUntil>g.t)&&!clear(...local.state.p)&&clear(...target))local=null
+ // Keep the legacy patrol point when far from the player; initialize the
+ // steering and behaviour tree only for an encountered deer.
+ if(!local){
+  if(dist(g.p,target)>20){deerLocal=null;return}
+  const origin=[target,...[[.55,0],[-.55,0],[0,.55],[0,-.55]].map(([x,z])=>[target[0]+x,target[1]+z])].find(p=>clear(...p))||target
+  const ai=ABSENTLocalAI.createDeerController(origin,g.t*.22+Math.PI/2)
+  local=deerLocal={owner:g,day,minutes:g.free.minutes,ai,state:ai.snapshot(),flightUntil:0}
+ }
+ const p=local.state.p
+ const danger=dist(g.p,p)<8&&(g.noise>0||walking&&running())
+ local.state=local.ai.step({target,player:g.p,danger,escaping:local.flightUntil>g.t,dt,clear:(x,z)=>clear(x,z)})
+ local.minutes=g.free.minutes
+ if(local.state.mode==='flee'&&g.free.deerFled!==day){
+  local.flightUntil=g.t+1.2
+  // Immediate, exactly-once original ledger/log/save; the subsequent
+  // short visible escape is visual only, never an extra encounter.
+  g.free.deerFled=day
+  fieldLog('The deer heard you and fled from the orchard.');save()
+ }
+}
+function person([x,z],k,m,walker=false,angle=0,hero=false,stun=0,foe=null,localStride,animation){
+ let distTo=dist([x,z],g.p)
+ if(!hero&&(distTo>24||!visible(x,z,2.5)))return
+ if(hero&&worn('Torso'))k=0x587674
+ const outfit=hero&&g.free?[worn('Back')?.type,!!worn('Head'),worn('Feet')?.type].join(':'):''
+ const far=distTo>8,id=foe?.id||0,key=[k,hero,walker,id,far,outfit].join('/')
+ if(!bodies.has(key))bodies.set(key,costume(k,hero,walker,id,far))
+ const {points,indices,verts}=bodies.get(key),bones=poseRig(hero,foe,m,x,angle,localStride,animation)
+ const ca=Math.cos(angle),sa=Math.sin(angle),floor=sites.some(([a,b])=>Math.abs(a-x)<3&&Math.abs(b-z)<3)?.202:.14
+ let drop=foe&&!foe.hp?ease(1-(foe.fall||0)/.51):0
+ const co=Math.cos(drop*Math.PI/2),si=Math.sin(drop*Math.PI/2)
+ for(let i=0;i<points.length;i++){
+  let [b,u,w,h,t,dz]=points[i],A=bones[b],B=bones[b+1]
+  let p=A[0][0]+A[1][0]*u+A[2][0]*w+A[3][0]*h
+  let q=A[0][1]+A[1][1]*u+A[2][1]*w+A[3][1]*h
+  let r=A[0][2]+A[1][2]*u+A[2][2]*w+A[3][2]*h
+  if(t){
+   p+=t*(B[0][0]+B[1][0]*u+B[2][0]*w+B[3][0]*dz-p)
+   q+=t*(B[0][1]+B[1][1]*u+B[2][1]*w+B[3][1]*dz-q)
+   r+=t*(B[0][2]+B[1][2]*u+B[2][2]*w+B[3][2]*dz-r)
+  }
+  const depth=q*co+r*si
+  verts[i*3]=x+p*ca+depth*sa;verts[i*3+1]=z-p*sa+depth*ca
+  verts[i*3+2]=floor+Math.max(.003,r*co-q*si+.207*drop)
+ }
+ for(let i of indices){
+  let p=points[i],n=i*3
+  v.push(verts[n],verts[n+1],verts[n+2],p[6],p[7],p[8])
+ }
+ if(hero&&g.free)rigTool(bones,x,z,angle,floor)
+}
+function penny(x,z,angle,m){
+ const start=v.length,k=0xb56b38,white=0xe2ceb1
+ oval(0,0,.48,.168,.385,.195,k)
+ oval(0,-.2,.55,.148,.14,.196,white)
+ oval(0,-.33,.736,.146,.149,.151,k)
+ oval(0,-.469,.698,.099,.121,.074,white)
+ oval(0,-.57,.71,.05,.04,.039,0x211e17)
+ cylinder(0,-.266,.596,.166,.066,0x208ab9)
+ for(let j of [-1,1]){
+  oval(.122*j,-.3,.74,.066,.083,.139,0x5f3525)
+  oval(.072*j,-.46,.767,.022,.023,.024,0x251d1a)
+  for(let a of [-1,1]){
+   let stride=m?Math.sin(clock*11)*j*a*.13:0
+   limb([j*.1,a*.223,.45],[j*.11,a*.238+stride,.043],.071,.037,k)
+   oval(j*.11,a*.238+stride-.035,.04,.06,.082,.042,white)
+  }}
+ limb([0,.28,.49],[.13*Math.sin(clock*6),.568,.652],.056,.024,k)
+ turnMesh(start,x,z,angle,.166)
+}
+function glow(x,y,r,color){let a=c.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,color);a.addColorStop(1,'transparent');c.fillStyle=a;c.fillRect(x-r,y-r,r*2,r*2)}
+function text(s,x,y,size,col='#fff2d5'){c.fillStyle=col;c.font='bold '+size+'px monospace';c.textAlign='center';c.fillText(s,x,y)}
+let dynamic=gl.createBuffer(),last=performance.now()
+let staging=new Float32Array(196608)
+let gaitAngle=0,followDistance=0
+// Limit the fade to the part of the player blocking a close attacker.
+// Recompute from projection so shoulder changes and zoom require no camera motion.
+function threatOverlap(){
+ if(!third||!offset||mode!=='play')return null
+ const [hx,hy,hs]=project(...g.p,1.43)
+ let best=null,score=0
+ for(const f of g.foes){
+  if(!f.hp||!(f.visiblePlayer||f.wind||f.charge||f.follow))continue
+  const dx=f.p[0]-g.p[0],dz=f.p[1]-g.p[1],forward=-(dx*si+dz*co)
+  if(forward<.35||forward>5.5)continue
+  const [x,y,r]=project(...f.p,1.38-.19*(f.follow||0))
+  if(!r)continue
+  const overlap=1-ease((Math.abs(x-hx)-.14*hs)/(.24*hs+.34*r))
+  const amount=.84*overlap*(1-ease((forward-3.1)/2.4))*(1-ease((Math.abs(y-hy)-.33*hs)/(.37*hs+.4*r)))
+  const rank=amount*(f.wind||f.charge?2:1)
+  if(rank<=score||!sight(g.p,f.p))continue
+  best={x,y,r,amount};score=rank
+ }
+ return best
+}
+// Only fade the part covering a nearby, visible interaction. An attacker
+// takes priority. Do not pan the camera or rotate movement or strike input.
+function interactionOverlap(){
+ if(!g.free||!third||!offset||mode!=='play')return null
+ const box=atBox()
+ const p=box?crate():juneClose()||(canTalk()?traveler():null)
+ if(!p)return null
+ const dx=p[0]-g.p[0],dz=p[1]-g.p[1],ahead=-(dx*si+dz*co)
+ if(ahead<=.08||!sight(g.p,p))return null
+ const [x,y,r]=project(...p,box?.79:1.43)
+ if(!r||x<0||x>cw||y<0||y>ch)return null
+ const [hx,hy,hs]=project(...g.p,1.12-.18*(g.low||0))
+ const across=1-ease((Math.abs(x-hx)-.12*hs)/(.2*hs+.27*r))
+ const vertical=1-ease((Math.abs(y-hy)-.38*hs)/(.32*hs))
+ const amount=.86*across*vertical*ease((ahead-.08)/.26)*(1-ease((dist(p,g.p)-1.95)/.4))
+ return amount>.015?{x,y,r,amount,box}:null
+}
+function viewOverlap(){return threatOverlap()||interactionOverlap()}
+// Continuous time keeps weather stable through reloads. The evening shower
+// coincides with the rain filter's existing 18:00 collection.
+let climateDay=-1,climateState=null
+function climateProfile(minutes){
+ const day=Math.max(0,Math.floor(minutes/1440))
+ if(climateDay!==day){const date=new Date(Date.UTC(2026,9,14+day)),m=ABSENTClimateData.months[date.getUTCMonth()];climateDay=day;climateState={m,month:date.getUTCMonth()+1,wet:hash(day+731,31)<m.wetDayRate}}
+ const {m,month,wet}=climateState,h=minutes%1440,t=m.meanC+(m.maxC-m.minC)*.5*Math.cos((h-900)*Math.PI/720)
+ return {month,temperature:t,wet,wetRate:m.wetDayRate}
+}
+function seasonalRain(minutes){
+ const raw=rainfall(minutes),profile=climateProfile(minutes)
+ return Math.max(0,Math.min(1,raw*(profile.wet?1.14:.86)))
+}
+function rainfall(minutes){
+ const h=minutes%1440
+ const evening=ease((h-940)/125)*(1-ease((h-1110)/134))
+ const overcast=.5+.5*Math.sin(minutes*.017+1.6*Math.sin(minutes*.006))
+ return .065+.49*overcast*overcast+.42*evening
+}
+const particleAtlas=typeof Image==='function'?new Image():null
+if(particleAtlas)particleAtlas.src='vendor/particle-atlas.png'
+function particleReady(){return !!(particleAtlas?.complete&&particleAtlas.naturalWidth===128)}
+function rainLayer(amount,lean,near){
+ const n=Math.ceil(Math.min(cw,1500)*amount*(near?.16:.56)*quality)
+ const len=near?18:9,span=ch+len*2
+ c.strokeStyle=near?'#d8e8f041':'#c4d6e128'
+ c.lineWidth=near?1:.72;c.beginPath()
+ const drops=typeof ABSENTParticleECS!=='undefined'?ABSENTParticleECS.rain(amount,lean,near,cw,ch,quality,clock):null
+ for(let j=0;j<n;j++){
+  const e=drops?.ids[j],i=drops?drops.index[e]:j
+  const y=drops?drops.y[e]:(i*347.94+clock*((near?530:334)+i%9*17))%span-len
+  const x=drops?drops.x[e]:(i*143.7+y*lean+cw*2+(near?187:0))%cw
+  if(near&&particleReady()&&quality===1&&i%7===0){c.save();c.globalAlpha=.26;c.drawImage(particleAtlas,0,64,64,64,x-4,y,8,len);c.restore()}else{c.moveTo(x,y);c.lineTo(x+lean*len,y+len)}
+ }
+ c.stroke()
+}
+function frame(now){let dt=Math.max(0,Math.min(.115,(now-last)/1000));last=now;clock+=dt
+ let slices=Math.ceil(dt/.025)
+ for(let n=0;n<slices&&mode==='play';n++)update(dt/slices)
+updateFieldAudio()
+// Keep input timing and audio current even when a menu covers the scene.
+// A new panel, resize or resume always gets the very next frame.
+if(mode!=='play'&&now<paintAfter){requestAnimationFrame(frame);return}
+paintAfter=mode==='play'?0:now+(!g||mode==='story'?50:160)
+let home=!g,portrait=cw<650;
+
+sa=home?.39:.615;ca=Math.sqrt(1-sa*sa);scale=home?Math.min(cw/(portrait?12:19),ch/10.5):Math.min(cw/12,ch/10,78)*isoScale
+if(home){cx=-1.75;cz=-1;sa=portrait?.21:.13;ca=Math.sqrt(1-sa*sa)}else{cx=g.p[0]-.7;cz=g.p[1]-.7}
+let follow=third&&!home
+co=Math.cos(follow?yaw:Math.PI/4);si=Math.sin(follow?yaw:Math.PI/4);offset=0;eyeY=0
+if(home){
+  let angle=(portrait?.69:.99)+Math.sin(clock*.085)*.06
+  co=Math.cos(angle);si=Math.sin(angle);offset=4.3;eyeY=portrait?1.78:1.48;scale=Math.min(ch*.91,cw*1.21)
+ }
+ if(follow){
+ let shift=shoulder*Math.min(.62,cw/ch*.6)*Math.min(boom/4,1)
+ cx=g.p[0]+co*shift;cz=g.p[1]-si*shift;sa=Math.sin(pitch);ca=Math.cos(pitch);eyeY=1.32-.23*(g.low||0)
+ offset=boom;scale=Math.min(ch*.89,cw*1.04)
+ for(let r=.65;r<boom;r+=.1){
+  let x=cx+si*r*ca,z=cz+co*r*ca
+  if(sites.some(([a,b])=>Math.max(Math.abs(a-x),Math.abs(b-z))<3.22&&Math.max(Math.abs(a-cx),Math.abs(b-cz))>3.3)){offset=Math.max(2.3,r-.1);break}
+ }
+ // Retract at once near walls and ease back out after corners.
+ if(followDistance>0&&offset>followDistance)offset=followDistance+(offset-followDistance)*(1-Math.exp(-dt*8))
+ followDistance=offset
+}
+stream();gl.uniform4f(loc('eye'),co,si,eyeY,offset);gl.uniform1f(loc('phase'),clock)
+gl.uniform4f(cam,cx,cz,2*scale/cw,2*scale/ch);gl.uniform2f(tilt,ca,sa);gl.uniform2f(loc('pixels'),W.width,W.height);gl.uniform2f(loc('hero'),...(g?g.p:[99,99]))
+for(let j=0;j<4;j++){
+ const f=g?.foes?.[j]
+ gl.uniform2f(loc('feet['+j+']'),...(f?f.p:[-9999,-9999]))
+}
+let night=g?.free?fieldDusk(g.free.minutes):g?.night?1:home?.64:0
+if(g?.free?.cellarSession)night=.88
+else if(g?.free&&night>.58){const moon=moonField(dayNumber());night*=1-.085*moon.fraction}
+const shower=home?.53:g.free?.cellarSession?0:g.free?seasonalRain(g.free.minutes):g.night?.23:g.rest?.12:g.stage>=1&&g.stage<3?1:.35
+gl.uniform1f(loc('shower'),shower);gl.uniform1f(loc('atmosphereQuality'),quality===1?1:0);gl.uniform1f(loc('polyAtlasReady'),polyAtlasReady?1:0);gl.uniform1f(loc('fenceMaskReady'),fenceMaskReady?1:0)
+gl.uniform1f(loc('dusk'),night)
+ const season=g?.free?countyLight(seasonForDay(dayNumber()),g.free.minutes,shower,night):ABSENTRenderPolish.palette.autumn
+ gl.uniform3f(loc('seasonMist'),...season.mist);gl.uniform3f(loc('seasonSky'),...season.sky);gl.uniform1f(loc('seasonAmount'),g?.free?1:0)
+gl.uniform1f(loc('porch'),g?.free&&porchOn(g.free)?1:0)
+gl.clearColor(.44-night*.17,.54-night*.25,.555-night*.165,1)
+let reflect=reflectOK&&quality===1&&offset>0
+function backdrop(m){
+ gl.uniform1f(loc('mirror'),m);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+ if(offset){gl.uniform1f(loc('scenery'),3);draw(heavens)}
+ // The southern tree line projects over Fir Street in isometric view.
+ // Give it the same foreground cutaway as the surrounding county canopy.
+ gl.uniform1f(loc('scenery'),g?.free&&cx< -15&&cz>1?2:1)
+ if(Math.abs(cx)<90&&Math.abs(cz)<90){drawLand(m);if(!g?.free)draw(oldGrove)}
+ gl.uniform1f(loc('scenery'),2)
+ for(let tile of cells.values())if(Math.abs(tile.i*64-cx)<82&&Math.abs(tile.j*64-cz)<82&&visible(tile.i*64,tile.j*64,51))draw(tile.model)
+ gl.uniform1f(loc('scenery'),0)
+ drawFir()
+}
+
+let roof=sites.map(([x,z],i)=>{
+ let hide=!home&&(follow?Math.max(Math.abs(x-cx),Math.abs(z-cz))<3.63||Math.max(Math.abs(x-cx-si*offset*ca),Math.abs(z-cz-co*offset*ca))<3.6:(Math.abs(x-cx)<4.7&&Math.abs(z-cz)<4.7||Math.abs((x-cx)-(z-cz))<6.3&&x+z-cx-cz>0&&x+z-cx-cz<8.7))
+ return !hide})
+let count=0,heroCount=0;if(!home){person(g.p,paint[g.coat],walking&&mode=='play',false,gaitAngle,true);heroCount=v.length/6;actors();groundModels();wildlifeModels();if(g.camp)box(-8,-9.94,1.42,.65,.44,.4,g.camp=='Clinic'?0xe55949:0x77a49b);if(g.power)box(-8,-10,2.1,3,.1,.18,0xffc16e)
+if(g.dog){let d=g.dog;penny(...d,Math.atan2(d[0]-g.p[0],d[1]-g.p[1]),dist(g.p,d)>1.45)}
+else penny(18,4.98,.25,false)
+if(g.result&&g.result!=='line')for(let j=0;j<6;j++)box(15+j*2.4,3.27,.16,.51,.23,.12,0xffdf85)
+if(!roof[0]&&g.camp){
+ for(let j=0;j<3;j++)box(-9+j*.43,-10,1.24,.37,.33,.24,g.camp==='Clinic'?0xe9dfd2:0xb6844a)
+}
+gl.bindBuffer(gl.ARRAY_BUFFER,dynamic);if(v.length>staging.length)staging=new Float32Array(v.length*2)
+ staging.set(v)
+ gl.bufferData(gl.ARRAY_BUFFER,staging.subarray(0,v.length),gl.DYNAMIC_DRAW);count=v.length/6;v.length=0}
+function characters(mainView=false){
+ if(!count)return
+ const mask=mainView&&viewOverlap()
+ gl.uniform1f(loc('scenery'),-1)
+ if(!mask)draw({b:dynamic,n:count})
+ else{
+  // The nearest layer alone should blend. Otherwise the back of the pack
+  // and the jacket underneath it still obscure the threat.
+  draw({b:dynamic,first:heroCount,n:count-heroCount})
+  gl.colorMask(false,false,false,false)
+  gl.drawArrays(gl.TRIANGLES,0,heroCount)
+  gl.colorMask(true,true,true,true)
+  gl.uniform4f(loc('sightline'),mask.x*ratio,(ch-mask.y)*ratio,.67*mask.r*ratio,mask.amount)
+  gl.uniform1f(loc('scenery'),mask.box?-3:-2)
+  gl.enable(gl.BLEND)
+  gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
+  gl.drawArrays(gl.TRIANGLES,0,heroCount)
+  gl.disable(gl.BLEND)
+ }
+ gl.uniform1f(loc('scenery'),0)
+}
+if(reflect){
+ gl.bindFramebuffer(gl.FRAMEBUFFER,target);gl.viewport(0,0,rw,rh)
+ gl.bindTexture(gl.TEXTURE_2D,blank);backdrop(1)
+ buildings.forEach((o,i)=>{if(roof[i])draw(o)});characters()
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W.width,W.height)
+}
+const aa=ensureFXAA();fxaaActive=!!aa
+if(aa){gl.bindFramebuffer(gl.FRAMEBUFFER,aa.target);gl.viewport(0,0,W.width,W.height)}
+gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,reflect?glass:blank)
+gl.uniform1f(loc('wet'),reflect?1:0)
+backdrop(0);buildings.forEach((o,i)=>{if(roof[i])draw(o)});characters(true)
+if(aa){finishFXAA(aa);gl.bindTexture(gl.TEXTURE_2D,reflect?glass:blank)}
+
+c.clearRect(0,0,cw,ch)
+for(let [x,z,h] of lights){let [a,b,r]=project(x,z,h);if(r&&r<420)glow(a,b,r*.89,'#ffd38985')}
+if(follow||home){
+ let sky=c.createLinearGradient(0,0,0,ch*.33)
+ sky.addColorStop(0,'#1a354665');sky.addColorStop(1,'#a0b7b400')
+ c.fillStyle=sky;c.fillRect(0,0,cw,ch*.33)
+}
+if(g?.escape){
+ for(const x of [-8.89,-7.11]){
+  const [a,b,r]=project(x,-4.55,2.02)
+  if(r>0&&r<380&&g.p[1]>-4.7)glow(a,b,r*.61,'rgba(255,190,73,.49)')
+ }
+}
+if(g?.night){
+ let blink=.5+.5*Math.sin(clock*4)
+ let [a,b,r]=project(26,5.38,1.58);if(r>0&&r<370)glow(a,b,r*.4,'rgba(255,75,31,'+(.33+.28*blink)+')')
+}
+if(!home&&mode=='play'){if(path.length){c.fillStyle='#ffda96';for(let i=0;i<path.length;i+=2){let [x,y]=project(...path[i],.32);if(x>=0&&y>=0){c.beginPath();c.arc(x,y,3.5,0,Math.PI*2);c.fill()}}}
+let i=goal(),mark=g.infiltrate?[8,-5.9,'CLINIC']:g.escape?[-8,-5.9,'DINER']:g.pin!=null?districts[g.pin]:g.free?bagRoute():dist(g.p,[0,0])>38?[...crate(),g.found[here().key]?'CACHE ✓':'CACHE']:points[i]
+ if(g.pin!=null&&dist(g.p,mark)<4)g.pin=null
+ if(g.free?.bearing!=null&&mark&&dist(g.p,mark)<2.1)delete g.free.bearing
+ if(mark&&!g.free?.cellarSession&&(!g.drill||g.escape||g.infiltrate)){
+ let [x,z,n]=mark,dx=x-g.p[0],dz=z+(mark===points[i]&&i<4?3:0)-g.p[1],ang=Math.atan2(dx*co-dz*si,-dx*si-dz*co)
+ let u=cw*.5,w=ch<500?124:Math.max(132,Math.min(154,ch*.18))
+ c.fillStyle='#112021ed';c.fillRect(u-82,w-18,164,28);c.save();c.translate(u-53,w-4);c.rotate(ang);text('↑',0,6,20,'#ffbd82');c.restore();text(n+' '+Math.round(Math.hypot(dx,dz))+'m',u+7,w,13,'#ffc385')
+}
+if(g.wound>0){c.strokeStyle='rgba(192,39,22,'+g.wound+')';c.lineWidth=38;c.strokeRect(0,0,cw,ch)}
+}
+let indoors=g&&(g.free?.cellarSession||firInside(g.p)||sites.some(s=>Math.abs(s[0]-g.p[0])<2.84&&Math.abs(s[1]-g.p[1])<2.84))
+const rain=indoors?0:shower
+if(wind)wind.gain.value=(voiceHowl?.playing()||linePlayer&&!linePlayer.paused)?.012:.025+rain*.05
+if(!home&&g?.free&&walking&&running()&&rain<.25&&particleReady()&&quality===1){const [px,py,r]=project(...g.p,.10);if(r>0){c.save();c.globalAlpha=.18;c.drawImage(particleAtlas,64,0,64,64,px-13,py-8,26,16);c.restore()}}
+if(rain){
+ const lean=-(.175+.079*Math.sin(clock*.77)+.045*Math.sin(clock*1.8))*(co-.45*si)
+ rainLayer(rain,lean,false);rainLayer(rain,lean,true)
+}
+requestAnimationFrame(frame)}
+// Stream square 64 m cells around the camera. All locations use metres.
+const districts=[
+[0,0,'Four Corners','June marked the diner on every road atlas.'],
+[-512,256,'Orchard','Someone carved the names of six missing drivers into a crate.'],
+[768,-256,'Signal Hill','The tower still repeats a dispatch from tomorrow.'],
+[256,1024,'South Mill','Fresh boot prints lead out of the sawdust. None lead in.'],
+[-1536,-768,'Mercy Field','The last ambulance crew left a list of empty houses.'],
+[1536,768,'Ash Freight','Every delivery was signed for by the same dead man.'],
+[2048,-1792,'Nine Pines','Dad’s shift card has a second punch, six hours after the funeral.'],
+[-2048,1792,'Red Hollow','A woman on the radio wants to know if June still has the original tape.'],
+[-256,-2048,'Coldwater','A dog’s brass tag hangs from the dispatch mast. It reads PENNY.']]
+const cells=new Map()
+function hash(i,j){let a=Math.imul(i,73856093)^Math.imul(j,19349663);a=Math.imul(a^(a>>>16),2246822519);return ((a^(a>>>13))>>>0)/4294967296}
+function cellInfo(i,j){
+ let site=districts.findIndex(d=>d[0]===64*i&&d[1]===64*j),kind=site>0?site%4:Math.floor(hash(i,j)*4)
+ return {site,kind,x:i*64+(hash(j+42,i)>.5?10:-10),z:j*64+10,key:i+','+j}
+}
+// Faded enamel lettering. Columns run from the top down, one bit per row.
+// Merge adjacent painted pixels into strips on the existing shelter fascia.
+const stencil={
+ A:[126,9,9,9,126],B:[127,73,73,73,54],C:[62,65,65,65,34],D:[127,65,65,34,28],
+ E:[127,73,73,73,65],F:[127,9,9,9,1],G:[62,65,73,73,58],H:[127,8,8,8,127],
+ I:[65,65,127,65,65],L:[127,64,64,64,64],M:[127,2,12,2,127],N:[127,4,8,16,127],
+ O:[62,65,65,65,62],P:[127,9,9,9,6],R:[127,9,25,41,70],S:[38,73,73,73,50],
+ T:[1,1,127,1,1],U:[63,64,64,64,63],W:[63,64,56,64,63],Y:[3,4,120,4,3],' ':[]
+}
+const enamel=[0,0x8f3e2c,0x365865,0x744022,0x33685c,0x714733,0x344c3a,0x843835,0x324c67]
+function waypointPaint(x,z,site){
+ const label=districts[site][2].toUpperCase()
+ const w=label.length*.54+.49
+ const panel=(l,r,b,t,k,depth=.11)=>{
+  const at=(a,h)=>[x+a,z-2+depth,h]
+  quad(at(l,b),at(r,b),at(r,t),at(l,t),k)
+ }
+ box(x,z-2,3.33,w,.18,1.02,enamel[site])
+ for(const y of [3.39,4.26])panel(-w/2+.06,w/2-.06,y,y+.022,0xc8b998)
+ for(const edge of [-1,1]){
+  const a=edge*(w/2-.096)
+  for(const h of [3.52,4.12])panel(a-.03,a+.03,h,h+.06,0x36291f)
+ }
+ // Glyph geometry sampled offline from actual Barlow MSDF atlas.
+ const font=ABSENTSignArt,advance=[...label].reduce((n,c)=>n+(font.glyphs[c]?.a||0),0)
+ const em=Math.min(.95,(w-.45)/Math.max(advance,1)),u=em/font.size,baseline=3.53
+ let pen=-advance*em/2
+ for(const c of label){
+  const glyph=font.glyphs[c]
+  if(!glyph)continue
+  for(const [a,b,c,d] of glyph.r||[]){
+   const left=pen+glyph.x*em,top=baseline-glyph.y*em
+   panel(left+a*u,left+c*u,top-d*u,top-b*u,0xe4d4ae,.12)
+  }
+  pen+=glyph.a*em
+ }
+ for(let i=0;i<17;i++){
+  const a=(hash(site,i+377)-.5)*(w-.2),h=3.33+.98*hash(i+21,site)
+  panel(a,a+.025+.06*hash(i,site),h,h+.02,0x634334,.13)
+ }
+ // Old fittings remain bolted to the posts even after the last shift.
+ if(site===4){
+  box(x-3,z-2.86,1.51,.95,.085,1.12,0x2e594e)
+  box(x-3,z-2.80,1.7,.19,.04,.74,0xd3dbba)
+  box(x-3,z-2.80,1.97,.73,.04,.19,0xd3dbba)
+ }else if(site===5){
+  for(const n of [-3,3])for(let j=0;j<6;j++)
+   box(x+n,z-3,.35+j*.29,.18,.18,.15,0xd79b3a)
+ }else if(site===6){
+  const at=(i,r,d=0)=>[x-3+r*Math.sin(i),z-2.76+d,2.29+r*Math.cos(i)]
+  for(let i=0;i<12;i++){
+   const a=i*Math.PI/6
+   tri(at(0,0),at(a,.49),at(a+Math.PI/6,.49),0xc8c0a2)
+   beam(at(a,.37,.018),at(a,.44,.018),.022,0x232323)
+  }
+  box(x-3,z-2.9,1.84,.91,.2,.91,0x392f27)
+  beam([x-3,z-2.72,2.29],[x-2.81,z-2.72,2.51],.026,0x251b1a)
+  beam([x-3,z-2.72,2.29],[x-3.32,z-2.72,2.13],.018,0x251b1a)
+ }else if(site===8){
+  box(x-3,z-2.88,.1,.32,.12,2.45,0xdfc797)
+  for(let i=0;i<16;i++)box(x-3.08,z-2.80,.21+i*.15,i%4?.1:.26,.042,.043,0x713525)
+  for(const n of [-6,-3,0,3,6])box(x+n,z-3,.15,.18,.18,.66,0x39463b)
+ }
+ // Traces are independent of visitors. No new blockers or navigation targets.
+ const floor=(u,v,w,d,k,h=.106)=>box(x+u,z+v,h,w,d,0,k)
+ if(site===1){
+  for(let j=0;j<12;j++){
+   const u=x-1.62+.76*hash(j,42),v=z-1+2*hash(19,j)
+   if(j===0)importedProp('pear',u,v,.105,.18,j*.7)
+   else if(j===3)foodShipItem('apple',u,v,.105,.15,.15,.16,j*.7)
+   else if(j>=4){cylinder(u,v,.105,.075,.12,j%3?0x9c3924:0xbe8137,6,.055);box(u,v,.224,.015,.015,.04,0x472e22)}
+  }
+ }else if(site===3){
+  for(let j=0;j<54;j++)floor(-.95+hash(j,41)*2.25,.31+hash(31,j)*3,.07,.055,j%3?0xaf8345:0xb29a76)
+  for(let j=0;j<6;j++){
+   const u=.32+j*.27+(j%2?.18:-.18),v=.72+j*.47
+   floor(u,v,.15,.18,0x372c1d,.111);floor(u-.04,v-.15,.12,.07,0x413526,.111)
+  }
+ }else if(site===2||site===7){
+  // Coiled feed line with a broken tail.
+  for(let j=0;j<25;j++){
+   const at=t=>[x-1.28+Math.cos(t*.49)*(.26+t*.009),z+Math.sin(t*.49)*(.26+t*.009),.137]
+   beam(at(j),at(j+1),.024,0x272220)
+  }
+  beam([x-.83,z-.16,.135],[x-.86,z-1.73,.135],.024,0x272220)
+  box(x-.86,z-1.73,.115,.085,.17,.088,0xbc935a)
+ }else{
+  for(let j=0;j<4;j++){
+   const u=-1.6+hash(j,site),v=-1.4+j*.69+hash(site,j)*.24
+   floor(u,v,.29,.42,j===0?0xaf996b:0xd0c8af)
+   floor(u,v-.13,.22,.049,enamel[site],.112)
+   for(let k=0;k<3;k++)floor(u,v+k*.05,.15+.02*k,.016,0x524b43,.112)
+  }
+ }
+}
+
+const reliefGrid=Uint8Array.from({length:ABSENTTerrainData.size**2},(_,i)=>parseInt(ABSENTTerrainData.heightHex.slice(i*2,i*2+2),16))
+function terrainRelief(i,j){
+ const size=ABSENTTerrainData.size,x=(i%size+size)%size,z=(j%size+size)%size
+ return reliefGrid[z*size+x]/127.5-1
+}
+function buildCell(i,j){
+ if(g?.free?.cellarSession?.annex&&i===-37&&j===38)return annexCell(i,j)
+ if(g?.free?.cellarSession&&i===-38&&j===38)return cellarCell(i,j)
+ cursor=0
+ let X=i*64,Z=j*64,inner=!i&&!j,info=cellInfo(i,j),{x,z,site,kind}=info,blocks=[]
+ const old=seed;seed=1+Math.floor(hash(i+41,j+97)*2000000000)
+ const hard=(a,b,w,h)=>blocks.push([a,b,w/2+.2,h/2+.2])
+ const tint=j< -11?0x454338:i>9?0x53523e:0x354435
+ const fieldColor=(color,n)=>{
+  const d=Math.round(n*13),ch=c=>Math.max(0,Math.min(255,c+d))
+  return ch(color>>16)*65536+ch((color>>8)&255)*256+ch(color&255)
+ }
+ box(X,Z,-.2,64,64,.18,inner?tint:fieldColor(tint,ABSENTLib.groundTint(i,j)*.65+terrainRelief(i,j)*.35),inner?0:j>10?MAT.mud:i< -4?MAT.leaves:MAT.forest)
+ if(!inner){
+ // Vary existing small decorative rock slots without a new collision or RNG draw.
+ for(let q=0;q<4;q++){
+  const a=X+(q%2?1:-1)*(13+q*3),b=Z+(q<2?1:-1)*(11+q*2)
+  if(q===0)labNatureItem('mossRock',a,b,.02,.34,.43,.29,.8)
+  else if(q===1&&hash(i+13,j)>.35)labNatureItem('mossLog',a,b,.01,.23,.56,.19,q)
+  else if(q===2&&hash(i,j+17)>.55)labNatureItem('mossStump',a,b,.01,.42,.35,.23,q)
+  else importedProp('rock',a,b,.03,.3+q*.06,q)
+ }
+ for(let t=0;t<2;t++){
+ let main=(t?j:i)%4===0
+ let slab=(a,b,y,w,h,k,material=0)=>t?box(X+b,Z+a,y,h,w,0,k,material):box(X+a,Z+b,y,w,h,0,k,material)
+ slab(0,0,main?.119:.074,main?6:2.9,64,main?0x343737:0x645340,main?(site===3||site===5?MAT.roadDamage:1):MAT.gravel)
+ if(main)for(let d=-31;d<32;d+=4){slab(0,d,.123,.09,2,0xb09651);for(let a of [-1,1])slab(a*2.8,d,.124,.068,4,0x827f6e)}
+ for(let q=0;q<45;q++)slab(rand()*2-1,rand()*64-32,main?.125:.078,.14,.35,main?0x484642:0x443936)
+ }
+ for(let n=0;n< (i<0?87:47);n++){
+ let a=X+rand()*62-31,b=Z+rand()*62-31
+ if(Math.abs(a-X)<4||Math.abs(b-Z)<4||Math.hypot(a-x,b-z)<8)continue
+ let h=3+rand()*11
+ hard(a,b,.39,.39)
+ if(n%9===0&&h>=6.5)importedTree('pineFar',a,b,h,n*2.39996)
+ else{cylinder(a,b,0,.23,h*.72,0x463931,5,.09);for(let m=0;m<3;m++)cone(a,b,h*(.19+m*.2),h*(.27-m*.05),h*.48,[0x152521,0x223027,0x354033][m],7)}
+ }
+ for(let n=0;n<340;n++){
+ let a=X+rand()*64-32,b=Z+rand()*64-32
+ if(Math.min(Math.abs(a-X),Math.abs(b-Z))<3.2)continue
+ const r=rand()*.75,h=.1+rand()*.55,k=rand()<.5?0x47513c:0x272f24
+ if(n%47===0)importedProp(n%94?'bushThicket':'bushRound',a,b,-.04,.45+r,n*2.39996)
+ else if(n%19===0)importedProp(n%38?'grassTuft':'grassCluster',a,b,-.04,h,n*2.39996)
+ else cone(a,b,-.04,r,h,k,4)
+ }
+ let side=Math.sign(x-X)
+ for(let n=-2;n<=2;n++){
+  let b=Z+n*13
+  box(X-4.2,b,0,.19,.19,6.8,0x493529)
+  box(X-4.2,b,6.2,2,.12,.15,0x382b24)
+  for(let r of [-1,1]){
+   let a=X-4.2+r*.78
+   beam([a,b,6.38],[a,b+6.5,5.96],.018,0x171915)
+   beam([a,b+6.5,5.96],[a,b+13,6.38],.018,0x171915)
+  }
+ }
+ if(site>0||hash(i-5,j)>.6){
+ car(X+side*1.7,Z+9,[0x764033,0x555f52,0x817c67,0x454853][kind]);hard(X+side*1.7,Z+9,1.91,4)
+ for(let n=0;n<4;n++){
+ let a=X+side*(4.6+n*.4),b=Z+5.5-n*.36
+ cone(a,b,.12,.23,.67,0xb64c24);cone(a,b,.4,.14,.21,0xcccac4);box(a,b,.11,.54,.54,.05,0x272827)
+ }
+ }
+ if(site===5)for(const q of [-9,-3,3,9])importedProp('damagedTrack',X+q,Z+20,.127,6,Math.PI/2)
+ if(site===8){box(x+3.8,z+3.15,.105,2.8,1.65,.018,0x456b66);box(x+3.8,z+3.15,.124,2.35,1.24,0,0x527f7a)}
+ if(site>0){
+ waypointPaint(x,z,site)
+ box(x,z,.015,10,8,.085,site===5?0x49423a:site===1?0x526346:0x544e41,site===5?MAT.burned:site===1?MAT.path:0)
+ for(let n=0;n<18;n++){
+ let a=x+side*(6+rand()*7),b=z-5+rand()*18,h=6+rand()*11
+ hard(a,b,.3,.3)
+ if(n%6===0)importedTree(n%2?'pineA':'pineB',a,b,h,n*2.39996)
+ else{cylinder(a,b,0,.18,h*.8,0x4f4030,6,.07);for(let k=0;k<5;k++)cone(a,b,h*(.16+k*.135),h*(.24-k*.026),h*.42,0x172b24+k*0x060606,8)}
+ }
+ for(let n=-3;n<4;n++){
+ let a=x+side*4.25,b=z+n*1.75
+ box(a,b,0,.13,.13,1.38,0x523e2d)
+ for(let k of [.45,.95])box(a,b,k,.06,1.8,.13,0x83634a)
+ }
+ hard(x+side*4.25,z,.1,12)
+ for(let n=0;n<6;n++){
+ let a=x+side*3,b=z+rand()*3
+ box(a,b,.14,.72,.74,.5+rand()*.45,0x64553d)
+ }
+ box(x,z-3,3.82,12,.14,.13,0x433930)
+ box(x,z-3,3.98,12.6,2,.18,0x6d3c2f)
+ for(let k of [-1,1])box(x+k*2.4,z-3,3.67,1.3,.32,.12,0xffcc75)
+ }
+ if(kind===0){
+ for(let n=-3;n<=3;n++){cylinder(x+n*2,Z+18,0,.11,2,0x523925,6);cone(x+n*2,Z+18,1,1.35,2.2,0x605428);hard(x+n*2,Z+18,.3,.3)}
+ }else if(kind===1){
+ for(let a of [-3,3])for(let b of [2,7]){box(x+a,z+b,0,.2,.2,3.3,0x544432);hard(x+a,z+b,.2,.2)}
+ box(x,z+4.5,3.3,7,6,.17,0x763e30)
+ for(let n=-2;n<=2;n++)cylinder(x+n,z+6,0,.49,1.4,0x775335,8)
+ hard(x,z+6,5,1)
+ }else if(kind===2){
+ for(let a of [-1,1])for(let b of [3,5])beam([x+a,z+b,0],[x,z+4,14],.095,0x604437)
+ for(let h=1;h<=14;h+=2)box(x,z+4,h,2-h*.11,2-h*.11,.12,0x89847a)
+ box(x,z+4,14,.33,.33,.52,0xff5726);hard(x,z+4,2,2)
+ }else{
+ box(x,z+5,0,6,4,3.2,0x503c2f);hard(x,z+5,6,4)
+ for(let n=-3;n<=3;n++)box(x+n*.93,z+2.93,.2,.78,.1,2.8,0x62493a)
+ box(x,z+5,3.2,6.8,4.7,.23,0x24272b);box(x,z+2.81,1.22,1.34,.1,.81,0xd49153)
+ }
+ if(site>0){
+ for(let n=-2;n<=2;n++){let a=x+n*3;box(a,z-3,0,.16,.16,3.9,0x574635);box(a,z-3,3.7,.37,.37,.4,0xffc16b)}
+ for(let n=0;n<3;n++){let a=X-Math.sign(x-X)*(10+6*n)
+ if(site===1&&n===0)importedProp('smallBarn',a,Z+13,0,9,0)
+ else if(site===5&&n===0)importedProp('warehouse',a,Z+13,0,9,0,MAT.corrugated)
+ else{box(a,Z+13,0,5,9,2.7+n*.7,0x504740);box(a,Z+13,2.7+n*.7,5.5,9.5,.2,0x2a3031);box(a,Z+8.45,1,3,.1,.8,0x956541)}
+ hard(a,Z+13,5,9)
+}
+ }
+ }
+ for(let n of [-1,1])if(Math.abs(i)===39||Math.abs(j)===39){
+ if(i*n===39)box(X+n*5,Z,0,.12,64,1.2,0x5e4840)
+ if(j*n===39)box(X,Z+n*5,0,64,.12,1.2,0x5e4840)
+ }
+ for(let n=0;n<20;n++){
+ let a=X+(rand()-.5)*55,b=Z+(rand()-.5)*55
+ if(inner&&Math.min(Math.abs(a),Math.abs(b))>3)continue
+ for(let k=0;k<7;k++)box(a+rand()*.8,b+rand()*.9,.144,rand()*.22,.08,0,k%2?0x482b26:0x332726)
+ }
+ // An abandoned small boat next to the existing shallow Coldwater pool.
+ // A low scenic footprint keeps prior save positions and collision unchanged.
+ if(site===8)foodShipItem('boat',x+4.55,z+4.1,.09,.9,1.75,.29,Math.PI/2)
+ seed=old;return {blocks,model:mesh(),info}
+}
+function stream(){
+ if(g?.free?.cellarSession){
+  const annex=!!g.free.cellarSession.annex,a=annex?-37:-38,b=38,key=a+','+b
+  for(const [k,o] of cells)if(k!==key){gl.deleteBuffer(o.model.b);cells.delete(k)}
+  if(!cells.has(key))cells.set(key,{i:a,j:b,...(annex?annexCell(a,b):cellarCell(a,b))})
+  return
+ }
+
+ const i=Math.round(cx/64),j=Math.round(cz/64)
+ for(let [k,o] of cells)if(Math.abs(o.i-i)>1||Math.abs(o.j-j)>1){gl.deleteBuffer(o.model.b);cells.delete(k)}
+ for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++){
+ let key=a+','+b
+ if(!cells.has(key))cells.set(key,{i:a,j:b,...buildCell(a,b)})
+ }
+}
+function here(p=g.p){return cellInfo(Math.round(p[0]/64),Math.round(p[1]/64))}
+function crate(o=here()){return o.site===0?[-5,3.85]:[o.x,o.z]}
+function atBox(){
+ const d=dist(g.p,crate())
+ if(d>=2.35)return false
+ const june=juneClose()
+ return (!june||d<dist(g.p,june))&&(!canTalk()||d<dist(g.p,traveler()))
+}
+// Old deals and meal replies share one lead per district. The destination
+// stays fixed even when that day's visitor has moved on.
+const trails=[
+ [1,0,'Dispatch pouch','The zip is held shut with a school bus key.',{parts:1,scrap:1}],
+ [0,-1,'Picking bag','Three names on the strap. Only the smallest handwriting is fresh.',{food:2,water:1}],
+ [-1,0,'Line kit','A test lamp still glows when you squeeze the handle.',{parts:2}],
+ [0,1,'Mill lunchbox','Cal’s initials are stamped into the lid. Someone scratched a second C beside them.',{food:1,kits:1}],
+ [-1,0,'Ambulance roll','The inventory is signed off for a shift that never started.',{kits:2}],
+ [0,1,'Tool wrap','The station master stitched a ticket home into the lining.',{scrap:2,parts:1}],
+ [1,0,'Watch bag','Nine brass punches sit in a row. The tenth slot is empty.',{parts:1,water:2}],
+ [0,-1,'Radio satchel','A child drew every house on the street except one.',{kits:1,water:1}],
+ [1,0,'Dry bag','A loop of dog lead has been knotted into a handle.',{food:2,water:1}]
+].map(([dx,dz,title,line,stock],i)=>{
+ const [x,z,name]=districts[i],o=cellInfo(x/64+dx,z/64+dz)
+ const dir=dx?dx>0?'east':'west':dz>0?'south':'north'
+ return {i,key:o.key,title,line,stock,target:[o.x,o.z,'Red bag'],hint:'One crossing '+dir+' of '+name+'. Look '+(o.x>x+dx*64?'southeast':'southwest')+' of the junction.'}
+})
+const bagsByKey=new Map(trails.map(t=>[t.key,t]))
+function available(t){
+ return t&&g.free&&(g.deals?.[t.i]||g.free.caches?.[t.i]?.answered)&&(!g.free.bags?.[t.i]||packed(g.free.bags[t.i]))
+}
+function redBag(o){
+ const t=bagsByKey.get(o.key)
+ return available(t)?t:null
+}
+function bagRoute(){
+ const t=trails[g.free?.bearing]
+ return available(t)?t.target:null
+}
+function notebookNotes(){
+ const raw=g.free?.notebook;if(!Array.isArray(raw))return []
+ const ids=new Set()
+ return raw.filter(n=>{if(!n||typeof n.text!=='string'||typeof n.id!=='string'||!/^note-[0-9]+$/.test(n.id)||ids.has(n.id))return false;ids.add(n.id);return true}).slice(-40)
+}
+function saveNotebookText(text,id=null){
+ if(!g?.free)return false
+ const value=String(text??'').trim().slice(0,400);if(!value)return false
+ const b=g.free,notes=b.notebook=notebookNotes()
+ if(id!=null){const item=notes.find(n=>n.id===id);if(!item)return false;item.text=value;item.edited=b.minutes}
+ else{if(notes.length>=40)return false;let serial=Number.isSafeInteger(b.notebookSerial)&&b.notebookSerial>=0?b.notebookSerial+1:1;while(notes.some(n=>n.id==='note-'+serial))serial++;b.notebookSerial=serial;notes.push({id:'note-'+serial,text:value,day:dayNumber(),minute:b.minutes})}
+ save();return true
+}
+function notebookEntries(){
+ const authored=ABSENTFieldGuide.map(n=>({...n,kind:'Guide'}))
+ const notes=notebookNotes().slice().reverse().map(n=>({id:n.id,title:n.text.split('\n')[0].replace(/[*_#]/g,'').slice(0,74),body:n.text,kind:'Personal · Day '+n.day}))
+ const logs=g.events.slice(-100).reverse().map((s,i)=>({id:'log-'+i,title:String(s).slice(0,76),body:String(s),kind:'Discovered event'}))
+ return [...notes,...logs,...authored]
+}
+function notebookView(id,q=''){
+ const entry=notebookEntries().find(e=>e.id===id);if(!entry)return notebookMenu(q)
+ const isNote=id.startsWith('note-'),body=entry.kind==='Discovered event'?'<p>'+safe(entry.body)+'</p>':ABSENTNotebook.noteHtml(entry.body)
+ const rows=[['Back to notebook',()=>notebookMenu(q)]]
+ if(isNote)rows.push(['Edit note',()=>notebookEdit(id,q)],['Delete note',()=>show('journal','<small>Personal field note</small><h2>Delete this note?</h2><p>The rest of your notebook stays unchanged.</p>',[['Keep note',()=>notebookView(id,q)],['Delete',()=>{g.free.notebook=notebookNotes().filter(n=>n.id!==id);save();notebookMenu(q)}]])])
+ show('journal','<small>'+safe(entry.kind)+'</small><h2>'+safe(isNote?'Personal note':entry.title)+'</h2><div class="nb-render">'+body+'</div>',rows)
+}
+function notebookEdit(id=null,q=''){
+ const note=id==null?null:notebookNotes().find(n=>n.id===id)
+ if(id!=null&&!note)return notebookMenu(q)
+ const text=note?.text||''
+ show('journal','<small>Personal notebook · local only</small><h2>'+(note?'Edit field note':'New field note')+'</h2><p>Use plain text, **bold**, or simple Markdown lists. Notes stay in this survival save.</p><textarea id="nbEditor" class="nb-editor" maxlength="400" aria-label="Field note" placeholder="What did you discover?">'+safe(text)+'</textarea><p class="nb-count" id="nbCount">'+text.length+'/400 characters</p>',[
+  ['Save note',()=>{if(saveNotebookText($('nbEditor').value,id))notebookMenu(q)}],['Cancel',()=>id?notebookView(id,q):notebookMenu(q)]])
+ const area=$('nbEditor'),count=$('nbCount');area.addEventListener('input',()=>count.textContent=area.value.length+'/400 characters')
+ try{notebookTrap=ABSENTNotebook.activateEditor(ui.firstElementChild,area)}catch{}
+}
+function notebookMenu(q=''){
+ if(!g?.free)return menu()
+ if(!ensureNotebook(()=>notebookMenu(q)))return
+ const entries=notebookEntries(),rows=[['Back to field notes',fieldNotes],['New note · '+notebookNotes().length+'/40',notebookNotes().length<40?()=>notebookEdit(null,$('nbSearch')?.value||''):null]]
+ show('journal','<small>Local survivor journal</small><h2>Field notebook</h2><p>Search discovered history, personal notes and the original field guide. No online search.</p><input type="search" id="nbSearch" class="nb-search" aria-label="Search notebook" placeholder="Search notes, gear, survival" autocomplete="off"><p id="nbResultsCount" class="nb-count" aria-live="polite"></p>',rows,'<div id="nbResults" class="nb-list"></div><div id="nbFloat" class="nb-float" role="region" aria-label="Top notebook match"></div>')
+ const input=$('nbSearch'),results=$('nbResults'),top=$('nbFloat'),count=$('nbResultsCount')
+ input.value=q
+ const refresh=()=>{
+  const query=input.value.trim().slice(0,100),ids=ABSENTNotebook.search(entries,query),by=new Map(entries.map(e=>[e.id,e])),matches=ids.map(id=>by.get(id)).filter(Boolean)
+  count.textContent=matches.length+' match'+(matches.length===1?'':'es')+' · '+entries.length+' local entries'
+  results.replaceChildren()
+  for(const e of matches.slice(0,24)){const btn=document.createElement('button');btn.type='button';btn.className='nb-card';btn.textContent=e.title;const small=document.createElement('small');small.textContent=e.kind;btn.appendChild(small);btn.addEventListener('click',()=>notebookView(e.id,query));results.appendChild(btn)}
+  if(notebookFloat){notebookFloat();notebookFloat=null}
+  top.replaceChildren();top.style.display='none'
+  if(query&&matches.length){const btn=document.createElement('button');btn.type='button';btn.textContent='Top match: '+matches[0].title;btn.addEventListener('click',()=>notebookView(matches[0].id,query));top.appendChild(btn);top.style.display='block';notebookFloat=ABSENTNotebook.anchorMatch(input,top)}
+ }
+ input.addEventListener('input',refresh);refresh()
+}
+function fieldNotes(){
+ const leads=trails.filter(available)
+ const buttons=[['Back',pack]]
+ if(g.free.bearing!=null||g.pin!=null)buttons.push(['Clear compass',()=>{delete g.free.bearing;g.pin=null;fieldNotes()}])
+ for(const t of leads)buttons.push([t.title+' · '+Math.round(dist(g.p,t.target))+' m',()=>show('journal','<small>'+districts[t.i][2]+'</small><h2>'+t.title+'</h2><p>'+t.hint+' The red bag is strapped to a roadside crate.</p>',[
+  ['Mark bag on compass',()=>{g.pin=null;g.free.bearing=t.i;play()}],['Back',fieldNotes]])])
+ buttons.push(['Field notebook · '+notebookNotes().length+' notes',()=>notebookMenu()])
+ // Keep navigation above the history even after a long campaign.
+ show('journal','<small>Last 100 entries</small><h2>Field notes</h2>'+(leads.length?'<p>Red bags · Select a route for directions.</p>':'')+cacheNotes(),buttons,'<p>'+(g.events.slice().reverse().join('<br><br>')||'No entries yet.')+'</p>')
+}
+function unpackBag(t){
+ if(!available(t))return play()
+ const stock=(g.free.bags??={})[t.i]??={...t.stock}
+ const buttons=Object.keys(stock).filter(k=>stock[k]).map(k=>['Take '+goods[k].toLowerCase()+' · '+stock[k],()=>{
+  if(stock[k]>0){
+   stock[k]--;g[k]++
+   if(!packed(stock)){
+    if(g.free.bearing===t.i)delete g.free.bearing
+    fieldLog(t.title+' · '+t.line)
+   }
+   save()
+  }
+  if(packed(stock))unpackBag(t)
+  else play()
+ }])
+ show('loot','<small>Red canvas · Pack '+loadUnits()+'/'+kitCapacity()+'</small><h2>'+t.title+'</h2><p>'+t.line+'</p><p>'+inventory(stock)+'</p>',[...buttons,['Leave',play]])
+}
+function searchBox(){
+ let o=here()
+ const bag=redBag(o)
+ if(bag&&g.found[o.key])return unpackBag(bag)
+ const away=g.free&&o.site>=0&&!visiting(o.site)
+ if(g.free&&o.site>=0&&g.found[o.key])return trailCache(o)
+ if(g.found[o.key])return notice(away?'A note under a stone. “Back tomorrow.”':'Already searched')
+ let loot=['Water and apples','A dressing and rations','Two bottles of water','Rations and coffee'][o.kind]
+ let line=o.site>=0?districts[o.site][3]:['Someone has been eating here. The coals are warm.','A family has packed everything except the baby shoes.','The last call went unanswered.','A coat hangs by the door. The pockets are sewn shut.'][o.kind]
+ if(away)line+=o.site===8&&g.free.len?'<br><br>Len has left for Red Pine.':'<br><br>Under a stone, a scrap of paper. “Back tomorrow. — '+visitors[o.site][0]+'”'
+ talk(o.site>=0?districts[o.site][2]:'Roadside cache',loot,line+(g.free&&o.site>=0?'<br><br>Once emptied, reopen this crate to stash supplies.':''),[['Take supplies',()=>{
+ g.found[o.key]=true;g.food+=o.kind===2?0:1;g.water+=o.kind===2?2:o.kind===1?0:1;g.kits+=o.kind===1?1:0
+ if(o.site>=0){
+  const entry=districts[o.site][2]+' — '+line
+  if(g.free)fieldLog(entry)
+  else g.events.push(entry)
+ }
+ play()}],...(bag?[['Open red bag',()=>unpackBag(bag)]]:[]),['Leave it',play]])
+}
+function county(){
+ if(g.free?.cellarSession)return cellarMenu()
+ const layer=g.free?.mapLayer||'routes',over=ABSENTMapOverlays
+ const path=(name,color,opacity)=>'<path d="'+over.paths[name]+'" fill="'+color+'" opacity="'+opacity+'" fill-rule="evenodd"/>'
+ const overlay=!g.free||layer==='routes'?'':layer==='terrain'?path('low','#4a90a1',.44)+path('high','#ac8a55',.42):path('reach','#5b886a',.4)+path('shared','#edc080',.5)+path('remote','#1b2223',.35)
+ const legend=layer==='terrain'?'Blue · relative low ground; ochre · ridges. Fictional terrain classes, not a flood or safety forecast.':layer==='reach'?'Green · 750 m district reach; amber · overlapping reach. Proximity only, not territory ownership or guaranteed safety. Remote areas '+over.stats.remote+'%.':'Blue marks your position.'
+
+ let pins=districts.map(([x,z,n],i)=>'<circle fill="#ffc381" cx="'+(150+x*.06)+'" cy="'+(150+z*.06)+'" r="9"/><text text-anchor="middle" x="'+(150+x*.06)+'" y="'+(154+z*.06)+'">'+(i+1)+'</text>').join('')
+ show('county','<small>Blackwater · 5 × 5 km · North up</small><h2>County routes</h2><svg viewBox="0 0 300 300" style="display:block;margin:auto;width:min(100%,31vh);font:bold 11px monospace;background:#213735"><defs><pattern id="roads" width="15.36" height="15.36" patternUnits="userSpaceOnUse" x="150" y="150"><path d="M0 15.36V0H15.36" fill="none" stroke="#59716a"/></pattern></defs><rect width="300" height="300" fill="url(#roads)"/>'+overlay+pins+'<circle cx="'+(150+g.p[0]*.06)+'" cy="'+(150+g.p[1]*.06)+'" r="5" fill="#64faff" stroke="black"/></svg><p>'+legend+' Travel advances the clock and increases thirst. Find the amber supply crate at each stop.</p>',[['Back',play],['Four Corners',()=>travel(0)],...(g.free?[[layer==='routes'?'Map layer · Routes':layer==='terrain'?'Map layer · Terrain':'Map layer · District reach',()=>{g.free.mapLayer=layer==='routes'?'terrain':layer==='terrain'?'reach':'routes';save();county()}]]:[]),...districts.map(([x,z,n],i)=>[(i+1)+' · '+n+' · '+(dist(g.p,[x,z])/1000).toFixed(2)+' km'+(g.found[here([x,z]).key]?' ✓':'')+(g.free&&layer==='terrain'?' · '+over.sites[i].terrain:g.free&&layer==='reach'?' · '+over.sites[i].nearbyDistricts.length+' nearby':''),()=>travel(i)])])
+}
+function underPressure(){
+ return g.cool||g.evade||g.foes.some(f=>f.hp&&dist(f.p,g.p)<12&&(f.wind||f.charge||f.visiblePlayer||f.alert&&sight(f.p,g.p)))
+}
+const hungerRate=.078,thirstRate=.105
+// Fatigue is a slow, persistent need, separate from a short burst of exertion.
+function fatigueAfter(value,minutes,effort=1,resting=false){
+ return Math.max(0,Math.min(100,(value||0)+minutes*(resting?-100/480:100/1440*effort)))
+}
+// Survival needs have two reversible severity bands. Do not apply them to
+// story or street drills, and never strand someone with zero movement.
+function needLimits(hunger=g.hunger,thirst=g.thirst){
+ if(!g.free)return {cap:100,pace:1,name:''}
+ if(thirst>=95||hunger>=98)return {cap:45,pace:.8,name:'Severely depleted'}
+ if(thirst>=85||hunger>=90)return {cap:70,pace:.92,name:'Depleted'}
+ return {cap:100,pace:1,name:''}
+}
+function conditionName(){return needLimits().name}
+function fatigueRecovery(){
+ const value=g?.free?.fatigue||0
+ return value>=90?.55:value>=70?.75:1
+}
+function timePreview(delta,resting=false){
+ const b=g.free,end=b.minutes+delta,h=end%1440
+ const hunger=Math.min(100,Math.floor(g.hunger+delta*hungerRate+1e-8))
+ const thirst=Math.min(100,Math.floor(g.thirst+delta*thirstRate+1e-8))
+ const morning=Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)
+ const risk=(b.len&&morning?(b.len.missed>=3?' · Len may leave if breakfast is short':' · Resident breakfast due'):'')+(b.bed?.portions&&b.bed.due<=end?' · Greens expire by then':'')+(b.rations?.enabled&&Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)?' · Shared breakfast due':'')
+ const watchDue=b.security&&Math.floor((b.minutes-1320)/1440)<Math.floor((end-1320)/1440)
+ return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,1,resting))+'%'+(needLimits(hunger,thirst).name?' · '+needLimits(hunger,thirst).name+' · Max stamina '+needLimits(hunger,thirst).cap:'')+risk+(watchDue?' · Perimeter night check due':'')
+}
+function travel(i){
+ if(g.free?.cellarSession)return cellarMenu()
+ if(g.free&&underPressure())
+  return talk('County routes','No time to leave','Break sight and get clear of pursuit before taking the road.',[['Return',play]])
+ let [x,z,n]=districts[i],p=[x,z],d=dist(g.p,p)
+ talk('County routes',n,g.free?'Travel now · '+Math.ceil(d/90)+' min<br>'+timePreview(Math.ceil(d/90))+'<br><br>Mark the route instead to walk it yourself.':'Mark a walking destination or skip '+Math.ceil(d/90)+' minutes of travel. You can return to Four Corners at any time.',[['Mark on compass',()=>{if(g.free)delete g.free.bearing;g.pin=i;play()}],['Travel now',()=>{
+ resetMotion()
+ if(g.free){g.free.hold=null;advanceField(Math.ceil(d/90))}
+ else{g.t+=Math.ceil(d/90)*6;g.thirst=Math.min(100,g.thirst+d*.008)}
+ g.p=p;cx=x;cz=z;stream();g.pin=null;if(g.free)delete g.free.bearing;g.grace=7;g.foes=null;g.noise=0
+ if(g.dog)g.dog=[x+1,z];yaw=gaitAngle=facing=Math.PI;play();notice(n+' · Find the amber crate')
+ }],['Cancel',county]])
+}
+let boom=4.1,breath=0
+try{boom=Math.max(2.8,Math.min(7,Number(localStorage.getItem('absent-boom'))||4.1))}catch{}
+function zoom(d){
+ if(!third){
+  changeIsoScale(isoScale-d*.25);saveIsoScale();notice('Zoom · '+Math.round(isoScale*100)+'%');return
+ }
+ boom=Math.max(2.8,Math.min(7,Math.round((boom+d)*10)/10));try{localStorage.setItem('absent-boom',boom)}catch{};notice('Camera · '+boom.toFixed(1)+' m')}
+function resetMotion(){
+ scouting=null
+ g.stone=null;g.stoneReady=0;g.noise=0;g.lure=null;g.evade=g.swing=g.cool=g.brace=g.plant=g.buffer=g.guardUntil=0
+ g.contact=null;g.wound=g.flash=g.blend=g.jog=g.speed=0
+ g.palms=g.impact=g.counter=false
+ g.queue=g.lock=g.focusId=null
+}
+function prepare(){
+ if(g.free){g.free.kit??=makeKit();ensureCraftMaterials();g.free.fatigue??=0;recalcKit();wounds();settleFir()}
+ if(g.free&&!g.free.rounds){
+  // Preserve the person beside the player when upgrading an older save.
+  const i=here().site
+  g.free.rounds=visitorRounds()
+  if(i>=0&&!onRounds(i)){
+   const j=g.free.rounds.findIndex((_,k)=>onRounds(k))
+   const a=g.free.rounds
+   ;[a[i],a[j]]=[a[j],a[i]]
+  }
+ }
+ g.deals??={};g.stam??=100;g.thirst??=0;g.hunger??=0;g.food??=1;g.water??=1;g.found??={};g.swing??=0;g.evade??=0;g.cool??=0;g.tired??=0
+ if(g.free)g.stam=Math.min(g.stam,needLimits().cap)
+ if(!g.foes)spawn()
+}
+// Blocked or out-of-bounds sites must not funnel multiple spawns into one body.
+// Keep new patrols outside the shelter work lanes even at empty stops.
+// Walking patrols can still enter and force a retreat after arrival.
+function clearApproach(a,b,stop){
+ if(!stop)return true
+ const dx=Math.max(0,Math.abs(a-stop.x)-2)
+ const dz=Math.max(0,stop.z-6.9-b,b-stop.z-.6)
+ return dx*dx+dz*dz>=36
+}
+function freeSpot(x,z,placed,stop=null){
+ const usable=(a,b)=>clear(a,b)&&!firInside([a,b])&&clearApproach(a,b,stop)&&Math.hypot(a-g.p[0],b-g.p[1])>=(stop?8:2)&&
+  placed.every(p=>Math.hypot(a-p[0],b-p[1])>=.85)
+ x=Math.max(-2499.6,Math.min(2499.6,x));z=Math.max(-2499.6,Math.min(2499.6,z))
+ if(usable(x,z))return [x,z]
+ for(let r=1;r<=48;r++){
+  for(let k=0;k<16;k++){
+   const a=x+r*Math.sin(k*Math.PI/8),b=z+r*Math.cos(k*Math.PI/8)
+   if(usable(a,b))return [a,b]
+  }
+ }
+ // County roads run along both axes of each cell.
+ const lane=Math.round(g.p[0]/64)*64
+ for(let j=-24;j<=24;j++)if(usable(lane,g.p[1]+j))return [lane,g.p[1]+j]
+ return [x,z]
+}
+function spawn(){
+ let [x,z]=g.p,local=Math.hypot(x,z)<26
+ let spots=local?[[3,-2],[-14,14],[24,-10],[9,17]]:[[x+9,z-6],[x-12,z+8],[x+14,z+12],[x-16,z-15]]
+ if(g.free?.security?.condition>0&&dist(g.p,[-8,-8])<4){
+  const reach=14+g.free.security.condition
+  spots=spots.map(([a,b])=>{const dx=a+8,dz=b+8,d=Math.hypot(dx,dz);return d>0&&d<reach?[-8+dx*reach/d,-8+dz*reach/d]:[a,b]})
+ }
+ const o=g.free&&!local?here():null,stop=o?.site>0?o:null
+ const placed=[]
+ g.foes=spots.map(([a,b],i)=>{
+ let p=freeSpot(a,b,placed,stop);placed.push(p)
+ return {p,home:p.slice(),angle:i*1.7,hp:2,wait:0,alert:0,seen:null,id:i}})
+}
+function sight(a,b){
+ let n=Math.ceil(dist(a,b)*3)
+ for(let k=1;k<n;k++)if(!clear(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n))return false
+ return true
+}
+function sprint(){
+ g.run=!g.run;g.quiet=false
+ if(g.run&&g.stam<8){g.run=false;notice('Catch your breath')}
+}
+function pulse(){g.lure=g.p.slice();g.noise=3.6}
+function angleGap(a,b){return Math.atan2(Math.sin(a-b),Math.cos(a-b))}
+// Sample direction at pointer-down, even between two simulation frames.
+function aimInput(){
+ const {dx,dz}=readDirection()
+ return Math.hypot(dx,dz)>.08?Math.atan2(-dx,-dz):null
+}
+function bufferAction(action,aim){
+ g.queue=action;g.queuedAim=aim;g.buffer=Math.max(.32,g.cool+.065)
+}
+// A precise sidestep opens only the attacker that missed. Keep cover, reach
+// and explicit stick direction authoritative even in the middle of a group.
+function counterTarget(aim){
+ let best=null,range=2.34
+ for(const f of g.foes){
+  if(!f.hp||!(f.exposed>g.t))continue
+  const d=dist(f.p,g.p)
+  if(d>range||!reachClear(f))continue
+  const angle=Math.atan2(g.p[0]-f.p[0],g.p[1]-f.p[1])
+  if(aim!=null&&Math.abs(angleGap(angle,aim))>1.35)continue
+  best=f;range=d
+ }
+ return best
+}
+function targetForStrike(aim=null){
+ let choice=null,best=Infinity
+ for(let f of g.foes){
+  let d=dist(f.p,g.p)
+  if(!f.hp||d>2.05+(patterns[readyWeapon()?.type]?.[4]||0)||!reachClear(f))continue
+  let a=Math.atan2(g.p[0]-f.p[0],g.p[1]-f.p[1]),gap=Math.abs(angleGap(a,aim??facing))
+  const behind=gap>(aim==null?2.15:1.65)
+  if(behind&&d>1.18&&!(f.alert&&d<1.92))continue
+  let score=(behind?5:0)+d+gap*(aim==null?.54:1.18)-(f.wind?.65:0)
+  if(score<best){best=score;choice=f}
+ }
+ return choice
+}
+// A queued strike may recover one step before the rush enters counter range.
+// Only wait for the closing attacker if the player has no other valid target.
+function closingCounter(){
+ return g.foes.some(f=>{
+  if(!f.hp||!(f.exposed>g.t&&f.charge>0))return false
+  const x=f.p[0]-g.p[0],z=f.p[1]-g.p[1]
+  const travel=4.6*Math.min(.06,f.charge)
+  return Math.hypot(x-Math.sin(f.angle)*travel,z-Math.cos(f.angle)*travel)<=2.34&&reachClear(f)
+ })
+}
+function fight(aim=aimInput()){
+ if(g.cool>.001)return bufferAction('strike',aim)
+ const cost=strikeCost()
+ if(g.stam<cost)return notice('Catch your breath')
+ const opening=counterTarget(aim)
+ let f=opening||targetForStrike(aim)
+ g.counter=!!opening
+ if(aim!=null)facing=aim
+ g.chain=(g.chain||0)+1;g.swing=opening?.395:.34;g.cool=g.swing+.015;g.stam-=cost;g.run=false;g.quiet=false
+ g.impact=true;g.lock=f?.id;g.queue=null;g.plant=0
+ if(f)facing=Math.atan2(g.p[0]-f.p[0],g.p[1]-f.p[1])
+ g.attackDir=facing;g.advance=f?Math.min(opening?1.04:.72,Math.max(0,dist(g.p,f.p)-1.04)):0
+ pulse();g.noise=.82;note(125,.09,.026)
+}
+function connect(){
+ g.impact=false
+ let f=g.foes.find(a=>a.id===g.lock&&a.hp)||targetForStrike(g.attackDir)
+ const tool=readyWeapon()
+ if(!f||dist(f.p,g.p)>1.4+(patterns[tool?.type]?.[4]||0)||!reachClear(f))return
+ if(Math.abs(angleGap(Math.atan2(g.p[0]-f.p[0],g.p[1]-f.p[1]),g.attackDir))>1.2)return
+ let dx=f.p[0]-g.p[0],dz=f.p[1]-g.p[1],d=Math.hypot(dx,dz)||1
+ const counter=g.counter&&f.id===g.lock
+ if(counter){g.counters=(g.counters||0)+1;note(90,.17,.08)}
+ g.focusId=f.id;g.guardUntil=g.t+.92
+ f.checking=false;f.search=null;f.exposed=f.slip=0
+ f.hp=counter||tool?.type==='axe'?0:f.hp-1;f.wait=.54;f.force=counter?32:tool?.type==='hammer'?29:18;f.wind=0;f.charge=0;f.push=[dx/d,dz/d];f.recoil=.22
+ f.alert=6;f.seen=g.p.slice();g.contact=f.p.slice();g.flash=.15;g.hits=(g.hits||0)+1
+ if(!f.hp)f.fall=.51
+ if(tool){wearDown(tool);note(tool.type==='axe'?44:164,.09,.04)}
+ note(62,.14,.09);fx('impact',f)
+}
+function shove(aim=aimInput()){
+ if(g.cool>.001)return bufferAction('shove',aim)
+ if(g.stam<24)return notice('Catch your breath')
+ if(aim!=null)facing=aim
+ g.queue=null;g.stam-=24;g.cool=.57;g.brace=.38;g.run=g.quiet=false
+ g.palms=true;g.attackDir=facing;pulse();g.noise=.88
+}
+function repel(){
+ g.palms=false
+ for(let f of g.foes){
+  const d=dist(f.p,g.p)
+  if(!f.hp||d>1.68||!reachClear(f))continue
+  const a=Math.atan2(g.p[0]-f.p[0],g.p[1]-f.p[1])
+  if(Math.abs(angleGap(a,g.attackDir))>1.19)continue
+  f.checking=false;f.search=null;f.exposed=f.slip=0;f.push=[-Math.sin(a),-Math.cos(a)];f.force=55;f.recoil=.22;f.wind=f.charge=f.react=0
+  f.wait=.87;f.alert=5;f.seen=g.p.slice()
+  fx('impact',f);uiClip('impact-soft','mp3')
+ }
+}
+function canSlip(f){
+ return f.hp>0&&((f.wind>0&&f.wind<=.22)||f.charge>.075)&&dist(g.p,f.p)<1.8&&reachClear(f)
+}
+function dodge(queued=false){
+ const {dx,dz}=readDirection()
+ let a=queued?g.dodgeDir:Math.hypot(dx,dz)>.001?Math.atan2(-dx,-dz):facing+Math.PI
+ if(g.evade||g.swing>.245||g.brace>.23){g.dodgeDir=a;return bufferAction('dodge',a)}
+ if(g.stam<18)return notice('Catch your breath')
+ const planted=!running()&&!g.quiet
+ g.queue=null;g.swing=g.brace=0;g.impact=g.palms=false;g.stam-=18;g.cool=.31;g.evade=.27;g.run=false
+
+ if(g.blindside){
+  g.tries=(g.tries||0)+1
+  if(g.tries===1)g.onCue=g.foes.every(canSlip)
+ }
+ g.dash=[-Math.sin(a),-Math.cos(a)]
+ // Keep the leading leg consistent as the body twists to face the attacker.
+ const sideAtStart=Math.sin(gaitAngle-a)
+ g.dashLead=Math.abs(sideAtStart)>.4?Math.sign(sideAtStart):Math.cos(gaitAngle-a)>=0?1:-1
+ g.dashLength=2.02
+ let closest=1.8
+ for(const f of g.foes){
+  if(canSlip(f)&&Math.abs(Math.sin(a-f.angle))>.78){
+   f.slip=g.t+.37
+   f.from=g.p.slice()
+   // Count the sideways step already taken between moving the stick and
+   // tapping Dodge. Keep a sprint escape full length and never add reach.
+   const dx=g.p[0]-f.p[0],dz=g.p[1]-f.p[1],d=Math.hypot(dx,dz)
+   if(planted&&d<closest){
+    const across=dx*Math.cos(f.angle)-dz*Math.sin(f.angle)
+    const side=g.dash[0]*Math.cos(f.angle)-g.dash[1]*Math.sin(f.angle)
+    g.dashLength=2.02-Math.min(.5,Math.max(0,across*side))
+    g.focusId=f.id;g.guardUntil=g.t+.36;closest=d
+   }
+  }
+ }
+}
+function running(){return !g.quiet&&(g.run||keys.shift)&&g.stam>1&&!g.tired}
+function pace(){return (g.quiet?1.9:running()?6.6:3.45)*(hurtPart('leg')?.8:1)*(g.free&&heavy()?.84:1)*needLimits().pace}
+// Find a detour to the last observation rather than reading a hidden player's position.
+function detour(a,b){
+ const open=[{p:a,n:0}],used=new Set()
+ let best=open[0]
+ for(let i=0;i<230&&open.length;i++){
+  let idx=0
+  for(let j=1;j<open.length;j++)if(open[j].cost<open[idx].cost)idx=j
+  let cur=open.splice(idx,1)[0],p=cur.p
+  if(dist(p,b)<dist(best.p,b))best=cur
+  if(i&&sight(p,b)){best=cur;break}
+  for(let [x,z] of [[1,0],[-1,0],[0,-1],[0,1]]){
+   let q=[p[0]+x*.5,p[1]+z*.5],id=Math.round(q[0]*2)+','+Math.round(q[1]*2)
+   if(used.has(id)||!clear(...q))continue
+   used.add(id);open.push({p:q,prev:cur,n:cur.n+1,cost:cur.n*.5+dist(q,b)*1.16})
+  }
+ }
+ while(best.prev&&!sight(a,best.p))best=best.prev
+ // Preserve the fast local pursuit and only run a bounded grid search
+ // if it could not find a visible step toward the remembered observation.
+ if(dist(best.p,a)<.12){
+  const alternate=boxedDetour(a,b)
+  if(alternate)return alternate
+ }
+ return best.p.slice()
+}
+function boxedDetour(a,b){
+ if(dist(a,b)>10)return null
+ const radius=24,size=radius*2+1,origin=[a[0]-radius*.5,a[1]-radius*.5]
+ const end=[Math.round((b[0]-origin[0])*2),Math.round((b[1]-origin[1])*2)]
+ if(end.some(v=>v<0||v>=size))return null
+ const grid=Array.from({length:size},(_,z)=>Array.from({length:size},(_,x)=>clear(origin[0]+x*.5,origin[1]+z*.5)?0:1))
+ grid[radius][radius]=0
+ if(grid[end[1]][end[0]])return null
+ const path=ABSENTLib.gridPath(grid,[radius,radius],end)
+ if(!path||path.length<2)return null
+ let next=null
+ for(const {x,y} of path.slice(1)){
+  const candidate=[origin[0]+x*.5,origin[1]+y*.5]
+  if(!sight(a,candidate))break
+  next=candidate
+ }
+ return next
+}
+// Slide, pursuit and charge all use the distance actually covered. The
+// planted foot travels 64 cm relative to the hips during ground contact.
+function infectedStride(f,x,z,dt){
+ const dx=f.p[0]-x,dz=f.p[1]-z,d=Math.hypot(dx,dz)
+ if(d<.00001)return
+ f.stepAngle=Math.atan2(-dx,-dz)
+ const pace=clamp01((d/dt-1.35)/2.85)
+ f.paceBlend+=(pace-f.paceBlend)*(1-Math.exp(-dt*18))
+ const before=f.motion||0
+ f.motion=before+d*2*Math.PI*(.5-.21*pace)/.64
+ // Same half-cycle boundary as the feet in poseRig. Never feed the AI noise queue.
+ if(Math.floor((before+f.id)/Math.PI)!==Math.floor((f.motion+f.id)/Math.PI))fx('tread',f)
+ f.moving=true
+}
+function infected(f,dt){
+ f.paceBlend??=0
+ f.uncoil=Math.max(0,(f.uncoil||0)-dt*8)
+ f.follow=Math.max(0,(f.follow||0)-dt*3.2)
+ f.moving=false;f.visiblePlayer=false;f.wait=Math.max(0,f.wait-dt)
+ if(f.recoil>0){
+  // Integrate the triangular recoil envelope through its last partial frame.
+  const next=Math.max(0,f.recoil-dt)
+  const travel=(f.force||18)*.54*(f.recoil*f.recoil-next*next)
+  if(f.hp)moveBody(f,f.push[0]*travel,f.push[1]*travel)
+  else step(f.p,f.push[0]*travel,f.push[1]*travel)
+  f.recoil=next
+ }
+ if(!f.hp){f.fall=Math.max(0,(f.fall||0)-dt);return}
+ if(f.wait)return
+ let d=dist(f.p,g.p),dx=g.p[0]-f.p[0],dz=g.p[1]-f.p[1]
+ let front=-(dx*Math.sin(f.angle)+dz*Math.cos(f.angle))>d*(f.alert?-.08:.32)
+ let sees=d<(g.quiet?5.3:12.8)&&(front||d<1.5)&&sight(f.p,g.p)
+ let hears=walking&&d<(g.quiet?1.25:running()?15:4.5)
+ const sound=f.sound||(!sees&&!hears&&investigatePorch(f))
+ f.sound=null
+ if(g.infiltrate&&sees)g.spotted=true
+ if(!sees)f.flankSide=0
+ f.visiblePlayer=sees
+ let prior=f.alert
+ if(sees||hears){
+  if(sees&&!prior)for(const other of g.foes){
+   if(other!==f&&other.hp&&!other.alert&&dist(other.p,f.p)<7){
+    other.seen=f.p.slice();other.alert=3.6;other.react=.48
+   }
+  }
+  if(f.checking)f.way=null
+  f.checking=false;f.seen=g.p.slice();f.alert=5.5;f.search=null
+ }
+ else if(sound){
+  f.seen=sound;f.alert=7;f.search=f.way=null;f.checking=true
+  f.react=.18+f.id*.04
+ }
+ else if(g.noise>0&&g.lure&&dist(f.p,g.lure)<(g.swing?12:18)){f.seen=g.lure.slice();f.alert=6;f.search=null;f.checking=false}
+ else f.alert=Math.max(0,f.alert-dt)
+ if(!prior&&f.alert){fx('snarl',f);f.react=.25}
+ if(!f.alert){
+  // A search can finish a metre from home with a solid wall in between.
+  // Use the doorway route before switching back to a wandering patrol.
+  if(prior&&(dist(f.p,f.home)>3.2||!sight(f.p,f.home))){f.returning=true;f.way=null}
+  f.checking=false;f.search=null
+ }else f.returning=false
+ if(f.react>0){
+  if(f.checking){
+   const goal=Math.atan2(f.p[0]-f.seen[0],f.p[1]-f.seen[1])
+   f.angle+=angleGap(goal,f.angle)*(1-Math.exp(-dt*10))
+  }
+  f.react-=dt;return
+ }
+ if(!f.wind&&!f.charge&&firBreach(f,dt))return
+ if(f.wind>0){
+  f.wind=Math.max(0,f.wind-dt)
+  if(!f.wind)f.charge=.19
+  return
+ }
+ if(f.charge>0){
+  const lunge=Math.min(dt,f.charge)*4.6
+  f.charge=Math.max(0,f.charge-dt)
+  const sx=-Math.sin(f.angle),sz=-Math.cos(f.angle)
+  const ox=f.p[0],oz=f.p[1]
+  moveBody(f,sx*lunge,sz*lunge)
+  infectedStride(f,ox,oz,dt)
+  f.follow=ease((.19-f.charge)/.09)
+  f.uncoil=1-f.follow
+  const x=g.p[0]-f.p[0],z=g.p[1]-f.p[1]
+  const along=x*sx+z*sz,across=Math.abs(x*sz-z*sx)
+  if(f.slip>g.t&&f.from&&across>.72&&dist(g.p,f.from)>.7&&reachClear(f)){
+   if(g.blindside)f.missed=true
+   f.exposed=g.t+.59;f.slip=0;g.focusId=f.id;g.guardUntil=g.t+.76
+  }
+  if(along>.25&&across<.57&&x*x+z*z<1.15**2&&g.grace<=0&&!g.evade&&reachClear(f)){
+   f.exposed=f.slip=f.charge=0;f.wait=.94;hurt(f);return
+  }
+  if(!f.charge)f.wait=.68
+  return
+ }
+ if(d<1.57&&sees&&g.grace<=0&&!g.evade&&reachClear(f)){
+  f.lead=Math.cos((f.motion||0)+f.id)>=0?1:-1
+  f.angle=Math.atan2(-dx,-dz);f.wind=[.44,.34,.57,.48][f.id];fx('snarl',f);return
+ }
+ if(f.returning&&dist(f.p,f.home)<.75)f.returning=false
+ let a=g.t*.29+f.id*2.2,target=f.alert?f.seen:f.returning?f.home:[f.home[0]+3*Math.cos(a),f.home[1]+3*Math.sin(a)]
+ // Runners peel away from the pack while they have visual contact.
+ if(sees&&f.id%2&&d>2.3&&d<9){
+  const width=Math.min(1.95,(d-2.3)*.8)/d
+  const preferred=f.flankSide||(f.id===1?1:-1)
+  for(const side of [preferred,-preferred]){
+   const flank=[target[0]+dz*width*side,target[1]-dx*width*side]
+   if(clear(...flank)&&sight(f.p,flank)&&sight(flank,target)){
+    f.flankSide=side;target=flank;break
+   }
+  }
+ }else f.flankSide=0
+ if(f.alert&&!sees&&!hears){
+  if(!f.search&&dist(f.p,f.seen)<.55){
+   // Check the opposite shoulder if the first sweep runs into a wall.
+   // Use only the last observation, never the hidden player's position.
+   f.search=f.seen.slice()
+   const bias=f.id%2?1:-1
+   for(const offset of [.97*bias,-.97*bias,0]){
+    const side=f.angle+offset
+    const probe=[f.seen[0]-Math.sin(side)*2.3,f.seen[1]-Math.cos(side)*2.3]
+    if(clear(...probe)&&sight(f.p,probe)){f.search=probe;break}
+   }
+   f.bearing=f.angle
+  }
+  if(f.search)target=f.search
+ }
+ if(dist(f.p,target)<(sees?.92:.44)){
+  if(f.search)f.angle+=angleGap(f.bearing+1.1*Math.sin(f.alert*2),f.angle)*(1-Math.exp(-dt*4))
+  return
+ }
+ if((f.alert||f.returning)&&!sight(f.p,target)){
+  if(!f.way||g.t>=f.replan||dist(f.p,f.way)<.28){
+   f.way=detour(f.p,target);f.replan=g.t+.6
+  }
+  target=f.way
+ }else f.way=null
+ let heading=Math.atan2(f.p[0]-target[0],f.p[1]-target[1])
+ f.angle+=angleGap(heading,f.angle)*Math.min(1,dt*(f.alert?12:4))
+ let speed=dt*(f.alert?(f.search&&!sees?1.26:f.checking?2.45:[2.65,4.18,2.66,3.32][f.id]):.63)
+ if(f.checking||f.returning){
+  const turn=angleGap(heading,f.angle)
+  speed*=Math.max(0,Math.cos(turn))
+  heading=f.angle+turn*.65
+ }
+ let ox=f.p[0],oz=f.p[1]
+ let vx=-Math.sin(heading),vz=-Math.cos(heading)
+ // Step to an open shoulder when an ally is already taking the direct line.
+ if((sees&&d>1.25)||f.returning){
+  for(const h of g.foes){
+   if(h===f||!h.hp)continue
+   const a=h.p[0]-f.p[0],b=h.p[1]-f.p[1]
+   const ahead=vx*a+vz*b,cross=vz*a-vx*b
+   if(ahead<=0||ahead>1.24||Math.abs(cross)>.64)continue
+   // A shared local side sends two head-on patrols to opposite sides of the door.
+   const side=Math.abs(cross)<.025?(f.returning?1:f.id%2?1:-1):-Math.sign(cross)
+   const slip=side*(.64-Math.abs(cross))*1.9,mag=Math.hypot(1,slip)
+   const ax=(vx+vz*slip)/mag,az=(vz-vx*slip)/mag
+   if(clear(f.p[0]+ax*.26,f.p[1]+az*.26)){vx=ax;vz=az}
+   break
+  }
+ }
+ moveBody(f,vx*speed,vz*speed)
+ infectedStride(f,ox,oz,dt)
+}
+function live(dt){
+ flyStone()
+ // Integrate a distance curve, including fractional start and end frames.
+ // Queued dodges begin after the current simulated interval.
+ const before=g.evade
+ if(before>0&&g.dash){
+  const curve=u=>u*(1.55-.55*u)
+  const travel=(g.dashLength??2.02)*(curve(1-Math.max(0,before-dt)/.27)-curve(1-before/.27))
+  movePlayer(g.dash[0]*travel,g.dash[1]*travel)
+ }
+ const advanceTime=Math.min(dt,Math.max(0,g.swing-.245))
+ for(let k of ['cool','swing','brace','evade','tired','flash','wound','buffer'])g[k]=Math.max(0,(g[k]||0)-dt)
+ if(g.impact){
+  const foe=g.foes.find(f=>f.id===g.lock&&f.hp)
+  if(foe&&g.advance){
+   const s=Math.min(advanceTime*g.advance/(g.counter?.15:.095),Math.max(0,dist(g.p,foe.p)-1.04))
+   const x=g.p[0],z=g.p[1]
+   movePlayer(-Math.sin(g.attackDir)*s,-Math.cos(g.attackDir)*s)
+   g.plant=(g.plant||0)+Math.hypot(g.p[0]-x,g.p[1]-z)
+  }
+  if(g.swing<=.245)connect()
+ }
+ if(g.palms&&g.brace<=.27)repel()
+ if(g.queue&&g.buffer<=0)g.queue=null
+ if(g.queue){
+  if(g.queue==='dodge'){
+   if(!g.evade&&g.swing<=.245&&g.brace<=.23){g.queue=null;dodge(true)}
+  }else if(!g.cool){
+   if(g.queue==='strike'&&g.queuedAim==null&&g.buffer>.035&&closingCounter()&&!counterTarget(null)&&!targetForStrike()){
+    g.buffer=Math.min(g.buffer,.085)
+   }else{
+    const action=g.queue==='shove'?shove:fight
+    g.queue=null;action(g.queuedAim??null)
+   }
+  }
+ }
+ if(g.free){kitTick(dt);advanceField(dt,walking&&running()?1.6:1);lookout(dt);watchVisitor(dt);wildlifeStep(dt);annexStep()}
+ else{g.thirst=Math.min(100,g.thirst+dt*.16);g.hunger=Math.min(100,g.hunger+dt*.095)}
+ if(walking&&running()){g.stam=Math.max(0,g.stam-(g.free&&heavy()?25:15)*dt);if(g.stam<=2){g.tired=2;g.run=false;notice('Out of breath')}}
+ else if(!g.cool)g.stam=Math.min(needLimits().cap,g.stam+dt*(Math.max(g.hunger,g.thirst)>75?5:15)*(hurtPart('ribs')?.6:1)*(fever()?.5:1)*(kitWeather()?.83:1)*fatigueRecovery())
+ if(g.stam<25&&clock>breath){note(89,.25,.024);breath=clock+.73}
+ if(!g.drill&&g.foes[0]?.home&&dist(g.p,g.foes[0].home)>54)spawn()
+ for(let f of g.foes){
+  infected(f,dt)
+  if(mode!=='play')return
+  if(!f.moving)f.paceBlend*=Math.exp(-dt*12)
+  const mix=1-Math.exp(-dt*16)
+  f.blend=(f.blend||0)+((f.moving?1:0)-(f.blend||0))*mix
+  const reach=f.recoil?.1:f.checking?.38:f.alert?.65:.28
+  f.reach=(f.reach??.28)+(reach-(f.reach??.28))*mix
+  f.bodyAngle??=f.angle
+  f.bodyAngle+=angleGap(f.angle,f.bodyAngle)*(1-Math.exp(-dt*(f.wind?22:14)))
+ }
+ if(g.blindside){
+  if(!g.cleared&&g.foes.every(f=>f.missed))g.cleared=g.t
+  if(g.hp<3||g.hits||g.brace||g.swing||g.tries>1)return score(false)
+  if(g.cleared&&g.t-g.cleared>.53)return score(true)
+  if(!g.cleared&&(g.t>4||g.foes.some(f=>f.wait&&!f.missed)))return score(false)
+  return
+ }
+ if(g.infiltrate){
+  if(g.spotted||g.hits)score(false)
+  else if(nearby()===1&&g.p[1]<=-5.76)score(true)
+  return
+ }
+ if(g.escape){
+  if(nearby()===0&&g.p[1]<=-5.76)score(true)
+  return
+ }
+ if(g.drill&&g.foes.every(f=>!f.hp)&&g.foes.every(f=>!f.fall))score(true)
+}
+function training(n){
+ g={drill:n,p:[0,0],name:'Practice',job:0,coat:0,hp:3,kits:0,parts:0,stage:0,quiet:false,events:[],noise:0,grace:0,t:0}
+ if(n===6){
+  g.blindside=true
+  yaw=facing=gaitAngle=0;pitch=.23;spawn()
+  // Offset the approaches so the rear attacker passes to one side.
+  // The slower wind-up starts first. Their late dodge windows coincide.
+  g.foes=[g.foes[0],g.foes[2]]
+  g.foes.forEach((f,i)=>{
+   const r=i?4.78:-5.1
+   const approach=(third?0:Math.PI/4)+.3
+   f.p=[r*Math.sin(approach),r*Math.cos(approach)];f.home=f.p.slice()
+   f.angle=approach+(i?0:Math.PI);f.seen=g.p.slice();f.alert=6
+  })
+  return play()
+ }
+ if(n===5){
+  g.infiltrate=true;g.ready=true;g.quiet=true;g.low=1;g.p=[0,1.25]
+  yaw=facing=gaitAngle=0;pitch=.19;spawn()
+  g.foes=g.foes.slice(0,2)
+  g.foes.forEach((f,i)=>{
+   f.p=i?[7.85,-3.8]:[4.2,-3.4];f.home=f.p.slice()
+   f.angle=Math.atan2(f.p[0]-g.p[0],f.p[1]-g.p[1])
+  })
+  return play()
+ }
+ if(n===4){
+  // A movement drill. Wake the nearer pair first. The rest hunt from their own senses.
+  g.escape=true;g.ready=true;g.night=true;g.since=0;g.p=[18,0];g.grace=1
+  yaw=facing=gaitAngle=Math.PI/2;pitch=.18;spawn()
+  g.foes.forEach((f,i)=>{
+   f.p=[[12.8,0],[20.7,1.5],[3,-1.7],[-7,-3.5]][i]
+   f.home=f.p.slice();f.angle=i===1?Math.PI/2:-Math.PI/2
+   if(i<2){f.seen=g.p.slice();f.alert=6}
+  })
+  return play()
+ }
+ yaw=facing=gaitAngle=0;pitch=.21;spawn()
+ g.foes=g.foes.slice(0,n)
+ g.foes.forEach((f,i)=>{f.p=[[0,-5],[-2.5,-9],[2,-7]][i];f.home=f.p.slice();f.angle=Math.PI;f.seen=[0,0];f.alert=6})
+ play()
+}
+function drillOptions(){
+ return [['One infected',()=>training(1)],['Three infected',()=>training(3)],['Breakaway · Run to the diner',()=>training(4)],['Hush · Slip into the clinic',()=>training(5)],['Blindside · Dodge both rushes',()=>training(6)],['Title',menu]]
+}
+function score(win){
+ const title=g.blindside?(win?'Both missed':'Caught between them'):g.infiltrate?(win?'Inside unseen':'Spotted'):!win?'Overrun':g.escape?'Inside the diner':'Street clear'
+ let summary=g.t.toFixed(1)+' seconds · '+(g.hits||0)+(g.hits===1?' strike landed · ':' strikes landed · ')+g.hp+(g.hp===1?' heart left':' hearts left')
+ if(g.infiltrate)summary+='<br>'+(win?'Stones thrown · '+(g.tosses||0):'Toss a stone down the road. Wait for the guards to turn, then sneak right.')
+ if(g.blindside)summary=win?'Two rushes · One dodge · No injuries':g.tries>1?'Use just one dodge.':g.hits||g.brace||g.swing?'No strikes or shoves. Slip between them.':!g.onCue?'Let them get close. Step sideways as the first one lunges.':'Move across the rush with the stick as you tap Dodge.'
+ if(g.counters)summary+='<br>Clean counters · '+g.counters
+ if(win&&g.escape){
+  const killed=g.foes.filter(f=>!f.hp).length
+  summary+='<br>'+(killed?killed+' infected down.':'You got through without killing anyone.')+(g.hp===3?' No injuries.':'')
+ }
+ show('result','<small>Practice · No campaign changes</small><h2>'+title+'</h2><p>'+summary+'</p>',[['Retry',()=>training(g.drill)],...drillOptions()])
+}
+function practice(){
+ show('practice','<small>Independent of your save</small><h2>Street drills</h2><p>Watch the shoulders dip. Dodge sideways as they commit, release the stick and tap Strike as they stumble. You can also strike twice, shove or backstep.</p><p><b>Breakaway</b> · Four infected. Reach the diner after dark. You can win without a kill.</p><p><b>Hush</b> · Throw a stone down the road. When the infected turn, sneak right to the clinic.</p><p><b>Blindside</b> · One ahead and one behind. Slip both with a single sidestep.</p>',drillOptions())
+}
+function actors(){
+ if(g.stone&&!g.stone.landed&&g.t>=g.stone.start){
+  const s=g.stone,u=clamp01((g.t-s.start)/s.flight)
+  const x=s.from[0]+(s.p[0]-s.from[0])*u,z=s.from[1]+(s.p[1]-s.from[1])*u
+  const height=.18+1.02*(1-u)+4.9*s.flight**2*u*(1-u)
+  oval(x,z,height,.07,.055,.052,0xdfdac0,5)
+ }
+ if(g.infiltrate){
+  box(8,-4.54,2.12,1.88,.1,.065,0x93ffcb)
+  for(const x of [7.11,8.89])box(x,-4.54,.17,.08,.08,2,0x93ffcb)
+ }
+ if(g.escape&&dist(g.p,[-8,-4.6])<32){
+  for(let x of [-8.89,-7.11]){
+   box(x,-4.6,.18,.08,.08,1.96,0x674d2e)
+   box(x,-4.6,1.92,.11,.11,.22,0xffd896)
+  }
+  box(-8,-4.6,2.12,1.89,.1,.06,0xffd896)
+ }
+ for(let o of cells.values()){
+ let a=o.info,[x,z]=crate(a)
+ if(dist(g.p,[x,z])>36||!visible(x,z,2))continue
+ box(x,z,.14,1.05,.62,.56,0x513c29);box(x,z,.7,1.1,.69,.08,g.found[a.key]?0x333934:0xd69836)
+ for(let u of [-.32,.32])box(x+u,z,.14,.067,.7,.65,0x262c2c)
+ if(!g.found[a.key])box(x,z,.8,.16,.16,.18,0xffcc66)
+ if(g.free&&a.site<0&&redBag(a)){
+  box(x-.29,z,.79,.39,.51,.208,0xa03425)
+  box(x-.29,z,.996,.34,.45,.046,0xc25537)
+  for(const dz of [-.16,.16])box(x-.29,z+dz,1.04,.366,.052,.016,0x463427)
+ }
+ if(g.free&&a.site>=0&&dist(g.p,[x,z])<15)cacheDetails(x,z,a)
+ }
+ for(let f of g.foes){
+ if(dist(f.p,g.p)>26)continue
+ person(f.p,[0x734438,0x444b3d,0x4d5155,0x71604d][f.id],f.moving,true,f.bodyAngle??f.angle,false,f.wait,f)
+ }
+ let t=g.t*.67,phase=Math.sin(t)
+ if(g.free&&dist(g.p,[-8,-8])<24)dinerProps()
+ if(g.free&&!g.free.cellarSession&&dist(g.p,vehiclePoint)<22&&!g.free.vehicle?.rimFound)garageProp('rusted_wheel_rim_01',-2.92,-11.6,.12,.48,.3)
+ if(g.free&&!g.free.cellarSession&&g.free.garageShutter?.installed&&dist(g.p,[8,11.19])<24)garageFitted('rollershutter_door',8,11.19,g.free.garageShutter.closed?.18:2.24,1.88,.10,g.free.garageShutter.closed?2.15:.17,0)
+ if(g.free&&!g.free.cellarSession&&here().site===5){const a=crate(here());if(dist(g.p,a)<18)garageProp('industrial_storage_cart',a[0]+1.92,a[1]+.65,.14,.94,Math.PI/2)}
+ if(g.free&&!g.free.cellarSession&&here().site===8&&!g.free.rubberBootsFound){const a=crate(here());if(dist(g.p,a)<15)comfortProp('rubber_boots',a[0]-.58,a[1]-.15,.12,.36,.7)}
+ if(g.free&&!g.free.cellarSession&&here().site===1&&!g.free.gardenKitFound){const a=crate(here());if(dist(g.p,a)<15){gardenProp('garden_gloves_01',a[0]-.35,a[1]+.15,.805,.28,.2);gardenProp('watering_can_metal_01',a[0]+.55,a[1]+.18,.12,.58,.5)}}
+ if(g.free&&!g.free.cellarSession&&dist(g.p,serviceCover)<20&&visible(...serviceCover,1))mechanicProp('water_manhole_cover',...serviceCover,.144,.68,.2)
+ if(g.free)for(let i=0;i<4;i++){
+  const [x,z]=sites[i]
+  if(Math.abs(g.p[0]-x)<3.65&&Math.abs(g.p[1]-z)<3.65)counterItems(i,x,z)
+ }
+ const june=meetJune()
+ if(june){
+  const t=g.free.trip
+  person(june.p,0x99a2ce,t.walk||0,false,t.turn??Math.PI,false,0,null,t.stride??0)
+ }
+ if(!g.free?.trip&&dist(g.p,[-8,-8])<13){
+ person([-9.68,-8+phase*1.5],0x99a2ce,Math.abs(phase)<.92,false,Math.abs(phase)>.92?-1.57:Math.cos(t)>0?Math.PI:0)
+ if(g.open)person([-6.34,-8-phase*1.36],0x679479,true,false,Math.cos(t)>0?0:Math.PI)
+ }
+ const len=lenAtHome()
+ if(len)person(len.p,0x8a7557,len.walk,false,len.angle,false,0,null,len.stride,len.animation)
+ let local=here()
+ if(local.site>=0){
+ let p=traveler(local)
+ if(p&&dist(p,g.p)<21){
+  const watch=g.free?.watch
+  if(watch?.site===local.site){
+   person(p,0x8a7557,watch.walk,false,watch.angle,false,0,null,watch.stride)
+   return
+  }
+  const phase=local.site===0?t*.55:t
+  // Slow to a stop and turn through the shoulders instead of snapping 180°.
+  const velocity=Math.cos(phase)
+  const turn=ease(.5+velocity*2)
+  const facing=(local.site%2?-1:1)*Math.PI*turn
+  person(p,0x8a7557,ease(Math.abs(velocity)*1.45),false,facing)
+ }
+ }
+}
+// Open survival uses its own clock. Sleeping must never fast-forward an attack.
+const goods={food:'Tinned meal',water:'Clean water',kits:'Dressing',parts:'Fuse',scrap:'Scrap metal'}
+const cupboards=[
+ ['Pantry','The freezer is warm. The tins at the back are dry.',{food:3,water:2}],
+ ['Trauma cabinet','A smear of iodine leads to the bottom drawer.',{kits:3,water:1}],
+ ['Parts bench','Someone was halfway through stripping a radiator.',{scrap:3,parts:2}],
+ ['Breaker box','The backup circuit still hums.',{parts:1,scrap:1}],
+ ['Lunch bag','Two sets of cutlery. One sandwich wrapper.',{food:2}],
+ ['Driver’s bag','A thermos rolls under the pedals.',{water:2,kits:1}],
+ ['Tool chest','The padlock has been cut clean through.',{scrap:2,parts:1}],
+ ['Parcel','The ink has run. Only the return address survived.',{kits:1,food:1}]
+]
+let moonDate=0,moonValue=null
+function moonField(day){if(day!==moonDate||!moonValue){moonDate=day;moonValue=ABSENTLib.moonAt(day)}return moonValue}
+function fieldDusk(minutes){
+ const h=minutes%1440
+ return 1-ease((h-315)/90)+ease((h-1065)/90)
+}
+function dayNumber(){return 1+Math.floor(g.free.minutes/1440)}
+// HSLuv palettes were generated offline; align season to the fixed
+// fictional date used by the existing SunCalc lunar clock (Oct 14 2026).
+let seasonDay=0,seasonValue=null
+function seasonForDay(day){
+ if(seasonDay!==day||!seasonValue){
+  seasonDay=day
+  const month=new Date(Date.UTC(2026,9,14+Math.max(0,day-1))).getUTCMonth()
+  const key=month===11||month<2?'winter':month<5?'spring':month<8?'summer':'autumn'
+  seasonValue=ABSENTRenderPolish.palette[key]
+ }
+ return seasonValue
+}
+// One lasting wound per lost health point. Old saves have no injury history.
+const woundTypes={
+ leg:['Lower leg','Shorter strides while moving.'],
+ arm:['Forearm','Searching containers takes longer.'],
+ ribs:['Ribs','Stamina returns more slowly.'],
+ old:['Old wound','No additional penalty.']
+}
+function hurtPart(key){return g.free?.injuries?.includes(key)&&!(g.free.kit?.ease>g.free.minutes)}
+// Each find has one owner. Slots point at a carried item, never a copy.
+// The five shared resources keep their old counters for June and legacy saves.
+const patterns={
+ cloth:['Clean cloth','Materials',1,0,0,'A salvaged fabric roll for workbench recipes.'],
+ toolPliers:['Workshop pliers','Materials',1,6,0,'Use at a workbench for a faster cloth patch. Each use wears the tool.'],
+ toolSaw:['Hacksaw','Materials',2,4,0,'Use one scrap to repair a damaged metal frame pack at a workbench.'],
+ workHammer:['Work hammer','Materials',2,6,0,'Use to repair Red Pine perimeter faster. Not a combat weapon.'],
+ tirePump:['Tire pump','Materials',1,3,0,'Optional vehicle maintenance tool. Vehicle travel is not yet available.'],
+ safetyCanister:['Workshop safety canister','Materials',2,0,0,'An emergency prop for fitting the optional workshop safety station.'],
+ storageCrate:['Plastic storage crate','Materials',2,0,0,'A reusable freestanding crate. Place it as a persistent 12-load storage point.'],
+ storageBox:['Cardboard storage box','Materials',1,0,0,'A portable carton. Place it as a persistent 6-load storage point.'],
+ gloves:['Garden gloves','Materials',1,6,0,'Durable gardening gloves. Each assisted harvest uses one wear unit and takes fewer minutes.'],
+ wateringCan:['Watering can','Materials',2,0,0,'Reusable container for up to two captured irrigation portions. Not drinking water.'],
+ produce:['Fresh garden greens','Food',1,0,720,'Carried produce spoils on the original crop deadline or after twelve hours, whichever comes first.'],
+ fuel:['Sealed fuel can','Materials',2,0,0,'A sealed fictional fuel supply for the optional Red Pine workshop generator. One can powers one run.'],
+ raw:['Untreated water','Water',1,0,0,'Do not drink. Bring this bottle to the installed rain filter at Red Pine.'],
+ satchel:['Canvas pack','Back',0,40,9,'Soft canvas. Straps wear when sprinting overloaded.'],
+ daypack:['Trail pack','Back',0,60,13,'Waxed canvas. Carries four more than the canvas pack.'],
+ frame:['Frame pack','Back',1,80,18,'A steel frame for long supply runs.'],
+ blade:['Kitchen knife','Weapon',1,9,.17,'Light and quick. Costs 7 stamina per swing.'],
+ hammer:['Claw hammer','Weapon',2,18,.27,'Knocks a walker back. Costs 13 stamina.'],
+ bar:['Crowbar','Weapon',2,24,.48,'Long reach. Pries a lock without scrap. Costs 15 stamina.'],
+ axe:['Wood axe','Weapon',3,10,.55,'Drops a walker in one clean hit. Costs 24 stamina.'],
+ club:['Chair leg','Weapon',1,5,.36,'Makeshift club. Costs 10 stamina.'],
+ coat:['Oilskin coat','Torso',1,3,0,'Keeps out rain and absorbs one hit per intact layer.'],
+ hat:['Wool cap','Head',1,0,0,'Keeps you warm at night.'],
+ rubberBoots:['Rubber work boots','Feet',1,2,0,'A finite waterproof footwear variant. Intact boots ease fatigue during rain while travelling outdoors.'],
+ boots:['Work boots','Feet',1,2,0,'Protects your legs while sneaking.'],
+ pear:['Ripe pear','Food',1,0,480,'Restores 24 hunger and 24 thirst.'],
+ roll:['Bread roll','Food',1,0,960,'Restores 42 hunger.'],
+ fishRaw:['Fresh fish','Food',1,0,240,'Cook before eating at Red Pine. Spoils after four hours.'],
+ stew:['Hot pot meal','Food',1,0,480,'A cooked meal from the optional powered kitchen. Restores 42 hunger. Share it at breakfast or eat it fresh.'],
+ fishCooked:['Cooked fish','Food',1,0,480,'One cooked meal. Restores 42 hunger. Can be shared at breakfast.'],
+ wash:['Disinfectant','Care',1,3,0,'Clean a recent wound before fever starts.'],
+ tabs:['Painkillers','Care',1,3,0,'Suppress wound penalties for 90 minutes.'],
+ meds:['Antibiotics','Care',1,2,0,'Treat fever from a neglected wound.'],
+}
+const slots11=['Back','Main','Off hand','Head','Torso','Feet','Belt']
+function makeKit(){
+ const kit={items:{},slots:{Back:'satchel'},piles:{},serial:0,weight:0}
+ // Resolve expiry against world time even if the player never opens a fridge.
+ const source={pack:'satchel',t0:'roll',t1:'wash tabs meds',t2:'hammer',t3:'boots',t4:'pear',t5:'daypack',t6:'axe',t7:'coat',f00:'pear',f01:'blade',f02:'hat',f03:'tabs',f04:'club',f10:'roll',f11:'blade wash',f12:'daypack',f14:'bar'}
+ for(const [place,types] of Object.entries(source))for(const type of types.split(' ')){
+  const def=patterns[type],id=kit.items[type]?place+type:type
+  kit.items[id]={type,place,left:def[3],until:def[1]==='Food'?g.free.minutes+def[4]:0}
+ }
+ // A second expedition is worth the walk. Find the metal frame in the orchard cache.
+ kit.items.frame={type:'frame',place:'c1',left:80}
+ return kit
+}
+// Add new finite finds once, even to a previously searched container.
+function ensureCraftMaterials(){
+ const k=g.free.kit
+ if(k.craftV>=1)return
+ k.craftV=1
+ const places=['t0','f04','f12','f12','c5']
+ places.forEach((place,i)=>{k.items['cloth-find-'+i]={type:'cloth',place,left:0}})
+}
+function worn(slot){
+ const kit=g?.free?.kit
+ return kit?.items[kit.slots[slot]]
+}
+const toolCost={blade:7,club:10,hammer:13,bar:15,axe:24}
+function strikeCost(){return (toolCost[readyWeapon()?.type]||11)+(g.free&&heavy()?4:0)}
+function readyWeapon(){
+ const item=worn('Main')
+ return item?.left?item:null
+}
+function kitCapacity(){
+ const bag=worn('Back')
+ return bag?.left?patterns[bag.type][4]:5
+}
+function recalcKit(){
+ const kit=g.free.kit
+ kit.weight=Object.values(kit.items).reduce((n,o)=>n+(o.place==='pack'?patterns[o.type][2]:0),0)
+}
+function unclip(id){
+ const s=g.free.kit.slots
+ for(const slot of slots11)if(s[slot]===id)delete s[slot]
+}
+function fitItem(id,slot){
+ const {items,slots}=g.free.kit,o=items[id]
+ if(!o||o.place!=='pack'||g.impact)return
+ const group=patterns[o.type][1]
+ if(!(group===slot||group==='Weapon'&&['Main','Off hand'].includes(slot)||['Care','Food'].includes(group)&&slot==='Belt'))return
+ const previous=slots.Main,swap=slot==='Main'&&slots['Off hand']===id
+ unclip(id)
+ if(swap&&previous)slots['Off hand']=previous
+ slots[slot]=id
+ save()
+}
+function wearDown(o){
+ if(!o?.left)return
+ if(!--o.left)fieldLog(patterns[o.type][0]+' broke. Repair it in Inventory.')
+}
+function kitHit(){
+ const item=g.quiet&&worn('Feet')?.left?worn('Feet'):worn('Torso')
+ if(!item?.left)return false
+ wearDown(item);g.grace=1.4;g.wound=.3;g.run=false;g.stam=Math.max(0,g.stam-16)
+ fieldLog(patterns[item.type][0]+' took the hit.');save()
+ return true
+}
+function kitWeather(){
+ if(!g?.free||!g.free.kit||g.free.cellarSession||firInside(g.p)||sites.some(([x,z])=>Math.abs(x-g.p[0])<2.84&&Math.abs(z-g.p[1])<2.84))return ''
+ if(g.night&&!worn('Head'))return 'Cold'
+ if(rainfall(g.free.minutes)>.47&&!worn('Torso')?.left)return 'Soaked'
+ return ''
+}
+function fever(){return g?.free?.kit?.risk!=null&&g.free.minutes>=g.free.kit.risk}
+function kitStatus(){
+ const k=g.free.kit
+ return [kitWeather(),fever()?'Fever · slow recovery':k.risk!=null?'Clean wound · '+Math.ceil(k.risk-g.free.minutes)+' min':'',k.ease>g.free.minutes?'Pain relief · '+Math.ceil(k.ease-g.free.minutes)+' min':''].filter(Boolean).join(' · ')
+}
+function kitTime(dt){
+ const k=g.free.kit
+ if(!k)return
+ if(k.risk!=null&&k.risk>g.free.minutes-dt&&k.risk<=g.free.minutes)fieldLog('Fever set in. Look for antibiotics at the clinic.')
+}
+function kitTick(dt){
+ const k=g.free.kit
+ if(walking&&running()&&heavy()&&worn('Back')?.left){
+  k.strain=(k.strain||0)+dt
+  if(k.strain>=5){k.strain-=5;wearDown(worn('Back'))}
+ }
+}
+function kitUse(id){
+ const k=g.free.kit,o=k.items[id]
+ if(!o||o.place!=='pack')return false
+ const a=o.type
+ if(o.until){
+  if(o.type==='fishRaw')return false
+  if(o.until<=g.free.minutes||!(g.hunger>=1||['pear','produce'].includes(a)&&g.thirst>=1))return false
+  if(a==='produce'){
+   const crop=Object.hasOwn(seeds,o.crop)?o.crop:'lettuce';trackIntake(crop);g.hunger=Math.max(0,g.hunger-seeds[crop].meal);g.thirst=Math.max(0,g.thirst-12)
+  }else{trackIntake(a);g.hunger=Math.max(0,g.hunger-(a==='pear'?24:42));if(a==='pear')g.thirst=Math.max(0,g.thirst-24)}
+ }else if(a==='wash'&&k.risk!=null&&!fever())delete k.risk
+ else if(a==='meds'&&fever())delete k.risk
+ else if(a==='tabs'&&g.hp<3&&!(k.ease>g.free.minutes))k.ease=g.free.minutes+90
+ else return false
+ if(o.until||!--o.left){unclip(id);delete k.items[id]}
+ fieldLog('Used '+patterns[a][0].toLowerCase()+'.');recalcKit();save()
+ return true
+}
+function kitHint(o){
+ const p=patterns[o.type]
+ if(o.type==='raw')return 'Untreated'
+ if(o.type==='cloth')return 'Workbench material'
+ if(o.type==='fuel')return 'One generator run'
+ if(o.type==='wateringCan')return (o.water||0)+'/2 irrigation portions'
+ if(o.until){
+  const t=Math.ceil(o.until-g.free.minutes)
+  return t<=0?'Spoiled':t>=60?Math.floor(t/60)+'h '+t%60+'m left':t+'m left'
+ }
+ return p[3]?o.left?o.left+'/'+p[3]+(p[1]==='Care'?' uses':''):'Broken':''
+}
+function kitIds(place){
+ const list=g.free.kit.items
+ return Object.keys(list).filter(id=>list[id].place===place)
+}
+function kitLoad(place){return kitIds(place).reduce((n,id)=>n+patterns[g.free.kit.items[id].type][2],0)}
+// Transient packed KDBush point index. Original pile positions, layer,
+ // sight and nearest strict-boundary checks remain authoritative and saved.
+let spatialPileOwner=null,spatialPileCache=null,spatialPileDirty=true
+function pileIdsNear(x,z,range){
+ const piles=g.free.kit.piles
+ if(typeof ABSENTPileSpatial==='undefined')return Object.keys(piles)
+ if(spatialPileOwner!==piles||spatialPileDirty){spatialPileOwner=piles;spatialPileCache=ABSENTPileSpatial.buildPileIndex(piles);spatialPileDirty=false}
+ return ABSENTPileSpatial.nearbyPileIds(spatialPileCache,x,z,range)
+}
+function pileNear(){
+ const piles=g.free.kit.piles
+ let best,range=1.55
+ for(const id of pileIdsNear(...g.p,range)){
+  if(!!piles[id].cellar!==!!g.free.cellarSession)continue
+  const p=piles[id].p
+  if(Math.abs(p[0]-g.p[0])>=range||Math.abs(p[1]-g.p[1])>=range)continue
+  const d=dist(g.p,p)
+  if(d<range&&sight(g.p,p)){best=id;range=d}
+ }
+ return best
+}
+const bundleDrops=new Map()
+function groundPile(){
+ const k=g.free.kit,near=pileNear()
+ if(near)return near
+ const id='p'+ ++k.serial
+ k.piles[id]={p:g.p.slice(),stock:{},...(g.free.cellarSession?{cellar:true}:{})}
+ spatialPileDirty=true
+ bundleDrops.set(id,{owner:g,start:g.t,samples:ABSENTLib.bundleDrop()})
+ return id
+}
+function cleanPile(place){
+ const k=g.free.kit
+ if(k.piles[place]&&!k.piles[place].kind&&!packed(k.piles[place].stock)&&!kitIds(place).length){delete k.piles[place];bundleDrops.delete(place);spatialPileDirty=true}
+}
+function storageCap(kind){return kind==='storageCrate'?12:kind==='storageBox'?6:Infinity}
+function storageLoad(id){
+ const p=g.free.kit.piles[id]
+ if(!p)return 0
+ return Object.keys(goods).reduce((sum,key)=>sum+(p.stock[key]||0)*(key==='scrap'?2:1),kitLoad(id))
+}
+function canStore(id,weight){const p=g.free.kit.piles[id];return !p?.kind||storageLoad(id)+weight<=storageCap(p.kind)}
+function putContainer(id){
+ const k=g.free.kit,item=k.items[id],near=pileNear(),p=k.piles[near]
+ if(!item||item.place!=='pack'||!['storageCrate','storageBox'].includes(item.type)||!shelterQuiet()||p?.kind||storageLoad(near)>storageCap(item.type))return groundView()
+ const target=groundPile(),pile=k.piles[target];pile.kind=item.type;pile.containerId=id;delete k.items[id];bundleDrops.delete(target);recalcKit();fieldLog('Placed a '+patterns[item.type][0].toLowerCase()+'.');save();groundView()
+}
+function takeContainer(id){
+ const k=g.free.kit,p=k.piles[id]
+ if(!p?.kind||pileNear()!==id||storageLoad(id)||!shelterQuiet()||!p.containerId||k.items[p.containerId])return groundView()
+ k.items[p.containerId]={type:p.kind,place:'pack',left:0};delete k.piles[id];spatialPileDirty=true;bundleDrops.delete(id);recalcKit();save();groundView()
+}
+function kitMove(id,place){
+ const k=g.free.kit,item=k.items[id],old=item.place
+ if(old!==place&&k.piles[place]&&!canStore(place,patterns[item.type][2]))return false
+ if(old==='pack'&&g.impact&&k.slots.Main===id)return false
+ unclip(id);item.place=place;cleanPile(old);recalcKit();save()
+ return true
+}
+function groundView(){
+ const id=pileNear(),p=g.free.kit.piles[id],rows=[['Back to pack',fieldPack],['Resume',play]]
+ if(p){
+  for(const key of Object.keys(goods))if(p.stock[key])rows.push(['Pick up '+goods[key].toLowerCase()+' · '+p.stock[key],()=>{
+   transfer(p.stock,g,key,()=>{cleanPile(id);save();groundView()})
+  }])
+  rows.push(...findRows(id,groundView))
+ }
+ for(const key of Object.keys(goods))if(g[key])rows.push(['Drop '+goods[key].toLowerCase()+' · '+g[key],canStore(id,key==='scrap'?2:1)?()=>{
+  const target=groundPile();if(!canStore(target,key==='scrap'?2:1))return groundView();transfer(g,g.free.kit.piles[target].stock,key,groundView)
+ }:null])
+ rows.push(['Drop equipment',()=>gearMenu()])
+ for(const kid of kitIds('pack'))if(['storageCrate','storageBox'].includes(g.free.kit.items[kid].type)){
+  const o=g.free.kit.items[kid];rows.push(['Place '+patterns[o.type][0].toLowerCase(),!p?.kind&&shelterQuiet()&&storageLoad(id)<=storageCap(o.type)?()=>putContainer(kid):null])
+ }
+ if(p?.kind)rows.push(['Pack up empty '+patterns[p.kind][0].toLowerCase(),storageLoad(id)===0&&shelterQuiet()?()=>takeContainer(id):null])
+ show('gear','<small>'+loadText()+'</small><h2>'+(p?.kind?patterns[p.kind][0]:'On the ground')+'</h2><p>'+(p?.kind?'Stored '+storageLoad(id)+'/'+storageCap(p.kind)+' load. Empty containers remain placed.':p?'Within reach. Pick up one item at a time.':'Leave a bundle at your feet. Come back to the same spot to collect it.')+'</p>',rows)
+}
+function findRows(place,back){
+ const k=g.free.kit
+ return kitIds(place).map(id=>{
+  const o=k.items[id],p=patterns[o.type]
+  return ['Take '+p[0].toLowerCase()+'<small>'+p[2]+' load · '+kitHint(o)+'</small>'+itemIcon(o.type),()=>{
+   if(o.place===place)kitMove(id,'pack')
+   back()
+  }]
+ })
+}
+function groundModels(){
+ const k=g.free?.kit
+ if(!k)return
+ for(const id of pileIdsNear(...g.p,20)){
+  if(!!k.piles[id].cellar!==!!g.free.cellarSession)continue
+  const [x,z]=k.piles[id].p
+  if(Math.abs(x-g.p[0])>20||Math.abs(z-g.p[1])>20||!visible(x,z,1))continue
+  const drop=bundleDrops.get(id),frame=drop?Math.floor((g.t-drop.start)*60):Infinity
+  let height=0
+  if(drop&&drop.owner===g&&frame>=0&&frame<drop.samples.length)height=drop.samples[frame]
+  else if(drop)bundleDrops.delete(id)
+  if(k.piles[id].kind){storageProp(k.piles[id].kind,x,z,.13,.62);continue}
+  if(kitIds(id).some(kid=>k.items[kid].type==='fuel')){mechanicProp('metal_jerrycan',x,z,.205+height,.37,0);continue}
+  if(kitIds(id).some(kid=>k.items[kid].type==='wateringCan')){gardenProp('watering_can_metal_01',x,z,.205+height,.47,0);continue}
+  if(kitIds(id).some(kid=>k.items[kid].type==='rubberBoots')){comfortProp('rubber_boots',x,z,.205+height,.34,0);continue}
+  box(x,z,.205+height,.46,.33,.2,0x955931)
+  for(let side of [-1,1])box(x+side*.137,z,.206+height,.046,.35,.216,0xc49b62)
+  box(x,z,.405+height,.19,.055,.055,0x453d34)
+ }
+}
+const kitIcons={
+ Back:'M8 7V4h8v3M5 18H3v-7h2m14 7h2v-7h-2M5 21V9l3-3h8l3 3v12ZM8 13h8v6H8ZM7 9h10',
+ blade:'M4 20l6-6m-3-1 4 4m-2-6L20 3q1 8-8 11z',
+ bar:'M5 21l-1-3 1-2L17 4q4-2 4 3l-2 2',
+ axe:'M4 21 18 3M12 6l7 6 3-6-5-3zM4 18l2 2',
+ hammer:'M4 20 16 7m-6-1 4-4 8 8-4 4-3-5Z',
+ club:'M4 19 15 4l4-1-1 5L6 21z',
+ Torso:'M8 3l4 4 4-4 6 5-3 4-2-1v10H7V11l-2 1-3-5zM12 7v14',
+ Head:'M4 15q0-11 8-11t8 11M3 15h18v5H3ZM9 8v5m6-5v5',
+ Feet:'M5 4h8v8l7 4v4H4v-4l1-4zM9 7h4m-4 3h4M5 17h14',
+ Care:'M3 7h18v14H3ZM8 7V4h8v3M12 10v8m-4-4h8',
+ Water:'M9 3h6v4l3 4v9H6v-9l3-4ZM9 7h6m-9 8h12',
+ Materials:'M5 4h14v16H5ZM8 4v16m4-16v16m4-16v16',
+ pear:'M12 6q0-4 5-4M8 11q0-8 8-4l1 4q9 10-5 10T8 11Z',
+ roll:'M3 13Q13-4 21 9q3 9-13 11Q0 20 3 13M7 9l4 4m1-8 4 4',
+ Food:'M5 12Q10 4 17 12Q10 20 5 12L2 6v12zM14 11h.5'
+}
+function itemIcon(type){
+ const key=kitIcons[type]?type:patterns[type][1],line=kitIcons[key],markup=ABSENTUI.icons[key]||'<path d="'+line+'"/>'
+ return '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">'+markup+'</svg>'
+}
+function loadText(){return 'Load '+loadUnits()+' / '+kitCapacity()+(heavy()?' · Heavy':'')}
+function kitLabel(slot){
+ const o=worn(slot)
+ return o?patterns[o.type][0]+(o.left===0&&patterns[o.type][3]?' · Broken':''):'—'
+}
+function kitSummary(){
+ return '<div class="kitSlots">'+slots11.map(slot=>'<div><small>'+slot+'</small>'+kitLabel(slot)+'</div>').join('')+'</div>'
+}
+let gearQuery=''
+function orderedPack(){
+ const k=g.free.kit,ids=kitIds('pack'),kept=(Array.isArray(k.order)?k.order:[]).filter((id,i,a)=>ids.includes(id)&&a.indexOf(id)===i)
+ return [...kept,...ids.filter(id=>!kept.includes(id))]
+}
+function savePackOrder(ids){
+ const k=g.free.kit,actual=kitIds('pack'),valid=ids.filter((id,i)=>actual.includes(id)&&ids.indexOf(id)===i)
+ if(valid.length!==actual.length)return false
+ k.order=valid;save();return true
+}
+let sorterLoad=null
+function loadSorter(){
+ if(typeof Sortable!=='undefined')return Promise.resolve(Sortable)
+ if(typeof document.createElement!=='function')return Promise.resolve(null)
+ if(!sorterLoad)sorterLoad=new Promise(resolve=>{
+  const script=document.createElement('script');script.src='vendor/sortable-1.15.7.min.js'
+  script.onload=()=>resolve(typeof Sortable==='undefined'?null:Sortable)
+  script.onerror=()=>{script.remove();sorterLoad=null;resolve(null)}
+  document.head.appendChild(script)
+ })
+ return sorterLoad
+}
+function organizePack(){
+ const owner=g,ids=orderedPack(),k=g.free.kit
+ const list='<div id="packSort" class="packSort">'+ids.map((id,index)=>{
+  const o=k.items[id],name=patterns[o.type][0]
+  return '<div class="packSortRow" data-id="'+safe(id)+'"><button type="button" class="sortGrip" aria-label="Drag to reorder '+safe(name)+'">☰</button><span>'+safe(name)+'</span><button type="button" data-move="-1" aria-label="Move '+safe(name)+' up" '+(index===0?'disabled':'')+'>↑</button><button type="button" data-move="1" aria-label="Move '+safe(name)+' down" '+(index===ids.length-1?'disabled':'')+'>↓</button></div>'
+ }).join('')+'</div>'
+ show('gear','<small>Equipment order</small><h2>Organise pack</h2><p>Drag the handle or use the arrows. This changes display order only; equipment, weight and supplies stay where they are.</p>',[['Back to inventory',()=>gearMenu()]],list)
+ const listEl=$('packSort')
+ if(!listEl?.querySelectorAll)return
+ const readOrder=()=>[...listEl.querySelectorAll('.packSortRow')].map(row=>row.dataset.id)
+ const move=(id,dir)=>{if(g!==owner||g.free.kit!==k)return;const a=readOrder(),i=a.indexOf(id),j=i+dir;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];savePackOrder(a);organizePack()}
+ for(const button of listEl.querySelectorAll('[data-move]'))button.onclick=()=>move(button.closest('.packSortRow').dataset.id,+button.dataset.move)
+ loadSorter().then(S=>{
+  if(!S||g!==owner||g.free.kit!==k||$('packSort')!==listEl||!listEl.isConnected)return
+  packSorter=S.create(listEl,{handle:'.sortGrip',draggable:'.packSortRow',animation:130,forceFallback:true,fallbackTolerance:3,delayOnTouchOnly:true,delay:60,touchStartThreshold:4,onEnd:()=>{if(g===owner&&g.free.kit===k){savePackOrder(readOrder());setTimeout(()=>{if(g===owner&&listEl.isConnected)organizePack()},0)}}})
+ })
+}
+function gearMenu(group='Worn'){
+ const k=g.free.kit,all=orderedPack(),pinned=Object.values(k.slots)
+ const groups=['Worn','Tools','Clothes','Care','Food','Water','Materials']
+ const matches=(o,g)=>g==='Tools'?['Weapon','Back'].includes(o):g==='Clothes'?['Torso','Head','Feet'].includes(o):g===o
+ const searching=group==='Search',list=searching?ABSENTLib.searchItems(all.map(id=>{const p=patterns[k.items[id].type];return {id,name:p[0],kind:p[1],detail:p[5]}}),gearQuery):group==='Worn'?pinned:all.filter(id=>matches(patterns[k.items[id].type][1],group))
+ const rows=[['Back to pack',fieldPack],['Resume',play],['Organise pack',organizePack],['Search equipment',()=>{if(searching)gearQuery=$('gearSearch').value.trim().slice(0,80);else gearQuery='';gearMenu('Search')}]]
+ for(const name of groups)rows.push([name+' · '+(name==='Worn'?pinned.length:all.filter(id=>matches(patterns[k.items[id].type][1],name)).length),name===group?null:()=>gearMenu(name)])
+ for(const id of list){
+  const o=k.items[id],slot=slots11.find(a=>k.slots[a]===id)
+  rows.push([patterns[o.type][0]+'<small>'+(slot||'In pack')+' · '+kitHint(o)+'</small>'+itemIcon(o.type),()=>itemMenu(id,group)])
+ }
+ show('gear','<small>'+loadText()+'</small><h2>'+group+'</h2>'+(searching?'<label>Find equipment<input id="gearSearch" type="search" maxlength="80" value="'+safe(gearQuery)+'" placeholder="Name, type or use"></label>':group==='Worn'?kitSummary():'')+'<p>'+(list.length?'Tap an item to use, equip or drop it.':searching?'No matching equipment.':'No items in this category yet.')+'</p>',rows)
+ if(searching)$('gearSearch').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();gearQuery=$('gearSearch').value.trim().slice(0,80);gearMenu('Search')}}
+}
+function itemMenu(id,group){
+ const k=g.free.kit,o=k.items[id]
+ if(!o||o.place!=='pack')return gearMenu(group)
+ const p=patterns[o.type],slot=slots11.find(a=>k.slots[a]===id)
+ const rows=[['Back',()=>gearMenu(group)],['Resume',play]]
+ const fit=(title,a)=>rows.push([title,o.left||!p[3]?()=>{fitItem(id,a);fieldPack()}:null])
+ if(slot)rows.push(['Unequip',!g.impact?()=>{unclip(id);save();itemMenu(id,group)}:null])
+ if(p[1]==='Weapon'){
+  if(slot!=='Main')fit(slot==='Off hand'?'Swap to main':'Equip main','Main')
+  if(!slot)fit('Keep in off hand','Off hand')
+ }else if(['Care','Food'].includes(p[1])){
+  const use=useReason(o)
+  rows.push([use||'Use now',use?null:()=>{kitUse(id);fieldPack()}])
+  if(!slot&&!expired(o))fit('Clip to belt','Belt')
+  if(expired(o))rows.push(['Discard spoiled food',()=>{unclip(id);delete k.items[id];recalcKit();save();gearMenu(group)}])
+ }else if(!['Water','Materials'].includes(p[1])&&!slot)fit('Wear',''+p[1])
+ if(o.left<p[3]&&p[1]!=='Care')rows.push(['Repair · 1 scrap',g.scrap&&!g.impact?()=>{
+  if(g.scrap>0&&o.left<p[3]){g.scrap--;o.left=Math.min(p[3],o.left+Math.ceil(p[3]/2));fieldLog('Repaired '+p[0].toLowerCase()+'.');save()}
+  itemMenu(id,group)
+ }:null])
+ rows.push(['Drop here',!g.impact?()=>{kitMove(id,groundPile());groundView()}:null])
+ show('gear','<small>'+p[1]+' · '+p[2]+' load</small><h2>'+itemIcon(o.type)+' '+p[0]+'</h2><p>'+kitHint(o)+(slot?' · '+slot:'')+'</p><p>'+p[5]+'</p>'+(p[1]==='Back'?'<p>Capacity '+p[4]+'. Without a working pack you can comfortably carry five.</p>':''),rows)
+}
+function expired(o){return o.until&&o.until<=g.free.minutes}
+function useReason(o){
+ const k=g.free.kit
+ if(o.until)return expired(o)?'Spoiled':o.type==='fishRaw'?'Cook at Red Pine first':g.hunger>=1||['pear','produce'].includes(o.type)&&g.thirst>=1?'':'Already full'
+ if(o.type==='tabs')return g.hp===3?'No injuries':k.ease>g.free.minutes?'Already active':''
+ if(o.type==='meds')return fever()?'':'No fever'
+ return k.risk==null?'No exposed wound':fever()?'Fever has set in':''
+}
+function quickRows(){
+ const k=g.free.kit,rows=[],spare=worn('Off hand'),belt=worn('Belt')
+ if(spare)rows.push(['Swap · '+kitLabel('Off hand'),spare.left&&!g.impact?()=>{fitItem(k.slots['Off hand'],'Main');play()}:null])
+ if(belt)rows.push(['Belt · '+kitLabel('Belt'),useReason(belt)?null:()=>{kitUse(k.slots.Belt);play()}])
+ return rows
+}
+function kitCare(){
+ const k=g.free.kit
+ return kitIds('pack').filter(id=>patterns[k.items[id].type][1]==='Care').map(id=>['Use '+patterns[k.items[id].type][0].toLowerCase(),useReason(k.items[id])?null:()=>{kitUse(id);firstAid()}])
+}
+function rigTool(bones,x,z,angle,floor){
+ const item=readyWeapon()
+ if(!item)return
+ const a=item.type,hand=atBone(bones[12],0,0,-.32)
+ const hit=ease(Math.min((.34-g.swing)/.095,g.swing/.245))
+ const len={bar:.76,blade:.34,axe:.78,hammer:.46,club:.59}[a]
+ const pt=(t,side=0)=>{
+  const u=hand[0]+side+.145*t*(1-hit),d=hand[1]-t*(.48+.51*hit)
+  return [x+u*Math.cos(angle)+d*Math.sin(angle),z-u*Math.sin(angle)+d*Math.cos(angle),floor+hand[2]+t*(.87-.93*hit)]
+ }
+ const steel=0x92958e
+ beam(pt(-.105),pt(len),a==='club'?.05:.029,a==='bar'?0x993c27:0x825638)
+ if(a==='blade')beam(pt(.075),pt(len),.046,steel)
+ if(a==='bar')beam(pt(len),pt(len-.09,.13),.034,steel)
+ if(a==='axe'||a==='hammer'){
+  beam(pt(len,-.09),pt(len,.20),.069,steel)
+  if(a==='axe')beam(pt(len-.165,.205),pt(len+.09,.205),.058,0x555955)
+ }
+}
+
+function wounds(){
+ const list=g.free.injuries??=[]
+ list.length=Math.min(list.length,3-g.hp)
+ while(list.length<3-g.hp)list.push('old')
+ return list
+}
+function recordWound(attacker){
+ // Crouching exposes the legs. A hit from behind catches the ribs.
+ const rear=attacker&&(attacker.p[0]-g.p[0])*Math.sin(facing)+(attacker.p[1]-g.p[1])*Math.cos(facing)>0
+ const part=g.quiet?'leg':rear?'ribs':'arm'
+ const injured=wounds()
+ injured[injured.length-1]=part
+ if(attacker)g.free.kit.risk??=g.free.minutes+240
+ fieldLog(woundTypes[part][0]+' injured.')
+}
+function dress(index){
+ const list=wounds()
+ if(g.kits<1||!list[index]||g.hp>=3)return
+ const [part]=list.splice(index,1)
+ g.kits--;g.hp++
+ if(g.hp===3&&!fever())delete g.free.kit.risk
+ fieldLog('Used a dressing on '+woundTypes[part][0].toLowerCase()+'.')
+ save();firstAid()
+}
+function firstAid(){
+ const list=wounds()
+ const ink=part=>list.includes(part)?'#ed906a':'#749b91'
+ const body='<svg viewBox="0 0 104 204" role="img" aria-label="Injuries highlighted on body">'+
+ '<circle cx="52" cy="20" r="15" fill="#749b91"/>'+
+ '<path fill="'+ink('ribs')+'" d="M30 42L46 36H58L74 42L68 88L72 108H32L36 88Z"/>'+
+ '<path fill="'+ink('arm')+'" d="M27 44L16 50L5 113L16 116L28 78ZM77 44L88 50L99 113L88 116L76 78Z"/>'+
+ '<path fill="'+ink('leg')+'" d="M33 112H50L46 195H27L32 184ZM54 112H71L72 184L77 195H58Z"/></svg>'
+ const notes=list.map(k=>'<p><strong>'+woundTypes[k][0]+'</strong><br>'+woundTypes[k][1]+'</p>').join('')
+ show('care','<small>First aid · '+g.kits+' dressings</small><h2>Condition</h2>'+(kitStatus()?'<p>'+kitStatus()+'</p>':'')+'<div class="injuries">'+body+'<div>'+(notes||'<p>No open wounds.</p>')+
+ (list.length&&!g.kits?'<p>Check the clinic or a supply crate.</p>':'')+'</div></div>',[
+ ['Back to pack',pack],['Resume',play],...list.map((k,i)=>['Dress '+woundTypes[k][0].toLowerCase(),g.kits?()=>dress(i):null]),...kitCare()])
+}
+function loadUnits(){return g.food+g.water+g.kits+g.parts+2*g.scrap+(g.free?.kit?.weight||0)}
+function meter(name,level,label,low){
+ return '<span class="'+(low?'low':'')+'">'+name+'<b>'+label+'</b><i><em style="width:'+Math.round(level)+'%"></em></i></span>'
+}
+function fieldSummary(){
+ const meters=meter('Health',g.hp*100/3,g.hp+'/3',g.hp<3)+meter('Hunger',g.hunger,Math.floor(g.hunger)+'%',g.hunger>70)+meter('Thirst',g.thirst,Math.floor(g.thirst)+'%',g.thirst>70)+meter('Fatigue',g.free.fatigue||0,Math.floor(g.free.fatigue||0)+'%',g.free.fatigue>=70)
+ const items=Object.entries(goods).map(([k,name])=>'<div><b>'+(ABSENTUI.filled[k]?'<svg viewBox="0 0 512 512" aria-hidden="true" fill="currentColor">'+ABSENTUI.filled[k]+'</svg>':'')+g[k]+'</b>'+name+'</div>').join('')
+ return '<div class="statuses">'+meters+'</div><small>Load '+loadUnits()+' / '+kitCapacity()+(heavy()?' · Heavy':'')+'</small><div class="pockets">'+items+'</div>'
+}
+function heavy(){return loadUnits()>kitCapacity()}
+function inventory(bag){
+ return Object.entries(goods).filter(([k])=>bag[k]).map(([k,n])=>n+' × '+bag[k]).join(' · ')||'Empty'
+}
+function fieldLog(line){
+ g.events.push('Day '+dayNumber()+' · '+time()+' — '+line)
+ if(g.events.length>100)g.events.shift()
+}
+function advanceField(minutes,effort=1,resting=false){
+ const b=g.free,end=b.minutes+minutes
+ // Resolve the same events at the same times when asleep or travelling.
+ // The midnight visitor hold still depends on the original step size.
+ if(minutes>=1){b.hold=null;delete b.watch}
+ while(b.minutes<end){
+  const nextCheck=b.roundsOn||b.rations?.enabled||b.len?(Math.floor((b.minutes-480)/1440)+1)*1440+480:Infinity
+  const nextNight=b.security?(Math.floor((b.minutes-1320)/1440)+1)*1440+1320:Infinity
+  const cuts=[end,nextCheck,nextNight,b.bed?.due>b.minutes?b.bed.due:Infinity,b.trip?.back>b.minutes?b.trip.back:Infinity,b.len?.arrives>b.minutes?b.len.arrives:Infinity,b.nextRain>b.minutes?b.nextRain:Infinity]
+  const cut=minutes>=1?ABSENTLib.fieldCut(cuts):Math.min(...cuts)
+  fieldSlice(cut-b.minutes,effort,minutes<1,cut,resting)
+  if(cut===nextCheck){
+   if(b.bed?.tend&&b.helped&&!b.trip&&b.store.scrap>1&&b.bed.portions>=2)preserveCrop(true)
+   shareBreakfast()
+   residentMorning()
+   morningRound()
+  }
+  if(cut===nextNight)securityNight()
+ }
+ if(!minutes)fieldSlice(0,effort,false,end,resting)
+}
+function fieldSlice(minutes,effort,walkingTime,end,resting=false){
+ const b=g.free,s=b.store
+ // A visible encounter stays put through midnight. Walking out of the
+ // district, sleeping or taking a county route releases the old shift.
+ if(b.hold&&(minutes>=1||here().site!==b.hold.site))b.hold=null
+ if(walkingTime&&b.minutes%1440+minutes>=1440){
+  const i=here().site
+  if(i>=0)b.hold={site:i,present:visiting(i)}
+ }
+ b.minutes=end;kitTime(minutes)
+ const boots=worn('Feet'),weatherEffort=!resting&&!b.cellarSession&&!firInside(g.p)&&nearby()<0&&boots?.type==='rubberBoots'&&boots.left>0&&rainfall(b.minutes)>.6?effort*.84:effort
+ b.fatigue=fatigueAfter(b.fatigue,minutes,weatherEffort,resting)
+ if(b.len?.arrives&&b.minutes>=b.len.arrives){
+  delete b.len.arrives
+  fieldLog('Len reached Red Pine and took the spare bed.')
+ }
+ const h=b.minutes%1440
+ g.night=h<360||h>=1110
+ g.thirst=Math.min(100,g.thirst+minutes*thirstRate*effort)
+ g.hunger=Math.min(100,g.hunger+minutes*hungerRate*effort)
+ g.stam=Math.min(g.stam,needLimits().cap)
+ if(b.bed?.due&&b.minutes>=b.bed.due)growBed()
+ if(b.minutes>=b.nextRain){
+  if(b.gardenWater?.bucket)b.gardenWater.caught=Math.min(2,(b.gardenWater.caught||0)+1)
+  if(b.bed?.crop&&!b.bed.due)wetBed(true)
+  b.nextRain+=1440
+  if(b.filter){
+   const n=Math.min(2,filterLeft(b));b.filterUsed=(b.filterUsed||0)+n;s.water+=n
+   fieldLog(n===2?'Rain filled two bottles at the diner.':n===1?'Rain filled one bottle before the filter clogged.':'Rain ran off the clogged filter. No clean water collected.')
+  }
+ }
+ if(b.trip&&b.minutes>=b.trip.back){
+  const {item}=b.trip
+  const lit=porchOn(b,b.trip.back)
+  const n=b.trip.n+(lit?1:0)
+  if(lit)fieldLog('The porch light helped June bring back an extra '+goods[item].toLowerCase()+'.')
+  s[item]+=n
+  b.note='I left '+n+' × '+goods[item].toLowerCase()+' in the locker. Check the bottom shelf.'
+  fieldLog('June returned with '+n+' × '+goods[item].toLowerCase()+'.')
+  b.trip=null
+ }
+}
+// A search is transient like stick input. Saving, pausing or getting hit
+// must never transfer a search to another location or survivor.
+let scouting=null
+function startSearch(i){
+ if(scouting||g.cool||g.evade||g.stone&&!g.stone.landed)return
+ if(i<0?g.found[here().key]&&!redBag(here()):g.free.stock[i]&&!Object.values(g.free.stock[i]).some(Boolean))
+  return i<0?searchBox():rummage(i)
+ const quiet=g.quiet
+ scouting={i,origin:g.p.slice(),start:g.t,seconds:(quiet?1.45:.72)*(hurtPart('arm')?1.5:1),quiet}
+ g.run=false
+}
+function sameFirSearch(i){const a=firFocus();return a&&!a.slot&&8+a.h.id*5+a.i===i}
+function checkSearch(){
+ if(!scouting)return
+ const {i,origin,start,seconds,quiet}=scouting
+ if(walking||g.cool||g.evade||g.quiet!==quiet||g.stone&&!g.stone.landed||dist(g.p,origin)>.08||
+    (i>=8?!sameFirSearch(i):i<0?!atBox():nearby()!==i)){scouting=null;return}
+ const elapsed=g.t-start
+ if(!scouting.heard&&elapsed>=seconds*.24){
+  scouting.heard=true
+  fx('rustle')
+  // Latch noise is a single observation. A wall muffles the sound and
+  // leaving silently makes them investigate the container, not the player.
+  for(const f of g.foes){
+   if(!f.hp||f.wait||f.wind||f.charge)continue
+   const range=(quiet?2.6:11)*(sight(f.p,origin)?1:.52)
+   if(dist(f.p,origin)<range)f.sound=origin.slice()
+  }
+ }
+ if(elapsed>=seconds){
+  scouting=null
+  if(i>=8)firSearch(firFocus())
+  else if(i<0)searchBox()
+  else rummage(i)
+ }
+}
+// Fir Street. Both frontages point at the centre road. Keep the physical
+// openings, furniture and searches in the same local coordinate system.
+const firHomes=[
+ {id:0,name:'14 Fir St',z:-8,dir:1,paint:0x65847e,trim:0xd4c7a2,
+  story:'The table is set for two. Every photo in the hall faces the wall.'},
+ {id:1,name:'17 Fir St',z:8,dir:-1,paint:0x9b5942,trim:0xdbc9ab,
+  story:'An overnight bag sits by the bed. The luggage tag reads 14 Fir Street.'}
+]
+const firFurniture=[
+ [-2.92,-2.81,1.44,.84,'Fridge'],[-1.25,-2.81,1.52,.84,'Cupboard'],
+ [2.53,-2.74,1.97,.88,'Dresser'],[3.12,.15,1.27,2.26,'Bedside'],
+ [-2.78,.04,1.5,.94,'Table']
+]
+const firLoot=[
+ [{water:2},{food:2},{kits:1},{parts:1},{food:1}],
+ [{food:1},{scrap:2},{parts:1},{kits:2},{water:1}]
+]
+// These are two footprints for each heavy piece, indexed by the same
+// container ID as the saved contents. Floor plan, collision and drawing agree.
+const firSpots=firFurniture.map(row=>row)
+firSpots[2]=[.78,-2.08,.88,1.97,'Dresser']
+firSpots[4]=[-1.1,1.67,1.5,.94,'Table']
+function firPiece(s,i){return s?.moved?.[i]?firSpots[i]:firFurniture[i]}
+function claimed(h){return g.free.safehouse===h.id}
+function firRisk(h){
+ const s=firState(h)
+ if(firInside(g.p)!==h)return 'Step inside'
+ if(s.door||s.window)return 'Close or board the '+(s.door?'door':'window')
+ if(!shelterQuiet()||g.foes.some(f=>f.hp&&(firInside(f.p)===h||(f.alert||f.sound)&&dist(f.p,[-22,h.z])<9)))return 'Clear the area first'
+ return ''
+}
+function firPlan(h,preview){
+ const s=firState(h),X=x=>100+x*22,Y=z=>85+h.dir*z*22
+ let plan='<svg viewBox="0 0 200 172" style="display:block;width:100%;height:min(36vh,195px)" aria-label="Floor plan. Your position is a pale dot."><rect x="12" y="8" width="176" height="154" fill="#182725" stroke="#a1b4a8" stroke-width="3"/>'
+ for(const a of [-1,1])plan+='<path d="M100 '+Y(a*3.5)+'V'+Y(a)+'" stroke="#a1b4a8" stroke-width="3"/>'
+ for(const [x,key] of [[-2,'window'],[2,'door']]){
+  const color=s[key]?'#182725':s[key+'Board']?'#db9958':'#76acb4'
+  plan+='<path d="M'+X(x-1)+' '+Y(3.5)+'h44" stroke="'+color+'" stroke-width="5"/>'
+ }
+ for(let i=0;i<5;i++){
+  const next=i===preview
+  const [x,z,w,d]=next?(s.moved?.[i]?firFurniture:firSpots)[i]:firPiece(s,i)
+  plan+='<rect rx="2" x="'+X(x-w/2)+'" y="'+Y(z-h.dir*d/2)+'" width="'+22*w+'" height="'+22*d+'" fill="'+(next?'#efb370':i===3?'#749492':'#856b51')+'"/>'
+ }
+ return plan+'<circle cx="'+X(g.p[0]+22)+'" cy="'+Y((g.p[1]-h.z)*h.dir)+'" r="4" fill="#fff8d9" stroke="#122"/> </svg>'
+}
+const cellarOrigin=[-2432,2432]
+function discardCellarTile(){
+ const key='-38,38',tile=cells.get(key)
+ if(tile){gl.deleteBuffer(tile.model.b);cells.delete(key)}
+}
+function cellarCell(i,j){
+ cursor=0
+ const [x,z]=cellarOrigin,blocks=[]
+ box(x,z,-.18,8,8,.16,0x302d29)
+ for(let a=-3;a<=3;a+=2)for(let b=-3;b<=3;b+=2)importedProp((a+b)%4?'basementCrackedFloor':'basementFloor',x+a,z+b,-.12,2,0)
+ for(let a=-3;a<=3;a+=2){
+  importedProp('basementWall',x+a,z-3.77,.02,2.4,0,MAT.moss)
+  importedProp('basementWall',x+a,z+3.77,.02,2.4,Math.PI,MAT.moss)
+  importedProp('basementWall',x-3.77,z+a,.02,2.4,Math.PI/2,MAT.moss)
+  importedProp('basementWall',x+3.77,z+a,.02,2.4,-Math.PI/2,MAT.moss)
+ }
+ importedProp('ruinRubble',x+2.75,z-2.75,.04,.95,.6)
+ box(x-1.8,z-1.8,.03,.92,.68,.76,0x74543c)
+ blocks.push([x-1.8,z-1.8,.66,.54])
+ for(const a of [-.34,.34])box(x+a,z+3.3,.15,.08,.12,2.0,0x6b5b47)
+ for(let h=.36;h<2.1;h+=.25)box(x,z+3.3,h,.74,.12,.07,0x88745c)
+ return {blocks,model:mesh(),info:{site:-1,kind:0,x,z,key:i+','+j}}
+}
+function enterCellar(h){
+ if(h.id!==1||firInside(g.p)!==h||!shelterQuiet()||g.free.cellarSession)return houseMenu(h)
+ const b=g.free
+ // Preserve actual surface patrol positions and exact return point.
+ b.cellarSession={return:g.p.slice(),foes:copy(g.foes),house:h.id}
+ advanceField(3);resetMotion();g.p=[cellarOrigin[0],cellarOrigin[1]+2.3];g.foes=[];cx=g.p[0];cz=g.p[1];discardCellarTile();stream();fieldLog('You descended into the Fir Street cellar.');play()
+}
+function leaveCellar(){
+ const b=g.free,session=b.cellarSession
+ if(!session||dist(g.p,[cellarOrigin[0],cellarOrigin[1]+2.3])>2)return cellarMenu()
+ advanceField(3);resetMotion();g.p=session.return;g.foes=session.foes;delete b.cellarSession;discardCellarTile();cx=g.p[0];cz=g.p[1];stream();fieldLog('You climbed back into Fir Street.');play()
+}
+function cellarMenu(){
+ const b=g.free;if(!b.cellarSession)return fieldPack()
+ if(b.cellarSession.annex)return annexMenu()
+ const [x,z]=cellarOrigin,near=dist(g.p,[x-1.8,z-1.8])<2.0,ladder=dist(g.p,[x,z+2.3])<2
+ show('pack','<small>17 Fir Street · Underground</small><h2>Cellar</h2><p>A narrow sealed room beneath the house. Search the crate in the back-left corner, inspect the maintenance passage at the east wall, or return to the ladder at the south wall. Surface patrols will be there when you climb back.</p>',[
+ ['Resume',play],['Search cellar crate',near&&!b.cellarFound?()=>{if(!b.cellarSession||b.cellarFound||dist(g.p,[x-1.8,z-1.8])>=2)return cellarMenu();advanceField(12);b.cellarFound=true;g.food++;g.scrap+=2;fieldLog('Found one tin and two scrap in the cellar crate.');save();cellarMenu()}:null],['Enter maintenance annex',dist(g.p,[x+2.5,z-.3])<2?enterAnnex:null],['Climb upstairs',ladder?leaveCellar:null],['Open pack',fieldPack]])
+}
+// Separate authored Maintenance Annex behind the original cellar.
+// Runtime consumes the Tiled/WFC/ROT/Poisson/Delaunay data, not editor libraries.
+const annexOrigin=[-2368,2432]
+let annexLastIndex=-1
+function annexCell(i,j){
+ cursor=0
+ const d=ABSENTAnnex,u=ABSENTAnnexUtil,[ox,oz]=annexOrigin,blocks=[]
+ box(ox,oz,-.19,26,22,.15,0x302c28)
+ for(let y=0;y<d.height;y++)for(let x=0;x<d.width;x++){
+  if(d.layout[y][x]==='#')continue
+  const [wx,wz]=u.world(annexOrigin,x+.5,y+.5),state=+d.floors[y][x]
+  importedProp(state===1||state===3?'basementCrackedFloor':'basementFloor',wx,wz,-.15,2,0)
+  if(state===2)box(wx,wz,.012,1.65,1.6,0,0x49605c)
+  if(state===3){box(wx-.68,wz-.7,.012,.35,.24,.055,0x6c5c50)}
+  for(const [dx,dz,angle] of [[0,-1,0],[1,0,Math.PI/2],[0,1,Math.PI],[-1,0,-Math.PI/2]]){
+   if(d.layout[y+dz]?.[x+dx]!=='#')continue
+   importedProp('basementWall',wx+dx*1.18,wz+dz*1.18,0,2.4,angle)
+  }
+ }
+ for(const data of [ABSENTAnnexGeometry.route,ABSENTAnnexGeometry.deck]){
+  const pts=data.v.map(([x,z,h])=>[...u.world(annexOrigin,x,z),h+.016])
+  for(const [a,b,c,col] of data.f)tri(pts[a],pts[b],pts[c],col,1,data===ABSENTAnnexGeometry.deck?MAT.grate:0)
+ }
+ const pipe=u.world(annexOrigin,11.72,2.5);garageProp('modular_industrial_pipes_01',...pipe,.03,1.65,0)
+ for(const c of d.scatter){
+  const [x,z]=u.world(annexOrigin,c.x,c.y)
+  box(x,z,.02,.64,.52,.32,0x6c5139);box(x,z,.34,.71,.56,.045,0x856a4c)
+ }
+ return {blocks,model:mesh(),info:{site:-1,kind:0,x:ox,z:oz,key:i+','+j}}
+}
+function discardAnnexTile(){const key='-37,38',tile=cells.get(key);if(tile){gl.deleteBuffer(tile.model.b);cells.delete(key)}}
+function annexStep(){
+ const b=g?.free
+ if(!b?.cellarSession?.annex)return
+ const at=ABSENTAnnexUtil.index(annexOrigin,...g.p)
+ if(at===annexLastIndex)return
+ annexLastIndex=at
+ const previous=b.annexSeen||[],seen=new Set(previous.filter(i=>ABSENTAnnexUtil.floor(i)))
+ for(const i of ABSENTAnnexUtil.visibleCells(at))if(ABSENTAnnexUtil.floor(i))seen.add(i)
+ if(previous.length!==seen.size||previous.some(i=>!seen.has(i))){b.annexSeen=[...seen].sort((a,b)=>a-b);save()}
+}
+function enterAnnex(){
+ const b=g.free,session=b.cellarSession
+ if(!session||session.annex||dist(g.p,[cellarOrigin[0]+2.5,cellarOrigin[1]-.3])>=2)return cellarMenu()
+ session.annex={return:g.p.slice()}
+ advanceField(3);resetMotion();g.p=ABSENTAnnexUtil.world(annexOrigin,ABSENTAnnex.entry.x,ABSENTAnnex.entry.y)
+ cx=g.p[0];cz=g.p[1];discardAnnexTile();annexLastIndex=-1;stream();annexStep();fieldLog('Entered the maintenance annex below Fir Street.');play()
+}
+function leaveAnnex(){
+ const b=g.free,session=b.cellarSession,r=session?.annex
+ const entry=ABSENTAnnexUtil.world(annexOrigin,ABSENTAnnex.entry.x,ABSENTAnnex.entry.y)
+ if(!r||dist(g.p,entry)>=2)return annexMenu()
+ advanceField(3);resetMotion();g.p=r.return;delete session.annex;delete b.annexGuide
+ discardAnnexTile();annexLastIndex=-1;cx=g.p[0];cz=g.p[1];stream();fieldLog('Returned to the original cellar.');play()
+}
+function annexCacheCell(c){return ABSENTAnnexUtil.index(annexOrigin,...ABSENTAnnexUtil.world(annexOrigin,c.x,c.y))}
+function annexMap(b,at){
+ const d=ABSENTAnnex,u=ABSENTAnnexUtil,seen=new Set(b.annexSeen||[]),zoneColors=['#576b60','#476c75','#837052','#786861','#666c69']
+ let svg='<svg viewBox="0 0 '+d.width+' '+d.height+'" aria-label="Explored annex map" style="display:block;width:100%;height:min(32vh,220px);background:#172427">'
+ for(const i of seen){if(d.layout[Math.floor(i/d.width)]?.[i%d.width]==='#')continue;const zone=u.district(i);svg+='<rect x="'+(i%d.width)+'" y="'+Math.floor(i/d.width)+'" width="1" height="1" fill="'+(zoneColors[zone?.id]||'#475951')+'" stroke="#102022" stroke-width=".035"/>'}
+ const target=d.scatter.find(c=>c.id===b.annexGuide)
+ const routes=typeof ABSENTAnnexGuideRoutes!=='undefined'?ABSENTAnnexGuideRoutes.routes:ABSENTAnnexNav.routes
+ const path=target&&!b.annexFound?.[target.id]&&routes[at]?.[ABSENTAnnexNav.cacheIds.indexOf(target.id)]
+ if(path){
+  const p=[at%d.width+.5,Math.floor(at/d.width)+.5,...path]
+  let line='M'+p[0]+' '+p[1],known=true
+  for(let k=2;k<p.length&&known;k+=2){
+   const a=p[k-2],z=p[k-1],dx=p[k]-a,dz=p[k+1]-z,steps=Math.ceil(Math.hypot(dx,dz)*5)
+   for(let n=1;n<=Math.max(steps,1);n++){
+    const x=a+dx*n/Math.max(steps,1),y=z+dz*n/Math.max(steps,1)
+    if(!seen.has(Math.floor(y)*d.width+Math.floor(x))){known=false;break}
+    line+='L'+x.toFixed(3)+' '+y.toFixed(3)
+   }
+  }
+  svg+='<path d="'+line+'" stroke="#ffce91" stroke-width=".13" fill="none" stroke-linecap="round"/>'
+ }
+ for(const c of d.scatter)if(seen.has(annexCacheCell(c)))svg+='<rect x="'+(c.x-.13)+'" y="'+(c.y-.13)+'" width=".26" height=".26" fill="'+(b.annexFound?.[c.id]?'#82776b':'#eac174')+'"/>'
+ const [x,y]=u.local(annexOrigin,...g.p);svg+='<circle cx="'+x+'" cy="'+y+'" r=".19" fill="#aceaff" stroke="#102022" stroke-width=".06"/>'
+ return svg+'</svg>'
+}
+function annexMenu(){
+ const b=g.free,session=b.cellarSession
+ if(!session?.annex)return cellarMenu()
+ annexStep()
+ const d=ABSENTAnnex,u=ABSENTAnnexUtil,at=u.index(annexOrigin,...g.p),seen=new Set(b.annexSeen||[]),zone=u.district(at),entry=u.world(annexOrigin,d.entry.x,d.entry.y)
+ const rows=[['Resume',play]]
+ for(const {cache:c} of u.nearbyCaches(annexOrigin,...g.p)){
+  rows.push([b.annexFound?.[c.id]?'Cache searched':'Search '+c.kind+' cache',b.annexFound?.[c.id]?null:()=>{
+   if(!b.cellarSession?.annex||b.annexFound?.[c.id]||!u.nearbyCaches(annexOrigin,...g.p).some(v=>v.cache.id===c.id))return annexMenu()
+   advanceField(12);(b.annexFound??={})[c.id]=true
+   if(c.kind==='salvage')g.scrap+=2
+   if(c.kind==='utility')g.parts++
+   if(c.kind==='cloth'){b.kit.items['annexCloth'+ ++b.kit.serial]={type:'cloth',place:'pack',left:0};recalcKit()}
+   if(c.kind==='tools'){b.kit.items['annexHammer'+ ++b.kit.serial]={type:'hammer',place:'pack',left:patterns.hammer[3]};recalcKit()}
+   if(b.annexGuide===c.id)delete b.annexGuide
+   fieldLog('Searched the '+c.kind+' cache in the annex.');save();annexMenu()
+  }])
+ }
+ for(const c of d.scatter)if(seen.has(annexCacheCell(c))&&!b.annexFound?.[c.id]){
+  rows.push(['Guide to '+c.kind,b.annexGuide===c.id?null:()=>{b.annexGuide=c.id;save();annexMenu()}])
+ }
+ if(b.annexGuide)rows.push(['Clear guide',()=>{delete b.annexGuide;save();annexMenu()}])
+ rows.push(['Return to cellar',dist(g.p,entry)<2?leaveAnnex:null],['Open pack',fieldPack])
+ show('pack','<small>Fir Street · Service Annex</small><h2>'+safe(zone?.name||'Maintenance Annex')+'</h2>'+annexMap(b,at)+'<p>Explored '+seen.size+' / 75 tiles · '+Object.keys(b.annexFound||{}).length+' / 4 caches. Amber marks known supply caches; the guide only draws explored portions. Return to the western corridor entrance.</p>',rows)
+}
+function houseMenu(h){
+ if(firInside(g.p)!==h)return play()
+ const s=firState(h),home=claimed(h),old=firHomes[g.free.safehouse],risk=firRisk(h)
+ const state=slot=>s[slot]?'open':(s[slot+'Board']?(s[slot+'Brace']?'reinforced':'boarded'):'shut')+' · '+barrierRemaining(s,slot)+'/'+barrierLimit(s,slot)+' hits'
+ const buttons=[['Resume',play]]
+ if(home){
+  buttons.push([risk||'Set alarm',risk?null:()=>alarm(h)])
+ }else buttons.push([risk||'Claim safehouse',risk?null:()=>{
+  show('pack','<small>'+h.name+'</small><h2>Make camp?</h2><p>'+(old?'This replaces '+old.name+' as your sleeping spot. Everything stored there stays there. ':'')+'June and the shared locker stay at Red Pine. You can rest here while both entrances are secure and the street is quiet.</p>',[
+   ['Back',()=>houseMenu(h)],['Move in here',()=>{
+    if(!firRisk(h)){g.free.safehouse=h.id;fieldLog('You made a bed at '+h.name+'.');save()}
+    houseMenu(h)
+   }]])
+ }])
+ if(h.id===1)buttons.push(['Inspect cellar hatch',!underPressure()&&shelterQuiet()?()=>enterCellar(h):null])
+ buttons.push(['Open pack',fieldPack],['Journal',fieldNotes]);if(home)buttons.push(['Bedside clock · '+time(),risk?null:()=>alarm(h)])
+ show('pack','<small>'+(home?'Safehouse':'Fir Street')+' · '+time()+'</small><h2>'+h.name+'</h2>'+firPlan(h)+'<p>Door '+state('door')+' · Window '+state('window')+'</p><p>Search furniture to store supplies. You can shift the table and dresser. Moving them makes noise.</p>',buttons)
+}
+function firTransfer(h,i,from,to,k,back){
+ if(i===2||i===4){
+  const s=firState(h)
+  s.revision=(s.revision||0)+1
+  h.key=null
+ }
+ transfer(from,to,k,back)
+}
+function firStorage(h,i,stock){
+ const back=()=>firSearch({h,i})
+ const place='f'+h.id+i
+ const used=Object.keys(goods).reduce((sum,k)=>sum+(stock[k]||0)*(k==='scrap'?2:1),0)+kitLoad(place)
+ const limit=[8,10,12,4,6][i]
+ const buttons=[['Back to '+firFurniture[i][4].toLowerCase(),back]]
+ for(const [k,name] of Object.entries(goods)){
+  if(!g[k])continue
+  const cost=k==='scrap'?2:1
+  buttons.push(['Store '+name.toLowerCase()+' · '+g[k],used+cost<=limit?()=>firTransfer(h,i,g,stock,k,()=>firStorage(h,i,stock)):null])
+ }
+ for(const id of kitIds('pack')){
+  const o=g.free.kit.items[id],p=patterns[o.type]
+  buttons.push(['Stash '+p[0].toLowerCase(),used+p[2]<=limit&&!g.impact?()=>{kitMove(id,place);firStorage(h,i,stock)}:null])
+ }
+ buttons.push(['Leave',play])
+ show('locker','<small>'+h.name+' · '+used+' / '+limit+' stored</small><h2>'+firFurniture[i][4]+'</h2><p>'+inventory(stock)+'</p><p>Pack · '+inventory(g)+'</p><p>Scrap needs two spaces. Everything else needs one.</p>',buttons)
+}
+function movePiece(h,i){
+ const s=firState(h),reset=s.moved?.[i]
+ const [x,z,w,d,name]=(reset?firFurniture:firSpots)[i]
+ function blockedBy(){
+  if(Object.values(g.free.kit.piles).some(({p})=>Math.abs(p[0]+22-x)<w/2+.3&&Math.abs((p[1]-h.z)*h.dir-z)<d/2+.3))return 'Move the bundle first'
+  for(const f of [g,...g.foes])if(f.hp&&Math.abs(f.p[0]+22-x)<w/2+.3&&Math.abs((f.p[1]-h.z)*h.dir-z)<d/2+.3)return f===g?'Step off the marked spot':'Spot occupied'
+  return underPressure()?'Too dangerous to move':''
+ }
+ const issue=blockedBy()
+ show('pack','<small>'+h.name+' · '+name+'</small><h2>'+(reset?'Put it back?':'Shift to the partition?')+'</h2>'+firPlan(h,i)+'<p>Amber marks the new position. Your supplies move with it. The scrape carries outside.</p>',[
+ ['Cancel',play],[issue||'Slide '+name.toLowerCase(),issue?null:()=>{
+  if(blockedBy()||firInside(g.p)!==h)return play()
+  ;(s.moved??={})[i]=!reset
+  fieldLog(h.name+' · You shifted the '+name.toLowerCase()+'.')
+  play();firNoise(h,'floor',13,[x-22,h.z+h.dir*z]);uiClip('impact-wood','mp3');save()
+ }]])
+}
+function firState(h){return g.free?.fir?.[h.id]}
+function firInside(p){
+ if(!g?.free||Math.abs(p[0]+22)>=4)return
+ return firHomes.find(h=>Math.abs(p[1]-h.z)<3.5)
+}
+function firSolid(x,z){
+ if(!g?.free||x< -26.34||x> -17.66||Math.abs(Math.abs(z)-8)>3.84)return false
+ const h=firHomes[z>0?1:0],a=x+22,b=(z-h.z)*h.dir
+ if(Math.abs(a)>3.66||b< -3.16)return true
+ if(b>3.16){
+  const s=firState(h)
+  if(Math.abs(a-2)<.77)return !s?.door
+  if(Math.abs(a+2)<.77)return !s?.window
+  return true
+ }
+ if(Math.abs(a)<.32&&Math.abs(b)>.82)return true
+ const s=firState(h)
+ for(let i=0;i<firFurniture.length;i++){
+  const [u,w,dx,dz]=firPiece(s,i)
+  if(Math.abs(a-u)<dx/2+.22&&Math.abs(b-w)<dz/2+.22)return true
+ }
+ return false
+}
+// Only lift bodies that a new wall or furnishing covers on upgrade.
+function settleFir(){
+ if(!g.free||g.free.fir)return
+ g.free.fir=[{locked:true},{}]
+ for(const actor of [g,...(g.foes||[])]){
+  const p=actor.p
+  if(!p||!firSolid(...p))continue
+  let nearest=Infinity,spot
+  for(let j=-8;j<=8;j++)for(let k=-8;k<=8;k++){
+   const a=[p[0]+j*.25,p[1]+k*.25],d=j*j+k*k
+   if(d<nearest&&clear(...a)){spot=a;nearest=d}
+  }
+  if(spot){actor.p=spot;if(actor!==g)actor.home=spot.slice()}
+ }
+}
+function firFocus(){
+ if(!g.free)return
+ const [x,z]=g.p
+ if(x< -26.4||x> -17.6||Math.abs(Math.abs(z)-8)>5.15)return
+ const h=firHomes[z>0?1:0],a=x+22,b=(z-h.z)*h.dir
+ if(b>1.9&&Math.abs(Math.abs(a)-2)<1.12)return {h,slot:a>0?'door':'window',label:a>0?'Door':'Window'}
+ if(!firInside(g.p))return
+ let best=1.92,target
+ firFurniture.forEach((_,i)=>{
+  const [u,w,dx,dz,label]=firPiece(firState(h),i)
+  if(a*u<=0)return
+  const d=Math.hypot(a-u,b-w)
+  if(d<best){target={h,i,label};best=d}
+ })
+ return target
+}
+function firNoise(h,slot,radius,origin){
+ const p=origin||[slot==='door'?-20:-24,h.z+3.5*h.dir]
+ fx(radius>=15?'stone':'rustle')
+ for(const f of g.foes)if(f.hp&&dist(f.p,p)<radius){
+  f.sound=p.slice();if(!origin)f.sound[1]+=Math.sign(f.p[1]-p[1])*.62
+  f.way=null
+ }
+}
+function firOccupied(h,slot){
+ const x=slot==='door'?-20:-24,z=h.z+3.5*h.dir
+ return [g,...g.foes].some(o=>o.hp&&Math.abs(o.p[0]-x)<1.18&&Math.abs(o.p[1]-z)<.48)
+}
+function barrierLimit(s,slot){return s[slot+'Board']?(s[slot+'Brace']?9:6):slot==='door'?3:2}
+function barrierRemaining(s,slot){return s[slot]?0:Math.max(0,barrierLimit(s,slot)-(s[slot+'Wear']||0))}
+function firEntry({h,slot,label}){
+ const s=firState(h),inside=firInside(g.p)===h,door=slot==='door',board=slot+'Board',wear=slot+'Wear',brace=slot+'Brace'
+ const blocked=firOccupied(h,slot),locked=door&&s.locked&&!inside
+ const options=[['Step away',play]]
+ const add=(title,ok,act,radius)=>options.push([title,ok?()=>{
+  const wasOpen=s[slot];if(act()===false)return firEntry({h,slot,label});if(door&&wasOpen!==s[slot]&&/^(Open door|Close door|Unlock from inside)/.test(title))uiClip('door-creak','mp3');if(radius)firNoise(h,slot,radius)
+  fieldLog(h.name+' · '+title);play()
+ }:null])
+ const workSafe=()=>firInside(g.p)===h&&firFocus()?.slot===slot&&!firOccupied(h,slot)&&shelterQuiet()
+ const work=(title,materials,minutes,needed,fn)=>{
+  const reason=!inside?'Work from inside':!workSafe()?'Clear the opening and area first':g.scrap<materials?'Need '+materials+' scrap':''
+  if(needed())add(title+(reason?' · '+reason:''),!reason,()=>{
+   if(!needed()||!workSafe()||g.scrap<materials)return false
+   g.scrap-=materials;advanceField(minutes);fn()
+  },12)
+ }
+ let state=s[slot]?'Open':locked?'Locked':'Closed'
+ if(s[board]){
+  state=s[brace]?'Reinforced':'Barricaded'
+  add('Pull down boards',true,()=>{s[board]=false;s[brace]=false;s[slot]=true;s[wear]=0},9)
+  if(inside){
+   work('Repair boards · 1 scrap · 15 min',1,15,()=>s[board]&&s[wear]>0,()=>{s[wear]=0})
+   work('Reinforce boards · 1 scrap · 20 min',1,20,()=>s[board]&&!s[brace],()=>{s[brace]=true})
+  }
+ }else{
+  if(s[slot]){
+   if(door?!s.doorBroken:!s.shattered)add(blocked?'Step clear to close':'Close '+slot,!blocked,()=>{s[slot]=false},4)
+   else state=door?'Frame splintered':'Glass broken'
+  }else if(door){
+   const bar=locked&&readyWeapon()?.type==='bar'
+   add(locked?bar?'Pry with crowbar':'Pry lock · 1 scrap':inside&&s.locked?'Unlock from inside':'Open door',!locked||bar||g.scrap>0,()=>{
+    if(bar)wearDown(readyWeapon());else if(locked)g.scrap--
+    s.locked=false;s.door=true
+   },locked?10:3)
+  }else{
+   if(inside)add('Lift sash',true,()=>{s.window=true},3)
+   add('Break glass · Loud',true,()=>{s.window=true;s.shattered=true},24)
+  }
+  if(inside){
+   work(door?'Restore door · 2 scrap · 30 min':'Restore window · 2 scrap · 30 min',2,30,()=>door?s.doorBroken:s.shattered,()=>{
+    if(door){s.doorBroken=false;s.locked=false}else s.shattered=false
+    s[slot]=false;s[wear]=0;s[brace]=false
+   })
+   work('Repair '+slot+' · 1 scrap · 15 min',1,15,()=>!s[slot]&&s[wear]>0&&!(door?s.doorBroken:s.shattered),()=>{s[wear]=0})
+   add(blocked?'Step clear to board up':'Board up · 1 scrap',!blocked&&g.scrap>0,()=>{
+    g.scrap--;s[slot]=false;s[board]=true;s[brace]=false;s[wear]=0
+   },12)
+  }
+ }
+ const hint=locked?'A kitchen window faces the road.':s[board]?'Boards buy time. Removing them opens the gap and costs the wood.':s[slot]?'Walk through the opening.':inside?'Open Pack → House to settle in.':'Noise carries down the street.'
+ show('entry','<small>'+h.name+' · '+state+'</small><h2>'+label+'</h2><p>'+hint+'</p><p>'+(s[slot]?'Gap open':barrierRemaining(s,slot)+'/'+barrierLimit(s,slot)+' hits remaining')+'</p><p>Scrap in pack · '+g.scrap+'</p>',options)
+}
+function firSearch({h,i}){
+ const s=firState(h),stock=(s.stock??={})[i]??={...firLoot[h.id][i]}
+ const actions=Object.keys(stock).filter(k=>stock[k]).map(k=>['Take '+goods[k].toLowerCase()+' · '+stock[k],()=>firTransfer(h,i,stock,g,k,()=>firSearch({h,i}))])
+ if(!s.visited){s.visited=true;fieldLog(h.name+' · '+h.story)}
+ save()
+ show('loot','<small>'+h.name+' · Load '+loadUnits()+'/'+kitCapacity()+'</small><h2>'+firFurniture[i][4]+'</h2><p>'+(actions.length||kitIds('f'+h.id+i).length?h.story:'Picked clean.')+'</p>',[...actions,['Leave',play],
+ ...findRows('f'+h.id+i,()=>firSearch({h,i})),
+ ['Store supplies',()=>firStorage(h,i,stock)],
+ ...([2,4].includes(i)?[['Move '+firFurniture[i][4].toLowerCase(),()=>movePiece(h,i)]]:[]),
+ [claimed(h)?'Safehouse':'House',()=>houseMenu(h)]])
+}
+// An infected with a recent observation can batter a barrier in reach.
+// No target information is supplied by the house itself.
+function firBreach(f,dt){
+ if(!g.free||!f.alert||!f.seen||Math.abs(f.p[0]+22)>3.3||Math.abs(Math.abs(f.p[1])-4.5)>1.25)return false
+ const h=firHomes[f.p[1]>0?1:0],s=firState(h),slot=f.p[0]>-22?'door':'window'
+ const x=slot==='door'?-20:-24,z=h.z+3.5*h.dir
+ if(!s||s[slot]||Math.abs(x-f.p[0])>.97||((f.seen[1]-z)*(f.p[1]-z)>0&&dist(f.seen,[x,z])>1.1))return false
+ const wear=slot+'Wear',board=slot+'Board'
+ f.angle=Math.atan2(f.p[0]-x,f.p[1]-z)
+ f.pound=(f.pound||0)+dt
+ f.uncoil=Math.max(0,1-Math.abs(.7-f.pound)*4)
+ if(f.pound>=.85){
+  f.pound=0;fx('impact',f);s[wear]=(s[wear]||0)+1
+  if(s[wear]>=barrierLimit(s,slot)){
+   s[board]=false;s[slot+'Brace']=false;s[slot]=true;s[wear]=0
+   if(slot==='window')s.shattered=true
+   else{s.locked=false;s.doorBroken=true}
+   f.way=null;f.seen=[x,z+Math.sign(z-f.p[1])*1.1];f.checking=false
+   fieldLog(h.name+' · The '+slot+' gave way.');save()
+  }
+ }
+ return true
+}
+// Rebuild only when a surface changes. Sliding the camera does not create
+// a new mesh unless it crosses a cutaway boundary.
+// Table and dresser contents move with them. Build only on changes to
+// the underlying inventory, using the existing house mesh.
+function firSurface(h,s,i){
+ const [a,b]=firPiece(s,i),bag=s.stock?.[i]||firLoot[h.id][i]
+ const top=i===4?.98:1.1
+ let n=0
+ for(const key of Object.keys(goods))for(let j=0;j<bag[key];j++,n++){
+  const along=i===4?(n%3-1)*.4:(n%6-2.5)*.29
+  const across=i===4?(n<3?-.28:.27):(n<6?-.17:.17)
+  const turn=i===2&&s.moved?.[2]
+  const x=a-22+(turn?across:along),z=h.z+(b+(turn?along:across))*h.dir
+  if(key==='food'){
+   cylinder(x,z,top,.097,.21,0xa34a34,7)
+   cylinder(x,z,top+.07,.098,.072,0xddc69e,7)
+   cylinder(x,z,top+.21,.095,.012,0xb1aaa0,7)
+  }else if(key==='water'){
+   houseItem('water',x,z,top,.154,.154,.351)
+  }else if(key==='kits'){
+   houseItem('aid',x,z,top,.21,.26,.12)
+  }else if(key==='parts'){
+   box(x,z,top,.105,.2,.09,0xc7a675)
+   for(let side of [-1,1])box(x,z+side*.08,top,.111,.045,.096,0x86928e)
+  }else for(let t=0;t<3;t++)box(x,z,top+t*.05,.246,.2,.049,t===1?0x5c554a:0x918572)
+ }
+}
+function firModel(h,s,cut){
+ cursor=0
+ const B=(x,z,y,w,d,l,k,material=0)=>box(x-22,h.z+z*h.dir,y,w,d,l,k,material)
+ const wall=h.paint,trim=h.trim,wood=0x77503a,dark=0x29292a,wallMaterial=h.id===1?3:MAT.plaster
+ B(0,0,.01,8.18,7.18,.14,0x524d43)
+ for(let j=0;j<14;j++)for(const a of [-1,1])B(a*2,j*.49-3.18,.15,3.97,.481,.019,a<0?(j%2?0x978f77:0x8d886c):(j%2?0x825c42:0x906b4a),a>0?4:0)
+ B(2,3.96,.095,2.7,1.32,.09,wood)
+ for(let j=0;j<6;j++)B(2,3.43+j*.21,.19,2.72,.199,.036,0xae8660)
+ B(2,3.8,.23,1.28,.59,.016,0x483731)
+ for(let a of [-1,1]){
+  B(4*a,0,.16,.18,7.13,cut?.43:2.7,wall,wallMaterial)
+  B(0,2.33*a,.16,.13,2.38,cut?.69:2.7,0xb3926b)
+  B(0,1.17*a,.16,.18,.15,cut?.81:2.7,wood)
+ }
+ B(0,-3.5,.16,8,.17,cut?.65:2.7,wall,wallMaterial)
+ for(const [x,w] of [[-3.51,1.03],[0,2],[3.51,1.03]])B(x,3.5,.16,w,.16,cut?.46:2.7,wall,wallMaterial)
+ for(const slot of ['door','window']){
+  const x=slot==='door'?2:-2
+  if(!cut)B(x,3.5,2.4,2,.18,.46,wall,wallMaterial)
+  for(const a of [-1,1])B(x+a,3.51,.16,.12,.24,cut?.65:2.3,trim)
+  if(!cut)B(x,3.52,2.38,2.14,.25,.14,trim)
+  if(!s[slot]){
+   if(slot==='window'){
+    B(x,3.5,.16,1.9,.15,.75,wall,wallMaterial)
+    B(x,3.5,.91,2.12,.26,.09,trim)
+    if(!cut){
+     B(x,3.5,1,1.93,.065,1.37,0x324654)
+     B(x,3.56,1,.06,.055,1.37,trim);B(x,3.56,1.65,2,.055,.05,trim)
+     for(let j=0;j<5;j++)B(x-.8+j*.39,3.57,2.12,.26,.04,.19,0xae835e)
+    }
+   }else{
+    B(x,3.5,.17,1.91,.12,cut?.84:2.22,0x503326)
+    for(let a of [-1,1])B(x+a*.43,3.58,.32,.73,.05,cut?.51:1.82,0x875036)
+    B(x+.68,3.65,.89,.12,.15,.12,0xddaf57)
+   }
+  }else if(slot==='window'&&s.shattered){
+   for(let i=0;i<9;i++)B(x-.84+i*.21,3.32+.44*Math.sin(i*8),.18,.11,.09,.023,0xafe0db)
+  }else if(slot==='door'&&!s.doorBroken)B(2.98,2.56,.18,.1,1.8,cut?.55:2.12,wood)
+  if(s[slot+'Board']){
+   for(let k=0;k<3;k++)B(x,3.7,.42+k*(cut?.28:.67),2.22,.14,.2,0xbb8150,MAT.boards)
+   if(s[slot+'Brace'])for(const a of [-1,1])B(x+a*.66,3.83,.28,.14,.13,cut?.97:2.06,0x806040)
+  }
+ }
+ // Enamel fridge, handles, cabinets and sink.
+ houseItem('fridge',-24.92,h.z-2.81*h.dir,.17,1.44,.84,cut?1.19:2,h.dir===1?0:Math.PI)
+ B(-1.25,-2.81,.17,1.52,.84,.86,wood)
+ B(-1.25,-2.81,1.03,1.62,.92,.07,0xd6c7a1)
+ B(-1.4,-2.81,1.1,.79,.53,.025,0x4e6566)
+ for(let a of [-1,1]){
+  B(-1.25+a*.4,-2.36,.29,.72,.05,.64,0x986948)
+  B(-1.25+a*.13,-2.3,.61,.055,.07,.09,trim)
+
+ }
+ const [tx,tz]=firPiece(s,4)
+ for(let a of [-1,1])for(let k of [-1,1])B(tx+a*.58,tz+k*.36,.17,.09,.09,.72,wood)
+ B(tx,tz,.89,1.5,.94,.09,0xae885a)
+ B(tx-.19,tz,.98,.34,.29,.042,0xe1d4b1)
+ firSurface(h,s,4);firSurface(h,s,2)
+ B(tx+.37,tz+.15,.98,.19,.2,.19,0xa95232)
+ houseItem('stool',tx+.06-22,h.z+(tz+(s.moved?.[4] ? .34 : 1.04))*h.dir,.17,.72,.58,.38)
+ const [dx,dz,dw,dd]=firPiece(s,2)
+ B(dx,dz,.17,dw,dd,.93,wood)
+ for(let i=0;i<3;i++){
+  const front=(d,y,w,l,c)=>s.moved?.[2]?B(dx+d,dz,y,.09,w,l,c):B(dx,dz+d,y,w,.09,l,c)
+  front(.48,.23+.28*i,1.87,.233,0x946445)
+  front(.55,.32+.28*i,.19,.08,trim)
+ }
+ if(claimed(h)){
+  B(3.12,1.01,.94,1.35,.44,.12,0xc29a61)
+  B(3.12,1.01,1.06,1.3,.16,.016,0x65452e)
+  for(let a of [-1,1])B(3.12+a*.42,1.01,1.06,.055,.44,.022,0x65452e)
+  comfortProp('alarm_clock_01',3.12-22,h.z+1.01*h.dir,1.08,.16,h.dir===1?0:Math.PI)
+ }
+ if(ensureComfort())comfortBed(3.12-22,h.z+.15*h.dir,.16,h.dir);else B(3.12,.15,.16,1.27,2.26,.46,wood)
+ B(3.12,.15,.62,1.3,2.3,.21,0xd7c8a4)
+ B(3.12,.53,.83,1.32,1.56,.11,h.id?0x597285:0x963d32)
+ B(3.12,-.65,.83,.94,.47,.15,0xe7dabb)
+ B(1.54,-.19,.176,1.27,3,.01,h.id?0x953f2e:0x496462,MAT.carpet)
+ for(let j of [-1,1])B(1.54,-.19+j*1.32,.19,1.15,.065,.009,trim)
+ if(!cut){
+  for(let j=0;j<13;j++){
+   const y=.23+j*.197
+   for(const [x,w] of [[-3.5,.99],[0,1.96],[3.5,.99]])B(x,3.592,y,w,.038,.023,0x443d35)
+  }
+  for(let a of [-1,1]){
+   B(a*4,3.55,.16,.18,.21,2.7,trim)
+   B(a*4,0,2.78,.22,7.39,.15,trim)
+   for(let j=0;j<10;j++)B(0,a*(3.88-j*.4),2.9+j*.142,8.79,.46,.18,j%2?0x413e3e:0x504b46,MAT.roof)
+  }
+  B(0,0,4.32,8.9,.35,.15,dark)
+  B(-2.6,-1.8,2.9,.73,.83,1.47,0x803c32)
+  B(-2.6,-1.8,4.36,.83,.92,.16,0x483735)
+  B(0,3.68,1.96,.31,.21,.46,0xd5af69)
+  B(0,3.68,2.4,.4,.35,.085,dark)
+ }
+ return mesh()
+}
+function drawFir(){
+ if(!g?.free||Math.abs(g.p[0]+22)>38)return
+ for(const h of firHomes){
+  const s=firState(h)
+  if(!s||!visible(-22,h.z,7))continue
+  const near=(x,z)=>Math.abs(x+22)<4.6&&Math.abs(z-h.z)<4.15
+  let cut=near(...g.p)
+  for(let d=.5;!cut&&d<(offset?offset*ca:6);d+=.5)cut=near(cx+si*d,cz+co*d)
+  const key=[cut,s.door,s.window,s.doorBroken,s.shattered,s.doorBoard,s.windowBoard,s.doorBrace,s.windowBrace,s.moved?.[2],s.moved?.[4],claimed(h),s.revision,ensureComfort()].join('/')
+  if(h.key!==key||h.source!==s){
+   h.source=s
+   if(h.model)gl.deleteBuffer(h.model.b)
+   h.model=firModel(h,s,cut);h.key=key
+  }
+  draw(h.model)
+ }
+}
+
+function fieldVerb(){
+ if(g.free?.cellarSession)return g.free.cellarSession.annex?'Annex':'Cellar'
+ if(scouting)return 'Stop'
+ const spot=firFocus();if(spot)return spot.label
+ const h=firInside(g.p);if(h)return claimed(h)?'Safehouse':'House'
+ if(g.free.garageShutter?.installed&&garageShutterNear())return 'Shutter'
+ if(vehicleNear())return 'Vehicle'
+ if(serviceCoverNear())return 'Cover'
+ if(atBox())return 'Crate'
+ if(juneClose()||canTalk())return 'Talk'
+ const i=nearby()
+ return i===0?'Diner':i>0?'Search':pileNear()?'Bundle':dist(g.p,[0,0])>38?'County':'Pack'
+}
+function fieldAction(){
+ if(g.free?.cellarSession)return cellarMenu()
+ if(scouting){scouting=null;return}
+ const spot=firFocus()
+ if(spot)return spot.slot?firEntry(spot):startSearch(8+spot.h.id*5+spot.i)
+ const h=firInside(g.p);if(h)return houseMenu(h)
+ if(g.free.garageShutter?.installed&&garageShutterNear())return garageShutterMenu()
+ if(vehicleNear())return vehicleMenu()
+ if(serviceCoverNear())return serviceCoverMenu()
+ if(atBox())return startSearch(-1)
+ if(juneClose())return talkJune()
+ if(canTalk())return trade()
+ const i=nearby()
+ if(i===0)return diner()
+ if(i>0)return startSearch(i)
+ if(pileNear())return groundView()
+ if(dist(g.p,[0,0])>38)return county()
+ fieldPack()
+}
+function trackIntake(type){
+ if(!g?.free)return
+ const b=g.free,day=dayNumber()
+ if(b.nutrition?.day!==day)b.nutrition={day,kcal:0,protein:0,water:0,untracked:0}
+ const n=b.nutrition,p=ABSENTFoodData.foods[type]
+ if(!p){n.untracked++;return}
+ const ratio=p.portionGrams/100
+ n.kcal+=p.per100g.kcal*ratio;n.protein+=p.per100g.proteinG*ratio;n.water+=p.per100g.waterG*ratio
+}
+function nutritionMenu(){
+ const b=g.free,n=b.nutrition?.day===dayNumber()?b.nutrition:{kcal:0,protein:0,water:0,untracked:0}
+ const weather=climateProfile(b.minutes)
+ show('pack','<small>Blackwater · Day '+dayNumber()+'</small><h2>Field nutrition and weather</h2><p>Recorded modelled provisions today · '+Math.round(n.kcal)+' kcal · '+Math.round(n.protein*10)/10+' g protein · '+Math.round(n.water)+' g water in food/drinks'+(n.untracked?' · '+n.untracked+' untracked servings':'')+'.</p><p>Fictional fixed generic food portions from public USDA data; hunger and thirst bars remain the gameplay authority. This is not personal nutrition advice.</p><p>Seasonal estimate '+Math.round(weather.temperature)+' °C · Month '+weather.month+' · '+(weather.wet?'Wet pattern':'Drier pattern')+'</p>',[['Back to pack',fieldPack]])
+}
+function fieldPack(){
+ const b=g.free,h=firInside(g.p),loc=pileNear(),state=kitStatus()
+ show('pack','<small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>'+kitLabel('Back')+'</h2>'+fieldSummary()+'<p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+(conditionName()?'<br>'+conditionName()+' · Slower movement · Maximum stamina '+needLimits().cap+' / 100. Eat and drink to recover.':'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(rawBottles().length?'<br>Untreated water · '+rawBottles().length:'')+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.len||b.lenLeft?'<br>'+residentStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p>',[
+ ['Resume',play],...(b.cellarSession?[['Cellar ladder',cellarMenu]]:[]),['Inventory',()=>gearMenu()],[loc?'Ground · Pick up':'Ground · Drop',groundView],...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>{g.food--;trackIntake('tin');g.hunger=Math.max(0,g.hunger-65);play()}:null],
+ ['Drink',g.water&&g.thirst>=1?()=>{g.water--;trackIntake('water');g.thirst=Math.max(0,g.thirst-65);play()}:null],
+ ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],
+ ['Call out',()=>{play();call()}],['Journal',fieldNotes],
+ ['Field nutrition and weather',nutritionMenu],['Controls & settings',settings],['Save and exit',()=>{save();menu()}]])
+}
+function transfer(from,to,key,back){
+ if(from[key]>0){from[key]--;to[key]=(to[key]||0)+1;save()}
+ back()
+}
+function rummage(i){
+ const [name,line,initial]=cupboards[i],box=g.free.stock[i]??={...initial}
+ const take=Object.keys(box).filter(k=>box[k]).map(k=>['Take '+goods[k].toLowerCase()+' · '+box[k],()=>transfer(box,g,k,()=>rummage(i))])
+ show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>',[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,()=>rummage(i)),...fuelSearchRows(i),...storageFindRows(i),...garageFindRows(i),...(i===0||i===2?[['Workbench',()=>workbench(i)]]:[])])
+}
+// Each recipe uses actual carried inputs. The clock advances once per
+// craft and output has one owner. Existing item repairs remain available.
+// Fuel stays in the authoritative item ledger; old searches never get reset.
+const workshopRules=ABSENTWorkshopRules,serviceCover=workshopRules.cover.location
+function serviceCoverNear(){return !g.free.cellarSession&&dist(g.p,serviceCover)<workshopRules.cover.reach}
+function serviceCoverMenu(){
+ const b=g.free,ready=serviceCoverNear()&&shelterQuiet()&&!b.serviceCoverFound
+ show('loot','<small>Blackwater · Road services</small><h2>Service cover</h2><p>'+(b.serviceCoverFound?'The small maintenance recess has been searched.':'A loose surface access cover. Check the dry recess for salvage. No new travel route.')+'</p>',[['Resume',play],['Inspect service recess · '+workshopRules.cover.searchMinutes+' min',ready?()=>{if(!serviceCoverNear()||!shelterQuiet()||b.serviceCoverFound)return serviceCoverMenu();advanceField(workshopRules.cover.searchMinutes);b.serviceCoverFound=true;g.scrap+=workshopRules.cover.scrap;g.parts+=workshopRules.cover.parts;fieldLog('Recovered one scrap and one fuse from the service recess.');save();serviceCoverMenu()}:null]])
+}
+const vehiclePoint=[-1.55,-12]
+function vehicleNear(){return !g.free.cellarSession&&dist(g.p,vehiclePoint)<2.65}
+function vehicleMenu(){
+ const b=g.free,m=b.vehicle||{},safe=vehicleNear()&&shelterQuiet(),pump=toolInPack('tirePump'),rows=[['Resume',play]]
+ if(!m.checked)rows.push(['Inspect stranded vehicle · 10 min',safe?()=>{
+  if(!vehicleNear()||!shelterQuiet()||b.vehicle?.checked)return vehicleMenu()
+  advanceField(10);(b.vehicle??={}).checked=true;fieldLog('Checked a stranded vehicle. The tire requires maintenance.');save();vehicleMenu()
+ }:null])
+ else{
+  rows.push(['Salvage loose wheel rim · 12 min',safe&&!m.rimFound?()=>{
+   if(!vehicleNear()||!shelterQuiet()||!b.vehicle?.checked||b.vehicle.rimFound)return vehicleMenu()
+   advanceField(12);b.vehicle.rimFound=true;g.scrap+=2;fieldLog('Salvaged two scrap from the loose vehicle rim.');save();vehicleMenu()
+  }:null])
+  rows.push(['Mark tire serviced · 12 min',safe&&pump&&!m.tireReady?()=>{
+   const tool=toolInPack('tirePump');if(!vehicleNear()||!shelterQuiet()||!tool||!b.vehicle?.checked||b.vehicle.tireReady)return vehicleMenu()
+   tool.left--;advanceField(12);b.vehicle.tireReady=true;fieldLog('Marked the stranded sedan tire ready for future vehicle work.');save();vehicleMenu()
+  }:null])
+ }
+ show('gear','<small>Blackwater · Stranded sedan</small><h2>Vehicle inspection</h2><p>'+(m.checked?'Checked · tire '+(m.tireReady?'serviced':'needs work'):'Not checked')+' · Rim '+(m.rimFound?'salvaged':'present')+'</p><p>This is the maintenance foundation. Vehicles are not drivable yet; existing travel is unchanged.</p>',rows)
+}
+function garageShutterNear(){return !g.free.cellarSession&&Math.hypot(g.p[0]-8,g.p[1]-11.19)<1.85}
+function shutterPathOccupied(){return [g,...g.foes].some(f=>f.hp&&Math.abs(f.p[0]-8)<1.47&&Math.abs(f.p[1]-11.19)<.48)}
+function garageShutterMenu(){
+ const b=g.free,s=b.garageShutter||{},near=nearby()===2||garageShutterNear(),safe=near&&shelterQuiet(),rows=[['Resume',play]]
+ if(!s.installed)rows.push(['Fit garage shutter · 2 scrap + 1 fuse · 20 min',safe&&g.scrap>=2&&g.parts?()=>{
+  if(!(nearby()===2||garageShutterNear())||!shelterQuiet()||g.scrap<2||g.parts<1||b.garageShutter?.installed)return garageShutterMenu()
+  g.scrap-=2;g.parts--;advanceField(20);b.garageShutter={installed:true,closed:false};fieldLog('Fitted a garage shutter. It is open.');save();garageShutterMenu()
+ }:null])
+ else rows.push([s.closed?'Raise shutter':shutterPathOccupied()?'Step clear of threshold':'Lower shutter',garageShutterNear()&&safe&&(s.closed||!shutterPathOccupied())?()=>{
+  if(!garageShutterNear()||!shelterQuiet()||!b.garageShutter?.installed||(!s.closed&&shutterPathOccupied()))return garageShutterMenu()
+  s.closed=!s.closed;advanceField(1);fieldLog(s.closed?'Lowered the garage shutter.':'Raised the garage shutter.');save();garageShutterMenu()
+ }:null])
+ if(nearby()===2)rows.push(['Back to parts bench',()=>rummage(2)])
+ show('gear','<small>Four Corners · Garage barrier</small><h2>Roller shutter</h2><p>'+(s.installed?s.closed?'Closed · blocks passage and sight':'Open':'Not installed')+'</p><p>A lowered shutter closes the existing garage doorway. Raise it from either side; never close it on an occupied threshold.</p>',rows)
+}
+function toolInPack(type){return kitIds('pack').map(id=>g.free.kit.items[id]).find(o=>o.type===type&&o.left>0)}
+function garageFindRows(i){
+ const b=g.free,rows=[],safe=nearby()===i&&shelterQuiet()
+ if(i===2){
+  if(!b.garageToolsFound)rows.push(['Search small tool drawer · 12 min',safe?()=>{
+   if(nearby()!==2||!shelterQuiet()||b.garageToolsFound)return rummage(2)
+   advanceField(12);b.garageToolsFound=true
+   for(const [id,type] of [['garagePliers','toolPliers'],['garageSaw','toolSaw'],['garagePump','tirePump']])b.kit.items[id]={type,place:'pack',left:patterns[type][3]}
+   recalcKit();fieldLog('Recovered pliers, a hacksaw and a tire pump.');save();rummage(2)
+  }:null])
+  rows.push(['Garage shutter · '+(b.garageShutter?.installed?b.garageShutter.closed?'Closed':'Open':'Not fitted'),garageShutterMenu])
+ }
+ if(i===1&&!b.safetyCanisterFound)rows.push(['Take workshop safety canister · 8 min',safe?()=>{
+  if(nearby()!==1||!shelterQuiet()||b.safetyCanisterFound)return rummage(1)
+  advanceField(8);b.safetyCanisterFound=true;b.kit.items.clinicCanister={type:'safetyCanister',place:'pack',left:0};recalcKit();save();rummage(1)
+ }:null])
+ return rows
+}
+function storageFindRows(i){
+ const types={2:'storageCrate',7:'storageBox'},type=types[i],b=g.free
+ if(!type||b.storageFinds?.[i])return []
+ return [['Take '+patterns[type][0].toLowerCase()+' · 8 min',nearby()===i&&shelterQuiet()?()=>{
+  if(nearby()!==i||!shelterQuiet()||b.storageFinds?.[i])return rummage(i)
+  advanceField(8);(b.storageFinds??={})[i]=true;b.kit.items['storage-find-'+i]={type,place:'pack',left:0};recalcKit();save();rummage(i)
+ }:null]]
+}
+function fuelSearchRows(i){
+ if(!workshopRules.fuel.sites.includes(i))return []
+ const b=g.free
+ if(b.mech?.fuelFound?.[i])return []
+ const can=nearby()===i&&shelterQuiet()
+ return [['Take sealed fuel can · '+workshopRules.fuel.searchMinutes+' min',can?()=>{
+  if(nearby()!==i||!shelterQuiet()||b.mech?.fuelFound?.[i])return rummage(i)
+  const m=b.mech??={},found=m.fuelFound??={}
+  advanceField(workshopRules.fuel.searchMinutes);found[i]=true;b.kit.items['fuel-cache-'+i]={type:'fuel',place:'pack',left:0};recalcKit();fieldLog('Found a sealed fuel can.');save();rummage(i)
+ }:null]]
+}
+function fuelIds(){return kitIds('pack').filter(id=>g.free.kit.items[id].type==='fuel')}
+function powerLeft(b=g.free){return b.mech?.installed?Math.max(0,Math.ceil((b.mech.until||0)-b.minutes-1e-7)):0}
+function mechAccess(){return nearby()===0&&shelterQuiet()}
+function powerAvailable(minutes){const b=g.free;return !!b.mech?.installed&&(b.mech.until||0)-b.minutes+1e-7>=minutes}
+function mechMenu(){
+ const b=g.free,m=b.mech||{},left=powerLeft(b),fuel=fuelIds(),safeHere=mechAccess(),rules=workshopRules,gen=rules.generator,rows=[['Back to diner',diner]]
+ const own=()=>b.mech??={}
+ if(!m.installed)rows.push(['Fit portable generator · '+gen.installScrap+' scrap + '+gen.installParts+' fuse · '+gen.installMinutes+' min',safeHere&&g.scrap>=gen.installScrap&&g.parts>=gen.installParts?()=>{
+  if(!mechAccess()||b.mech?.installed||g.scrap<gen.installScrap||g.parts<gen.installParts)return mechMenu()
+  g.scrap-=gen.installScrap;g.parts-=gen.installParts;advanceField(gen.installMinutes);own().installed=true;own().until=0;fieldLog('Fitted a salvaged portable generator for the workshop.');save();mechMenu()
+ }:null])
+ else if(left)rows.push(['Stop generator · discard remaining run',safeHere?()=>{if(!mechAccess()||!powerLeft())return mechMenu();own().until=b.minutes;fieldLog('Stopped the workshop generator.');save();mechMenu()}:null])
+ else rows.push(['Start generator · 1 sealed fuel can · '+gen.runMinutes+' min',safeHere&&fuel.length?()=>{
+  const id=fuelIds()[0];if(!mechAccess()||!b.mech?.installed||powerLeft()||!id)return mechMenu()
+  delete b.kit.items[id];recalcKit();advanceField(gen.startupMinutes);own().until=b.minutes+gen.runMinutes;pulse();g.noise=own().quietReady?2:gen.startupNoise;delete own().quietReady;fieldLog('The portable generator started loudly. Workshop power lasts '+gen.runMinutes+' minutes.');save();mechMenu()
+ }:null])
+ if(m.installed){
+  const canister=kitIds('pack').find(id=>b.kit.items[id].type==='safetyCanister')
+  if(!m.safetyCanister)rows.push(['Fit workshop safety canister',safeHere&&canister?()=>{
+   const id=kitIds('pack').find(id=>b.kit.items[id].type==='safetyCanister');if(!mechAccess()||!b.mech?.installed||own().safetyCanister||!id)return mechMenu()
+   delete b.kit.items[id];own().safetyCanister=true;recalcKit();fieldLog('Installed the emergency canister at the workshop.');save();mechMenu()
+  }:null])
+  else rows.push(['Quiet workshop service · 1 scrap · 10 min',safeHere&&!left&&!m.quietReady&&g.scrap?()=>{
+   if(!mechAccess()||!own().safetyCanister||powerLeft()||own().quietReady||g.scrap<1)return mechMenu()
+   g.scrap--;advanceField(10);own().quietReady=true;fieldLog('Serviced the workshop. The next startup will be quieter.');save();mechMenu()
+  }:null])
+  for(const id of kitIds('pack')){
+   const o=b.kit.items[id],p=patterns[o.type]
+   if(p[1]!=='Weapon'||o.left>=p[3])continue
+   rows.push(['Workshop repair '+p[0].toLowerCase()+' · '+rules.repair.scrap+' scrap · '+rules.repair.minutes+' min',safeHere&&powerAvailable(rules.repair.minutes)&&g.scrap>=rules.repair.scrap?()=>{
+    const item=b.kit.items[id];if(!mechAccess()||!powerAvailable(rules.repair.minutes)||g.scrap<rules.repair.scrap||!item||item.place!=='pack'||item.left>=p[3])return mechMenu()
+    g.scrap-=rules.repair.scrap;advanceField(rules.repair.minutes);item.left=p[3];fieldLog('Used the powered workshop vice to repair '+p[0].toLowerCase()+'.');save();mechMenu()
+   }:null])
+  }
+  rows.push(['Listen to radio · '+rules.radio.minutes+' min',safeHere&&powerAvailable(rules.radio.minutes)&&m.radioDay!==dayNumber()?()=>{
+   if(!mechAccess()||!powerAvailable(rules.radio.minutes)||own().radioDay===dayNumber())return mechMenu()
+   advanceField(rules.radio.minutes);own().radioDay=dayNumber();const entry=ABSENTBulletin[(dayNumber()*7+(b.rounds?.[0]||0))%ABSENTBulletin.length]
+   fieldLog('Workshop radio · '+entry.alias+' · '+entry.text);save()
+   show('rounds','<small>Red Pine · Workshop radio</small><h2>Signal received</h2><p>'+safe(entry.alias)+'<br>'+safe(entry.text)+'</p><p>Unverified. A recording is not proof of a safe route.</p>',[['Back to workshop',mechMenu]])
+  }:null])
+ }
+ show('gear','<small>Red Pine · Workshop power</small><h2>Portable generator</h2><p>'+(m.installed?left?'Power: '+left+' min remaining':'Power off':'Not fitted')+' · Sealed fuel cans in pack: '+fuel.length+'</p><p>Finite fuel. Starting makes noise. Existing porch, rain filter and manual repair remain independent.</p>',rows)
+}
+function clothIds(){return kitIds('pack').filter(id=>g.free.kit.items[id].type==='cloth')}
+const benchRecipes=[
+ {name:'Field dressing',cloth:1,water:1,minutes:20,out:'kits'},
+ {name:'Canvas pack',cloth:2,scrap:1,minutes:35,out:'satchel'}
+]
+function benchAccess(i){return (i===0||i===2)&&nearby()===i&&shelterQuiet()}
+function workbench(i){
+ const b=g.free,k=b.kit,rows=[['Back',i===0?diner:()=>rummage(2)]]
+ const enough=r=>clothIds().length>=r.cloth&&g.water>=(r.water||0)&&g.scrap>=(r.scrap||0)
+ const spend=(n)=>{for(const id of clothIds().slice(0,n))delete k.items[id];recalcKit()}
+ for(const r of benchRecipes){
+  const label='Craft '+r.name.toLowerCase()+' · '+r.cloth+' cloth'+(r.water?' + 1 water':'')+(r.scrap?' + 1 scrap':'')+' · '+r.minutes+' min'
+  rows.push([label,benchAccess(i)&&enough(r)?()=>{
+   if(!benchAccess(i)||!enough(r))return workbench(i)
+   spend(r.cloth);g.water-=r.water||0;g.scrap-=r.scrap||0
+   advanceField(r.minutes)
+   if(r.out==='kits')g.kits++
+   else k.items['crafted'+ ++k.serial]={type:r.out,place:'pack',left:patterns[r.out][3]}
+   recalcKit();fieldLog('Workbench · Crafted '+r.name.toLowerCase()+'.');uiClip('craft-select');save();workbench(i)
+  }:null])
+ }
+ for(const id of kitIds('pack')){
+  const o=k.items[id],p=patterns[o.type]
+  if(!['satchel','daypack','frame','coat'].includes(o.type)||o.left>=p[3])continue
+  rows.push(['Patch '+p[0].toLowerCase()+' · 1 cloth · 10 min',benchAccess(i)&&clothIds().length?()=>{
+   if(!benchAccess(i)||!clothIds().length||k.items[id]?.place!=='pack'||o.left>=p[3])return workbench(i)
+   spend(1);advanceField(10);o.left=Math.min(p[3],o.left+Math.ceil(p[3]/2));fieldLog('Workbench · Patched '+p[0].toLowerCase()+'.');save();workbench(i)
+  }:null])
+ }
+ for(const id of kitIds('pack')){
+  const o=k.items[id],p=patterns[o.type],pliers=toolInPack('toolPliers'),saw=toolInPack('toolSaw')
+  if(o.left>=p[3])continue
+  if(pliers&&['satchel','daypack','frame','coat'].includes(o.type))rows.push(['Clamp patch '+p[0].toLowerCase()+' · 1 cloth · 5 min',benchAccess(i)&&clothIds().length?()=>{
+   const t=toolInPack('toolPliers');if(!benchAccess(i)||!t||!clothIds().length||k.items[id]?.place!=='pack'||o.left>=p[3])return workbench(i)
+   spend(1);t.left--;advanceField(5);o.left=Math.min(p[3],o.left+Math.ceil(p[3]/2));save();workbench(i)
+  }:null])
+  if(saw&&o.type==='frame')rows.push(['Saw-cut frame brace · 1 scrap · 15 min',benchAccess(i)&&g.scrap?()=>{
+   const t=toolInPack('toolSaw');if(!benchAccess(i)||!t||!g.scrap||k.items[id]?.place!=='pack'||o.left>=p[3])return workbench(i)
+   g.scrap--;t.left--;advanceField(15);o.left=Math.min(p[3],o.left+Math.ceil(p[3]/2));save();workbench(i)
+  }:null])
+ }
+ show('gear','<small>'+points[i][2]+' · '+loadText()+'</small><h2>Workbench</h2><p>Cloth '+clothIds().length+' · Scrap '+g.scrap+' · Water '+g.water+'</p><p>'+(benchAccess(i)?'Craft from carried resources. Patch damaged packs and coats. The world clock advances while you work.':'Reach the bench and clear nearby danger first.')+'</p>',rows)
+}
+// The hidden compartment belongs to the player. Only an explicit gift
+// travels outside it. Resolve the reply on inspection, never on the map.
+const replies=[
+ ['scrap','Found these hinges under the diner steps. Keep the screws.'],
+ ['water','I ate between rows. Filled this before they turned off the pump.'],
+ ['parts','The spare transmitter won’t need this anymore.'],
+ ['scrap','We split your tin three ways. Cut these off the mill gate for you.'],
+ ['kits','You saved me a walk into town. This one’s still sealed.'],
+ ['water','Nobody came for the freight. I rinsed the dust off the cap.'],
+ ['parts','This came out of the night clock. It was running backwards.'],
+ ['kits','I heard the ring pull snap and cried. It’s been a while.'],
+ ['scrap','Penny dug these up. I told her we owed you.']
+]
+function packed(bag){return Object.keys(goods).some(k=>bag[k]>0)}
+function cacheNotes(){
+ const rows=[]
+ const k=g.free.kit
+ for(const [id,pile] of Object.entries(k.piles)){
+  const names=kitIds(id).map(i=>patterns[k.items[i].type][0])
+  if(packed(pile.stock))names.push(inventory(pile.stock))
+  const [dx,dz]=pile.p.map((v,i)=>Math.round(v-g.p[i]))
+  rows.push('Bundle · '+(dx?Math.abs(dx)+(dx<0?' m west ':' m east '):'')+(dz?Math.abs(dz)+(dz<0?' m north':' m south'):'')+(!dx&&!dz?'Here':'')+' · '+names.join(', '))
+ }
+ for(const h of firHomes){
+  const s=firState(h)
+  if(claimed(h))rows.push('Safehouse · '+h.name)
+  for(const [i,stock] of Object.entries(s?.stock||{})){
+   const names=kitIds('f'+h.id+i).map(id=>patterns[k.items[id].type][0])
+   if(packed(stock))names.push(inventory(stock))
+   if(names.length)rows.push(h.name+' · '+firFurniture[i][4]+' · '+names.join(', '))
+  }
+ }
+ for(const [i,c] of Object.entries(g.free.caches||{})){
+  if(packed(c.bag)||c.left)rows.push(districts[i][2]+' · '+inventory(c.bag)+(c.left?' · Meal left on day '+c.left:''))
+ }
+ return rows.length?'<small>Last checked</small><p>'+rows.join('<br>')+'</p>':''
+}
+function trailCache(o){
+ const i=o.site,b=g.free,title=districts[i][2],name=visitors[i][0]
+ const c=(b.caches??={})[i]??={bag:{}}
+ const [item,note]=replies[i]
+ const again=()=>trailCache(o)
+ // An absent shift always returns tomorrow. Respect an old shift held in
+ // sight at midnight. A later visit can find a reply after several days.
+ if(c.left&&dayNumber()>=c.due&&!(b.hold?.site===i&&!b.hold.present&&dayNumber()===c.due)){
+  delete c.left
+  c.answered=true
+  c.bag[item]=(c.bag[item]||0)+1
+  fieldLog(title+' · '+name+' left '+goods[item].toLowerCase()+'. “'+note+'”')
+  save()
+ }
+ const buttons=[['Close crate',play]]
+ let line='Only you use the false bottom.'
+ if(c.answered)line='“'+note+'” — '+name+(available(trails[i])?'<br>Red bag directions in your journal.':'')
+ else if(c.left){
+  line='Your meal is still under the lid.'
+  buttons.push(['Reclaim meal',()=>{if(c.left){delete c.left;g.food++;save()}again()}])
+ }else if(i===8&&b.len){
+  line='Len is heading to Red Pine or staying there. Supplies below stay yours.'
+ }else if(!visiting(i)){
+  line='“Back tomorrow. — '+name+'” You can leave a meal on top. Supplies below stay yours.'
+  buttons.push(['Leave meal for '+name,g.food?()=>{
+   if(!c.left&&!c.answered&&g.food>0){
+    g.food--;c.left=dayNumber();c.due=c.left+(onRounds(i)?0:1);fieldLog(title+' · Left a meal for '+name+'.');save()
+   }
+   again()
+  }:null])
+ }
+ // Keep both directions in place as counts change under the thumb.
+ if(buttons.length===1)buttons.push(['Field notes',()=>show('journal','<small>Field notes</small><h2>Trail supplies</h2>'+(cacheNotes()||'<p>No stashed supplies.</p>'),[['Back',again]])])
+ for(const [k,label] of Object.entries(goods)){
+  if(!c.bag[k]&&!g[k])continue
+  buttons.push(['Take '+label.toLowerCase()+' · '+(c.bag[k]||0),c.bag[k]?()=>transfer(c.bag,g,k,again):null],
+   ['Stash '+label.toLowerCase()+' · '+(g[k]||0),g[k]?()=>transfer(g,c.bag,k,again):null])
+ }
+ buttons.push(...findRows('c'+i,again))
+ if(i===8)buttons.push(['Spring bottles · '+springLeft()+' available',()=>springMenu(o)])
+ if(i===8)buttons.push(['Fishing pool · '+fishingLeft()+' fish',()=>fishingMenu(o)])
+ if(i===1)buttons.push(['Orchard harvest · '+orchardLeft()+' ripe',()=>orchardMenu(o)])
+ if(i===1)buttons.push(['Wildlife tracks',()=>wildlifeMenu(o)])
+ if(i===5)buttons.push(['Abandoned freight cart',()=>freightCartMenu(o)])
+ const scroll=mode==='trail'?ui.firstElementChild?.scrollTop:0
+ show('trail','<small>'+title+' · Pack '+loadUnits()+'/'+kitCapacity()+''+(heavy()?' · Heavy':'')+'</small><h2>False bottom</h2><p>'+line+'</p><p>Stored · '+inventory(c.bag)+'</p>',buttons)
+ if(scroll)ui.firstElementChild.scrollTop=scroll
+}
+// Limited daily ripe fruit adds a repeatable food source without
+// refreshing the original finite crate or altering its visitor.
+function freightCartMenu(o){
+ const b=g.free,safe=here().site===5&&dist(g.p,crate(here()))<2.35&&shelterQuiet()
+ show('loot','<small>Ash Freight · Work supplies</small><h2>Abandoned freight cart</h2><p>'+(b.freightCartFound?'Picked clean.':'A parked industrial cart has a small fixed supply of repair materials.')+'</p>',[['Back to crate',()=>trailCache(o)],['Search freight cart · 12 min',safe&&!b.freightCartFound?()=>{
+  if(here().site!==5||dist(g.p,crate(here()))>=2.35||!shelterQuiet()||b.freightCartFound)return freightCartMenu(o)
+  advanceField(12);b.freightCartFound=true;g.scrap+=2;b.kit.items.freightHammer={type:'workHammer',place:'pack',left:6};recalcKit();save();freightCartMenu(o)
+ }:null]])
+}
+function orchardLeft(){
+ const h=g.free.harvest
+ return Math.max(0,3-(h?.day===dayNumber()?h.taken:0))
+}
+function orchardMenu(o){
+ const atOrchard=()=>here().site===1&&dist(g.p,crate(here()))<2.35
+ const n=orchardLeft(),safe=atOrchard()&&shelterQuiet()
+ show('loot','<small>Orchard · '+loadText()+'</small><h2>Orchard harvest</h2><p>Three ripe pears can be gathered from the nearby trees each game day. Picking one takes ten minutes. Each fruit stays fresh for eight hours; eat it on the road or carry it home. The original crate does not refill.</p><p>'+n+' ripe today</p>',[
+  ['Back to crate',()=>trailCache(o)],
+  [!atOrchard()?'Approach the crate':!safe?'Too dangerous to pick':n?'Pick one pear · 10 min':'Picked today',safe&&n?()=>{
+   if(!atOrchard()||!shelterQuiet()||!orchardLeft())return orchardMenu(o)
+   const b=g.free,k=b.kit
+   if(b.harvest?.day!==dayNumber())b.harvest={day:dayNumber(),taken:0}
+   b.harvest.taken++
+   advanceField(10)
+   k.items['pear'+ ++k.serial]={type:'pear',place:'pack',left:0,until:b.minutes+patterns.pear[4]}
+   recalcKit();fieldLog('Picked a ripe pear at the Orchard.');save();orchardMenu(o)
+  }:null],['Leave',play],...(!g.free.gardenKitFound?[['Inspect garden gear · 15 min',safe?()=>{
+   const b=g.free;if(!atOrchard()||!shelterQuiet()||b.gardenKitFound)return orchardMenu(o)
+   advanceField(15);b.gardenKitFound=true;b.kit.items.gardenGloves={type:'gloves',place:'pack',left:6};b.kit.items.gardenCan={type:'wateringCan',place:'pack',left:0,water:0};recalcKit();fieldLog('Recovered a watering can and gardening gloves.');save();orchardMenu(o)
+  }:null]]:[])])
+}
+// Three sealed but untreated bottles at the spring per game day.
+function springLeft(){
+ const s=g.free.spring
+ return Math.max(0,3-(s?.day===dayNumber()?s.taken:0))
+}
+function rawBottles(){
+ return kitIds('pack').filter(id=>g.free.kit.items[id].type==='raw')
+}
+function springMenu(o){
+ const atSpring=()=>here().site===8&&dist(g.p,crate(here()))<2.35
+ const available=springLeft(),safe=atSpring()&&shelterQuiet()
+ show('loot','<small>Coldwater · '+loadText()+'</small><h2>Spring bottles</h2><p>The water is untested. Up to three filled bottles are left here each day. They count as load, not drinking water. Bring them to the installed filter at Red Pine.</p><p>'+available+' available</p>',[
+ ['Back to crate',()=>trailCache(o)],
+ [!atSpring()?'Approach the crate':!safe?'Too dangerous to collect':available?'Collect untreated water':'Collected today',safe&&available?()=>{
+  if(!atSpring()||!shelterQuiet()||!springLeft())return springMenu(o)
+  const b=g.free,k=b.kit
+  if(b.spring?.day!==dayNumber())b.spring={day:dayNumber(),taken:0}
+  b.spring.taken++
+  k.items['raw'+ ++k.serial]={type:'raw',place:'pack',left:0}
+  recalcKit();fieldLog('Collected untreated water at Coldwater.');save();springMenu(o)
+ }:null],['Leave',play],...(!g.free.rubberBootsFound?[['Take rubber boots · 8 min',safe?()=>{
+  if(!atSpring()||!shelterQuiet()||g.free.rubberBootsFound)return springMenu(o)
+  const b=g.free;advanceField(8);b.rubberBootsFound=true;b.kit.items.springRubberBoots={type:'rubberBoots',place:'pack',left:2};recalcKit();fieldLog('Found a finite pair of rubber work boots at Coldwater.');save();springMenu(o)
+ }:null]]:[])])
+}
+// A renewable fishing source independent of finite crates and spring bottles.
+// Tackle is an abstract game item; this does not give real-world technique.
+function fishingLeft(){
+ const f=g.free.fishing
+ return Math.max(0,2-(f?.day===dayNumber()?f.taken:0))
+}
+function fishingMenu(o){
+ const b=g.free,k=b.kit,at=()=>here().site===8&&dist(g.p,crate(here()))<2.35&&shelterQuiet()
+ const rows=[['Back to crate',()=>trailCache(o)]]
+ if(!b.fishing?.gear)rows.push(['Prepare fishing tackle · 1 scrap · 15 min',at()&&g.scrap?()=>{
+  if(!at()||!g.scrap||b.fishing?.gear)return fishingMenu(o)
+  g.scrap--;advanceField(15);b.fishing={gear:true};fieldLog('Prepared reusable fishing tackle at Coldwater.');save();fishingMenu(o)
+ }:null])
+ else rows.push(['Fish · 25 min',at()&&fishingLeft()?()=>{
+  if(!at()||!fishingLeft())return fishingMenu(o)
+  const f=b.fishing;if(f.day!==dayNumber()){f.day=dayNumber();f.taken=0}f.taken++
+  advanceField(25);k.items['fish'+ ++k.serial]={type:'fishRaw',place:'pack',left:0,until:b.minutes+patterns.fishRaw[4]}
+  recalcKit();fieldLog('Caught a fresh fish at Coldwater.');save();fishingMenu(o)
+ }:null])
+ show('loot','<small>Coldwater · Fishing</small><h2>Spring pool</h2><p>'+fishingLeft()+' catch opportunities today. One tackle preparation is reusable. Fish spoil after four hours; cook them at Red Pine before eating.</p>',[...rows,['Leave',play]])
+}
+function wildlifeMenu(o){
+ const b=g.free,at=()=>here().site===1&&dist(g.p,crate(here()))<2.35&&shelterQuiet()
+ const present=b.deerFled!==dayNumber(),seen=b.deerSeen===dayNumber()
+ show('loot','<small>Orchard · Wildlife</small><h2>Tracks in the grass</h2><p>'+(present?'A deer passes through the orchard during the day. Stay quiet or it will flee.':'Fresh tracks lead away from the orchard; the deer has gone for today.')+'</p>',[
+ ['Back to crate',()=>trailCache(o)],
+ ['Observe wildlife · 10 min',at()&&g.quiet&&present&&!seen?()=>{if(!at()||!g.quiet||b.deerFled===dayNumber()||b.deerSeen===dayNumber())return wildlifeMenu(o);b.deerSeen=dayNumber();advanceField(10);fieldLog('You observed a deer at the orchard. Noise scares it away; it returns on another day.');save();wildlifeMenu(o)}:null],['Leave',play]])
+}
+function cookFish(){
+ const b=g.free,k=b.kit,at=()=>nearby()===0&&shelterQuiet()
+ const rows=[['Back to kitchen',kitchen]]
+ for(const id of kitIds('pack').filter(id=>k.items[id].type==='fishRaw')){
+  const o=k.items[id],ok=at()&&g.water>0&&o.until>b.minutes+20
+  rows.push(['Cook fish · 1 water · 20 min'+(o.until<=b.minutes+20?' · Not fresh enough':''),ok?()=>{
+   if(!at()||k.items[id]!==o||o.place!=='pack'||g.water<1||o.until<=b.minutes+20)return cookFish()
+   g.water--;advanceField(20);o.type='fishCooked';o.until=b.minutes+patterns.fishCooked[4];fieldLog('Cooked the fish at Red Pine.');save();cookFish()
+  }:null])
+ }
+ show('kitchen','<small>Red Pine · Cookery</small><h2>Prepare fish</h2><p>Use one clean bottle for preparation and 20 minutes. A cooked fish is one meal, keeps for eight hours and can be shared with a resident. Never use spoiled raw fish.</p><p>Clean water '+g.water+'</p>',rows)
+}
+const filterCapacity=12
+function filterLeft(b){return Math.max(0,filterCapacity-(b.filterUsed||0))}
+function filterStatus(b){return b.filter?(filterLeft(b)?filterLeft(b)+' / '+filterCapacity+' bottles before cleaning':'Clogged · Clean filter'):'Unbuilt'}
+function waterStation(){
+ const b=g.free,n=rawBottles().length,atDiner=()=>nearby()===0
+ const canClean=()=>atDiner()&&b.filter&&shelterQuiet()&&filterLeft(b)<filterCapacity
+ const reason=!atDiner()?'Return to Red Pine':!b.filter?'Fit rain filter first':!shelterQuiet()?'Too dangerous to work':!filterLeft(b)?'Filter clogged — clean first':!n?'No untreated bottles':''
+ show('rounds','<small>Red Pine · Water supply</small><h2>Water station</h2><p>The installed filter can treat one carried bottle in fifteen game minutes. Take the clean bottle with you or store it in the shared locker. Rain collection at 18:00 uses the same filter capacity. Clean it for 30 game minutes without spending materials. Rain during cleaning uses the old capacity.</p><p>'+filterStatus(b)+'</p><p>Untreated in pack · '+n+'<br>Clean water · '+g.water+'</p>',[
+ ['Back to diner',diner],
+ [reason||'Treat one bottle · 15 min',reason?null:()=>{
+  if(!atDiner()||!b.filter||!shelterQuiet()||!filterLeft(b))return waterStation()
+  const id=rawBottles()[0]
+  if(!id)return waterStation()
+  delete b.kit.items[id];recalcKit();g.water++;b.filterUsed=(b.filterUsed||0)+1;advanceField(15)
+  fieldLog('Treated one bottle at Red Pine.');save();waterStation()
+ }],['Clean filter · 30 min',canClean()?()=>{
+   if(!canClean())return waterStation()
+   advanceField(30);b.filterUsed=0
+   fieldLog('You cleaned the rain filter.');save();waterStation()
+  }:null],['Shared locker',locker]])
+}
+// Keep individual expiry and ownership in the existing inventory. The
+// shared food shelf is not interchangeable with the non-perishable tins.
+const freshShelf='shared-food'
+function sharedFresh(at=g.free.minutes){
+ const k=g.free.kit
+ return kitIds(freshShelf).filter(id=>k.items[id].until>at).sort((a,b)=>k.items[a].until-k.items[b].until)
+}
+function freshMeals(at=g.free.minutes){
+ const ids=sharedFresh(at),k=g.free.kit
+ return ids.filter(id=>['roll','fishCooked','stew'].includes(k.items[id].type)).length+Math.floor(ids.filter(id=>k.items[id].type==='pear').length/2)
+}
+function nextBreakfast(){
+ const b=g.free
+ return (Math.floor((b.minutes-480)/1440)+1)*1440+480
+}
+function breakfastFood(){
+ const b=g.free,k=b.kit,ids=sharedFresh(),roll=ids.find(id=>['roll','fishCooked','stew'].includes(k.items[id].type)),pears=ids.filter(id=>k.items[id].type==='pear').slice(0,2)
+ const meal=roll&&(pears.length<2||k.items[roll].until<=k.items[pears[0]].until)?[roll]:pears.length===2?pears:[]
+ if(meal.length){
+  for(const id of meal)delete k.items[id]
+  return 'fresh food'
+ }
+ if(b.store.food>0){b.store.food--;return 'a tin'}
+ return ''
+}
+function freshShelfMenu(){
+ const b=g.free,k=b.kit,safe=()=>nearby()===0&&shelterQuiet(),rows=[['Back to locker',locker]]
+ const still=(id,place)=>safe()&&k.items[id]?.place===place
+ for(const id of kitIds(freshShelf)){
+  const o=k.items[id]
+  rows.push([(expired(o)?'Discard spoiled ':'Take ')+patterns[o.type][0].toLowerCase()+' · '+kitHint(o),safe()?()=>{
+   if(still(id,freshShelf)){
+    if(expired(o)){delete k.items[id];save()}else kitMove(id,'pack')
+   }
+   freshShelfMenu()
+  }:null])
+ }
+ for(const id of kitIds('pack').filter(id=>['pear','roll','fishCooked','stew'].includes(k.items[id].type)&&!expired(k.items[id]))){
+  const o=k.items[id]
+  rows.push(['Share '+patterns[o.type][0].toLowerCase()+' · '+kitHint(o),safe()?()=>{
+   if(still(id,'pack')&&!expired(o))kitMove(id,freshShelf)
+   freshShelfMenu()
+  }:null])
+ }
+ show('locker','<small>Red Pine · Shared food</small><h2>Fresh shelf</h2><p>Share two fresh pears, one bread roll, a cooked fish or a hot pot meal for a resident breakfast. They use fresh food before tins, oldest available meal first. The food keeps its original expiry. A lone pear is not a meal. Water is still needed.</p><p>Fresh meals now · '+freshMeals()+'<br>Still fresh at next 08:00 · '+freshMeals(nextBreakfast())+'</p>',rows)
+}
+function locker(){
+ const s=g.free.store,buttons=[]
+ for(const [k,n] of Object.entries(goods)){
+  if(!s[k]&&!g[k])continue
+  buttons.push(['Take '+n.toLowerCase()+' · '+(s[k]||0),s[k]?()=>transfer(s,g,k,locker):null])
+  buttons.push(['Store '+n.toLowerCase()+' · '+(g[k]||0),g[k]?()=>transfer(g,s,k,locker):null])
+ }
+ const scroll=mode==='locker'?ui.firstElementChild?.scrollTop:0
+ show('locker','<small>Red Pine Diner</small><h2>Shared locker</h2><p>'+inventory(s)+'</p><p>Pack · '+inventory(g)+'</p>',[['Back to diner',diner],...buttons,['Fresh shelf · '+freshMeals()+' meals',freshShelfMenu]])
+ if(scroll)ui.firstElementChild.scrollTop=scroll
+}
+// The same saved trip drives the home roster, the county actor and delivery.
+// Use the item to recognise runs already in progress in older saves.
+const runs={food:1,kits:4,water:8}
+function routeName(trip){return districts[runs[trip.item]][2]}
+function runStatus(b){
+ const trip=b.trip
+ if(!trip)return 'June is at the diner.'
+ return 'June · '+routeName(trip)+' · '+Math.ceil(trip.back-b.minutes)+' min until home.'
+}
+function startOuting(item,fromLocker=false,target=null){
+ const b=g.free,s=b.store,source=fromLocker?s:g
+ if(b.trip||b.lastRun===dayNumber()||!(source[item]>(fromLocker?1:0)))return
+ source[item]--;b.lastRun=dayNumber()
+ const both=item==='food'&&b.filter||b.helped
+ const need=g.hp<3&&!s.kits?'kits':fromLocker&&Object.hasOwn(runs,target)?target:item==='water'||(!fromLocker&&(b.filter||s.water>s.food))?'food':'water'
+ const place={kits:'the field hospital',food:'the orchard',water:'the spring'}[need]
+ b.trip={item:need,n:(both?3:2)+(wellFed(b)?1:0),back:b.minutes+90,place}
+ if(!fromLocker){g.trust++;b.helped=true}
+ fieldLog((fromLocker?'June took a spare '+goods[item].toLowerCase()+' from the locker. ':'You shared '+goods[item].toLowerCase()+'. ')+'June set out for '+routeName(b.trip)+'.')
+}
+function juneRun(item){
+ startOuting(item)
+ save();diner()
+}
+// An opt-in ration policy costs actual locker stock, never your own pack.
+function wellFed(b){
+ const r=b.rations
+ return !!(r?.enabled&&r.day===dayNumber()&&r.food&&r.water)
+}
+function shareBreakfast(){
+ const b=g.free,r=b.rations,s=b.store
+ if(!r?.enabled||r.day===dayNumber())return
+ r.day=dayNumber()
+ const meal=breakfastFood()
+ r.food=!!meal;r.water=s.water>0
+ if(r.food)refuseAfterMeal(b)
+ if(r.water)s.water--
+ r.missed=r.food&&r.water?0:(r.missed||0)+1
+ fieldLog(r.food&&r.water?'June ate '+meal+' and drank clean water from the locker.':'Red Pine breakfast was short of '+(!r.food&&!r.water?'food and water':!r.food?'food':'water')+'.')
+}
+function rationStatus(b){
+ const r=b.rations
+ if(!r?.enabled)return 'Manual sharing'
+ if(r.day!==dayNumber())return 'Breakfast at 08:00'
+ return r.food&&r.water?'June fed and hydrated':'Short of '+(!r.food&&!r.water?'food and water':!r.food?'food':'water')
+}
+function rationPlan(){
+ const b=g.free,r=b.rations
+ const line=r?.day?'Last breakfast · Day '+r.day+' · '+(r.food?'Meal':'No meal')+' / '+(r.water?'Water':'No water')+(r.missed?' · '+r.missed+' incomplete in a row':''):'No breakfast recorded.'
+ show('rounds','<small>Red Pine · Community</small><h2>Shared table</h2><p>'+rationStatus(b)+'</p><p>Reserve one meal (fresh shelf first, then a tin) and one bottle for June at 08:00, even while you are away. She eats what is available, including the last ration. Your pack stays yours.</p><p>A complete breakfast lets June bring one extra supply on trips she starts that day. Her existing morning-run permission is separate.</p><p>'+line+'</p><p>Locker · '+inventory(b.store)+'</p>',[
+ ['Back to diner',diner],
+ [r?.enabled?'Stop shared breakfast':'Start shared breakfast',()=>{
+  const plan=b.rations??={}
+  plan.enabled=!plan.enabled
+  fieldLog(plan.enabled?'You agreed to reserve breakfast for June at 08:00.':'You returned to manual meal sharing.')
+  save();rationPlan()
+ }],['Shared locker',locker]])
+}
+const supplyOrders={balanced:['Balanced',0],food:['Food reserve',4],water:['Water reserve',4],kits:['Medical reserve',2]}
+function supplyOrder(b){return Object.hasOwn(supplyOrders,b.order)?supplyOrders[b.order]:supplyOrders.balanced}
+function supplyBoard(){
+ const b=g.free,s=b.store,order=supplyOrder(b)
+ const rows=[['Back to morning runs',roundPlan]]
+ for(const [id,[name,goal]] of Object.entries(supplyOrders))rows.push([name+(goal?' · '+goal+' target':'')+(order===supplyOrders[id]?' · Selected':''),order===supplyOrders[id]?null:()=>{
+  b.order=id;fieldLog('June’s morning priority: '+name+'.');save();supplyBoard()
+ }])
+ show('rounds','<small>Red Pine · Morning assignment</small><h2>Supply board</h2><p>'+order[0]+' · '+(b.roundsOn?'Active at 08:00':'Paused — give June the key')+'</p><p>Set a target for the shared locker. If it is met, June checks other shortages as usual. Urgent dressings still come first when you are hurt. She takes one spare ration for the road, leaves the last one untouched and makes at most one trip per day. Changing the order never redirects an existing trip.</p><p>Meals '+s.food+' · Water '+s.water+' · Dressings '+s.kits+'</p>',rows)
+}
+function morningRound(){
+ const b=g.free,s=b.store
+ if(!b.roundsOn||!b.helped||b.trip||b.lastRun===dayNumber())return
+ // Only trade a surplus for a shortage. Leave the last ration untouched.
+ const order=supplyOrder(b),target=order[1]&&s[b.order]<order[1]?b.order:null
+ if(!target&&s.food>=2&&s.water>=2&&!(g.hp<3&&!s.kits))return
+ if(Math.max(s.food,s.water)>=2)startOuting(s.food>s.water?'food':'water',true,target)
+}
+function roundPlan(){
+ const b=g.free
+ show('rounds','<small>Red Pine · Locker key</small><h2>Morning runs</h2><p>“At eight I’ll check what we’re low on. If we’ve got spare tins or water, I can take one for the road. I’ll leave the last one.”</p><p>June goes once a day, only for a shortage. She checks for dressings first if you’re hurt. Your pack stays yours. A run takes 90 minutes.</p><p>Priority · '+supplyOrder(b)[0]+'</p><p>Locker · '+inventory(b.store)+'</p>',[
+  [b.roundsOn?'Take back the key':'Leave June the key',()=>{
+   b.roundsOn=!b.roundsOn
+   if(!b.roundsOn&&b.bed)b.bed.tend=false
+   fieldLog(b.roundsOn?'June has the locker key for 08:00 runs.':'You took back the locker key. Current trips will finish.')
+   save();diner()
+  }],['Back to diner',diner],['Supply board · '+supplyOrder(b)[0],supplyBoard]])
+}
+// Meet June to the left of the crate. Road legs use county travel times.
+// Keep her separate from the rotating local trader and their saved deal.
+function meetJune(){
+ const b=g.free,t=b?.trip
+ if(!t)return null
+ const i=runs[t.item],d=districts[i]
+ if(!d||Math.abs(g.p[0]-d[0])>32||Math.abs(g.p[1]-d[1])>32)return null
+ const road=Math.ceil(Math.hypot(d[0],d[1])/90)
+ const elapsed=b.minutes-t.back+90-road,left=t.back-b.minutes-road
+ if(elapsed<0||left<=0)return null
+ const [x,z]=crate(here(d))
+ const phase=elapsed*.53
+ const u=clamp01(Math.min(elapsed,left)/6),alert=t.retreat||0
+ const lane=-1.42+1.85*Math.sin(phase)
+ const depth=-6.9+(lane+6.9)*ease(u)
+ const p=[x-1.84,z+depth-(depth+5.8)*alert]
+ return {p,left,elapsed,alert}
+}
+function lookout(dt){
+ const t=g.free?.trip
+ if(!t)return
+ const june=meetJune()
+ if(!june){if(t.retreat)delete t.retreat;if(t.lastZ!=null)delete t.lastZ;return}
+ const danger=g.foes.some(f=>f.hp&&dist(june.p,f.p)<5.6&&sight(june.p,f.p))
+ if(danger)t.calm=g.free.minutes+4
+ const movingOut=t.calm>g.free.minutes
+ const old=t.lastZ??june.p[1]
+ t.retreat=clamp01(june.alert+(movingOut?.37:-.18)*dt)
+ const next=meetJune().p
+ const dz=Math.max(-dt*3,Math.min(dt*3,next[1]-old))
+ t.lastZ=next[1]
+ const speed=Math.abs(dz)/dt
+ const target=speed>.08?(dz>0?Math.PI:0):Math.atan2(next[0]-g.p[0],next[1]-g.p[1])
+ t.turn=(t.turn??target)+angleGap(target,t.turn??target)*(1-Math.exp(-dt*10))
+ t.stride=(t.stride||0)+Math.abs(dz)*Math.PI/.64
+ t.walk=(t.walk||0)+(Math.min(1,speed)-(t.walk||0))*(1-Math.exp(-dt*12))
+}
+function juneClose(){
+ const j=meetJune()
+ if(!j||j.alert>.06||g.free.trip.calm>g.free.minutes||dist(g.p,j.p)>1.87||!sight(g.p,j.p))return null
+ if(g.foes.some(f=>f.hp&&dist(f.p,g.p)<4.5&&sight(f.p,g.p)))return null
+ return j.p
+}
+function talkJune(){
+ const t=g.free.trip
+ if(!t||!juneClose())return play()
+ const name=goods[t.item].toLowerCase()
+ talk(routeName(t),'June',t.taken?'“That one’s yours. I’ll leave the rest at Red Pine.”':'“Here. You can carry one '+name+' now, or I’ll take the lot home. I’ll be back in '+Math.ceil(t.back-g.free.minutes)+' minutes.”',[
+  ...(!t.taken?[['Take one '+name,()=>{
+   if(!t.taken&&t.n>1&&g.free.trip===t){
+    t.taken=true;t.n--;g[t.item]++
+    fieldLog('June handed you a '+name+' at '+routeName(t)+'. One less for the locker.')
+    save()
+   }
+   play()
+  }]]:[]),['Leave',play]])
+}
+
+// June can carry one more item if she can see the porch on her return.
+// Evaluate at the actual arrival, even if the player sleeps through dawn.
+function porchOn(b,minutes=b.minutes){
+ const h=minutes%1440
+ return !!b.porch&&(h>=1110||h<360)
+}
+function porchSwitch(){
+ const b=g.free
+ if(b.porch==null){
+  if(g.parts<1||g.scrap<1)return diner()
+  g.parts--;g.scrap--;b.porch=true
+  fieldLog('Rewired the porch. June can find the steps after dark. So can the dead.')
+ }else{
+  b.porch=!b.porch
+  fieldLog(b.porch?'Set the porch light to come on at dusk.':'Cut the porch light.')
+ }
+ save();diner()
+}
+function porchMenu(b){
+ const setting=b.porch==null?'Wire porch · 1 scrap + 1 fuse':b.porch?'Turn porch off':'Light porch at dusk'
+ show('porch','<small>Red Pine · Maintenance</small><h2>Porch light</h2><p>“Light the steps and I can carry one more thing back after dark. Just watch the road.”</p><p>The infected can spot the lamp. The timer runs from 18:30 to 06:00.</p><p>Carrying '+g.scrap+' scrap and '+g.parts+' fuse'+(g.parts===1?'':'s')+'.</p>',[
+  [setting,b.porch!=null||g.parts&&g.scrap?porchSwitch:null],['Back to diner',diner]])
+}
+const porchStep=[-8,-4.14]
+function investigatePorch(f){
+ // Only an idle, outward-facing observer with a clear view can be drawn in.
+ // Remember a single investigation across midnight, switches and reloads.
+ if(!g.free?.porch||!g.night||f.alert||f.sound||f.wind||f.charge||g.noise>0)return
+ const evening=Math.floor((g.free.minutes-360)/1440)
+ if(f.porchVisit===evening||f.p[1]<-4.3)return
+ const dx=porchStep[0]-f.p[0],dz=porchStep[1]-f.p[1],d2=dx*dx+dz*dz
+ if(d2<4||d2>225||-(dx*Math.sin(f.angle)+dz*Math.cos(f.angle))<.32*Math.sqrt(d2))return
+ if(!sight(f.p,porchStep))return
+ f.porchVisit=evening
+ return porchStep.slice()
+}
+
+// A wet tray grows for one interval. A dry one waits. A ripe one
+// keeps the same expiry even when the player eats a single portion.
+const seeds={
+ cress:{name:'Cress',interval:480,stages:2,yield:2,meal:40},
+ pea:{name:'Pea shoots',interval:720,stages:3,yield:4,meal:55},
+ lettuce:{name:'Lettuce',interval:600,stages:3,yield:4,meal:45}
+}
+function bedState(){
+ const b=g.free,r=b.bed
+ if(!r?.crop)return r?'Ready to plant':'Unbuilt'
+ const c=seeds[r.crop],left=Math.ceil(r.due-b.minutes)
+ const duration=Math.floor(left/60)+'h '+left%60+'m'
+ return c.name+' · '+(r.portions?r.portions+' fresh · spoils in '+duration:
+  r.due?'Growing '+(r.stage+1)+'/'+c.stages+' · '+duration:'Dry · water '+(r.stage+1)+'/'+c.stages)
+}
+function wetBed(rain=false,label=null){
+ const b=g.free,r=b.bed
+ if(!r?.crop||r.due||(!rain&&g.water<1))return
+ if(!rain)g.water--
+ r.due=b.minutes+seeds[r.crop].interval
+ fieldLog((label|| (rain?'Rain watered the ':'You watered the '))+seeds[r.crop].name.toLowerCase()+'.')
+}
+function clearBed(){
+ const b=g.free
+ b.bed={tend:b.bed.tend}
+}
+function growBed(){
+ const r=g.free.bed,c=seeds[r.crop]
+ if(r.portions){
+  fieldLog(c.name+' spoiled at Red Pine. The tray is ready to replant.')
+  clearBed()
+ }else if(++r.stage===c.stages){
+  r.portions=c.yield;r.due+=1440
+  fieldLog(c.name+' ready at Red Pine. Eat or preserve within a day.')
+ }else{
+  r.due=null
+  fieldLog(c.name+' needs water again.')
+ }
+}
+function preserveCrop(auto=false){
+ const b=g.free,r=b.bed,source=auto?b.store:g
+ if(!(r?.portions>=2&&source.scrap>(auto?1:0)))return
+ source.scrap--;r.portions-=2;b.store.food++
+ fieldLog((auto?'June used spare locker scrap':'You used scrap from your pack')+' to seal two portions of '+seeds[r.crop].name.toLowerCase()+'. One tin went into the locker.')
+ if(!r.portions)clearBed()
+}
+function gardenAccess(){return nearby()===0&&shelterQuiet()}
+function gardenCan(){return kitIds('pack').map(id=>g.free.kit.items[id]).find(o=>o.type==='wateringCan')}
+function gardenGloves(){return kitIds('pack').map(id=>g.free.kit.items[id]).find(o=>o.type==='gloves'&&o.left>0)}
+function gardenWaterMenu(){
+ const b=g.free,w=b.gardenWater||{},can=gardenCan(),r=b.bed,ready=gardenAccess()&&!!r,rows=[['Back to kitchen',kitchen]]
+ const own=()=>b.gardenWater??={}
+ if(!w.bucket)rows.push(['Fit irrigation catch bucket · 1 scrap',ready&&g.scrap?()=>{
+  if(!gardenAccess()||!b.bed||g.scrap<1||b.gardenWater?.bucket)return gardenWaterMenu()
+  g.scrap--;advanceField(10);own().bucket=true;own().caught=0;fieldLog('Fitted an irrigation-only catch bucket.');save();gardenWaterMenu()
+ }:null])
+ if(!w.hose)rows.push(['Fit garden hose · 1 scrap · requires rain filter',ready&&b.filter&&g.scrap?()=>{
+  if(!gardenAccess()||!b.bed||!b.filter||g.scrap<1||b.gardenWater?.hose)return gardenWaterMenu()
+  g.scrap--;advanceField(10);own().hose=true;fieldLog('Fitted an optional garden hose to the shared water station.');save();gardenWaterMenu()
+ }:null])
+ if(w.bucket&&can)rows.push(['Fill watering can from catch',ready&&(w.caught||0)>0&&(can.water||0)<2?()=>{
+  const c=gardenCan();if(!gardenAccess()||!c||!b.gardenWater?.bucket)return gardenWaterMenu()
+  const n=Math.min(2-(c.water||0),b.gardenWater.caught||0);if(n<=0)return gardenWaterMenu()
+  b.gardenWater.caught-=n;c.water=(c.water||0)+n;advanceField(5);save();gardenWaterMenu()
+ }:null])
+ if(can)rows.push(['Water tray from can · 1 irrigation portion',ready&&r.crop&&!r.due&&(can.water||0)>0?()=>{
+  const c=gardenCan(),bed=b.bed;if(!gardenAccess()||!c||!c.water||!bed?.crop||bed.due)return gardenWaterMenu()
+  c.water--;wetBed(true,'You watered with the can: ');save();gardenWaterMenu()
+ }:null])
+ if(w.hose)rows.push(['Water through hose · 1 spare locker water',ready&&r.crop&&!r.due&&b.store.water>1?()=>{
+  const bed=b.bed;if(!gardenAccess()||!bed?.crop||bed.due||!b.gardenWater?.hose||b.store.water<=1)return gardenWaterMenu()
+  b.store.water--;wetBed(true,'The garden hose watered the ');save();gardenWaterMenu()
+ }:null])
+ show('gear','<small>Red Pine · Irrigation</small><h2>Garden water</h2><p>Rain catch: '+(w.bucket?(w.caught||0)+'/2':'Not fitted')+' · Can: '+(can?(can.water||0)+'/2':'Find one at the Orchard')+' · Hose: '+(w.hose?'Fitted':'Not fitted')+'</p><p>Captured rain in this bucket is irrigation only. A hose uses spare shared locker water and always keeps the last bottle. The original tray and bottle watering remain available.</p>',rows)
+}
+function harvestCarry(){
+ const b=g.free,r=b.bed;if(!gardenAccess()||!r?.portions)return kitchen()
+ const gloves=gardenGloves(),crop=r.crop,until=Math.min(r.due,b.minutes+720),mins=gloves?5:10
+ if(gloves)gloves.left--
+ r.portions--;b.kit.items['produce'+ ++b.kit.serial]={type:'produce',crop,place:'pack',left:0,until}
+ if(!r.portions)clearBed()
+ recalcKit();advanceField(mins);fieldLog('Packed one portion of '+seeds[crop].name.toLowerCase()+(gloves?' with gardening gloves.':'.'));save();kitchen()
+}
+function kitchen(){
+ const b=g.free,r=b.bed
+ const buttons=[['Back to diner',diner]]
+ const add=(label,allowed,act)=>buttons.push([label,allowed?()=>{act();save();kitchen()}:null])
+ let tip=''
+ if(!r){
+  tip='Bend a broken shelf into a growing tray. June saved seeds in the pantry. Water by hand or wait for the 18:00 rain.'
+  add('Build tray · 1 scrap',g.scrap>=1,()=>{if(!b.bed&&g.scrap>=1){g.scrap--;b.bed={};fieldLog('You fitted a growing tray outside the diner.')}})
+ }else if(!r.crop){
+  tip='Each watering starts one stage. Dry seeds wait for rain or a bottle. Eat within 24 hours of ripening or seal two portions into a tin.'
+  for(const [k,c] of Object.entries(seeds))add('Plant '+c.name.toLowerCase()+' · '+c.stages+' × '+c.interval/60+'h · '+c.yield+' portions',true,()=>{
+   if(r===b.bed&&!r.crop){r.crop=k;r.stage=0;fieldLog('You planted '+c.name.toLowerCase()+' at Red Pine.')}
+  })
+ }else if(r.portions){
+  const c=seeds[r.crop]
+  tip='Eat here or put a sealed tin in the shared locker. Unused greens spoil together.'
+  add('Eat fresh · −'+c.meal+' hunger / −12 thirst',g.hunger>=1||g.thirst>=1,()=>{
+   if(r!==b.bed||!r.portions)return
+   trackIntake(r.crop);g.hunger=Math.max(0,g.hunger-c.meal);g.thirst=Math.max(0,g.thirst-12)
+   if(!--r.portions)clearBed()
+  })
+  add('Seal 1 tin · 2 portions + 1 scrap',r.portions>=2&&g.scrap>=1,()=>preserveCrop())
+  buttons.push(['Harvest to pack · '+(gardenGloves()?5:10)+' min',gardenAccess()?harvestCarry:null])
+ }else{
+  tip=r.due?'Soil is damp. Check the timer in your pack.':'The 18:00 rain waters a dry tray, even without a filter.'
+  if(!r.due)add('Water tray · 1 bottle',g.water>=1,()=>wetBed())
+ }
+ buttons.push(['Garden water · '+(b.gardenWater?.caught||0)+' caught',gardenWaterMenu])
+ if(r&&b.helped){
+  tip+='<br><br>With the locker key and permission, June can seal one tin at 08:00 before leaving. She keeps the last scrap.'
+  add(r.tend?'Stop June sealing tins':b.roundsOn?'Let June seal tins':'Give June the key under Morning runs',r.tend||b.roundsOn,()=>{
+   r.tend=!r.tend;fieldLog(r.tend?'June may preserve greens at 08:00.':'You took over preserving greens.')
+  })
+ }
+ if(kitIds('pack').some(id=>b.kit.items[id].type==='fishRaw'))buttons.push(['Prepare fish',cookFish])
+ show('kitchen','<small>Red Pine · '+time()+'</small><h2>Kitchen garden</h2><p><strong>'+bedState()+'</strong></p><p>'+tip+'</p><p>Pack · '+g.water+' water · '+g.scrap+' scrap<br>Locker · Meals '+b.store.food+' · '+b.store.scrap+' scrap<br>Hunger '+Math.floor(g.hunger)+'% · Thirst '+Math.floor(g.thirst)+'%</p>',buttons)
+}
+function shelterQuiet(){
+ return !underPressure()&&!g.foes.some(f=>f.hp&&dist(f.p,g.p)<6)
+}
+function canAffordRest(delta){
+ return delta>=1&&delta<=480&&g.hunger+delta*hungerRate<=100&&g.thirst+delta*thirstRate<=100
+}
+function takeRest(delta,h){
+ if(h&&(!claimed(h)||firRisk(h)||!canAffordRest(delta)))return houseMenu(h)
+ if(!h&&(!shelterQuiet()||!canAffordRest(delta)))return diner()
+ resetMotion()
+ advanceField(delta,1,true)
+ g.stam=needLimits().cap;g.tired=0;g.grace=5
+ spawn()
+ fieldLog(h?'You woke at '+h.name+'.':'You woke to fresh tracks outside.')
+ save();if(h)houseMenu(h);else diner()
+}
+function alarm(h){
+ const back=h?()=>houseMenu(h):diner,backLabel=h?'Back to safehouse':'Back to diner',name=h?h.name:'Red Pine'
+ const b=g.free,now=b.minutes,r=b.bed
+ const slots=[]
+ function add(title,at){
+  const delta=at-now
+  if(delta<1||delta>480)return
+  const old=slots.find(o=>Math.abs(o.delta-delta)<.00001)
+  if(old)old.title+=' / '+title
+  else slots.push({title,delta})
+ }
+ const next=t=>Math.floor((now-t)/1440+1)*1440+t
+ add('Daybreak',next(360))
+ add('Evening rain',b.nextRain)
+ if(b.roundsOn||b.rations?.enabled||b.len)add('Morning check',next(480))
+ if(b.len?.arrives)add('Len arrives',b.len.arrives)
+ if(b.security)add('Perimeter night check',next(1320))
+ if(b.trip)add('June home',b.trip.back)
+ if(r?.due&&!r.portions)add(r.stage+1===seeds[r.crop].stages?'Greens ready':'Check soil',r.due)
+ if(r?.portions)add('Before spoilage',r.due-30)
+ add('Short nap',now+60);add('Four hours',now+240);add('Eight hours',now+480)
+ slots.sort((a,b)=>a.delta-b.delta)
+ show('alarm','<small>'+name+' · '+time()+'</small><h2>Set an alarm</h2><p>Rest up to eight hours. Patrols change while you sleep. Check the cost before you settle in.</p>',[
+  [backLabel,back],...slots.map(({title,delta})=>[title+' · '+clockLabel(now+delta),()=>{
+   const safe=h?claimed(h)&&!firRisk(h):shelterQuiet(),ok=canAffordRest(delta)
+   show('alarm','<small>'+name+' · '+Math.ceil(delta)+' min</small><h2>'+title+'</h2><p>'+timePreview(delta,true)+'</p>',[
+    ['Change time',()=>alarm(h)],[!safe?'Too dangerous to sleep':!ok?'Eat or drink first':'Sleep until '+clockLabel(now+delta),safe&&ok?()=>takeRest(delta,h):null],[backLabel,back]])
+  }])])
+}
+// A small opt-in base project; no changes to existing saves until built.
+// One daily condition loss from ordinary pressure, worse in heavy rain. A fed
+// guard counters one level of pressure and can repair using spare locker scrap.
+function securityStatus(b){return b.security?'Condition '+b.security.condition+'/3':'Unbuilt'}
+function guardReady(b){return !!((b.len?.guard||b.len?.auto)&&!b.len.arrives&&b.security?.guardDay===Math.floor(b.minutes/1440)+1)}
+function securityNight(){
+ const b=g.free,sec=b.security,day=dayNumber()
+ if(!sec||sec.lastNight===day)return
+ sec.lastNight=day
+ let loss=Math.max(0,1+(rainfall(b.minutes)>.70?1:0)-(guardReady(b)?1:0)-tidyBonus(b,day))
+ if(loss&&sec.fence?.condition>0){sec.fence.condition--;loss--;fieldLog('The reinforced fence absorbed one level of night pressure.')}
+ sec.condition=Math.max(0,sec.condition-loss)
+ sec.report=loss?'Night pressure wore the perimeter down to '+sec.condition+'/3.':'The watch held. No perimeter wear tonight.'
+ fieldLog(sec.report)
+}
+function securityAccess(){return nearby()===0&&shelterQuiet()}
+function securityMenu(){
+ const b=g.free,sec=b.security,rows=[['Back to diner',diner]]
+ const access=securityAccess()
+ if(!sec)rows.push(['Build watch post · 2 scrap · 30 min',access&&g.scrap>=2?()=>{
+  if(!securityAccess()||g.scrap<2||b.security)return securityMenu()
+  g.scrap-=2;advanceField(30);b.security={condition:3};fieldLog('You established a watch post at Red Pine.');save();securityMenu()
+ }:null])
+ else{
+  rows.push(['Repair perimeter · 1 scrap · 15 min',access&&sec.condition<3&&g.scrap?()=>{
+   if(!securityAccess()||sec.condition>=3||!g.scrap)return securityMenu()
+   g.scrap--;advanceField(15);sec.condition=Math.min(3,sec.condition+1);fieldLog('You repaired one level of perimeter condition.');save();securityMenu()
+  }:null],['Inspect perimeter',access?securityInspect:null])
+  if(b.len&&!b.len.arrives)rows.push(['Discuss watch duty',access?dutyConversation:null])
+  if(!sec.fence)rows.push(['Fit reinforced fence panel · 2 scrap · 30 min',access&&g.scrap>=2?()=>{
+   if(!securityAccess()||sec.fence||g.scrap<2)return securityMenu()
+   g.scrap-=2;advanceField(30);sec.fence={condition:2};save();securityMenu()
+  }:null])
+  else rows.push(['Repair fence · 1 scrap · 15 min · '+sec.fence.condition+'/2',access&&g.scrap&&sec.fence.condition<2?()=>{
+   if(!securityAccess()||g.scrap<1||sec.fence.condition>=2)return securityMenu()
+   g.scrap--;advanceField(15);sec.fence.condition=Math.min(2,sec.fence.condition+1);save();securityMenu()
+  }:null])
+  if(toolInPack('workHammer'))rows.push(['Work hammer perimeter repair · 1 scrap · 5 min',access&&sec.condition<3&&g.scrap?()=>{
+   const tool=toolInPack('workHammer');if(!securityAccess()||!tool||g.scrap<1||sec.condition>=3)return securityMenu()
+   g.scrap--;tool.left--;advanceField(5);sec.condition=Math.min(3,sec.condition+1);save();securityMenu()
+  }:null])
+ }
+ show('rounds','<small>Red Pine · Safety</small><h2>Perimeter watch</h2><p>'+securityStatus(b)+(sec?.report?'<br>'+sec.report:'')+'</p><p>A maintained watch post keeps newly arriving patrols farther from the diner. It never stops infected walking inside. At 22:00 weather and pressure wear it down; a fed resident assigned to the watch counters one level of wear and repairs with spare shared scrap at breakfast.</p><p>Pack '+g.scrap+' scrap · Locker '+b.store.scrap+' scrap</p>',rows)
+}
+function securityInspect(){
+ if(!securityAccess()||!g.free.security)return securityMenu()
+ const owner=g,sec=g.free.security,token=()=>securityMenu()
+ const facts={condition:sec.condition,nearThreat:g.foes.some(f=>f.hp&&dist(f.p,[-8,-8])<14),guardReady:guardReady(g.free),spareScrap:g.free.store.scrap||0}
+ show('rounds','<small>Red Pine</small><h2>Checking perimeter</h2><p>Looking for damage, supplies and a resident on duty.</p>',[['Back',token]])
+ ABSENTLib.inspectPerimeter(facts).then(lines=>{
+  if(g!==owner||g.free.security!==sec||mode!=='rounds'||actions[0]!==token)return
+  const report=lines.length?lines:['Perimeter in working order; keep checking for threats.']
+  sec.inspected=dayNumber()
+  // Report records observations, not invented attacks or new loot.
+  fieldLog('Watch inspection · '+report.join(' '));save()
+  show('rounds','<small>Red Pine · Inspection</small><h2>Watch report</h2><p>'+report.join('<br>')+'</p>',[['Back',securityMenu]])
+ }).catch(()=>{if(g===owner&&mode==='rounds'&&actions[0]===token)show('rounds','<h2>Inspection unavailable</h2><p>Perimeter condition remains unchanged.</p>',[['Back',securityMenu]])})
+}
+const escapedLine=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+function dutyConversation(){
+ const b=g.free,l=b.len
+ if(!l||l.arrives||!securityAccess())return communityMenu()
+ const script=ABSENTLib.dutyStory(ABSENTDuty),line=script.ContinueMaximally()
+ show('rounds','<small>Red Pine · Len</small><h2>Share the work</h2><p>'+escapedLine(line)+'</p>',[
+ ...script.currentChoices.map((c,i)=>[c.text,(i!==1||b.security)?()=>{
+  if(g.free!==b||b.len!==l||l.arrives||!securityAccess()||(i===1&&!b.security))return communityMenu()
+  script.ChooseChoiceIndex(i)
+  l.work=i===0;l.guard=i===1;delete l.auto
+  fieldLog('Len assignment · '+(l.guard?'Perimeter watch':l.work?'Garden':'Rest')+'.');save()
+  show('rounds','<small>Red Pine · Len</small><h2>Assignment agreed</h2><p>'+escapedLine(script.ContinueMaximally())+'</p>',[['Back to community',communityMenu]])
+ }:null]),['Back',communityMenu]])
+}
+// Optional sanitation and powered kitchen projects share existing resources.
+function hygieneStatus(b=g.free){return b.hygiene?.bin?'Refuse '+(b.hygiene.refuse||0)+'/3':'Unbuilt'}
+function refuseAfterMeal(b){if(b.hygiene?.bin)b.hygiene.refuse=Math.min(3,(b.hygiene.refuse||0)+1)}
+function tidyBonus(b,day){return b.hygiene?.bin&&!b.hygiene.refuse&&b.hygiene.cleanedDay===day?1:0}
+function hygieneMenu(){
+ const b=g.free,h=b.hygiene||{},gloves=gardenGloves(),safe=mechAccess(),rows=[['Back to diner',diner]]
+ if(!h.bin)rows.push(['Fit refuse station · 1 scrap · 10 min',safe&&g.scrap?()=>{
+  if(!mechAccess()||g.scrap<1||b.hygiene?.bin)return hygieneMenu()
+  g.scrap--;advanceField(10);b.hygiene={bin:true,refuse:0};fieldLog('Set up a covered refuse station for shared meals.');save();hygieneMenu()
+ }:null])
+ else rows.push(['Clear refuse · '+(gloves?5:15)+' min',safe&&h.refuse?()=>{
+  if(!mechAccess()||!b.hygiene?.refuse)return hygieneMenu()
+  const work=gardenGloves();if(work)work.left--;advanceField(work?5:15)
+  b.hygiene.refuse=0;b.hygiene.cleanedDay=dayNumber();fieldLog('Cleared the shared refuse station.');save();hygieneMenu()
+ }:null])
+ show('gear','<small>Red Pine · Community upkeep</small><h2>Refuse station</h2><p>'+hygieneStatus(b)+'</p><p>Shared meals leave refuse in an installed station. Clear it to ease one point of perimeter wear that night, when a watch post exists. Without the project, all earlier rules stay unchanged.</p>',rows)
+}
+function cookedTin(){return kitIds('pack').filter(id=>{const o=g.free.kit.items[id];return o.type==='produce'&&o.until>g.free.minutes+15})}
+function poweredKitchen(){
+ const b=g.free,safe=mechAccess()&&!!b.mech?.installed,left=powerLeft(b),rows=[['Back to diner',diner]]
+ if(!b.cookPower)rows.push(['Fit electric kitchen station · 1 scrap + 1 fuse · 20 min',safe&&g.scrap&&g.parts?()=>{
+  if(!mechAccess()||!b.mech?.installed||b.cookPower||g.scrap<1||g.parts<1)return poweredKitchen()
+  g.scrap--;g.parts--;advanceField(20);b.cookPower=true;fieldLog('Fitted the optional powered kitchen station.');save();poweredKitchen()
+ }:null])
+ else{
+  rows.push(['Heat sealed water portion · 10 min',safe&&powerAvailable(10)&&rawBottles().length?()=>{
+   const id=rawBottles()[0];if(!mechAccess()||!b.cookPower||!powerAvailable(10)||!id)return poweredKitchen()
+   delete b.kit.items[id];recalcKit();advanceField(10);g.water++;fieldLog('The powered kettle prepared one game water portion.');save();poweredKitchen()
+  }:null])
+  rows.push(['Cook hot pot · 1 tin + 1 fresh crop + 1 water · 15 min',safe&&powerAvailable(15)&&g.food&&g.water&&cookedTin().length?()=>{
+   const id=cookedTin()[0];if(!mechAccess()||!b.cookPower||!powerAvailable(15)||!g.food||!g.water||!id)return poweredKitchen()
+   delete b.kit.items[id];g.food--;g.water--;recalcKit();advanceField(15)
+   for(let i=0;i<2;i++)b.kit.items['stew'+ ++b.kit.serial]={type:'stew',place:'pack',left:0,until:b.minutes+480}
+   recalcKit();fieldLog('Cooked two hot pot meals from carried ingredients.');save();poweredKitchen()
+  }:null])
+ }
+ show('gear','<small>Red Pine · Optional powered cooking</small><h2>Electric kitchen station</h2><p>Power: '+left+' min · '+(b.cookPower?'Fitted':'Not fitted')+'</p><p>Uses the existing finite generator run. The manual fish kitchen and rain filter remain available as before. Fictional game recipes, not real-world food or water guidance.</p>',rows)
+}
+function bulletinMenu(){
+ const b=g.free,entry=ABSENTBulletin[(dayNumber()*7+(b.rounds?.[0]||0))%ABSENTBulletin.length],moon=moonField(dayNumber())
+ show('rounds','<small>Red Pine · Day '+dayNumber()+'</small><h2>Community noticeboard</h2><p>Unverified message · '+safe(entry.alias)+'<br>'+safe(entry.text)+'</p><p>Moon illumination tonight · '+Math.round(moon.fraction*100)+'%. Old voices may be recordings, not proof of a safe route.</p>',[['Back to diner',diner]])
+}
+function objectiveFacts(){
+ const b=g.free
+ return {safehouse:b.safehouse!=null,watch:!!b.security,fuel:Object.values(b.mech?.fuelFound||{}).some(Boolean),workshop:!!b.mech?.installed,
+  garden:!!b.bed?.crop,irrigation:!!(b.gardenWater?.bucket||b.gardenWater?.hose),storage:Object.values(b.kit.piles).some(p=>!!p.kind),annex:Object.values(b.annexFound||{}).some(Boolean),
+  fence:!!b.security?.fence,shutter:!!b.garageShutter?.installed,vehicle:!!b.vehicle?.tireReady,resident:!!b.len&&!b.len.arrives,hygiene:!!b.hygiene?.cleanedDay,kitchen:!!b.cookPower}
+}
+function objectiveDone(){
+ const valid=new Set(ABSENTFieldObjectives.map(t=>t.id)),raw=g.free.completedObjectives
+ return Array.isArray(raw)?[...new Set(raw.filter(id=>valid.has(id)))]:[]
+}
+function objectiveStatus(){return objectiveDone().length+'/'+ABSENTFieldObjectives.length}
+function objectiveBoard(){
+ const b=g.free,facts=objectiveFacts(),done=objectiveDone(),progress=ABSENTObjectiveEngine.progress(ABSENTFieldObjectives,facts,done)
+ let list='<div class="ob-panel">'
+ const rows=[['Back to diner',diner]]
+ for(const task of ABSENTFieldObjectives){
+  const state=ABSENTObjectiveEngine.state(task,facts,done)
+  list+='<article data-state="'+state+'"><h3>'+safe(task.title)+'</h3><p>'+safe(task.description)+'</p><small>'+state+'</small></article>'
+  if(state==='ready')rows.push(['Record · '+task.title,()=>{
+   const before=objectiveDone(),next=ABSENTObjectiveEngine.complete(task,objectiveFacts(),before);if(next.length===before.length)return objectiveBoard()
+   b.completedObjectives=next;fieldLog('Field objective recorded · '+task.title+'.');save();objectiveBoard()
+  }])
+ }
+ list+='</div>'
+ show('journal','<small>Red Pine · Optional direction</small><h2>Community objectives</h2><p>Record real milestones you have accomplished. Nothing grants free supplies or controls the story.</p><div class="ob-summary"><span><b>'+progress.completed+'</b>Recorded</span><span><b>'+progress.ready+'</b>Ready</span><span><b>'+progress.open+'</b>Open</span></div>',rows,list)
+}
+function diner(){
+ const b=g.free,s=b.store
+ const line=b.trip?runStatus(b):b.note||'“I can make a supply run if you spare a meal or a bottle. I’ll bring back what we need.”'
+ const ready=!b.trip&&b.lastRun!==dayNumber()
+ const safeRest=shelterQuiet()
+ const canRest=safeRest&&canAffordRest(480)
+ show('diner','<small>Day '+dayNumber()+' · '+time()+' / Red Pine</small><h2>The diner</h2><p>'+line+'</p><p>Locker · '+inventory(s)+(b.filter?'<br>Rain filter · '+filterStatus(b)+' · Rain at 18:00.':'')+'</p>',[
+ ['Step away',play],['Search pantry',()=>rummage(0)],['Shared locker',locker],
+ ...(ready?[['Give June a meal',g.food?()=>juneRun('food'):null],['Give June water',g.water?()=>juneRun('water'):null]]:[]),
+ ...(!b.filter?[['Fit rain filter · 2 scrap + 1 fuse',g.scrap>=2&&g.parts?()=>{
+  g.scrap-=2;g.parts--;b.filter=true;b.filterUsed=0;fieldLog('You wired a pump to the rain barrel.');save();diner()
+ }:null]]:[]),
+ [canRest?'Sleep 8 h · +37 hunger / +50 thirst':safeRest?'Eat and drink before sleeping':'Too dangerous to sleep',canRest?()=>takeRest(480):null],['Open pack',fieldPack],
+ ['Porch light · '+(b.porch==null?'Unwired':b.porch?porchOn(b)?'On':'Auto':'Off'),()=>porchMenu(b)],
+ ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],['Shared table · '+rationStatus(b),rationPlan],['Water station · '+(b.filter&&!filterLeft(b)?'Clogged':rawBottles().length+' untreated'),waterStation],['Community · '+(b.len?.arrives?'Len en route':b.len?'2 residents':'1 resident'),communityMenu],['Workbench',()=>workbench(0)],['Workshop power · '+(powerLeft(b)?powerLeft(b)+' min':b.mech?.installed?'Off':'Not fitted'),mechMenu],['Perimeter · '+securityStatus(b),securityMenu],['Community noticeboard',bulletinMenu],['Refuse station · '+hygieneStatus(b),hygieneMenu],['Powered kitchen · '+(b.cookPower?'Fitted':'Not fitted'),poweredKitchen],['Community objectives · '+objectiveStatus(),objectiveBoard]])
+}
+// Low-cost geometry on the existing lid. No additional draw calls or icons.
+function cacheDetails(x,z,a){
+ const empty=g.found[a.key]
+ const cache=g.free.caches?.[a.site]
+ if(cache&&(packed(cache.bag)||cache.left)){
+  // Strip of blue cloth tied to the right latch.
+  box(x+.32,z+.26,.797,.104,.206,.015,0x6999ad)
+  box(x+.32,z+.36,.551,.104,.018,.256,0x577e91)
+ }
+ for(let k=-1;k<=1;k++)box(x,z+.18*k,.781,1.03,.014,.005,0x392d24)
+ for(let u of [-.32,.32])box(x+u,z,.782,.06,.69,.011,0x323032)
+ if(!visiting(a.site)){
+  box(x+.21,z+.055,.798,.32,.235,.008,0xcebea0)
+  for(let k=0;k<3;k++)box(x+.227,z+.017+k*.036,.807,.144-k*.019,.009,.004,0x645848)
+  oval(x+.25,z-.022,.839,.064,.054,.038,0x514941,5)
+ }else{
+  cylinder(x-.22,z+.13,.795,.063,.113,0x6a8380,8)
+  cylinder(x-.22,z+.13,.908,.052,.003,0x332521,8)
+ }
+ if(empty)box(x,z+.33,.56,.14,.06,.11,0x665f52)
+}
+// Draw the actual remaining supplies on the work surface. Inventory is the
+// only source of truth. Looking never initialises a container or claims it.
+function counterItems(i,x,z){
+ const stock=g.free.stock[i]||cupboards[i][2]
+ const a=x-.78,b=z-1.97
+ // The existing fresh pantry bread is a visible, counted-down physical find.
+ if(i===0&&kitIds('t0').some(id=>g.free.kit.items[id]?.type==='roll'&&!expired(g.free.kit.items[id])))foodShipItem('bread',x+.30,z-2.22,1.222,.21,.29,.15,.3)
+ box(a,b,1.222,1.61,.62,.022,0x413f36)
+ box(a,b-.26,1.244,1.6,.055,.127,0x625444)
+ if(g.free.stock[i]){
+  box(a+.34,b+.14,1.247,.39,.22,.006,0xc4bba2)
+  for(let j=0;j<2;j++)box(a+.33,b+.085+j*.043,1.255,.24-j*.024,.013,.004,0x56534c)
+ }
+ for(let j=0;j<stock.food;j++){
+  const px=a-.57+j*.2
+  cylinder(px,b,1.245,.083,.22,0x9f4834,7)
+  cylinder(px,b,1.327,.084,.064,0xd8c595,7)
+  cylinder(px,b,1.464,.082,.014,0x999c93,7)
+ }
+ for(let j=0;j<stock.water;j++){
+  const px=a+.55-j*.21
+  houseItem('water',px,b-.09,1.245,.138,.138,.345)
+ }
+ for(let j=0;j<stock.kits;j++){
+  const px=a-.48+j*.265
+  houseItem('aid',px,b,1.244,.22,.32,.121)
+ }
+ if(i===1&&!g.free.safetyCanisterFound)garageProp('korean_fire_extinguisher_01',x+2.18,z-1.48,.22,.62,0)
+ if(i===2){
+  if(!g.free.garageToolsFound){garageProp('pliers',x-.28,z-1.90,1.25,.22,0);garageProp('rusted_hacksaw',x+.05,z-1.83,1.25,.35,.3);garageProp('tire_pump',x+2.12,z-.48,.18,.62,.2)}
+  mechanicProp('metal_toolbox',x+.55,z-1.98,1.245,.36,.2)
+  if(!g.free.mech?.fuelFound?.[2])mechanicProp('metal_jerrycan',x+.95,z-1.98,1.245,.345,0)
+  if(!g.free.storageFinds?.[2])storageProp('storageCrate',x+2.13,z-.7,.19,.53)
+ }
+ if(stock.scrap)importedProp('scrapCog',a-.38,b,1.245,.16,.32)
+ for(let j=1;j<stock.scrap;j++)box(a-.38,b,1.245+.064*j,.57,.23,.058,j%2?0x746252:0x635042)
+ if(kitIds('t'+i).some(id=>g.free.kit.items[id]?.type==='cloth'))importedProp('clothFold',a+.15,b,1.245,.22,0,MAT.denim)
+ if(kitIds('t'+i).some(id=>g.free.kit.items[id]?.type==='hammer'))importedProp('benchHammer',a+.15,b+.15,1.245,.30,.6)
+ for(let j=0;j<stock.parts;j++){
+  const px=a+.36+j*.165
+  box(px,b-.085,1.245,.09,.204,.08,0xc58234)
+  for(let side of [-1,1])box(px+side*.029,b+.044,1.255,.022,.069,.032,0x928e79)
+ }
+}
+function dinerProps(){
+ const b=g.free
+ if(b.hygiene?.bin){
+  comfortProp('metal_trash_can',-5.03,-7.05,.12,.72,Math.PI/2)
+  for(let j=0;j<Math.min(3,b.hygiene.refuse||0);j++)comfortProp('trashbag',-4.98,-6.45+j*.27,.12,.27,.4+j)
+ }
+ if(b.cookPower){
+  comfortProp('electric_stove',-5.91,-9.24,.20,.90,Math.PI/2)
+  comfortProp('pot_enamel_01',-5.91,-9.24,1.10,.38,.4)
+  comfortProp('vintage_electric_kettle',-6.35,-9.94,1.25,.28,.5)
+ }
+ if(b.mech?.safetyCanister)garageProp('korean_fire_extinguisher_01',-10.25,-4.65,.14,.58,0)
+ if(b.security?.fence)garageFitted('modular_chainlink_fence',-9.7,-4.53,.14,1.08,.08,1.15,0)
+ if(toolInPack('workHammer')&&dist(g.p,[-8,-8])<4)garageProp('cross_pein_hammer',-6.50,-9.91,1.25,.31,.3)
+ if(b.mech?.installed){
+  // Fixed decorative footprints against the existing west counter/wall.
+  mechanicProp('portable_generator',-10.35,-4.02,.12,.78,Math.PI/2)
+  mechanicProp('bench_vice_01',-7.55,-9.94,1.25,.34,Math.PI/2,powerLeft(b)?ABSENTLightSamples.workshop:null)
+  mechanicProp('vintage_radio_transceiver',-7.03,-9.94,1.25,.45,Math.PI/2,powerLeft(b)?ABSENTLightSamples.workshop:null)
+ }
+ // Display up to three actual shared bread portions on the existing booth
+ // table; extra meals stay in the shelf ledger, not duplicated in the world.
+ const rolls=kitIds('shared-food').filter(id=>b.kit.items[id]?.type==='roll'&&!expired(b.kit.items[id]))
+ for(let n=0;n<Math.min(3,rolls.length);n++)foodShipItem('bread',-9.78,-7.38+n*.34,1.04,.18,.25,.13,.22*n)
+ if(b.security){
+  for(const side of [-.48,.48])box(-9.7+side,-4.68,.19,.09,.09,1.05,0x625240)
+  for(let i=0;i<b.security.condition;i++)box(-9.7,-4.68,.35+i*.20,1.08,.12,.135,0x705744)
+ }
+
+ if(b.porch!=null){
+  const lit=porchOn(b)
+  for(const x of [-8.98,-7.02]){
+   box(x,-4.77,1.91,.17,.15,.51,0x3f3930)
+   box(x,-4.56,2.35,.31,.55,.065,0x302d27)
+   box(x,-4.48,2.01,.21,.18,.34,lit?0xffd989:0x786f58)
+   box(x,-4.48,1.96,.26,.23,.055,0x373431)
+   for(const side of [-.079,.079])box(x+side,-4.38,2,.023,.023,.36,0x413d33)
+  }
+ }
+ // Garden equipment occupies the same exterior wall strip, no new blockers.
+ if(b.gardenWater?.bucket){
+  gardenProp('wooden_bucket_01',-5.15,-4.25,.12,.57,.15)
+  if(b.gardenWater.caught)cylinder(-5.15,-4.25,.12+.13*(b.gardenWater.caught||0),.12,.012,0x617d75,8)
+ }
+ if(b.gardenWater?.hose)gardenProp('garden_hose_wall_mounted_01',-4.86,-6.65,.50,.54,Math.PI/2)
+ // Reuse the solid strip under the east diner window.
+ if(b.bed){
+  const r=b.bed,x=-5.91,z=-4.75
+  box(x,z,.15,1.27,.42,.54,0x564539)
+  box(x,z,.69,1.38,.52,.22,0x78847d)
+  box(x,z,.91,1.3,.46,.02,fieldDusk(b.minutes)<.55?lightColor(r.due?0x34281e:0x775338,ABSENTLightSamples.greenhouse,.18):r.due?0x34281e:0x775338,MAT.soil)
+  if(r.crop==='lettuce'){for(let j=0;j<3;j++)importedProp('lettuce'+Math.min(4,r.stage+1),x-.42+j*.42,z,.93,.39,j*.75,0,fieldDusk(b.minutes)<.55?ABSENTLightSamples.greenhouse:null)}
+  else if(r.stage)for(let j=0;j<7;j++){
+   const px=x-.51+j*.17,h=.07+.07*r.stage+(j%3)*.021
+   box(px,z,.93,.035,.032,h,0x9ba45b)
+   for(const side of [-1,1])box(px+.047*side,z+side*.054,.88+h+.037*side,.107,.132,.065,r.portions?0x8fa947:0x507340)
+  }
+ }
+ // A salvaged rain barrel and its copper line at the diner wall.
+ if(b.filter){
+  box(-10.15,-4.59,0,.72,.66,.94,0x375a5c)
+  box(-10.15,-4.59,.94,.78,.7,.08,0x1c2a2a)
+  box(-10.15,-4.87,1,.09,.09,1.88,0x86563d)
+  box(-10.15,-4.2,.24,.1,.2,.1,0x946438)
+ }
+}
+
+function supplies(){
+ show('supplies','<small>Provisions</small><h2>Time to breathe</h2><p>Hunger '+Math.floor(g.hunger)+'% · Thirst '+Math.floor(g.thirst)+'%<br>Above 75% you recover stamina more slowly. Check amber crates for supplies.</p>',[['Drink · '+g.water,g.water?()=>{g.water--;g.thirst=Math.max(0,g.thirst-65);play()}:null],['Eat · '+g.food,g.food?()=>{g.food--;g.hunger=Math.max(0,g.hunger-65);play()}:null],['Call out',()=>{play();call()}],['Back',pack]])
+}
+
+const visitors=[
+ ['Cal','My sister took the mill road with no water. Can you spare a bottle?'],
+ ['Mae','We have apples. We need clean dressings before the truck comes back.'],
+ ['Otis','They buried the dispatch log here. The mill crew will trade for it.'],
+ ['Ruth','Cal always said he’d find a way to get through. Did he send you?'],
+ ['Sol','I’m running a night clinic. Two bottles for a dressing.'],
+ ['Kit','Leave a meal on the platform and I’ll give you the spare fuse.'],
+ ['Amos','I hauled those cards here. Give me the ledger and I can tell you who signed.'],
+ ['Dee','My radio went quiet yesterday. If you can spare water, I can spare a meal.'],
+ ['Len','One meal. That’s all I need to walk home.']
+]
+// Each saved permutation gives five of nine stops a visitor today. Adding
+// four puts all four absent visitors on tomorrow's shift, including Ruth.
+function visitorRounds(worldSeed=g?.free?.worldSeed||Math.random().toString(36)){
+ return ABSENTLib.visitorOrder(worldSeed,visitors.length)
+}
+function onRounds(i,day=dayNumber()){
+ return (g.free.rounds[i]+4*(day-1))%9<5
+}
+function visiting(i){
+ if(i<0||g.drill)return false
+ if(!g.free)return true
+ if(i===8&&(g.free.len||g.free.lenLeft?.arrives>g.free.minutes))return false
+ const hold=g.free.hold
+ return hold?.site===i?hold.present:onRounds(i)
+}
+// Keep strangers on their own clear side of the supply point. The job
+// clock pauses for a safe conversation, not the whole settlement clock.
+function watchVisitor(dt){
+ const b=g.free,o=here(),i=o.site
+ if(i<0||!visiting(i)){
+  if(b.watch)delete b.watch
+  return
+ }
+ const town=i===0,x=town?-4.35:o.x+2,z=town?0:o.z-1
+ const radius=town?3:1.5
+ if(Math.abs(g.p[0]-x)>24||Math.abs(g.p[1]-z)>24)return
+ let w=b.watch
+ if(!w||w.site!==i){
+  const p=traveler(o)
+  w=b.watch={site:i,offset:p[1]-z,angle:Math.PI,stride:0,walk:0,shift:0,until:0,calm:0}
+ }
+ const pos=[x,z+w.offset]
+ let threat=null,range=5.6
+ for(const f of g.foes){
+  if(!f.hp)continue
+  const d=dist(f.p,pos)
+  if(d<range&&sight(pos,f.p)){threat=f.p;range=d}
+ }
+ if(threat){
+  if(w.calm<=b.minutes||Math.abs(threat[1]-pos[1])>.55)w.safe=threat[1]>pos[1]?-radius:radius
+  w.calm=b.minutes+3.5
+ }
+ const alarm=w.calm>b.minutes
+ const greet=!alarm&&dist(g.p,pos)<2.24&&sight(pos,g.p)
+ if(!alarm&&!greet&&w.until<=b.minutes){
+  const h=hash((i+1)*97+dayNumber(),++w.shift)
+  w.goal=(w.offset>0?-1:1)*radius*(.45+.55*h)
+  w.until=b.minutes+6+h*5
+ }
+ const target=alarm?w.safe:greet?w.offset:w.goal??w.offset
+ const speed=alarm?2.55:.94
+ const dz=Math.max(-speed*dt,Math.min(speed*dt,target-w.offset))
+ if(clear(x,pos[1]+dz))w.offset+=dz
+ const moving=Math.abs(dz)>.00001
+ const focus=threat||(greet?g.p:null)
+ const face=moving?(dz>0?Math.PI:0):focus?Math.atan2(x-focus[0],pos[1]-focus[1]):town?-Math.PI/2:Math.PI/2
+ w.angle+=angleGap(face,w.angle)*(1-Math.exp(-dt*(alarm?16:8)))
+ w.walk+=((moving?1:0)-w.walk)*(1-Math.exp(-dt*12))
+ w.stride+=Math.abs(dz)*Math.PI/.64
+}
+function onGuard(i){
+ const b=g.free
+ return b?.watch?.site===i&&b.watch.calm>b.minutes
+}
+function traveler(o=here()){
+ if(!visiting(o.site))return null
+ const w=g.free?.watch
+ if(w?.site===o.site)return o.site===0?[-4.35,w.offset]:[o.x+2,o.z-1+w.offset]
+ let t=g.t*.67
+ return o.site===0?[-4.35,Math.sin(t*.55)*3]:[o.x+2,o.z-1+Math.sin(t)*1.5]
+}
+function canTalk(){
+ let p=traveler()
+ return !!p&&!onGuard(here().site)&&dist(g.p,p)<2.05&&sight(g.p,p)&&nearby()<0
+}
+function trade(){
+ if(!visiting(here().site)||onGuard(here().site))return
+ let i=here().site,[name,line]=visitors[i],a=g.deals
+ let [cost,n,label,item,amount]=[
+ ['water',1,'Send water to South Mill','trust',1],
+ ['kits',1,'Trade for three meals','food',3],
+ ['food',1,'Leave a meal for the log','ledger',1],
+ [a[0]?null:'water',1,a[0]?'Deliver Cal’s water':'Share water','kits',a[0]?3:1],
+ ['kits',1,'Trade for water','water',2],
+ ['food',1,'Trade for a fuse','parts',1],
+ ['ledger',1,'Show the dispatch log','trust',1],
+ ['water',1,'Trade for a meal','food',1],
+ ['food',1,'Help Len home','kits',1]][i]
+ let offer=!cost||g[cost]>=n
+ let detail=i===6?'The signature is June’s. The date is next Thursday.':i===3&&a[0]?'Ruth recognises the dent in Cal’s flask. She empties her first-aid bag into your pack.':label+'.'
+ talk(districts[i][2],name,a[i]?detail+(available(trails[i])?'<br>Red bag directions in your journal.':''):line+(offer?'':' You need '+({ledger:'the Signal Hill log',water:'water',kits:'a dressing',food:'food'})[cost]+'.'),[
+ ...(!a[i]&&offer?[[label,()=>{if(cost)g[cost]-=n;g[item]=(g[item]||0)+amount;a[i]=true;g.events.push(name+' · '+detail);save();trade()}]]:[]),...(i===8&&a[i]&&g.free&&!g.free.len&&canTalk()&&shelterQuiet()?[canInviteLen(g.free)?['Offer Len a bed',inviteLen]:['Len needs time before returning',null]]:[]),['Leave',play]])
+}
+// Len is one persistent recruit, not a duplicate of a rotating visitor.
+// Travel, ledger and work all use the same survival clock.
+function canInviteLen(b){return !b.len&&(!b.lenLeft||dayNumber()>=b.lenLeft.day+2)}
+function inviteLen(){
+ const b=g.free
+ if(!b||!canInviteLen(b)||!g.deals[8]||here().site!==8||!canTalk()||!shelterQuiet())return play()
+ show('rounds','<small>Coldwater · Len</small><h2>A second bed</h2><p>“If there’s a place to sleep, I can look after the garden.”</p><p>Len will walk to Red Pine in 90 minutes. Every day at 08:00 he takes a fresh meal or tin and one bottle from the shared locker (after June’s breakfast, before her run). If both are available he can tend the tray. Your pack is untouched. Four incomplete breakfasts in a row will make him leave; he warns you after the third. You can ask him to leave from the diner.</p>',[
+  ['Invite Len to Red Pine',()=>{
+   if(!canInviteLen(b)||!g.deals[8]||here().site!==8||!canTalk()||!shelterQuiet())return play()
+   b.len={arrives:b.minutes+90,work:true};delete b.lenLeft;if(b.watch?.site===8)delete b.watch
+   fieldLog('Len set out for a bed at Red Pine.');save();play()
+  }],['Not now',trade]])
+}
+// A resident's home presence is derived from the same saved arrival,
+// daily work and departure ledger. No extra NPC instance or saved position.
+function lenAtHome(){
+ const b=g?.free,l=b?.len
+ if(!l||l.arrives||dist(g.p,[-8,-8])>24)return null
+ const h=b.minutes%1440
+ // Work takes place near the tray for a short period after breakfast.
+ // Follow the clear centre doorway, never walk through the wall.
+ const watching=guardReady(b),working=l.day===dayNumber()&&l.done&&(watching||(l.work||l.auto)&&b.bed)&&h>=480&&h<570
+ const wave=Math.sin(g.t*.35)
+ const home=[-7.24,-8.2+wave*.37],garden=watching?[-9,-3.45]:[-5.9,-3.45]
+ let p=home,angle=wave>0?0:Math.PI,walk=.2,stride=g.t*.35
+ if(working){
+  const u=Math.min(1,(h-480)/12,(570-h)/12),route=[home,[-8,-5.3],[-8,-3.45],garden]
+  const segment=Math.min(2,Math.floor(u*3)),v=u*3-segment
+  const a=route[segment],z=route[segment+1]
+  p=[a[0]+(z[0]-a[0])*v,a[1]+(z[1]-a[1])*v]
+  const dir=h<525?1:-1
+  angle=u>=1?0:Math.atan2((a[0]-z[0])*dir,(a[1]-z[1])*dir)
+  walk=u>=1?0:1;stride=(h-480)*.65
+ }
+ // Keep the decorative resident on the safe side of the wall even when
+ // the player or infected have displaced nearby scenery or changed lanes.
+ if(!clear(...p))p=home
+ return {p,walk,angle,stride,animation:working&&walk===0&&l.done.startsWith('Watered')?'water':null}
+}
+function residentStatus(b){
+ const l=b.len
+ if(!l)return b.lenLeft?'Len left after repeated shortages. '+(b.lenLeft.arrives>b.minutes?'On the road to Coldwater.':canInviteLen(b)?'You can find him at Coldwater again.':'He needs time before accepting another invitation.'):'Len has not joined.'
+ if(l.arrives)return 'Len · '+Math.ceil(l.arrives-b.minutes)+' min to Red Pine'
+ const warning=l.missed>=3?' · Will leave after another incomplete breakfast':l.missed?' · '+l.missed+' incomplete in a row':''
+ if(l.day!==dayNumber())return 'Len · At Red Pine · Breakfast at 08:00'+warning
+ return 'Len · '+(l.food&&l.water?'Fed and hydrated':!l.food&&!l.water?'Short of food and water':!l.food?'Short of food':'Short of water')+(l.done?' · '+l.done:'')+warning
+}
+function residentMorning(){
+ const b=g.free,l=b.len,s=b.store,r=b.bed
+ if(!l||l.arrives||l.day===dayNumber())return
+ l.day=dayNumber();const meal=breakfastFood();l.food=!!meal;l.water=s.water>0;delete l.done;if(l.water)s.water--
+ if(!l.food||!l.water){
+  l.missed=ABSENTLib.residentBreakfast(l.missed,false)
+  fieldLog('Len missed part of breakfast and rested instead of working.')
+  if(l.missed===3)fieldLog('Len warned that he will leave if another breakfast is incomplete.')
+  if(l.missed>=4){
+   b.lenLeft={day:dayNumber(),arrives:b.minutes+90}
+   delete b.len
+   if(b.hold?.site===8)b.hold=null
+   fieldLog('Len left Red Pine after four incomplete breakfasts. He is walking back to Coldwater.')
+  }
+  return
+ }
+ l.missed=ABSENTLib.residentBreakfast(l.missed,true)
+ fieldLog('Len ate '+meal+' and drank clean water from the locker.')
+ // Self-directed work is opt-in. Plan against today's actual breakfast,
+ // tray and locker after food/water deductions, then use the existing ledger.
+ let job=null
+ if(l.auto&&typeof ABSENTCommunity==='object'){
+  const facts={fed:true,watchPost:!!b.security,condition:b.security?.condition,
+   repairable:!!b.security&&b.security.condition<3&&s.scrap>1,
+   plantable:!!r&&!r.crop,waterable:!!r?.crop&&!r.due&&s.water>1,
+   preservable:!!r?.crop&&r.portions>=2&&s.scrap>1}
+  try{
+   const planned=ABSENTCommunity.planResidentDuty(facts)
+   if(planned==='rest'||planned==='watch'&&facts.watchPost||planned==='repair'&&facts.repairable||
+    planned==='plant'&&facts.plantable||planned==='water'&&facts.waterable||planned==='preserve'&&facts.preservable)job=planned
+  }catch{} // Old manual assignment remains the fallback.
+ }
+ if(job==='rest')return
+ if(job==='repair'||job==='watch'||job===null&&l.guard&&b.security){
+  const sec=b.security;sec.guardDay=dayNumber();l.done='Checked perimeter'
+  if(sec.condition<3&&s.scrap>1){s.scrap--;sec.condition++;l.done='Repaired perimeter'}
+  fieldLog('Len · '+l.done+'.');return
+ }
+ if(!r||job===null&&!l.work)return
+ if(job==='plant'||job===null&&!r.crop){
+  r.crop='cress';r.stage=0;l.done='Planted cress'
+ }else if(job==='water'||job===null&&!r.due&&s.water>1){
+  s.water--;r.due=b.minutes+seeds[r.crop].interval;l.done='Watered '+seeds[r.crop].name.toLowerCase()
+ }else if(job==='preserve'||job===null&&r.portions>=2&&s.scrap>1){
+  s.scrap--;r.portions-=2;s.food++;l.done='Sealed one tin'
+  if(!r.portions)clearBed()
+ }
+ if(l.done)fieldLog('Len · '+l.done+'.')
+}
+function communityNetworkMenu(){
+ const b=g.free
+ if(typeof ABSENTCommunity!=='object')return show('rounds','<small>Red Pine · Community</small><h2>Contact network</h2><p>Contact records are temporarily unavailable.</p>',[['Back',communityMenu]])
+ const n=ABSENTCommunity.networkSummary({deals:g.deals,helped:!!b.helped,trip:!!b.trip,
+  len:b.len?(b.len.arrives?'arriving':'home'):null,lenLeft:!!b.lenLeft})
+ const lines=n.contacts.map(c=>safe(c.label)+' · '+safe(c.status)+
+  (c.ties.length?'<br>'+c.ties.map(t=>safe(t.kind)+': '+safe(t.label)).join('<br>'):''))
+ show('rounds','<small>Red Pine · Known contacts</small><h2>Contact network</h2><p>Home · '+n.residents.map(safe).join(', ')+'</p><p>June · '+safe(n.june)+(n.joined?' · Shared supplies':'')+'</p><p>'+(lines.length?lines.join('<br><br>'):'No other completed deals yet.')+'</p><p>Only confirmed deals and actual residents are shown. Old contacts are not a guarantee of safety or current availability.</p>',[['Back to community',communityMenu]])
+}
+function communityMenu(){
+ const b=g.free,l=b.len
+ const rows=[['Back to diner',diner],['Contact network',communityNetworkMenu]]
+ const atHome=()=>nearby()===0&&shelterQuiet()
+ if(l){
+  rows.push([l.work?'Let Len rest':'Assign Len to garden',atHome()?()=>{
+   if(!atHome()||b.len!==l)return communityMenu()
+   l.work=!l.work;l.guard=false;delete l.auto;fieldLog(l.work?'Len agreed to tend the garden.':'You gave Len time off.');save();communityMenu()
+  }:null],['Ask Len to leave',atHome()?()=>{
+   if(!atHome()||b.len!==l)return communityMenu()
+   show('rounds','<small>Red Pine · Community</small><h2>Say goodbye?</h2><p>Len will return to the Coldwater visitor rotation. His original trade and cache remain. No more locker rations will be reserved for him.</p>',[
+    ['Let Len stay',communityMenu],['Say goodbye',()=>{
+     if(!atHome()||b.len!==l)return communityMenu()
+     delete b.len;if(b.hold?.site===8)b.hold=null
+     fieldLog('Len left Red Pine for Coldwater.');save();communityMenu()
+    }]])
+  }:null])
+ }
+ if(l&&!l.arrives){
+  rows.push(['Discuss assignments',atHome()?dutyConversation:null])
+  rows.push([l.auto?'Disable self-directed work':'Enable self-directed work',atHome()?()=>{
+   if(!atHome()||b.len!==l||l.arrives)return communityMenu()
+   if(l.auto){delete l.auto;fieldLog('Len returned to his manual assignment.')}
+   else{l.auto=true;fieldLog('Len can now choose his daily work from the available jobs.')}
+   save();communityMenu()
+  }:null])
+ }
+ show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2><p>'+runStatus(b)+'<br>'+rationStatus(b)+'</p><p>'+residentStatus(b)+(l?'<br>Assignment · '+(l.auto?'Self-directed':l.guard?'Perimeter watch':l.work?'Garden':'Rest')+'<br>One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using a spare bottle, or seal two ripe portions using spare scrap. One job per day; retains the last water and scrap. Self-directed work is optional: Len chooses among watch, garden and rest, prioritising a damaged perimeter or ripe food. It spends no extra breakfast; disabling it restores his manual assignment. Four incomplete breakfasts in a row cause him to leave, with a warning after the third.':'<br>Help Len at Coldwater, then offer him a spare bed.')+'</p><p>Locker · '+inventory(b.store)+'<br>Fresh meals at next 08:00 · '+freshMeals(nextBreakfast())+'</p>',rows)
+}
+function disperse(x,z){
+ let f=g.foes.find(o=>o.hp)
+ if(f){
+  let p=freeSpot(x,z,g.foes.filter(h=>h!==f&&h.hp).map(h=>h.p))
+  f.p=p;f.home=p.slice();f.alert=f.wind=f.charge=f.wait=f.react=f.exposed=f.slip=f.recoil=0
+  f.flankSide=f.uncoil=f.follow=f.paceBlend=f.blend=f.motion=0;f.bodyAngle=f.stepAngle=f.angle;f.reach=.28
+  f.checking=f.returning=f.visiblePlayer=false;f.sound=f.way=f.seen=f.search=null
+ }
+ g.grace=6
+}
+
+menu();prepareOffline();requestAnimationFrame(frame)

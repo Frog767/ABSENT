@@ -11,6 +11,7 @@ const repo=path.resolve(process.argv[2]||'.');
 const out=process.argv[3]?path.resolve(process.argv[3]):null;
 const test=fs.readFileSync(path.join(repo,'test.cjs'),'utf8');
 const html=fs.readFileSync(path.join(repo,'index.html'),'utf8');
+const actualCore=html.includes('vendor/game-core-v1.js')?fs.readFileSync(path.join(repo,'vendor/game-core-v1.js'),'utf8'):html
 const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
 const marker='// A seven-day resource-loop simulation with all existing survival systems.';
 const endMarker="\nconsole.log('Seven-day established-community resource loop:";
@@ -48,7 +49,7 @@ const stats=Object.fromEntries(fields.map(field=>{
  const values=rows.map(r=>r[field]);assert.ok(values.every(Number.isFinite),field+' nonfinite sample');
  return[field,{mean:round(ss.mean(values)),median:round(ss.median(values)),min:round(ss.min(values)),max:round(ss.max(values)),populationSD:round(ss.standardDeviation(values)),q25:round(ss.quantile(values,.25)),q75:round(ss.quantile(values,.75))}];
 }));
-const report={fixture:'ABSENT existing seven-day established-community resource loop',sampleDefinition:'End of each existing sleep-8h checkpoint, before nightly save/reload. Established fixture has no further injected resources; local combat disabled and approach positions set by the existing test. Not live telemetric play or a forecast.',seed:29029,source:{testSha256:sha(test),indexSha256:sha(html)},daily:rows,summary:stats,weekEnd:{packFood:rows[6].packFood,packWater:rows[6].packWater,storeFood:rows[6].storeFood,storeWater:rows[6].storeWater,filter:rows[6].filter},limitations:'Only one seeded deterministic fixture scenario, not a statistical population or difficulty claim. Report is descriptive; no changes to game rates or balance.'};
+const report={fixture:'ABSENT existing seven-day established-community resource loop',sampleDefinition:'End of each existing sleep-8h checkpoint, before nightly save/reload. Established fixture has no further injected resources; local combat disabled and approach positions set by the existing test. Not live telemetric play or a forecast.',seed:29029,source:{testSha256:sha(test),indexSha256:sha(html),coreSha256:sha(actualCore)},daily:rows,summary:stats,weekEnd:{packFood:rows[6].packFood,packWater:rows[6].packWater,storeFood:rows[6].storeFood,storeWater:rows[6].storeWater,filter:rows[6].filter},limitations:'Only one seeded deterministic fixture scenario, not a statistical population or difficulty claim. Report is descriptive; no changes to game rates or balance.'};
 const result=JSON.stringify(report,null,2)+'\n';
 if(out)fs.writeFileSync(out,result);
 console.log(result);

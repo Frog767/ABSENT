@@ -1,0 +1,22 @@
+{
+  "test": "actual compiled objective engine",
+  "source": "vendor/objective-engine-v1.js",
+  "c8Version": "12.0.0",
+  "coverage": {
+    "s": {
+      "covered": 17,
+      "total": 17,
+      "percent": 100.0
+    },
+    "f": {
+      "covered": 3,
+      "total": 3,
+      "percent": 100.0
+    },
+    "b": {
+      "covered": 11,
+      "total": 11,
+      "percent": 100.0
+    }
+  }
+}

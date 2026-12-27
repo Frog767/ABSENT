@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm')
-const src=fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]
+const src=fs.readFileSync('vendor/game-core-v1.js','utf8')
 const noop=()=>true, fake=new Proxy({createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]||noop})
 const elements={},data={}
 const ctx={atob,setTimeout,clearTimeout,setImmediate,clearImmediate,window:{addEventListener:noop},document:{getElementById:id=>elements[id]??={style:{},setPointerCapture:noop,getBoundingClientRect:()=>({left:0,top:0,width:100,height:100}),getContext:()=>fake,value:'Lee',selectedIndex:0}},console,performance,innerWidth:1000,innerHeight:650,devicePixelRatio:1,onblur:null,onkeydown:null,onkeyup:null,onresize:null,requestAnimationFrame:noop,localStorage:{setItem:(k,v)=>data[k]=v,getItem:k=>data[k]}}
@@ -23,6 +23,8 @@ vm.runInContext(fs.readFileSync('vendor/annex-geometry-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/annex-nav-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/annex-guide-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/field-guide-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/field-objectives-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/objective-engine-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/community-ai-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/local-ai-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/particle-ecs-v1.js','utf8'),ctx)

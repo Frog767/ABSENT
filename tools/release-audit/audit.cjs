@@ -5,7 +5,8 @@ const {imageSize}=dep('image-size'),semver=dep('semver'),Ajv=dep('ajv')
 const root=path.resolve(process.argv[2]||path.join(__dirname,'../..')),out=process.argv[3]
 const read=f=>fs.readFileSync(path.join(root,f))
 const html=read('index.html').toString(),sw=read('sw.js').toString()
-const title=html.match(/BLACKWATER COUNTY &nbsp; \/ &nbsp; (\d+\.\d+) ·/),worker=sw.match(/prefix\+'(\d{4})-\d+'/),a=title&&semver.valid(semver.coerce(title[1]))
+const releaseSource=html.includes('vendor/game-core-v1.js')?read('vendor/game-core-v1.js').toString():html
+const title=releaseSource.match(/BLACKWATER COUNTY &nbsp; \/ &nbsp; (\d+\.\d+) ·/),worker=sw.match(/prefix\+'(\d{4})-\d+'/),a=title&&semver.valid(semver.coerce(title[1]))
 assert(a&&worker,'release metadata missing')
 const ver=semver.parse(a),tag=String(ver.major).padStart(1,'0')+String(ver.minor).padStart(2,'0')+String(ver.patch)
 assert.equal(tag,worker[1],'menu and service worker versions differ')
@@ -17,7 +18,7 @@ for(const f of imageFiles){const bytes=read(f),info=imageSize(bytes);assert.equa
 const schema={type:'object',additionalProperties:false,required:['version','cache','images','scripts'],properties:{version:{type:'string',pattern:'^[0-9]+[.][0-9]+[.][0-9]+$'},cache:{type:'string',pattern:'^[0-9]{4}$'},images:{type:'array',minItems:4,uniqueItems:true,items:{type:'object',additionalProperties:false,required:['file','width','height','bytes','sha256'],properties:{file:{type:'string',pattern:'^(app-|vendor/)'},width:{type:'integer',minimum:1,maximum:1024},height:{type:'integer',minimum:1,maximum:1024},bytes:{type:'integer',minimum:1,maximum:1048576},sha256:{type:'string',pattern:'^[0-9a-f]{64}$'}}}},scripts:{type:'object',additionalProperties:{type:'integer',minimum:1,maximum:800000}}}}
 const validate=new Ajv({allErrors:true}).compile(schema)
 const scripts={};for(const [,f] of html.matchAll(/<script src="(vendor\/[^"]+\.js)"/g))scripts[f]=read(f).length
-for(const [,f] of html.matchAll(/\.src=['"](vendor\/[^'"]+\.js)['"]/g))scripts[f]=read(f).length
+for(const [,f] of releaseSource.matchAll(/\.src=['"](vendor\/[^'"]+\.js)['"]/g))scripts[f]=read(f).length
 const data={version:a,cache:worker[1],images:manifest,scripts}
 assert(validate(data),JSON.stringify(validate.errors))
 for(const bad of [{...data,version:'wrong'},{...data,images:[{...manifest[0],width:9999},...manifest.slice(1)]},{...data,images:[{...manifest[0],sha256:'123'},...manifest.slice(1)]},{...data,scripts:{...scripts,'vendor/oversize.js':900000}}])assert.equal(validate(bad),false)

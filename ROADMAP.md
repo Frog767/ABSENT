@@ -460,3 +460,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.46 notebook and readability
 - Local authored field help and discovered-history search, persistent optional formatted notes with sanitization, keyboard focus handling and viewport-clamped mobile popup.
 - Optional readable font; actual contrast and glyph coverage developer verification.
+
+### 0.47 architecture and optional direction
+- Canonical native source + cacheable emitted core, ordered deferred scripts, local source map and actual offline dependency checks.
+- Optional objective board records real milestones without rewards or mandatory progression. Typed authored content, checked UI and scoped coverage support future changes.

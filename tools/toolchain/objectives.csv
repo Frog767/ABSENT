@@ -1,0 +1,15 @@
+id,title,fact,description
+safehouse,Claim a sleeping spot,safehouse,Choose a safe Fir Street house. Red Pine remains a separate community.
+watch,Establish perimeter watch,watch,Build a watch post to protect a community from night pressure.
+fuel,Recover sealed fuel,fuel,Find a finite sealed fuel can at a parts bench or roadside tool chest.
+workshop,Fit a workshop generator,workshop,Use original carried scrap and a fuse to establish optional workshop power.
+garden,Plant a garden tray,garden,Establish a tray and plant one of the original crops.
+irrigation,Fit an irrigation project,irrigation,Fit a catch bucket or a hose without spending the last shared bottle.
+storage,Place persistent storage,storage,Place a reusable crate or carton and manage its actual capacity.
+annex,Find underground salvage,annex,Explore the original maintenance annex and recover one finite cache.
+fence,Fit a perimeter fence,fence,Install a finite reinforced fence panel at an established watch post.
+shutter,Fit the garage shutter,shutter,Install the optional native garage barrier and keep its threshold clear.
+vehicle,Service a stranded vehicle,vehicle,Inspect a parked vehicle and record its tire condition. Driving is not yet available.
+resident,Welcome a resident,resident,Help Len reach the spare bed at Red Pine.
+hygiene,Clear shared refuse,hygiene,Fit a refuse station and clean at least one actual shared meal's waste.
+kitchen,Fit a powered kitchen,kitchen,Build the optional electric kitchen connected to your finite generator run.

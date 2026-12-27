@@ -1,0 +1,21 @@
+{
+  "eslintFiles": [
+    "tools/toolchain/build-core.mjs",
+    "tools/toolchain/build-objectives.cjs",
+    "tools/toolchain/objective-engine.test.cjs",
+    "tools/toolchain/quality-check.cjs"
+  ],
+  "eslintNegativeFixture": "undefined variable rejected",
+  "html": [
+    {
+      "name": "actual loading shell",
+      "valid": true
+    },
+    {
+      "name": "actual objective board",
+      "valid": true
+    }
+  ],
+  "htmlNegativeFixture": "duplicate id rejected",
+  "stylelint": "actual objective-board.css passes; invalid color/property rejected"
+}
