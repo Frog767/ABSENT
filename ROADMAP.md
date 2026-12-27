@@ -714,3 +714,10 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] New individual county wound sources, targeted dressing and no retroactive migration.
 - [x] Bounded fictional time-based pressure, recovery and stamina/pace effects.
 - [x] Condition and route warnings, saved strain and clean successor state.
+
+
+### 0.99 Roadworthy
+- [x] County sedan engine restoration from finite parts, alongside existing tire maintenance.
+- [x] Actual shared sealed-can fuel economy and finite engine wear servicing.
+- [x] Physical unique sedan, bounded road travel previews and real parking collision at all nine districts.
+- [x] Saved parking, fuel and wear, walking-independent transport and threat-aware departure.

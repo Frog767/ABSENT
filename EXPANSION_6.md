@@ -70,6 +70,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 49 | Bounded fictional pressure strain accumulated over game time affects actual stamina ceiling and pace, then recovers after active sources are stopped | `src/game-core.js` fieldSlice, stamina and movement pressure | Native exact time, stacking, safe recovery and progression; actual mobile pressure and rest | Original native implementation, 0.98 |
 | 50 | Persistent wound pressure presented in Condition, First aid and travel previews; individual effects clear on succession, not inherited by the next survivor | `src/game-core.js` fieldPack, travel preview, succession | Native save/reload and succession, actual mobile warning and offline state | Original native implementation, 0.98 |
 
+| 51 | County sandbox sedan becomes operational through original tire service and actual repair materials/time rather than a free unlock | `src/game-core.js` vehicleMenu | Native cost and legacy regression; actual mobile inspection, tire and repair | Original native implementation, 0.99 |
+| 52 | Finite sealed-can fuel, bounded fuel capacity and road wear, with actual scrap/time engine repairs | `src/game-core.js` vehicleFuel, vehicleWear, vehicleMenu | Native accounting, insufficient fuel rejection and finite repair; actual mobile refuel and service | Original native implementation, 0.99 |
+| 53 | Abstract county road transportation with exact district-grid distance, time, fuel and wear previews, reduced travel exertion and audible arrival | `src/game-core.js` vehicleRoadConfirm, vehicleDrive, timePreview | Native actual route costs and time; actual mobile road preview and arrival | Original native implementation, 0.99 |
+| 54 | A single persisted physical sedan moves between nine verified collision-safe parking sites, remains behind during foot travel, and rejects remote or threatened departures | `src/game-core.js` vehicleParking, vehiclePosition, clear, vehicleQuote | Native all nine collision points and remote rejection; actual mobile parked vehicle, walking and offline save | Original native implementation using previously credited sedan art, 0.99 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

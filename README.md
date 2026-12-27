@@ -654,3 +654,8 @@ Rhea can join the Red Pine community only through a trusted contact's return inv
 
 ## 0.98 · Wound Pressure
 New county sandbox wounds can cause active bleeding in the fictional survival simulation. Each wound has its own source and pressure rate; a dressing stops only its selected wound. Active bleeding gradually causes bounded strain as game time passes. It combines with existing hunger, fatigue and injury restrictions without causing immediate additional heart damage. Lingering strain clears with safe time and rest once bleeding has stopped. The Condition and First aid panels show active sources and effects, and travel previews warn of ongoing pressure. Existing wounds are not retroactively changed and successors do not inherit personal wounds or strain. Original Story and Survival mechanics remain unchanged.
+
+
+## 0.99 · Roadworthy
+
+The existing stranded red sedan can be restored in the county sandbox. Inspect it, service the tire with the actual pump, then use two scrap, one fuse and 35 minutes to restore the engine. A sealed fuel can adds three simulated road kilometres, up to six kilometres. From the physical parked sedan, choose a county destination and review elapsed time, fuel, condition, hunger, fatigue and wound pressure. Road travel follows the county grid in an abstract trip, not a directly steerable car. The only sedan actually moves between the nine district parking points and blocks movement at its real new position; walking or normal travel never moves the vehicle. Engine wear costs actual scrap and workshop time to restore. Arrival engine noise can attract nearby infected. Fuel, wear and parking survive restart; legacy games retain inspection-only behavior.

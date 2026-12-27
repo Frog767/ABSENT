@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='0980-1'
+const ABSENT_BUILD_ID='0990-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -542,7 +542,7 @@ function streetProp(name,x,z,y,size,angle=0,paint=null){
  for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],paint!==null&&c===data.paint?paint:c)
 }
 function car(x,z,k){if(Math.abs(x)<5&&Math.abs(z)<16){streetProp('sedan',x,z,.12,3.9,0,k);return}box(x,z,.22,1.85,3.9,.65,k);box(x,z-.18,.85,1.62,2.27,.62,0x23343b);box(x,z-.18,1.46,1.73,2.35,.11,k);for(let i of [-1,1]){for(let j of [-1,1]){box(x+.84*i,z+j*1.25,.12,.3,.62,.56,0x1c2425);box(x+i*.79,z-.18+j*1.09,.86,.1,.1,.65,k)}box(x+i*.63,z+1.96,.6,.37,.05,.2,0xf1c985)}box(x,z+1.97,.3,1.8,.09,.11,0x889090)}
-car(-1.55,-12,0x914d38);car(1.65,12,0x748b8a)
+const sedanStart=v.length;car(-1.55,-12,0x914d38);const titleSedanData=new Float32Array(v.splice(sedanStart)),titleSedan={b:ABSENTTWGL.createBufferFromTypedArray(gl,titleSedanData,gl.ARRAY_BUFFER,gl.STATIC_DRAW),n:titleSedanData.length/6};car(1.65,12,0x748b8a)
 streetProp('noParking',-3.45,-10.2,.12,2.1,Math.PI/2)
 for(let [x,z,n] of sites){box(x,z,.1,8.6,8.6,.08,0x686f69,2);box(x,z,.18,6,6,.03,0x9a8b76,n==='CLINIC'?MAT.clinic:n==='GARAGE'?MAT.damagedFloor:0);if(n==='CLINIC')box(x,z+.10,.212,2.36,2.8,.008,0x9baaa0,MAT.wornTile);for(let i=-2;i<3;i++){box(x+i,z,.214,.02,6,0,0x60594c);box(x,z+i,.214,6,.02,0,0x60594c)}
 box(x,z-2.8,.2,6,.22,2.3,0x8c988b,n==='DINER'?MAT.dinerBrick:n==='CLINIC'?MAT.clinicCrack:n==='RELAY'?MAT.weatheredBlue:MAT.blockWall);box(x-2.8,z,.2,.22,6,2.3,0x70827a,n==='DINER'?MAT.dinerBrick:n==='CLINIC'?MAT.clinicCrack:n==='RELAY'?MAT.weatheredBlue:MAT.blockWall);if(n!=='CLINIC'||!fifthFitted('interiors','painted_wooden_cabinet_02',x-1,z-2,.2,1.86,.7,.91,0)){box(x,z-2,.2,4,.7,.91,0x5f4536)}else fifthFitted('interiors','painted_wooden_cabinet_02',x+1,z-2,.2,1.86,.7,.91,0);box(x,z-2,1.1,4.2,.85,.12,0xd2b891);box(x+1,z-2,1.22,.65,.4,.5,0x243536);box(x+1,z-1.78,1.4,.36,.04,.15,0xffbc66)}
@@ -1346,7 +1346,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.98 · WOUND PRESSURE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.99 · ROADWORTHY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1640,7 +1640,7 @@ if(g?.free?.garageShutter?.closed&&Math.abs(x-8)<1.19&&Math.abs(z-11.19)<.28)ret
  let tile=cells.get(Math.round(x/64)+','+Math.round(z/64))
  if(tile&&tileBlocked(tile,x,z))return false
 if((x>20.98&&x<24.04&&z> -11.96&&z< -2.9)||(x>15.73&&x<20.3&&z>5.26&&z<6.99)||(Math.abs(x-26)<1&&Math.abs(z-5.87)<.75))return false
-if(Math.abs(x+1.55)<1.17&&Math.abs(z+12)<2.2||Math.abs(x-1.65)<1.17&&Math.abs(z-12)<2.2)return false
+const sedan=vehiclePosition();if(Math.abs(x-sedan[0])<1.17&&Math.abs(z-sedan[1])<2.2||Math.abs(x-1.65)<1.17&&Math.abs(z-12)<2.2)return false
 for(let [a,b] of sites){let dx=Math.abs(x-a),dz=z-b;if(dx<3.35&&dz>-3.35&&dz<3.35&&(dx>2.42||dx>1.26&&dz>-.36&&dz<2.46||dz<-1.35||dz>2.46&&dx>.94))return false}return true}
 function step(p,x,z){if(clear(p[0]+x,p[1]))p[0]+=x;if(clear(p[0],p[1]+z))p[1]+=z}
 // Resolve steps, rushes and knockback against the same standing bodies.
@@ -2779,7 +2779,7 @@ function backdrop(m){
  // The southern tree line projects over Fir Street in isometric view.
  // Give it the same foreground cutaway as the surrounding county canopy.
  gl.uniform1f(loc('scenery'),g?.free&&cx< -15&&cz>1?2:1)
- if(Math.abs(cx)<90&&Math.abs(cz)<90){drawLand(m);if(!g?.free)draw(oldGrove)}
+ if(Math.abs(cx)<90&&Math.abs(cz)<90){drawLand(m);if(home||vehicleSite()===0)draw(titleSedan);if(!g?.free)draw(oldGrove)}
  gl.uniform1f(loc('scenery'),2)
  for(let tile of cells.values())if(Math.abs(tile.i*64-cx)<82&&Math.abs(tile.j*64-cz)<82&&visible(tile.i*64,tile.j*64,51))draw(tile.model)
  gl.uniform1f(loc('scenery'),0)
@@ -3694,7 +3694,7 @@ function county(){
  const legend=layer==='terrain'?'Blue · relative low ground; ochre · ridges. Fictional terrain classes, not a flood or safety forecast.':layer==='reach'?'Green · 750 m district reach; amber · overlapping reach. Proximity only, not territory ownership or guaranteed safety. Remote areas '+over.stats.remote+'%.':'Blue marks your position.'
 
  let pins=districts.map(([x,z,n],i)=>'<circle fill="#ffc381" cx="'+(150+x*.06)+'" cy="'+(150+z*.06)+'" r="9"/><text text-anchor="middle" x="'+(150+x*.06)+'" y="'+(154+z*.06)+'">'+(i+1)+'</text>').join('')
- show('county','<small>Blackwater · 5 × 5 km · North up</small><h2>County routes</h2><svg id="countyInteractive" viewBox="0 0 300 300" style="display:block;margin:auto;width:min(100%,31vh);font:bold 11px monospace;background:#213735"><defs><pattern id="roads" width="15.36" height="15.36" patternUnits="userSpaceOnUse" x="150" y="150"><path d="M0 15.36V0H15.36" fill="none" stroke="#59716a"/></pattern></defs><rect width="300" height="300" fill="url(#roads)"/>'+overlay+pins+'<circle cx="'+(150+g.p[0]*.06)+'" cy="'+(150+g.p[1]*.06)+'" r="5" fill="#64faff" stroke="black"/></svg><p>'+legend+' Travel advances the clock and increases thirst. '+(isCountySandbox()?'Choose Buildings for nearby or recorded interiors.':'Find the amber supply crate at each stop.')+'</p><p id="countyMapTools" hidden></p><button id="countyReset" type="button" hidden>Reset map view</button>',[['Back',play],['Four Corners',()=>travel(0)],...(g.free?[[layer==='routes'?'Map layer · Routes':layer==='terrain'?'Map layer · Terrain':'Map layer · District reach',()=>{g.free.mapLayer=layer==='routes'?'terrain':layer==='terrain'?'reach':'routes';save();county()}]]:[]),...districts.map(([x,z,n],i)=>[(i+1)+' · '+n+' · '+(dist(g.p,[x,z])/1000).toFixed(2)+' km'+(g.found[here([x,z]).key]?' ✓':'')+(g.free&&layer==='terrain'?' · '+over.sites[i].terrain:g.free&&layer==='reach'?' · '+over.sites[i].nearbyDistricts.length+' nearby':''),()=>travel(i)]),...(isCountySandbox()?Object.keys(countyRooms).map(k=>{const r=countyRooms[k];return ['Building · '+r.name+'<br><small>'+countyRoomRecord(Number(k))+'</small>',()=>countyRoomBrief(Number(k))]}):[]),...(isCountySandbox()&&g.free.roomBearing!=null?[['Clear building waypoint',()=>{clearCountyBearing();save();county()}]]:[])],'',isCountySandbox()?countyMapLayout:null)
+ show('county','<small>Blackwater · 5 × 5 km · North up</small><h2>County routes</h2><svg id="countyInteractive" viewBox="0 0 300 300" style="display:block;margin:auto;width:min(100%,31vh);font:bold 11px monospace;background:#213735"><defs><pattern id="roads" width="15.36" height="15.36" patternUnits="userSpaceOnUse" x="150" y="150"><path d="M0 15.36V0H15.36" fill="none" stroke="#59716a"/></pattern></defs><rect width="300" height="300" fill="url(#roads)"/>'+overlay+pins+'<circle cx="'+(150+g.p[0]*.06)+'" cy="'+(150+g.p[1]*.06)+'" r="5" fill="#64faff" stroke="black"/></svg><p>'+legend+' Travel advances the clock and increases thirst. '+(isCountySandbox()?'Choose Buildings for nearby or recorded interiors.'+(g.free.vehicle?.roadReady?' Sedan parked at '+districts[vehicleSite()][2]+'.':''):'Find the amber supply crate at each stop.')+'</p><p id="countyMapTools" hidden></p><button id="countyReset" type="button" hidden>Reset map view</button>',[['Back',play],['Four Corners',()=>travel(0)],...(g.free?[[layer==='routes'?'Map layer · Routes':layer==='terrain'?'Map layer · Terrain':'Map layer · District reach',()=>{g.free.mapLayer=layer==='routes'?'terrain':layer==='terrain'?'reach':'routes';save();county()}]]:[]),...districts.map(([x,z,n],i)=>[(i+1)+' · '+n+' · '+(dist(g.p,[x,z])/1000).toFixed(2)+' km'+(g.found[here([x,z]).key]?' ✓':'')+(g.free&&layer==='terrain'?' · '+over.sites[i].terrain:g.free&&layer==='reach'?' · '+over.sites[i].nearbyDistricts.length+' nearby':''),()=>travel(i)]),...(isCountySandbox()?Object.keys(countyRooms).map(k=>{const r=countyRooms[k];return ['Building · '+r.name+'<br><small>'+countyRoomRecord(Number(k))+'</small>',()=>countyRoomBrief(Number(k))]}):[]),...(isCountySandbox()&&g.free.roomBearing!=null?[['Clear building waypoint',()=>{clearCountyBearing();save();county()}]]:[])],'',isCountySandbox()?countyMapLayout:null)
  ensureMapUI('countyInteractive',()=>{const svg=$('countyInteractive'),reset=$('countyReset'),note=$('countyMapTools');if(!svg||!reset||!note)return;reset.hidden=false;note.hidden=false;reset.textContent=mapText('reset');note.textContent=mapText('mapTools');closeMapUI();mapUiCleanup=ABSENTMapUI.attachGesture(svg,reset)})
 }
 function underPressure(){
@@ -3755,16 +3755,16 @@ function fatigueRecovery(){
  const value=g?.free?.fatigue||0
  return value>=90?.55:value>=70?.75:1
 }
-function timePreview(delta,resting=false,exposedRoute=false){
+function timePreview(delta,resting=false,exposedRoute=false,effort=1,roadSheltered=false){
  const b=g.free,end=b.minutes+delta,h=end%1440
- const hunger=Math.min(100,Math.floor(g.hunger+delta*hungerRate+1e-8))
- const thirst=Math.min(100,Math.floor(g.thirst+delta*thirstRate+1e-8))
+ const hunger=Math.min(100,Math.floor(g.hunger+delta*hungerRate*effort+1e-8))
+ const thirst=Math.min(100,Math.floor(g.thirst+delta*thirstRate*effort+1e-8))
  const morning=Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)
  const risk=(b.dee&&morning?(b.dee.missed>=3?' · Dee may leave if breakfast is short':' · Dee breakfast due'):'')+(b.len&&morning?(b.len.missed>=3?' · Len may leave if breakfast is short':' · Resident breakfast due'):'')+(b.rhea&&morning&&(!b.rhea.arrives||b.rhea.arrives<=end)?' · Rhea breakfast due':'')+(b.bed?.portions&&b.bed.due<=end?' · Greens expire by then':'')+(b.rations?.enabled&&Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)?' · Shared breakfast due':'')
  const watchDue=b.security&&Math.floor((b.minutes-1320)/1440)<Math.floor((end-1320)/1440)
- const sheltered=!exposedRoute&&weatherSheltered(),oilskin=!!worn('Torso')?.left,cap=worn('Head')?.type==='hat',wetness=wetnessAfter(b.wetness,b.minutes,end,sheltered,oilskin)
- const comfort=exposedComfort(end,wetness,cap,oilskin),strain=isCountySandbox()?previewNeedStrain(b,delta,1,resting):null,blood=isCountySandbox()?bloodPressureAfter(b.bloodLoss,openBleeding(b),delta,1,resting):0,limits=needLimits(hunger,thirst,strain,blood)
- return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,1,resting))+'% · Clothing wetness '+Math.round(wetness)+'%'+(!sheltered?' · Air '+Math.round(comfort.temperature)+'°C'+(comfort.cold?' · Cold exposure':''):'')+(limits.name?' · '+limits.name+' · Max stamina '+limits.cap:'')+(isCountySandbox()&&(openBleeding(b)||blood>0)?'<br>Blood-loss strain '+Math.round(blood)+'%'+(openBleeding(b)?' · Untreated bleeding continues':' · Recovering'):'')+risk+(watchDue?' · Perimeter night check due':'')
+ const sheltered=roadSheltered||!exposedRoute&&weatherSheltered(),oilskin=!!worn('Torso')?.left,cap=worn('Head')?.type==='hat',wetness=wetnessAfter(b.wetness,b.minutes,end,sheltered,oilskin)
+ const comfort=exposedComfort(end,wetness,cap,oilskin),strain=isCountySandbox()?previewNeedStrain(b,delta,effort,resting):null,blood=isCountySandbox()?bloodPressureAfter(b.bloodLoss,openBleeding(b),delta,effort,resting):0,limits=needLimits(hunger,thirst,strain,blood)
+ return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,effort,resting))+'% · Clothing wetness '+Math.round(wetness)+'%'+(!sheltered?' · Air '+Math.round(comfort.temperature)+'°C'+(comfort.cold?' · Cold exposure':''):'')+(limits.name?' · '+limits.name+' · Max stamina '+limits.cap:'')+(isCountySandbox()&&(openBleeding(b)||blood>0)?'<br>Blood-loss strain '+Math.round(blood)+'%'+(openBleeding(b)?' · Untreated bleeding continues':' · Recovering'):'')+risk+(watchDue?' · Perimeter night check due':'')
 }
 function travel(i,room=false){
  if(g.free?.cellarSession)return cellarMenu()
@@ -4414,7 +4414,8 @@ function actors(){
  fourthSceneDetails()
  fifthStreetDetails()
  fifthItemDetails()
- if(g.free&&!g.free.cellarSession&&dist(g.p,vehiclePoint)<22&&!g.free.vehicle?.rimFound)garageProp('rusted_wheel_rim_01',-2.92,-11.6,.12,.48,.3)
+ const sedan=vehiclePosition();if(vehicleSite()>0&&!g.free?.cellarSession&&dist(g.p,sedan)<35)streetProp('sedan',...sedan,.12,3.9,0,0x914d38)
+ if(g.free&&!g.free.cellarSession&&dist(g.p,vehiclePoint)<22&&!g.free.vehicle?.rimFound&&!g.free.vehicle?.roadReady)garageProp('rusted_wheel_rim_01',-2.92,-11.6,.12,.48,.3)
  if(g.free&&!g.free.cellarSession&&g.free.garageShutter?.installed&&dist(g.p,[8,11.19])<24)garageFitted('rollershutter_door',8,11.19,g.free.garageShutter.closed?.18:2.24,1.88,.10,g.free.garageShutter.closed?2.15:.17,0)
  if(g.free&&!g.free.cellarSession&&here().site===5){const a=crate(here());if(dist(g.p,a)<18)garageProp('industrial_storage_cart',a[0]+1.92,a[1]+.65,.14,.94,Math.PI/2)}
  if(g.free&&!g.free.cellarSession&&here().site===8&&!g.free.rubberBootsFound){const a=crate(here());if(dist(g.p,a)<15)comfortProp('rubber_boots',a[0]-.58,a[1]-.15,.12,.36,.7)}
@@ -4505,7 +4506,7 @@ const patterns={
  toolPliers:['Workshop pliers','Materials',1,6,0,'Use at a workbench for a faster cloth patch. Each use wears the tool.'],
  toolSaw:['Hacksaw','Materials',2,4,0,'Use one scrap to repair a damaged metal frame pack at a workbench.'],
  workHammer:['Work hammer','Materials',2,6,0,'Use to repair Red Pine perimeter faster. Not a combat weapon.'],
- tirePump:['Tire pump','Materials',1,3,0,'Optional vehicle maintenance tool. Vehicle travel is not yet available.'],
+ tirePump:['Tire pump','Materials',1,3,0,'Optional vehicle maintenance tool for the stranded sedan.'],
  safetyCanister:['Workshop safety canister','Materials',2,0,0,'An emergency prop for fitting the optional workshop safety station.'],
  storageCrate:['Plastic storage crate','Materials',2,0,0,'A reusable freestanding crate. Place it as a persistent 12-load storage point.'],
  storageBox:['Cardboard storage box','Materials',1,0,0,'A portable carton. Place it as a persistent 6-load storage point.'],
@@ -4602,7 +4603,8 @@ function kitHit(){
  fieldLog(patterns[item.type][0]+' took the hit.');save()
  return true
 }
-function weatherSheltered(){return !!(g.free?.cellarSession||firInside(g.p)||countyWeatherCovered()||sites.some(([x,z])=>Math.abs(x-g.p[0])<2.84&&Math.abs(z-g.p[1])<2.84))}
+let vehicleTransit=false
+function weatherSheltered(){return !!(vehicleTransit||g.free?.cellarSession||firInside(g.p)||countyWeatherCovered()||sites.some(([x,z])=>Math.abs(x-g.p[0])<2.84&&Math.abs(z-g.p[1])<2.84))}
 function clothingWetness(b=g?.free){return Number.isFinite(b?.wetness)?Math.max(0,Math.min(100,b.wetness)):0}
 // Integrate using fixed quarter-hour weather samples. Walking, long travel
 // and sleep use the same boundaries; the result is independent of frame rate.
@@ -5876,7 +5878,46 @@ function serviceCoverMenu(){
  show('loot','<small>Blackwater · Road services</small><h2>Service cover</h2><p>'+(b.serviceCoverFound?'The small maintenance recess has been searched.':'A loose surface access cover. Check the dry recess for salvage. No new travel route.')+'</p>',[['Resume',play],['Inspect service recess · '+workshopRules.cover.searchMinutes+' min',ready?()=>{if(!serviceCoverNear()||!shelterQuiet()||b.serviceCoverFound)return serviceCoverMenu();advanceField(workshopRules.cover.searchMinutes);b.serviceCoverFound=true;g.scrap+=workshopRules.cover.scrap;g.parts+=workshopRules.cover.parts;fieldLog('Recovered one scrap and one fuse from the service recess.');save();serviceCoverMenu()}:null]])
 }
 const vehiclePoint=[-1.55,-12]
-function vehicleNear(){return !g.free.cellarSession&&dist(g.p,vehiclePoint)<2.65}
+function vehicleSite(b=g?.free){const i=Number(b?.vehicle?.site);return isCountySandbox()&&b?.vehicle?.roadReady&&Number.isInteger(i)&&i>=0&&i<districts.length?i:0}
+function vehicleParking(i){return i===0?[-1.55,-12]:[districts[i][0]+1.4,districts[i][1]-6]}
+function vehiclePosition(){return vehicleParking(vehicleSite())}
+function vehicleNear(){return !g.free.cellarSession&&dist(g.p,vehiclePosition())<2.65}
+function vehicleFuel(m=g.free.vehicle){return Math.max(0,Math.min(6000,Math.floor(Number(m?.fuel)||0)))}
+function vehicleWear(m=g.free.vehicle){return Math.max(0,Math.min(100,Math.floor(Number(m?.condition)||0)))}
+function vehicleQuote(i){
+ if(!isCountySandbox()||!Number.isInteger(i)||i<0||i>=districts.length||i===vehicleSite())return null
+ const m=g.free.vehicle,a=vehiclePosition(),b=vehicleParking(i),distance=Math.ceil(Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]))
+ const wear=Math.max(4,Math.ceil(distance/1000)*8),minutes=Math.ceil(distance/420)+4
+ return {i,from:vehicleSite(),distance,wear,minutes,ready:!!m?.roadReady&&vehicleNear()&&shelterQuiet()&&vehicleFuel(m)>=distance&&vehicleWear(m)>=wear}
+}
+function vehicleRoadMenu(){
+ const m=g.free.vehicle,rows=[['Back',vehicleMenu]]
+ if(!isCountySandbox()||!m?.roadReady||!vehicleNear())return vehicleMenu()
+ for(let i=0;i<districts.length;i++){
+  const q=vehicleQuote(i);if(!q)continue
+  rows.push([districts[i][2]+' · '+(q.distance/1000).toFixed(2)+' km · '+q.minutes+' min'+(!q.ready?' · unavailable':''),()=>vehicleRoadConfirm(i)])
+ }
+ show('gear','<small>County road · Parked at '+districts[vehicleSite()][2]+'</small><h2>Road travel</h2><p>Fuel range '+(vehicleFuel(m)/1000).toFixed(2)+' km · Condition '+vehicleWear(m)+'%. Select a destination to preview fuel and wear. The sedan stays parked if you walk away.</p>',rows)
+}
+function vehicleRoadConfirm(i){
+ const q=vehicleQuote(i);if(!q||!vehicleNear())return vehicleMenu()
+ const m=g.free.vehicle
+ show('gear','<small>County road · Travel simulation</small><h2>'+districts[i][2]+'</h2><p>'+q.distance+' m by road · '+q.minutes+' min<br>Fuel range '+vehicleFuel(m)+' → '+Math.max(0,vehicleFuel(m)-q.distance)+' m<br>Condition '+vehicleWear(m)+' → '+Math.max(0,vehicleWear(m)-q.wear)+'%</p><p>'+timePreview(q.minutes,false,false,.65,true)+'</p><p>Engine noise can draw nearby infected when you arrive. '+(q.ready?'':'Too little fuel, condition, or safety to depart.')+'</p>',[['Back',vehicleRoadMenu],['Drive to '+districts[i][2],q.ready?()=>vehicleDrive(q):null]])
+}
+function vehicleDrive(quoted){
+ const q=vehicleQuote(quoted.i),m=g.free.vehicle
+ if(!q?.ready||quoted.from!==q.from||quoted.distance!==q.distance||quoted.wear!==q.wear)return vehicleRoadMenu()
+ rememberPatrol();resetMotion();g.free.hold=null
+ m.fuel=vehicleFuel(m)-q.distance;m.condition=vehicleWear(m)-q.wear
+ vehicleTransit=true;try{advanceField(q.minutes,.65,false,false)}finally{vehicleTransit=false}
+ m.site=q.i
+ const a=vehiclePosition(),p=[a[0]-1.65,a[1]]
+ g.p=p;cx=p[0];cz=p[1];stream();if(!clear(...p))g.p=freeSpot(a[0]-2,a[1],[])
+ g.pin=null;delete g.free.bearing;clearCountyBearing();g.grace=2;g.foes=null;g.noise=5;g.lure=g.p.slice()
+ if(g.dog)g.dog=[g.p[0]+1,g.p[1]]
+ yaw=gaitAngle=facing=Math.PI
+ fieldLog('Drove to '+districts[q.i][2]+'; the sedan is parked there.');play();notice('Parked · '+districts[q.i][2])
+}
 function vehicleMenu(){
  const b=g.free,m=b.vehicle||{},safe=vehicleNear()&&shelterQuiet(),pump=toolInPack('tirePump'),rows=[['Resume',play]]
  if(!m.checked)rows.push(['Inspect stranded vehicle · 10 min',safe?()=>{
@@ -5884,16 +5925,30 @@ function vehicleMenu(){
   advanceField(10);(b.vehicle??={}).checked=true;fieldLog('Checked a stranded vehicle. The tire requires maintenance.');save();vehicleMenu()
  }:null])
  else{
-  rows.push(['Salvage loose wheel rim · 12 min',safe&&!m.rimFound?()=>{
-   if(!vehicleNear()||!shelterQuiet()||!b.vehicle?.checked||b.vehicle.rimFound)return vehicleMenu()
+  rows.push(['Salvage loose wheel rim · 12 min',safe&&!m.rimFound&&!m.roadReady?()=>{
+   if(!vehicleNear()||!shelterQuiet()||!b.vehicle?.checked||b.vehicle.rimFound||b.vehicle.roadReady)return vehicleMenu()
    advanceField(12);b.vehicle.rimFound=true;g.scrap+=2;fieldLog('Salvaged two scrap from the loose vehicle rim.');save();vehicleMenu()
   }:null])
   rows.push(['Mark tire serviced · 12 min',safe&&pump&&!m.tireReady?()=>{
    const tool=toolInPack('tirePump');if(!vehicleNear()||!shelterQuiet()||!tool||!b.vehicle?.checked||b.vehicle.tireReady)return vehicleMenu()
-   tool.left--;advanceField(12);b.vehicle.tireReady=true;fieldLog('Marked the stranded sedan tire ready for future vehicle work.');save();vehicleMenu()
+   tool.left--;advanceField(12);b.vehicle.tireReady=true;fieldLog(isCountySandbox()?'Serviced the sedan tire.':'Marked the stranded sedan tire ready for future vehicle work.');save();vehicleMenu()
   }:null])
  }
- show('gear','<small>Blackwater · Stranded sedan</small><h2>Vehicle inspection</h2><p>'+(m.checked?'Checked · tire '+(m.tireReady?'serviced':'needs work'):'Not checked')+' · Rim '+(m.rimFound?'salvaged':'present')+'</p><p>This is the maintenance foundation. Vehicles are not drivable yet; existing travel is unchanged.</p>',rows)
+ if(isCountySandbox()&&m.checked&&m.tireReady&&!m.roadReady)rows.push(['Restore engine · 2 scrap + 1 fuse · 35 min',safe&&g.scrap>=2&&g.parts>0?()=>{
+  if(!vehicleNear()||!shelterQuiet()||!m.checked||!m.tireReady||m.roadReady||g.scrap<2||g.parts<1)return vehicleMenu()
+  g.scrap-=2;g.parts--;advanceField(35);m.roadReady=true;m.fuel=0;m.condition=100;m.site=0;fieldLog('Restored the sedan engine. It needs fuel.');save();vehicleMenu()
+ }:null])
+ if(isCountySandbox()&&m.roadReady){
+  rows.push(['Refuel · 1 sealed can · 8 min',safe&&vehicleFuel(m)<=3000&&fuelIds().length?()=>{
+   const id=fuelIds()[0];if(!vehicleNear()||!shelterQuiet()||!id||vehicleFuel(m)>3000)return vehicleMenu()
+   delete b.kit.items[id];recalcKit();m.fuel=vehicleFuel(m)+3000;advanceField(8);fieldLog('Filled the sedan from one sealed can.');save();vehicleMenu()
+  }:null],['Service engine · 1 scrap · 20 min',safe&&g.scrap>0&&vehicleWear(m)<100?()=>{
+   if(!vehicleNear()||!shelterQuiet()||g.scrap<1||vehicleWear(m)>=100)return vehicleMenu()
+   g.scrap--;advanceField(20);m.condition=Math.min(100,vehicleWear(m)+25);fieldLog('Serviced the sedan engine.');save();vehicleMenu()
+  }:null],['Choose road destination',safe?vehicleRoadMenu:null])
+ }
+ const status=isCountySandbox()?(m.roadReady?'Roadworthy · Fuel range '+(vehicleFuel(m)/1000).toFixed(2)+' km · Condition '+vehicleWear(m)+'% · Parked at '+districts[vehicleSite()][2]:'Inspect, service the tire and restore the engine with real materials. Fuel is separate.'): 'This is the maintenance foundation. Vehicles are not drivable yet; existing travel is unchanged.'
+ show('gear','<small>Blackwater · Sedan</small><h2>Vehicle inspection</h2><p>'+(m.checked?'Checked · tire '+(m.tireReady?'serviced':'needs work'):'Not checked')+' · Rim '+(m.rimFound?'salvaged':m.roadReady?'left behind':'present')+'</p><p>'+status+'</p>',rows)
 }
 function garageShutterNear(){return !g.free.cellarSession&&Math.hypot(g.p[0]-8,g.p[1]-11.19)<1.85}
 function shutterPathOccupied(){return [g,...g.foes].some(f=>f.hp&&Math.abs(f.p[0]-8)<1.47&&Math.abs(f.p[1]-11.19)<.48)}
