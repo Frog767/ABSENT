@@ -857,3 +857,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Responsive lower-profile three-column controls with actual unchanged actions, full-width context row and 44px targets.
 - [x] Stable combat positions when contextual stone appears; active stance/pace visual feedback.
 - [x] Reversible locally saved layout preference; Standard remains available and legacy default.
+
+### 1.22 Field Settings
+- [x] Compact grouped directly accessible preferences with preserved actual setting actions.
+- [x] Separate expandable movement, survival, defense and keyboard guide.
+- [x] Responsive 44px touch rows and proper Back from title or paused game.

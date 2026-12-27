@@ -1,8 +1,10 @@
-# ABSENT 0.37 · Steady Hands
+# ABSENT 1.22 · Field Settings
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
-[Play ABSENT](https://frog767.github.io/ABSENT/)
+[Play ABSENT](https://frog767.github.io/ABSENT/) · [Development roadmap](ROADMAP.md) · [Current expansion ledger](EXPANSION_6.md)
+
+The complete release history is retained below. See the current expansion ledger for the latest tested changes.
 
 ## Play
 
@@ -763,3 +765,7 @@ Fit dry bedding at a claimed, secure Fir Street bed or sleeper sofa with two car
 ## 1.21 · Clear Controls
 
 The county sandbox on touch devices now opens with a lower-profile three-column action cluster by default. The original actions remain: sneak/stand, sprint/walk, throw stone while sneaking, dodge, strike, shove and context interaction. The contextual action occupies the full bottom row, with stable combat positions whether the throw action is visible or not. All controls retain at least 44-pixel touch targets, including narrow portrait and landscape layouts, and the movement stick, Pack, Map and View remain separate. More transparent action surfaces and visible active stance/pace styling reduce visual clutter. **Pack → Controls & settings → Touch controls** restores the original Standard layout at any time; the choice stays local across updates and offline reloads. Legacy modes keep Standard by default, and keyboard shortcuts and gameplay handlers are unchanged.
+
+## 1.22 · Field Settings
+
+Preferences now have four short directly accessible groups: survival controls, camera/graphics, sound/accessibility and device checks. All existing controls still execute the original actions, and the Back button is immediately available at the top. The former lengthy instructions are a separate Quick field guide with expandable movement, survival, defensive controls and keyboard sections. A compact responsive grid provides at least 44-pixel controls in portrait and landscape. The same layout works from the title or paused game, returns to the correct screen, and does not alter saved settings or game mechanics.

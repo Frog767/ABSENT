@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1210-1'
+const ABSENT_BUILD_ID='1220-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1476,7 +1476,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.21 · CLEAR CONTROLS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.22 · FIELD SETTINGS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1521,7 +1521,28 @@ function talk(k,t,s,b,custom){
  actions.push(()=>{if(!voiceOn)voiceSetting();$('voiceToggle').textContent='Mute';$('voiceStatus').textContent=status();playCast(lines)},()=>{voiceSetting();$('voiceToggle').textContent=voiceOn?'Mute':'Unmute';$('voiceStatus').textContent=status();playCast(lines)})
  playCast(lines)
 }
-function settings(){show('settings','<small>Field guide</small><h2>How to play</h2><p>Drag the left stick to move. In survival tap View to change cameras. Pinch the isometric scene with two fingers to zoom. Use Pack → Inventory for tools, clothing and repairs. Search the garage for a hammer. Use Ground to leave a bundle or collect one. Reopen the Orchard crate for a frame pack. In First aid, clean new wounds or dress them before fever sets in. Swipe to look around or use Q and R to turn. V switches view. Push farther for speed. Release to stop. Choose a dotted route from Map. Use the right buttons to sneak, call out and interact.</p><p>WASD or arrows move across the screen. E interacts, C toggles quiet steps. While sneaking, aim with the camera or stick and tap Throw stone (T). Space calls out and Esc pauses. Shift sprints, F strikes, G shoves, X dodges. Aim a strike or shove with the stick or movement keys. Watch their shoulders. When they plant a foot and lean in, dodge sideways, let go of the stick and strike as they stumble. Sprint for a full escape instead. Z changes shoulder. Use + and − to zoom. Sprinting attracts infected. Search gold crates for supplies. In open survival, stand still while searching. Sneaking takes longer but makes less noise. Move or fight to stop. If caught, break free or retreat. Treat injuries from the pack.</p>',[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+(third?boom.toFixed(1)+' m':Math.round(isoScale*100)+'%'),()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],[fxaaLabel(),()=>{toggleFXAA();settings()}],['Readable text · '+(readableUI?'on':'off'),()=>{toggleReadableUI();settings()}],[mapUiLanguage==='es'?'Idioma de Map Room · Español':'Map Room language · English',toggleMapLocale],['Survival HUD · '+(compactHudActive()?'Compact':'Standard'),toggleCompactHUD],['Touch controls · '+(lowProfileActive()?'Low profile':'Standard'),toggleLowProfile],['Device checks',deviceChecks],['Back',()=>g?pack():menu()]])}
+const settingsLayout={shell:'settings-shell',groups:[
+ {title:'',kind:'settings-start',match:s=>s==='Back'||s==='Quick field guide'},
+ {title:'Survival controls',kind:'settings-play',match:s=>/^(Survival HUD|Touch controls|Map Room language|Idioma de Map Room)/.test(s)},
+ {title:'Camera and graphics',kind:'settings-display',match:s=>/^(Shoulder|Camera|View|Graphics|FXAA edges)/.test(s)},
+ {title:'Sound and accessibility',kind:'settings-audio',match:s=>/^(Sound|Voice dialogue|Readable text)/.test(s)},
+ {title:'Device',kind:'settings-device',match:s=>s==='Device checks'},
+ {title:'',kind:'secondary',match:()=>true}
+]}
+function quickFieldGuide(){
+ const sections=[
+ ['Move and look','Drag the left stick to move. Push farther for speed and release to stop. In survival tap View to change cameras. Pinch the isometric scene with two fingers to zoom, or swipe to look around. Map marks routes and building entrances.'],
+ ['Search and survive','Gold crates and furniture hold real supplies. Stand still while searching. Sneaking is slower but quieter; move or fight to cancel. Pack contains food, water, tools, clothing and first aid. Clean or dress wounds in First aid. Ground lets you drop or collect bundles. Visit the garage for tools and the Orchard for a larger pack.'],
+ ['Defend or escape','Use Sneak, Sprint, Dodge, Strike and Shove on the right. Aim a strike or shove with the stick. When infected plant their feet and lean in, dodge sideways and strike only if there is an opening; sprint away if you need to escape. While sneaking, throw a stone using the camera or stick. Make distance before using a menu.'],
+ ['Keyboard','WASD or arrows move; E interacts; C toggles quiet steps; Shift sprints; F strikes; G shoves; X dodges; T throws a stone; Space calls out; Esc pauses. Q/R turn, V changes view, Z changes shoulder, and +/− zoom.']
+ ]
+ const guide=sections.map(([title,body],i)=>'<details class="settings-guide" '+(i===0?'open':'')+'><summary>'+title+'</summary><p>'+body+'</p></details>').join('')
+ show('settings','<small>Blackwater County · Field guide</small><h2>How to play</h2>'+guide,[['Back to settings',settings]],'',{shell:'settings-shell',groups:[{title:'',kind:'settings-start',match:()=>true}]})
+}
+function settings(){
+ const rows=[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+(third?boom.toFixed(1)+' m':Math.round(isoScale*100)+'%'),()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],[fxaaLabel(),()=>{toggleFXAA();settings()}],['Readable text · '+(readableUI?'on':'off'),()=>{toggleReadableUI();settings()}],[mapUiLanguage==='es'?'Idioma de Map Room · Español':'Map Room language · English',toggleMapLocale],['Survival HUD · '+(compactHudActive()?'Compact':'Standard'),toggleCompactHUD],['Touch controls · '+(lowProfileActive()?'Low profile':'Standard'),toggleLowProfile],['Device checks',deviceChecks],['Quick field guide',quickFieldGuide],['Back',()=>g?pack():menu()]]
+ show('settings','<small>Blackwater County · Preferences</small><h2>Controls &amp; settings</h2><p class="settings-lead">Adjust the field interface, graphics, audio and readability. The quick guide is separate.</p>',rows,'',settingsLayout)
+}
 window.addEventListener('pagehide',()=>{if(g&&!g.free&&!g.dead)save()});
 function scene(title,body,ids,buttons){
  const lines=ids.map(i=>cast[i])

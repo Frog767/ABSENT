@@ -173,6 +173,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 129 | Fixed grid positions keep every attack and dodge stable when Throw stone appears; active stance/pace surface styling gives consistent state feedback | `index.html` low-profile CSS, `src/game-core.js` hud | Actual mobile before/after geometry and stance state | Original native implementation, 1.21 |
 | 130 | Explicit reversible touch-controls preference preserves Standard, defaults low profile only on county touch devices and survives offline reload while retaining legacy/keyboard actions | `src/game-core.js` lowProfileActive, toggleLowProfile, settings | Native setting and action identity; actual mobile Standard restoration and offline preference | Original native implementation, 1.21 |
 
+| 131 | Compact preferences separate survival controls, display, sound/accessibility and device checks while preserving each existing setting handler and direct access | `src/game-core.js` settingsLayout, settings | Native all labels and handlers, actual mobile directly accessible controls | Original native implementation, 1.22 |
+| 132 | Separate expandable field guide organizes movement, survival, combat controls and keyboard references rather than filling the preferences screen | `src/game-core.js` quickFieldGuide | Native all guide sections; actual mobile keyboard summary and Back | Original native implementation, 1.22 |
+| 133 | Responsive settings grid and prominent contextual Back preserve title and paused navigation, existing graphics/control options and offline settings access | `index.html` settings CSS, `src/game-core.js` settings | Native contextual Back, actual mobile landscape and offline navigation | Original native implementation, 1.22 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

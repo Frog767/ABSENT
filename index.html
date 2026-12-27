@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="absent-build" content="1210-1"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ABSENT · Blackwater County</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="absent-build" content="1220-1"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ABSENT · Blackwater County</title>
 <meta name="description" content="ABSENT, an original phone-first survival game in Blackwater County."><meta name="theme-color" content="#09171b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -378,6 +378,24 @@ body.readable .panel p,body.readable .panel small{color:#f2eee2}
 #ui .bar.low-profile .primary{grid-area:3/1/4/4;min-width:0;background:#d5b380de;color:#152527;font-size:13px;white-space:normal;overflow-wrap:anywhere}
 #ui .bar button[data-active=true]{box-shadow:inset 0 0 0 1px #bece9c,0 2px 7px #0004;border-color:#a5c793;background:#314b3cdb}
 @media(max-height:450px){#ui .bar.low-profile{width:174px}}
+
+
+/* Compact preferences: actual settings remain directly accessible; the
+   long controls guide is now a separate, expandable reading surface. */
+#ui.settings{align-items:center;background:#07141766}
+#ui .settings-shell{width:min(620px,100%);padding:13px!important;max-height:100%;border-radius:10px}
+.settings-shell h2{margin:4px 0 7px;font-size:29px}
+.settings-shell .settings-lead{max-width:none;font-size:13px;margin:0 0 8px}
+.settings-shell .choices.grouped{gap:7px}
+.settings-shell .choice-block{padding:7px;border:1px solid #52695f;border-radius:6px;background:#172727ce}
+.settings-shell .choice-block h3{font:600 13px/1.15 Atkinson,Arial,sans-serif;margin:0 0 6px;color:#bdd5c7}
+.settings-shell .choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.settings-shell .choice-grid button{min-height:44px;padding:6px 9px;font:13px/1.2 Atkinson,Arial,sans-serif;border-radius:5px;overflow-wrap:anywhere}
+.settings-shell .settings-start{border-color:transparent;background:transparent;padding:0}
+.settings-shell .settings-guide{padding:9px 11px;margin:7px 0;border:1px solid #61786c;border-radius:6px;background:#192c2b}
+.settings-shell .settings-guide summary{font-weight:600;color:#e4d4b3;min-height:32px}
+.settings-shell .settings-guide p{font:14px/1.42 Atkinson,Arial,sans-serif;margin:5px 0 3px;max-width:none}
+@media(max-height:450px){.settings-shell .choice-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.settings-shell .settings-start .choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 </style></head><body><main aria-label="ABSENT game"><canvas id="world" role="img" aria-label="Visual game world"></canvas><canvas id="fx" aria-hidden="true"></canvas><div id="shade" aria-hidden="true"></div><div id="stick" role="group" aria-label="Movement joystick; use W A S D or arrow keys with a keyboard" hidden><div id="nub" aria-hidden="true"></div></div><div id="ui" class="menu"><section class="brand" aria-live="polite"><h1>ABSENT</h1><p>Loading Blackwater County…</p></section></div></main>
 <script src="vendor/game-libs-v8.js" defer></script>
