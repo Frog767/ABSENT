@@ -88,6 +88,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 63 | Separate static town tree draw range uses the same existing foreground terrain cutaway as county foliage rather than obstructing the player with uncutted canopy | `src/game-core.js` townGrove, backdrop | Actual WebGL porch street scene, landscape and existing combat/camera regression | Original native implementation, 1.02 |
 | 64 | Sandbox orchard rows use leafy tree silhouettes while retaining their exact previous collision layout and original legacy geometry | `src/game-core.js` buildCell | Native exact all-nine-district obstacle comparison and actual mobile Orchard travel/offline | Original native implementation, 1.02 |
 
+| 65 | Optional Red Pine diner entrance door construction tied to an existing watch post, with real scrap/fuse/time accounting and open initial state | `src/game-core.js` securityMenu, redPineDoorState | Native material and elapsed time check, actual mobile construction | Original native implementation, 1.03 |
+| 66 | A fitted entrance is physically operable from both sides, blocks motion and sight when shut, checks occupied threshold/swing, renders actual open and shut geometry | `src/game-core.js` clear, redPineDoorMenu, dinerProps | Native collision/sight/occupancy and actual mobile opening/closing | Original native implementation using previously credited wood surface, 1.03 |
+| 67 | Real infected awareness drives entrance damage and four-impact breach, with no unobserved target knowledge or anonymous pressure hits | `src/game-core.js` redPineDoorBreach, infected | Native unalerted/same-side rejection, real infected breach; actual mobile observed damage | Original native implementation, 1.03 |
+| 68 | Safe interior finite material repairs and restoration of a broken entrance, independent saved wear and closure, legacy isolation | `src/game-core.js` redPineDoorWrite, redPineDoorMenu | Native elapsed time, ownership, full restoration and persistence; actual mobile repair and offline reload | Original native implementation, 1.03 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

@@ -740,3 +740,10 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Replace angular central town trees with grounded textured foliage; retain deterministic layout.
 - [x] Separate town tree draw range uses existing foreground cutaway and reduces visible occlusion.
 - [x] Sandbox orchard rows use broadleaf cutouts at original solid footprints.
+
+
+### 1.03 Red Pine Door
+- [x] Optional physical diner door built with finite scrap, fuse and time.
+- [x] Open/close from both sides; collision, line of sight and occupied threshold.
+- [x] Alerted observed-target infected can batter and destroy the door.
+- [x] Interior repair/rebuild requires materials and quiet; doors persist across reload.

@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1020-1'
+const ABSENT_BUILD_ID='1030-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1360,7 +1360,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.02 · TOWN CANOPY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.03 · RED PINE DOOR<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1651,6 +1651,7 @@ if(g?.free?.cellarSession&&(Math.abs(x+2432)>3.55||Math.abs(z-2432)>3.55))return
 if(x< -17&&x> -27&&firSolid(x,z))return false
 if(Math.max(Math.abs(x),Math.abs(z))>2500)return false
 if(g?.free?.garageShutter?.closed&&Math.abs(x-8)<1.19&&Math.abs(z-11.19)<.28)return false
+if(isCountySandbox()&&redPineDoorState()?.closed&&Math.abs(x+8)<1.12&&Math.abs(z+5.07)<.28)return false
  let tile=cells.get(Math.round(x/64)+','+Math.round(z/64))
  if(tile&&tileBlocked(tile,x,z))return false
 if((x>20.98&&x<24.04&&z> -11.96&&z< -2.9)||(x>15.73&&x<20.3&&z>5.26&&z<6.99)||(Math.abs(x-26)<1&&Math.abs(z-5.87)<.75))return false
@@ -4164,7 +4165,7 @@ function infected(f,dt){
   }
   f.react-=dt;return
  }
- if(!f.wind&&!f.charge&&(firBreach(f,dt)||countyDoorBreach(f,dt)))return
+ if(!f.wind&&!f.charge&&(firBreach(f,dt)||countyDoorBreach(f,dt)||redPineDoorBreach(f,dt)))return
  if(f.wind>0){
   f.wind=Math.max(0,f.wind-dt)
   if(!f.wind)f.charge=.19
@@ -5749,6 +5750,7 @@ function fieldVerb(){
  const spot=firFocus();if(spot)return spot.label
  const h=firInside(g.p);if(h)return claimed(h)?'Safehouse':'House'
  const contact=countyContactNear();if(contact)return 'Talk to '+contact.def.name
+ if(redPineDoorNear())return 'Diner door'
  const door=countyDoorFocus();if(door)return 'Door'
  const room=countyRoomFocus();if(room)return 'Search '+room.r.fixtures[room.n][0].toLowerCase()
  if(countyRoomInterior())return 'Shelter'
@@ -5767,6 +5769,7 @@ function fieldAction(){
  if(spot)return spot.slot?firEntry(spot):startSearch(8+spot.h.id*5+spot.i)
  const h=firInside(g.p);if(h)return houseMenu(h)
  const contact=countyContactNear();if(contact)return countyContactTalk()
+ if(redPineDoorNear())return redPineDoorMenu()
  const door=countyDoorFocus();if(door)return countyDoorMenu(door)
  const room=countyRoomFocus();if(room)return startSearch(room.id)
  const shelter=countyRoomInterior();if(shelter)return countyRoomMenu(shelter)
@@ -6892,6 +6895,72 @@ function securityForecast(){
  const next=(Math.floor((b.minutes-1320)/1440)+1)*1440+1320,p=securityNightProjection(b,next),sec=b.security
  show('rounds','<small>Red Pine · Planning</small><h2>Next perimeter check</h2><p>Day '+p.day+' · '+clockLabel(next)+' · '+Math.ceil(next-b.minutes)+' min away</p><p>Base pressure · 1<br>Heavy rain · +'+p.rain+'<br>Completed watch · −'+p.guard+'<br>Cleared refuse · −'+p.tidy+'</p><p>Projected pressure · '+p.pressure+'<br>Fence absorbs · '+p.absorbed+'<br>Perimeter wear · '+p.loss+'<br>Perimeter condition · '+sec.condition+'/3 → '+p.condition+'/3'+(p.fence==null?'':'<br>Fence condition · '+sec.fence.condition+'/2 → '+p.fence+'/2')+'</p><p>Conditional on current installed projects and completed tasks. Tomorrow’s breakfast, assignments and maintenance are not assumed complete. The forecast spends nothing and does not advance the clock.</p>',[['Back',securityMenu]])
 }
+const redPineDoorPoint=[-8,-5.07],redPineDoorMax=4
+function redPineDoorState(b=g?.free){
+ const d=b?.security?.door;if(!d||!isCountySandbox())return null
+ const wear=Math.max(0,Math.min(redPineDoorMax,Math.floor(Number(d.wear)||0)))
+ return {wear,closed:!!d.closed&&wear<redPineDoorMax,broken:wear>=redPineDoorMax}
+}
+function redPineDoorNear(p=g?.p){
+ if(!p||!redPineDoorState()||g.free.cellarSession)return false
+ return Math.abs(p[0]+8)<1.45&&Math.abs(p[1]+5.07)<1.58
+}
+function redPineDoorOccupied(close=true){
+ const [x,z]=redPineDoorPoint
+ // Check the entire threshold as well as the inward swing arc before
+ // moving the door. Living bodies cannot be enclosed in the jamb.
+ return [g,...(g.foes||[])].some(o=>o?.hp&&(Math.abs(o.p[0]-x)<1.14&&Math.abs(o.p[1]-z)<.54||!close&&Math.abs(o.p[0]-(x-.75))<.50&&Math.abs(o.p[1]-(z-.73))<1.0))
+}
+function redPineDoorNoise(radius){
+ fx('rustle')
+ const p=redPineDoorPoint
+ for(const f of g.foes||[])if(f.hp&&dist(f.p,p)<radius){
+  f.sound=[p[0],p[1]+Math.sign(f.p[1]-p[1])*.62];f.way=null
+ }
+}
+function redPineDoorWrite(closed,wear){
+ const d=g.free.security.door
+ d.wear=Math.max(0,Math.min(redPineDoorMax,wear));d.closed=!!closed&&d.wear<redPineDoorMax
+}
+function redPineDoorMenu(){
+ if(!redPineDoorNear())return play()
+ const owner=g,d=g.free.security.door,state=redPineDoorState(),inside=g.p[1]<redPineDoorPoint[1]-.52
+ const current=()=>g===owner&&g.free.security?.door===d&&redPineDoorNear()
+ const workSafe=()=>current()&&g.p[1]<redPineDoorPoint[1]-.52&&shelterQuiet()&&!redPineDoorOccupied()&&!redPineDoorOccupied(false)
+ const rows=[['Step away',play]]
+ if(!state.broken){
+  const close=!state.closed,occupied=redPineDoorOccupied(close)
+  rows.push([occupied?(close?'Step clear to close':'Step clear to open'):close?'Close diner door':'Open diner door',!occupied?()=>{
+   const next=redPineDoorState()
+   if(!current()||next.broken||next.closed===close||redPineDoorOccupied(close))return redPineDoorMenu()
+   redPineDoorWrite(close,next.wear);uiClip('door-creak','mp3');redPineDoorNoise(close?4:3);fieldLog('Red Pine · '+(close?'Closed':'Opened')+' the diner door.');save();play()
+  }:null])
+ }
+ if(inside&&state.wear>0){
+  const cost=state.broken?2:1,mins=state.broken?30:15,restore=state.broken
+  rows.push([(restore?'Restore diner door':'Repair diner door')+' · '+cost+' scrap · '+mins+' min',workSafe()&&g.scrap>=cost?()=>{
+   const next=redPineDoorState()
+   if(!workSafe()||!next.wear||next.broken!==restore||g.scrap<cost)return redPineDoorMenu()
+   g.scrap-=cost;advanceField(mins);redPineDoorWrite(restore?false:next.closed,0);redPineDoorNoise(12);fieldLog('Red Pine · '+(restore?'Restored':'Repaired')+' the diner door.');save();play()
+  }:null])
+ }
+ if(inside&&nearby()===0)rows.push(['Diner',diner])
+ const status=state.broken?'Broken · entrance open':(state.closed?'Shut':'Open')+' · '+(redPineDoorMax-state.wear)+'/'+redPineDoorMax+' impacts remaining'
+ show('house','<small>Red Pine · Entrance</small><h2>Diner door</h2><p>'+status+'</p><p>Opening or closing makes a little noise. A closed door breaks line of sight and blocks bodies, but infected who observed a survivor can damage it. Work from inside when the threshold is clear and the area quiet.</p>',rows)
+}
+function redPineDoorBreach(f,dt){
+ const d=redPineDoorState(),[x,z]=redPineDoorPoint
+ if(!d?.closed||g.free.cellarSession||!f.hp||!f.alert||!f.seen||Math.abs(f.p[0]-x)>1.04||Math.abs(f.p[1]-z)>1.33||((f.seen[1]-z)*(f.p[1]-z)>0&&dist(f.seen,[x,z])>1.1)){
+  delete f.dinerPound;return false
+ }
+ f.angle=Math.atan2(f.p[0]-x,f.p[1]-z);f.dinerPound=(f.dinerPound||0)+dt;f.uncoil=Math.max(0,1-Math.abs(.7-f.dinerPound)*4)
+ if(f.dinerPound>=.85){
+  f.dinerPound=0;fx('impact',f);const wear=d.wear+1;redPineDoorWrite(wear<redPineDoorMax,wear)
+  if(wear>=redPineDoorMax){f.way=null;f.seen=[x,z+Math.sign(z-f.p[1])*1.1];f.checking=false;fieldLog('Red Pine · The diner door gave way.')}
+  save()
+ }
+ return true
+}
 function securityAccess(){return nearby()===0&&shelterQuiet()}
 function securityMenu(){
  const b=g.free,sec=b.security,rows=[['Back to diner',diner]]
@@ -6914,12 +6983,17 @@ function securityMenu(){
    if(!securityAccess()||g.scrap<1||sec.fence.condition>=2)return securityMenu()
    g.scrap--;advanceField(15);sec.fence.condition=Math.min(2,sec.fence.condition+1);save();securityMenu()
   }:null])
+  if(isCountySandbox()&&!sec.door)rows.push(['Fit diner door · 2 scrap + 1 fuse · 35 min',access&&g.scrap>=2&&g.parts>0?()=>{
+   if(!securityAccess()||sec.door||g.scrap<2||g.parts<1)return securityMenu()
+   g.scrap-=2;g.parts--;advanceField(35);sec.door={closed:false,wear:0};fieldLog('Fitted the diner entrance door. It is open.');save();securityMenu()
+  }:null])
+  else if(isCountySandbox()&&sec.door){const door=redPineDoorState();rows.push(['Diner door · '+(door.broken?'broken':door.closed?'shut':'open')+' · '+(redPineDoorMax-door.wear)+'/'+redPineDoorMax,redPineDoorNear()?redPineDoorMenu:null])}
   if(toolInPack('workHammer'))rows.push(['Work hammer perimeter repair · 1 scrap · 5 min',access&&sec.condition<3&&g.scrap?()=>{
    const tool=toolInPack('workHammer');if(!securityAccess()||!tool||g.scrap<1||sec.condition>=3)return securityMenu()
    g.scrap--;tool.left--;advanceField(5);sec.condition=Math.min(3,sec.condition+1);save();securityMenu()
   }:null])
  }
- show('rounds','<small>Red Pine · Safety</small><h2>Perimeter watch</h2><p>'+securityStatus(b)+(sec?.report?'<br>'+sec.report:'')+'</p><p>A maintained watch post keeps newly arriving patrols farther from the diner. It never stops infected walking inside. At 22:00 weather and pressure wear it down; a fed resident assigned to the watch counters one level of wear and repairs with spare shared scrap at breakfast.</p><p>Pack '+g.scrap+' scrap · Locker '+b.store.scrap+' scrap</p>',rows)
+ show('rounds','<small>Red Pine · Safety</small><h2>Perimeter watch</h2><p>'+securityStatus(b)+(sec?.report?'<br>'+sec.report:'')+'</p><p>A maintained watch post keeps newly arriving patrols farther from the diner. The post itself does not block entry; a fitted door does. At 22:00 weather and pressure wear it down; a fed resident assigned to the watch counters one level of wear and repairs with spare shared scrap at breakfast.</p><p>Pack '+g.scrap+' scrap · Locker '+b.store.scrap+' scrap</p>',rows)
 }
 function securityInspect(){
  if(!securityAccess()||!g.free.security)return securityMenu()
@@ -7124,6 +7198,20 @@ function dinerProps(){
  }
  if(b.mech?.safetyCanister)garageProp('korean_fire_extinguisher_01',-10.25,-4.65,.14,.58,0)
  if(b.security?.fence)garageFitted('modular_chainlink_fence',-9.7,-4.53,.14,1.08,.08,1.15,0)
+ const door=redPineDoorState()
+ if(door){
+  const x=-8,z=-5.07
+  for(const side of [-1,1])box(x+side*.96,z,.22,.12,.18,2.03,0x473c31,MAT.weatheredTimber)
+  if(door.broken){for(let side of [-1,1])box(x+side*.83,z,.23,.23,.10,.58,0x67503b,MAT.weatheredTimber)}
+  else{
+   const a=door.closed?x:x-.91,c=door.closed?z:z-.91
+   const W=door.closed?1.84:.10,L=door.closed?.10:1.84
+   box(a,c,.24,W,L,1.95,0x655441,MAT.weatheredTimber)
+   for(let i=0;i<3;i++)box(a,c,.47+i*.63,W+.035,L+.035,.09,0x343b36,MAT.rustShutter)
+   box(door.closed?a+.68:a+.07,door.closed?c-.07:c-.68,1.14,.14,.12,.12,0x9a9d87)
+   for(let i=0;i<door.wear;i++)box(door.closed?a-.48+i*.33:a+.061,door.closed?c+.062:c-.48+i*.33,.61+i*.18,door.closed?.09:.015,door.closed?.015:.09,.38,0x392f29)
+  }
+ }
  if(toolInPack('workHammer')&&dist(g.p,[-8,-8])<4)garageProp('cross_pein_hammer',-6.50,-9.91,1.25,.31,.3)
  if(b.mech?.installed){
   // Fixed decorative footprints against the existing west counter/wall.
