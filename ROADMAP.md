@@ -624,3 +624,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Learn scavenging via real unique completed searches; no repeat/cancellation reward.
 - [x] Learn gardening through finite actual produce harvesting.
 - [x] Preserve legacy skill behavior and separate successor experience.
+
+### 0.84 Field Dashboard
+- [x] Replace long Diner / pack action lists with actual section-based navigation.
+- [x] Direct pictured carried stock and actual equipment-slot view.
+- [x] Fixed action dock and bounded body in portrait and landscape.
+- [x] Preserve existing action indices, inventory ledger, contextual use and save compatibility.

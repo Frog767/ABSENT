@@ -1231,9 +1231,34 @@ function ensureNotebook(back){
  return false
 }
 function choiceButton(b,i){return '<button '+(b[1]?'':'disabled')+' class="'+(!i&&b[1]?'primary':'')+'" data-i="'+i+'">'+b[0]+'</button>'}
+let panelOwner=null
+const panelTabs={}
+function currentPanelTab(layout){return Math.max(0,Math.min(layout.groups.length-1,panelTabs[layout.shell]||0))}
+function selectPanelTab(button){
+ const shell=button.closest('.tabbed-shell'),index=Number(button.dataset.tab)
+ if(!shell||!Number.isInteger(index))return
+ panelTabs[shell.dataset.panelKey]=index
+ for(const tab of shell.querySelectorAll('[data-tab]')){const selected=Number(tab.dataset.tab)===index;tab.setAttribute('aria-selected',selected?'true':'false');tab.tabIndex=selected?0:-1}
+ for(const panel of shell.querySelectorAll('[data-tab-panel]'))panel.hidden=Number(panel.dataset.tabPanel)!==index
+ const body=shell.querySelector('.tab-body');if(body)body.scrollTop=0
+}
 function choiceMarkup(buttons,layout){
  const button=choiceButton
  if(!layout)return buttons.map(button).join('')
+ if(layout.tabs){
+  const used=new Set(),dock=[],panels=[],tabs=[],selected=currentPanelTab(layout)
+  for(const [n,group] of layout.groups.entries()){
+   const ids=buttons.map((b,i)=>group.match(b[0],i)&&!used.has(i)?i:-1).filter(i=>i>=0)
+   ids.forEach(i=>used.add(i))
+   const markup=ids.map(i=>button(buttons[i],i)).join('')
+   if(group.dock){dock.push(markup);continue}
+   tabs.push('<button type="button" id="'+layout.shell+'-tab-'+n+'" role="tab" data-tab="'+n+'" aria-controls="'+layout.shell+'-panel-'+n+'" aria-selected="'+(n===selected)+'" tabindex="'+(n===selected?'0':'-1')+'">'+group.title+'</button>')
+   panels.push('<div id="'+layout.shell+'-panel-'+n+'" role="tabpanel" aria-labelledby="'+layout.shell+'-tab-'+n+'" data-tab-panel="'+n+'" class="tab-panel choice-block '+group.kind+'" '+(n===selected?'':'hidden')+'>'+(group.note?'<p class="tab-note">'+group.note+'</p>':'')+'<div class="choice-grid">'+(markup||'<p class="tab-empty">Nothing here yet.</p>')+'</div></div>')
+  }
+  const other=buttons.map((b,i)=>used.has(i)?'':button(b,i)).join('')
+  if(other)dock.push(other)
+  return '<div class="section-tabs" role="tablist" aria-label="Sections">'+tabs.join('')+'</div><div class="tab-body">'+panels.join('')+'</div><div class="action-dock">'+dock.join('')+'</div>'
+ }
  const used=new Set(),blocks=[]
  for(const group of layout.groups){
   const ids=buttons.map((b,i)=>group.match(b[0],i)&&!used.has(i)?i:-1).filter(i=>i>=0)
@@ -1249,16 +1274,19 @@ const menuLayout={shell:'menu-shell',groups:[
  {title:'Play',kind:'play-block',match:s=>s==='New county sandbox'||s==='New survival'||s==='New story'||s==='Street drills'},
  {title:'Settings & saves',kind:'secondary',match:()=>true}
 ]}
-const baseLayout={shell:'base-shell',groups:[
- {title:'Home & supplies',kind:'quick-block',match:s=>/^(Step away|Search pantry|Shared locker|Community ·|Sleep|Eat and drink before sleeping|Too dangerous to sleep)/.test(s)},
- {title:'Daily routines',kind:'near-block',match:s=>/^(Give June|Morning runs|Kitchen garden|Set alarm|Shared table|Water station|Open pack)/.test(s)},
- {title:'Build & maintain',kind:'near-block',match:s=>/^(Fit rain filter|Porch light|Workbench|Workshop power|Perimeter|Refuse station|Powered kitchen)/.test(s)},
- {title:'Community records',kind:'secondary',match:()=>true}
+const baseLayout={shell:'base-shell',tabs:true,groups:[
+ {title:'Supplies',kind:'supplies-tab',match:s=>/^(Search pantry|Shared locker|Water station|Kitchen garden|Shared table)/.test(s)},
+ {title:'People',kind:'people-tab',match:s=>/^(Give June|Morning runs|Community ·|Community noticeboard|Community objectives)/.test(s)},
+ {title:'Upgrades',kind:'upgrades-tab',match:s=>/^(Fit rain filter|Porch light|Workbench|Workshop power|Perimeter|Refuse station|Powered kitchen)/.test(s)},
+ {title:'Rest',kind:'rest-tab',match:s=>/^(Sleep|Eat and drink before sleeping|Too dangerous to sleep|Set alarm)/.test(s)},
+ {dock:true,match:()=>true}
 ]}
-const packLayout={shell:'pack-shell',groups:[
- {title:'Quick actions',kind:'quick-block',match:s=>/^(Resume|Inventory|Eat|Drink|First aid)/.test(s)},
- {title:'Nearby & equipment',kind:'near-block',match:s=>/^(Ground|Cellar ladder|Safehouse|House|Use |Equip |Quick |Swap |Belt |Call out)/.test(s)},
- {title:'Journal & options',kind:'secondary',match:()=>true}
+const packLayout={shell:'pack-shell',tabs:true,groups:[
+ {title:'Items',kind:'items-tab',match:s=>/^(Inventory|Eat$|Drink$|Ground)/.test(s)||s.includes('class="pack-item')},
+ {title:'Equipment',kind:'equipment-tab',match:s=>/^(Quick |Swap |Belt |Equip |Use )/.test(s)||s.includes('class="pack-slot')},
+ {title:'Condition',kind:'condition-tab',match:s=>/^(First aid|Field nutrition)/.test(s)},
+ {title:'More',kind:'more-tab',match:s=>!/^(Resume)$/.test(s)},
+ {dock:true,match:()=>true}
 ]}
 function gearLayout(groupCount,searching=false){return {shell:'gear-shell',groups:[
  {title:'',kind:'gear-top',match:(s,i)=>i<2||i===3},
@@ -1266,13 +1294,20 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+'">'+html+'<div class="choices'+(layout?' grouped':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.83 · SURVIVOR BACKGROUNDS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.84 · FIELD DASHBOARD<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
  e.preventDefault();audio();actions[id]();hud()
 }
-ui.onclick=e=>{let i=e.target.closest('button')?.dataset.i;if(mode==='play'&&e.detail&&[1,2,5,6,7,8,9].includes(+i))return;if(i!==undefined){audio();note(332,.1,.03);actions[+i]?.()}}
+ui.addEventListener?.('keydown',e=>{
+ const tab=e.target.closest?.('[data-tab]')
+ if(!tab||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
+ const tabs=[...tab.closest('[role=tablist]').querySelectorAll('[data-tab]')],i=tabs.indexOf(tab)
+ if(i<0)return
+ e.preventDefault();const next=tabs[e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];selectPanelTab(next);next.focus()
+})
+ui.onclick=e=>{const tab=e.target.closest('[data-tab]');if(tab){selectPanelTab(tab);return}let i=e.target.closest('button')?.dataset.i;if(mode==='play'&&e.detail&&[1,2,5,6,7,8,9].includes(+i))return;if(i!==undefined){audio();note(332,.1,.03);actions[+i]?.()}}
 function menu(){
  bundleDrops.clear()
  if(g?.free?.overhead&&!manualView)third=true
@@ -1507,7 +1542,7 @@ function map(){if(g.free?.cellarSession)return cellarMenu();if(g.drill)return pa
  }]):[]),...points.map(([x,z,n],i)=>[(i===goal()?'◆ ':'')+n+' · '+Math.round(dist(g.p,[x,z]))+' m',()=>{g.pin=null;if(g.free)delete g.free.bearing;play();route(x,z+(i<4?1:0));notice('Follow the dotted line to '+n)}]),['Return',play]])
 }
 
-function pack(){if(g.free)return fieldPack();if(g.drill)return show('pack','<h2>Street drills</h2>',[['Resume',play],['Restart',()=>training(g.drill)],['Controls & settings',settings],['Title',menu]]);show('pack','<small>'+g.name+' · '+(g.hard?'Survival':'Story')+'</small><h2>'+objective()+'</h2><p>Health '+g.hp+'/3 · Dressings '+g.kits+' · Fuses '+g.parts+'<br>Diner power '+(g.camp||(g.power?'on':'off'))+' · '+(g.legacy?'Carrying the previous shift’s pack':'June is '+(g.trust>0?'close to you':g.trust<0?'guarded':'uncertain'))+'</p>',[['Resume',play],['Use dressing',g.hp<3&&g.kits?()=>{g.hp++;g.kits--;play()}:null],['Review choices',review],['Controls & settings',settings],['Provisions & call',supplies],['County map',county],['Save and exit',()=>{save();menu()}]])}
+function pack(){if(g.free){panelTabs['pack-shell']=0;return fieldPack()}if(g.drill)return show('pack','<h2>Street drills</h2>',[['Resume',play],['Restart',()=>training(g.drill)],['Controls & settings',settings],['Title',menu]]);show('pack','<small>'+g.name+' · '+(g.hard?'Survival':'Story')+'</small><h2>'+objective()+'</h2><p>Health '+g.hp+'/3 · Dressings '+g.kits+' · Fuses '+g.parts+'<br>Diner power '+(g.camp||(g.power?'on':'off'))+' · '+(g.legacy?'Carrying the previous shift’s pack':'June is '+(g.trust>0?'close to you':g.trust<0?'guarded':'uncertain'))+'</p>',[['Resume',play],['Use dressing',g.hp<3&&g.kits?()=>{g.hp++;g.kits--;play()}:null],['Review choices',review],['Controls & settings',settings],['Provisions & call',supplies],['County map',county],['Save and exit',()=>{save();menu()}]])}
 function review(){talk('Discovered consequences','What carried over',g.events.join('<br><br>')||'No connections discovered yet.',[['Back to pack',pack]])}
 function interact(){if(g.free)return fieldAction();if(g.escape)return call();if(g.drill)return training(g.drill);if(atBox())return searchBox();if(canTalk())return trade();if(dist(g.p,[0,0])>38)return county();g.pin=null;let i=nearby()
 if(i===0&&g.stage===4&&g.camp)return beginNight()
@@ -4482,10 +4517,10 @@ function loadUnits(){return g.food+g.water+g.kits+g.parts+2*g.scrap+(g.free?.kit
 function meter(name,level,label,low){
  return '<span class="'+(low?'low':'')+'">'+name+'<b>'+label+'</b><i><em style="width:'+Math.round(level)+'%"></em></i></span>'
 }
-function fieldSummary(){
+function fieldSummary(pockets=true){
  const meters=meter('Health',g.hp*100/3,g.hp+'/3',g.hp<3)+meter('Hunger',g.hunger,Math.floor(g.hunger)+'%',g.hunger>70)+meter('Thirst',g.thirst,Math.floor(g.thirst)+'%',g.thirst>70)+meter('Fatigue',g.free.fatigue||0,Math.floor(g.free.fatigue||0)+'%',g.free.fatigue>=70)+meter('Wetness',clothingWetness(),Math.round(clothingWetness())+'%',clothingWetness()>=60)
  const items=Object.entries(goods).map(([k,name])=>'<div><b>'+(ABSENTUI.filled[k]?'<svg viewBox="0 0 512 512" aria-hidden="true" fill="currentColor">'+ABSENTUI.filled[k]+'</svg>':'')+g[k]+'</b>'+name+'</div>').join('')
- return '<div class="statuses">'+meters+'</div><small>Load '+loadUnits()+' / '+kitCapacity()+(heavy()?' · Heavy':'')+'</small><div class="pockets">'+items+'</div>'
+ return '<div class="statuses">'+meters+'</div><small>Load '+loadUnits()+' / '+kitCapacity()+(heavy()?' · Heavy':'')+'</small>'+(pockets?'<div class="pockets">'+items+'</div>':'')
 }
 function heavy(){return loadUnits()>kitCapacity()}
 function inventory(bag){
@@ -4809,7 +4844,7 @@ function houseMenu(h){
    }]])
  }])
  if(h.id===1)buttons.push(['Inspect cellar hatch',!underPressure()&&shelterQuiet()?()=>enterCellar(h):null])
- buttons.push(['Open pack',fieldPack],['Journal',fieldNotes]);if(home)buttons.push(['Bedside clock · '+time(),risk?null:()=>alarm(h)])
+ buttons.push(['Open pack',()=>{panelTabs['pack-shell']=0;fieldPack()}],['Journal',fieldNotes]);if(home)buttons.push(['Bedside clock · '+time(),risk?null:()=>alarm(h)])
  show('pack','<small>'+(home?'Safehouse':'Fir Street')+' · '+time()+'</small><h2>'+h.name+'</h2>'+firPlan(h)+'<p>Door '+state('door')+' · Window '+state('window')+'</p><p>Search furniture to store supplies. You can shift the table and dresser. Moving them makes noise.</p>',buttons)
 }
 function firTransfer(h,i,from,to,k,back){
@@ -5246,14 +5281,24 @@ function fieldSkillsMenu(){
  const lines=Object.entries(availableSkills()).map(([key,name])=>'<p><strong>'+name+' · '+skillRank(key)+'</strong><br>'+skillCount(key)+' recorded tasks · '+(isCountySandbox()&&career()[1]===key?'Background familiarity · ':'')+(skillExperience(key)>=12?'20% time saving':skillExperience(key)>=5?'10% time saving':'No time saving yet')+'</p>').join('')
  show('pack','<small>Survivor · Practice</small><h2>Learn by doing</h2><p>'+(isCountySandbox()?'Background: '+career()[0]+'. Successful searches of distinct containers and actual garden harvests now build experience as well. ':'')+'Record successful workbench projects, fish catches and fish preparation. Five tasks improve familiarity; twelve improve technique. Whole-minute time savings are rounded down. Costs, outputs, stock, injuries and safety checks remain unchanged.</p>'+lines,[['Back to pack',fieldPack]])
 }
+function packItemRows(){
+ const k=g.free.kit
+ const stacks=Object.keys(stackGroups).filter(key=>g[key]>0).map(key=>['<span class="pack-item">'+(itemThumbnail(key)||(ABSENTUI.filled[key]?'<svg viewBox="0 0 512 512" aria-hidden="true" fill="currentColor">'+ABSENTUI.filled[key]+'</svg>':''))+'<strong>'+goods[key]+'</strong><small>'+g[key]+' carried</small></span>',()=>stackMenu(key,'All')])
+ const gear=orderedPack().map(id=>{const o=k.items[id],p=patterns[o.type],slot=slots11.find(a=>k.slots[a]===id);return ['<span class="pack-item">'+(itemThumbnail(o.type)||itemIcon(o.type))+'<strong>'+p[0]+'</strong><small>'+(slot||'In pack')+' · '+kitHint(o)+'</small></span>',()=>itemMenu(id,'All')]})
+ return [...stacks,...gear]
+}
+function packSlotRows(){
+ const k=g.free.kit
+ return slots11.map(slot=>{const id=k.slots[slot],o=k.items[id];return ['<span class="pack-slot">'+(o?itemThumbnail(o.type)||itemIcon(o.type):'<span class="empty-slot" aria-hidden="true">—</span>')+'<small>'+slot+'</small><strong>'+kitLabel(slot)+'</strong></span>',o?()=>itemMenu(id,'Worn'):null]})
+}
 function fieldPack(){
  const b=g.free,h=firInside(g.p),loc=pileNear(),state=kitStatus()
- show('pack','<div class="pack-heading"><small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>Survivor pack</h2><span>'+kitLabel('Back')+'</span></div>'+fieldSummary()+'<details class="pack-context"><summary>Equipment & condition</summary><p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+(conditionName()?'<br>'+conditionName()+' · Slower movement · Maximum stamina '+needLimits().cap+' / 100. Eat and drink to recover.':'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(rawBottles().length?'<br>Untreated water · '+rawBottles().length:'')+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.len||b.lenLeft?'<br>'+residentStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p></details>',[
+ show('pack','<div class="pack-heading"><small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>Survivor pack</h2><span>'+kitLabel('Back')+'</span></div>'+fieldSummary(false)+'<details class="pack-context"><summary>Equipment & condition</summary><p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+(conditionName()?'<br>'+conditionName()+' · Slower movement · Maximum stamina '+needLimits().cap+' / 100. Eat and drink to recover.':'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(rawBottles().length?'<br>Untreated water · '+rawBottles().length:'')+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.len||b.lenLeft?'<br>'+residentStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p></details>',[
  ['Resume',play],...(b.cellarSession?[['Cellar ladder',cellarMenu]]:[]),['Inventory',openGear],[loc?'Ground · Pick up':'Ground · Drop',groundView],...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>{g.food--;trackIntake('tin');g.hunger=Math.max(0,g.hunger-65);play()}:null],
  ['Drink',g.water&&g.thirst>=1?()=>{g.water--;trackIntake('water');g.thirst=Math.max(0,g.thirst-65);play()}:null],
  ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],
  ['Call out',()=>{play();call()}],['Journal',fieldNotes],
- ['Field nutrition and weather',nutritionMenu],['Field skills',fieldSkillsMenu],['Controls & settings',settings],['Save and exit',()=>{save();menu()}]],'',packLayout)
+ ['Field nutrition and weather',nutritionMenu],['Field skills',fieldSkillsMenu],['Controls & settings',settings],['Save and exit',()=>{save();menu()}],...packItemRows(),...packSlotRows()],'',packLayout)
 }
 function transfer(from,to,key,back){
  if(from[key]>0){from[key]--;to[key]=(to[key]||0)+1;save()}
@@ -6258,6 +6303,7 @@ function objectiveBoard(){
  show('journal','<small>Red Pine · Optional direction</small><h2>Community objectives</h2><p>Record real milestones you have accomplished. Nothing grants free supplies or controls the story.</p><div class="ob-summary"><span><b>'+progress.completed+'</b>Recorded</span><span><b>'+progress.ready+'</b>Ready</span><span><b>'+progress.open+'</b>Open</span></div>',rows,list)
 }
 function diner(){
+ if(mode==='play')panelTabs['base-shell']=0
  const b=g.free,s=b.store
  const line=b.trip?runStatus(b):b.note||'“I can make a supply run if you spare a meal or a bottle. I’ll bring back what we need.”'
  const ready=!b.trip&&b.lastRun!==dayNumber()
@@ -6265,7 +6311,7 @@ function diner(){
  const canRest=safeRest&&canAffordRest(480)
  const people=1+Number(!!b.len&&!b.len.arrives)+Number(!!b.dee&&!b.dee.arrives),perimeter=b.security?.condition
  const cards='<div class="base-summary"><div><small>Residents</small><strong>'+people+'</strong></div><div><small>Meals</small><strong>'+s.food+'</strong></div><div><small>Water</small><strong>'+s.water+'</strong></div><div><small>Perimeter</small><strong>'+(Number.isFinite(perimeter)?perimeter+'/3':'—')+'</strong></div></div>'
- show('diner','<small>Day '+dayNumber()+' · '+time()+' / Red Pine</small><h2>The diner</h2>'+cards+'<p>'+line+'</p><p>Locker · '+inventory(s)+(b.filter?'<br>Rain filter · '+filterStatus(b)+' · Rain at 18:00.':'')+'</p>',[
+ show('diner','<small>Day '+dayNumber()+' · '+time()+' / Red Pine</small><h2>The diner</h2>'+cards+'<details class="base-context"><summary>Diner status · '+(b.trip?'Supply run underway':ready?'June available':'June resting')+'</summary><p>'+line+'</p><p>Locker · '+inventory(s)+(b.filter?'<br>Rain filter · '+filterStatus(b)+' · Rain at 18:00.':'')+'</p></details>',[
  ['Step away',play],['Search pantry',()=>rummage(0)],['Shared locker',locker],
  ...(ready?[['Give June a meal',g.food?()=>juneRun('food'):null],['Give June water',g.water?()=>juneRun('water'):null]]:[]),
  ...(!b.filter?[['Fit rain filter · 2 scrap + 1 fuse',g.scrap>=2&&g.parts?()=>{

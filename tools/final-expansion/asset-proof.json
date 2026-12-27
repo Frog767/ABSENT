@@ -197,9 +197,9 @@
   "integrity": {
     "method": "native and forced Noble fallback, exact SHA-256 of actual release files; deliberate corruption rejected",
     "files": {
-      "index.html": "6226b38f6accab86e3f50fb253ef6c7d232b55ca6ab274ed13648f47a0733d81",
-      "sw.js": "94c50329529998370eb59953b8d1b05eedd7d3454e6e4b54997a8f425125698a",
-      "vendor/game-core-v1.js": "0ceee1e9e55be4f3b70b2ef493d4d1f95ae9f6ea215403ca3c7555b04db52185",
+      "index.html": "8266ba5d8db9a6af6a8b4fc779b83f68d89671368533f0e2f90ddbd9c37fe2f8",
+      "sw.js": "66c636b8c559129653ed7def388a6abdf8b96029a8e071ff2221f1cadadd2c4b",
+      "vendor/game-core-v1.js": "a14fa67300efa9beecbb11f6bef701b8f48debc55cd4175f2f0a5a45d7aa0ac4",
       "vendor/recovery-v1.js": "2e7fcfa6bab1f10877fbb199d3ac02eec335bbed764745280e1340425a239ea3",
       "vendor/annex-draft-loop.wav": "f0817e6f5e37fc1233d58de175d028b75d447039995d722b3b054f75bb21954c",
       "vendor/poly-surfaces-v1.png": "460b36aa033bdd674c2499484738fe99c4b0ca75f2fca2ee74d201001bbab342"

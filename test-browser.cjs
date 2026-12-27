@@ -23,7 +23,17 @@ const server=http.createServer((req,res)=>{
   p.on('pageerror',e=>{errors.push(e.message);console.error('pageerror',e.message)});
   const url='http://127.0.0.1:'+server.address().port+'/ABSENT/';
   const button=label=>p.getByRole('button',{name:label});
-  const tap=async(label)=>{await button(label).tap({timeout:15000});};
+  const tap=async(label)=>{
+    const target=button(label);
+    if(!await target.count()){
+      const hidden=p.getByRole('button',{name:label,includeHidden:true});
+      if(await hidden.count()){
+        const index=await hidden.first().evaluate(e=>e.closest('[data-tab-panel]')?.dataset.tabPanel);
+        if(index!=null)await p.locator('[data-tab="'+index+'"]').tap({timeout:15000});
+      }
+    }
+    await target.tap({timeout:15000});
+  };
   const state=()=>p.evaluate(()=>({mode,position:g?.p?.slice(),quiet:g?.quiet,stick:{id:stick.id,x:stick.x,y:stick.y},third,food:g?.food,breakfast:g?.free?.rations?.enabled,stamina:g?.stam}));
   await p.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
   await button('New survival').waitFor();
