@@ -1,0 +1,42 @@
+{
+  "sourceRelease": "2.15",
+  "sourceCoreSHA256": "ebe4f282f9f22bad6c9512b131f5ac5aa45683cf645d739a17b691c084b191e5",
+  "declarations": [
+    {
+      "name": "costume",
+      "bytes": 9194,
+      "sha256": "1dcc58e6b9ae7462fa763efa0490864fedfbf25bc0f33242fbcadc21f19302f2",
+      "identical": true
+    },
+    {
+      "name": "clipPose",
+      "bytes": 164,
+      "sha256": "db221b04a4689bdbbb6c4664732916cd06ce45245afbb5d51fdfed004cfe3ea9",
+      "identical": true
+    },
+    {
+      "name": "zombieIdleSample",
+      "bytes": 401,
+      "sha256": "eb0b1fff624d59aa4d83f466dc9a92a6d7a5615f6cd09ff4d88ef42370be2ea6",
+      "identical": true
+    },
+    {
+      "name": "poseRig",
+      "bytes": 7098,
+      "sha256": "3366e10167b99b5d12aed031ceafe9001cc9e59bfafc4fa6066460daaefbfd74",
+      "identical": true
+    },
+    {
+      "name": "person",
+      "bytes": 1806,
+      "sha256": "a942ab0e8c2790dc264ce8cd14392337d74e866bfce642599844e8cceb9bc7c9",
+      "identical": true
+    },
+    {
+      "name": "penny",
+      "bytes": 721,
+      "sha256": "f1ea365b17732f6112452e9ab2a2f3a02c906ceaa8fda44ef0f3e9270b102026",
+      "identical": true
+    }
+  ]
+}

@@ -574,6 +574,9 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 | 408 | Actual soft world-anchored natural-ground transition across the square town and streamed woodland boundary; preserves roads, props, geometry, older modes and collision | `src/world-shaders.js`, `src/game-core.js` | Actual mobile raster seam contrast, real county old/new scene, native mode isolation | Original native implementation, 2.15 |
 
+| 409 | Actual original actor mesh and pose declarations separated from survival simulation with exact previous-source and emitted AST verification, reducing the core without changing motion or gameplay | `src/actor-render.js`, `tools/toolchain/build-core.mjs` | Native exact declarations and actual mobile actor render regression | Original native implementation, 2.16 |
+| 410 | Actual actor rendering release-coherence guard across startup and atomic worker cache, rejects missing/mixed chunk before accessing saved data | `src/game-core.js`, `sw.js`, `test-offline.cjs` | Native deliberately mixed/missing actor, actual mobile offline game | Original native implementation, 2.16 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

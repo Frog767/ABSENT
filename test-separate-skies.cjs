@@ -7,7 +7,7 @@ assert.deepEqual(JSON.parse(JSON.stringify(ctx.sourcePair)),JSON.parse(JSON.stri
 const report=JSON.parse(fs.readFileSync('tools/toolchain/report.json','utf8'))
 assert.ok(report.identicalTokenStream&&report.identicalParseTree&&report.identicalShaderTemplates&&report.emittedBytes<780000&&report.shaderBytes===fs.statSync('vendor/world-shaders-v1.js').size)
 for(const shader of [undefined,'wrong-build']){
- let accessed=false;const root={innerHTML:''},fake={performance,document:{querySelector:()=>({content:build}),getElementById:id=>id==='ui'?root:null},localStorage:{getItem(){accessed=true;return 'saved'},setItem(){accessed=true}}}
+ let accessed=false;const root={innerHTML:''},fake={ABSENT_ACTOR_BUILD:build,performance,document:{querySelector:()=>({content:build}),getElementById:id=>id==='ui'?root:null},localStorage:{getItem(){accessed=true;return 'saved'},setItem(){accessed=true}}}
  if(shader!==undefined)fake.ABSENT_SHADER_BUILD=shader
  assert.throws(()=>vm.runInNewContext(core,fake),/build mismatch/);assert.equal(accessed,false);assert.match(root.innerHTML,/saved game has not changed/)
 }

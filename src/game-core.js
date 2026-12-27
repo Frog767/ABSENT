@@ -1,9 +1,9 @@
 'use strict'
-const ABSENT_BUILD_ID='2150-1'
+const ABSENT_BUILD_ID='2160-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
-if((pageBuild&&pageBuild!==ABSENT_BUILD_ID)||typeof ABSENT_SHADER_BUILD!=='string'||ABSENT_SHADER_BUILD!==ABSENT_BUILD_ID){
+if((pageBuild&&pageBuild!==ABSENT_BUILD_ID)||typeof ABSENT_SHADER_BUILD!=='string'||ABSENT_SHADER_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_ACTOR_BUILD!=='string'||ABSENT_ACTOR_BUILD!==ABSENT_BUILD_ID){
  const mount=document.getElementById('ui')
  mount.innerHTML='<section class="panel"><small>ABSENT · Game update</small><h2>Update still downloading</h2><p>These files belong to different releases. Your saved game has not changed. Refresh once the download is ready.</p><button id="buildReload">Refresh game</button></section>'
  const reload=document.getElementById('buildReload');if(reload)reload.onclick=()=>location.reload()
@@ -1431,7 +1431,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.15 · WOODLAND EDGE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.16 · ACTOR WORKSHOP<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -2212,283 +2212,12 @@ function wrapColour(mask,flag){return mask&flag?0xc5c0a2:mask&(flag<<3)?0x81725b
 const heroComplexions=[0xd4a180,0xe0ba9b,0xbd825d,0x94603f,0x6e4633]
 const heroLipColours=[0xa66b59,0xb7837a,0x995a51,0x754838,0x583933]
 function heroAppearance(){return {complexion:heroComplexions[g?.complexion]===undefined?0:Number(g.complexion),headwear:[0,1,2].includes(g?.headwear)?g.headwear:0}}
-function costume(k,hero,sick,variant,far){
- const points=[],indices=[],sides=far?6:10,wear=hero?heroVisualWear():{wet:0,back:0,feet:0},wrap=hero?heroWrapMask():0
- if(hero)k=visualTint(k,wear.wet,true)
- // Distinct former occupations without changing rigs, collision or behaviour.
- if(sick)k=[0x795044,0x646d51,0x5e7e7d,0x675e50][variant]??k
- const appearance=hero?heroAppearance():null,skin=sick?0xa0a18c:hero?heroComplexions[appearance.complexion]:variant===1?0x9b6348:0xd4a180, dark=0x29292a
- const pants=sick?[0x4a3f3a,0x394344,0x485e62,0x413d38][variant]:hero?0x3a4545:0x383a42
- // Each ring is [height,width,depth,back offset,bone,amount from next bone,next bone height,colour].
- function loft(id,x,rows,color,n=sides){
-  let prev=-1
-  for(let [z,w,h,y=0,b=id,blend=0,dz=0,c=color] of rows){
-   const base=points.length
-   for(let i=0;i<n;i++){
-    let u=Math.PI*2*i/n,co=Math.cos(u),si=Math.sin(u)
-    let shade=.83+.13*co+.07*si
-    points.push([b,x+w*co,y+h*si,z,blend,dz,(c>>16)*shade/255,((c>>8)&255)*shade/255,(c&255)*shade/255])
-    if(prev>=0){let j=(i+1)%n;indices.push(prev+i,base+i,base+j,prev+i,base+j,prev+j)}
-   }
-   prev=base
-  }
- }
- function patch(b,x,y,z,w,l,h,c){
-  let base=points.length
-  for(let i=0;i<8;i++){
-   let f=i&4?1:.66
-   points.push([b,x+(i&1?.5:-.5)*w,y+(i&2?.5:-.5)*l,z+(i&4?.5:-.5)*h,0,0,(c>>16)*f/255,((c>>8)&255)*f/255,(c&255)*f/255])
-  }
-  for(let i of [0,1,3,0,3,2,4,6,7,4,7,5,0,4,5,0,5,1,2,3,7,2,7,6,0,2,6,0,6,4,1,5,7,1,7,3])indices.push(base+i)
- }
- // Pelvis, chest, collar and neck
- loft(0,0,[[-.105,.01,.01],[-.085,.18,.12],[.02,.21,.155],[.115,.184,.133]],pants)
- // Selected CC0 modular clothing occupies the existing two-bone torso.
- // Near hero keeps their original palette; local male survivors wear a worn work vest.
- const garment=!far&&(hero?'hoodie':(!sick&&k===0x8a7557||sick&&variant===1)?'worker':null)
- if(garment){
-  const data=ABSENTClothes[garment],base=points.length
-  const palette=garment==='hoodie'?[k]:sick?[0x79805f,0x676c51,0x99917a]:[0xb59a5d,0xb06d4f,0x938a72]
-  for(const [b,u,w,h,t,dz,shade,mat] of data.v){
-   const c=palette[mat]
-   points.push([b,u,w,h,t,dz,(c>>16)*shade/255,((c>>8)&255)*shade/255,(c&255)*shade/255])
-  }
-  for(const n of data.i)indices.push(base+n)
- }else loft(0,0,[[.004,.205,.16],[.035,.224,.169],[.074,.207,.154,0,0,.18,-.119],[.157,.19,.142,0,0,.6,-.04],[.013,.205,.152,0,1],[.113,.234,.17,-.01,1],[.211,.248,.148,0,1],[.25,.194,.121,0,1],[.29,.09,.092,0,1]],k)
 
- loft(1,0,[[.235,.128,.12],[.261,.127,.124],[.31,.094,.094],[.32,.069,.069]],hero?0x4f3924:k)
- loft(2,0,[[-.065,.071,.07],[.065,.075,.075]],skin)
- // The official MakeHuman core asset is decimated into the original skull
- // coordinate frame. Keep the far mesh, original skeleton, clothes and props.
- if(!far){
-  const start=points.length
-  const hair=sick?0x362d28:0x3e2c20
-  const palette=[skin,hair,sick?0x827562:hero?heroLipColours[appearance.complexion]:variant===1?0x824c3d:0xa66b59,
-    sick?0xe3ca89:0xcfcabe,sick?0x8e865f:0x5d786b,0x252628]
-  for(const [u,w,h,shade,mat] of ABSENTHuman.v){
-   const c=palette[mat]
-   points.push([2,u,w,h,0,0,(c>>16)*shade/255,((c>>8)&255)*shade/255,(c&255)*shade/255])
-  }
-  for(const i of ABSENTHuman.i)indices.push(start+i)
-  patch(1,0,-.172,.098,.018,.013,.266,dark)
- }else{
- // Jaw, cheeks, temples, crown
- loft(2,0,[[.013,.046,.07,-.048],[.047,.086,.098,-.034],[.122,.114,.123,-.014],[.197,.111,.128],[.255,.098,.095],[.294,.029,.024]],skin)
- loft(2,0,[[.162,.113,.111,.026],[.22,.12,.134,.006],[.269,.104,.113,.01],[.301,.061,.078],[.31,0,0]],sick?0x362d28:0x3e2c20)
- if(!far){
-  for(let j of [-1,1]){
-   patch(2,j*.048,-.126,.139,.04,.008,.012,sick?0xe3ca89:dark)
-   patch(2,j*.048,-.127,.159,.052,.012,.011,dark)
-   patch(2,j*.112,.001,.112,.019,.04,.057,skin)
-  }
-  patch(2,0,-.14,.11,.026,.033,.044,skin)
-  patch(2,0,-.133,.067,.058,.014,.009,0x633a34)
- }
- }
- for(let j of [-1,1]){
-  let leg=j<0?3:6,arm=j<0?9:11
-  loft(leg,0,[[.061,.074,.084],[0,.11,.121],[-.14,.108,.112],[-.31,.093,.097],[-.386,.087,.09,0,leg,.42,.024],[-.038,.083,.086,0,leg+1],[-.14,.085,.087,.013,leg+1],[-.298,.061,.066,0,leg+1],[-.33,.073,.075,0,leg+1],[-.392,.059,.067,0,leg+1]],pants)
-  loft(leg+2,0,[[.101,.071,.077],[.013,.081,.095],[-.045,.086,.15,-.046],[-.082,.086,.157,-.056],[-.105,.089,.155,-.056,leg+2,0,0,0x171718],[-.112,0,0]],0x493a2f)
-  if(!far){patch(leg,.094*j,0,-.19,.055,.139,.145,0x454d48);patch(leg,.097*j,0,-.128,.059,.151,.038,0x576057)}
-  let sleeve=sick&&(j>0||variant===2)?skin:k
-  loft(arm,0,[[.103,0,0],[.074,.075,.073],[.018,.103,.11],[-.063,.096,.101],[-.198,.083,.079],[-.27,.077,.075,0,arm,.45,.025],[-.032,.079,.083,0,arm+1,0,0,sleeve],[-.127,.072,.071,0,arm+1,0,0,sleeve],[-.235,.052,.054,0,arm+1,0,0,sleeve],[-.26,.059,.062,0,arm+1,0,0,dark],[-.292,.046,.051,0,arm+1,0,0,dark]],k)
-  loft(arm+1,0,[[-.272,.041,.042],[-.316,.054,.065],[-.37,.047,.045],[-.39,0,0]],hero?0x382d26:skin)
-  if(hero&&j===1&&wrapColour(wrap,1)){const c=wrapColour(wrap,1);loft(arm+1,0,[[-.085,.082,.085],[-.118,.079,.079],[-.155,.074,.075],[-.194,.068,.069]],c);patch(arm+1,.065,0,-.142,.031,.064,.038,visualTint(c,1))}
-  if(hero&&j===1&&wrapColour(wrap,2)){const c=wrapColour(wrap,2);loft(leg+1,0,[[-.085,.09,.095,.01],[-.13,.094,.096,.01],[-.17,.087,.091,.01],[-.203,.083,.086,.01]],c);patch(leg+1,.078,0,-.15,.027,.072,.043,visualTint(c,1))}
 
-  if(sick&&!far){
-   for(let i=0;i<6;i++)patch(1,j*(.04+.026*(i%4)),-.177,.202-i*.031,.024+i*.007,.012,.045,0x512421)
-   patch(arm+1,0,-.071,-.102,.068,.02,.12,0x492421)
-  }
- }
- if(sick){
-  // Keep visual workwear variation at both distance levels, with the
-  // near level retaining real apparel details and the existing head asset.
-  if(variant===0){
-   patch(1,0,-.164,.123,.028,.022,.30,0x49352d)
-   patch(1,-.117,-.166,.143,.105,.035,.085,0x6a4638)
-   if(!far){patch(1,-.117,-.184,.177,.11,.012,.018,0xaa8066);patch(1,.132,-.165,.135,.08,.027,.065,0x694638);for(const arm of [9,11])patch(arm,0,0,-.198,.15,.16,.035,0x574338)}
-  }else if(variant===1){
-   if(far){for(const side of [-1,1])patch(1,side*.13,-.155,.158,.055,.036,.233,0x8d9071);patch(1,0,-.158,.02,.36,.025,.045,0x99947e)}
-   else{patch(1,0,-.185,.015,.32,.013,.033,0x85866e);patch(1,.113,-.175,.122,.066,.013,.045,0x4d5650)}
-  }else if(variant===2){
-   // Scrub blouse silhouette, subtle neckline, practical chest pocket.
-   loft(1,0,[[.018,.212,.153],[.06,.205,.149],[.096,.198,.14]],0x56706e)
-   patch(1,-.106,-.165,.129,.099,.026,.096,0x77918d)
-   if(!far){patch(1,-.106,-.180,.164,.10,.012,.016,0x9bad9f);patch(1,.113,-.168,.178,.039,.014,.061,0x6e7973)}
-  }else if(variant===3){
-   // Rain coat's layered high collar and dropped hood retain the face.
-   loft(1,0,[[.208,.205,.152],[.253,.153,.131],[.309,.112,.115]],0x494b42)
-   loft(2,0,[[.057,.095,.08,.09],[.096,.134,.105,.081],[.17,.137,.108,.069],[.21,.095,.075,.076]],0x53584b)
-   patch(1,0,-.176,.112,.022,.022,.25,0x43463c)
-   if(!far){for(const side of [-1,1])patch(1,side*.14,-.153,.055,.09,.035,.079,0x5c5b4d)}
-  }
- }
- if(hero){
-  if(wrapColour(wrap,4)){const c=wrapColour(wrap,4);loft(1,0,[[.073,.229,.187],[.095,.240,.185],[.136,.247,.183],[.158,.25,.178]],c);patch(1,-.12,-.19,.113,.083,.019,.055,visualTint(c,1))}
-  if(worn('Feet'))for(const leg of [3,6])patch(leg+1,0,0,-.31,.165,.185,.21,visualTint(worn('Feet').type==='rubberBoots'?0x263b35:0x5a3a27,wear.feet))
-  if(!g?.free||worn('Back')){
-  // Canvas pack, roll, webbing, straps, carabiners, seams and stitched county cross.
-  loft(1,0,[[-.111,0,0,.21],[-.09,.17,.095,.215],[.165,.193,.112,.216],[.272,.156,.095,.217],[.29,0,0,.206]],visualTint(0x465047,wear.back))
-  patch(1,0,.317,.058,.264,.073,.171,visualTint(0x64674b,wear.back))
-  patch(1,0,.359,.118,.276,.028,.05,0x777454)
-  patch(1,0,.371,.027,.091,.01,.026,0xd8c6a0)
-  patch(1,0,.372,.027,.026,.01,.09,0xd8c6a0)
-  patch(1,0,.244,.243,.413,.174,.116,0x6a543e)
-  for(let j of [-1,1]){
-   patch(1,.139*j,.005,.151,.05,.313,.203,visualTint(0x39362d,wear.back))
-   patch(1,.139*j,.256,.245,.032,.19,.127,dark)
-   patch(1,.139*j,.335,.048,.025,.021,.216,0x2c3029)
-   patch(1,.139*j,.347,.15,.037,.017,.036,0xa89973)
-   patch(1,j*.19,.216,.01,.066,.124,.147,0x515747)
-  }
-  if(wear.back){for(const side of [-1,1])patch(1,side*.13,.356,.058,.022,.018,.10,wear.back===2?0xa29374:0x71755a)}
-  if(worn('Back')?.type==='frame')for(const j of [-1,1])patch(1,j*.184,.305,.064,.035,.04,.57,0x939791)
-  if(worn('Back')?.type==='daypack')patch(1,0,.371,.09,.28,.026,.084,0xb15b34)
-  }
-  if(wear.feet)for(const leg of [3,6])patch(leg+1,0,-.086,-.305,.135,.018,.045,wear.feet===2?0x8f8066:0x69604f)
-  if(worn('Head'))loft(2,0,[[.165,.133,.157],[.245,.141,.158],[.32,.11,.126],[.37,0,0]],0x953921)
-  else if(appearance.headwear!==1)loft(2,0,[[.182,.125,.148],[.208,.13,.151],[.254,.126,.14],[.298,.096,.1],[.32,0,0]],appearance.headwear===2?0x60664b:0x394142)
-  if(worn('Head')||appearance.headwear!==1){patch(2,0,-.153,.203,.216,.151,.018,appearance.headwear===2&&!worn('Head')?0x3d4534:0x232e30);patch(2,0,.145,.202,.097,.015,.024,0x181d20)}
- }else if(k===0x99a2ce)loft(2,0,[[.03,.064,.066,.141],[.15,.102,.092,.135],[.192,0,0,.13]],0x3e2c20)
- return {points,indices,verts:new Float32Array(points.length*3)}
-}
-function clipPose(frames,phase){
- const f=((phase%1+1)%1)*frames.length,i=Math.floor(f),v=f-i
- return frames[i].map((x,j)=>x+(frames[(i+1)%frames.length][j]-x)*v)
-}
 // An original Animated Zombie Pack action, independent of the UAL walk cycle.
 // Apply only in calm stationary patrol pauses and never drive gameplay state.
-function zombieIdleSample(foe,time,blend,run,wind,charge,load,recoil,stumble){
- if(!foe?.hp||foe.moving||foe.alert||foe.checking||foe.visiblePlayer||foe.react||foe.wait||
-    wind||charge||load||recoil||stumble||blend>=.20||run>=.15)return null
- const amount=ease(1-blend/.20)*ease(1-run/.15)
- return clipPose(ABSENTZombieIdle.frames,time/ABSENTZombieIdle.duration+(foe.id||0)*.217).map(v=>v*amount)
-}
-function poseRig(hero,foe,m,x,angle,localStride,animation){
- const time=g.t,run=hero?g.jog||0:foe?.paceBlend||0,wind=foe?.wind||0,charge=foe?.charge||0
- // Keep the loaded pose across the wind-up boundary, then ease the arms
- // and shoulders back from wherever contact interrupted the rush.
- const loading=wind?ease(([.44,.34,.57,.48][foe.id]-wind)/.19):0
- const drive=charge?ease((.19-charge)/.09):(foe?.follow||0)
- const load=charge?1-drive:loading+(foe?.uncoil||0)
- const recoil=(foe?.recoil||0)/.22,low=hero?g.low||0:0,roll=hero?Math.sin(Math.PI*g.evade/.27):0
- const blend=hero?g.blend||0:foe?foe.blend||0:Number(m)||0
- const t=hero?g.stride||0:foe?(foe.motion||0)+foe.id:localStride??(time*4.9+x)
- const reachTime=g.counter?.15:.095
- const hit=hero?ease(Math.min((reachTime+.245-g.swing)/reachTime,g.swing/.245)):0,hand=hero&&readyWeapon()?1:g.chain%2?1:-1
- const castAge=hero&&g.stone&&!g.swing&&!g.brace&&!g.evade?time-g.stone.start:2
- const castBack=ease((castAge+.16)/.09)*ease(-castAge/.09)
- const releaseArm=ease((castAge+.075)/.095)*ease((.33-castAge)/.31)
- const search=hero&&scouting?clamp01((time-scouting.start)/scouting.seconds):0
- const reach=ease(search*4)*ease((1-search)*5)
- const heavy=hero&&g.counter?hit:0
- const stumble=foe?.exposed>time?Math.sin(Math.PI*clamp01((foe.exposed-time)/.59)):0
- const idle=zombieIdleSample(foe,time,blend,run,wind,charge,load,recoil,stumble)
- const shovePose=hero?ease(Math.min((.38-(g.brace||0))/.11,(g.brace||0)/.27)):0
- const gait=hero?angleGap(g.travelAngle??angle,angle):foe?angleGap(foe.stepAngle??angle,angle):0
- const strafe=Math.sin(gait),travel=Math.cos(gait)
- const pend=Math.sin(t)*blend,stagger=hero?g.wound||0:0,limp=hero&&(g.hp===1||hurtPart('leg'))||!hero&&!foe&&animation==='injured-contact'
- let lean=(foe?.id===1?.42:foe?.id===2?.12:foe?.id===3?.34:foe?.hp?.23:.04)+low*.44+roll*.41+run*.28+hit*.24+shovePose*.33-recoil*.5-stagger*.4
- if(foe)lean+=.4*drive-.23*load-.25*run
- if(!hero&&!foe&&animation==='injured-contact')lean+=.14
- lean+=.26*stumble+.12*heavy+.46*reach+(idle?.[0]||0)
- const lateral=hero&&g.dash?g.dash[0]*Math.cos(angle)-g.dash[1]*Math.sin(angle):0
- const forward=hero&&g.dash?-g.dash[0]*Math.sin(angle)-g.dash[1]*Math.cos(angle):0
- let side=foe?.hp?.11*Math.sin(t*.5+foe.id):pend*.036+lateral*roll*.24-strafe*blend*.082
- if(idle)side+=idle[1]
- if(hero){
-  // Load the outside leg, then let the shoulders settle over it on landing.
-  const landing=ease(1-Math.abs((g.evade||0)-.065)/.065)
-  side-=lateral*landing*.21
-  lean+=forward*roll*.15
- }
- let h=.912-.16*reach-.025*blend*Math.cos(2*t)-low*.305-.265*roll-.11*recoil-.08*stagger-.18*stumble-.05*heavy+(limp?Math.min(0,pend)*.08:0)+Math.sin(time*2.6+x)*.005
- if(foe)h-=.105*load+.06*drive+.035*blend
- let hip=rotateJoint([.032*pend,.063*load-.081*drive,h],pend*.115+strafe*blend*.19,0,side*.18)
- let spine=rotateJoint(atBone(hip,0,-lean*.088,.195),-.18*pend+(.54*hit+.16*heavy)*hand+.38*releaseArm-.33*castBack+(idle?.[4]||0),lean,side)
- let look=hero&&third?Math.max(-.56,Math.min(.56,angleGap(yaw,angle))):.13*Math.sin(time*.93+x)
- if(foe?.visiblePlayer&&!wind&&!charge){
-  const toward=Math.atan2(foe.p[0]-g.p[0],foe.p[1]-g.p[1])
-  look=Math.max(-.56,Math.min(.56,angleGap(toward,angle)))
- }
- if(foe?.checking){
-  const to=foe.search||foe.seen
-  look=foe.moving||foe.react>0?Math.max(-.63,Math.min(.63,angleGap(Math.atan2(foe.p[0]-to[0],foe.p[1]-to[1]),angle))):.54*Math.sin(time*3.25+foe.id)
- }
- let skull=rotateJoint(atBone(spine,0,-.018,.293),look,lean*.48+Math.sin(time*2.7)*.035+(idle?.[2]||0),side+(foe?.hp?.13:0)+(idle?.[3]||0))
- let bones=[hip,spine,skull]
- for(let j of [-1,1]){
-  let leg=j<0?3:6,arm=j<0?9:11
-  let cycle=(t/(Math.PI*2)+(j<0?.5:0))%1,stance=.5-(foe?.21:.18)*run
-  let swing=cycle>stance?(cycle-stance)/(1-stance):0,step=blend*(cycle<=stance?cycle/stance-.5:.5-ease(swing))
-  let lift=blend*Math.sin(swing*Math.PI)*(.144+.125*run-.062*low)
-  let footZ=step*(foe?.64:.7+.02*run)
-  if(foe){
-   const lead=(foe.lead||1)*j
-   footZ-=lead*(.17*load+.105*drive)
-   lift*=foe.id===2&&j<0?.48:.88
-   // Retarget the CC0 zombie gait as a visual layer; combat timings,
-   // movement, collision and pursuit remain the original simulation.
-   if(!wind&&!charge&&!load&&!stumble&&!foe.recoil&&run<.55){
-    const [z,y]=clipPose(ABSENTArt.feet[j<0?0:1],t/(2*Math.PI))
-    const blendClip=.52*blend*(1-run)
-    footZ=footZ*(1-blendClip)+z*blendClip
-    lift=lift*(1-blendClip)+y*blendClip
-   }
-  }
-  const lead=j===hand?-1:1,plant=hero?Math.min(.215,(g.plant||0)*.4)*hit:0
-  const arc=hero&&g.evade?Math.sin((1-g.evade/.27)*Math.PI*2):0
-  // Reach into a punch with the opposite foot. Load one leg at a time during a dodge.
-  const leadSide=hero?g.dashLead||1:1
-  const phase=j*leadSide
-  const transfer=roll*phase*.23
-  const raised=Math.max(0,phase*arc)*.15
-  // Project planted steps onto the actual slide, including wall deflections.
-  let rail=Math.abs(strafe)*blend
-  // Stagger the rear foot so the ankles clear each other in a side shuffle.
-  const shuffle=footZ*strafe
-  let foot=[j*(.115+.079*rail)+transfer*lateral+shuffle*(j*shuffle<0?.42:.85),
-    footZ*travel+lead*plant-transfer*forward+j*.125*rail,.112+lift+raised]
-  let [thigh,shin,end]=solveChain(atBone(hip,.1*j,0,0),foot,[j*.19,-1,0],.437)
-  bones[leg]=thigh;bones[leg+1]=shin;bones[leg+2]=rotateJoint(end,-.07*j+.21*strafe*blend,-lift*1.1*travel)
-  let shoulder=atBone(spine,j*.222,0,.192)
-  let target=add3(shoulder,[j*.054,-step*.64-.082,-.55+.095*Math.abs(step)])
-  if(run){target[1]-=.19*run;target[2]+=(.185+step*.35)*run}
-  if(foe){
-   const ready=foe.reach??.28
-   const reach=ready+(.12-ready)*load+(1-ready)*drive
-   target[1]=shoulder[1]-.54*reach-step*(.29+.28*run)*(1-drive)
-   target[2]=shoulder[2]-.51+.49*reach+(j*.083+.055*Math.sin(t+2*j))*(1-drive)
-   target[0]+=j*(.025+.175*load+.15*stumble)
-   target[2]-=.26*stumble
-  }else if(hero){
-   let guard=clamp01((g.guard||0)+roll)
-   target=mix3(target,[j*.21,shoulder[1]-.31,shoulder[2]+.045],guard)
-   if(j===1&&castAge<.33){
-    target=mix3(target,[.31,shoulder[1]+.22,shoulder[2]+.32],castBack)
-    target=mix3(target,[.15,shoulder[1]-.52,shoulder[2]+.18],releaseArm)
-   }
-   if(reach)target=mix3(target,[.13*j+.061*Math.sin(13*search),shoulder[1]-.4,shoulder[2]-.29+j*.1*Math.sin(15*search)],reach)
-   if(shovePose)target=mix3(target,[j*.185,shoulder[1]-.59,shoulder[2]+.04],shovePose)
-   if(j===hand){
-    if(readyWeapon())target=mix3(target,[.32,shoulder[1]-.18,shoulder[2]-.25],.74)
-    target=mix3(target,[.061*j,shoulder[1]-.601,shoulder[2]+.039],hit)
-   }
-  }
-  if(!hero&&!foe&&animation==='maintenance'){
-   target=mix3(target,[j*.20+.04*Math.sin(time*2+j),shoulder[1]-.35+.04*Math.cos(time*2),shoulder[2]-.21],.74)
-  }
-  if(!hero&&!foe&&animation==='water'){
-   const sampled=clipPose(ABSENTArt.watering[j<0?0:1],time*.53)
-   target=mix3(target,add3(shoulder,sampled),.82)
-  }
-  if(idle){const k=j<0?5:8;target[0]-=idle[k];target[1]+=idle[k+1];target[2]+=idle[k+2]}
-  let [upper,fore]=solveChain(shoulder,target,[j*.72,.42,-1],.296)
-  bones[arm]=upper;bones[arm+1]=fore
- }
- return bones
-}
+
+
 // Conservative bounds cover both the upright and reflected character.
 function visible(x,z,r){
  const dx=x-cx,dz=z-cz,horiz=Math.abs(dx*co-dz*si)
@@ -2856,60 +2585,8 @@ function wildlifeStep(dt=1/60){
   fieldLog('The deer heard you and fled from the orchard.');save()
  }
 }
-function person([x,z],k,m,walker=false,angle=0,hero=false,stun=0,foe=null,localStride,animation){
- let distTo=dist([x,z],g.p)
- if(!hero&&(distTo>24||!visible(x,z,2.5)))return
- if(hero&&worn('Torso'))k=0x587674
- const wear=hero?heroVisualWear():null
- const outfit=hero&&g.free?[worn('Back')?.type,!!worn('Head'),worn('Feet')?.type,wear.wet,wear.back,wear.feet,heroWrapMask()].join(':'):''
- const far=distTo>8,id=foe?.id||0,appearance=hero?heroAppearance():null,key=[k,hero,walker,id,far,outfit,appearance?.complexion,appearance?.headwear].join('/')
- if(!bodies.has(key)){
-  if(hero&&heroBodyKeys.size>=36){const oldest=heroBodyKeys.values().next().value;heroBodyKeys.delete(oldest);bodies.delete(oldest)}
-  bodies.set(key,costume(k,hero,walker,id,far));if(hero)heroBodyKeys.add(key)
- }
- const {points,indices,verts}=bodies.get(key),bones=poseRig(hero,foe,m,x,angle,localStride,animation)
- const ca=Math.cos(angle),sa=Math.sin(angle),floor=sites.some(([a,b])=>Math.abs(a-x)<3&&Math.abs(b-z)<3)?.202:.14
- let drop=foe&&!foe.hp?ease(1-(foe.fall||0)/.51):0
- const co=Math.cos(drop*Math.PI/2),si=Math.sin(drop*Math.PI/2)
- for(let i=0;i<points.length;i++){
-  let [b,u,w,h,t,dz]=points[i],A=bones[b],B=bones[b+1]
-  let p=A[0][0]+A[1][0]*u+A[2][0]*w+A[3][0]*h
-  let q=A[0][1]+A[1][1]*u+A[2][1]*w+A[3][1]*h
-  let r=A[0][2]+A[1][2]*u+A[2][2]*w+A[3][2]*h
-  if(t){
-   p+=t*(B[0][0]+B[1][0]*u+B[2][0]*w+B[3][0]*dz-p)
-   q+=t*(B[0][1]+B[1][1]*u+B[2][1]*w+B[3][1]*dz-q)
-   r+=t*(B[0][2]+B[1][2]*u+B[2][2]*w+B[3][2]*dz-r)
-  }
-  const depth=q*co+r*si
-  verts[i*3]=x+p*ca+depth*sa;verts[i*3+1]=z-p*sa+depth*ca
-  verts[i*3+2]=floor+Math.max(.003,r*co-q*si+.207*drop)
- }
- for(let i of indices){
-  let p=points[i],n=i*3
-  v.push(verts[n],verts[n+1],verts[n+2],p[6],p[7],p[8])
- }
- if(hero&&g.free)rigTool(bones,x,z,angle,floor)
-}
-function penny(x,z,angle,m){
- const start=v.length,k=0xb56b38,white=0xe2ceb1
- oval(0,0,.48,.168,.385,.195,k)
- oval(0,-.2,.55,.148,.14,.196,white)
- oval(0,-.33,.736,.146,.149,.151,k)
- oval(0,-.469,.698,.099,.121,.074,white)
- oval(0,-.57,.71,.05,.04,.039,0x211e17)
- cylinder(0,-.266,.596,.166,.066,0x208ab9)
- for(let j of [-1,1]){
-  oval(.122*j,-.3,.74,.066,.083,.139,0x5f3525)
-  oval(.072*j,-.46,.767,.022,.023,.024,0x251d1a)
-  for(let a of [-1,1]){
-   let stride=m?Math.sin(clock*11)*j*a*.13:0
-   limb([j*.1,a*.223,.45],[j*.11,a*.238+stride,.043],.071,.037,k)
-   oval(j*.11,a*.238+stride-.035,.04,.06,.082,.042,white)
-  }}
- limb([0,.28,.49],[.13*Math.sin(clock*6),.568,.652],.056,.024,k)
- turnMesh(start,x,z,angle,.166)
-}
+
+
 function glow(x,y,r,color){let a=c.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,color);a.addColorStop(1,'transparent');c.fillStyle=a;c.fillRect(x-r,y-r,r*2,r*2)}
 function text(s,x,y,size,col='#fff2d5'){c.fillStyle=col;c.font='bold '+size+'px monospace';c.textAlign='center';c.fillText(s,x,y)}
 let dynamic=gl.createBuffer(),last=performance.now()

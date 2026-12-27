@@ -1,6 +1,6 @@
 {
-  "version": "2.15.0",
-  "cache": "2150",
+  "version": "2.16.0",
+  "cache": "2160",
   "images": [
     {
       "file": "app-180.png",
@@ -322,7 +322,8 @@
     "vendor/shift-tools-v1.js": 27623,
     "vendor/fifth-interiors-v1.js": 369077,
     "vendor/world-shaders-v1.js": 17406,
-    "vendor/game-core-v1.js": 779815,
+    "vendor/actor-render-v1.js": 19572,
+    "vendor/game-core-v1.js": 762575,
     "vendor/recovery-v1.js": 10141,
     "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,

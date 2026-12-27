@@ -1,4 +1,4 @@
-# ABSENT 2.15 · Woodland Edge
+# ABSENT 2.16 · Actor Workshop
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1181,3 +1181,8 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.15 · Woodland Edge
 
 - The actual square town terrain boundary now blends gently into streamed woodland using the same low ground materials on either side. Roads, props, collision, original story terrain and underground scenes remain unchanged.
+
+## 2.16 · Actor Workshop
+
+- Original actor mesh and pose declarations are now separately maintained from the survival simulation, with exact declaration and source-map verification. The mobile core is smaller again, and existing animations, collision and gameplay remain unchanged.
+- The actor chunk participates in atomic offline installation and the startup release guard. An interrupted or mismatched download cannot start the game or touch saved progress.

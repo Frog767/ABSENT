@@ -53,13 +53,22 @@ const shaderCode=shaderMagic.toString(),shaderMap=shaderMagic.generateMap({sourc
 const shaderAst=acorn.parse(shaderSource,{ecmaVersion:'latest',sourceType:'script'}),shaderEmittedAst=acorn.parse(shaderCode,{ecmaVersion:'latest',sourceType:'script'})
 assert.deepEqual(rawTokens(shaderCode).slice(0,rawTokens(shaderSource).length),rawTokens(shaderSource),'original shader tokens changed')
 assert.equal(semantic(shaderEmittedAst.body.slice(0,shaderAst.body.length)),semantic(shaderAst.body),'original shader AST changed')
+// Preserve actor rendering declarations independently from the simulation.
+const actorSource=fs.readFileSync(path.join(root,'src/actor-render.js'),'utf8')
+const actorMagic=new MagicString(actorSource)
+actorMagic.append("\nconst ABSENT_ACTOR_BUILD="+JSON.stringify(buildId)+"\n//# sourceMappingURL=../tools/toolchain/actor-render-v1.js.map\n")
+const actorCode=actorMagic.toString(),actorMap=actorMagic.generateMap({source:'../../src/actor-render.js',file:'../../vendor/actor-render-v1.js',includeContent:false,hires:'boundary'}).toString()
+const actorAst=acorn.parse(actorSource,{ecmaVersion:'latest',sourceType:'script'}),actorEmittedAst=acorn.parse(actorCode,{ecmaVersion:'latest',sourceType:'script'})
+assert.deepEqual(rawTokens(actorCode).slice(0,rawTokens(actorSource).length),rawTokens(actorSource),'original actor tokens changed')
+assert.equal(semantic(actorEmittedAst.body.slice(0,actorAst.body.length)),semantic(actorAst.body),'original actor AST changed')
+assert(actorAst.body.slice(1).every(n=>n.type==='FunctionDeclaration'),'actor module must contain declarations only')
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),scripts=[...html.matchAll(/<script src="(vendor\/[^"]+\.js)"/g)].map(m=>m[1])
 const lazy=[...code.matchAll(/\.src=['"](vendor\/[^'"]+\.js)['"]/g)].map(m=>m[1])
 const seen=[...new Set([...scripts,...lazy])],external=[]
-for(const f of seen){const source=f==='vendor/game-core-v1.js'?code:f==='vendor/world-shaders-v1.js'?shaderCode:fs.readFileSync(path.join(root,f),'utf8');const [imports]=lexer.parse(source);for(const i of imports)if(typeof i.n==='string'&&/^(https?:|\/\/)/i.test(i.n))external.push({f,url:i.n})}
+for(const f of seen){const source=f==='vendor/game-core-v1.js'?code:f==='vendor/world-shaders-v1.js'?shaderCode:f==='vendor/actor-render-v1.js'?actorCode:fs.readFileSync(path.join(root,f),'utf8');const [imports]=lexer.parse(source);for(const i of imports)if(typeof i.n==='string'&&/^(https?:|\/\/)/i.test(i.n))external.push({f,url:i.n})}
 assert.deepEqual(external,[]);assert(scripts.includes('vendor/game-core-v1.js'));assert(!html.includes('<script>'))
-const outputs=[['vendor/game-core-v1.js',code],['tools/toolchain/game-core-v1.js.map',map],['vendor/world-shaders-v1.js',shaderCode],['tools/toolchain/world-shaders-v1.js.map',shaderMap]]
+const outputs=[['vendor/game-core-v1.js',code],['tools/toolchain/game-core-v1.js.map',map],['vendor/world-shaders-v1.js',shaderCode],['tools/toolchain/world-shaders-v1.js.map',shaderMap],['vendor/actor-render-v1.js',actorCode],['tools/toolchain/actor-render-v1.js.map',actorMap]]
 for(const [f,data] of outputs){const p=path.join(root,f);if(process.argv.includes('--check'))assert.equal(fs.readFileSync(p,'utf8'),data);else fs.writeFileSync(p,data)}
-const report={canonicalBytes:Buffer.byteLength(src),emittedBytes:Buffer.byteLength(code),identicalTokenStream:true,identicalParseTree:true,shaderBytes:Buffer.byteLength(shaderCode),identicalShaderTemplates:true,indexBytes:Buffer.byteLength(html),topLevelStatements:ast.body.length,verifiedMappings:points,offlineChunks:seen.length,externalImports:external}
+const report={canonicalBytes:Buffer.byteLength(src),emittedBytes:Buffer.byteLength(code),identicalTokenStream:true,identicalParseTree:true,shaderBytes:Buffer.byteLength(shaderCode),identicalShaderTemplates:true,actorBytes:Buffer.byteLength(actorCode),identicalActorDeclarations:true,indexBytes:Buffer.byteLength(html),topLevelStatements:ast.body.length,verifiedMappings:points,offlineChunks:seen.length,externalImports:external}
 fs.writeFileSync(path.join(here,'report.json'),JSON.stringify(report,null,2)+'\n')
 console.log('Acorn parse, MagicString emitted core, TraceMapping anchors and ES module offline import scan passed.',report)

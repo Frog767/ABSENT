@@ -1323,3 +1323,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.15 Woodland Edge
 - [x] Actual soft natural-ground transition across the town/streamed woodland edge without changing geometry or road surfaces.
+
+### 2.16 Actor Workshop
+- [x] Actual actor rendering declarations extracted with exact previous source and emitted AST proof.
+- [x] Actual actor chunk atomic offline/startup coherence with existing core and shader.

@@ -61,6 +61,7 @@ vm.runInContext(fs.readFileSync('vendor/atmosphere-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/map-overlays-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/fifth-interiors-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/world-shaders-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/actor-render-v1.js','utf8'),ctx)
 vm.runInContext(src,ctx)
 function run(s){return vm.runInContext(s,ctx)}
 run(`create();start();actions[0]();actions[0]();g.p=[0,0];
