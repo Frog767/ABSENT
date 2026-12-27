@@ -1,4 +1,4 @@
-# ABSENT 1.67 · Regional Identity
+# ABSENT 1.68 · County Pack
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -949,3 +949,7 @@ A rare county contact who genuinely observed nearby infected can now remember th
 ## 1.67 · Regional Identity
 
 The eight county interiors gain different original stationary role details rather than repeated blank rooms: packing trays, relay panel, timber rack, folded medical screen, dispatch pigeonholes, forester's cape, caretaker frames and a boathouse life-ring/paddle rack. Intact exterior views also show site-colored framed windows and fixed shutters. The details sit in the existing wall strips, remain visually visible in the improved cutaway, and do not become fake usable loot or introduce extra obstacles. The county collision, actual supplies, projects and camera transitions remain intact, with no extra render pass or external dependencies.
+
+## 1.68 · County Pack
+
+Already searched regional building fixtures now offer the same proven two-direction pack-goal transfer planner as the private Fir Street furniture. Store only carried ordinary supplies above enabled goals or refill only missing goals from that exact regional cache, accounting for its existing ordinary capacity and actual double scrap load. Unconfigured categories, individual equipment and other fixtures stay untouched. The actual local quiet search location is required, exact before/after loads are shown, and stock/goal/load changes invalidate the quote. Each actual batch refreshes visible local surface stock and preserves the original individual stack actions and optional June collection.

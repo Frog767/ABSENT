@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1670-1'
+const ABSENT_BUILD_ID='1680-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1515,7 +1515,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.67 · REGIONAL IDENTITY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.68 · COUNTY PACK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3676,7 +3676,7 @@ function countyStoreLimit(focus,key,stock){
 }
 const countyCacheLayout={shell:'county-cache-shell',tabs:true,groups:[
  {title:'Take',kind:'county-cache-take',match:s=>s.startsWith('Take ')},
- {title:'Store',kind:'county-cache-store',match:s=>s.startsWith('Store ')},
+ {title:'Store',kind:'county-cache-store',match:s=>s.startsWith('Store ')||s==='Pack goal transfers'},
  {dock:true,match:()=>true}
 ]}
 function countyStoreQuote(focus,key,stock){
@@ -3701,12 +3701,30 @@ function ensureCountyFieldGear(){
  finds.forEach(([site,n,type],i)=>{const id='county-field-'+i;if(!k.items[id])k.items[id]={type,place:countyGearPlace(site,n),left:patterns[type][3]||0}})
 }
 function countyBenchKind(focus){return focus?.n===0?(focus.r.site===3?'Workshop bench':focus.r.site===4?'Aid station':null):null}
+function countyGoalAccess(focus,stock,b){
+ return isCountySandbox()&&g.free===b&&sameCountySearch(focus.id)&&b.countyInteriors?.[focus.r.site]?.[focus.n]===stock&&shelterQuiet()
+}
+function countyGoalQuote(focus,stock,direction,b=g.free){return goalTransferQuote(stock,lootSnapshot(stock).weight,countyFixtureCapacity(focus),direction,b)}
+function countyGoalCommit(focus,stock,b,quote){
+ if(!countyGoalAccess(focus,stock,b)||!quote.total||JSON.stringify(countyGoalQuote(focus,stock,quote.direction,b))!==JSON.stringify(quote))return countyGoalMenu(focus,stock,quote.direction)
+ const store=quote.direction==='store'
+ for(const row of quote.rows)if(row.move){const n=store?row.move:-row.move;stock[row.key]=(stock[row.key]||0)+n;g[row.key]-=n}
+ refreshCountyRoom(focus.r.site);fieldLog(focus.r.name+' · '+(store?'Stored ':'Took ')+quote.total+' actual goal-managed supplies '+(store?'in':'from')+' the '+focus.r.fixtures[focus.n][0].toLowerCase()+'.');save();countyGoalMenu(focus,stock,quote.direction)
+}
+function countyGoalMenu(focus,stock,direction='store'){
+ if(!isCountySandbox()||g.free.countyInteriors?.[focus.r.site]?.[focus.n]!==stock)return play()
+ const b=g.free,q=countyGoalQuote(focus,stock,direction,b),store=direction==='store',rows=q.rows.filter(r=>r.target),verb=store?'Store':'Take'
+ const cards='<div class="base-summary"><div><small>Pack load</small><strong>'+q.load+' → '+q.afterPack+'/'+q.capacity+'</strong></div><div><small>Fixture load</small><strong>'+q.used+' → '+q.afterStorage+'/'+q.limit+'</strong></div><div><small>Units moved</small><strong>'+q.total+'</strong></div></div>'
+ const plan=rows.map(r=>'<p><strong>'+safe(goods[r.key])+' · '+r.carried+' → '+(r.carried+(store?-r.move:r.move))+' / '+r.target+'</strong><br>'+verb+' '+r.move+' · Fixture '+r.n+' → '+(r.n+(store?r.move:-r.move))+'</p>').join('')
+ const back=()=>countyRoomSearch(countyRoomFocus())
+ show('loot','<small>'+focus.r.name+' · '+focus.r.fixtures[focus.n][0]+'</small><h2>'+(store?'Store county surplus':'Refill from county fixture')+'</h2>'+cards+(plan||'<p>Set active pack goals first. Off means leave that category alone.</p>')+'<details class="base-context"><summary>Actual searched ordinary supplies only</summary><p>'+(store?'Store only carried ordinary units above enabled goals, heavy scrap first, stopping at actual fixture capacity.':'Refill only missing enabled goals, water first, up to normal pack capacity.')+' Individual equipment and unconfigured categories remain separate. Stock, load and goal changes require a new quote; actual physical quiet access is required.</p></details>',[['Back to fixture',back],[store?'Switch to refill':'Switch to store surplus',()=>countyGoalMenu(focus,stock,store?'take':'store')],['Set pack goals',()=>packGoalsMenu(()=>countyGoalMenu(focus,stock,direction))],[verb+' '+q.total+' planned supplies',q.total&&countyGoalAccess(focus,stock,b)?()=>countyGoalCommit(focus,stock,b,q):null]])
+}
 function countyRoomSearch(focus){
  if(!focus||!sameCountySearch(focus.id))return play()
  const owner=g,stock=countyInteriorStock(focus),label=focus.r.fixtures[focus.n][0]
  const current=()=>g===owner&&sameCountySearch(focus.id)&&g.free.countyInteriors?.[focus.r.site]?.[focus.n]===stock&&!underPressure()
  const back=()=>countyRoomSearch(countyRoomFocus()),changed=()=>refreshCountyRoom(focus.r.site)
- const rows=[['Leave',play],...Object.entries(goods).filter(([key])=>stock[key]).map(([key,name])=>['Take '+name.toLowerCase()+' · '+stock[key],()=>{if(current()&&stock[key]>0){stock[key]--;g[key]=(g[key]||0)+1;changed();save()}back()}])]
+ const rows=[['Leave',play],['Pack goal transfers',()=>countyGoalMenu(focus,stock)],...Object.entries(goods).filter(([key])=>stock[key]).map(([key,name])=>['Take '+name.toLowerCase()+' · '+stock[key],()=>{if(current()&&stock[key]>0){stock[key]--;g[key]=(g[key]||0)+1;changed();save()}back()}])]
  const place=countyGearPlace(focus.r.site,focus.n),k=g.free.kit
  for(const id of kitIds(place)){const item=k.items[id],p=patterns[item.type]
   rows.push(['Take '+p[0].toLowerCase()+'<small>'+p[2]+' load</small>'+itemIcon(item.type),()=>{if(current()&&k.items[id]===item&&item.place===place)kitMove(id,'pack');back()}])
@@ -6671,8 +6689,8 @@ function firStorageLoad(h,i,stock){return lootSnapshot(stock).weight+kitLoad('f'
 function firGoalAccess(h,i,stock,b){
  return isCountySandbox()&&g.free===b&&firState(h)?.stock?.[i]===stock&&sameFirSearch(8+h.id*5+i)&&shelterQuiet()
 }
-function firGoalQuote(h,i,stock,direction,b=g.free){
- const store=direction==='store',used=firStorageLoad(h,i,stock),limit=firStorageLimits[i],load=loadUnits(),capacity=kitCapacity(),facts=packGoalFacts(b),rows=[]
+function goalTransferQuote(stock,used,limit,direction,b=g.free){
+ const store=direction==='store',load=loadUnits(),capacity=kitCapacity(),facts=packGoalFacts(b),rows=[]
  let remaining=Math.max(0,store?limit-used:capacity-load)
  for(const key of (store?['scrap','parts','kits','food','water']:restockPriority)){
   const q=facts.find(r=>r.key===key),n=lootSnapshot(stock).counts[key],unit=key==='scrap'?2:1
@@ -6683,6 +6701,7 @@ function firGoalQuote(h,i,stock,direction,b=g.free){
  const weight=rows.reduce((n,r)=>n+r.move*r.unit,0)
  return {direction,used,limit,load,capacity,afterStorage:used+(store?weight:-weight),afterPack:load+(store?-weight:weight),total:rows.reduce((n,r)=>n+r.move,0),rows}
 }
+function firGoalQuote(h,i,stock,direction,b=g.free){return goalTransferQuote(stock,firStorageLoad(h,i,stock),firStorageLimits[i],direction,b)}
 function firGoalCommit(h,i,stock,b,quote){
  if(!firGoalAccess(h,i,stock,b)||!quote.total||JSON.stringify(firGoalQuote(h,i,stock,quote.direction,b))!==JSON.stringify(quote))return firGoalMenu(h,i,stock,quote.direction)
  const store=quote.direction==='store'

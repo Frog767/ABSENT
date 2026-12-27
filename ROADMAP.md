@@ -1094,3 +1094,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Eight actual county interiors have original distinct role-specific stationary wall details, no false supplies.
 - [x] Actual intact exterior facades use individual window frame colors and fixed shutter details, cutaway visibility respected.
 - [x] Original room footprints and physical item ownership unchanged; existing static geometry and offline rendering.
+
+### 1.68 County Pack
+- [x] Shared proven goal quote works at actual searched regional ordinary fixture capacity.
+- [x] Exact optional surplus store and missing-goal refill from independent actual cache, no individual gear transfer.
+- [x] Local quiet access, exact stale quote protection and actual surface refresh/independent saved ownership.

@@ -391,6 +391,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 274 | Intact county building facades receive site-specific framed opaque windows and fixed shutter details, respecting original cutaway views | `src/game-core.js` countyIdentity, drawCountyRoom | Native exterior mesh differences; actual mobile view transition | Original native geometry, 1.67 |
 | 275 | Fixed detail uses existing wall strip without extra objects, storage, supplies or collision, preserving native streamed scene/legacy and offline state | `src/game-core.js` countyIdentity | Native no generated actual stock; actual mobile WebGL/offline | Original native implementation, 1.67 |
 
+
+| 276 | Existing proven pack-goal batch quote is reused by each actual searched regional fixture with its own ordinary capacity, preserving private furniture behavior | `src/game-core.js` goalTransferQuote, countyGoalQuote | Native original Fir regression and county capacity; actual mobile quote | Original native implementation, 1.68 |
+| 277 | Explicit local regional store surplus or refill enabled pack goals moves only actual known ordinary stock, preserving individual equipment and unrelated categories | `src/game-core.js` countyGoalMenu, countyGoalCommit | Native exact two-direction conservation; actual mobile transfer | Original native implementation, 1.68 |
+| 278 | Real quiet fixture access and exact before/after stale quote rejection, visible surface stock refresh and independent local save preserve regional logistics | `src/game-core.js` countyGoalAccess, countyGoalCommit | Native stale/remote/save; actual mobile offline | Original native implementation, 1.68 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
