@@ -640,6 +640,9 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 449 | Actual deterministic county wind from absolute clock/weather, directional weather readout and matching foliage/rain displacement without geometry/collision change | `src/game-core.js`, `src/world-shaders.js` | Native deterministic vector and actual mobile shader/readout/offline | Original native implementation, 2.38 |
 | 450 | Actual fictional open-air downwind active-bleeding scent investigation within bounded range and coarse observation, wrapped/indoor/upwind/wall/legacy excluded, direct vision and sound priority | `src/game-core.js` | Native and actual mobile real infected cue scope | Original native implementation, 2.38 |
 
+| 451 | Actual previous infected perception, persistent patrol and route declarations extracted into a maintainable independent module with exact original source and AST parity | `src/infected-ai.js`, `tools/toolchain/infected-extraction-proof.json` | Native and actual mobile pursuit parity | Original native architecture, 2.39 |
+| 452 | Actual infected AI source-map anchors and atomic offline/startup version rejection before save mutation | `sw.js`, `tools/toolchain/build-core.mjs`, `vendor/infected-ai-v1.js` | Native mixed release and actual browser offline | Original native architecture, 2.39 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

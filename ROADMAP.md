@@ -1411,3 +1411,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 2.38 Downwind
 - [x] Actual clock-derived county wind direction, weather readout and matching visual foliage/rain.
 - [x] Actual bounded open-air downwind bleeding scent investigation from coarse observation, other cues prioritized.
+
+### 2.39 Infected Workshop
+- [x] Exact actual infected observation/patrol/pathfinding declarations extracted into AI source module.
+- [x] Atomic offline and startup version guard, exact source maps for AI chunk.

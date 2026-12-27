@@ -1,4 +1,4 @@
-# ABSENT 2.38 · Downwind
+# ABSENT 2.39 · Infected Workshop
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1291,3 +1291,8 @@ The existing three specialist residents now have independent selectable work pri
 
 - County outdoor wind is reconstructed from the real world clock and weather, with a directional readout and matching foliage and rain direction. It persists naturally through reload and travel; reduced/legacy and underground coverage retain their previous behavior.
 - Nearby infected can investigate a weak fictional active-bleeding scent only within an open outdoor downwind cone. They receive a coarse location, never exact concealed position, and direct sight, hearing and explicit sounds retain priority. Covered or wrapped wounds, walls, upwind and older modes do not trigger this fictional sense.
+
+## 2.39 · Infected Workshop
+
+- Actual infected observation, persistent patrol, route and behavior functions now live in an independent maintainable AI source module. All 20 original declarations match the previous source and retained core AST exactly, preserving existing behavior and saves.
+- The AI chunk is locally bundled with source mappings and an atomic startup/cache version guard, so mixed releases fail before saved state changes.

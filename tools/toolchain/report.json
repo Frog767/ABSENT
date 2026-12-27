@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 812359,
-  "emittedBytes": 768165,
+  "canonicalBytes": 797219,
+  "emittedBytes": 754776,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21203,
@@ -31,8 +31,32 @@
       "column": 0
     }
   ],
-  "indexBytes": 49435,
-  "topLevelStatements": 1516,
+  "infectedBytes": 15489,
+  "identicalInfectedDeclarations": true,
+  "infectedMappings": [
+    {
+      "name": "infected",
+      "line": 165,
+      "column": 0
+    },
+    {
+      "name": "persistentSpawn",
+      "line": 58,
+      "column": 0
+    },
+    {
+      "name": "countyScentObservation",
+      "line": 158,
+      "column": 0
+    },
+    {
+      "name": "detour",
+      "line": 103,
+      "column": 0
+    }
+  ],
+  "indexBytes": 49490,
+  "topLevelStatements": 1496,
   "verifiedMappings": [
     {
       "name": "start",
@@ -51,7 +75,7 @@
     },
     {
       "name": "frame",
-      "line": 2796,
+      "line": 2788,
       "column": 0
     },
     {
@@ -61,10 +85,10 @@
     },
     {
       "name": "fieldNotes",
-      "line": 4719,
+      "line": 4711,
       "column": 0
     }
   ],
-  "offlineChunks": 71,
+  "offlineChunks": 72,
   "externalImports": []
 }

@@ -1,0 +1,108 @@
+{
+  "previousCoreSha256": "b7212b9d9f272913bcff5e06c3865173d7c186d0ae8546ee34b8e838bee7c323",
+  "retainedOriginalAst": true,
+  "extractedExactAst": true,
+  "moved": [
+    {
+      "name": "movementHearingRange",
+      "bytes": 534,
+      "sha256": "67d17fe0f6f4e9eaa25925ac5a29b2ac0d0f061f8d01c746e21fb789eb00f02f"
+    },
+    {
+      "name": "clearApproach",
+      "bytes": 171,
+      "sha256": "f3d73e6c706f26e436aaa1810f79bd327f6d01cd996078006f89c6bf52835083"
+    },
+    {
+      "name": "freeSpot",
+      "bytes": 649,
+      "sha256": "2748f8e29767a234b96574fd19e81ba7ccbbd9ad4016b3e18bd0067202e347c5"
+    },
+    {
+      "name": "patrolKey",
+      "bytes": 79,
+      "sha256": "b3a80011a53bfcaff97e604770267d843895d464739efad4b16bd8c56c43671b"
+    },
+    {
+      "name": "recordFoes",
+      "bytes": 358,
+      "sha256": "c9871372a928f324d99b8ca4a66b9f5439aa00b2eea69b608a620aea85088c3b"
+    },
+    {
+      "name": "patrolLedger",
+      "bytes": 131,
+      "sha256": "9431f9053036d20ab877e070fa067864228fa0b7c92287d306cdbf2be9f2c4f6"
+    },
+    {
+      "name": "trimPatrols",
+      "bytes": 342,
+      "sha256": "59218eabd2fb464c22d751e3044cb57b5db676637e6542f5635ff9f9cb13f123"
+    },
+    {
+      "name": "rememberPatrol",
+      "bytes": 344,
+      "sha256": "c2d8c618015bae1eb9913ac79a072d9a20fafb46c90b91eaecea37215ae3c62f"
+    },
+    {
+      "name": "patrolPoint",
+      "bytes": 113,
+      "sha256": "ef9c768beea823ccfd25e9bd3420ebd3b0bd726ccb75b22311eeff450169b3a2"
+    },
+    {
+      "name": "persistentSpawn",
+      "bytes": 1474,
+      "sha256": "5c79e5c02af819cfc5f29ee98c62f6b75ee6e25a146180a9f7b8e749116f2dcd"
+    },
+    {
+      "name": "patrolRefresh",
+      "bytes": 97,
+      "sha256": "7ce489ecf030d7b0195babd8f85a4fd9a3fb350e1a23749f245a9ef0740fc8a0"
+    },
+    {
+      "name": "spawn",
+      "bytes": 616,
+      "sha256": "24c593c1c9d50bc9a20e1342a542ffd889f7a250bd7bebcc27df244ac2f0ec37"
+    },
+    {
+      "name": "sight",
+      "bytes": 152,
+      "sha256": "5fe19d539bd84c4b08496df176baf88b077618032bc5fd88307e7c18f90801fa"
+    },
+    {
+      "name": "detour",
+      "bytes": 883,
+      "sha256": "84ae669d66ebd3c1fb3d595346b7e4752f3da4516225c0494327c0f6b1ad1986"
+    },
+    {
+      "name": "infectedStride",
+      "bytes": 494,
+      "sha256": "47ee69bc9f11e3e863dd8983d4c747f20500c053f484d51d1c148fa45778b243"
+    },
+    {
+      "name": "countyMuffledFootstep",
+      "bytes": 267,
+      "sha256": "d5e93ee779f492dbd0726aef8b35a237ddb55587f48964489f8ca252987378eb"
+    },
+    {
+      "name": "countyCoarseObservation",
+      "bytes": 270,
+      "sha256": "8e124ab4ef863b8480926abe32958cf4b8b96b5e8c980423a4e28b63b45d233f"
+    },
+    {
+      "name": "countyScentObservation",
+      "bytes": 405,
+      "sha256": "18fe5a047733d7fe43f679e0bd8c45bfa29e0ffa40595d2220723c6037a1cca2"
+    },
+    {
+      "name": "infected",
+      "bytes": 7483,
+      "sha256": "e3a10d73dd4b9044d3a49ed251d7a096ed7351bbe8465553fa3ae7a338af4a7e"
+    },
+    {
+      "name": "infectedSightRange",
+      "bytes": 369,
+      "sha256": "ecdd0f78bd2d16ef6bc78da57162c7a13283dc0c59efce1551a37f706262e254"
+    }
+  ],
+  "bytesMoved": 15231
+}
