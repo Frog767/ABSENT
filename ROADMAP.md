@@ -905,3 +905,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Four native distinct infected apparel profiles, palettes and silhouettes at near and reduced far distance.
 - [x] Reuse credited workwear mesh for maintenance infected, plus original scrub and raincoat features.
 - [x] Bounded original mesh generation and exact unchanged hero/resident rigs; actual WebGL portrait/landscape/third-person and offline.
+
+### 1.31 Field Wear
+- [x] Actual saved wetness bands drive jacket appearance with unchanged silhouette.
+- [x] Real worn backpack and footwear durability drive restrained visual details without changing gear rules.
+- [x] Bounded appearance mesh cache, actual drying and saved offline visuals, legacy unchanged.

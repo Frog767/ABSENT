@@ -1,4 +1,4 @@
-# ABSENT 1.30 · Worn Identities
+# ABSENT 1.31 · Field Wear
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -801,3 +801,7 @@ The shared table can optionally rotate all actual eligible residents, rather tha
 ## 1.30 · Worn Identities
 
 The four existing infected variants now read as distinct former inhabitants: a weathered work jacket with real layered seams and pockets, a faded maintenance vest using the existing credited CC0 workwear mesh in its near-distance version, a muted scrub blouse with short sleeves and pocket, and a rain coat with high collar and dropped hood. Both near and reduced far meshes retain distinct palettes and silhouettes while keeping the original skeleton, head asset, patrol behavior, combat ranges, collision, physics and save data. The original hero and friendly resident mesh fixtures are byte-for-byte unchanged. These details reuse existing credited assets and original geometry; no new external asset or runtime dependency is added.
+
+## 1.31 · Field Wear
+
+The county player's clothing now visibly darkens in three actual saved wetness bands (dry, damp, soaked), and worn backpacks and footwear show muted colors and small worn-details based on their real durability. Drying at the existing powered shelter or kitchen changes the apparel appearance as the actual wetness falls. These are discrete state-derived visual details, not additional health penalties or artificial equipment changes. The original skeleton and dry silhouette stay intact. The hero mesh cache retains at most 36 appearance variants, avoiding per-frame regeneration or unbounded growth. Legacy survival retains its original visual rules.

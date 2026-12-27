@@ -1,5 +1,5 @@
 // Keep the cache inside ABSENT. Other projects can share this Pages origin.
-const prefix='absent-blackwater-',version=prefix+'1300-1'
+const prefix='absent-blackwater-',version=prefix+'1310-1'
 const local=path=>new URL(path,self.registration.scope).href
 const root=local('./'),shell=local('index.html'),core=local('vendor/game-core-v1.js'),build=version.slice(prefix.length)
 const htmlBuild=text=>text.match(/<meta name="absent-build" content="([^"]+)">/)?.[1]

@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1300-1'
+const ABSENT_BUILD_ID='1310-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1475,7 +1475,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.30 · WORN IDENTITIES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.31 · FIELD WEAR<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2131,7 +2131,7 @@ function turnMesh(start,x,z,angle,level=0){
 }
 // Body space is [right, back, up]. A pose contains affine frames for the skeleton.
 // Bind a garment once. Adjacent bones share weighted vertices at each flex joint.
-const bodies=new Map(), XYZ=[[1,0,0],[0,1,0],[0,0,1]]
+const bodies=new Map(),heroBodyKeys=new Set(), XYZ=[[1,0,0],[0,1,0],[0,0,1]]
 const add3=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k]
 const sub3=(a,b)=>add3(a,b,-1)
 const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
@@ -2158,8 +2158,25 @@ function solveChain(a,b,pole,len){
  let end=add3(a,axis,d)
  return [section(a,mid),section(mid,end),end]
 }
+function gearWearTier(item){
+ if(!item)return 0
+ const max=patterns[item.type]?.[3]||0
+ if(!max)return 0
+ return item.left<=max*.15?2:item.left<=max*.5?1:0
+}
+function heroVisualWear(){
+ if(!isCountySandbox())return {wet:0,back:0,feet:0}
+ const wetness=clothingWetness()
+ return {wet:wetness>=60?2:wetness>=20?1:0,back:gearWearTier(worn('Back')),feet:gearWearTier(worn('Feet'))}
+}
+function visualTint(c,tier,wet=false){
+ if(!tier)return c
+ const factor=wet?(tier===2?.61:.81):(tier===2?.74:.88)
+ return ((Math.round((c>>16&255)*factor)<<16)|(Math.round((c>>8&255)*factor)<<8)|Math.round((c&255)*factor))>>>0
+}
 function costume(k,hero,sick,variant,far){
- const points=[],indices=[],sides=far?6:10
+ const points=[],indices=[],sides=far?6:10,wear=hero?heroVisualWear():{wet:0,back:0,feet:0}
+ if(hero)k=visualTint(k,wear.wet,true)
  // Distinct former occupations without changing rigs, collision or behaviour.
  if(sick)k=[0x795044,0x646d51,0x5e7e7d,0x675e50][variant]??k
  const skin=sick?0xa0a18c:variant===1?0x9b6348:0xd4a180, dark=0x29292a
@@ -2267,25 +2284,27 @@ function costume(k,hero,sick,variant,far){
   }
  }
  if(hero){
-  if(worn('Feet'))for(const leg of [3,6])patch(leg+1,0,0,-.31,.165,.185,.21,worn('Feet').type==='rubberBoots'?0x263b35:0x5a3a27)
+  if(worn('Feet'))for(const leg of [3,6])patch(leg+1,0,0,-.31,.165,.185,.21,visualTint(worn('Feet').type==='rubberBoots'?0x263b35:0x5a3a27,wear.feet))
   if(!g?.free||worn('Back')){
   // Canvas pack, roll, webbing, straps, carabiners, seams and stitched county cross.
-  loft(1,0,[[-.111,0,0,.21],[-.09,.17,.095,.215],[.165,.193,.112,.216],[.272,.156,.095,.217],[.29,0,0,.206]],0x465047)
-  patch(1,0,.317,.058,.264,.073,.171,0x64674b)
+  loft(1,0,[[-.111,0,0,.21],[-.09,.17,.095,.215],[.165,.193,.112,.216],[.272,.156,.095,.217],[.29,0,0,.206]],visualTint(0x465047,wear.back))
+  patch(1,0,.317,.058,.264,.073,.171,visualTint(0x64674b,wear.back))
   patch(1,0,.359,.118,.276,.028,.05,0x777454)
   patch(1,0,.371,.027,.091,.01,.026,0xd8c6a0)
   patch(1,0,.372,.027,.026,.01,.09,0xd8c6a0)
   patch(1,0,.244,.243,.413,.174,.116,0x6a543e)
   for(let j of [-1,1]){
-   patch(1,.139*j,.005,.151,.05,.313,.203,0x39362d)
+   patch(1,.139*j,.005,.151,.05,.313,.203,visualTint(0x39362d,wear.back))
    patch(1,.139*j,.256,.245,.032,.19,.127,dark)
    patch(1,.139*j,.335,.048,.025,.021,.216,0x2c3029)
    patch(1,.139*j,.347,.15,.037,.017,.036,0xa89973)
    patch(1,j*.19,.216,.01,.066,.124,.147,0x515747)
   }
+  if(wear.back){for(const side of [-1,1])patch(1,side*.13,.356,.058,.022,.018,.10,wear.back===2?0xa29374:0x71755a)}
   if(worn('Back')?.type==='frame')for(const j of [-1,1])patch(1,j*.184,.305,.064,.035,.04,.57,0x939791)
   if(worn('Back')?.type==='daypack')patch(1,0,.371,.09,.28,.026,.084,0xb15b34)
   }
+  if(wear.feet)for(const leg of [3,6])patch(leg+1,0,-.086,-.305,.135,.018,.045,wear.feet===2?0x8f8066:0x69604f)
   if(worn('Head'))loft(2,0,[[.165,.133,.157],[.245,.141,.158],[.32,.11,.126],[.37,0,0]],0x953921)
   else loft(2,0,[[.182,.125,.148],[.208,.13,.151],[.254,.126,.14],[.298,.096,.1],[.32,0,0]],0x394142)
   patch(2,0,-.153,.203,.216,.151,.018,0x232e30)
@@ -2789,9 +2808,13 @@ function person([x,z],k,m,walker=false,angle=0,hero=false,stun=0,foe=null,localS
  let distTo=dist([x,z],g.p)
  if(!hero&&(distTo>24||!visible(x,z,2.5)))return
  if(hero&&worn('Torso'))k=0x587674
- const outfit=hero&&g.free?[worn('Back')?.type,!!worn('Head'),worn('Feet')?.type].join(':'):''
+ const wear=hero?heroVisualWear():null
+ const outfit=hero&&g.free?[worn('Back')?.type,!!worn('Head'),worn('Feet')?.type,wear.wet,wear.back,wear.feet].join(':'):''
  const far=distTo>8,id=foe?.id||0,key=[k,hero,walker,id,far,outfit].join('/')
- if(!bodies.has(key))bodies.set(key,costume(k,hero,walker,id,far))
+ if(!bodies.has(key)){
+  if(hero&&heroBodyKeys.size>=36){const oldest=heroBodyKeys.values().next().value;heroBodyKeys.delete(oldest);bodies.delete(oldest)}
+  bodies.set(key,costume(k,hero,walker,id,far));if(hero)heroBodyKeys.add(key)
+ }
  const {points,indices,verts}=bodies.get(key),bones=poseRig(hero,foe,m,x,angle,localStride,animation)
  const ca=Math.cos(angle),sa=Math.sin(angle),floor=sites.some(([a,b])=>Math.abs(a-x)<3&&Math.abs(b-z)<3)?.202:.14
  let drop=foe&&!foe.hp?ease(1-(foe.fall||0)/.51):0

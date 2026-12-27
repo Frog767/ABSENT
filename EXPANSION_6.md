@@ -212,6 +212,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 159 | Maintenance infected uses already credited CC0 modular workwear mesh for close view and original reduced distant vest accents with distinct worn palette | `src/game-core.js` costume | Native valid near/far mesh and preserved asset provenance; actual WebGL scene | Original native fitting of previously credited clothing asset, 1.30 |
 | 160 | Scrub and raincoat infected have individual sleeve, blouse, pocket, collar and dropped hood details; original hero/friendly meshes remain exactly identical and physics unchanged | `src/game-core.js` costume | Native exact original hero/friendly fixture, bounded mesh, broad physics regression; actual mobile views/offline | Original native geometry, 1.30 |
 
+| 161 | The player jacket changes shade in three actual saved clothing wetness bands while retaining the exact existing dry/soaked mesh coordinates | `src/game-core.js` heroVisualWear, visualTint, costume | Native actual wetness and exact geometry; actual mobile powered drying and visual response | Original native implementation, 1.31 |
+| 162 | Real backpack and footwear condition tiers add restrained original detail and shade reflecting saved durability without changing gear or load rules | `src/game-core.js` gearWearTier, costume | Native actual worn condition; actual WebGL outfit and offline state | Original native implementation, 1.31 |
+| 163 | Hero mesh appearance cache uses discrete saved state keys and bounded 36-variant retention, preventing per-frame generation and unbounded growth; legacy visuals unchanged | `src/game-core.js` person, heroBodyKeys | Native bounded cache stress test and legacy isolation; actual WebGL and offline | Original native implementation, 1.31 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
