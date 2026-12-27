@@ -1373,3 +1373,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.29 Within Reach
 - [x] Actual RBush-KNN dense county pile selection, exact original distance/layer/sight and tie semantics.
+
+### 2.30 Rain Ripples
+- [x] Actual derivative-aware GLSL-aastep wet roadway splash crests, original low/unsupported/legacy fallback.

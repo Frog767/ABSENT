@@ -1,0 +1,7 @@
+{
+  "source": "glsl-aastep@1.0.1",
+  "license": "MIT",
+  "sourceSha256": "98e11ca862bdd62b937b701e8c9ec32d400789f57e8d78c9eded7d55944a8fba",
+  "licenseSha256": "4db9492413d6c535eacc1da4555d8057080771f9a6bc6a2e46a9179ffb1d062c",
+  "runtimeAdaptation": "exact function with GLSLify export directive removed, conditional derivative compile and original fallback"
+}

@@ -29,6 +29,7 @@ uniform float polyAtlasReady,fourthAtlasReady,fifthAtlasReady;
 uniform float atmosphereQuality;
 uniform vec2 visualAid;
 uniform float compactSolidCutaway,countyGroundTransition,countyTreeCutaway,countyDaylight,countyCanopyReveal,countyEarthworks;
+uniform float countyRainAA;
 uniform vec2 feet[4];
 uniform vec4 sightline;
 uniform vec3 seasonMist,seasonSky;
@@ -38,6 +39,32 @@ uniform vec4 carriedLamp;uniform vec2 carriedLampRight;
 uniform vec4 shelterHeat0,shelterHeat1;
 uniform vec4 refugeLamp,refugeHeat,refugeDay;uniform vec2 refugeRoom;
 ${ABSENTAtmosphere.math}
+// Original MIT glsl-aastep 1.0.1 by Matt DesLauriers, with the
+// glslify export directive removed. The derivative path is compiled only
+// when the WebGL driver grants the extension.
+#ifdef ABSENT_DERIVATIVE_AA
+float aastep(float threshold, float value) {
+  #ifdef GL_OES_standard_derivatives
+    float afwidth = length(vec2(dFdx(value), dFdy(value))) * 0.70710678118654757;
+    return smoothstep(threshold-afwidth, threshold+afwidth, value);
+  #else
+    return step(threshold, value);
+  #endif  
+}
+#endif
+float rainRing(float crest){
+ float original=1.-smoothstep(.011,.052,crest);
+ #ifdef ABSENT_DERIVATIVE_AA
+ if(countyRainAA>.5){
+  float width=length(vec2(dFdx(crest),dFdy(crest)));
+  if(width>.000001){
+   float coverage=1.-aastep(.0315,crest);
+   return mix(original,coverage,.78);
+  }
+ }
+ #endif
+ return original;
+}
 float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
 float noise(vec2 p){
  vec2 f=fract(p),u=f*f*(3.-2.*f),i=floor(p);
@@ -277,7 +304,7 @@ void main(){
     float age=fract(phase*(.86+.8*jitter)+jitter*20.);
     vec2 hit=fract(cell)-.5+.19*(fract(vec2(7.,13.)*jitter)-.5);
     float crest=abs(length(hit)-(.015+.38*age));
-    splash=(1.-smoothstep(.011,.052,crest))*(1.-age)*shower*puddle*(1.-smoothstep(6.,13.,depth));
+    splash=rainRing(crest)*(1.-age)*shower*puddle*(1.-smoothstep(6.,13.,depth));
     sampleAt+=hit*splash*.039;
    }
    vec3 reflected=texture2D(reflection,sampleAt).rgb;

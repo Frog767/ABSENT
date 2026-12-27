@@ -1,4 +1,4 @@
-# ABSENT 2.29 · Within Reach
+# ABSENT 2.30 · Rain Ripples
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1244,3 +1244,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.29 · Within Reach
 
 - Dense county ground inventory (64+ recorded piles) uses actual [RBush-KNN](https://github.com/mourner/rbush-knn) 4.0.0 (ISC), backed by the existing RBush, to find the nearest visible reachable pile. Original strict reach, sight, surface/cellar layer and exact tie order are preserved. The transient index resets when the real ledger changes. Small saves and world rendering keep the original KDBush path. No saved data or game rates change.
+
+## 2.30 · Rain Ripples
+
+- Existing actual wet-road splash crests use [glsl-aastep](https://github.com/glslify/glsl-aastep) 1.0.1 (MIT) to adjust edge coverage to the projected fragment size, keeping ripple edges readable at different zoom levels. It blends with the previous art-direction width and only activates in full-quality county mode on WebGL drivers supporting standard derivatives; original fallback and dry geometry remain unchanged.

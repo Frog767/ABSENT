@@ -611,6 +611,8 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 | 430 | Actual RBush-KNN 4.0.0 ISC nearest visible dense county pile interaction against existing RBush, exact strict radius, layer, sight, insertion-order ties, ownership/rebuild and unchanged small/save/render paths | `vendor/nearest-pile-v1.js`, `src/game-core.js` | Native oracle and actual mobile dense interaction/offline | [RBush-KNN](https://github.com/mourner/rbush-knn), ISC, 2.29 |
 
+| 431 | Actual GLSL-aastep 1.0.1 MIT derivative-aware existing wet-road splash edge coverage, full-quality county only with exact unsupported/legacy/reduced and dry fallback | `src/world-shaders.js`, `src/game-core.js`, `tools/rain-aa` | Actual shader raster at multiple zooms, mobile wet-road scene and fallback | [GLSL Aastep](https://github.com/glslify/glsl-aastep), MIT, 2.30 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
