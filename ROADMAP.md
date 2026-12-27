@@ -548,3 +548,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.65 Garden Table
 - Connect existing agriculture to shared resident food without requiring scrap for every meal.
 - Finite timed harvest and real portion/expiry ledger, actual breakfast and forecast parity.
+
+### 0.66 Morning Harvest
+- Optional direct garden breakfast connects genuine ripe crop stock and the shared table.
+- Existing default unchanged; exact crop deadline, portion and water use, no unnecessary preservation before meals.

@@ -515,3 +515,7 @@ Fit a second rain collector at the Red Pine water station with three carried scr
 ## 0.65 · Garden Table
 
 Harvest ripe greens directly to Red Pine's fresh shelf, or share greens carried in the pack. Each portion is removed from the actual crop or pack, respects the original crop deadline and twelve-hour carried-food cap, and costs the existing harvesting time and glove wear. Two small fresh portions (greens or fruit, including a mixed pair) make one resident meal without consuming scrap; a single portion is never counted as a full meal. The breakfast forecast uses the same exact portion and expiry rules as real consumption. Remaining greens can be eaten, reclaimed, or preserved under the existing rules. The shelf shows a limited visible representation of the real stored greens.
+
+## 0.66 · Morning Harvest
+
+An optional garden breakfast agreement lets residents use two already-ripe portions directly from Red Pine's growing tray if the fresh shelf cannot supply a full meal, before opening a tin. It consumes actual crop portions and an actual bottle, respects the crop's original spoilage cut and does not require scrap. When enabled, June's optional preservation takes place after resident breakfasts and their morning work instead of first. The forecast separates actual shelf and ripe-tray meals without assuming future ripening. The old manual garden and original preservation ordering remain the default for existing saves.

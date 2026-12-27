@@ -1164,7 +1164,7 @@ function ensureNotebook(back){
  show('journal','<small>Field notebook</small><h2>Local field notes</h2><p id="nbLoading">Opening local notebook…</p>',[['Back',fieldNotes]])
  return false
 }
-function show(m,html,buttons=[],after=''){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.65 · GARDEN TABLE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.66 · MORNING HARVEST<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -4248,10 +4248,11 @@ function advanceField(minutes,effort=1,resting=false){
   const cut=minutes>=1?ABSENTLib.fieldCut(cuts):Math.min(...cuts)
   fieldSlice(cut-b.minutes,effort,minutes<1,cut,resting)
   if(cut===nextCheck){
-   if(b.bed?.tend&&b.helped&&!b.trip&&spareWorkStock(b,'scrap')&&b.bed.portions>=2)preserveCrop(true)
+   if(!b.gardenTable&&b.bed?.tend&&b.helped&&!b.trip&&spareWorkStock(b,'scrap')&&b.bed.portions>=2)preserveCrop(true)
    shareBreakfast()
    residentMorning()
    deeWork()
+   if(b.gardenTable&&b.bed?.tend&&b.helped&&!b.trip&&spareWorkStock(b,'scrap')&&b.bed.portions>=2)preserveCrop(true)
    morningRound()
    recordResourceHistory()
   }
@@ -5385,20 +5386,21 @@ function tableOrder(b,at){
 }
 // Conditional inventory snapshot; don't claim tomorrow's weather, runs or
 // garden yields have already happened. Expiry is evaluated at the actual cut.
+function gardenMealCount(b,at=b.minutes){return b.gardenTable&&b.bed?.portions>=2&&b.bed.due>at?Math.floor(b.bed.portions/2):0}
 function tableForecast(b,at=nextBreakfast()){
- const order=tableOrder(b,at),fresh=freshMeals(at),tins=Math.max(0,b.store.food||0),water=Math.max(0,b.store.water||0),need=order.length
+ const order=tableOrder(b,at),shelf=freshMeals(at),garden=gardenMealCount(b,at),fresh=shelf+garden,tins=Math.max(0,b.store.food||0),water=Math.max(0,b.store.water||0),need=order.length
  const rows=order.map((row,i)=>({...row,food:i<fresh+tins,water:i<water}))
- return {at,need,fresh,tins,water,shortFood:Math.max(0,need-fresh-tins),shortWater:Math.max(0,need-water),rows}
+ return {at,need,fresh,shelf,garden,tins,water,shortFood:Math.max(0,need-fresh-tins),shortWater:Math.max(0,need-water),rows}
 }
 function tableForecastMenu(){
  const b=g.free,f=tableForecast(b),at=()=>g.free===b&&nearby()===0&&shelterQuiet()
- const rows=[['Back to community',communityMenu],['Shared locker',locker]]
+ const rows=[['Back to community',communityMenu],['Shared locker',locker],['Garden breakfast · '+(b.gardenTable?'On':'Off'),b.bed&&at()?gardenTableMenu:null]]
  if(b.len&&b.dee)for(const [id,label] of [['len','Len then Dee'],['dee','Dee then Len'],['alternate','Alternate residents each day']]){
   const chosen=tablePriority(b)===id
   rows.push([label+(chosen?' · Selected':''),!chosen&&at()?()=>{if(!at()||!b.len||!b.dee)return tableForecastMenu();b.tablePriority=id;fieldLog('Shared table priority · '+label+'.');save();tableForecastMenu()}:null])
  }
  const results=f.rows.map(q=>'<p><strong>'+q.name+'</strong> · '+(q.food?'Meal':'No meal')+' / '+(q.water?'Bottle':'No bottle')+(q.name!=='June'&&q.missed>=3&&(!q.food||!q.water)?' · May leave if shortage occurs':'')+'</p>').join('')
- show('rounds','<small>Red Pine · Day '+(1+Math.floor(f.at/1440))+' at '+clockLabel(f.at)+'</small><h2>Breakfast forecast</h2><p>'+f.need+' expected breakfast'+(f.need===1?'':'s')+' · '+f.fresh+' fresh meal'+(f.fresh===1?'':'s')+' still edible at 08:00 · '+f.tins+' tins · '+f.water+' bottles now in the locker.</p><p>'+(f.shortFood||f.shortWater?'Projected shortage · '+f.shortFood+' meal'+(f.shortFood===1?'':'s')+' / '+f.shortWater+' bottle'+(f.shortWater===1?'':'s'):'Current stock covers the expected table.')+'</p>'+(results||'<p>No automatic breakfasts scheduled.</p>')+'<p>Snapshot only: future rain, supply returns, preserving, new donations and withdrawals can change this. Pack supplies are excluded. June’s enabled breakfast always comes first. Resident order is optional; the next day alternates Len first on odd days, Dee first on even days. All resident breakfasts come before their optional jobs.</p>',rows)
+ show('rounds','<small>Red Pine · Day '+(1+Math.floor(f.at/1440))+' at '+clockLabel(f.at)+'</small><h2>Breakfast forecast</h2><p>'+f.need+' expected breakfast'+(f.need===1?'':'s')+' · '+f.fresh+' fresh meal'+(f.fresh===1?'':'s')+' still edible at 08:00'+(b.gardenTable?' ('+f.shelf+' shelf, '+f.garden+' ripe tray)':'')+' · '+f.tins+' tins · '+f.water+' bottles now in the locker.</p><p>'+(f.shortFood||f.shortWater?'Projected shortage · '+f.shortFood+' meal'+(f.shortFood===1?'':'s')+' / '+f.shortWater+' bottle'+(f.shortWater===1?'':'s'):'Current stock covers the expected table.')+'</p>'+(results||'<p>No automatic breakfasts scheduled.</p>')+'<p>Snapshot only: future rain, supply returns, preserving, new donations and withdrawals can change this. Pack supplies are excluded. June’s enabled breakfast always comes first. Resident order is optional; the next day alternates Len first on odd days, Dee first on even days. All resident breakfasts come before their optional jobs.</p>',rows)
 }
 function breakfastFood(){
  const b=g.free,k=b.kit,ids=sharedFresh(),roll=ids.find(id=>wholeMealFoods.includes(k.items[id].type)),pears=ids.filter(id=>smallMealFoods.includes(k.items[id].type)).slice(0,2)
@@ -5407,8 +5409,13 @@ function breakfastFood(){
   for(const id of meal)delete k.items[id]
   return 'fresh food'
  }
+ if(gardenMealCount(b)>0){const r=b.bed,crop=r.crop;r.portions-=2;if(!r.portions)clearBed();return 'two fresh portions of '+seeds[crop].name.toLowerCase()}
  if(b.store.food>0){b.store.food--;return 'a tin'}
  return ''
+}
+function gardenTableMenu(back=tableForecastMenu,backLabel='Back to breakfast forecast'){
+ const b=g.free,at=()=>g.free===b&&nearby()===0&&shelterQuiet()&&!!b.bed
+ show('rounds','<small>Red Pine · Garden</small><h2>Garden breakfast</h2><p>Allow residents to eat two already-ripe portions from the garden at 08:00 if the fresh shelf cannot provide a full meal, before any tin is opened. They still need one clean bottle. The tray’s real remaining portions and original deadline are used; no harvest or food appears from an unripe or spoiled crop. No scrap is spent.</p><p>Enabled garden breakfast serves everyone before June’s optional tin preservation; any later work may use only what’s left. You can switch back to manual harvesting at any time.</p><p>Currently '+(b.gardenTable?'enabled':'disabled')+' · '+bedState()+'</p>',[[backLabel,back],[b.gardenTable?'Disable garden breakfast':'Enable garden breakfast',at()?()=>{if(!at())return gardenTableMenu(back,backLabel);b.gardenTable=!b.gardenTable;fieldLog(b.gardenTable?'Agreed to share ripe garden portions at breakfast.':'Returned to manual garden sharing.');save();gardenTableMenu(back,backLabel)}:null]])
 }
 function freshShelfMenu(){
  const b=g.free,k=b.kit,safe=()=>nearby()===0&&shelterQuiet(),rows=[['Back to locker',locker]]
@@ -5734,7 +5741,7 @@ function kitchen(){
   tip=r.due?'Soil is damp. Check the timer in your pack.':'The 18:00 rain waters a dry tray, even without a filter.'
   if(!r.due)add('Water tray · 1 bottle',g.water>=1,()=>wetBed())
  }
- buttons.push(['Garden water · '+(b.gardenWater?.caught||0)+' caught',gardenWaterMenu])
+ buttons.push(['Garden water · '+(b.gardenWater?.caught||0)+' caught',gardenWaterMenu]);if(r)buttons.push(['Garden breakfast · '+(b.gardenTable?'On':'Off'),()=>gardenTableMenu(kitchen,'Back to kitchen')])
  if(r&&b.helped){
   tip+='<br><br>With the locker key and permission, June can seal one tin at 08:00 before leaving. She keeps the last scrap.'
   add(r.tend?'Stop June sealing tins':b.roundsOn?'Let June seal tins':'Give June the key under Morning runs',r.tend||b.roundsOn,()=>{
