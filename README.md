@@ -507,3 +507,7 @@ Red Pine can fit a spare cot for two pack scrap and invite Dee after completing 
 ## 0.63 · Shared Table
 
 The community and shared table offer a conditional, read-only next-breakfast forecast. It counts eligible arrivals, pantry tins, exact edible fresh portions at the 08:00 boundary, and current locker water. Each resident receives a projected meal and bottle result, including departure warnings where relevant. Reports do not assume any future rain, supply trip, preservation or donated food. When Len and Dee have both accepted invitations, the player can explicitly choose Len first (unchanged default), Dee first, or alternate each day (Len odd, Dee even). June's existing optional breakfast stays first; both resident breakfasts precede optional work. The chosen policy survives reload without changing any stock simply by viewing or choosing it.
+
+## 0.64 · Rain Catchment
+
+Fit a second rain collector at the Red Pine water station with three carried scrap, one fuse and 45 simulated minutes of construction. Rain during those minutes uses the original two-bottle collector. Once finished, subsequent rain can fill up to three bottles, still limited by the original twelve-use filter and its existing wear. No free water, filter reset or extra storage appears on installation. Len's and Dee's maintenance prioritises cleaning a nearly spent filter at the new three-bottle threshold; default unexpanded saves retain the original two-bottle threshold. A visible second collector and the water-station capacity snapshot reflect the actual saved upgrade.

@@ -540,3 +540,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.63 Shared Table
 - Real next-breakfast stock snapshot with expiry, arrivals, per-person shortages and departure warnings.
 - Opt-in alternating or Dee-first resident breakfast priority; unchanged default and exact morning work accounting.
+
+### 0.64 Rain Catchment
+- Material- and time-costed second rain collector expands base water production from two to three possible bottles per rain.
+- Unchanged finite filter capacity, preserved wear throughout construction, and resident maintenance threshold matches the collector.

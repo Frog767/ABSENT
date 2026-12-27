@@ -1163,7 +1163,7 @@ function ensureNotebook(back){
  show('journal','<small>Field notebook</small><h2>Local field notes</h2><p id="nbLoading">Opening local notebook…</p>',[['Back',fieldNotes]])
  return false
 }
-function show(m,html,buttons=[],after=''){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.63 · SHARED TABLE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.64 · RAIN CATCHMENT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -4286,8 +4286,8 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false){
   if(b.bed?.crop&&!b.bed.due)wetBed(true)
   b.nextRain+=1440
   if(b.filter){
-   const n=Math.min(2,filterLeft(b));b.filterUsed=(b.filterUsed||0)+n;s.water+=n
-   fieldLog(n===2?'Rain filled two bottles at the diner.':n===1?'Rain filled one bottle before the filter clogged.':'Rain ran off the clogged filter. No clean water collected.')
+   const n=Math.min(rainCatchRate(b),filterLeft(b));b.filterUsed=(b.filterUsed||0)+n;s.water+=n
+   fieldLog(n===3?'Rain filled three bottles at the expanded catchment.':n===2?'Rain filled two bottles at the diner.':n===1?'Rain filled one bottle before the filter clogged.':'Rain ran off the clogged filter. No clean water collected.')
   }
  }
  if(b.trip&&b.minutes>=b.trip.back){
@@ -5325,13 +5325,15 @@ function cookFish(){
  show('kitchen','<small>Red Pine · Cookery</small><h2>Prepare fish</h2><p>Use one clean bottle for preparation and '+skillMinutes('cooking',20)+' minutes. A cooked fish is one meal, keeps for eight hours and can be shared with a resident. Never use spoiled raw fish.</p><p>Clean water '+g.water+'</p>',rows)
 }
 const filterCapacity=12
+function rainCatchRate(b){return b.rainCatchment?3:2}
 function filterLeft(b){return Math.max(0,filterCapacity-(b.filterUsed||0))}
 function filterStatus(b){return b.filter?(filterLeft(b)?filterLeft(b)+' / '+filterCapacity+' bottles before cleaning':'Clogged · Clean filter'):'Unbuilt'}
 function waterStation(){
  const b=g.free,n=rawBottles().length,atDiner=()=>nearby()===0
  const canClean=()=>atDiner()&&b.filter&&shelterQuiet()&&filterLeft(b)<filterCapacity
+ const canExpand=()=>atDiner()&&b.filter&&!b.rainCatchment&&shelterQuiet()&&g.scrap>=3&&g.parts>=1
  const reason=!atDiner()?'Return to Red Pine':!b.filter?'Fit rain filter first':!shelterQuiet()?'Too dangerous to work':!filterLeft(b)?'Filter clogged — clean first':!n?'No untreated bottles':''
- show('rounds','<small>Red Pine · Water supply</small><h2>Water station</h2><p>The installed filter can treat one carried bottle in fifteen game minutes. Take the clean bottle with you or store it in the shared locker. Rain collection at 18:00 uses the same filter capacity. Clean it for 30 game minutes without spending materials. Rain during cleaning uses the old capacity.</p><p>'+filterStatus(b)+'</p><p>Untreated in pack · '+n+'<br>Clean water · '+g.water+'</p>',[
+ show('rounds','<small>Red Pine · Water supply</small><h2>Water station</h2><p>The installed filter can treat one carried bottle in fifteen game minutes. Take the clean bottle with you or store it in the shared locker. Rain collection at 18:00 uses the same filter capacity. Clean it for 30 game minutes without spending materials. Rain during cleaning uses the old capacity. The expanded catchment increases the 18:00 collection from two to three bottles; the filter still has only twelve uses between cleans.</p><p>'+filterStatus(b)+'<br>Catchment · '+rainCatchRate(b)+' bottles maximum per rain'+(b.rainCatchment?' · Expanded':' · Original')+'<br>At current capacity, next rain can collect '+(b.filter?Math.min(rainCatchRate(b),filterLeft(b)):0)+' clean bottles (before any intervening treatment or cleaning).</p><p>Untreated in pack · '+n+'<br>Clean water · '+g.water+'</p>',[
  ['Back to diner',diner],
  [reason||'Treat one bottle · 15 min',reason?null:()=>{
   if(!atDiner()||!b.filter||!shelterQuiet()||!filterLeft(b))return waterStation()
@@ -5343,7 +5345,10 @@ function waterStation(){
    if(!canClean())return waterStation()
    advanceField(30);b.filterUsed=0
    fieldLog('You cleaned the rain filter.');save();waterStation()
-  }:null],['Shared locker',locker]])
+  }:null],['Shared locker',locker],...(!b.rainCatchment?[['Expand rain catchment · 3 scrap + 1 fuse · 45 min',canExpand()?()=>{
+   if(!canExpand())return waterStation()
+   show('rounds','<small>Red Pine · Water station</small><h2>Expand the catchment?</h2><p>Use three pack scrap and one fuse, and work for 45 minutes. Rain that falls during construction still uses the old catchment. The finished collector raises each future rain to three possible clean bottles but retains the existing filter wear.</p>',[['Back to water station',waterStation],['Fit expanded catchment',()=>{if(!canExpand())return waterStation();g.scrap-=3;g.parts--;advanceField(45);b.rainCatchment=true;fieldLog('You fitted extra gutters and a second rain collector at Red Pine.');save();waterStation()}]])
+  }:null]]:[])])
 }
 // Keep individual expiry and ownership in the existing inventory. The
 // shared food shelf is not interchangeable with the non-perishable tins.
@@ -6081,6 +6086,13 @@ function dinerProps(){
  }
  // A salvaged rain barrel and its copper line at the diner wall.
  if(b.filter){
+  if(b.rainCatchment){
+   // A second salvaged barrel in the existing exterior wall strip.
+   box(-10.58,-5.24,.12,.61,.48,.86,0x566a66,MAT.wornConcrete)
+   box(-10.58,-5.24,.98,.65,.52,.07,0x33433d)
+   beam([-10.62,-5.19,1.05],[-10.15,-4.87,1.14],.07,0x86563d)
+   beam([-10.65,-5.3,2.1],[-10.15,-4.87,2.83],.08,0x797c70)
+  }
   box(-10.15,-4.59,0,.72,.66,.94,0x375a5c)
   box(-10.15,-4.59,.94,.78,.7,.08,0x1c2a2a)
   box(-10.15,-4.87,1,.09,.09,1.88,0x86563d)
@@ -6318,8 +6330,8 @@ function workReserveMenu(){
  show('rounds','<small>Red Pine · Shared resources</small><h2>Optional work reserves</h2><p>Protect a minimum of one to five locker water bottles and scrap pieces from optional automatic gardening, crop preserving and maintenance repairs. Resident breakfasts, explicit player actions and June’s existing supply trips still follow their own rules.</p><p>Water · '+b.store.water+' stock · reserve '+optionalWorkReserve(b,'water')+'<br>Scrap · '+b.store.scrap+' stock · reserve '+optionalWorkReserve(b,'scrap')+'</p>',rows)
 }
 function maintenancePlan(b){
- if(typeof ABSENTShiftTools==='object')return ABSENTShiftTools.maintenance({filter:!!b.filter,remaining:filterLeft(b),fence:!!b.security?.fence,condition:b.security?.fence?.condition??2,scrap:b.store.scrap,scrapReserve:optionalWorkReserve(b,'scrap'),bin:!!b.hygiene?.bin,refuse:b.hygiene?.refuse||0})
- if(b.filter&&filterLeft(b)<=2)return {kind:'filter',label:'Clean rain filter'}
+ if(typeof ABSENTShiftTools==='object')return ABSENTShiftTools.maintenance({filter:!!b.filter,remaining:filterLeft(b),threshold:rainCatchRate(b),fence:!!b.security?.fence,condition:b.security?.fence?.condition??2,scrap:b.store.scrap,scrapReserve:optionalWorkReserve(b,'scrap'),bin:!!b.hygiene?.bin,refuse:b.hygiene?.refuse||0})
+ if(b.filter&&filterLeft(b)<=rainCatchRate(b))return {kind:'filter',label:'Clean rain filter'}
  if(b.security?.fence&&b.security.fence.condition<2&&spareWorkStock(b,'scrap'))return {kind:'fence',label:'Repair reinforced fence · 1 spare scrap'}
  if(b.hygiene?.bin&&b.hygiene.refuse>=2)return {kind:'refuse',label:'Clear refuse station'}
  return {kind:'rest',label:'No eligible upkeep'}
