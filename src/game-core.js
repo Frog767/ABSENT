@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1680-1'
+const ABSENT_BUILD_ID='1690-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1514,7 +1514,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.68 · COUNTY PACK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.69 · SPECIALIST ORDERS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -9421,6 +9421,24 @@ function trade(){
 // Rhea's medical work shares actual community food, water and donated cloth.
 // Her old county contact and present resident are mutually exclusive.
 const medicalClothPlace='medical-reserve'
+// Optional resident-specific priorities. Defaults are the original roles.
+const specialistOrders={
+ rhea:{name:'Rhea',at:[0,1],choices:[[1,'1 dressing'],[3,'3 dressings'],[5,'5 dressings'],[8,'8 dressings']],default:3},
+ noel:{name:'Noel',at:[0,2],choices:[[25,'Repair at 25% or lower'],[50,'Repair at 50% or lower'],[75,'Repair at 75% or lower']],default:75},
+ inez:{name:'Inez',at:[0],choices:[['earliest','Earliest expiry'],['whole','Complete meals first'],['small','Fruit and greens first']],default:'earliest'}
+}
+function specialistOrder(key,b=g.free){
+ const d=specialistOrders[key],o=b?.[key]?.priority
+ return d?.choices.some(q=>q[0]===o)?o:d?.default
+}
+function specialistOrderLabel(key,b=g.free){const d=specialistOrders[key];return d?.choices.find(q=>q[0]===specialistOrder(key,b))?.[1]||'Original priority'}
+function specialistOrderAccess(key,b,r){return isCountySandbox()&&g.free===b&&b[key]===r&&r&&!r.arrives&&specialistOrders[key]?.at.includes(nearby())&&shelterQuiet()}
+function specialistOrderMenu(key,back){
+ if(!isCountySandbox()||!specialistOrders[key])return back()
+ const b=g.free,r=b[key],d=specialistOrders[key],current=specialistOrder(key,b)
+ const desc=key==='rhea'?'She prepares one existing dressing only while the actual shared locker is below this target. Original cloth and water reserve costs stay unchanged.':key==='noel'?'He performs the same repair only when the real parked sedan is at or below this condition threshold. Actual scrap, safety and one-shift limits remain unchanged.':'She chooses the preferred eligible shared food category first, then the earliest actual expiry, falling back to any eligible food if none match. Power, capacity and private food are unchanged.'
+ show('rounds','<small>Community · '+d.name+'</small><h2>Work priority</h2><p>'+desc+'</p><p>Current · '+specialistOrderLabel(key,b)+'</p>',[['Back',back],...d.choices.map(([id,label])=>[label+(id===current?' · Selected':''),id!==current&&specialistOrderAccess(key,b,r)?()=>{if(!specialistOrderAccess(key,b,r))return specialistOrderMenu(key,back);r.priority=id;fieldLog(d.name+' · Work priority: '+label+'.');save();specialistOrderMenu(key,back)}:null])])
+}
 function rheaStatus(b=g.free){
  if(!b.rhea){const r=b.countyContacts?.[2]
   return r?.recruited?'Rhea · Left the community':r?.invited?'Rhea · '+(r.waitUntil>=dayNumber()&&!r.departed?'Waiting at Signal Hill through day '+r.waitUntil:'Invitation expired'):b.medCot?'Medical berth fitted · Find Rhea at Signal Hill':'No medical berth fitted'
@@ -9455,7 +9473,7 @@ function rheaBreakfast(){
 function rheaWork(){
  const b=g.free,r=b.rhea;if(!isCountySandbox()||!r||r.arrives||r.day!==dayNumber()||r.done)return
  const cloth=medicalClothIds()[0]
- if(r.food&&r.water&&r.work&&b.store.kits<3&&cloth&&spareWorkStock(b,'water')){
+ if(r.food&&r.water&&r.work&&b.store.kits<specialistOrder('rhea',b)&&cloth&&spareWorkStock(b,'water')){
   delete b.kit.items[cloth];b.store.water--;b.store.kits++;r.done='Prepared one dressing';recalcKit()
  }else if(!r.food||!r.water)r.done='Rested after incomplete breakfast'
  else if(!r.work)r.done='Rested'
@@ -9467,7 +9485,7 @@ function medicalNotesMenu(){
  show('rounds','<small>Clinic · Actual shifts</small><h2>Medical shift records</h2><p>Recorded breakfasts, supplies and work only.</p>'+(rows||'<p>No medical shifts yet.</p>'),[['Back',medicalSupport]])
 }
 const medicalLayout={shell:'medical-shell',tabs:true,groups:[
- {title:'Resident',kind:'medical-role',match:s=>/^(Fit clinic berth|Let Rhea rest|Assign medical work|Ask Rhea to leave|Care for Rhea)/.test(s)},
+ {title:'Resident',kind:'medical-role',match:s=>/^(Fit clinic berth|Let Rhea rest|Assign medical work|Ask Rhea to leave|Care for Rhea|Work priority)/.test(s)},
  {title:'Reserve',kind:'medical-reserve',match:s=>/^(Donate|Withdraw)/.test(s)},
  {title:'Records',kind:'medical-records',match:s=>s==='Medical shift records'},
  {dock:true,match:()=>true}
@@ -9486,14 +9504,14 @@ function medicalSupport(){
   rows.push(['Donate one clean cloth',access()&&clothIds().length?()=>{if(!access()||!clothIds().length)return medicalSupport();kitMove(clothIds()[0],medicalClothPlace);fieldLog('Donated a clean cloth to the medical reserve.');save();medicalSupport()}:null])
   rows.push(['Withdraw one cloth',access()&&cloth.length?()=>{const id=medicalClothIds()[0];if(!access()||!id)return medicalSupport();kitMove(id,'pack');fieldLog('Took a cloth from the medical reserve.');save();medicalSupport()}:null])
  }
- if(r&&!r.arrives)rows.push(['Care for Rhea',()=>residentCareMenu('rhea')])
+ if(r&&!r.arrives)rows.push(['Care for Rhea',()=>residentCareMenu('rhea')],['Work priority · '+specialistOrderLabel('rhea',b),()=>specialistOrderMenu('rhea',medicalSupport)])
  if(r&&!r.arrives)rows.push([r.work?'Let Rhea rest':'Assign medical work',access()?()=>{if(!access()||b.rhea!==r)return medicalSupport();r.work=!r.work;save();medicalSupport()}:null])
  if(r)rows.push(['Ask Rhea to leave',access()?()=>{if(!access()||b.rhea!==r)return medicalSupport()
   show('rounds','<small>Community · Rhea</small><h2>Ask Rhea to leave?</h2><p>She will no longer take breakfast or prepare dressings. The berth and donated reserve remain yours.</p>',[['Keep Rhea',medicalSupport],['Let her leave',()=>{if(!access()||b.rhea!==r)return medicalSupport();rheaLeave(b);save();medicalSupport()}]])
  }:null])
  if(b.rheaNotes?.length)rows.push(['Medical shift records',medicalNotesMenu])
  const summary='<div class="base-summary"><div><small>Cloth</small><strong>'+cloth.length+'</strong></div><div><small>Dressings</small><strong>'+b.store.kits+'</strong></div><div><small>Water reserve</small><strong>'+optionalWorkReserve(b,'water')+'</strong></div></div>'
- show('rounds','<small>Red Pine · Medical support</small><h2>Clinic berth</h2><div class="base-context"><p>'+rheaStatus(b)+'</p></div>'+summary+'<details class="base-context"><summary>How medical support works</summary><p>Fit the berth at the old clinic, then confirm the invitation with Rhea at Signal Hill before her rendezvous expires. She eats one meal and bottle after the existing residents. When fed and assigned, she uses one donated clean cloth and one spare locker water to make a dressing if fewer than three are stored. Respects the current water reserve. Four incomplete breakfasts cause departure. No materials are generated.</p></details>',rows,'',medicalLayout)
+ show('rounds','<small>Red Pine · Medical support</small><h2>Clinic berth</h2><div class="base-context"><p>'+rheaStatus(b)+'</p></div>'+summary+'<details class="base-context"><summary>How medical support works</summary><p>Fit the berth at the old clinic, then confirm the invitation with Rhea at Signal Hill before her rendezvous expires. She eats one meal and bottle after the existing residents. When fed and assigned, she uses one donated clean cloth and one spare locker water to make a dressing if fewer than the selected actual target are stored. Respects the current water reserve. Four incomplete breakfasts cause departure. No materials are generated.</p></details>',rows,'',medicalLayout)
 }
 function rheaAtHome(){
  const r=g?.free?.rhea;if(!r||r.arrives||dist(g.p,[8,-8])>24)return null
@@ -9532,7 +9550,7 @@ function noelBreakfast(){
 function noelPlan(b=g.free){
  const m=b.vehicle
  if(!m?.roadReady||vehicleSite(b)!==0||vehicleTransit)return 'Sedan is not parked at Four Corners'
- if(vehicleWear(m)>75)return 'Sedan condition above 75%'
+ const threshold=specialistOrder('noel',b);if(vehicleWear(m)>threshold)return 'Sedan condition above '+threshold+'%'
  if(!spareWorkStock(b,'scrap'))return 'Protected scrap reserve'
  const key=patrolKey(vehiclePoint),foes=b.patrolKey===key&&!b.cellarSession&&Array.isArray(g.foes)?g.foes:b.patrols?.[key]?.foes
  if((foes||[]).some(f=>f.hp>0&&patrolPoint(f.p)&&dist(f.p,vehiclePoint)<5))return 'Infected near the sedan'
@@ -9555,7 +9573,7 @@ function mechanicNotesMenu(){
  show('rounds','<small>Garage · Actual shifts</small><h2>Mechanic shift records</h2><p>Only recorded breakfasts and actual outcomes.</p>'+(rows||'<p>No mechanic shifts yet.</p>'),[['Back',mechanicSupport]])
 }
 const mechanicLayout={shell:'medical-shell',tabs:true,groups:[
- {title:'Resident',kind:'medical-role',match:s=>/^(Fit garage berth|Let Noel rest|Assign mechanic work|Ask Noel to leave|Care for Noel)/.test(s)},
+ {title:'Resident',kind:'medical-role',match:s=>/^(Fit garage berth|Let Noel rest|Assign mechanic work|Ask Noel to leave|Care for Noel|Work priority)/.test(s)},
  {title:'Records',kind:'medical-records',match:s=>s==='Mechanic shift records'},
  {dock:true,match:()=>true}
 ]}
@@ -9568,14 +9586,14 @@ function mechanicSupport(){
   if(!atGarage()||b.garageCot||g.scrap<2||!clothIds().length)return mechanicSupport()
   g.scrap-=2;delete b.kit.items[clothIds()[0]];recalcKit();advanceField(25);b.garageCot=true;fieldLog('Fitted a garage berth for a mechanic.');save();mechanicSupport()
  }:null])
- if(r&&!r.arrives)rows.push(['Care for Noel',()=>residentCareMenu('noel')])
+ if(r&&!r.arrives)rows.push(['Care for Noel',()=>residentCareMenu('noel')],['Work priority · '+specialistOrderLabel('noel',b),()=>specialistOrderMenu('noel',mechanicSupport)])
  if(r&&!r.arrives)rows.push([r.work?'Let Noel rest':'Assign mechanic work',access()?()=>{if(!access()||b.noel!==r)return mechanicSupport();r.work=!r.work;save();mechanicSupport()}:null])
  if(r)rows.push(['Ask Noel to leave',access()?()=>{if(!access()||b.noel!==r)return mechanicSupport()
   show('rounds','<small>Community · Noel</small><h2>Ask Noel to leave?</h2><p>He will stop taking breakfast and repairing the sedan. The berth remains yours.</p>',[['Keep Noel',mechanicSupport],['Let him leave',()=>{if(!access()||b.noel!==r)return mechanicSupport();noelLeave(b);save();mechanicSupport()}]])
  }:null])
  if(b.noelNotes?.length)rows.push(['Mechanic shift records',mechanicNotesMenu])
  const summary='<div class="base-summary"><div><small>Condition</small><strong>'+(b.vehicle?.roadReady?vehicleWear(b.vehicle)+'%':'—')+'</strong></div><div><small>Locker scrap</small><strong>'+b.store.scrap+'</strong></div><div><small>Reserve</small><strong>'+optionalWorkReserve(b,'scrap')+'</strong></div></div>'
- show('rounds','<small>Red Pine · Mechanic support</small><h2>Garage berth</h2><div class="base-context"><p>'+noelStatus(b)+'</p></div>'+summary+'<p>Current work check · '+noelPlan(b)+'</p><details class="base-context"><summary>How mechanic support works</summary><p>Fit the berth at the garage, then confirm Noel’s invitation at Coldwater. Noel eats one meal and bottle after the other residents. When fed and assigned, he can use one spare locker scrap to restore 25 condition points on the ready sedan parked at Four Corners, if condition is at most 75% and no nearby infected threaten it. Four incomplete breakfasts cause departure. No fuel or supplies are generated.</p></details>',rows,'',mechanicLayout)
+ show('rounds','<small>Red Pine · Mechanic support</small><h2>Garage berth</h2><div class="base-context"><p>'+noelStatus(b)+'</p></div>'+summary+'<p>Current work check · '+noelPlan(b)+'</p><details class="base-context"><summary>How mechanic support works</summary><p>Fit the berth at the garage, then confirm Noel’s invitation at Coldwater. Noel eats one meal and bottle after the other residents. When fed and assigned, he can use one spare locker scrap to restore 25 condition points on the ready sedan parked at Four Corners, if condition is at or below the selected maintenance threshold and no nearby infected threaten it. Four incomplete breakfasts cause departure. No fuel or supplies are generated.</p></details>',rows,'',mechanicLayout)
 }
 function noelAtHome(){
  const r=g?.free?.noel;if(!r||r.arrives||dist(g.p,[-8,8])>24)return null
@@ -9613,7 +9631,7 @@ function inezBreakfast(){
 function inezPlan(b=g.free){
  if(!b.coldReserve?.shared)return {label:'No shared cold cabinet'}
  if(!powerAvailable(15))return {label:'Less than 15 minutes of generator power'}
- const k=b.kit,space=coldCapacity-kitLoad(coldShelf),ids=kitIds(freshShelf).filter(id=>{const o=k.items[id];return coldFood(o)&&!expired(o)&&patterns[o.type][2]<=space}).sort((a,c)=>k.items[a].until-k.items[c].until||a.localeCompare(c))
+ const k=b.kit,space=coldCapacity-kitLoad(coldShelf),priority=specialistOrder('inez',b),rank=id=>priority==='whole'?(wholeMealFoods.includes(k.items[id].type)?0:1):priority==='small'?(smallMealFoods.includes(k.items[id].type)?0:1):0,ids=kitIds(freshShelf).filter(id=>{const o=k.items[id];return coldFood(o)&&!expired(o)&&patterns[o.type][2]<=space}).sort((a,c)=>rank(a)-rank(c)||k.items[a].until-k.items[c].until||a.localeCompare(c))
  const id=ids[0]
  return id?{id,label:'Chill '+patterns[k.items[id].type][0].toLowerCase()}:{label:space<=0?'Cold cabinet full':'No eligible fresh shelf item'}
 }
@@ -9632,7 +9650,7 @@ function pantryNotesMenu(){
  show('rounds','<small>Diner · Actual shifts</small><h2>Pantry shift records</h2><p>Only actual recorded breakfasts and food transfers.</p>'+(rows||'<p>No shifts yet.</p>'),[['Back',pantrySupport]])
 }
 const pantryLayout={shell:'pantry-shell',tabs:true,groups:[
- {title:'Resident',kind:'medical-role',match:s=>/^(Fit pantry berth|Let Inez rest|Assign pantry work|Ask Inez to leave|Care for Inez)/.test(s)},
+ {title:'Resident',kind:'medical-role',match:s=>/^(Fit pantry berth|Let Inez rest|Assign pantry work|Ask Inez to leave|Care for Inez|Work priority)/.test(s)},
  {title:'Records',kind:'medical-records',match:s=>s==='Pantry shift records'},
  {dock:true,match:()=>true}
 ]}
@@ -9644,10 +9662,10 @@ function pantrySupport(){
   if(!access()||b.pantryCot||g.scrap<2||clothIds().length<2)return pantrySupport()
   g.scrap-=2;for(const id of clothIds().slice(0,2))delete b.kit.items[id];recalcKit();advanceField(30);b.pantryCot=true;fieldLog('Fitted a spare pantry berth at Red Pine.');save();pantrySupport()
  }:null])
- if(r&&!r.arrives)rows.push(['Care for Inez',()=>residentCareMenu('inez')],[r.work?'Let Inez rest':'Assign pantry work',access()?()=>{if(!access()||b.inez!==r)return pantrySupport();r.work=!r.work;save();pantrySupport()}:null])
+ if(r&&!r.arrives)rows.push(['Care for Inez',()=>residentCareMenu('inez')],['Work priority · '+specialistOrderLabel('inez',b),()=>specialistOrderMenu('inez',pantrySupport)],[r.work?'Let Inez rest':'Assign pantry work',access()?()=>{if(!access()||b.inez!==r)return pantrySupport();r.work=!r.work;save();pantrySupport()}:null])
  if(r)rows.push(['Ask Inez to leave',access()?()=>{if(!access()||b.inez!==r)return pantrySupport();show('rounds','<small>Community · Inez</small><h2>Ask Inez to leave?</h2><p>She will stop taking breakfast and managing the shared pantry. The berth stays.</p>',[['Keep Inez',pantrySupport],['Let her leave',()=>{if(!access()||b.inez!==r)return pantrySupport();inezLeave(b);save();pantrySupport()}]])}:null])
  if(b.inezNotes?.length)rows.push(['Pantry shift records',pantryNotesMenu])
- show('rounds','<small>Red Pine · Pantry support</small><h2>Pantry berth</h2><p>'+inezStatus(b)+'</p><div class="base-summary"><div><small>Cold shelf</small><strong>'+(b.coldReserve?kitLoad(coldShelf)+'/8':'—')+'</strong></div><div><small>Power</small><strong>'+powerLeft(b)+' min</strong></div></div><p>Current work check · '+safe(inezPlan(b).label)+'</p><details class="base-context"><summary>How pantry support works</summary><p>Fit the berth at the diner, confirm the invitation at Mercy Field. Inez eats after all existing residents. After a complete breakfast, she can transfer one actual oldest fresh shelf item to the shared powered cold cabinet if space and at least 15 minutes of power remain. Private cold food is never touched; no food or heat is created. Four incomplete breakfasts cause departure.</p></details>',rows,'',pantryLayout)
+ show('rounds','<small>Red Pine · Pantry support</small><h2>Pantry berth</h2><p>'+inezStatus(b)+'</p><div class="base-summary"><div><small>Cold shelf</small><strong>'+(b.coldReserve?kitLoad(coldShelf)+'/8':'—')+'</strong></div><div><small>Power</small><strong>'+powerLeft(b)+' min</strong></div></div><p>Current work check · '+safe(inezPlan(b).label)+'</p><details class="base-context"><summary>How pantry support works</summary><p>Fit the berth at the diner, confirm the invitation at Mercy Field. Inez eats after all existing residents. After a complete breakfast, she can transfer one actual eligible fresh shelf item according to the selected food priority to the shared powered cold cabinet if space and at least 15 minutes of power remain. Private cold food is never touched; no food or heat is created. Four incomplete breakfasts cause departure.</p></details>',rows,'',pantryLayout)
 }
 function inezAtHome(){
  const r=g?.free?.inez;if(!r||r.arrives||dist(g.p,[-8,-8])>24)return null

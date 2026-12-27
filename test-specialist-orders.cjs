@@ -1,0 +1,20 @@
+const fs=require('fs'),base=fs.readFileSync('test.cjs','utf8'),prefix=base.slice(0,base.indexOf('run(`'))
+const test=String.raw`{
+ create(true,true);start(true,true);const b=g.free,k=b.kit;g.p=[-8,-6];g.foes=[];g.grace=80;const day=dayNumber()
+ b.rhea={work:true,food:true,water:true,day};b.noel={work:true,food:true,water:true,day};b.inez={work:true,food:true,water:true,day};b.store.kits=3;b.store.water=4;b.store.scrap=3;k.items.orderCloth={type:'cloth',place:medicalClothPlace,left:0};recalcKit()
+ if(specialistOrder('rhea')!==3||specialistOrder('noel')!==75||specialistOrder('inez')!=='earliest')throw Error('Old defaults changed')
+ const choose=(label)=>{const e=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(label));if(!e||!actions[e[1]])throw Error('Missing '+label);actions[e[1]]()}
+ specialistOrderMenu('rhea',medicalSupport);choose('5 dressings');rheaWork();if(b.store.kits!==4||b.store.water!==3||k.items.orderCloth||specialistOrder('rhea')!==5)throw Error('Actual medical target or costs wrong')
+ b.vehicle={roadReady:true,site:0,condition:60};b.patrols={};b.noel.priority=50;if(noelPlan()!=='Sedan condition above 50%')throw Error('Repair threshold ignored')
+ specialistOrderMenu('noel',mechanicSupport);choose('Repair at 75%');noelWork();if(b.vehicle.condition!==85||b.store.scrap!==2)throw Error('Actual repair threshold/cost wrong')
+ b.coldReserve={shared:true};b.mech={installed:true,until:b.minutes+60};k.items.orderFruit={type:'apple',place:freshShelf,left:0,until:b.minutes+30};k.items.orderWhole={type:'roll',place:freshShelf,left:0,until:b.minutes+90};recalcKit()
+ if(inezPlan().id!=='orderFruit')throw Error('Default earliest policy changed')
+ specialistOrderMenu('inez',pantrySupport);choose('Complete meals first');if(inezPlan().id!=='orderWhole')throw Error('Whole meal choice not respected')
+ inezWork();if(k.items.orderWhole.place!==coldShelf||k.items.orderFruit.place!==freshShelf)throw Error('Actual pantry choice moved wrong food')
+ g.p=[0,0];if(specialistOrderAccess('rhea',b,b.rhea))throw Error('Remote specialist change allowed')
+ save();menu();const e=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith('Continue sandbox'));actions[e[1]]()
+ if(specialistOrder('rhea')!==5||specialistOrder('inez')!=='whole'||specialistOrder('noel')!==75)throw Error('Saved role order wrong')
+ create(true);start(true);if(specialistOrderAccess('rhea',g.free,b.rhea))throw Error('Legacy specialist order leaked')
+ console.log('Specialist Orders: actual local role priorities, original defaults, real target/repair/chilling cost and selection, independent save passed.')
+}`
+new Function('require','console',prefix+'\nrun('+JSON.stringify(test)+')')(require,console)

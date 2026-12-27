@@ -1099,3 +1099,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Shared proven goal quote works at actual searched regional ordinary fixture capacity.
 - [x] Exact optional surplus store and missing-goal refill from independent actual cache, no individual gear transfer.
 - [x] Local quiet access, exact stale quote protection and actual surface refresh/independent saved ownership.
+
+### 1.69 Specialist Orders
+- [x] Rhea's selectable actual shared dressing target changes real one-shift work eligibility with original finite inputs and default.
+- [x] Noel's selectable actual sedan condition threshold defers or permits original repair at real location and protected scrap cost.
+- [x] Inez's selectable actual shared-food chilling priority preserves real power/space/expiry and legacy default, policies persist independently.

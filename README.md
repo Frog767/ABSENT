@@ -1,4 +1,4 @@
-# ABSENT 1.68 · County Pack
+# ABSENT 1.69 · Specialist Orders
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -953,3 +953,7 @@ The eight county interiors gain different original stationary role details rathe
 ## 1.68 · County Pack
 
 Already searched regional building fixtures now offer the same proven two-direction pack-goal transfer planner as the private Fir Street furniture. Store only carried ordinary supplies above enabled goals or refill only missing goals from that exact regional cache, accounting for its existing ordinary capacity and actual double scrap load. Unconfigured categories, individual equipment and other fixtures stay untouched. The actual local quiet search location is required, exact before/after loads are shown, and stock/goal/load changes invalidate the quote. Each actual batch refreshes visible local surface stock and preserves the original individual stack actions and optional June collection.
+
+## 1.69 · Specialist Orders
+
+The existing three specialist residents now have independent selectable work priorities from their local support panels. Rhea may aim for one, three, five or eight shared dressings, still spending the actual donated cloth and spare water for each successful shift. Noel may defer the original repair until the real parked sedan reaches 25%, 50% or 75% condition; the actual spare scrap and local safety rules remain unchanged. Inez may chill earliest-expiring food, complete meals first, or fruit and greens first, falling back to actual eligible food if no preferred category exists. Each default is exactly the original behavior. Changing a policy requires the real resident and accessible quiet support location, never grants a second shift or creates materials, and stays with that resident's saved record.

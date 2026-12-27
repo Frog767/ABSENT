@@ -396,6 +396,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 277 | Explicit local regional store surplus or refill enabled pack goals moves only actual known ordinary stock, preserving individual equipment and unrelated categories | `src/game-core.js` countyGoalMenu, countyGoalCommit | Native exact two-direction conservation; actual mobile transfer | Original native implementation, 1.68 |
 | 278 | Real quiet fixture access and exact before/after stale quote rejection, visible surface stock refresh and independent local save preserve regional logistics | `src/game-core.js` countyGoalAccess, countyGoalCommit | Native stale/remote/save; actual mobile offline | Original native implementation, 1.68 |
 
+
+| 279 | Actual local Rhea work priority allows configurable shared dressing target 1/3/5/8, preserving original one-shift actual donated cloth and spare water cost | `src/game-core.js` specialistOrderMenu, rheaWork | Native exact default/selection/cost; actual mobile support role | Original native implementation, 1.69 |
+| 280 | Actual local Noel work priority chooses parked sedan repair threshold 25/50/75, retaining actual safety, one shift and protected spare scrap rules | `src/game-core.js` specialistOrder, noelPlan, noelWork | Native exact threshold and real condition/cost; actual mobile mechanic | Original native implementation, 1.69 |
+| 281 | Actual Inez local pantry priority can prefer complete meals or small food before earliest expiry fallback, preserving existing shared stock/power/space, original defaults and saved per-resident policy | `src/game-core.js` inezPlan, specialistOrderAccess | Native exact selection and save; actual mobile support/offline | Original native implementation, 1.69 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
