@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1240-1'
+const ABSENT_BUILD_ID='1250-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1476,7 +1476,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.24 · DRY SHELTER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.25 · WILD HARVEST<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2953,7 +2953,7 @@ function backdrop(m){
 let roof=sites.map(([x,z],i)=>{
  let hide=!home&&(follow?Math.max(Math.abs(x-cx),Math.abs(z-cz))<3.63||Math.max(Math.abs(x-cx-si*offset*ca),Math.abs(z-cz-co*offset*ca))<3.6:(Math.abs(x-cx)<4.7&&Math.abs(z-cz)<4.7||Math.abs((x-cx)-(z-cz))<6.3&&x+z-cx-cz>0&&x+z-cx-cz<8.7))
  return !hide})
-let count=0,heroCount=0;if(!home){person(g.p,paint[g.coat],walking&&mode=='play',false,gaitAngle,true);heroCount=v.length/6;actors();groundModels();wildlifeModels();if(g.camp)box(-8,-9.94,1.42,.65,.44,.4,g.camp=='Clinic'?0xe55949:0x77a49b);if(g.power)box(-8,-10,2.1,3,.1,.18,0xffc16e)
+let count=0,heroCount=0;if(!home){person(g.p,paint[g.coat],walking&&mode=='play',false,gaitAngle,true);heroCount=v.length/6;actors();groundModels();wildlifeModels();forageModels();if(g.camp)box(-8,-9.94,1.42,.65,.44,.4,g.camp=='Clinic'?0xe55949:0x77a49b);if(g.power)box(-8,-10,2.1,3,.1,.18,0xffc16e)
 if(g.dog){let d=g.dog;penny(...d,Math.atan2(d[0]-g.p[0],d[1]-g.p[1]),dist(g.p,d)>1.45)}
 else penny(18,4.98,.25,false)
 if(g.result&&g.result!=='line')for(let j=0;j<6;j++)box(15+j*2.4,3.27,.16,.51,.23,.12,0xffdf85)
@@ -4790,6 +4790,7 @@ const patterns={
  pear:['Ripe pear','Food',1,0,480,'Restores 24 hunger and 24 thirst.'],
  apple:['Fresh apple','Food',1,0,480,'One finite fruit portion. Restores 20 hunger and 16 thirst; two small fruits make a resident meal.'],
  banana:['Fresh banana','Food',1,0,480,'One finite fruit portion. Restores 26 hunger and 8 thirst; two small fruits make a resident meal.'],
+ berries:['Foraged berry portion','Food',1,0,240,'Fictional local fruit. Restores 16 hunger and 14 thirst. Two small portions make a shared meal.'],
  roll:['Bread roll','Food',1,0,960,'Restores 42 hunger.'],
  fishRaw:['Fresh fish','Food',1,0,240,'Cook before eating at Red Pine. Spoils after four hours.'],
  stew:['Hot pot meal','Food',1,0,480,'A cooked meal from the optional powered kitchen. Restores 42 hunger. Share it at breakfast or eat it fresh.'],
@@ -4914,10 +4915,10 @@ function kitUse(id){
  const a=o.type
  if(o.until){
   if(o.type==='fishRaw')return false
-  if(o.until<=g.free.minutes||!(g.hunger>=1||['pear','apple','banana','produce'].includes(a)&&g.thirst>=1))return false
+  if(o.until<=g.free.minutes||!(g.hunger>=1||['pear','apple','banana','berries','produce'].includes(a)&&g.thirst>=1))return false
   if(a==='produce'){
    const crop=Object.hasOwn(seeds,o.crop)?o.crop:'lettuce';trackIntake(crop);g.hunger=Math.max(0,g.hunger-seeds[crop].meal);g.thirst=Math.max(0,g.thirst-12)
-  }else{trackIntake(a);const fruit={pear:[24,24],apple:[20,16],banana:[26,8]}[a];g.hunger=Math.max(0,g.hunger-(fruit?fruit[0]:42));if(fruit)g.thirst=Math.max(0,g.thirst-fruit[1])}
+  }else{trackIntake(a);const fruit={pear:[24,24],apple:[20,16],banana:[26,8],berries:[16,14]}[a];g.hunger=Math.max(0,g.hunger-(fruit?fruit[0]:42));if(fruit)g.thirst=Math.max(0,g.thirst-fruit[1])}
  }else if(a==='wash'&&k.risk!=null&&!fever())delete k.risk
  else if(a==='meds'&&fever())delete k.risk
  else if(a==='tabs'&&g.hp<3&&!(k.ease>g.free.minutes))k.ease=g.free.minutes+90
@@ -5064,6 +5065,7 @@ const kitIcons={
  Water:'M9 3h6v4l3 4v9H6v-9l3-4ZM9 7h6m-9 8h12',
  Materials:'M5 4h14v16H5ZM8 4v16m4-16v16m4-16v16',
  pear:'M12 6q0-4 5-4M8 11q0-8 8-4l1 4q9 10-5 10T8 11Z',
+ berries:'M12 7q-1-4 5-5M12 7Q5 2 4 9q0 5 5 5q-4 4 1 7q5 1 6-4q6 0 5-5q-1-5-5-4q-1-4-4-1Z',
  roll:'M3 13Q13-4 21 9q3 9-13 11Q0 20 3 13M7 9l4 4m1-8 4 4',
  Food:'M5 12Q10 4 17 12Q10 20 5 12L2 6v12zM14 11h.5'
 }
@@ -5196,7 +5198,7 @@ function itemMenu(id,group){
 function expired(o){return o.until&&o.until<=g.free.minutes}
 function useReason(o){
  const k=g.free.kit
- if(o.until)return expired(o)?'Spoiled':o.type==='fishRaw'?'Cook at Red Pine first':g.hunger>=1||['pear','apple','banana','produce'].includes(o.type)&&g.thirst>=1?'':'Already full'
+ if(o.until)return expired(o)?'Spoiled':o.type==='fishRaw'?'Cook at Red Pine first':g.hunger>=1||['pear','apple','banana','berries','produce'].includes(o.type)&&g.thirst>=1?'':'Already full'
  if(o.type==='tabs')return g.hp===3?'No injuries':k.ease>g.free.minutes?'Already active':''
  if(o.type==='meds')return fever()?'':'No fever'
  return k.risk==null?'No exposed wound':fever()?'Fever has set in':''
@@ -6182,6 +6184,7 @@ function fieldVerb(){
  if(g.free.garageShutter?.installed&&garageShutterNear())return 'Shutter'
  if(vehicleNear())return 'Vehicle'
  if(serviceCoverNear())return 'Cover'
+ if(forageNear())return 'Forage'
  if(atBox())return 'Crate'
  if(juneClose()||canTalk())return 'Talk'
  const i=nearby()
@@ -6205,6 +6208,7 @@ function fieldAction(){
  if(g.free.garageShutter?.installed&&garageShutterNear())return garageShutterMenu()
  if(vehicleNear())return vehicleMenu()
  if(serviceCoverNear())return serviceCoverMenu()
+ if(forageNear())return forageMenu()
  if(atBox())return startSearch(-1)
  if(juneClose())return talkJune()
  if(canTalk())return trade()
@@ -6737,6 +6741,7 @@ function trailCache(o){
  if(i===8)buttons.push(['Fishing pool · '+fishingLeft()+' fish',()=>fishingMenu(o)])
  if(i===1)buttons.push(['Orchard harvest · '+orchardLeft()+' ripe',()=>orchardMenu(o)])
  if(i===1)buttons.push(['Wildlife tracks',()=>wildlifeMenu(o)])
+ if(i===7&&isCountySandbox())buttons.push(['Wild berry patch · '+forageLeft()+' ripe',forageMenu])
  if(i===5)buttons.push(['Abandoned freight cart',()=>freightCartMenu(o)],['Inspect discarded freight · '+(b.roadSalvage?'Searched':'15 min'),()=>roadSalvageMenu(o)])
  const scroll=mode==='trail'?ui.firstElementChild?.scrollTop:0
  show('trail','<small>'+title+' · Pack '+loadUnits()+'/'+kitCapacity()+''+(heavy()?' · Heavy':'')+'</small><h2>False bottom</h2><p>'+line+'</p><p>Stored · '+inventory(c.bag)+'</p>',buttons)
@@ -6754,6 +6759,49 @@ function freightCartMenu(o){
 function roadSalvageMenu(o){
  const b=g.free,at=()=>here().site===5&&dist(g.p,crate(here()))<2.35&&shelterQuiet(),ready=!b.roadSalvage&&at()&&typeof ABSENTSalvage==='object'
  show('loot','<small>Freight yard · Discarded freight</small><h2>One discarded freight bundle</h2><p>A small heap of discarded packaging. Search once for a possible useful scrap or part. It takes fifteen minutes, even if empty. No repeat or replenishment.'+(b.roadSalvage?' Already searched.':'')+'</p>',[['Back to crate',()=>trailCache(o)],[b.roadSalvage?'Searched':!at()?'Approach safely':'Search discarded freight · 15 min',ready?()=>{if(b.roadSalvage||!at())return roadSalvageMenu(o);const result=ABSENTSalvage.roll(String(b.worldSeed||'blackwater')+'-freight-bundle-v1');b.roadSalvage={result,day:dayNumber()};advanceField(15);if(result==='scrap'||result==='parts')g[result]++;fieldLog('Discarded freight · '+(result==='empty'?'Nothing useful.':'Found one '+goods[result].toLowerCase()+'.'));save();roadSalvageMenu(o)}:null]])
+}
+// Fictional seasonal foraging; no real plant-identification instructions.
+function foragePoint(){const [x,z]=districts[7],o=cellInfo(x/64,z/64);return [o.x+4,o.z-3]}
+function forageSeason(at=g.free.minutes){
+ const day=1+Math.floor(at/1440),month=new Date(Date.UTC(2026,9,14+Math.max(0,day-1))).getUTCMonth()
+ if(month===11||month<2)return {name:'Winter',cap:0}
+ if(month<5)return {name:'Spring',cap:1}
+ if(month<8)return {name:'Summer',cap:3}
+ return {name:'Autumn',cap:2}
+}
+function forageLeft(b=g.free){
+ const day=1+Math.floor(b.minutes/1440),s=b.forage,used=s?.day===day?Math.max(0,Math.floor(Number(s.taken)||0)):0
+ return Math.max(0,forageSeason(b.minutes).cap-used)
+}
+function forageNear(){
+ return isCountySandbox()&&!g.free.cellarSession&&here().site===7&&dist(g.p,foragePoint())<1.9
+}
+function forageModels(){
+ if(!isCountySandbox()||here().site!==7||g.free.cellarSession)return
+ const [x,z]=foragePoint()
+ if(dist(g.p,[x,z])>14||!visible(x,z,2))return
+ const left=forageLeft(),winter=forageSeason().cap===0
+ for(let i=0;i<3;i++){
+  const a=x+(i-1)*.56,b=z+(i%2)*.36
+  for(let j=0;j<3;j++){const angle=j*2.094;cone(a+Math.cos(angle)*.18,b+Math.sin(angle)*.18,.08,.26,.39,winter?0x6a735e:0x4f704c,7)}
+  if(i<left)for(let j=0;j<4;j++){const angle=j*1.571+.3;cylinder(a+Math.cos(angle)*.18,b+Math.sin(angle)*.18,.28+(j%2)*.045,.052,.09,0xa95759,6,.045)}
+ }
+}
+function forageMenu(){
+ if(!isCountySandbox()||here().site!==7)return play()
+ const b=g.free,owner=g,season=forageSeason(),left=forageLeft(),at=()=>g===owner&&g.free===b&&forageNear()&&shelterQuiet(),q=foragePoint()
+ const rows=[['Resume',play]]
+ if(!forageNear())rows.push(['Mark walking route · '+Math.round(dist(g.p,q))+' m',shelterQuiet()&&dist(g.p,q)<15?()=>{
+  if(g!==owner||!shelterQuiet()||here().site!==7)return play();const route=countyLocalPath(q);play();path=route;notice(route.length?'Follow the dotted walk to the low shrubs.':'Walk toward the low shrubs near the crate.')
+ }:null])
+ rows.push([!forageNear()?'Approach the actual patch':!at()?'Too dangerous to forage':left?'Gather one berry portion · 12 min':season.cap?'Picked today':'No ripe berries this season',at()&&left?()=>{
+  if(!at()||!forageLeft())return forageMenu()
+  const day=dayNumber();if(b.forage?.day!==day)b.forage={day,taken:0}
+  b.forage.taken++;advanceField(12);const k=b.kit;k.items['berries'+ ++k.serial]={type:'berries',place:'pack',left:0,until:b.minutes+patterns.berries[4]}
+  recalcKit();fieldLog('Gathered one fictional berry portion at Red Hollow.');save();forageMenu()
+ }:null])
+ if(atBox())rows.push(['Back to crate',()=>trailCache(here())])
+ show('loot','<small>Red Hollow · Field harvest</small><h2>Wild berry patch</h2><div class="base-summary"><div><small>Season</small><strong>'+season.name+'</strong></div><div><small>Ripe today</small><strong>'+left+'/'+season.cap+'</strong></div></div><p>The three low shrubs near the crate are a fictional local food source. They produce no ripe portions in winter, one in spring, three in summer and two in autumn. Gathered fruit spoils after four game hours. The crate stock and other harvests are independent.</p><p>Eat one portion, share two for a community meal or chill them using the existing cabinet. This fictional resource is not a real-world plant guide.</p>',rows)
 }
 function orchardLeft(){
  const h=g.free.harvest
@@ -6902,7 +6950,7 @@ function waterStation(){
 // Keep individual expiry and ownership in the existing inventory. The
 // shared food shelf is not interchangeable with the non-perishable tins.
 const freshShelf='shared-food'
-const smallMealFoods=['pear','apple','banana','produce'],wholeMealFoods=['roll','fishCooked','stew']
+const smallMealFoods=['pear','apple','banana','berries','produce'],wholeMealFoods=['roll','fishCooked','stew']
 const shareableFood=type=>smallMealFoods.includes(type)||wholeMealFoods.includes(type)
 const coldShelf='county-cold-shelf',coldCapacity=8
 function coldFood(o){return !!o&&Number.isFinite(o.until)&&o.until>0&&(shareableFood(o.type)||o.type==='fishRaw')}

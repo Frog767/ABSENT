@@ -872,3 +872,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Finite local warmth action integrated with exact elapsed weather/needs and existing heat.
 - [x] Same actual action at Red Pine and independent shelter, with valid physical access and sufficient power only.
 - [x] Dedicated Warmth tab and exact conditional wetness/time quote, original passive drying and persistence.
+
+### 1.25 Wild Harvest
+- [x] Real physical Red Hollow shrub patch and checked short local approach; no remote harvest.
+- [x] Existing game calendar controls bounded seasonal daily supply and exact elapsed harvest.
+- [x] Individually owned, expiring fruit with finite consumption and existing shared/cold food integration.
+- [x] Actual visible ripe fruit, depletion and saved daily state; legacy and previous supplies unchanged.

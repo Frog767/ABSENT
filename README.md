@@ -1,4 +1,4 @@
-# ABSENT 1.24 · Dry Shelter
+# ABSENT 1.25 · Wild Harvest
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -777,3 +777,7 @@ The county community menu now opens with four real overview values: residents at
 ## 1.24 · Dry Shelter
 
 Wet clothing can be dried using the actual existing heat at an independent Fir Street cooking station or fitted Red Pine powered kitchen. One twenty-minute drying session requires enough remaining heat for the whole action and a quiet sheltered physical location. It advances the same normal game time, hunger, thirst and resident event scheduler, but the fictional clothing wetness falls at 1.2 percentage points per minute instead of ordinary indoor drying's 0.45. Confirm the actual projected wetness and needs before spending the heat. The local stove's dedicated Warmth tab and Red Pine kitchen use the same shared action, with no free fuel or duplicated resources. Normal passive drying, original recipes, and legacy survival remain unchanged. This is a fictional game abstraction, not real heating or drying advice.
+
+## 1.25 · Wild Harvest
+
+Red Hollow has a physical patch of three low fictional berry shrubs near its original crate. Approach the actual patch or use the short checked local walking route; picking is disabled remotely or under pressure. The patch's real seasonal daily yield is zero in winter, one in spring, three in summer and two in autumn, based on the game's existing calendar. Each gathered portion requires twelve game minutes, is individually owned in the pack, and spoils after four game hours. Eating it removes that portion and provides fictional hunger/thirst relief. Two fresh small portions can feed a resident using the existing shared food rules, and the existing optional cold cabinet can store them. Ripe visible fruit follows the actual remaining patch stock. The original orchard, fishing, crate supplies and legacy modes remain unchanged. This is fictional foraging, not real plant identification or food safety guidance.

@@ -185,6 +185,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 138 | The same finite heat drying is available only at the actual quiet local stove or powered Red Pine kitchen, rejecting insufficient power and creating no fuel | `src/game-core.js` heatDryReady, houseStoveMenu, poweredKitchen | Native local and Red Pine power conservation; actual mobile both stations | Original native implementation, 1.24 |
 | 139 | Dedicated Warmth tab and conditional quote show exact projected clothing wetness and normal needs, with shared state preserved on reload and legacy unaffected | `src/game-core.js` houseCookLayout, timePreview, heatDryQuote | Native quote and saved state; actual mobile navigation and offline | Original native implementation, 1.24 |
 
+| 140 | Actual Red Hollow berry patch has a checked local approach near its existing crate, physical reach and safety requirements rather than remote inventory generation | `src/game-core.js` foragePoint, forageNear, forageMenu | Native actual collision/route, mobile physical route and action | Original native implementation, 1.25 |
+| 141 | Fictional seasonal yields use the existing calendar: zero winter, one spring, three summer, two autumn, bounded by actual daily depletion and twelve-minute harvest | `src/game-core.js` forageSeason, forageLeft, forageMenu | Native all seasonal caps and exact time; mobile finite autumn harvest | Original native implementation, 1.25 |
+| 142 | Unique expiring berry portion uses actual carried item ownership, finite consumption and existing two-small-portion shared meals and cold storage integration | `src/game-core.js` patterns, kitUse, smallMealFoods | Native exact expiry, finite use and half meal; actual mobile real pack item and consumption | Original native implementation, 1.25 |
+| 143 | Three original physical shrubs display only the remaining ripe portions and seasonal foliage, with saved daily depletion and unchanged old county sources and legacy modes | `src/game-core.js` forageModels, forageLeft | Native saved state and legacy; actual mobile scene and offline reload | Original native geometry and simulation, 1.25 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
