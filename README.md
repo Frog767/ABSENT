@@ -1,4 +1,4 @@
-# ABSENT 1.22 · Field Settings
+# ABSENT 1.23 · Community Board
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -769,3 +769,7 @@ The county sandbox on touch devices now opens with a lower-profile three-column 
 ## 1.22 · Field Settings
 
 Preferences now have four short directly accessible groups: survival controls, camera/graphics, sound/accessibility and device checks. All existing controls still execute the original actions, and the Back button is immediately available at the top. The former lengthy instructions are a separate Quick field guide with expandable movement, survival, defensive controls and keyboard sections. A compact responsive grid provides at least 44-pixel controls in portrait and landscape. The same layout works from the title or paused game, returns to the correct screen, and does not alter saved settings or game mechanics.
+
+## 1.23 · Community Board
+
+The county community menu now opens with four real overview values: residents at home, residents on the road, expected next breakfasts, and projected missing meals/water at current stock. All original named resident status and arrival information stays in the Roster tab. Duties shows the actual current assignments and conditional work checks before the existing actions, and Records shows the real locker snapshot with a link to the detailed breakfast forecast and historical records. The fixed Back action and existing invitations, maintenance, ration rules and legacy community menu remain unchanged. Forecasts are conditional, not guarantees of future rain or supply returns.

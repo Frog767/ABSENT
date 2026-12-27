@@ -177,6 +177,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 132 | Separate expandable field guide organizes movement, survival, combat controls and keyboard references rather than filling the preferences screen | `src/game-core.js` quickFieldGuide | Native all guide sections; actual mobile keyboard summary and Back | Original native implementation, 1.22 |
 | 133 | Responsive settings grid and prominent contextual Back preserve title and paused navigation, existing graphics/control options and offline settings access | `index.html` settings CSS, `src/game-core.js` settings | Native contextual Back, actual mobile landscape and offline navigation | Original native implementation, 1.22 |
 
+| 134 | Compact real community dashboard counts actual home and travelling residents and next breakfast need/shortage directly from saved state and existing forecasts | `src/game-core.js` communityDashFacts, communityMenu | Native exact five-resident accounting and non-mutation; actual mobile dashboard | Original native implementation, 1.23 |
+| 135 | Named resident status, actual arrivals, breakfast records and role details occupy the Roster tab instead of crowding every screen | `src/game-core.js` communityMenu | Native all original resident statuses preserved; actual mobile roster and landscape dock | Original native implementation, 1.23 |
+| 136 | Duties and Records tabs show actual assignments, conditional work check and real shared stock before their existing actions and detailed forecasts | `src/game-core.js` communityMenu | Native actual roles, records and legacy unchanged; actual mobile assignment and forecast | Original native implementation, 1.23 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

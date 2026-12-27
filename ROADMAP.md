@@ -862,3 +862,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Compact grouped directly accessible preferences with preserved actual setting actions.
 - [x] Separate expandable movement, survival, defense and keyboard guide.
 - [x] Responsive 44px touch rows and proper Back from title or paused game.
+
+### 1.23 Community Board
+- [x] Real community at-home/road and conditional breakfast shortage dashboard.
+- [x] Named roster moved into its own scoped scroll surface with preserved actual statuses.
+- [x] Separate duty previews and record/locker forecast summary, preserving original actions.
