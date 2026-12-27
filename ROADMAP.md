@@ -984,3 +984,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Real shared locker and local pack-goal shortcut offers exact explicit multi-resource resupply up to actual capacity.
 - [x] Ordered survival resupply preserves predicted next breakfast supplies and existing optional work reserves, no generated materials.
 - [x] Clear quote and stale/remote guard conserve exact pack/locker ownership, save and legacy behavior.
+
+### 1.46 Visible State
+- [x] Actual temporary wraps add original cloth geometry to corresponding rigged body regions.
+- [x] Actual active/expired wrap colour, dressing removal and bounded existing character mesh cache reflect saved state.
+- [x] Actual private cellar fruit items appear as rounded shelf contents with distinct fruit and spoiled appearance, live removal.

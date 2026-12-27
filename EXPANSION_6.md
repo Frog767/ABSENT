@@ -281,6 +281,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 208 | Restock calculation preserves actual predicted next breakfast tins/bottles and optional water/scrap work reserves, prioritising survival and moving only real surplus | `src/game-core.js` restockQuote, tableForecast | Native exact forecast reserve; actual mobile protected breakfast | Original native implementation, 1.45 |
 | 209 | Explicit exact before/after quote rejects stale stock/goal/reserve/load and remote access, leaves all manual stock actions and saved ownership intact | `src/game-core.js` restockCommit, restockMenu | Native stale/remote and save; actual mobile stale quote and offline | Original native implementation, 1.45 |
 
+
+| 210 | Actual player temporary wound wraps add localized original rigged cloth geometry at the corresponding existing forearm, lower leg or torso region | `src/game-core.js` heroWrapMask, costume | Native original mesh and actual mask; actual mobile active wound visual | Original native geometry, 1.46 |
+| 211 | Distinct actual active versus expired wrap colour and standard dressing removal update the existing bounded character mesh cache from saved wound state, no extra injury rules | `src/game-core.js` wrapColour, person | Native exact expiry/dressing mask and legacy; actual mobile expiry and dressing | Original native rendering, 1.46 |
+| 212 | Individual actual apples and pears occupy the fitted cellar shelf as rounded scene props, dull spoiled state and immediate removal, no objects from unrelated stock | `src/game-core.js` cellarFruitVisuals, cellarFruitModels | Native exact individual ownership/scene guard; actual mobile mesh and offline | Original native geometry, 1.46 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

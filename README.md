@@ -1,4 +1,4 @@
-# ABSENT 1.45 · Resupply
+# ABSENT 1.46 · Visible State
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -861,3 +861,7 @@ The pack's Food clock groups actual carried perishable portions into ready-to-ea
 ## 1.45 · Resupply
 
 At the real Red Pine shared locker, the Resupply pack shortcut can fill the player's existing carried-resource goals in one explicit confirmed batch. It uses only actual surplus locker counters, fills water, meals, dressings, fuses and scrap in that order, and stops at normal pack capacity, accounting for each scrap's double load. It leaves the tins and bottles predicted for the next scheduled breakfast plus optional water and scrap work reserves. The quote shows the exact pack and locker amounts before and after for each configured target. Changing a goal, resource, reserve or weight invalidates the quote, and remote use is unavailable. No automatic collection, generation or discard takes place; original separate stack actions remain.
+
+## 1.46 · Visible State
+
+The survivor's actual temporary wraps now have small cloth details attached to the matching original forearm, lower-leg or torso rig. The game does not simulate left/right injury sides, so the appearance represents a body region rather than additional gameplay data. Active and expired wraps have distinct colours and ordinary dressing removal clears the affected visual state; the character's existing bounded mesh cache includes the actual state. The private cellar shelf also shows individual rounded apples and pears, in actual occupied slots, with spoiled portions visibly duller. Taking or discarding a portion removes its scene prop immediately. These derive solely from real saved items and wound state; no food, materials, injury, new collision or extra render pass is created.

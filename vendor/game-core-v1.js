@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1450-1'
+const ABSENT_BUILD_ID='1460-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1512,7 +1512,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.45 · RESUPPLY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.46 · VISIBLE STATE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -2213,8 +2213,21 @@ function visualTint(c,tier,wet=false){
  const factor=wet?(tier===2?.61:.81):(tier===2?.74:.88)
  return ((Math.round((c>>16&255)*factor)<<16)|(Math.round((c>>8&255)*factor)<<8)|Math.round((c&255)*factor))>>>0
 }
+// Cosmetic status only. The wound simulation does not track left/right;
+ // one representative wrap per affected body region follows the actual rig.
+function heroWrapMask(){
+ if(!isCountySandbox()||!Array.isArray(g.free.injuries))return 0
+ const b=g.free,flags={arm:1,leg:2,ribs:4};let live=0,spent=0
+ for(let i=0;i<Math.min(b.injuries.length,3-g.hp);i++){
+  const flag=flags[b.injuries[i]]
+  if(!flag||b.bleedOpen?.[i]!==true||!Number.isFinite(b.bleedWrapUntil?.[i])||b.bleedWrapUntil[i]<=0)continue
+  if(wrapLeft(b,i))live|=flag;else spent|=flag
+ }
+ return live|((spent&~live)<<3)
+}
+function wrapColour(mask,flag){return mask&flag?0xc5c0a2:mask&(flag<<3)?0x81725b:0}
 function costume(k,hero,sick,variant,far){
- const points=[],indices=[],sides=far?6:10,wear=hero?heroVisualWear():{wet:0,back:0,feet:0}
+ const points=[],indices=[],sides=far?6:10,wear=hero?heroVisualWear():{wet:0,back:0,feet:0},wrap=hero?heroWrapMask():0
  if(hero)k=visualTint(k,wear.wet,true)
  // Distinct former occupations without changing rigs, collision or behaviour.
  if(sick)k=[0x795044,0x646d51,0x5e7e7d,0x675e50][variant]??k
@@ -2294,6 +2307,9 @@ function costume(k,hero,sick,variant,far){
   let sleeve=sick&&(j>0||variant===2)?skin:k
   loft(arm,0,[[.103,0,0],[.074,.075,.073],[.018,.103,.11],[-.063,.096,.101],[-.198,.083,.079],[-.27,.077,.075,0,arm,.45,.025],[-.032,.079,.083,0,arm+1,0,0,sleeve],[-.127,.072,.071,0,arm+1,0,0,sleeve],[-.235,.052,.054,0,arm+1,0,0,sleeve],[-.26,.059,.062,0,arm+1,0,0,dark],[-.292,.046,.051,0,arm+1,0,0,dark]],k)
   loft(arm+1,0,[[-.272,.041,.042],[-.316,.054,.065],[-.37,.047,.045],[-.39,0,0]],hero?0x382d26:skin)
+  if(hero&&j===1&&wrapColour(wrap,1)){const c=wrapColour(wrap,1);loft(arm+1,0,[[-.085,.082,.085],[-.118,.079,.079],[-.155,.074,.075],[-.194,.068,.069]],c);patch(arm+1,.065,0,-.142,.031,.064,.038,visualTint(c,1))}
+  if(hero&&j===1&&wrapColour(wrap,2)){const c=wrapColour(wrap,2);loft(leg+1,0,[[-.085,.09,.095,.01],[-.13,.094,.096,.01],[-.17,.087,.091,.01],[-.203,.083,.086,.01]],c);patch(leg+1,.078,0,-.15,.027,.072,.043,visualTint(c,1))}
+
   if(sick&&!far){
    for(let i=0;i<6;i++)patch(1,j*(.04+.026*(i%4)),-.177,.202-i*.031,.024+i*.007,.012,.045,0x512421)
    patch(arm+1,0,-.071,-.102,.068,.02,.12,0x492421)
@@ -2323,6 +2339,7 @@ function costume(k,hero,sick,variant,far){
   }
  }
  if(hero){
+  if(wrapColour(wrap,4)){const c=wrapColour(wrap,4);loft(1,0,[[.073,.229,.187],[.095,.240,.185],[.136,.247,.183],[.158,.25,.178]],c);patch(1,-.12,-.19,.113,.083,.019,.055,visualTint(c,1))}
   if(worn('Feet'))for(const leg of [3,6])patch(leg+1,0,0,-.31,.165,.185,.21,visualTint(worn('Feet').type==='rubberBoots'?0x263b35:0x5a3a27,wear.feet))
   if(!g?.free||worn('Back')){
   // Canvas pack, roll, webbing, straps, carabiners, seams and stitched county cross.
@@ -2858,7 +2875,7 @@ function person([x,z],k,m,walker=false,angle=0,hero=false,stun=0,foe=null,localS
  if(!hero&&(distTo>24||!visible(x,z,2.5)))return
  if(hero&&worn('Torso'))k=0x587674
  const wear=hero?heroVisualWear():null
- const outfit=hero&&g.free?[worn('Back')?.type,!!worn('Head'),worn('Feet')?.type,wear.wet,wear.back,wear.feet].join(':'):''
+ const outfit=hero&&g.free?[worn('Back')?.type,!!worn('Head'),worn('Feet')?.type,wear.wet,wear.back,wear.feet,heroWrapMask()].join(':'):''
  const far=distTo>8,id=foe?.id||0,key=[k,hero,walker,id,far,outfit].join('/')
  if(!bodies.has(key)){
   if(hero&&heroBodyKeys.size>=36){const oldest=heroBodyKeys.values().next().value;heroBodyKeys.delete(oldest);bodies.delete(oldest)}
@@ -3053,7 +3070,7 @@ function backdrop(m){
 let roof=sites.map(([x,z],i)=>{
  let hide=!home&&(follow?Math.max(Math.abs(x-cx),Math.abs(z-cz))<3.63||Math.max(Math.abs(x-cx-si*offset*ca),Math.abs(z-cz-co*offset*ca))<3.6:(Math.abs(x-cx)<4.7&&Math.abs(z-cz)<4.7||Math.abs((x-cx)-(z-cz))<6.3&&x+z-cx-cz>0&&x+z-cx-cz<8.7))
  return !hide})
-let count=0,heroCount=0;if(!home){person(g.p,paint[g.coat],walking&&mode=='play',false,gaitAngle,true);heroCount=v.length/6;actors();groundModels();wildlifeModels();forageModels();homeHeatModels();if(g.camp)box(-8,-9.94,1.42,.65,.44,.4,g.camp=='Clinic'?0xe55949:0x77a49b);if(g.power)box(-8,-10,2.1,3,.1,.18,0xffc16e)
+let count=0,heroCount=0;if(!home){person(g.p,paint[g.coat],walking&&mode=='play',false,gaitAngle,true);heroCount=v.length/6;actors();groundModels();wildlifeModels();forageModels();homeHeatModels();cellarFruitModels();if(g.camp)box(-8,-9.94,1.42,.65,.44,.4,g.camp=='Clinic'?0xe55949:0x77a49b);if(g.power)box(-8,-10,2.1,3,.1,.18,0xffc16e)
 if(g.dog){let d=g.dog;penny(...d,Math.atan2(d[0]-g.p[0],d[1]-g.p[1]),dist(g.p,d)>1.45)}
 else penny(18,4.98,.25,false)
 if(g.result&&g.result!=='line')for(let j=0;j<6;j++)box(15+j*2.4,3.27,.16,.51,.23,.12,0xffdf85)
@@ -5758,6 +5775,20 @@ function firPlan(h,preview){
  return plan+'<circle cx="'+X(g.p[0]+22)+'" cy="'+Y((g.p[1]-h.z)*h.dir)+'" r="4" fill="#fff8d9" stroke="#122"/> </svg>'
 }
 const cellarOrigin=[-2432,2432],cellarShelfPlace='fir-cellar-fruit',cellarShelfCapacity=6
+function cellarFruitVisuals(b=g.free){
+ if(!isCountySandbox()||!b.cellarShelf||!b.cellarSession||b.cellarSession.annex)return []
+ const [x,z]=cellarShelfPoint()
+ return Object.entries(b.kit.items).filter(([_,o])=>o.place===cellarShelfPlace&&cellarFruit(o)).sort(([a],[c])=>a.localeCompare(c)).slice(0,6).map(([id,o],i)=>({id,type:o.type,spoiled:o.until<=b.minutes,x:x+.05,z:z+(i%3-1)*.29,y:[.32,.79][Math.floor(i/3)]}))
+}
+function cellarFruitModels(){
+ for(const row of cellarFruitVisuals()){
+  const {x,z,y,spoiled,type}=row,ink=spoiled?0x746044:type==='pear'?0xa2ad65:0x98513c
+  if(type==='pear'){oval(x,z,y+.085,.087,.087,.09,ink,7);oval(x,z,y+.157,.055,.055,.059,ink,7)}
+  else oval(x,z,y+.08,.087,.088,.083,ink,7)
+  box(x,z,y+(type==='pear'?.206:.16),.021,.021,.039,0x5a4832)
+ }
+}
+
 function cellarShelfPoint(){return [cellarOrigin[0]-2.91,cellarOrigin[1]+.65]}
 function cellarShelfAccess(){return !!(isCountySandbox()&&g.free.cellarSession?.house===1&&!g.free.cellarSession.annex&&dist(g.p,cellarShelfPoint())<1.75&&shelterQuiet())}
 function cellarFruit(o){return !!(o&&['apple','pear'].includes(o.type)&&Number.isFinite(o.until)&&o.until>0)}
