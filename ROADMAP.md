@@ -1366,3 +1366,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.27 Earthworks
 - [x] Actual licensed FastNoiseLite domain-warped natural material shading, independent of roads/floors and no extra texture.
+
+### 2.28 Fluid Motion
+- [x] Actual Sprung analytical automatic focus camera transition, bounded and velocity-continuous.
+- [x] Actual BezierEasing search reach/withdrawal on original pose rig, same timers.

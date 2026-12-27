@@ -1,0 +1,32 @@
+const dep=n=>require(require.resolve(n,{paths:[process.env.ABSENT_BROWSER_DEPS||__dirname]}))
+const chromium=dep('@sparticuz/chromium').default,{chromium:pw}=dep('playwright-core')
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),root=path.resolve(process.argv[2]||__dirname)
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2','.webmanifest':'application/manifest+json'}
+const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req.url,'http://localhost').pathname.replace(/^\/ABSENT\//,'')||'index.html');if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)})
+;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
+ b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
+ const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message))
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=async n=>{const opts={name:n,exact:typeof n==='string'},button=p.getByRole('button',opts);if(!await button.count()){const hidden=p.getByRole('button',{...opts,includeHidden:true});if(await hidden.count()){const i=await hidden.first().evaluate(e=>e.closest('[data-tab-panel]')?.dataset.tabPanel);if(i!=null)await p.locator('[data-tab="'+i+'"]').tap({timeout:20000})}}await button.tap({timeout:20000})}
+ await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New county sandbox');await tap('Move in')
+ await p.evaluate(()=>{const b=g.free;g.p=[0,0];cx=g.p[0];cz=g.p[1];g.foes=[];g.grace=80;third=false;manualView='iso';isoScale=1;b.cellarShelf=true;stream();play()})
+ await p.waitForFunction(()=>indoorFocusScale===1,{},{timeout:20000});const open=await p.evaluate(()=>scale)
+ await p.evaluate(()=>{const h=firHomes[1];g.p=[-22,h.z];cx=g.p[0];cz=g.p[1];g.free.safehouse=1;stream();play()})
+ await p.waitForFunction(()=>indoorFocusScale===1.23,{},{timeout:20000});assert.ok(Math.abs(await p.evaluate(()=>scale)/open-1.23)<.001)
+ await p.evaluate(()=>houseMenu(firHomes[1]));await tap('Inspect cellar hatch');await p.evaluate(()=>{g.p=[cellarOrigin[0]-1.7,cellarOrigin[1]+.65];cx=g.p[0];cz=g.p[1];play()})
+ await p.waitForFunction(()=>indoorFocusScale===1.38,{},{timeout:20000});assert.ok(Math.abs(await p.evaluate(()=>scale)/open-1.38)<.001);assert.equal(await p.evaluate(()=>isoScale),1)
+ const clear=await p.evaluate(()=>Array.from(gl.getParameter(gl.COLOR_CLEAR_VALUE)));assert.ok(clear[0]<.06&&clear[1]<.07);await p.screenshot({path:'/tmp/absent-143-close-quarters.png'})
+ await p.setViewportSize({width:844,height:390});await p.waitForFunction(()=>indoorFocusScale===1.2,{},{timeout:20000});assert.equal(await p.evaluate(()=>gl.getError()),0)
+ await p.setViewportSize({width:390,height:844});await p.evaluate(()=>settings());await tap('Camera indoor focus · on');assert.equal(await p.evaluate(()=>localStorage.getItem('absent-indoor-focus')),'off')
+ await p.evaluate(()=>play());await p.waitForFunction(()=>indoorFocusScale===1,{},{timeout:20000});assert.ok(Math.abs(await p.evaluate(()=>scale)/open-1)<.001)
+ // Real analytical camera trajectory, including mid-motion reversal.
+ const proof=await p.evaluate(()=>{indoorFocusOn=true;indoorSpring=null;indoorFocusScale=1;for(let i=0;i<12;i++)indoorFocusStep(1.23,1/60);const position=indoorFocusScale,v=indoorSpring.velocity;indoorFocusStep(1,0);const continuous=indoorFocusScale===position&&Math.abs(indoorSpring.velocity-v)<1e-10;const old=g.p.slice();return {position,v,continuous,unchanged:old.every((x,i)=>x===g.p[i])}})
+ assert.ok(proof.continuous&&proof.unchanged&&proof.position>1&&proof.position<1.23&&proof.v>0)
+ await p.evaluate(()=>{g.foes=[];g.free.cellarSession=null;g.p=[8,-7];g.quiet=true;g.stone=null;g.cool=0;g.evade=0;play();startSearch(1)})
+ const rigProof=await p.evaluate(()=>{const s=scouting;if(!s)throw Error('Search did not start');g.t=s.start+s.seconds*.1;const a=JSON.stringify(poseRig(true,null,false,g.p[0],gaitAngle)),original=countySearchReach;countySearchReach=q=>ease(q*4)*ease((1-q)*5);const b=JSON.stringify(poseRig(true,null,false,g.p[0],gaitAngle));countySearchReach=original;return {changed:a!==b,seconds:s.seconds,reach:countySearchReach(.1)}})
+ assert.ok(rigProof.changed&&rigProof.seconds>0&&rigProof.reach>0);await p.screenshot({path:'/tmp/absent-228-reaching.png'})
+ await p.waitForFunction(()=>mode==='loot',{},{timeout:15000})
+ await p.evaluate(()=>{indoorFocusOn=false;localStorage.setItem('absent-indoor-focus','off');save();menu()});
+await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:60000});await ctx.setOffline(true);await p.reload({waitUntil:'domcontentloaded',timeout:60000});await tap(/Continue sandbox/)
+ assert.equal(await p.evaluate(()=>indoorFocusOn),false);assert.deepEqual(errors,[])
+ console.log('Actual mobile analytical focus, velocity-continuous reversal, real Bezier search pose and duration, landscape and offline passed.',proof,rigProof)
+ }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1})

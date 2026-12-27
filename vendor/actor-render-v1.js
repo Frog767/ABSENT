@@ -170,7 +170,7 @@ function poseRig(hero,foe,m,x,angle,localStride,animation){
  const castBack=ease((castAge+.16)/.09)*ease(-castAge/.09)
  const releaseArm=ease((castAge+.075)/.095)*ease((.33-castAge)/.31)
  const search=hero&&scouting?clamp01((time-scouting.start)/scouting.seconds):0
- const reach=ease(search*4)*ease((1-search)*5)
+ const reach=countySearchReach(search)
  const heavy=hero&&g.counter?hit:0
  const stumble=foe?.exposed>time?Math.sin(Math.PI*clamp01((foe.exposed-time)/.59)):0
  const idle=zombieIdleSample(foe,time,blend,run,wind,charge,load,recoil,stumble)
@@ -340,5 +340,5 @@ function penny(x,z,angle,m){
  turnMesh(start,x,z,angle,.166)
 }
 
-const ABSENT_ACTOR_BUILD="2270-1"
+const ABSENT_ACTOR_BUILD="2280-1"
 //# sourceMappingURL=../tools/toolchain/actor-render-v1.js.map

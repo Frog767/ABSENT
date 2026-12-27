@@ -1,4 +1,4 @@
-# ABSENT 2.27 · Earthworks
+# ABSENT 2.28 · Fluid Motion
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1235,3 +1235,8 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.27 · Earthworks
 
 - Natural county ground now has a more organic world-anchored color variation from [FastNoiseLite 1.1.1](https://github.com/Auburn/FastNoiseLite) (MIT, development-only). Two independent noise fields warp the original material pattern, generated offline in the unused fourth channel of the existing atmosphere texture. It also varies retained-rain patches; no new draw call, texture, road, floor or collision change. Reduced graphics and older modes keep their earlier render. Reproducible source and license: tools/earthworks.
+
+## 2.28 · Fluid Motion
+
+- Automatic indoor isometric focus now uses the real [Sprung](https://github.com/heyadam/sprung) 0.1.2 analytical critically damped spring (MIT) with continuous velocity at doorway reversals. Existing zoom bounds, manual touch zoom, third-person collision, saved camera settings, and older modes are unchanged.
+- Search reach and withdrawal now use distinct real [BezierEasing](https://github.com/gre/bezier-easing) 3.2.0 curves (MIT) on the original IK rig. Search duration, inventory ownership, movement and danger remain unchanged. Both modules are bundled locally with offline integrity checks.

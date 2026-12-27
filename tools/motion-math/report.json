@@ -1,0 +1,9 @@
+{
+  "version": "motion-v1",
+  "sources": {
+    "sprungdesign": "0.1.2",
+    "bezierEasing": "3.2.0"
+  },
+  "bytes": 2475,
+  "sha256": "a63b29bc55befc408e6f20b5c85d9b5673761e1fcf572d8ec4d9f986941f9276"
+}

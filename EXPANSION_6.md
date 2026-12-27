@@ -606,6 +606,9 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 | 427 | Actual FastNoiseLite 1.1.1 MIT offline baked seamless warped material alpha contributes organic county natural ground color and retained rain patch variation, preserves the original RGB channels, no extra draw/texture or geometry changes | `tools/earthworks`, `vendor/atmosphere-v1.js`, `src/world-shaders.js` | Reproducible source/periodicity, native data and actual mobile raster/scene | [FastNoiseLite](https://github.com/Auburn/FastNoiseLite), MIT development-only, 2.27 |
 
+| 428 | Actual Sprung 0.1.2 MIT analytical critically damped county isometric indoor focus transition with continuous velocity on rapid target reversal and original manual zoom bounds | `vendor/motion-math-v1.js`, `src/game-core.js` | Native frame-rate invariance, real mobile focus and offline | [Sprung](https://github.com/heyadam/sprung), MIT, 2.28 |
+| 429 | Actual BezierEasing 3.2.0 MIT distinct reach and withdrawal timing curves on existing real search pose rig, same search duration and original legacy pose | `vendor/motion-math-v1.js`, `src/actor-render.js` | Native curve/pose and actual mobile interaction | [BezierEasing](https://github.com/gre/bezier-easing), MIT, 2.28 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

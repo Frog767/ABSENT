@@ -1,9 +1,9 @@
 'use strict'
-const ABSENT_BUILD_ID='2270-1'
+const ABSENT_BUILD_ID='2280-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
-if((pageBuild&&pageBuild!==ABSENT_BUILD_ID)||typeof ABSENT_SHADER_BUILD!=='string'||ABSENT_SHADER_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_ACTOR_BUILD!=='string'||ABSENT_ACTOR_BUILD!==ABSENT_BUILD_ID){
+if((pageBuild&&pageBuild!==ABSENT_BUILD_ID)||typeof ABSENT_SHADER_BUILD!=='string'||ABSENT_SHADER_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_ACTOR_BUILD!=='string'||ABSENT_ACTOR_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_MOTION_MATH_VERSION!=='string'||ABSENT_MOTION_MATH_VERSION!=='motion-v1'||typeof ABSENTMotionMath!=='object'){
  const mount=document.getElementById('ui')
  mount.innerHTML='<section class="panel"><small>ABSENT · Game update</small><h2>Update still downloading</h2><p>These files belong to different releases. Your saved game has not changed. Refresh once the download is ready.</p><button id="buildReload">Refresh game</button></section>'
  const reload=document.getElementById('buildReload');if(reload)reload.onclick=()=>location.reload()
@@ -820,10 +820,30 @@ function indoorFocusTarget(p=g?.p,portrait=cw<650,follow=third){
  if(firInside(p)||countyRoomInterior(p)?.roofed||sites.some(([x,z])=>Math.abs(x-p[0])<2.72&&Math.abs(z-p[1])<2.72))return portrait?1.23:1.12
  return 1
 }
+let indoorSpring=null
 function indoorFocusStep(target,dt){
- indoorFocusScale=target+(indoorFocusScale-target)*Math.exp(-Math.max(0,dt)*6)
- if(Math.abs(target-indoorFocusScale)<.002)indoorFocusScale=target
+ dt=Math.max(0,Number(dt)||0)
+ if(!isCountySandbox()){
+  indoorSpring=null;indoorFocusScale=target+(indoorFocusScale-target)*Math.exp(-dt*6)
+  if(Math.abs(target-indoorFocusScale)<.002)indoorFocusScale=target
+  return indoorFocusScale
+ }
+ // A continuous analytical spring only for visual focus. Reversing near
+ // a doorway retains the existing camera velocity. Never move the player
+ // or change the user's manual zoom, and bound the automatic view range.
+ const old=indoorSpring,resync=!old||old.owner!==g||old.last!==indoorFocusScale
+ if(resync||old.target!==target){
+  const velocity=resync?0:old.velocity
+  indoorSpring={owner:g,target,elapsed:0,last:indoorFocusScale,velocity,solver:ABSENTMotionMath.createSpring({from:indoorFocusScale,to:target,velocity,stiffness:144,damping:24,mass:1,restDistance:.001,restVelocity:.012})}
+ }
+ const state=indoorSpring;state.elapsed+=dt
+ const next=state.solver.at(state.elapsed),value=Math.max(1,Math.min(1.38,next.value))
+ state.last=indoorFocusScale=next.done?target:value;state.velocity=next.done||value!==next.value?0:next.velocity
  return indoorFocusScale
+}
+function countySearchReach(progress){
+ const q=clamp01(progress)
+ return isCountySandbox()?ABSENTMotionMath.reachIn(clamp01(q*4))*ABSENTMotionMath.reachOut(clamp01((1-q)*5)):ease(q*4)*ease((1-q)*5)
 }
 function indoorFocusToggle(){
  indoorFocusOn=!indoorFocusOn
@@ -1435,7 +1455,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.27 · EARTHWORKS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.28 · FLUID MOTION<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
