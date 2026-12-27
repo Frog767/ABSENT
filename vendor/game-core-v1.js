@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='0910-1'
+const ABSENT_BUILD_ID='0920-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1347,7 +1347,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.91 · COUNTY SHELTER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.92 · COUNTY ATLAS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1591,8 +1591,8 @@ function chart(){
 function map(){if(g.free?.cellarSession)return cellarMenu();if(g.drill)return pack();if(dist(g.p,[0,0])>38)return county();
  show('map','<small>Four Corners · Select a walking route</small><h2>County Road 9</h2>'+chart(),
  [['County · 25 km²',county],...(g.free?firHomes.map(h=>[h.name+(claimed(h)?' · Home':'')+' · '+Math.round(dist(g.p,[-20,h.z+4.5*h.dir]))+' m',()=>{
-  g.pin=null;delete g.free.bearing;play();route(-20,h.z+4.5*h.dir);notice(h.name+' · Follow the dotted line')
- }]):[]),...points.map(([x,z,n],i)=>[(i===goal()?'◆ ':'')+n+' · '+Math.round(dist(g.p,[x,z]))+' m',()=>{g.pin=null;if(g.free)delete g.free.bearing;play();route(x,z+(i<4?1:0));notice('Follow the dotted line to '+n)}]),['Return',play]])
+  g.pin=null;delete g.free.bearing;clearCountyBearing();play();route(-20,h.z+4.5*h.dir);notice(h.name+' · Follow the dotted line')
+ }]):[]),...points.map(([x,z,n],i)=>[(i===goal()?'◆ ':'')+n+' · '+Math.round(dist(g.p,[x,z]))+' m',()=>{g.pin=null;if(g.free)delete g.free.bearing;clearCountyBearing();play();route(x,z+(i<4?1:0));notice('Follow the dotted line to '+n)}]),['Return',play]])
 }
 
 function pack(){if(g.free){panelTabs['pack-shell']=0;resetPackFilter();return fieldPack()}if(g.drill)return show('pack','<h2>Street drills</h2>',[['Resume',play],['Restart',()=>training(g.drill)],['Controls & settings',settings],['Title',menu]]);show('pack','<small>'+g.name+' · '+(g.hard?'Survival':'Story')+'</small><h2>'+objective()+'</h2><p>Health '+g.hp+'/3 · Dressings '+g.kits+' · Fuses '+g.parts+'<br>Diner power '+(g.camp||(g.power?'on':'off'))+' · '+(g.legacy?'Carrying the previous shift’s pack':'June is '+(g.trust>0?'close to you':g.trust<0?'guarded':'uncertain'))+'</p>',[['Resume',play],['Use dressing',g.hp<3&&g.kits?()=>{g.hp++;g.kits--;play()}:null],['Review choices',review],['Controls & settings',settings],['Provisions & call',supplies],['County map',county],['Save and exit',()=>{save();menu()}]])}
@@ -2852,9 +2852,10 @@ if(g?.night){
  let [a,b,r]=project(26,5.38,1.58);if(r>0&&r<370)glow(a,b,r*.4,'rgba(255,75,31,'+(.33+.28*blink)+')')
 }
 if(!home&&mode=='play'){if(path.length){c.fillStyle='#ffda96';for(let i=0;i<path.length;i+=2){let [x,y]=project(...path[i],.32);if(x>=0&&y>=0){c.beginPath();c.arc(x,y,3.5,0,Math.PI*2);c.fill()}}}
-let i=goal(),mark=g.infiltrate?[8,-5.9,'CLINIC']:g.escape?[-8,-5.9,'DINER']:g.pin!=null?districts[g.pin]:g.free?bagRoute():dist(g.p,[0,0])>38?[...crate(),g.found[here().key]?'CACHE ✓':'CACHE']:points[i]
+let i=goal(),mark=g.infiltrate?[8,-5.9,'CLINIC']:g.escape?[-8,-5.9,'DINER']:g.pin!=null?districts[g.pin]:g.free?(countyRoomBearing()||bagRoute()):dist(g.p,[0,0])>38?[...crate(),g.found[here().key]?'CACHE ✓':'CACHE']:points[i]
  if(g.pin!=null&&dist(g.p,mark)<4)g.pin=null
  if(g.free?.bearing!=null&&mark&&dist(g.p,mark)<2.1)delete g.free.bearing
+ if(g.free?.roomBearing!=null&&mark&&dist(g.p,mark)<1.15){clearCountyBearing();path=[];save()}
  if(mark&&!g.free?.cellarSession&&(!g.drill||g.escape||g.infiltrate)){
  let [x,z,n]=mark,dx=x-g.p[0],dz=z+(mark===points[i]&&i<4?3:0)-g.p[1],ang=Math.atan2(dx*co-dz*si,-dx*si-dz*co)
  let u=cw*.5,w=ch<500?124:Math.max(132,Math.min(154,ch*.18))
@@ -2996,6 +2997,69 @@ function countyRoomMenu(r){
  }
  show('house','<small>'+r.name+'</small><h2>County shelter</h2><p>'+status+'<br>Door: '+(state.broken?'splintered':state.closed?'shut · '+(3-state.wear)+'/3 impacts remaining':'open')+'</p><p>'+(reason?reason:'Quiet room · short rest available')+'</p><p>Rest spends actual time, food and water needs continue, and local threats may return. This is a temporary refuge, not a permanent safehouse.</p>',rows)
 }
+// Record only physical discoveries. Older saves with searched fixtures
+// already know that particular building; a map preview reveals no loot.
+function countyRoomKnown(site){return !!g.free?.countyVisits?.[site]||!!Object.keys(g.free?.countyInteriors?.[site]||{}).length}
+function observeCountyRoom(){
+ if(!isCountySandbox()||mode!=='play')return
+ const r=countyRoomInterior();if(!r||g.free.countyVisits?.[r.site])return
+ (g.free.countyVisits??={})[r.site]=true
+ fieldLog('Discovered '+r.name+'.');save()
+}
+function countyRoomRecord(site){
+ const r=countyRoomAt(site),known=countyRoomKnown(site)
+ if(!r||!known)return 'Not explored'
+ const stocks=g.free.countyInteriors?.[site]||{},searched=[0,1].filter(i=>Object.hasOwn(stocks,i))
+ const remaining=searched.reduce((n,i)=>n+lootSnapshot(stocks[i]).total,0)
+ const d=countyDoorState(r),door=d.broken?'door splintered':d.closed?'door shut':'door open'
+ return (r.roofed?'Intact roof':'Damaged roof')+' · '+door+' · '+searched.length+'/2 searched'+(searched.length?' · '+remaining+' known supplies':'')
+}
+function countyRoomEntrance(site){
+ const r=countyRoomAt(site);return r?[r.x,r.front-1.2,'ENTRANCE']:null
+}
+function countyRoomBearing(){return isCountySandbox()&&countyRoomEntrance(g.free.roomBearing)||null}
+// Bounded local half-metre grid around the actual loaded district, not
+// world-origin coordinates. Midpoints prevent paths tunnelling thin walls.
+function countyLocalPath(target){
+ const start=g.p.slice(),dx=target[0]-start[0],dz=target[1]-start[1]
+ if(Math.hypot(dx,dz)>40)return []
+ const loX=Math.floor(Math.min(0,dx)*2)-8,hiX=Math.ceil(Math.max(0,dx)*2)+8
+ const loZ=Math.floor(Math.min(0,dz)*2)-8,hiZ=Math.ceil(Math.max(0,dz)*2)+8
+ const w=hiX-loX+1,h=hiZ-loZ+1,n=w*h,from=new Int32Array(n),queue=new Int32Array(n)
+ from.fill(-2);const first=-loZ*w-loX;from[first]=-1;queue[0]=first
+ const point=id=>[start[0]+(id%w+loX)*.5,start[1]+(Math.floor(id/w)+loZ)*.5]
+ let tail=1,best=-1
+ for(let head=0;head<tail;head++){
+  const id=queue[head],a=point(id),u=id%w,v=Math.floor(id/w)
+  if(dist(a,target)<.43){best=id;break}
+  for(const [x,z] of [[u-1,v],[u+1,v],[u,v-1],[u,v+1]]){
+   if(x<0||x>=w||z<0||z>=h)continue
+   const next=z*w+x;if(from[next]!==-2)continue
+   const b=point(next)
+   if(!clear(...b)||!clear((a[0]+b[0])*.5,(a[1]+b[1])*.5))continue
+   from[next]=id;queue[tail++]=next
+  }
+ }
+ if(best<0)return []
+ const steps=[];for(let id=best;id>=0;id=from[id])steps.unshift(point(id));return steps
+}
+function clearCountyBearing(){if(g?.free)delete g.free.roomBearing}
+function markCountyRoom(site){
+ const target=countyRoomEntrance(site);if(!isCountySandbox()||!target)return
+ g.pin=null;delete g.free.bearing;g.free.roomBearing=site;play()
+ if(here().site===site)path=countyLocalPath(target)
+ notice(here().site===site?(path.length?'Entrance · Follow the dotted walk':'Entrance · Compass only; access may be blocked'):'Building entrance marked')
+}
+function countyRoomBrief(site){
+ const r=countyRoomAt(site);if(!isCountySandbox()||!r)return county()
+ show('county','<small>'+districts[site][2]+' · County exploration</small><h2>'+r.name+'</h2><p>'+countyRoomRecord(site)+'</p><p>Recorded conditions reflect only what you explored. Supplies and danger not yet observed are unknown. The entrance waypoint is optional and does not track infected.</p>',[
+  ['Back to county',county],['Mark building entrance',()=>markCountyRoom(site)],...(here().site!==site?[['Travel to district',()=>travel(site,true)]]:[])])
+}
+const countyMapLayout={shell:'county-map-shell',tabs:true,groups:[
+ {title:'Districts',kind:'county-routes',match:s=>s.startsWith('Four Corners')||/^\d+ ·/.test(s)},
+ {title:'Buildings',kind:'county-buildings',match:s=>s.startsWith('Building ·')},
+ {dock:true,match:()=>true}
+]}
 function countyRoomFocus(p=g?.p){
  if(!p||!isCountySandbox()||g.free.cellarSession)return null
  const site=here(p).site,r=countyRoomAt(site)
@@ -3357,6 +3421,7 @@ function stream(){
  let key=a+','+b
  if(!cells.has(key))cells.set(key,{i:a,j:b,...buildCell(a,b)})
  }
+ observeCountyRoom()
 }
 function here(p=g.p){return cellInfo(Math.round(p[0]/64),Math.round(p[1]/64))}
 function crate(o=here()){return o.site===0?[-5,3.85]:[o.x,o.z]}
@@ -3451,9 +3516,9 @@ function notebookMenu(q=''){
 function fieldNotes(){
  const leads=trails.filter(available)
  const buttons=[['Back',pack]]
- if(g.free.bearing!=null||g.pin!=null)buttons.push(['Clear compass',()=>{delete g.free.bearing;g.pin=null;fieldNotes()}])
+ if(g.free.bearing!=null||g.pin!=null||g.free.roomBearing!=null)buttons.push(['Clear compass',()=>{delete g.free.bearing;clearCountyBearing();g.pin=null;save();fieldNotes()}])
  for(const t of leads)buttons.push([t.title+' · '+Math.round(dist(g.p,t.target))+' m',()=>show('journal','<small>'+districts[t.i][2]+'</small><h2>'+t.title+'</h2><p>'+t.hint+' The red bag is strapped to a roadside crate.</p>',[
-  ['Mark bag on compass',()=>{g.pin=null;g.free.bearing=t.i;play()}],['Back',fieldNotes]])])
+  ['Mark bag on compass',()=>{g.pin=null;clearCountyBearing();g.free.bearing=t.i;play()}],['Back',fieldNotes]])])
  buttons.push(['Field notebook · '+notebookNotes().length+' notes',()=>notebookMenu()])
  // Keep navigation above the history even after a long campaign.
  show('journal','<small>Last 100 entries</small><h2>Field notes</h2>'+(leads.length?'<p>Red bags · Select a route for directions.</p>':'')+cacheNotes(),buttons,'<p>'+(g.events.slice().reverse().join('<br><br>')||'No entries yet.')+'</p>')
@@ -3502,7 +3567,7 @@ function county(){
  const legend=layer==='terrain'?'Blue · relative low ground; ochre · ridges. Fictional terrain classes, not a flood or safety forecast.':layer==='reach'?'Green · 750 m district reach; amber · overlapping reach. Proximity only, not territory ownership or guaranteed safety. Remote areas '+over.stats.remote+'%.':'Blue marks your position.'
 
  let pins=districts.map(([x,z,n],i)=>'<circle fill="#ffc381" cx="'+(150+x*.06)+'" cy="'+(150+z*.06)+'" r="9"/><text text-anchor="middle" x="'+(150+x*.06)+'" y="'+(154+z*.06)+'">'+(i+1)+'</text>').join('')
- show('county','<small>Blackwater · 5 × 5 km · North up</small><h2>County routes</h2><svg id="countyInteractive" viewBox="0 0 300 300" style="display:block;margin:auto;width:min(100%,31vh);font:bold 11px monospace;background:#213735"><defs><pattern id="roads" width="15.36" height="15.36" patternUnits="userSpaceOnUse" x="150" y="150"><path d="M0 15.36V0H15.36" fill="none" stroke="#59716a"/></pattern></defs><rect width="300" height="300" fill="url(#roads)"/>'+overlay+pins+'<circle cx="'+(150+g.p[0]*.06)+'" cy="'+(150+g.p[1]*.06)+'" r="5" fill="#64faff" stroke="black"/></svg><p>'+legend+' Travel advances the clock and increases thirst. Find the amber supply crate at each stop.</p><p id="countyMapTools" hidden></p><button id="countyReset" type="button" hidden>Reset map view</button>',[['Back',play],['Four Corners',()=>travel(0)],...(g.free?[[layer==='routes'?'Map layer · Routes':layer==='terrain'?'Map layer · Terrain':'Map layer · District reach',()=>{g.free.mapLayer=layer==='routes'?'terrain':layer==='terrain'?'reach':'routes';save();county()}]]:[]),...districts.map(([x,z,n],i)=>[(i+1)+' · '+n+' · '+(dist(g.p,[x,z])/1000).toFixed(2)+' km'+(g.found[here([x,z]).key]?' ✓':'')+(g.free&&layer==='terrain'?' · '+over.sites[i].terrain:g.free&&layer==='reach'?' · '+over.sites[i].nearbyDistricts.length+' nearby':''),()=>travel(i)])])
+ show('county','<small>Blackwater · 5 × 5 km · North up</small><h2>County routes</h2><svg id="countyInteractive" viewBox="0 0 300 300" style="display:block;margin:auto;width:min(100%,31vh);font:bold 11px monospace;background:#213735"><defs><pattern id="roads" width="15.36" height="15.36" patternUnits="userSpaceOnUse" x="150" y="150"><path d="M0 15.36V0H15.36" fill="none" stroke="#59716a"/></pattern></defs><rect width="300" height="300" fill="url(#roads)"/>'+overlay+pins+'<circle cx="'+(150+g.p[0]*.06)+'" cy="'+(150+g.p[1]*.06)+'" r="5" fill="#64faff" stroke="black"/></svg><p>'+legend+' Travel advances the clock and increases thirst. '+(isCountySandbox()?'Choose Buildings for nearby or recorded interiors.':'Find the amber supply crate at each stop.')+'</p><p id="countyMapTools" hidden></p><button id="countyReset" type="button" hidden>Reset map view</button>',[['Back',play],['Four Corners',()=>travel(0)],...(g.free?[[layer==='routes'?'Map layer · Routes':layer==='terrain'?'Map layer · Terrain':'Map layer · District reach',()=>{g.free.mapLayer=layer==='routes'?'terrain':layer==='terrain'?'reach':'routes';save();county()}]]:[]),...districts.map(([x,z,n],i)=>[(i+1)+' · '+n+' · '+(dist(g.p,[x,z])/1000).toFixed(2)+' km'+(g.found[here([x,z]).key]?' ✓':'')+(g.free&&layer==='terrain'?' · '+over.sites[i].terrain:g.free&&layer==='reach'?' · '+over.sites[i].nearbyDistricts.length+' nearby':''),()=>travel(i)]),...(isCountySandbox()?Object.keys(countyRooms).map(k=>{const r=countyRooms[k];return ['Building · '+r.name+'<br><small>'+countyRoomRecord(Number(k))+'</small>',()=>countyRoomBrief(Number(k))]}):[]),...(isCountySandbox()&&g.free.roomBearing!=null?[['Clear building waypoint',()=>{clearCountyBearing();save();county()}]]:[])],'',isCountySandbox()?countyMapLayout:null)
  ensureMapUI('countyInteractive',()=>{const svg=$('countyInteractive'),reset=$('countyReset'),note=$('countyMapTools');if(!svg||!reset||!note)return;reset.hidden=false;note.hidden=false;reset.textContent=mapText('reset');note.textContent=mapText('mapTools');closeMapUI();mapUiCleanup=ABSENTMapUI.attachGesture(svg,reset)})
 }
 function underPressure(){
@@ -3556,18 +3621,18 @@ function timePreview(delta,resting=false,exposedRoute=false){
  const comfort=exposedComfort(end,wetness,cap,oilskin),strain=isCountySandbox()?previewNeedStrain(b,delta,1,resting):null,limits=needLimits(hunger,thirst,strain)
  return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,1,resting))+'% · Clothing wetness '+Math.round(wetness)+'%'+(!sheltered?' · Air '+Math.round(comfort.temperature)+'°C'+(comfort.cold?' · Cold exposure':''):'')+(limits.name?' · '+limits.name+' · Max stamina '+limits.cap:'')+risk+(watchDue?' · Perimeter night check due':'')
 }
-function travel(i){
+function travel(i,room=false){
  if(g.free?.cellarSession)return cellarMenu()
  if(g.free&&underPressure())
   return talk('County routes','No time to leave','Break sight and get clear of pursuit before taking the road.',[['Return',play]])
  let [x,z,n]=districts[i],p=[x,z],d=dist(g.p,p)
- talk('County routes',n,g.free?'Travel now · '+Math.ceil(d/90)+' min<br>'+timePreview(Math.ceil(d/90),false,true)+'<br><br>Mark the route instead to walk it yourself.':'Mark a walking destination or skip '+Math.ceil(d/90)+' minutes of travel. You can return to Four Corners at any time.',[['Mark on compass',()=>{if(g.free)delete g.free.bearing;g.pin=i;play()}],['Travel now',()=>{
+ talk('County routes',n,g.free?'Travel now · '+Math.ceil(d/90)+' min<br>'+timePreview(Math.ceil(d/90),false,true)+'<br><br>Mark the route instead to walk it yourself.':'Mark a walking destination or skip '+Math.ceil(d/90)+' minutes of travel. You can return to Four Corners at any time.',[[room?'Mark building entrance':'Mark on compass',()=>{if(room)return markCountyRoom(i);if(g.free)delete g.free.bearing;clearCountyBearing();g.pin=i;play()}],['Travel now',()=>{
  if(isCountySandbox())rememberPatrol()
  resetMotion()
  if(g.free){g.free.hold=null;advanceField(Math.ceil(d/90),1,false,true)}
  else{g.t+=Math.ceil(d/90)*6;g.thirst=Math.min(100,g.thirst+d*.008)}
- g.p=p;cx=x;cz=z;stream();g.pin=null;if(g.free)delete g.free.bearing;g.grace=7;g.foes=null;g.noise=0
- if(g.dog)g.dog=[x+1,z];yaw=gaitAngle=facing=Math.PI;play();notice(n+' · Find the amber crate')
+ g.p=p;cx=x;cz=z;stream();g.pin=null;if(g.free)delete g.free.bearing;clearCountyBearing();g.grace=7;g.foes=null;g.noise=0
+ if(g.dog)g.dog=[x+1,z];yaw=gaitAngle=facing=Math.PI;play();if(room)markCountyRoom(i);else notice(n+' · Find the amber crate')
  }],['Cancel',county]])
 }
 let boom=4.1,breath=0

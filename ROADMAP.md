@@ -671,3 +671,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Local full-roof/cutaway transition preserving loaded neighbours and collision.
 - [x] Temporary gated rest with real time, health needs and local threats.
 - [x] No change to Story or original Survival shelter rules.
+
+### 0.92 County Atlas
+- [x] Responsive distinct district and building map views.
+- [x] Physical discovery and observed-only room condition/stock records.
+- [x] Bounded collision-checked local entrance path and persistent optional compass.
+- [x] Travel-to-district and clear-waypoint operations; no auto-walk or combat markers.

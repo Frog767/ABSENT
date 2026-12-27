@@ -42,6 +42,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 28 | Roof cutaway on physical approach: full roof from outside, open visibility near or inside, only affected static cell rebuilt | `src/game-core.js` countyRoofCutSite, stream, drawCountyRoom | Native cell identity/roof change and actual mobile outside/inside screenshots | Original native implementation, 0.91 |
 | 29 | Temporary county shelter rest: 15/30/60 minute choices, real fatigue and stamina recovery, thirst/hunger/time consequences, requires intact shut door and nearby safety | `src/game-core.js` countyRoomMenu, countyRestReason, advanceField | Native safety/time/needs and real mobile closed-door rest, exposed-room block and offline save | Original native implementation, 0.91 |
 
+| 30 | County atlas with separate Districts and Buildings navigation; responsive map, fixed back/layer controls and readable room cards | `src/game-core.js` countyMapLayout, countyRoomBrief, county; `index.html` county-map-shell | Actual mobile portrait/landscape and existing map regression | Original native implementation, 0.92 |
+| 31 | Physical building discovery and known-only survey records: room conditions and searched stock are retained without revealing unsearched supplies or enemies | `src/game-core.js` observeCountyRoom, countyRoomKnown, countyRoomRecord | Native all districts, actual physical visit and depleted summary, offline save | Original native implementation, 0.92 |
+| 32 | Optional county building entrance waypoints and bounded local walk paths; travel to district then mark an actual doorway, no automatic movement or combat marker | `src/game-core.js` countyLocalPath, markCountyRoom, countyRoomBearing, travel | Native all eight navigable paths and obstacle samples; mobile real travel, route, clear and reload | Original native implementation, 0.92 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
