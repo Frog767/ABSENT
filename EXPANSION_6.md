@@ -421,6 +421,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 295 | Original weathered industrial service-lane floor markings distinguish Signal Hill, South Mill and Ash Freight while leaving real work fixture access unchanged | `src/game-core.js` countyRoomFinish | Native actual visual variant and physical route bounds; mobile rendering | Original native implementation, 1.74 |
 | 296 | Original threshold mats, localized scuffed floor material polygons and room-specific wall-floor trim, preserving exact door and hatch collision | `src/game-core.js` countyRoomFinish, countyWornPatch | Native actual finite low profile geometry, no supply/seed changes; mobile offline persistence | Original native implementation, 1.74 |
 
+| 297 | Actual phone-first compact setup groups required inputs, keeps start/back actions visible while independently scrolling the form | `src/game-core.js` create; `index.html` setup-form | Native actual setup markup and mobile portrait/landscape action visibility | Original native implementation, 1.75 |
+| 298 | Actual optional appearance and help controls collapse without losing choices, and all draft fields persist when returning from confirmation | `src/game-core.js` captureSetup, create | Native saved draft and actual mobile interaction | Original native implementation, 1.75 |
+| 299 | Explicit same-mode save replacement confirmation names actual existing survivor and rechecks if saved data changed, protects other modes and allows cancellation without mutation | `src/game-core.js` beginSetup, start | Native exact checkpoint preservation, actual mobile cancellation and explicit overwrite, offline | Original native implementation, 1.75 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

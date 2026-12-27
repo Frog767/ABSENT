@@ -1,4 +1,4 @@
-# ABSENT 1.74 · Lived-in Rooms
+# ABSENT 1.75 · New Beginning
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -982,3 +982,8 @@ The existing three specialist residents now have independent selectable work pri
 - Original floor runners, washable clinic flooring and boathouse treads make sleeping and work rooms visually distinct.
 - Industrial stations have weathered service-lane marks, not decorative pickups.
 - Local entrance mats, wall floor-trim and isolated scuffs ground each room while leaving actual doors, paths, collision and supplies unchanged.
+
+## 1.75 · New Beginning
+- Phone-first new-run form separates essential choices from optional appearance and survival guide, with both actions always visible even on smaller displays.
+- Saved mode replacement requires an explicit second confirmation, without affecting other modes; changing the existing save during confirmation forces a fresh check.
+- Returning to the setup screen retains all selected character and start options.

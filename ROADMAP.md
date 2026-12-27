@@ -1129,3 +1129,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Role-specific original woven runners, clinic mat and boathouse tread.
 - [x] Weathered industrial floor service markings.
 - [x] Local threshold mats, material trim and scuffs, with unchanged walkable floor.
+
+### 1.75 New Beginning
+- [x] Compact responsive setup with essential inputs and fixed visible actions.
+- [x] Optional appearance and guide sections expand on request; draft choices survive confirmation back-navigation.
+- [x] Explicit same-mode save replacement confirmation, changed-save check, all other saves unchanged.
