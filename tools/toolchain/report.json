@@ -1,8 +1,8 @@
 {
-  "canonicalBytes": 529037,
-  "emittedBytes": 529186,
+  "canonicalBytes": 532877,
+  "emittedBytes": 533026,
   "indexBytes": 41617,
-  "topLevelStatements": 1019,
+  "topLevelStatements": 1023,
   "verifiedMappings": [
     {
       "name": "start",

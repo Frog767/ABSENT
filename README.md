@@ -694,3 +694,8 @@ A genuinely defeated infected in the county sandbox can now leave finite persona
 ## 1.06 · The Burden
 
 A recorded fallen infected remains physically movable after its personal effects are exhausted. Approach it, open its contextual Body action and choose Drag body. The actual body follows the survivor's joystick displacement at a slow pace, drains stamina while moving, increases simulated travel exertion and makes movement easier to hear. It cannot be dragged through walls, parked cars, other solid obstacles or a sector boundary. Combat, a dangerous approach, exhaustion, menus and the Release body action stop the drag. The body remains where it was released and retains its own finite personal effects; save/reload preserves the position but never resumes a transient dragging action. No automatic disposal, loot generation, gore or real-world procedures are added.
+
+
+## 1.07 · Clear Grounds
+
+Red Pine now has a functional grounds-cleanup loop. The county sandbox measures only recorded fallen infected within 12 metres of the diner, using the active patrol or its saved physical positions while away. One or more add a single capped point of fictional night pressure; old dead records without personal effects, live infected and distant bodies are not counted. Drag a recorded body beyond that radius and the forecast immediately changes, with no invented resources or automatic deletion. The Grounds view lists known body distances and directions without showing hidden live enemy positions or floating markers. The diner perimeter is also a compact three-tab dashboard for Watch, Projects and Grounds with actual watch, fence, door and body counts, a fixed Back action and optional explanatory details. Legacy modes retain their original watch rules and menus.

@@ -766,3 +766,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Physical contextual drag of recorded bodies, including depleted bodies.
 - [x] Coupled player/body movement with actual slower pace, stamina, audible exertion and collision.
 - [x] Safe explicit/automatic release; actual body position and possessions persist.
+
+
+### 1.07 Clear Grounds
+- [x] Actual recorded body positions determine capped additional night pressure.
+- [x] Physical dragging beyond the grounds removes the pressure; read-only direction/distance record persists.
+- [x] Compact Watch, Projects and Grounds defence dashboard with real status and fixed back action.

@@ -106,6 +106,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 77 | Dragging moves the actual same body by player joystick displacement with slower pace, stamina cost, audible effort and real collision/sector limits | `src/game-core.js` stepBodyDrag, pace, running, live, infected | Native exact coupled displacement, no sprint and vehicle collision; actual CDP touch movement and stamina | Original native implementation, 1.06 |
 | 78 | Explicit or automatic release on danger, blocked path, exhaustion, combat or menus; actual dropped position is saved without restoring a transient dragging action | `src/game-core.js` releaseBodyDrag, fieldAction, resetMotion, show | Native release, save and combat/menu cancellation, actual mobile release and offline position | Original native implementation, 1.06 |
 
+| 79 | Actual recorded bodies within the Red Pine grounds add a bounded point of existing night pressure, derived from physical active or saved patrol positions rather than invented enemies | `src/game-core.js` redPineGroundBodies, securityNightProjection, securityNight | Native actual body vs old record, cap and away ledger checks; actual mobile forecast | Original native implementation, 1.07 |
+| 80 | Physical body clearing beyond the grounds removes the pressure; a read-only directional cleanup record reports known distances and survives district travel | `src/game-core.js` redPineGrounds, releaseBodyDrag | Native exact pressure reduction and no menu mutation; actual CDP joystick drag, updated forecast and offline save | Original native implementation, 1.07 |
+| 81 | Separate Watch, Projects and Grounds defence tabs with live condition and cleanup cards, fixed navigation and optional explanatory details | `src/game-core.js` defenseLayout, securityMenu | Actual mobile tab separation and visual inspection, broad native and browser regression | Original native implementation, 1.07 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1060-1'
+const ABSENT_BUILD_ID='1070-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1360,7 +1360,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.06 · THE BURDEN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.07 · CLEAR GROUNDS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -3897,7 +3897,7 @@ function releaseBodyDrag(tell=true){
  const drag=bodyDrag;if(!drag)return false
  bodyDrag=null
  if(drag.owner===g&&isCountySandbox()&&g.foes?.includes(drag.f)){
-  if(drag.distance>.35){fieldLog('Moved a fallen infected '+Math.round(drag.distance)+' m.');rememberPatrol()}
+  if(drag.distance>.35){fieldLog('Moved a fallen infected '+Math.round(drag.distance)+' m.');if(dist(drag.start,[-8,-8])<redPineGroundRadius&&dist(drag.f.p,[-8,-8])>=redPineGroundRadius)fieldLog('Red Pine · Cleared one recorded body from the grounds.');rememberPatrol()}
   save()
  }
  if(tell)notice('Released body')
@@ -6962,17 +6962,46 @@ function alarm(h){
 // A small opt-in base project; no changes to existing saves until built.
 // One daily condition loss from ordinary pressure, worse in heavy rain. A fed
 // guard counters one level of pressure and can repair using spare locker scrap.
+const redPineGroundRadius=12
+function redPineGroundBodies(b=g?.free){
+ if(!isCountySandbox()||!b)return []
+ const key=patrolKey([-8,-8])
+ // Use the actual active patrol only when it is the Red Pine sector.
+ // While away, the same physical body positions are in its saved ledger.
+ const list=b===g.free&&b.patrolKey===key&&Array.isArray(g.foes)&&!b.cellarSession?g.foes:b.patrols?.[key]?.foes
+ return (Array.isArray(list)?list:[]).filter(f=>f&&!f.hp&&safeCorpseRecord(f.corpse)&&patrolPoint(f.p)&&dist(f.p,[-8,-8])<redPineGroundRadius).map(f=>({id:f.corpse.id,p:f.p.slice(),d:dist(f.p,[-8,-8])})).sort((a,c)=>a.d-c.d||a.id.localeCompare(c.id))
+}
+function redPineGrounds(){
+ if(!isCountySandbox())return securityMenu()
+ const bodies=redPineGroundBodies(),direction=p=>{
+  const a=p[0]+8,z=p[1]+8
+  if(Math.hypot(a,z)<1)return 'Beside the diner'
+  if(Math.abs(a)>Math.abs(z)*1.6)return a>0?'East':'West'
+  if(Math.abs(z)>Math.abs(a)*1.6)return z>0?'South':'North'
+  return (z>0?'South':'North')+'-'+(a>0?'east':'west')
+ }
+ const lines=bodies.map(f=>'<p>'+direction(f.p)+' · '+Math.round(f.d)+' m from diner</p>').join('')
+ show('rounds','<small>Red Pine · Grounds</small><h2>Clear the grounds</h2><div class="resource-stack"><strong>'+bodies.length+'</strong><span>Recorded fallen infected within '+redPineGroundRadius+' m</span></div><p>'+(bodies.length?'The recorded bodies add one point of simulated night pressure until moved beyond the grounds.':'No recorded bodies are within the grounds; no extra pressure from them.')+'</p>'+(lines||'')+'<p>Approach a body and use its context action to drag it clear. This list is only from the active or saved patrol, not a live map of threats.</p>',[['Back to perimeter',securityMenu],['Resume',play]])
+}
+const defenseLayout={shell:'security-shell',tabs:true,groups:[
+ {title:'Watch',kind:'defense-watch',match:s=>/^(Build watch|Repair perimeter|Inspect perimeter|Next perimeter check|Discuss watch duty|Work hammer)/.test(s)},
+ {title:'Projects',kind:'defense-projects',match:s=>/^(Fit reinforced fence|Repair fence|Fit diner door|Diner door)/.test(s)},
+ {title:'Grounds',kind:'defense-grounds',match:s=>s.startsWith('Grounds ·')},
+ {dock:true,match:()=>true}
+]}
 function securityStatus(b){return b.security?'Condition '+b.security.condition+'/3':'Unbuilt'}
 function guardReady(b){return !!((b.len?.guard||b.len?.auto)&&!b.len.arrives&&b.security?.guardDay===Math.floor(b.minutes/1440)+1)}
 function securityNightProjection(b,at=b.minutes){
  const sec=b.security,day=Math.floor(at/1440)+1
  if(!sec)return null
  const rain=rainfall(at)>.70?1:0,guard=(b.len?.guard||b.len?.auto)&&!b.len?.arrives&&sec.guardDay===day?1:0,tidy=tidyBonus(b,day)
- const pressure=Math.max(0,1+rain-guard-tidy),absorbed=pressure>0&&sec.fence?.condition>0?1:0,loss=pressure-absorbed
+ const bodyCount=redPineGroundBodies(b).length,bodyPressure=bodyCount>0?1:0
+ const pressure=Math.max(0,1+rain+bodyPressure-guard-tidy),absorbed=pressure>0&&sec.fence?.condition>0?1:0,loss=pressure-absorbed
  const condition=Math.max(0,sec.condition-loss),plan={day,at,rain,guard,tidy,pressure,absorbed,loss,condition,fence:sec.fence?Math.max(0,sec.fence.condition-absorbed):null}
  // Abstract offscreen pressure can reach an existing shut entrance only
  // after the outer watch condition is exhausted. Physical active attacks
  // remain the sole source of impacts while the player is at Red Pine.
+ if(isCountySandbox()){plan.bodyCount=bodyCount;plan.bodyPressure=bodyPressure}
  const door=redPineDoorState(b)
  if(door){plan.doorWear=door.wear;plan.doorExposed=!!door.closed&&loss>0&&condition===0;plan.doorAwayWear=Math.min(redPineDoorMax,door.wear+Number(plan.doorExposed))}
  return plan
@@ -6984,6 +7013,7 @@ function securityNight(away=dist(g.p,[-8,-8])>38){
  if(plan.absorbed){sec.fence.condition=plan.fence;fieldLog('The reinforced fence absorbed one level of night pressure.')}
  sec.condition=plan.condition
  sec.report=plan.loss?'Night pressure wore the perimeter down to '+sec.condition+'/3.':'The watch held. No perimeter wear tonight.'
+ if(plan.bodyPressure)sec.report+=' Recorded bodies near the diner added one level of pressure.'
  if(away&&plan.doorExposed){
   redPineDoorWrite(plan.doorAwayWear<redPineDoorMax,plan.doorAwayWear)
   const doorReport=plan.doorAwayWear>=redPineDoorMax?'Away check · The diner entrance failed after the outer perimeter gave way.':'Away check · The exposed diner door lost one impact of condition.'
@@ -6994,7 +7024,7 @@ function securityNight(away=dist(g.p,[-8,-8])>38){
 function securityForecast(){
  const b=g.free;if(!b.security)return securityMenu()
  const next=(Math.floor((b.minutes-1320)/1440)+1)*1440+1320,p=securityNightProjection(b,next),sec=b.security
- show('rounds','<small>Red Pine · Planning</small><h2>Next perimeter check</h2><p>Day '+p.day+' · '+clockLabel(next)+' · '+Math.ceil(next-b.minutes)+' min away</p><p>Base pressure · 1<br>Heavy rain · +'+p.rain+'<br>Completed watch · −'+p.guard+'<br>Cleared refuse · −'+p.tidy+'</p><p>Projected pressure · '+p.pressure+'<br>Fence absorbs · '+p.absorbed+'<br>Perimeter wear · '+p.loss+'<br>Perimeter condition · '+sec.condition+'/3 → '+p.condition+'/3'+(p.fence==null?'':'<br>Fence condition · '+sec.fence.condition+'/2 → '+p.fence+'/2')+(p.doorWear==null?'':'<br>Diner door · '+(redPineDoorMax-p.doorWear)+'/4 → '+(redPineDoorMax-p.doorAwayWear)+'/4 if away at check'+(p.doorExposed?' · Outer perimeter exhausted':' · No extra away damage'))+'</p><p>Conditional on current installed projects and completed tasks. Tomorrow’s breakfast, assignments and maintenance are not assumed complete. The forecast spends nothing and does not advance the clock.</p>',[['Back',securityMenu]])
+ show('rounds','<small>Red Pine · Planning</small><h2>Next perimeter check</h2><p>Day '+p.day+' · '+clockLabel(next)+' · '+Math.ceil(next-b.minutes)+' min away</p><p>Base pressure · 1<br>Heavy rain · +'+p.rain+'<br>Completed watch · −'+p.guard+'<br>Cleared refuse · −'+p.tidy+(p.bodyCount==null?'':'<br>Grounds · '+p.bodyCount+' recorded bodies · +'+p.bodyPressure)+'</p><p>Projected pressure · '+p.pressure+'<br>Fence absorbs · '+p.absorbed+'<br>Perimeter wear · '+p.loss+'<br>Perimeter condition · '+sec.condition+'/3 → '+p.condition+'/3'+(p.fence==null?'':'<br>Fence condition · '+sec.fence.condition+'/2 → '+p.fence+'/2')+(p.doorWear==null?'':'<br>Diner door · '+(redPineDoorMax-p.doorWear)+'/4 → '+(redPineDoorMax-p.doorAwayWear)+'/4 if away at check'+(p.doorExposed?' · Outer perimeter exhausted':' · No extra away damage'))+'</p><p>Conditional on current installed projects and completed tasks. Tomorrow’s breakfast, assignments and maintenance are not assumed complete. The forecast spends nothing and does not advance the clock.</p>',[['Back',securityMenu]])
 }
 const redPineDoorPoint=[-8,-5.07],redPineDoorMax=4
 function redPineDoorState(b=g?.free){
@@ -7068,7 +7098,7 @@ function securityMenu(){
  const access=securityAccess()
  if(!sec)rows.push(['Build watch post · 2 scrap · 30 min',access&&g.scrap>=2?()=>{
   if(!securityAccess()||g.scrap<2||b.security)return securityMenu()
-  g.scrap-=2;advanceField(30);b.security={condition:3};fieldLog('You established a watch post at Red Pine.');save();securityMenu()
+  g.scrap-=2;advanceField(30);b.security={condition:3};fieldLog('You established a watch post at Red Pine.');save();if(isCountySandbox())panelTabs['security-shell']=1;securityMenu()
  }:null])
  else{
   rows.push(['Repair perimeter · 1 scrap · 15 min',access&&sec.condition<3&&g.scrap?()=>{
@@ -7094,7 +7124,13 @@ function securityMenu(){
    g.scrap--;tool.left--;advanceField(5);sec.condition=Math.min(3,sec.condition+1);save();securityMenu()
   }:null])
  }
- show('rounds','<small>Red Pine · Safety</small><h2>Perimeter watch</h2><p>'+securityStatus(b)+(sec?.report?'<br>'+sec.report:'')+'</p><p>A maintained watch post keeps newly arriving patrols farther from the diner. The post itself does not block entry; a fitted door does. At 22:00 weather and pressure wear it down; a fed resident assigned to the watch counters one level of wear and repairs with spare shared scrap at breakfast.</p><p>Pack '+g.scrap+' scrap · Locker '+b.store.scrap+' scrap</p>',rows)
+ const guide='A maintained watch post keeps newly arriving patrols farther from the diner. The post itself does not block entry; a fitted door does. At 22:00 weather and pressure wear it down; a fed resident assigned to the watch counters one level of wear and repairs with spare shared scrap at breakfast.'
+ if(isCountySandbox()){
+  const bodies=redPineGroundBodies(),door=redPineDoorState(b)
+  rows.push(['Grounds · '+bodies.length+' recorded '+(bodies.length===1?'body':'bodies'),redPineGrounds])
+  const cards='<div class="base-summary"><div><small>Watch</small><strong>'+(sec?sec.condition+'/3':'—')+'</strong></div><div><small>Fence</small><strong>'+(sec?.fence?sec.fence.condition+'/2':'—')+'</strong></div><div><small>Door</small><strong>'+(door?(redPineDoorMax-door.wear)+'/4':'—')+'</strong></div><div><small>Grounds</small><strong>'+bodies.length+'</strong></div></div>'
+  show('rounds','<small>Red Pine · Safety</small><h2>Perimeter watch</h2>'+cards+'<details class="base-context"><summary>Safety status · '+(sec?'Watch established':'Unbuilt')+'</summary><p>'+(sec?.report?sec.report+'<br>':'')+guide+' Recorded fallen infected within '+redPineGroundRadius+' m add one point of night pressure until moved away.</p><p>Pack '+g.scrap+' scrap · Locker '+b.store.scrap+' scrap</p></details>',rows,'',defenseLayout)
+ }else show('rounds','<small>Red Pine · Safety</small><h2>Perimeter watch</h2><p>'+securityStatus(b)+(sec?.report?'<br>'+sec.report:'')+'</p><p>'+guide+'</p><p>Pack '+g.scrap+' scrap · Locker '+b.store.scrap+' scrap</p>',rows)
 }
 function securityInspect(){
  if(!securityAccess()||!g.free.security)return securityMenu()
