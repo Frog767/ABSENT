@@ -636,3 +636,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual compatible slot picking, finite ownership and stale-selection checks.
 - [x] Consolidate condition state under its own tab.
 - [x] Preserve advanced inventory and original save format.
+
+### 0.86 Community Workspace
+- [x] Actual shared and carried stock comparison; separate transfer/fresh sections.
+- [x] Separate workbench craft and repair navigation.
+- [x] Compact community roster, duties and records with accessible rules.
+- [x] Preserve exact costs, actual shifts, safe transfers and save compatibility.

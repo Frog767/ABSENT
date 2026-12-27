@@ -6,7 +6,7 @@ const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req
 ;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
  b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
  const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message))
- const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=n=>p.getByRole('button',{name:n,exact:typeof n==='string'}).tap({timeout:20000})
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=async n=>{const opts={name:n,exact:typeof n==='string'},target=p.getByRole('button',opts);if(!await target.count()){const hidden=p.getByRole('button',{...opts,includeHidden:true});if(await hidden.count()){const i=await hidden.first().evaluate(e=>e.closest('[data-tab-panel]')?.dataset.tabPanel);if(i!=null)await p.locator('[data-tab="'+i+'"]').tap({timeout:20000})}}await target.tap({timeout:20000})}
  await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New survival');await tap('Move in')
  await p.evaluate(()=>{g.p=[-8,-7.1];g.foes=[];g.food=10;g.water=4;g.scrap=2;g.free.store.food=2;g.free.store.scrap=1;diner()})
  await tap('Shared locker');await tap('Move a stack');await tap(/Store tinned meal · 10/);await tap('Five more');assert.deepEqual(await p.evaluate(()=>[g.food,g.free.store.food]),[10,2]);await tap('Store 6 tinned meal')

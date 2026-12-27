@@ -14,6 +14,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 6 | Choose equipment from a real compatible empty slot without searching another menu; reject broken, stored, incompatible and stale selections | `src/game-core.js` slotEligible, slotPicker, packSlotRows | Native ownership and stale-data fixture, actual mobile equipped hammer and empty footwear slot | Original native implementation, 0.85 |
 | 7 | Consolidated condition view puts injury, equipment restrictions, fatigue, load, weather and resident status under the correct tab rather than a duplicate pack disclosure | `src/game-core.js` fieldPack; `index.html` field-condition | Mobile Condition tab and legacy shortage/weather/save checks | Original native implementation, 0.85 |
 
+| 8 | Shared locker workspace: actual shared/pack stock side-by-side, separate take/store/fresh tabs, persistent bulk transfer action | `src/game-core.js` locker, storageLayout; `index.html` locker-overview | Mobile real transfers and bulk/fresh routes, stock conservation | Original native implementation, 0.86 |
+| 9 | Workbench workspace: separate craft and repair surfaces with original recipe requirements and persistent back action | `src/game-core.js` benchLayout, workbench | Actual mobile finite dressing craft and damaged pack repair | Original native implementation, 0.86 |
+| 10 | Community workspace: readable real roster, duties and records sections; optional long explanatory rules remain accessible | `src/game-core.js` residentLayout, communityMenu; `index.html` resident-overview | Actual resident assignment, breakfast and rota regression, offline save | Original native implementation, 0.86 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

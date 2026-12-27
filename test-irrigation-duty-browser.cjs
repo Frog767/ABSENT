@@ -6,7 +6,7 @@ const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req
 ;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
  b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
  const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message))
- const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=n=>p.getByRole('button',{name:n,exact:typeof n==='string'}).tap({timeout:20000})
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=async n=>{const opts={name:n,exact:typeof n==='string'},target=p.getByRole('button',opts);if(!await target.count()){const hidden=p.getByRole('button',{...opts,includeHidden:true});if(await hidden.count()){const i=await hidden.first().evaluate(e=>e.closest('[data-tab-panel]')?.dataset.tabPanel);if(i!=null)await p.locator('[data-tab="'+i+'"]').tap({timeout:20000})}}await target.tap({timeout:20000})}
  await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New survival');await tap('Move in')
  await p.evaluate(()=>{g.p=[-8,-7.1];g.foes.forEach(f=>f.hp=0);const b=g.free;b.minutes=479;b.nextRain=99999;b.bed={crop:'pea',stage:0};b.gardenWater={bucket:true,caught:2};b.len={work:true};b.workReserves={water:3,scrap:1};b.store={food:3,water:2,scrap:2,parts:0,kits:0};advanceField(1);communityMenu()})
  await p.getByText(/Watered pea shoots from rain catch/).waitFor();await tap('Resident shift notes');await p.getByText(/Watered pea shoots from rain catch/).waitFor()
