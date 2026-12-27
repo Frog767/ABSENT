@@ -840,3 +840,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Powered ten-minute calls restricted to actually known contacts and their existing visit or retreat state.
 - [x] One conditional one-day rendezvous extension; no remote recruitment or resources.
 - [x] Saved timestamped call records and map summary with dedicated contact/records tabs.
+
+### 1.19 Rooflines
+- [x] Native stepped diner bonnet and cylindrical flue.
+- [x] Shallow clinic hipped roof and fascia.
+- [x] Industrial garage sawtooth roof and clerestory.
+- [x] Relay service roof, rounded exhaust and rails with existing cutaway and collision.

@@ -159,6 +159,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 118 | One extra day of an already agreed rendezvous can be requested after a successful same-day answer; no remote invitation or trade and no new supplies | `src/game-core.js` countyRadioCall | Native exact single extension and no resident/resource creation; actual mobile call and request | Original native implementation, 1.18 |
 | 119 | Compact Contacts/Records interface, timestamped map summaries and bounded saved call log with no invented history or proof of route safety | `src/game-core.js` countyRadioSummary, countyRadioLogs, countyRadioMenu | Native map and bounded record persistence; actual mobile navigation and offline reload | Original native implementation, 1.18 |
 
+| 120 | Red Pine's rooftop has a native stepped diner bonnet, bounded textured fascia, and rounded capped kitchen flue instead of the repeated generic equipment block | `src/game-core.js` townRoofline | Native distinct mesh, material and geometry budget; actual mobile isometric and third person scene | Original native geometry, 1.19 |
+| 121 | Clinic has a distinctive shallow hipped roof with four real pitched planes, ridge, fascia and independent textured shading | `src/game-core.js` townRoofline | Native finite material-tagged geometry; actual mobile building view | Original native geometry, 1.19 |
+| 122 | Garage's two corrugated industrial sawtooth bays add real pitched silhouette, clerestory divisions and visible seams | `src/game-core.js` townRoofline | Native distinct bounded profile; actual mobile portrait/landscape scene | Original native geometry, 1.19 |
+| 123 | Relay's raised textured platform, rounded exhaust housings, rails and cable trunk provide a fourth distinctive roof profile; all profiles remain in existing static cutaway mesh with exact old collision | `src/game-core.js` townRoofline, buildings | Native 4,356 matching collision samples and unchanged RNG; actual mobile interior cutaway and offline restart | Original native geometry, 1.19 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

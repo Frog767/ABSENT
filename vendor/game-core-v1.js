@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1180-1'
+const ABSENT_BUILD_ID='1190-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -824,6 +824,51 @@ let land=(()=>{
  return {b,n:split.data.length/6,ranges:split.ranges,base:split.base,after:split.after}
 })()
 v=firTrees;const oldGrove=mesh();v=townTrees;const townGrove=mesh()
+// Four distinct physical silhouettes over the original collision shell.
+// This static geometry is in the existing building cutaway mesh: no
+// extra per-frame draw call, obstacle, RNG draw or external asset.
+function townRoofline(x,z,idx){
+ const p=(a,b,h)=>[x+a,z+b,h],Q=(a,b,c,d,k,f=1,m=0)=>quad(p(...a),p(...b),p(...c),p(...d),k,f,m),B=(a,b,h,w,l,d,k,m=0)=>box(x+a,z+b,h,w,l,d,k,m)
+ const base=3.76
+ if(idx===0){
+  // An old diner with a raised Art Deco bonnet and stepped metal edge.
+  for(const [w,d,h,k] of [[6.20,5.0,.17,0x4e5e59],[5.80,4.64,.20,0x64736b],[5.28,4.24,.13,0x738075]]){B(0,-.25,base+(6.20-w)*.43,w,d,h,k,MAT.roof)}
+  for(const side of [-1,1]){B(side*3.22,-.28,3.84,.13,5.20,.22,0x8c5947,MAT.paintedRust);B(side*3.19,-.28,4.05,.105,5.1,.035,0xd2b08a)}
+  for(let j=-2;j<=2;j++)B(j*1.04,-2.82,3.91,.84,.09,.14,0x4c5854,MAT.rust)
+  // Cylindrical kitchen flue with an angled cap, not a placeholder box.
+  cylinder(x+1.7,z-1.25,4.18,.19,.66,0x6c7773,10,.15);cylinder(x+1.7,z-1.25,4.80,.27,.09,0x54615c,10,.19)
+  for(const side of [-1,1])B(side*2.5,2.28,3.79,.16,.64,.16,0xaa7656,MAT.rust)
+ }else if(idx===1){
+  // Clinic's shallow hipped roof: four pitched planes and copper fascia.
+  const a=[-3.25,-3.25,base],b=[3.25,-3.25,base],c=[3.25,3.25,base],d=[-3.25,3.25,base],l=[-1.82,0,4.54],r=[1.82,0,4.54]
+  Q(a,b,r,l,0x627972,.82,MAT.roof);Q(d,c,r,l,0x82918a,1,MAT.roof)
+  tri(p(...a),p(...d),p(...l),0x758780,.90,MAT.roof);tri(p(...b),p(...c),p(...r),0x758780,.72,MAT.roof)
+  B(0,0,4.52,3.70,.14,.09,0x9ba6a0,MAT.paintedRust)
+  for(const s of [-1,1]){B(0,s*3.25,base-.025,6.60,.13,.11,0x7b958a,MAT.paintedRust);B(s*3.25,0,base-.025,.13,6.60,.11,0x698879,MAT.paintedRust)}
+  for(const side of [-1,1]){beam(p(-3.16,side*3.18,base+.02),p(-2.88,side*3.18,base+.02),.033,0x92a4a0);beam(p(3.16,side*3.18,base+.02),p(2.88,side*3.18,base+.02),.033,0x92a4a0)}
+ }else if(idx===2){
+  // Two industrial sawtooth bays with real sloped corrugated planes and
+  // recessed clerestory glazing, all above the old fixed footprint.
+  for(let bay=0;bay<2;bay++){
+   const a=-3.24+bay*3.24,b=a+3.24,peak=4.70
+   Q([a,-3.21,base],[b,-3.21,peak],[b,3.21,peak],[a,3.21,base],0x777b72,.94,MAT.corrugated)
+   Q([b,-3.21,base],[b,-3.21,peak],[b,3.21,peak],[b,3.21,base],0x3a5559,.92,MAT.paintedRust)
+   for(const side of [-1,1])tri(p(a,side*3.21,base),p(b,side*3.21,base),p(b,side*3.21,peak),0x74736a,.76,MAT.corrugated)
+   for(let j=0;j<10;j++){const zz=-3.14+j*.68;beam(p(a,zz,base+.018),p(b,zz,peak+.018),.025,0x8f9184)}
+   for(let j=0;j<6;j++){const zz=-2.74+j*1.07;B(b+.015,zz,base+.12,.045,.09,.73,0x7b8580)}
+   B(b,0,peak-.035,.10,6.52,.10,0x4d5e5c,MAT.paintedRust)
+  }
+ }else{
+  // Relay service roof: textured raised equipment platform, rounded exhaust
+  // housings, low weathered rails and protected cable trunk along the back.
+  B(0,-.35,base,4.5,4.65,.24,0x566462,MAT.wornConcrete)
+  B(0,-.35,4.0,4.12,4.20,.075,0x87938e,MAT.grate)
+  for(const a of [-1.35,1.35]){cylinder(x+a,z-.7,4.08,.53,.35,0x73837f,10,.43);cylinder(x+a,z-.7,4.43,.58,.10,0x4e5e59,10,.49);for(let j=0;j<5;j++)B(a,-1.05+j*.17,4.54,.65,.045,.02,0x2d3f3b)}
+  B(0,-2.69,3.94,4.90,.26,.18,0x526672,MAT.paintedRust)
+  for(const a of [-2.14,2.14]){for(const zz of [-2.55,-.35,1.85])B(a,zz,4.07,.07,.07,.49,0x7d8984);beam(p(a,-2.55,4.48),p(a,1.85,4.48),.035,0x657873)}
+  for(const zz of [-2.55,1.85])beam(p(-2.14,zz,4.48),p(2.14,zz,4.48),.035,0x657873)
+ }
+}
 const buildings=sites.map(([x,z,name,k],idx)=>{
 box(x,z,.21,6.1,6.1,3.3,0x899185,[MAT.dinerBrick,MAT.clinicCrack,MAT.brickPatch,MAT.weatheredBlue][idx])
 for(let i=-2;i<=2;i++){for(let t=0;t<2;t++){let part=(a,b,y,w,d,h,col)=>t?box(x+b,z+a,y,d,w,h,col):box(x+a,z+b,y,w,d,h,col)
@@ -831,7 +876,7 @@ part(i,3.07,.9,.95,.12,1.88,0x354544);part(i,3.15,1.04,.83,.06,1.59,idx==0||i%2?
 }}
 box(x,z+3.24,.22,1.24,.17,2.56,0x293a38);box(x,z+3.35,1,.94,.1,1.62,0xd29c62);box(x,z+3.42,1.38,.99,.05,.08,0x403c34)
 box(x,z,2.9,6.95,7.1,.33,k);box(x,z,3.25,7,7.13,.085,0xfec285);box(x,z,3.38,6.82,6.85,.32,k);box(x,z,3.71,6.5,6.54,.05,0x505d5a)
-box(x-1.6,z-1,3.77,1.5,1.4,.65,0x81908a,MAT.paintedRust);for(let j=0;j<5;j++)box(x-1.6,z-1.5+j*.22,4.43,1.2,.1,.02,0x364444)
+townRoofline(x,z,idx)
 box(x,z+2.85,3.75,4.95,.23,1.32,0x233334);box(x,z+2.9,5.05,5,.28,.08,k)
 for(let t=0;t<2;t++){
  const part=(a,b,h,w,l,d,col)=>t?box(x+b,z+a,h,l,w,d,col):box(x+a,z+b,h,w,l,d,col)
@@ -1427,7 +1472,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.18 · COUNTY SIGNAL<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.19 · ROOFLINES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
