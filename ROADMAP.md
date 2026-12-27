@@ -609,3 +609,12 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.80 Red Pine Hub
 - Actual resident/stock/perimeter summary and mobile-friendly grouped base management actions.
 - Existing crafting, defence, crew, garden and map features remain reachable without new rules.
+
+### 0.81 County Sandbox
+- Separate safe new-game checkpoint and selectable starts for a substantial original sandbox overhaul.
+- Persistent actual wounded/defeated patrols across travel/rest and bounded slow reinforcements.
+- Legacy survival and story slots, local backups and portable recovery remain separate.
+
+### 0.82 Lasting Survival Strain
+- Sandbox-only gradual recovery from prolonged hunger and thirst; exact time integration.
+- Bounded stamina/pace, real food/water and rest recovery, no new lethal or medical mechanics.

@@ -813,6 +813,9 @@ return mesh()})
 let g=null,mode='menu',cw,ch,scale,ca,sa,cx,cz,ratio,quality=1,sound=true,ac,wind,keys={},path=[],msg='',until=0,actions=[],clock=0,autosave=0,walking=false,blocked=false
 const slot='absent-day-zero-01',paint=[0xf4a24b,0x83cacc,0xc96b68],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),copy=o=>JSON.parse(JSON.stringify(o)),safe=s=>String(s).replace(/[<>&"']/g,'')
 const wildSlot='absent-blackwater-free-01'
+const sandboxSlot='absent-blackwater-sandbox-01'
+function isCountySandbox(d=g){return d?.free?.worldMode==='county-v1'}
+function checkpointKey(d){return d?.free?(isCountySandbox(d)?sandboxSlot:wildSlot):slot}
 // New touch survival saves can start overhead without changing older campaigns.
 const touchDevice=typeof navigator!=='undefined'&&navigator.maxTouchPoints>0
 let manualView=null,isoScale=1,offlineStatus=''
@@ -862,7 +865,7 @@ function validBackup(text,key){
  if(!text)return null
  try{
   const d=JSON.parse(text)
-  if(!ABSENTLib.validCheckpoint(d,key===wildSlot))return null
+  if(!ABSENTLib.validCheckpoint(d,key===wildSlot||key===sandboxSlot)||checkpointKey(d)!==key)return null
   return d
  }catch{return null}
 }
@@ -872,7 +875,7 @@ function queueBackup(key,text,prior){
 }
 function save(){
  if(!g||g.drill)return
- const key=g.free?wildSlot:slot
+ const key=checkpointKey(g)
  let prior=null,text
  try{text=JSON.stringify(g)}catch{blocked=true;return}
  try{prior=localStorage.getItem(key);localStorage.setItem(key,text)}catch{blocked=true}
@@ -885,7 +888,7 @@ function backupMenu(){
  ;(async()=>{
   await backupQueue
   const rows=[['Back',menu],['Portable recovery file',portableRecoveryMenu]],lines=[]
-  for(const [key,name] of [[wildSlot,'Survival'],[slot,'Story']]){
+  for(const [key,name] of [[sandboxSlot,'County sandbox'],[wildSlot,'Survival'],[slot,'Story']]){
    try{
     let primary=null
     try{primary=validBackup(localStorage.getItem(key),key)}catch{}
@@ -916,17 +919,17 @@ async function finalCheckpointRecorded(key){
 }
 function portableRecoveryMenu(){
  const rows=[['Back to backups',backupMenu]]
- for(const [key,kind] of [[wildSlot,'survival'],[slot,'story']]){
+ for(const [key,kind,label] of [[sandboxSlot,'survival','county sandbox'],[wildSlot,'survival','survival'],[slot,'story','story']]){
   let payload=null;try{payload=localStorage.getItem(key)}catch{}
-  if(validBackup(payload,key))rows.push(['Export '+kind+' checkpoint',()=>exportRecovery(kind,payload)])
+  if(validBackup(payload,key))rows.push(['Export '+label+' checkpoint',()=>exportRecovery(kind,payload,label)])
  }
  show('pack','<small>Local recovery</small><h2>Portable recovery file</h2><p>Save a private copy to your device. Checksums detect accidental corruption, not authenticity. A file cannot overwrite an intact checkpoint or restore a recorded final loss.</p><label for="recoveryFile">Choose a recovery file (JSON)</label><input type="file" id="recoveryFile" accept=".json,application/json" style="display:block;max-width:100%"><p id="recoveryStatus" role="status"></p>',rows)
  const file=$('recoveryFile')
- if(file)file.onchange=async()=>{const source=file.files?.[0];if(!source)return;const status=$('recoveryStatus');try{if(source.size>8000000)throw Error('Recovery file too large');const lib=await ensureRecovery(),record=await lib.verifyEnvelope(await source.text());if($('recoveryFile')!==file)return;const key=record.mode==='survival'?wildSlot:slot,checkpoint=validBackup(record.payload,key);if(!checkpoint||checkpoint.dead)throw Error('Missing, invalid or final-loss checkpoint');if(await finalCheckpointRecorded(key))throw Error('A final loss is recorded for this mode.');if($('recoveryFile')!==file)return;if(validBackup(localStorage.getItem(key),key))throw Error('An intact checkpoint already exists. No overwrite permitted.');show('pack','<small>Local recovery</small><h2>Restore '+safe(record.mode)+'?</h2><p>'+safe(checkpoint.name)+' · Checksum verified. Only the missing checkpoint will be written.</p>',[['Cancel',portableRecoveryMenu],['Restore checked file',async()=>{try{if(await finalCheckpointRecorded(key))throw Error('A final loss is recorded.');if(validBackup(localStorage.getItem(key),key))throw Error('An intact checkpoint now exists.');localStorage.setItem(key,record.payload);queueBackup(key,record.payload,null);menu();notice('Portable checkpoint restored')}catch{portableRecoveryMenu();$('recoveryStatus').textContent='Could not restore. Existing saves remain unchanged.'}}]])}catch(e){if($('recoveryFile')===file)status.textContent=e?.message||'Cannot read recovery file.'}}
+ if(file)file.onchange=async()=>{const source=file.files?.[0];if(!source)return;const status=$('recoveryStatus');try{if(source.size>8000000)throw Error('Recovery file too large');const lib=await ensureRecovery(),record=await lib.verifyEnvelope(await source.text());if($('recoveryFile')!==file)return;const parsed=JSON.parse(record.payload),key=record.mode==='survival'&&isCountySandbox(parsed)?sandboxSlot:record.mode==='survival'?wildSlot:slot,checkpoint=validBackup(record.payload,key);if(!checkpoint||checkpoint.dead)throw Error('Missing, invalid or final-loss checkpoint');if(await finalCheckpointRecorded(key))throw Error('A final loss is recorded for this mode.');if($('recoveryFile')!==file)return;if(validBackup(localStorage.getItem(key),key))throw Error('An intact checkpoint already exists. No overwrite permitted.');show('pack','<small>Local recovery</small><h2>Restore '+safe(record.mode)+'?</h2><p>'+safe(checkpoint.name)+' · Checksum verified. Only the missing checkpoint will be written.</p>',[['Cancel',portableRecoveryMenu],['Restore checked file',async()=>{try{if(await finalCheckpointRecorded(key))throw Error('A final loss is recorded.');if(validBackup(localStorage.getItem(key),key))throw Error('An intact checkpoint now exists.');localStorage.setItem(key,record.payload);queueBackup(key,record.payload,null);menu();notice('Portable checkpoint restored')}catch{portableRecoveryMenu();$('recoveryStatus').textContent='Could not restore. Existing saves remain unchanged.'}}]])}catch(e){if($('recoveryFile')===file)status.textContent=e?.message||'Cannot read recovery file.'}}
 }
-async function exportRecovery(kind,payload){
+async function exportRecovery(kind,payload,label=kind){
  const status=$('recoveryStatus')
- try{const lib=await ensureRecovery(),raw=await lib.createEnvelope(kind,payload);if($('recoveryStatus')!==status)return;const url=URL.createObjectURL(new Blob([raw],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='absent-'+kind+'-checkpoint.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);status.textContent='Checkpoint prepared for download.'}catch(e){if($('recoveryStatus')===status)status.textContent=e?.message||'Export unavailable.'}
+ try{const lib=await ensureRecovery(),raw=await lib.createEnvelope(kind,payload);if($('recoveryStatus')!==status)return;const url=URL.createObjectURL(new Blob([raw],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='absent-'+label.replace(/ /g,'-')+'-checkpoint.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);status.textContent='Checkpoint prepared for download.'}catch(e){if($('recoveryStatus')===status)status.textContent=e?.message||'Export unavailable.'}
 }
 let toastTween=null,toastVisual={opacity:1}
 function notice(s){msg=s;until=clock+3.6;toastVisual={opacity:1};toastTween=ABSENTLib.toastFade(toastVisual,(clock+3)*1000)}
@@ -1242,7 +1245,7 @@ function choiceMarkup(buttons,layout){
 }
 const menuLayout={shell:'menu-shell',groups:[
  {title:'Continue',kind:'continue-block',match:s=>s.startsWith('Continue')},
- {title:'Play',kind:'play-block',match:s=>s==='New survival'||s==='New story'||s==='Street drills'},
+ {title:'Play',kind:'play-block',match:s=>s==='New county sandbox'||s==='New survival'||s==='New story'||s==='Street drills'},
  {title:'Settings & saves',kind:'secondary',match:()=>true}
 ]}
 const baseLayout={shell:'base-shell',groups:[
@@ -1262,7 +1265,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+'">'+html+'<div class="choices'+(layout?' grouped':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.80 · RED PINE HUB<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+'">'+html+'<div class="choices'+(layout?' grouped':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.82 · LASTING SURVIVAL STRAIN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1273,18 +1276,20 @@ function menu(){
  bundleDrops.clear()
  if(g?.free?.overhead&&!manualView)third=true
  g=null
- const wild=read(wildSlot),s=read()
- show('menu','<div class="menu-brand"><small>BLACKWATER COUNTY · SURVIVAL</small><h1>ABSENT</h1><p>Some things never return.</p><span>Open-world survival &nbsp; / &nbsp; Story campaign</span></div>'+(wild&&!wild.dead?'<div class="save-preview"><small>Last survivor</small><strong>'+safe(wild.name)+'</strong><span>Day '+(1+Math.floor((wild.free?.minutes||0)/1440))+' · '+clockLabel(wild.free?.minutes||0)+'</span></div>':''),[
+ const sandbox=read(sandboxSlot),wild=read(wildSlot),s=read()
+ show('menu','<div class="menu-brand"><small>BLACKWATER COUNTY · SURVIVAL</small><h1>ABSENT</h1><p>Some things never return.</p><span>County sandbox &nbsp; / &nbsp; Survival &nbsp; / &nbsp; Story</span></div>'+(sandbox&&!sandbox.dead?'<div class="save-preview"><small>County sandbox</small><strong>'+safe(sandbox.name)+'</strong><span>Day '+(1+Math.floor((sandbox.free?.minutes||0)/1440))+' · '+clockLabel(sandbox.free?.minutes||0)+'</span></div>':'') +((!sandbox||sandbox.dead)&&wild&&!wild.dead?'<div class="save-preview"><small>Last survivor</small><strong>'+safe(wild.name)+'</strong><span>Day '+(1+Math.floor((wild.free?.minutes||0)/1440))+' · '+clockLabel(wild.free?.minutes||0)+'</span></div>':''),[
+ ...(sandbox&&!sandbox.dead?[['Continue sandbox · '+safe(sandbox.name),()=>{g=sandbox;play()}]]:[]),
  ...(wild&&!wild.dead?[['Continue survival · '+safe(wild.name),()=>{g=wild;play()}]]:[]),
  ...(s&&!s.dead?[['Continue story · '+safe(s.name),()=>{g=s;play()}]]:[]),
- ['New survival',()=>create(true)],['Street drills',practice],['New story',()=>create()],['Controls & settings',settings],...(backupEnabled()?[['Save backups',backupMenu]]:[])],'',menuLayout)
+ ['New county sandbox',()=>create(true,true)],['New survival',()=>create(true)],['Street drills',practice],['New story',()=>create()],['Controls & settings',settings],...(backupEnabled()?[['Save backups',backupMenu]]:[])],'',menuLayout)
 }
-function create(free=false){show('setup','<small>Blackwater County</small><h2>'+(free?'Open survival':'Before the rain')+'</h2><label>First name<input id="name" value="Alex" maxlength="16"></label><label>Morning shift<select id="job"><option>Mechanic</option><option>Paramedic</option></select></label><label>Jacket<select id="coat"><option>Ochre</option><option>Sea glass</option><option>Rust</option></select></label>'+(free?'<p>June has the diner. Try Map → 17 Fir St. Close the door and open Pack → House to settle in. Pinch to zoom overhead or tap View for the other camera. Search the town, share supplies or head out alone. After one death Robin can carry on. Your story save stays separate.</p>':'<label>Campaign<select id="diff"><option>Story · Retry after a loss</option><option>Survival · Permanent death and succession</option></select></label>')+'<p>'+(read(free?wildSlot:slot)?'Starting replaces your '+(free?'survival':'story')+' save.':'Progress saves in this browser.')+'</p>',[[free?'Move in':'Start the morning',()=>start(free)],['Back',menu]])}
-function start(free=false){gaitAngle=Math.PI;let job=$('job').selectedIndex;yaw=Math.PI;pitch=.35;facing=yaw;g={name:safe($('name').value).trim()||'Alex',job,coat:$('coat').selectedIndex,hard:free||!!$('diff').selectedIndex,p:job?[8,-6]:[-8,10],e:[3,0],hp:3,kits:job?1:0,parts:job?0:1,loot:[false,false,false,false],stage:0,quiet:false,trust:0,events:[],noise:0,grace:0,t:0,legacy:false,rest:false}
+function create(free=false,sandbox=false){show('setup','<small>Blackwater County</small><h2>'+(sandbox?'County sandbox':free?'Open survival':'Before the rain')+'</h2><label>First name<input id="name" value="Alex" maxlength="16"></label><label>Morning shift<select id="job"><option>Mechanic</option><option>Paramedic</option></select></label><label>Jacket<select id="coat"><option>Ochre</option><option>Sea glass</option><option>Rust</option></select></label>'+(sandbox?'<label>Starting location<select id="sandboxStart"><option>Red Pine Diner</option><option>14 Fir Street</option><option>Orchard road</option><option>Random county stop</option></select></label><p>Persistent patrols remember your actions across travel and rest. Prolonged severe hunger or thirst leave physical strain that takes time to recover. Start where you choose. The old survival and story saves are not touched.':'')+(free?'<p>June has the diner. Try Map → 17 Fir St. Close the door and open Pack → House to settle in. Pinch to zoom overhead or tap View for the other camera. Search the town, share supplies or head out alone. After one death Robin can carry on. Your story save stays separate.</p>':'<label>Campaign<select id="diff"><option>Story · Retry after a loss</option><option>Survival · Permanent death and succession</option></select></label>')+'<p>'+(read(sandbox?sandboxSlot:free?wildSlot:slot)?'Starting replaces your '+(sandbox?'county sandbox':free?'survival':'story')+' save.':'Progress saves in this browser.')+'</p>',[[free?'Move in':'Start the morning',()=>start(free,sandbox)],['Back',menu]])}
+function start(free=false,sandbox=false){gaitAngle=Math.PI;let job=$('job').selectedIndex;yaw=Math.PI;pitch=.35;facing=yaw;g={name:safe($('name').value).trim()||'Alex',job,coat:$('coat').selectedIndex,hard:free||!!$('diff').selectedIndex,p:job?[8,-6]:[-8,10],e:[3,0],hp:3,kits:job?1:0,parts:job?0:1,loot:[false,false,false,false],stage:0,quiet:false,trust:0,events:[],noise:0,grace:0,t:0,legacy:false,rest:false}
  if(free){
   g.p=[-8,-7.1];g.grace=6
   const worldSeed=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)
   g.free={overhead:touchDevice&&!manualView,injuries:[],worldSeed,rounds:visitorRounds(worldSeed),minutes:432,stock:{},store:{water:0,food:0,kits:0,parts:0,scrap:0},nextRain:1080}
+  if(sandbox){g.free.worldMode='county-v1';g.free.patrols={};const pick=$('sandboxStart').selectedIndex;g.p=pick===1?[-22,-8]:pick===2?districts[1].slice(0,2):pick===3?districts[1+Math.floor(Math.random()*8)].slice(0,2):[-8,-7.1];g.grace=8;fieldLog('You began a separate county sandbox. Patrols remember each sector.') }
   g.scrap=0;g.quiet=true;until=0
   return play()
  }
@@ -1530,7 +1535,7 @@ function hurt(attacker){
  if(g.drill)return score(false)
  g.grace=4;resetMotion();g.stam=100
 if(!g.hard){g.hp=3;g.p=[-8,-6];spawn();g.e=[4,0];save();return talk('Story mode','Try again','Resume at the diner with your choices intact.',[['Retry',play]])}
-if(!g.legacy){if(g.free){delete g.free.cellarSession;g.free.injuries=[];g.free.fatigue=0;delete g.free.wetness;delete g.free.nutrition;g.hunger=0;g.thirst=0}let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.hp=3;g.p=[8,-6];spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
+if(!g.legacy){if(isCountySandbox())rememberPatrol();if(g.free){delete g.free.cellarSession;g.free.injuries=[];g.free.fatigue=0;delete g.free.wetness;delete g.free.needStrain;delete g.free.nutrition;g.hunger=0;g.thirst=0}let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.hp=3;g.p=[8,-6];if(isCountySandbox())persistentSpawn();else spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
 g.dead=true;save();talk('Survival · Final loss','The line goes quiet',g.free?'You survived into day '+dayNumber()+'. The diner falls silent.':'There is nobody left to carry the message.',[['Return to title',menu]])}
 // Dense immutable streamed cells use a spatial index. Small cells retain
 // the cheaper original linear check. Strict-edge semantics do not change.
@@ -3193,13 +3198,32 @@ const hungerRate=.078,thirstRate=.105
 function fatigueAfter(value,minutes,effort=1,resting=false){
  return Math.max(0,Math.min(100,(value||0)+minutes*(resting?-100/480:100/1440*effort)))
 }
-// Survival needs have two reversible severity bands. Do not apply them to
-// story or street drills, and never strand someone with zero movement.
-function needLimits(hunger=g.hunger,thirst=g.thirst){
+// Sandbox-only persistent strain. These are fictional bounded game values,
+// not medical measures. Integrate exact time below/above each threshold.
+function strainLevel(n){return Number.isFinite(n)?Math.max(0,Math.min(100,n)):0}
+function strainAfter(value,start,minutes,rate,severe,recover,gain,heal,resting=false){
+ const low=rate>0?Math.max(0,Math.min(minutes,(recover-start)/rate)):start<recover?minutes:0
+ const high=rate>0?Math.max(0,minutes-Math.max(0,(severe-start)/rate)):start>=severe?minutes:0
+ return strainLevel(Math.max(0,strainLevel(value)-low*heal*(resting?2:1))+high*gain)
+}
+function previewNeedStrain(b,minutes,effort=1,resting=false,hunger=g.hunger,thirst=g.thirst){
+ const prior=b.needStrain||{}
+ return {water:strainAfter(prior.water,thirst,minutes,thirstRate*effort,90,70,.24,.12,resting),food:strainAfter(prior.food,hunger,minutes,hungerRate*effort,94,70,.13,.08,resting)}
+}
+function strainHint(b=g.free){
+ if(!isCountySandbox())return ''
+ const w=Math.round(strainLevel(b?.needStrain?.water)),f=Math.round(strainLevel(b?.needStrain?.food))
+ return w||f?'Shortage strain · Fluids '+w+'% / Food '+f+'%':''
+}
+// Regular survival keeps the original two severity bands. Sandbox adds a
+// slow recovery penalty after severe deprivation; movement never reaches zero.
+function needLimits(hunger=g.hunger,thirst=g.thirst,strain=g.free?.needStrain){
  if(!g.free)return {cap:100,pace:1,name:''}
- if(thirst>=95||hunger>=98)return {cap:45,pace:.8,name:'Severely depleted'}
- if(thirst>=85||hunger>=90)return {cap:70,pace:.92,name:'Depleted'}
- return {cap:100,pace:1,name:''}
+ const base=thirst>=95||hunger>=98?{cap:45,pace:.8,name:'Severely depleted'}:thirst>=85||hunger>=90?{cap:70,pace:.92,name:'Depleted'}:{cap:100,pace:1,name:''}
+ if(!isCountySandbox())return base
+ const water=strainLevel(strain?.water),food=strainLevel(strain?.food),severity=Math.max(water,food)
+ const persistent=severity>=80?{cap:36,pace:.76,name:'Severe shortage strain'}:severity>=50?{cap:58,pace:.86,name:water>=food?'Dehydration strain':'Hunger strain'}:severity>=20?{cap:83,pace:.96,name:'Recovering from shortage'}:{cap:100,pace:1,name:''}
+ return {cap:Math.min(base.cap,persistent.cap),pace:Math.min(base.pace,persistent.pace),name:base.cap<=persistent.cap?base.name:persistent.name}
 }
 function conditionName(){return needLimits().name}
 function fatigueRecovery(){
@@ -3214,8 +3238,8 @@ function timePreview(delta,resting=false,exposedRoute=false){
  const risk=(b.dee&&morning?(b.dee.missed>=3?' · Dee may leave if breakfast is short':' · Dee breakfast due'):'')+(b.len&&morning?(b.len.missed>=3?' · Len may leave if breakfast is short':' · Resident breakfast due'):'')+(b.bed?.portions&&b.bed.due<=end?' · Greens expire by then':'')+(b.rations?.enabled&&Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)?' · Shared breakfast due':'')
  const watchDue=b.security&&Math.floor((b.minutes-1320)/1440)<Math.floor((end-1320)/1440)
  const sheltered=!exposedRoute&&weatherSheltered(),oilskin=!!worn('Torso')?.left,cap=worn('Head')?.type==='hat',wetness=wetnessAfter(b.wetness,b.minutes,end,sheltered,oilskin)
- const comfort=exposedComfort(end,wetness,cap,oilskin)
- return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,1,resting))+'% · Clothing wetness '+Math.round(wetness)+'%'+(!sheltered?' · Air '+Math.round(comfort.temperature)+'°C'+(comfort.cold?' · Cold exposure':''):'')+(needLimits(hunger,thirst).name?' · '+needLimits(hunger,thirst).name+' · Max stamina '+needLimits(hunger,thirst).cap:'')+risk+(watchDue?' · Perimeter night check due':'')
+ const comfort=exposedComfort(end,wetness,cap,oilskin),strain=isCountySandbox()?previewNeedStrain(b,delta,1,resting):null,limits=needLimits(hunger,thirst,strain)
+ return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,1,resting))+'% · Clothing wetness '+Math.round(wetness)+'%'+(!sheltered?' · Air '+Math.round(comfort.temperature)+'°C'+(comfort.cold?' · Cold exposure':''):'')+(limits.name?' · '+limits.name+' · Max stamina '+limits.cap:'')+risk+(watchDue?' · Perimeter night check due':'')
 }
 function travel(i){
  if(g.free?.cellarSession)return cellarMenu()
@@ -3223,6 +3247,7 @@ function travel(i){
   return talk('County routes','No time to leave','Break sight and get clear of pursuit before taking the road.',[['Return',play]])
  let [x,z,n]=districts[i],p=[x,z],d=dist(g.p,p)
  talk('County routes',n,g.free?'Travel now · '+Math.ceil(d/90)+' min<br>'+timePreview(Math.ceil(d/90),false,true)+'<br><br>Mark the route instead to walk it yourself.':'Mark a walking destination or skip '+Math.ceil(d/90)+' minutes of travel. You can return to Four Corners at any time.',[['Mark on compass',()=>{if(g.free)delete g.free.bearing;g.pin=i;play()}],['Travel now',()=>{
+ if(isCountySandbox())rememberPatrol()
  resetMotion()
  if(g.free){g.free.hold=null;advanceField(Math.ceil(d/90),1,false,true)}
  else{g.t+=Math.ceil(d/90)*6;g.thirst=Math.min(100,g.thirst+d*.008)}
@@ -3258,7 +3283,7 @@ function prepare(){
  }
  g.deals??={};g.stam??=100;g.thirst??=0;g.hunger??=0;g.food??=1;g.water??=1;g.found??={};g.swing??=0;g.evade??=0;g.cool??=0;g.tired??=0
  if(g.free)g.stam=Math.min(g.stam,needLimits().cap)
- if(!g.foes)spawn()
+ if(!g.foes){if(isCountySandbox())persistentSpawn();else spawn()}
 }
 // Blocked or out-of-bounds sites must not funnel multiple spawns into one body.
 // Keep new patrols outside the shelter work lanes even at empty stops.
@@ -3285,6 +3310,47 @@ function freeSpot(x,z,placed,stop=null){
  for(let j=-24;j<=24;j++)if(usable(lane,g.p[1]+j))return [lane,g.p[1]+j]
  return [x,z]
 }
+// County sandbox owns a separate bounded patrol ledger. The legacy survival
+// and story modes retain their original spawn behavior and save keys.
+function patrolKey(p=g.p){return Math.round(p[0]/128)+','+Math.round(p[1]/128)}
+const patrolLimit=64,patrolInterval=2880
+function recordFoes(){return (g.foes||[]).filter(f=>Number.isInteger(f.id)&&f.id>=0&&f.id<4&&Array.isArray(f.p)&&Array.isArray(f.home)).map(f=>({id:f.id,p:f.p.slice(0,2),home:f.home.slice(0,2),angle:Number.isFinite(f.angle)?f.angle:0,hp:Math.max(0,Math.min(2,Number(f.hp)||0))}))}
+function patrolLedger(b=g.free){if(!b.patrols||typeof b.patrols!=='object'||Array.isArray(b.patrols))b.patrols={};return b.patrols}
+function trimPatrols(b){
+ const records=patrolLedger(b),keys=Object.keys(records)
+ if(keys.length<=patrolLimit)return
+ const old=keys.filter(k=>k!==b.patrolKey).sort((a,c)=>(Number(records[a]?.seen)||0)-(Number(records[c]?.seen)||0)||a.localeCompare(c))
+ while(Object.keys(records).length>patrolLimit&&old.length)delete records[old.shift()]
+}
+function rememberPatrol(){
+ if(!isCountySandbox()||g.free.cellarSession||!g.free.patrolKey||!Array.isArray(g.foes))return
+ const b=g.free,records=patrolLedger(b),key=b.patrolKey,prior=records[key]
+ records[key]={seen:b.minutes,refillAt:Number.isFinite(prior?.refillAt)?prior.refillAt:b.minutes+patrolInterval,foes:recordFoes()};trimPatrols(b)
+}
+function patrolPoint(p){return Array.isArray(p)&&p.length===2&&p.every(n=>Number.isFinite(n)&&Math.abs(n)<=2500)}
+function persistentSpawn(){
+ const b=g.free,records=patrolLedger(b),key=patrolKey(),prior=records[key]
+ spawn()
+ const initial=g.foes.slice(),saved=Array.isArray(prior?.foes)?prior.foes.filter(f=>f&&Number.isInteger(f.id)&&f.id>=0&&f.id<4&&patrolPoint(f.p)&&patrolPoint(f.home)&&Number.isFinite(f.hp)&&f.hp>=0&&f.hp<=2):[]
+ let refillAt=Number.isFinite(prior?.refillAt)?prior.refillAt:b.minutes+patrolInterval
+ let refill=b.minutes>=refillAt?1+Math.floor((b.minutes-refillAt)/patrolInterval):0
+ refillAt+=refill*patrolInterval
+ const placed=[],next=[]
+ for(const seed of initial){
+  const old=saved.find(f=>f.id===seed.id)
+  if(!old||old.hp<=0&&refill>0){if(old)refill--;let p=seed.p;if(placed.some(o=>dist(o,p)<.85))p=freeSpot(...p,placed);next.push({...seed,p,home:p.slice()});placed.push(p);continue}
+  // Use the remembered home if a previous chase drifted far outside the sector.
+  const center=key.split(',').map(v=>Number(v)*128)
+  let p=dist(old.p,center)>98?old.home.slice():old.p.slice()
+  if(old.hp>0){
+   if(!clear(...p)||firInside(p)||dist(p,g.p)<2||placed.some(o=>dist(o,p)<.85))p=freeSpot(...old.home,placed)
+   placed.push(p)
+  }
+  next.push({p,home:old.home.slice(),angle:Number.isFinite(old.angle)?old.angle:seed.angle,hp:old.hp,wait:0,alert:0,seen:null,id:seed.id})
+ }
+ g.foes=next;b.patrolKey=key;records[key]={seen:b.minutes,refillAt,foes:recordFoes()};trimPatrols(b)
+}
+function patrolRefresh(){if(!isCountySandbox())return spawn();rememberPatrol();persistentSpawn()}
 function spawn(){
  let [x,z]=g.p,local=Math.hypot(x,z)<26
  let spots=local?[[3,-2],[-14,14],[24,-10],[9,17]]:[[x+9,z-6],[x-12,z+8],[x+14,z+12],[x-16,z-15]]
@@ -3692,7 +3758,7 @@ function live(dt){
  if(walking&&running()){g.stam=Math.max(0,g.stam-(g.free&&heavy()?25:15)*dt);if(g.stam<=2){g.tired=2;g.run=false;notice('Out of breath')}}
  else if(!g.cool)g.stam=Math.min(needLimits().cap,g.stam+dt*(Math.max(g.hunger,g.thirst)>75?5:15)*(hurtPart('ribs')?.6:1)*(fever()?.5:1)*(kitWeather()?.83:1)*fatigueRecovery())
  if(g.stam<25&&clock>breath){note(89,.25,.024);breath=clock+.73}
- if(!g.drill&&g.foes[0]?.home&&dist(g.p,g.foes[0].home)>54)spawn()
+ if(!g.drill&&isCountySandbox()){if(!g.free.cellarSession&&g.free.patrolKey!==patrolKey()&&!underPressure()){rememberPatrol();persistentSpawn()}}else if(!g.drill&&g.foes[0]?.home&&dist(g.p,g.foes[0].home)>54)spawn()
  for(let f of g.foes){
   infected(f,dt)
   if(mode!=='play')return
@@ -4037,7 +4103,7 @@ function kitWeather(){
 function fever(){return g?.free?.kit?.risk!=null&&g.free.minutes>=g.free.kit.risk}
 function kitStatus(){
  const k=g.free.kit
- return [kitWeather(),clothingWetness()>=20?'Clothing wetness '+Math.round(clothingWetness())+'%':'',fever()?'Fever · slow recovery':k.risk!=null?'Clean wound · '+Math.ceil(k.risk-g.free.minutes)+' min':'',k.ease>g.free.minutes?'Pain relief · '+Math.ceil(k.ease-g.free.minutes)+' min':''].filter(Boolean).join(' · ')
+ return [kitWeather(),strainHint(),clothingWetness()>=20?'Clothing wetness '+Math.round(clothingWetness())+'%':'',fever()?'Fever · slow recovery':k.risk!=null?'Clean wound · '+Math.ceil(k.risk-g.free.minutes)+' min':'',k.ease>g.free.minutes?'Pain relief · '+Math.ceil(k.ease-g.free.minutes)+' min':''].filter(Boolean).join(' · ')
 }
 function kitTime(dt){
  const k=g.free.kit
@@ -4472,6 +4538,7 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
  if(b.dee?.arrives&&b.minutes>=b.dee.arrives){delete b.dee.arrives;fieldLog('Dee reached Red Pine and took the fitted cot.')}
  const h=b.minutes%1440
  g.night=h<360||h>=1110
+ if(isCountySandbox()&&minutes>0)b.needStrain=previewNeedStrain(b,minutes,effort,resting)
  g.thirst=Math.min(100,g.thirst+minutes*thirstRate*effort)
  g.hunger=Math.min(100,g.hunger+minutes*hungerRate*effort)
  g.stam=Math.min(g.stam,needLimits().cap)
@@ -5995,7 +6062,7 @@ function takeRest(delta,h){
  resetMotion()
  advanceField(delta,1,true)
  g.stam=needLimits().cap;g.tired=0;g.grace=5
- spawn()
+ patrolRefresh()
  fieldLog(h?'You woke at '+h.name+'.':'You woke to fresh tracks outside.')
  save();if(h)houseMenu(h);else diner()
 }

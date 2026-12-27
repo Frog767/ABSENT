@@ -577,3 +577,13 @@ Searched town cupboards and Fir Street furniture now offer a clearly separated "
 This release includes the tested 0.78 and 0.79 changes in the same atomic update.
 
 The diner becomes a practical community management hub with actual resident, meal, water and perimeter status cards. Existing actions are organized into home/supply, daily routines, building and maintenance, and community records. All prior actions, indices, condition checks, ownership and clock behavior are preserved. The compact mobile layout makes routine base management easier to find without changing the simulation.
+
+## 0.81 · County Sandbox
+
+Start a separate open-world county sandbox from Red Pine, Fir Street, Orchard road or a random county stop without replacing the existing survival or story checkpoint. The new sandbox maintains remembered infected patrol outcomes in bounded 128m sectors: defeated infected stay defeated across ordinary travel, walking and rest; surviving positions and injuries persist when the player returns; after a two-day interval at most one vacant patrol slot per interval can be replenished. The ledger remembers up to 64 sectors and is bounded for mobile saves. Threats remain unmarked, with no omniscient enemy map. Legacy survival and story retain their original rules and saves. Local recovery and portable files recognize the new checkpoint separately and cannot overwrite another mode or restore a final loss.
+
+## 0.82 · Lasting Survival Strain
+
+This sandbox launch includes the tested 0.81 county mode in the same atomic update.
+
+The separate county sandbox now tracks lingering fictional physical strain from prolonged severe hunger and thirst. Exact simulated time above each threshold accumulates bounded fluid or food strain; time well below the corresponding threshold gradually recovers it, twice as fast while resting. Drinking and eating still reduce the original need bars immediately, but a badly depleted survivor may need more time to recover full stamina and mobility. Existing injury and dressing mechanics are not reused or distorted by this system. Travel/rest preview and pack condition reflect actual strain; old survival/story rules and checkpoints remain unchanged.
