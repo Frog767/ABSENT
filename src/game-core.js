@@ -1163,7 +1163,7 @@ function ensureNotebook(back){
  show('journal','<small>Field notebook</small><h2>Local field notes</h2><p id="nbLoading">Opening local notebook…</p>',[['Back',fieldNotes]])
  return false
 }
-function show(m,html,buttons=[],after=''){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.62 · SECOND BED<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.63 · SHARED TABLE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -5365,6 +5365,33 @@ function nextBreakfast(){
  const b=g.free
  return (Math.floor((b.minutes-480)/1440)+1)*1440+480
 }
+function tablePriority(b){return ['len','dee','alternate'].includes(b.tablePriority)?b.tablePriority:'len'}
+function deeFirstAt(b,day){const p=tablePriority(b);return p==='dee'||p==='alternate'&&day%2===0}
+function tableOrder(b,at){
+ const day=1+Math.floor(at/1440),rows=[]
+ if(b.rations?.enabled)rows.push({name:'June',missed:b.rations.missed||0})
+ for(const [key,name] of deeFirstAt(b,day)?[['dee','Dee'],['len','Len']]:[['len','Len'],['dee','Dee']]){
+  const d=b[key];if(d&&(!d.arrives||d.arrives<=at))rows.push({name,missed:d.missed||0})
+ }
+ return rows
+}
+// Conditional inventory snapshot; don't claim tomorrow's weather, runs or
+// garden yields have already happened. Expiry is evaluated at the actual cut.
+function tableForecast(b,at=nextBreakfast()){
+ const order=tableOrder(b,at),fresh=freshMeals(at),tins=Math.max(0,b.store.food||0),water=Math.max(0,b.store.water||0),need=order.length
+ const rows=order.map((row,i)=>({...row,food:i<fresh+tins,water:i<water}))
+ return {at,need,fresh,tins,water,shortFood:Math.max(0,need-fresh-tins),shortWater:Math.max(0,need-water),rows}
+}
+function tableForecastMenu(){
+ const b=g.free,f=tableForecast(b),at=()=>g.free===b&&nearby()===0&&shelterQuiet()
+ const rows=[['Back to community',communityMenu],['Shared locker',locker]]
+ if(b.len&&b.dee)for(const [id,label] of [['len','Len then Dee'],['dee','Dee then Len'],['alternate','Alternate residents each day']]){
+  const chosen=tablePriority(b)===id
+  rows.push([label+(chosen?' · Selected':''),!chosen&&at()?()=>{if(!at()||!b.len||!b.dee)return tableForecastMenu();b.tablePriority=id;fieldLog('Shared table priority · '+label+'.');save();tableForecastMenu()}:null])
+ }
+ const results=f.rows.map(q=>'<p><strong>'+q.name+'</strong> · '+(q.food?'Meal':'No meal')+' / '+(q.water?'Bottle':'No bottle')+(q.name!=='June'&&q.missed>=3&&(!q.food||!q.water)?' · May leave if shortage occurs':'')+'</p>').join('')
+ show('rounds','<small>Red Pine · Day '+(1+Math.floor(f.at/1440))+' at '+clockLabel(f.at)+'</small><h2>Breakfast forecast</h2><p>'+f.need+' expected breakfast'+(f.need===1?'':'s')+' · '+f.fresh+' fresh meal'+(f.fresh===1?'':'s')+' still edible at 08:00 · '+f.tins+' tins · '+f.water+' bottles now in the locker.</p><p>'+(f.shortFood||f.shortWater?'Projected shortage · '+f.shortFood+' meal'+(f.shortFood===1?'':'s')+' / '+f.shortWater+' bottle'+(f.shortWater===1?'':'s'):'Current stock covers the expected table.')+'</p>'+(results||'<p>No automatic breakfasts scheduled.</p>')+'<p>Snapshot only: future rain, supply returns, preserving, new donations and withdrawals can change this. Pack supplies are excluded. June’s enabled breakfast always comes first. Resident order is optional; the next day alternates Len first on odd days, Dee first on even days. All resident breakfasts come before their optional jobs.</p>',rows)
+}
 function breakfastFood(){
  const b=g.free,k=b.kit,ids=sharedFresh(),roll=ids.find(id=>['roll','fishCooked','stew'].includes(k.items[id].type)),pears=ids.filter(id=>['pear','apple','banana'].includes(k.items[id].type)).slice(0,2)
  const meal=roll&&(pears.length<2||k.items[roll].until<=k.items[pears[0]].until)?[roll]:pears.length===2?pears:[]
@@ -5463,7 +5490,7 @@ function rationPlan(){
   plan.enabled=!plan.enabled
   fieldLog(plan.enabled?'You agreed to reserve breakfast for June at 08:00.':'You returned to manual meal sharing.')
   save();rationPlan()
- }],['Shared locker',locker]])
+ }],['Shared locker',locker],['Breakfast forecast',tableForecastMenu]])
 }
 const supplyOrders={balanced:['Balanced',0],food:['Food reserve',4],water:['Water reserve',4],kits:['Medical reserve',2]}
 function supplyOrder(b){return Object.hasOwn(supplyOrders,b.order)?supplyOrders[b.order]:supplyOrders.balanced}
@@ -6214,7 +6241,7 @@ function canInviteDee(b){return !!b.deeCot&&!b.dee&&(!b.deeLeft||dayNumber()>=b.
 function inviteDee(){
  const b=g.free,ready=()=>g.free===b&&canInviteDee(b)&&g.deals[7]&&here().site===7&&canTalk()&&shelterQuiet()
  if(!ready())return play()
- show('rounds','<small>Red Hollow · Dee</small><h2>A place to stay</h2><p>“The radio barely works. I used to maintain the water station. I could keep things running at your place.”</p><p>Dee walks to the fitted cot at Red Pine in 120 minutes. She needs one meal and one bottle at 08:00, after Len and before optional work. If fed she can perform one maintenance task each morning, or rest. Four incomplete breakfasts in a row will cause her to leave. Your old trade and cache remain.</p>',[['Invite Dee to Red Pine',()=>{if(!ready())return play();b.dee={arrives:b.minutes+120,maintenance:true};delete b.deeLeft;if(b.watch?.site===7)delete b.watch;fieldLog('Dee set out for Red Pine.');save();play()}],['Not now',trade]])
+ show('rounds','<small>Red Hollow · Dee</small><h2>A place to stay</h2><p>“The radio barely works. I used to maintain the water station. I could keep things running at your place.”</p><p>Dee walks to the fitted cot at Red Pine in 120 minutes. She needs one meal and one bottle at 08:00, according to the shared table order and before optional work. If fed she can perform one maintenance task each morning, or rest. Four incomplete breakfasts in a row will cause her to leave. Your old trade and cache remain.</p>',[['Invite Dee to Red Pine',()=>{if(!ready())return play();b.dee={arrives:b.minutes+120,maintenance:true};delete b.deeLeft;if(b.watch?.site===7)delete b.watch;fieldLog('Dee set out for Red Pine.');save();play()}],['Not now',trade]])
 }
 function deeAtHome(){
  const b=g?.free,d=b?.dee;if(!d||d.arrives||dist(g.p,[-8,-8])>24)return null
@@ -6273,7 +6300,7 @@ function deeMenu(){
  if(!b.deeCot)rows.push(['Fit a spare cot · 2 pack scrap',at()&&g.scrap>=2?()=>{if(!at()||b.deeCot||g.scrap<2)return deeMenu();g.scrap-=2;b.deeCot=true;fieldLog('You fitted a spare cot at Red Pine.');save();deeMenu()}:null])
  if(d&&!d.arrives)rows.push([d.maintenance?'Let Dee rest':'Assign Dee to maintenance',at()?()=>{if(!at()||b.dee!==d||d.arrives)return deeMenu();d.maintenance=!d.maintenance;fieldLog(d.maintenance?'Dee agreed to one morning maintenance job.':'You gave Dee time off.');save();deeMenu()}:null])
  if(d)rows.push(['Ask Dee to leave',at()?()=>{if(!at()||b.dee!==d)return deeMenu();show('rounds','<small>Red Pine · Dee</small><h2>Say goodbye?</h2><p>Dee will return to Red Hollow. She will no longer take a breakfast. The fitted cot stays.</p>',[['Let Dee stay',deeMenu],['Say goodbye',()=>{if(!at()||b.dee!==d)return deeMenu();deeDeparture(b,false);save();deeMenu()}]])}:null])
- show('rounds','<small>Red Pine · Second resident</small><h2>Spare cot</h2><p>'+deeStatus(b)+'</p><p>Fit the cot with two pack scrap. Dee is a rotating visitor at Red Hollow; complete her original trade before inviting her. She takes one meal and bottle each morning; if June has a shared breakfast and Len is home, their breakfasts are served first. Optional work follows resident breakfasts. A full breakfast lets Dee clean the filter, repair the fence using surplus scrap, or clear refuse. Four incomplete breakfasts in a row cause her to leave. Rest stops her work, not her meals.</p><p>Locker · '+inventory(b.store)+'</p>',rows)
+ show('rounds','<small>Red Pine · Second resident</small><h2>Spare cot</h2><p>'+deeStatus(b)+'</p><p>Fit the cot with two pack scrap. Dee is a rotating visitor at Red Hollow; complete her original trade before inviting her. She takes one meal and bottle each morning; June’s enabled breakfast is first, and the resident order is configurable once both join. Optional work follows resident breakfasts. A full breakfast lets Dee clean the filter, repair the fence using surplus scrap, or clear refuse. Four incomplete breakfasts in a row cause her to leave. Rest stops her work, not her meals.</p><p>Locker · '+inventory(b.store)+'</p>',rows)
 }
 function residentStatus(b){
  const l=b.len
@@ -6317,11 +6344,12 @@ function shiftNotesMenu(){
  show('rounds','<small>Red Pine · Recorded mornings</small><h2>Resident shift notes</h2><p>Only actual completed breakfasts, shortages and work are recorded. Up to 28 morning shifts; no invented earlier history.</p>'+(lines||'<p>No resident shift has been recorded yet.</p>'),[['Back to community',communityMenu]])
 }
 function residentMorning(){
- const b=g.free,l=b.len,s=b.store,r=b.bed
- if(!l||l.arrives||l.day===dayNumber()){deeBreakfast();return}
+ const b=g.free,l=b.len,s=b.store,r=b.bed,deeFirst=deeFirstAt(b,dayNumber())
+ if(deeFirst)deeBreakfast()
+ if(!l||l.arrives||l.day===dayNumber()){if(!deeFirst)deeBreakfast();return}
  const scrapBefore=s.scrap||0;let waterBefore=s.water||0
  l.day=dayNumber();try{const meal=breakfastFood();l.food=!!meal;l.water=s.water>0;delete l.done;if(l.water)s.water--
- if(deeBreakfast())waterBefore--
+ if(!deeFirst&&deeBreakfast())waterBefore--
  if(!l.food||!l.water){
   l.missed=ABSENTLib.residentBreakfast(l.missed,false)
   fieldLog('Len missed part of breakfast and rested instead of working.')
@@ -6456,8 +6484,8 @@ function communityMenu(){
    save();communityMenu()
   }:null])
  }
- rows.push(['Spare cot · '+(b.dee?.arrives?'Dee en route':b.dee?'Dee at home':b.deeCot?'Ready':'Not fitted'),deeMenu],[mapText('history'),resourceHistoryMenu],['Resident shift notes',shiftNotesMenu],['Optional work reserves',workReserveMenu])
- show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2><p>'+runStatus(b)+'<br>'+rationStatus(b)+'</p><p>'+residentStatus(b)+(l?'<br>Assignment · '+(l.auto?'Self-directed':l.maintenance?'Maintenance':l.guard?'Perimeter watch':l.work?'Garden':'Rest')+(l.restRota?'<br>Rest rota · '+residentWorkStreak(l)+'/2 completed shifts'+(residentWorkStreak(l)>=2?' · Next full breakfast is followed by scheduled rest':''):'')+(l.maintenance&&!l.auto&&!(l.restRota&&residentWorkStreak(l)>=2)?'<br>Next maintenance, if breakfast is complete: '+safe(maintenancePlan(b).label):'')+'<br>One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using a spare bottle, or seal two ripe portions using spare scrap. One job per day; retains the last water and scrap. The optional rest rota schedules one rest day after two completed work shifts; breakfast is still owed and no other job occurs that morning. Incomplete breakfast or an idle day resets the streak. Maintenance is optional: clean a nearly clogged filter, repair the reinforced fence using one spare locker scrap, or clear a sufficiently full refuse station, in that order. It never also grants a watch or garden job. Self-directed work is optional: Len chooses among watch, garden and rest, prioritising a damaged perimeter or ripe food. It spends no extra breakfast; disabling it restores his manual assignment. Four incomplete breakfasts in a row cause him to leave, with a warning after the third.':'<br>Help Len at Coldwater, then offer him a spare bed.')+'</p><p>'+deeStatus(b)+'</p><p>Locker · '+inventory(b.store)+'<br>Fresh meals at next 08:00 · '+freshMeals(nextBreakfast())+'</p>',rows)
+ rows.push(['Breakfast forecast',tableForecastMenu],['Spare cot · '+(b.dee?.arrives?'Dee en route':b.dee?'Dee at home':b.deeCot?'Ready':'Not fitted'),deeMenu],[mapText('history'),resourceHistoryMenu],['Resident shift notes',shiftNotesMenu],['Optional work reserves',workReserveMenu])
+ show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2><p>'+runStatus(b)+'<br>'+rationStatus(b)+'</p><p>'+residentStatus(b)+(l?'<br>Assignment · '+(l.auto?'Self-directed':l.maintenance?'Maintenance':l.guard?'Perimeter watch':l.work?'Garden':'Rest')+(l.restRota?'<br>Rest rota · '+residentWorkStreak(l)+'/2 completed shifts'+(residentWorkStreak(l)>=2?' · Next full breakfast is followed by scheduled rest':''):'')+(l.maintenance&&!l.auto&&!(l.restRota&&residentWorkStreak(l)>=2)?'<br>Next maintenance, if breakfast is complete: '+safe(maintenancePlan(b).label):'')+'<br>One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using a spare bottle, or seal two ripe portions using spare scrap. One job per day; respects the optional work reserve floors. The optional rest rota schedules one rest day after two completed work shifts; breakfast is still owed and no other job occurs that morning. Incomplete breakfast or an idle day resets the streak. Maintenance is optional: clean a nearly clogged filter, repair the reinforced fence using one spare locker scrap, or clear a sufficiently full refuse station, in that order. It never also grants a watch or garden job. Self-directed work is optional: Len chooses among watch, garden and rest, prioritising a damaged perimeter or ripe food. It spends no extra breakfast; disabling it restores his manual assignment. Four incomplete breakfasts in a row cause him to leave, with a warning after the third.':'<br>Help Len at Coldwater, then offer him a spare bed.')+'</p><p>'+deeStatus(b)+'</p><p>Locker · '+inventory(b.store)+'<br>Fresh meals at next 08:00 · '+freshMeals(nextBreakfast())+'</p>',rows)
 }
 function disperse(x,z){
  let f=g.foes.find(o=>o.hp)

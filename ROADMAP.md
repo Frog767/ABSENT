@@ -536,3 +536,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - Second optional recruit within the existing rare Red Hollow visitor rotation and finite cot construction.
 - Actual two-resident ration, job, reserve, departure and contact records; no duplicated travellers or free supplies.
 - Native home animation, clock cuts, old-save defaults, mobile recruitment and offline persistence tested.
+
+### 0.63 Shared Table
+- Real next-breakfast stock snapshot with expiry, arrivals, per-person shortages and departure warnings.
+- Opt-in alternating or Dee-first resident breakfast priority; unchanged default and exact morning work accounting.
