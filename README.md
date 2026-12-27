@@ -699,3 +699,8 @@ A recorded fallen infected remains physically movable after its personal effects
 ## 1.07 · Clear Grounds
 
 Red Pine now has a functional grounds-cleanup loop. The county sandbox measures only recorded fallen infected within 12 metres of the diner, using the active patrol or its saved physical positions while away. One or more add a single capped point of fictional night pressure; old dead records without personal effects, live infected and distant bodies are not counted. Drag a recorded body beyond that radius and the forecast immediately changes, with no invented resources or automatic deletion. The Grounds view lists known body distances and directions without showing hidden live enemy positions or floating markers. The diner perimeter is also a compact three-tab dashboard for Watch, Projects and Grounds with actual watch, fence, door and body counts, a fixed Back action and optional explanatory details. Legacy modes retain their original watch rules and menus.
+
+
+## 1.08 · Field Readout
+
+The county sandbox now defaults to the compact field HUD when no explicit HUD setting exists. An existing Standard or Compact preference is honored and can still be changed in Controls & settings; legacy Survival and Story keep their original default. In the compact county readout, actual hunger and thirst deprivation percentages and their severity bars are visible during play without opening the pack. The numeric values match the existing survival counters and remain accessible as labeled meters, with no extra combat markers. The game keeps all touch actions, the stamina meter, warnings and orientation support. The older legacy compact layout is unchanged.

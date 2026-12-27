@@ -110,6 +110,9 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 80 | Physical body clearing beyond the grounds removes the pressure; a read-only directional cleanup record reports known distances and survives district travel | `src/game-core.js` redPineGrounds, releaseBodyDrag | Native exact pressure reduction and no menu mutation; actual CDP joystick drag, updated forecast and offline save | Original native implementation, 1.07 |
 | 81 | Separate Watch, Projects and Grounds defence tabs with live condition and cleanup cards, fixed navigation and optional explanatory details | `src/game-core.js` defenseLayout, securityMenu | Actual mobile tab separation and visual inspection, broad native and browser regression | Original native implementation, 1.07 |
 
+| 82 | New county sandbox defaults to compact HUD when no explicit preference exists, respecting existing Standard/Compact choices and restoring them offline; original legacy default unchanged | `src/game-core.js` compactHudActive, toggleCompactHUD | Native preference migration/legacy behavior, actual mobile orientation and explicit setting reload | Original native implementation, 1.08 |
+| 83 | Compact county HUD shows real current hunger and thirst deprivation percentages with labeled accessible meters, severity coloring and preserved touch controls | `src/game-core.js` hud; `index.html` need-readout | Native exact values/severity, actual phone portrait/landscape meter and touch bounds | Original native implementation, 1.08 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

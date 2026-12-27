@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1070-1'
+const ABSENT_BUILD_ID='1080-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1210,9 +1210,10 @@ function linesFor(t,s){
 }
 let paintAfter=0
 let packSorter=null
-let readableUI=false,compactHUD=false
-try{readableUI=localStorage.getItem('absent-readable')==='on';compactHUD=localStorage.getItem('absent-compact-hud')==='on'}catch{}
-function toggleCompactHUD(){compactHUD=!compactHUD;try{localStorage.setItem('absent-compact-hud',compactHUD?'on':'off')}catch{}settings()}
+let readableUI=false,compactHUD=false,compactHUDExplicit=false
+try{readableUI=localStorage.getItem('absent-readable')==='on';const saved=localStorage.getItem('absent-compact-hud');compactHUDExplicit=saved==='on'||saved==='off';compactHUD=saved==='on'}catch{}
+function compactHudActive(){return compactHUDExplicit?compactHUD:!!isCountySandbox()}
+function toggleCompactHUD(){compactHUD=!compactHudActive();compactHUDExplicit=true;try{localStorage.setItem('absent-compact-hud',compactHUD?'on':'off')}catch{}settings()}
 function applyReadableUI(){document.body?.classList?.toggle('readable',readableUI)}
 applyReadableUI()
 function toggleReadableUI(){readableUI=!readableUI;try{localStorage.setItem('absent-readable',readableUI?'on':'off')}catch{}applyReadableUI()}
@@ -1360,7 +1361,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.07 · CLEAR GROUNDS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.08 · FIELD READOUT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1405,7 +1406,7 @@ function talk(k,t,s,b,custom){
  actions.push(()=>{if(!voiceOn)voiceSetting();$('voiceToggle').textContent='Mute';$('voiceStatus').textContent=status();playCast(lines)},()=>{voiceSetting();$('voiceToggle').textContent=voiceOn?'Mute':'Unmute';$('voiceStatus').textContent=status();playCast(lines)})
  playCast(lines)
 }
-function settings(){show('settings','<small>Field guide</small><h2>How to play</h2><p>Drag the left stick to move. In survival tap View to change cameras. Pinch the isometric scene with two fingers to zoom. Use Pack → Inventory for tools, clothing and repairs. Search the garage for a hammer. Use Ground to leave a bundle or collect one. Reopen the Orchard crate for a frame pack. In First aid, clean new wounds or dress them before fever sets in. Swipe to look around or use Q and R to turn. V switches view. Push farther for speed. Release to stop. Choose a dotted route from Map. Use the right buttons to sneak, call out and interact.</p><p>WASD or arrows move across the screen. E interacts, C toggles quiet steps. While sneaking, aim with the camera or stick and tap Throw stone (T). Space calls out and Esc pauses. Shift sprints, F strikes, G shoves, X dodges. Aim a strike or shove with the stick or movement keys. Watch their shoulders. When they plant a foot and lean in, dodge sideways, let go of the stick and strike as they stumble. Sprint for a full escape instead. Z changes shoulder. Use + and − to zoom. Sprinting attracts infected. Search gold crates for supplies. In open survival, stand still while searching. Sneaking takes longer but makes less noise. Move or fight to stop. If caught, break free or retreat. Treat injuries from the pack.</p>',[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+(third?boom.toFixed(1)+' m':Math.round(isoScale*100)+'%'),()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],[fxaaLabel(),()=>{toggleFXAA();settings()}],['Readable text · '+(readableUI?'on':'off'),()=>{toggleReadableUI();settings()}],[mapUiLanguage==='es'?'Idioma de Map Room · Español':'Map Room language · English',toggleMapLocale],['Survival HUD · '+(compactHUD?'Compact':'Standard'),toggleCompactHUD],['Device checks',deviceChecks],['Back',()=>g?pack():menu()]])}
+function settings(){show('settings','<small>Field guide</small><h2>How to play</h2><p>Drag the left stick to move. In survival tap View to change cameras. Pinch the isometric scene with two fingers to zoom. Use Pack → Inventory for tools, clothing and repairs. Search the garage for a hammer. Use Ground to leave a bundle or collect one. Reopen the Orchard crate for a frame pack. In First aid, clean new wounds or dress them before fever sets in. Swipe to look around or use Q and R to turn. V switches view. Push farther for speed. Release to stop. Choose a dotted route from Map. Use the right buttons to sneak, call out and interact.</p><p>WASD or arrows move across the screen. E interacts, C toggles quiet steps. While sneaking, aim with the camera or stick and tap Throw stone (T). Space calls out and Esc pauses. Shift sprints, F strikes, G shoves, X dodges. Aim a strike or shove with the stick or movement keys. Watch their shoulders. When they plant a foot and lean in, dodge sideways, let go of the stick and strike as they stumble. Sprint for a full escape instead. Z changes shoulder. Use + and − to zoom. Sprinting attracts infected. Search gold crates for supplies. In open survival, stand still while searching. Sneaking takes longer but makes less noise. Move or fight to stop. If caught, break free or retreat. Treat injuries from the pack.</p>',[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+(third?boom.toFixed(1)+' m':Math.round(isoScale*100)+'%'),()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],[fxaaLabel(),()=>{toggleFXAA();settings()}],['Readable text · '+(readableUI?'on':'off'),()=>{toggleReadableUI();settings()}],[mapUiLanguage==='es'?'Idioma de Map Room · Español':'Map Room language · English',toggleMapLocale],['Survival HUD · '+(compactHudActive()?'Compact':'Standard'),toggleCompactHUD],['Device checks',deviceChecks],['Back',()=>g?pack():menu()]])}
 window.addEventListener('pagehide',()=>{if(g&&!g.free&&!g.dead)save()});
 function scene(title,body,ids,buttons){
  const lines=ids.map(i=>cast[i])
@@ -1505,7 +1506,7 @@ const combatKeys=[['strike',11],['dodge',18],['shove',24]]
 function hud(){
  // Keep touch targets mounted while the clock, objective or stamina changes.
  if(!lastHUD)ui.innerHTML=`
-  <div class="hud${g.free&&compactHUD?' compact-hud':''}"><small id="watch"></small><br><span id="task" role="status"></span><div id="condition"></div><div class="breath" role="meter" aria-label="Stamina" aria-valuemin="0" aria-valuemax="100"><i id="stamina"></i></div></div>
+  <div class="hud${g.free&&compactHudActive()?' compact-hud':''}"><small id="watch"></small><br><span id="task" role="status"></span><div id="condition"></div><div class="breath" role="meter" aria-label="Stamina" aria-valuemin="0" aria-valuemax="100"><i id="stamina"></i></div>${isCountySandbox()&&compactHudActive()?'<div class="need-readout"><div><span>Hunger <b id="hudHungerText"></b></span><div class="need-meter" role="meter" aria-label="Hunger" aria-valuemin="0" aria-valuemax="100"><i id="hudHunger"></i></div></div><div><span>Thirst <b id="hudThirstText"></b></span><div class="need-meter" role="meter" aria-label="Thirst" aria-valuemin="0" aria-valuemax="100"><i id="hudThirst"></i></div></div></div>':''}</div>
   <div class="pause"><button data-i="0">Pack</button><br><button data-i="4">Map</button>${g.free?'<button data-i="9" id="swapView">View</button>':''}</div>
   <div class="bar">
    <button id="toss" data-i="8" hidden>Throw stone</button>
@@ -1513,7 +1514,7 @@ function hud(){
    <button data-i="6" id="dodge">Dodge</button><button data-i="5" id="strike">Strike</button>
    <button data-i="7" id="shove">Shove</button><button class="primary" data-i="3"><span id="verb"></span><span class="shortcut"> [E]</span></button>
   </div><div id="toast" class="notice" hidden></div>`
- const compact=!!g.free&&compactHUD
+ const compact=!!g.free&&compactHudActive()
  const watch=g.free?(compact?'D':'Day ')+dayNumber()+' · '+time():'Day 0 · '+time()+(g.blindside?' · Blindside':g.infiltrate?' · Hush':g.escape?' · Breakaway':g.night?' · Last Stop':g.stage==4?' · Aftermath':'')
  const hearts='♥'.repeat(g.hp)+'♡'.repeat(3-g.hp)
  const status=compact?hearts+(g.quiet?' · Sneaking':running()?' · Sprint':''):g.name+'   '+hearts+' · '+(g.quiet?'Sneaking':running()?'Sprint':'Walk')
@@ -1532,6 +1533,16 @@ function hud(){
  energy.style.transform='scaleX('+Math.max(0,g.stam/100)+')'
  energy.style.background=g.stam<22?'#ed7353':'#85d2b0'
  const meter=energy.parentNode,energyValue=String(Math.round(g.stam));if(meter?.getAttribute&&meter.getAttribute('aria-valuenow')!==energyValue)meter.setAttribute('aria-valuenow',energyValue)
+ if(isCountySandbox()&&compact){
+  // Needs are displayed as deprivation percentages, exactly like the pack.
+  // Only write labels/ARIA when their rounded value changes.
+  for(const [id,value] of [['hudHunger',g.hunger],['hudThirst',g.thirst]]){
+   const bar=$(id),label=$(id+'Text'),v=Math.round(Math.max(0,Math.min(100,value||0)))
+   if(label.textContent!==v+'%'){label.textContent=v+'%';bar.style.transform='scaleX('+(v/100)+')';bar.style.background=v>=85?'#ed7353':id==='hudHunger'?'#cfad70':'#73b8ca'
+    const meter=bar.parentNode;if(meter?.setAttribute)meter.setAttribute('aria-valuenow',String(v))
+   }
+  }
+ }
  const stoneButton=$('toss')
  if(stoneButton.hidden!==!g.quiet)stoneButton.hidden=!g.quiet
  if(g.quiet){

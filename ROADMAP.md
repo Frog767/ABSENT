@@ -772,3 +772,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual recorded body positions determine capped additional night pressure.
 - [x] Physical dragging beyond the grounds removes the pressure; read-only direction/distance record persists.
 - [x] Compact Watch, Projects and Grounds defence dashboard with real status and fixed back action.
+
+
+### 1.08 Field Readout
+- [x] County compact HUD default with explicit existing preference preserved.
+- [x] Live accessible hunger and thirst percentage meters, warning severity and no new combat markers.
