@@ -1,4 +1,4 @@
-# ABSENT 1.76 · County Crossings
+# ABSENT 1.77 · Road Kitchen
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -992,3 +992,8 @@ The existing three specialist residents now have independent selectable work pri
 - Real county main-road center and edge marks now leave the crossing itself clear instead of drawing over intersecting lanes.
 - Weathered approach-only stopping marks reflect actual road junction types.
 - Original three-dimensional roadside signs identify crossings, without adding collision, changing patrols or real traffic rules. Existing legacy streets remain unchanged.
+
+## 1.77 · Road Kitchen
+- Build a small finite fictional cooking station at a secured roofed regional refuge with actual local materials and time.
+- Use a real sealed game fuel can per 90-minute run; actual plot heat runs down while away, only secured rooms receive the warmth effect, and the burner visibly cools.
+- Reuse proven local fish, hot-pot, fruit-preserving and clothing-drying recipes with actual carried ingredients and finite heat, without giving free food or fuel.

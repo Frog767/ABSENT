@@ -1139,3 +1139,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual main road centre and edge lines clip to the road intersection.
 - [x] Weathered stopping marks fit only approaching road halves at relevant junctions.
 - [x] Original three-dimensional roadside signs, preserving saved collision and legacy roads.
+
+### 1.77 Road Kitchen
+- [x] Actual local roofed refuge cooking station fitting uses finite materials, occupancy checks, elapsed time and true collision.
+- [x] Actual saved finite fuel interval, secure room warmth effect and visibly active burner.
+- [x] Actual existing fresh cooking and drying recipes use the new independent local heat and real supplies.

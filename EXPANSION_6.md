@@ -429,6 +429,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 301 | Original painted stop markers fit only inbound lane halves where approaches meet actual main roads, independent of departing lanes | `src/game-core.js` countyJunctionMarkings | Native road type and lane rules; actual mobile road rendering | Original native implementation, 1.76 |
 | 302 | Original low-vertex weathered three-dimensional octagonal crossing signs with readable face and reverse, outside existing lane footprint, without new collisions or generated items | `src/game-core.js` countyStopSign | Native finite mesh and preserved RNG; actual mobile streamed render | Original native implementation, 1.76 |
 
+| 303 | Actual local regional road cooking station project fits from a secured roofed room, uses 2 scrap/1 fuse/25 minutes, rejects occupied footprint and has genuine collision | `src/game-core.js` countyStoveMenu, countyStovePoint, drawCountyRoom | Native cost, locality and occupancy; actual mobile fit | Original native implementation, 1.77 |
+| 304 | Actual independent saved road stove uses one sealed game fuel can for 90 elapsed minutes, gives warmth only in secured rooms and shows real active burner that expires while away | `src/game-core.js` countyStoveLeft, shelterHeatUntil, homeHeatModels | Native finite fuel and heat/security; actual mobile visual and save | Original native implementation, 1.77 |
+| 305 | Actual fish, hot-pot, preserved fruit and clothing-dry recipes reuse the proven finite heat and materials in regional refuges; remote/stale work rejected | `src/game-core.js` countyStoveMenu, cookFish, prepareHotPotAt, heatDryQuote | Native food and resource conservation, actual mobile cook and offline progress | Original native implementation, 1.77 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

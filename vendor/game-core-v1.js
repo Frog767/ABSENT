@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1760-1'
+const ABSENT_BUILD_ID='1770-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1521,7 +1521,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.76 · COUNTY CROSSINGS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.77 · ROAD KITCHEN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3463,6 +3463,43 @@ function countyRoofRepairQuote(r,b){
   fieldLog(r.name+' · Patched the roof with salvaged materials.');save();back()
  }],['Resume',play]])
 }
+const countyStoveDuration=90
+function countyStovePoint(r){return [r.x+1.91,r.z+.12]}
+function countyStoveNear(r){return !!r&&countyRoomInterior()?.site===r.site&&dist(g.p,countyStovePoint(r))<1.72}
+function countyStoveSecure(r,b=g.free){return isCountySandbox()&&g.free===b&&!!r?.roofed&&countyDoorState(r).closed&&(!countyHatchPoint(r)||!countyHatchState(r).open)}
+function countyStoveAccess(r,b){return countyStoveNear(r)&&countyStoveSecure(countyRoomAt(r.site),b)&&shelterQuiet()}
+function countyStoveOccupied(r){
+ const [x,z]=countyStovePoint(r)
+ return [g,...(g.foes||[])].some(o=>o?.hp&&Math.abs(o.p[0]-x)<.52&&Math.abs(o.p[1]-z)<.61)
+}
+function countyStoveLeft(r,b=g.free){return Math.max(0,(Number(b.countyStoves?.[r.site]?.until)||0)-b.minutes)}
+function countyStovePowered(r,minutes=1,b=g.free){return countyStoveAccess(r,b)&&countyStoveLeft(r,b)+1e-7>=minutes}
+function countyStoveMenu(r){
+ r=countyRoomAt(r.site)
+ if(!isCountySandbox()||!r?.roofed||countyRoomInterior()?.site!==r.site)return play()
+ const b=g.free,stove=b.countyStoves?.[r.site],c=countyStoveAccess,back=()=>countyStoveMenu(r),rows=[['Back to shelter',()=>countyRoomMenu(r)],['Resume',play]]
+ const at=()=>g.free===b&&c(r,b),fit=()=>at()&&!b.countyStoves?.[r.site]&&!countyStoveOccupied(r)&&canAffordRest(25)&&g.scrap>=2&&g.parts>0
+ if(!stove){rows.push(['Fit road stove · 2 scrap + 1 fuse · 25 min',fit()?()=>{
+  if(!fit())return back()
+  g.scrap-=2;g.parts--;advanceField(25);(b.countyStoves??={})[r.site]={until:0};refreshCountyRoom(r.site);fieldLog(r.name+' · Fitted a finite fictional road cooking station.');save();back()
+ }:null]);panelTabs['road-cook-shell']=1}
+ else{
+  const ready=()=>at()&&b.countyStoves?.[r.site]===stove,heat=minutes=>ready()&&countyStovePowered(r,minutes,b)
+  if(countyStoveLeft(r,b)>1e-7)rows.push(['Stop stove · discard remaining run',ready()?()=>{
+   if(!ready()||countyStoveLeft(r,b)<=1e-7)return back();stove.until=b.minutes;fieldLog(r.name+' · Stopped the road stove.');save();back()
+  }:null])
+  else rows.push(['Start stove · 1 sealed can · 90 min',ready()&&fuelIds().length&&canAffordRest(5)?()=>{
+   const id=fuelIds()[0];if(!ready()||countyStoveLeft(r,b)>1e-7||!id||!canAffordRest(5))return back()
+   delete b.kit.items[id];recalcKit();advanceField(5);stove.until=b.minutes+countyStoveDuration;countyDoorNoise(r,6);fieldLog(r.name+' · Started the finite road stove.');save();back()
+  }:null])
+  rows.push(['Prepare fish',heat(skillMinutes('cooking',20))?()=>cookFish(null,r):null])
+  rows.push(['Cook hot pot · 1 tin + 1 fresh crop + 1 water · 15 min',heat(15)&&g.food&&g.water&&cookedTin().length?()=>prepareHotPotAt(()=>heat(15),back,r.name):null])
+  rows.push(['Seal fruit ration · 2 fruit + 1 scrap + 1 water · 20 min',fruitPreserveReady(heat)?()=>preservePackedFruit(heat,back,r.name):null])
+  rows.push(['Dry clothing · '+Math.round(clothingWetness())+'% wet · 20 min',heatDryReady(heat)?()=>heatDryQuote(heat,back,r.name):null])
+ }
+ const detail=countyStoveNear(r)?countyStoveSecure(r,b)?'At the cooking point':'Secure the openings first':'Approach the right-wall cooking point'
+ show('gear','<small>'+r.name+' · Local cookery and warmth</small><h2>Road kitchen</h2><div class="base-summary"><div><small>Heat</small><strong>'+(stove?Math.ceil(countyStoveLeft(r,b))+'m':'—')+'</strong></div><div><small>Fuel</small><strong>'+fuelIds().length+'</strong></div><div><small>Water</small><strong>'+g.water+'</strong></div></div><p>'+detail+'</p><p>Use actual saved fuel and existing recipes. Heat runs down with the game clock, including while away. No free food, fuel or private claim. These are fictional game abstractions, not real stove instructions.</p>',rows,'',{...houseCookLayout,shell:'road-cook-shell',groups:houseCookLayout.groups.map(group=>group.kind==='house-cook-stove'?{...group,match:s=>/^(Fit road stove|Start stove|Stop stove)/.test(s)}:group)})
+}
 function countyRoomMenu(r){
  if(!r||countyRoomInterior()?.site!==r.site)return play()
  r=countyRoomAt(r.site)
@@ -3470,7 +3507,7 @@ function countyRoomMenu(r){
  const reason=countyRestReason(r,30)
  const rows=[['Leave',play]]
  if(!r.roofed){const repair=countyRoofRepairReason(r.site,b);rows.push(['Mend roof · 3 scrap + 1 fuse + 2 cloth · 60 min'+(repair?' · '+repair:''),repair?null:()=>countyRoofRepairQuote(r,b)])}
- if(r.roofed)rows.push(['Road rain collector · '+(b.countyWater?.[r.site]?countyWaterCount(b.countyWater[r.site])+'/3':'Not fitted'),()=>countyWaterMenu(r)])
+ if(r.roofed)rows.push(['Road rain collector · '+(b.countyWater?.[r.site]?countyWaterCount(b.countyWater[r.site])+'/3':'Not fitted'),()=>countyWaterMenu(r)],['Road kitchen · '+(b.countyStoves?.[r.site]?Math.ceil(countyStoveLeft(r,b))+' min heat':'Not fitted'),()=>countyStoveMenu(r)])
  if(r.roofed&&!b.countyCots?.[r.site])rows.push(['Fit roadside cot · 2 cloth + 1 scrap · 25 min',countyCotFitReady(r,b)?()=>countyCotFit(r,b):null])
  if(r.roofed)for(const minutes of [15,30,60]){
   rows.push(['Rest '+minutes+' min',()=>{const blocked=countyRestReason(r,minutes),rate=countyCotRate(r)
@@ -4050,6 +4087,15 @@ function drawCountyRoom(r,hard){
   box(a,b-.42,.69,.54,.55,.085,0x7d867d,MAT.wornWood)
   box(a,b+.51,.69,.49,.32,.08,0xb8b69d)
   hard(a,b,.64,1.60)
+ }
+ if(g.free.countyStoves?.[site]){
+  const [a,b]=countyStovePoint(r)
+  for(const u of [-.23,.23])for(const q of [-.29,.29])box(a+u,b+q,.24,.055,.055,.53,0x4e5751)
+  box(a,b,.76,.60,.74,.10,0x626d63,MAT.corrugated)
+  box(a,b,.86,.52,.65,.22,0x4b534d,MAT.paintedRust)
+  cylinder(a,b,1.08,.18,.028,0x313a36,12,.15)
+  box(a-.28,b,1.01,.035,.18,.09,0x969077)
+  hard(a,b,.60,.74)
  }
  countyIdentity(r,cut,reveal)
  // A weathered threshold and cracked plaster/paint are static details, not loot.
@@ -5779,6 +5825,7 @@ function thermalAfter(value,wet,start,end,sheltered,cap,oilskin,resting=false,dr
 }
 function shelterHeatUntil(b=g.free,p=g.p){
  if(!isCountySandbox()||b.cellarSession)return 0
+ const r=countyRoomInterior(p);if(r&&countyStoveSecure(r,b)&&countyStoveLeft(r,b)>0)return Number(b.countyStoves[r.site].until)
  const h=firInside(p),s=h&&b.fir?.[h.id],until=Number(s?.stove?.until)||0
  return s&&!s.door&&!s.window&&until>b.minutes?until:0
 }
@@ -6692,6 +6739,11 @@ function homeHeatInfo(h,b=g?.free){
 }
 function homeHeatModels(){
  if(!isCountySandbox()||g.free.cellarSession)return
+ const r=countyRoomAt(here().site)
+ if(r&&countyStoveLeft(r)>1e-7){
+  const [x,z]=countyStovePoint(r)
+  if(dist(g.p,[x,z])<15&&visible(x,z,1.5)){cylinder(x,z,1.111,.15,.014,0xd78b45,10,.115);cylinder(x,z,1.126,.08,.008,0xf3b96e,8)}
+ }
  for(const h of firHomes){
   const [x,z,_,level]=homeHeatInfo(h)
   if(level<=0||dist(g.p,[x,z])>15||!visible(x,z,1.5))continue
@@ -8218,17 +8270,17 @@ function wildlifeMenu(o){
  ['Back to crate',()=>trailCache(o)],
  ['Observe wildlife · 10 min',at()&&g.quiet&&present&&!seen?()=>{if(!at()||!g.quiet||b.deerFled===dayNumber()||b.deerSeen===dayNumber())return wildlifeMenu(o);b.deerSeen=dayNumber();advanceField(10);fieldLog('You observed a deer at the orchard. Noise scares it away; it returns on another day.');save();wildlifeMenu(o)}:null],['Leave',play]])
 }
-function cookFish(houseFocus=null){
- const b=g.free,k=b.kit,owner=g,at=()=>g===owner&&(houseFocus?houseCookAccess(houseFocus)&&houseStovePowered(houseFocus,skillMinutes('cooking',20)):nearby()===0&&shelterQuiet())
- const back=houseFocus?()=>houseStoveMenu(houseFocus):kitchen,again=()=>cookFish(houseFocus),rows=[['Back to kitchen',back]]
+function cookFish(houseFocus=null,countyFocus=null){
+ const b=g.free,k=b.kit,owner=g,at=()=>g===owner&&(countyFocus?countyStovePowered(countyFocus,skillMinutes('cooking',20),b):houseFocus?houseCookAccess(houseFocus)&&houseStovePowered(houseFocus,skillMinutes('cooking',20)):nearby()===0&&shelterQuiet())
+ const name=countyFocus?.name||houseFocus?.name||'Red Pine',back=countyFocus?()=>countyStoveMenu(countyFocus):houseFocus?()=>houseStoveMenu(houseFocus):kitchen,again=()=>cookFish(houseFocus,countyFocus),rows=[['Back to kitchen',back]]
  for(const id of kitIds('pack').filter(id=>k.items[id].type==='fishRaw')){
   const o=k.items[id],minutes=skillMinutes('cooking',20),ok=at()&&g.water>0&&o.until>b.minutes+minutes
   rows.push(['Cook fish · 1 water · '+minutes+' min'+(o.until<=b.minutes+minutes?' · Not fresh enough':''),ok?()=>{
    if(!at()||k.items[id]!==o||o.place!=='pack'||g.water<1||o.until<=b.minutes+skillMinutes('cooking',20))return again()
-   g.water--;advanceField(skillMinutes('cooking',20));o.type='fishCooked';o.until=b.minutes+patterns.fishCooked[4];if(isCountySandbox())o.warmUntil=b.minutes+warmMealDuration;trainFieldSkill('cooking');fieldLog('Cooked the fish at '+(houseFocus?houseFocus.name:'Red Pine')+'.');save();again()
+   g.water--;advanceField(skillMinutes('cooking',20));o.type='fishCooked';o.until=b.minutes+patterns.fishCooked[4];if(isCountySandbox())o.warmUntil=b.minutes+warmMealDuration;trainFieldSkill('cooking');fieldLog('Cooked the fish at '+name+'.');save();again()
   }:null])
  }
- show('kitchen','<small>'+(houseFocus?houseFocus.name:'Red Pine')+' · Cookery</small><h2>Prepare fish</h2><p>Use one clean bottle for preparation and '+skillMinutes('cooking',20)+' minutes. A cooked fish is one meal, keeps for eight hours and can be shared with a resident. Never use spoiled raw fish.</p><p>Clean water '+g.water+'</p>',rows)
+ show('kitchen','<small>'+name+' · Cookery</small><h2>Prepare fish</h2><p>Use one clean bottle for preparation and '+skillMinutes('cooking',20)+' minutes. A cooked fish is one meal, keeps for eight hours and can be shared with a resident. Never use spoiled raw fish.</p><p>Clean water '+g.water+'</p>',rows)
 }
 const filterCapacity=12
 function rainCatchRate(b){return b.rainCatchment?3:2}
