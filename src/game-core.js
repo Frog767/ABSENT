@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1950-1'
+const ABSENT_BUILD_ID='1960-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1630,7 +1630,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.95 · COOK BEFORE DARK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.96 · WEATHERED WALLS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -4385,6 +4385,64 @@ function countyRoomFinish(r){
   countyWornPatch({x:x+a,z:z+b,angle:hash(site,n+48)*6.28,wide:.07+hash(n,site+21)*.12,long:.16+hash(n+73,site)*.26},.249,ink,site===4?MAT.wornTile:work?MAT.wornConcrete:MAT.wornWood)
  }
 }
+// Original shallow exterior detail follows the actual wall shell, cutaway,
+// side hatch, roof state and site material. No new collision or items.
+function countyFacadeProfile(r,cut,reveal){
+ const metal=[2,5].includes(r.site),plaster=[4,7].includes(r.site)
+ return {kind:metal?'metal':plaster?'plaster':'timber',left:cut?1.65:2.2,right:reveal?.54:cut?1.65:2.2,back:reveal?.72:2.2,front:cut?1.3:2.2,roof:!!r.roofed&&!cut&&!reveal,hatch:!!countyHatchPoint(r),patched:!!r.patched}
+}
+function countyFacadeTrim(r,cut,reveal){
+ const {x,z,front,site}=r,f=countyFacadeProfile(r,cut,reveal)
+ const B=(a,b,y,w,d,h,k,m=0)=>box(x+a,z+b,y,w,d,h,k,m)
+ const ink=f.kind==='metal'?0x4a5654:f.kind==='plaster'?0x6f7569:0x574e40,edge=f.kind==='metal'?0x89908a:f.kind==='plaster'?0x929d91:0x8b7b60
+ // Real shallow foundation skirt remains only in the existing wall strips.
+ for(const a of [-1,1]){
+  const h=a<0?f.left:f.right
+  for(const b of [-3.25,-1.05,1.15,3.35]){
+   if(a<0&&f.hatch&&Math.abs(b-2.55)<1.60)continue
+   B(a*2.5,b,.24,.055,2.05,.24,ink,MAT.wornConcrete)
+   B(a*2.534,b,.48,.035,2.03,.055,edge,MAT.wornConcrete)
+  }
+  // Vertical seams and small cladding supports stay aligned to actual wall.
+  for(const b of [-3.56,-1.74,.08,1.90,3.72]){
+   if(a<0&&f.hatch&&Math.abs(b-2.55)<.86)continue
+   if(h>.85)B(a*2.515,b,.51,.045,.065,h-.31,ink,f.kind==='metal'?MAT.corrugated:MAT.wornWood)
+  }
+ }
+ // Recesses are decorative, not pretend windows; no panels across openings.
+ for(const a of [-1,1]){
+  B(a*1.68,front-z-.13,.24,1.62,.06,.24,ink,MAT.wornConcrete)
+  B(a*1.68,front-z-.16,.48,1.61,.035,.055,edge,MAT.wornConcrete)
+  B(a*.89,front-z-.14,.32,.095,.065,Math.max(.20,f.front-.15),edge,MAT.wornWood)
+ }
+ B(0,front-z-.175,.24,1.49,.13,.045,0x82735c,MAT.wornConcrete)
+ // Bounded deterministic chips/oxidation along the material base. Flat quads
+ // avoid mesh clutter and keep floors and the cutaway walls unobstructed.
+ for(const a of [-1,1])for(let i=0;i<8;i++){
+  const b=-4.1+i*1.14+hash(site,i)*.15
+  if(a<0&&f.hatch&&Math.abs(b-2.55)<.87)continue
+  const h=.56+hash(i+21,site)*.18,w=.10+hash(site*13,i)*.16
+  const c=f.kind==='metal'?0x756351:f.kind==='plaster'?0x656e60:0x655744,xx=x+a*2.552
+  tri([xx,z+b-w,h],[xx,z+b+w,h+.04],[xx,z+b+.025,h+.13],c,.86)
+ }
+ // Fully visible actual roofs have rain gutters and fixed downpipes.
+ // Damaged/unrepaired roof gets only short remaining lower brackets.
+ if(f.roof){
+  const material=f.kind==='metal'?MAT.paintedRust:MAT.corrugated
+  for(const a of [-1,1]){
+   const y=countyRoofStyle(site)==='utility'&&!f.patched&&a>0?3.13:2.34
+   B(a*2.69,0,y,.16,9.25,.095,0x505f5b,material)
+   B(a*2.65,0,y+.075,.035,9.25,.04,0x87938a,material)
+   const b=-3.95
+   beam([x+a*2.69,z+b,y+.02],[x+a*2.54,z+b,y-.19],.045,0x6c7a73)
+   B(a*2.54,b,.42,.09,.11,y-.55,0x6c7a73,material)
+   for(const yy of [.66,y-.40])B(a*2.55,b,yy,.11,.135,.053,0x414e49)
+   beam([x+a*2.54,z+b,.45],[x+a*2.61,z+b-.13,.30],.048,0x59675e)
+  }
+ }else if(!r.roofed){
+  for(const a of [-1,1])for(const b of [-3.8,.45])B(a*2.51,b,1.61,.08,.11,.13,0x6b6557,MAT.paintedRust)
+ }
+}
 function drawCountyRoom(r,hard){
  const {x,z,front,wall,material,floor,site}=r,cut=!r.roofed||countyRoofCutSite===site,reveal=countyRevealSite===site
  box(x,z,.11,5,9,.13,0x736c5a,floor);countyRoomFinish(r)
@@ -4476,7 +4534,7 @@ function drawCountyRoom(r,hard){
   box(a-.28,b,1.01,.035,.18,.09,0x969077)
   hard(a,b,.60,.74)
  }
- countyIdentity(r,cut,reveal)
+ countyIdentity(r,cut,reveal);countyFacadeTrim(r,cut,reveal)
  // A weathered threshold and cracked plaster/paint are static details, not loot.
  for(let q=-2;q<=2;q++){box(x+q*.7,z-3.65,.245,.18,.6,.012,0x6d6458,MAT.wornConcrete);if(!reveal)box(x+q*.7,z+4.26,1.58,.15,.03,.44,0x57584e)}
 }

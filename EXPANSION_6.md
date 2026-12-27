@@ -505,6 +505,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 358 | Actual batch cookery planner quotes up to three eligible fish with exact finite water/heat, needs and changing cooking skill, rejects expired ingredients and stale quote | `src/game-core.js` fishCookingPlan, cookFish | Native exact sequential times and mobile confirmation | Original native implementation, 1.95 |
 | 359 | Actual confirmed batch uses one physical fish and water per step, advances clock, records practice and sets independent real expiry/warmth at each finish | `src/game-core.js` cookFish | Native exact resources and outputs; actual mobile offline reload | Original native implementation, 1.95 |
 
+| 360 | Original regional material-dependent shallow foundation and cladding relief follows the actual wall and real entrance/cutaway without new collision | `src/game-core.js` countyFacadeProfile, countyFacadeTrim | Native geometry bounds and actual mobile WebGL scene | Original native implementation, 1.96 |
+| 361 | Original deterministic material-specific chipped paint, oxidation and base wear on actual existing exterior wall strips, no fake openings or loot | `src/game-core.js` countyFacadeTrim | Native determinism and actual mobile rendering | Original native implementation, 1.96 |
+| 362 | Actual roof condition controls original visible gutter and downpipe geometry; damaged roofs display partial brackets and no added water source | `src/game-core.js` countyFacadeProfile, countyFacadeTrim | Native roof/cutaway state and actual mobile render | Original native implementation, 1.96 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

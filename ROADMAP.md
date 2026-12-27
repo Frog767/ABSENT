@@ -1234,3 +1234,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual county carried fish expiry ordering and freshness labels.
 - [x] Actual batch cooking plan with finite water, heat, needs and sequential experience.
 - [x] Actual confirmed sequential fish ownership, elapsed time, independent expiry and warmth.
+
+### 1.96 Weathered Walls
+- [x] Original actual regional foundations, material relief and entrance trim.
+- [x] Original restrained deterministic material-dependent exterior wall weathering.
+- [x] Actual roof condition drives shallow gutter/downpipe vs damaged brackets, no new water or collision.
