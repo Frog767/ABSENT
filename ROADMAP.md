@@ -689,3 +689,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Restricted local aid-station dressing recipe.
 - [x] Physical South Mill workshop craft/repair access; same materials and skill system.
 - [x] Remote or stale actions safely rejected; outputs and finds persist.
+
+### 0.95 Community Collection
+- [x] Trusted resident collection order from actual known county cache.
+- [x] Finite ration cost, timed travel, explicit pickup and delivery events.
+- [x] Actual stock contention, observed danger and persistent in-transit cargo.
+- [x] No generated pickup/return extras or overlapping daily trips.

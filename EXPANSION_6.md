@@ -53,6 +53,9 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 36 | Real Mercy Field aid station for dressings only; clean cloth, water, time and current handwork skill remain authoritative | `src/game-core.js` countyBenchKind, workbench | Native recipe restrictions, costs, remote rejection; actual mobile timed dressing craft | Original native implementation, 0.94 |
 | 37 | South Mill local workshop provides the existing basic craft and patch recipes from a physical county bench with finite inputs and skill progression | `src/game-core.js` countyBenchKind, workbench | Native and actual mobile canvas pack crafting, input ownership and reload | Original native implementation, 0.94 |
 
+| 38 | County-to-Red Pine collection orders: trusted June can undertake one real daily trip from a known fixture, using an actual spare locker ration and a bounded carry load | `src/game-core.js` countyCourierMenu, countyCourierItems, countyCourierQuote | Actual mobile collection selection and time preview, native finite ration and daily trip constraint | Original native implementation, 0.95 |
+| 39 | Separate persisted pickup and return events reconcile actual cache stock at arrival; competing player withdrawals reduce the cargo, observed danger can abort pickup, and delivery cannot gain generated bonus items | `src/game-core.js` advanceField, fieldSlice, routeName, meetJune, talkJune | Native contention, danger and no bonus; actual mobile in-transit save/offline and exact locker deposit | Original native implementation, 0.95 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
