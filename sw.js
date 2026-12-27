@@ -1,9 +1,9 @@
 // Keep the cache inside ABSENT. Other projects can share this Pages origin.
-const prefix='absent-blackwater-',version=prefix+'0280-1'
+const prefix='absent-blackwater-',version=prefix+'0290-1'
 const local=path=>new URL(path,self.registration.scope).href
 const root=local('./'),shell=local('index.html')
 const clips=Array.from({length:29},(_,i)=>local('voices/'+i+'.mp3'))
-const files=['manifest.webmanifest','app-180.png','app-192.png','app-512.png','vendor/game-libs-v4.js','vendor/THIRD_PARTY_NOTICES.txt','vendor/field-assets-v1.js','vendor/FIELD_ASSET_NOTICES.txt','vendor/props-v1.js','vendor/PROP_ASSET_NOTICES.txt'].map(local).concat(clips)
+const files=['manifest.webmanifest','app-180.png','app-192.png','app-512.png','vendor/game-libs-v5.js','vendor/THIRD_PARTY_NOTICES.txt','vendor/field-assets-v1.js','vendor/FIELD_ASSET_NOTICES.txt','vendor/props-v1.js','vendor/PROP_ASSET_NOTICES.txt'].map(local).concat(clips)
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)
  // Install atomically. Never mark an incomplete download as ready.

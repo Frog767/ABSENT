@@ -379,3 +379,8 @@ Use free Kenney Furniture, Food and Nature meshes, converted offline with glTF T
 ## 0.28 · Safe Keeping
 
 idb 8.0.4 provides per-mode local backup transactions, a previous fallback and a missing/corrupt-save recovery menu. The original localStorage slots are authoritative, and an intact save or recorded final loss cannot be overwritten. Both modes independently recover without touching the other. Local browser storage can still be evicted or cleared; cloud sync is not implemented.
+
+
+## 0.29 · Field Tools
+
+Begin the approved seventy-resource expansion, using small purpose-specific integrations and development tools outside the shipped runtime. gl-matrix handles selected mesh transforms, Zod Mini retains the legacy backup validity contract, and Seedrandom gives each newly started survival world a reproducible visitor permutation without changing existing saved worlds. Vitest plus Fast-check check the actual browser bundle against legacy validation and transform formulas and test visitor permutation properties. See EXPANSION.md for the per-resource ledger.

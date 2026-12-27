@@ -7,7 +7,7 @@ const spoken=[]
 ctx.SpeechSynthesisUtterance=class{constructor(text){if(!text)throw Error('empty speech');this.text=text}}
 ctx.window.speechSynthesis={getVoices:()=>[{name:'Samantha',lang:'en-US'},{name:'Daniel',lang:'en-US'}],speak:u=>spoken.push(u),cancel:noop}
 vm.createContext(ctx)
-vm.runInContext(fs.readFileSync('vendor/game-libs-v4.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/game-libs-v5.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/field-assets-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/props-v1.js','utf8'),ctx)
 vm.runInContext(src,ctx)
@@ -2426,3 +2426,17 @@ run(`{
  menu()
 }`)
 console.log('Safe Keeping: mode separation, malformed snapshots and canonical legacy save passed')
+
+run(`{
+ create(true);start(true)
+ const seed=g.free.worldSeed,rounds=JSON.stringify(g.free.rounds)
+ if(typeof seed!=='string'||!seed||rounds!==JSON.stringify(visitorRounds(seed)))throw Error('missing reproducible world seed')
+ save();menu();actions[0]()
+ if(g.free.worldSeed!==seed||JSON.stringify(g.free.rounds)!==rounds)throw Error('seed/round reload')
+ // Old saves used a stored random permutation, which must remain authoritative.
+ delete g.free.worldSeed;g.free.rounds=[8,7,6,5,4,3,2,1,0]
+ save();menu();actions[0]()
+ if(g.free.worldSeed!==undefined||JSON.stringify(g.free.rounds)!=='[8,7,6,5,4,3,2,1,0]')throw Error('legacy rotation changed')
+ menu()
+}`)
+console.log('Field Tools: new world seed and saved visitor rotation preserved')

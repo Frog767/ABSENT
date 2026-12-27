@@ -1,0 +1,78 @@
+# ABSENT · 70-resource expansion ledger
+
+Approved 27 December 2026. Use free licensed versions only. Each row is complete only when there is a meaningful working use (including actual development-time tools), source/licence evidence, relevant tests and a published release. Avoid redundant runtime dependencies, keep save compatibility, mobile budgets, and offline support. The prior four approved additions are already live in 0.27–0.28 and are not counted here.
+
+| # | Resource | Intended application | Status |
+|---:|---|---|---|
+| 1 | Tiled | Author an explorable map or room layout, export own data | Queued |
+| 2 | gl-matrix | Model transformations | 0.29: imported-prop vertex transforms, MIT |
+| 3 | Meshoptimizer | Optimize mesh delivery and vertex/index data | Queued |
+| 4 | Zod | Save candidate validation | 0.29: compatible Zod Mini recovery validation, MIT |
+| 5 | Seedrandom | Persist deterministic world variation | 0.29: new-world visitor seed and permutation, MIT |
+| 6 | Comlink | Off-thread world preparation | Queued |
+| 7 | Fast-check | Property regression tests | 0.29: 1,200 generated cases on shipped bundle, dev-only MIT |
+| 8 | Lucide | Mobile readable UI icons | Queued |
+| 9 | ambientCG | Detailed surface textures | Queued |
+| 10 | Freesound | Individually verified CC0 nonmusical sound effects | Queued |
+| 11 | KayKit Resource Bits | Resource props | Queued |
+| 12 | KayKit RPG Tools | Physical equipment and tools | Queued |
+| 13 | Yuka | NPC steering or interaction behavior | Queued |
+| 14 | bitECS | Manage a discrete high-volume entity system | Queued |
+| 15 | glTF Validator | Validate imported geometry assets at build time | Queued |
+| 16 | Basis Universal | Offline compressed texture pipeline | Queued |
+| 17 | Tween.js | Visual/state-independent transition interpolation | Queued |
+| 18 | fflate | Compressed optional save export | Queued |
+| 19 | Tweakpane | Developer balancing and tuning controls | Queued |
+| 20 | Game-icons.net | Attributed inventory icons | Queued |
+| 21 | Recast Navigation | Offline navigation mesh or new map district | Queued |
+| 22 | ROT.js | Visibility or underground rooms | Queued |
+| 23 | Mistreevous | NPC behavior tree distinct from existing state | Queued |
+| 24 | D3-Delaunay | District distribution or procedural layouts | Queued |
+| 25 | Fuse.js | Inventory search | Queued |
+| 26 | TinyQueue | Prioritised scheduled events | Queued |
+| 27 | SunCalc | Sun, dusk, moon calculation | Queued |
+| 28 | WebGL Noise | Environment shader variation | Queued |
+| 29 | Stats.js | Developer frame performance measurement | Queued |
+| 30 | Spector.js | Developer WebGL diagnostic capture | Queued |
+| 31 | axe-core | Actual accessibility audit/regression | Queued |
+| 32 | Vitest | Repeatable development-only tests | 0.29: four test cases in shipped-bundle property suite, MIT |
+| 33 | Quaternius Cars | Vehicles | Queued |
+| 34 | Quaternius Animated Animals | Wildlife | Queued |
+| 35 | Quaternius Animated Fish | Fishing | Queued |
+| 36 | Quaternius Ultimate Buildings | New exterior variety | Queued |
+| 37 | Quaternius Downtown City MegaKit | Urban district objects | Queued |
+| 38 | Quaternius Modular Men | Survivor mesh variety | Queued |
+| 39 | KayKit Restaurant Bits | Diner props | Queued |
+| 40 | KayKit City Builder Bits | Street clutter | Queued |
+| 41 | MakeHuman | Realistic character proportion mesh exports | Queued |
+| 42 | EZ-Tree | Natural foliage meshes and LOD | Queued |
+| 43 | Sketchfab CC0 | Individually verified scanned prop | Queued |
+| 44 | Smithsonian Open Access | Individually verified CC0 scan | Queued |
+| 45 | CGBookcase | PBR surface material | Queued |
+| 46 | TextureCan | Weathered surface material | Queued |
+| 47 | 3DTextures | Additional surface material | Queued |
+| 48 | KayKit Forest Nature | Distant foliage/clutter | Queued |
+| 49 | Materialize | Offline texture material authoring | Queued |
+| 50 | GLSL Film Grain | Optional atmospheric grain, performance-tested | Queued |
+| 51 | InkJS | Persistent branching interactions | Queued |
+| 52 | Tracery | Varied lore and survivor reports | Queued |
+| 53 | JSON Rules Engine | Conditional world events | Queued |
+| 54 | Faker JS | Offline fictional identity data | Queued |
+| 55 | Wave Function Collapse | Procedural map/room patterns | Queued |
+| 56 | Poisson Disk Sampling | Natural scatter | Queued |
+| 57 | Bezier.js | Curved world paths | Queued |
+| 58 | Earcut | Irregular planar geometry | Queued |
+| 59 | Quaternius Survival Pack | Physical survival props | Queued |
+| 60 | Quaternius Animated Zombie Pack | Infected mesh/animation variations | Queued |
+| 61 | Quaternius Ultimate Crops | Visible growth stages | Queued |
+| 62 | Quaternius Farm Buildings | Farm sites | Queued |
+| 63 | Quaternius Ultimate House Interior | Furnished enterable rooms | Queued |
+| 64 | Quaternius Modular Streets | Street/building approach variety | Queued |
+| 65 | Kenney Particle Pack | Visible environmental particles | Queued |
+| 66 | ZzFX | Original nonmusical sound effects | Queued |
+| 67 | Kenney Interface Sounds | Inventory/crafting sound feedback | Queued |
+| 68 | SortableJS | Touch inventory interaction | Queued |
+| 69 | GLSL FXAA | Mobile-friendly antialiasing | Queued |
+| 70 | Barlow Condensed | Readable consistent type | Queued |
+
+0.29: 5/70 integrated; 65 queued. Dev dependencies are not served or cached as runtime resources. Runtime licence notices in vendor/THIRD_PARTY_NOTICES.txt. 

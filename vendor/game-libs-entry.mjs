@@ -81,3 +81,27 @@ export async function backupWrite(key,text,prior){
  }
  await tx.done;
 }
+
+// Small independently testable primitives; no engine replacement.
+import {mat3,vec2} from 'gl-matrix';
+import seedrandom from 'seedrandom/seedrandom.js';
+import {looseObject,string,int,number,tuple,optional,unknown,minimum,maximum} from 'zod/mini';
+const checkpoint=looseObject({name:string(),hp:int().check(minimum(0),maximum(3)),p:tuple([number(),number()]),free:optional(unknown())});
+const survivalClock=looseObject({minutes:number().check(minimum(0))});
+export function validCheckpoint(data,survival){
+ if(!checkpoint.safeParse(data).success||!!data.free!==survival)return false;
+ return !survival||survivalClock.safeParse(data.free).success;
+}
+export function visitorOrder(seed,count){
+ const rng=seedrandom(String(seed)),order=Array.from({length:count},(_,i)=>i);
+ for(let i=count-1;i>0;i--){const j=Math.floor(rng()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ return order;
+}
+export function modelVertices(vertices,x,z,y,size,angle){
+ // Model space [right, forward, height] and the original orientation.
+ const m=mat3.fromRotation([],angle),out=[];
+ return vertices.map(([u,w,h])=>{
+  vec2.transformMat3(out,[u,w],m);
+  return [x+size*out[0],z+size*out[1],y+size*h];
+ });
+}

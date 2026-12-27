@@ -152,7 +152,7 @@
  .gear h2,.loot h2{font-size:28px;margin:5px 0}
 }
 </style></head><body><canvas id="world"></canvas><canvas id="fx"></canvas><div id="shade"></div><div id="stick" aria-label="Movement joystick" hidden><div id="nub"></div></div><main id="ui"></main>
-<script src="vendor/game-libs-v4.js"></script>
+<script src="vendor/game-libs-v5.js"></script>
 <script src="vendor/field-assets-v1.js"></script>
 <script src="vendor/props-v1.js"></script>
 <script>
@@ -349,8 +349,8 @@ function tri(a,b,d,k,f=1){
 }
 function quad(a,b,d,e,k,f){tri(a,b,d,k,f);tri(a,d,e,k,f)}
 function importedProp(name,x,z,y,size,angle=0){
- const data=ABSENTProps[name],a=Math.cos(angle),b=Math.sin(angle)
- const pts=data.v.map(([u,w,h])=>[x+size*(u*a-w*b),z+size*(u*b+w*a),y+size*h])
+ const data=ABSENTProps[name]
+ const pts=ABSENTLib.modelVertices(data.v,x,z,y,size,angle)
  for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],c,.88)
 }
 function box(x,z,y,w,l,h,k){
@@ -716,8 +716,7 @@ function validBackup(text,key){
  if(!text)return null
  try{
   const d=JSON.parse(text)
-  if(!d||typeof d.name!=='string'||!Number.isInteger(d.hp)||d.hp<0||d.hp>3||!Array.isArray(d.p)||d.p.length!==2||d.p.some(v=>!Number.isFinite(v))||!!d.free!==(key===wildSlot))return null
-  if(d.free&&(!Number.isFinite(d.free.minutes)||d.free.minutes<0||typeof d.free!=='object'||Array.isArray(d.free)))return null
+  if(!ABSENTLib.validCheckpoint(d,key===wildSlot))return null
   return d
  }catch{return null}
 }
@@ -965,7 +964,7 @@ function linesFor(t,s){
  }
 }
 let paintAfter=0
-function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.28 · SAFE KEEPING<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.29 · FIELD TOOLS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -986,7 +985,8 @@ function create(free=false){show('setup','<small>Blackwater County</small><h2>'+
 function start(free=false){gaitAngle=Math.PI;let job=$('job').selectedIndex;yaw=Math.PI;pitch=.35;facing=yaw;g={name:safe($('name').value).trim()||'Alex',job,coat:$('coat').selectedIndex,hard:free||!!$('diff').selectedIndex,p:job?[8,-6]:[-8,10],e:[3,0],hp:3,kits:job?1:0,parts:job?0:1,loot:[false,false,false,false],stage:0,quiet:false,trust:0,events:[],noise:0,grace:0,t:0,legacy:false,rest:false}
  if(free){
   g.p=[-8,-7.1];g.grace=6
-  g.free={overhead:touchDevice&&!manualView,injuries:[],rounds:visitorRounds(),minutes:432,stock:{},store:{water:0,food:0,kits:0,parts:0,scrap:0},nextRain:1080}
+  const worldSeed=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)
+  g.free={overhead:touchDevice&&!manualView,injuries:[],worldSeed,rounds:visitorRounds(worldSeed),minutes:432,stock:{},store:{water:0,food:0,kits:0,parts:0,scrap:0},nextRain:1080}
   g.scrap=0;g.quiet=true;until=0
   return play()
  }
@@ -4531,13 +4531,8 @@ const visitors=[
 ]
 // Each saved permutation gives five of nine stops a visitor today. Adding
 // four puts all four absent visitors on tomorrow's shift, including Ruth.
-function visitorRounds(){
- const order=visitors.map((_,i)=>i)
- for(let i=order.length-1;i>0;i--){
-  const j=Math.floor(Math.random()*(i+1))
-  ;[order[i],order[j]]=[order[j],order[i]]
- }
- return order
+function visitorRounds(worldSeed=g?.free?.worldSeed||Math.random().toString(36)){
+ return ABSENTLib.visitorOrder(worldSeed,visitors.length)
 }
 function onRounds(i,day=dayNumber()){
  return (g.free.rounds[i]+4*(day-1))%9<5
