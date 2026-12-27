@@ -489,6 +489,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 346 | Actual quiet local survivor aid spends one real dressing and five minutes to treat witnessed injury; first trust reward only, no repeated free trust | `src/game-core.js` countyContactAidReady, countyContactAid | Native exact resource/time and guard; actual mobile aid | Original native implementation, 1.91 |
 | 347 | Actual persistent field journal of witnessed survivor injuries and treatment, no remote health tracking or undiscovered contact reveal | `src/game-core.js` countyContactCareRows, countyContactCareJournal | Native actual independent saved records; actual mobile offline resume | Original native implementation, 1.91 |
 
+| 348 | Actual late-care shared diner locker meal/bottle gift uses real stock above protected reserve only when physically beside diner resident; clinic/garage remain carried-only | `src/game-core.js` residentCareSharedReady, residentCareGift | Native exact ownership and reserve guard; actual mobile care | Original native implementation, 1.92 |
+| 349 | Actual resident care board shows only existing roster, daily missing portions, shortage streak and true physical reach/location | `src/game-core.js` residentCareBoardRows, residentCareBoard | Native actual recorded states and sorted urgency; mobile roster | Original native implementation, 1.92 |
+| 350 | Actual one-tap highest-priority physically reachable resident care, returns directly to board, source-aware actual late-care receipts and no remote transfers or duplicate shifts | `src/game-core.js` residentCarePriority, residentCareMenu | Native priority, source and saved receipt; mobile actual handover/offline | Original native implementation, 1.92 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

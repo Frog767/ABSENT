@@ -1214,3 +1214,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual sustained immediate visible threat can injure rare individual contact, with slower withdrawal and altered original pose.
 - [x] Actual local finite dressing aid under safety and timing restrictions, first trust reward only.
 - [x] Actual witnessed local care records persist without hidden survivor tracking.
+
+### 1.92 Care Roster
+- [x] Actual local diner shared locker late-care handover above protected reserve.
+- [x] Actual roster board tracks recorded missing breakfast/late care, shortage streak and physical location.
+- [x] Actual reachable priority care navigation and source-aware receipts, no remote gift/second work.

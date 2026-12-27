@@ -1,4 +1,4 @@
-# ABSENT 1.91 · No One Unhurt
+# ABSENT 1.92 · Care Roster
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1067,3 +1067,8 @@ The existing three specialist residents now have independent selectable work pri
 - Rare passing survivors can be injured by sustained, immediate visible infected danger at their actual position, not by distant fear. Injured contacts retreat slower and show a subtle original injured pose.
 - Once the actual situation is calm, use a real dressing and five game minutes to help the specific contact. Trust increases only for the first successful aid; no free treatment or supplies.
 - Field notes retain genuine witnessed injury and assistance records, without remote tracking or live hidden survivor status.
+
+## 1.92 · Care Roster
+- Diner residents can receive an actual missing meal or bottle directly from the shared locker when you meet them there and stock exceeds its protected reserve. Clinic and garage care remains carried-only.
+- The actual resident care board lists recorded daily needs, shortage streak, resident location and real local accessibility. It only shows the existing roster.
+- Open the highest-priority reachable missing-care resident with one tap and return directly to the board; actual source-aware receipts preserve pack/shared ownership and no remote gift or second work shift occurs.

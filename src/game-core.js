@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1910-1'
+const ABSENT_BUILD_ID='1920-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1607,7 +1607,7 @@ const storageLayout={shell:'storage-shell',tabs:true,groups:[
  {dock:true,match:()=>true}
 ]}
 const residentLayout={shell:'resident-shell',tabs:true,groups:[
- {title:'Roster',kind:'roster-tab',match:s=>s===mapText('contacts')||(s==='Medical support'||s==='Mechanic support'||s==='Pantry support')||s.startsWith('Spare cot')||s.startsWith('Care for ')||s==='Ask Len to leave'},
+ {title:'Roster',kind:'roster-tab',match:s=>s===mapText('contacts')||(s==='Medical support'||s==='Mechanic support'||s==='Pantry support')||s.startsWith('Spare cot')||s.startsWith('Care for ')||s==='Care board'||s==='Ask Len to leave'},
  {title:'Duties',kind:'duties-tab',match:s=>/^(Assign Len|Let Len rest|End maintenance|Enable rest rota|Disable rest rota|Discuss assignments|Enable self-directed|Disable self-directed|Optional work reserves)/.test(s)},
  {title:'Records',kind:'records-tab',match:s=>s!=='Back to diner'},
  {dock:true,match:()=>true}
@@ -1618,7 +1618,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.91 · NO ONE UNHURT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.92 · CARE ROSTER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -10756,23 +10756,28 @@ function residentCareRows(b=g.free,key=null){
  const rows=Array.isArray(b.lateCare)?b.lateCare:[]
  return rows.filter(q=>q&&careResidents[q.key]&&Number.isInteger(q.day)&&q.day>0&&['food','water'].includes(q.kind)&&(!key||q.key===key)).slice(-24)
 }
-function residentCareGift(key,kind,b=g.free){
- if(!residentCareReady(key,kind,b))return residentCareMenu(key)
+function residentCareSharedReady(key,kind,b=g.free){
+ const r=b[key]
+ return ['food','water'].includes(kind)&&careResidents[key]?.[1]===0&&nearby()===0&&residentCareAccess(key,b)&&r.day===dayNumber()&&!r[kind]&&spareWorkStock(b,kind)
+}
+function residentCareGift(key,kind,b=g.free,source='pack',returnTo=null){
+ const shared=source==='locker',ready=shared?residentCareSharedReady(key,kind,b):residentCareReady(key,kind,b)
+ if(!ready)return residentCareMenu(key,returnTo)
  const r=b[key],day=dayNumber(),name=careResidents[key][0]
- g[kind]--;r[kind]=true
+ if(shared)b.store[kind]--;else g[kind]--;r[kind]=true
  const complete=!!(r.food&&r.water)
  if(complete)r.missed=0
- b.lateCare=[...residentCareRows(b),{key,day,kind,complete}].slice(-24)
- fieldLog('Gave '+name+' a late '+(kind==='food'?'meal':'bottle')+' from the pack.'+(complete?' Daily care complete; no second work shift.':''))
- advanceField(5);save();residentCareMenu(key)
+ b.lateCare=[...residentCareRows(b),{key,day,kind,complete,...(shared?{source:'locker'}:{})}].slice(-24)
+ fieldLog('Gave '+name+' a late '+(kind==='food'?'meal':'bottle')+(shared?' from the actual shared diner locker.':' from the pack.')+(complete?' Daily care complete; no second work shift.':''))
+ advanceField(5);save();residentCareMenu(key,returnTo)
 }
-function residentCareMenu(key){
+function residentCareMenu(key,returnTo=null){
  const def=careResidents[key];if(!isCountySandbox()||!def)return communityMenu()
- const b=g.free,r=b[key],at=residentCareAccess(key,b),back=key==='rhea'?medicalSupport:key==='noel'?mechanicSupport:key==='inez'?pantrySupport:communityMenu
+ const b=g.free,r=b[key],at=residentCareAccess(key,b),back=returnTo||(key==='rhea'?medicalSupport:key==='noel'?mechanicSupport:key==='inez'?pantrySupport:communityMenu)
  const today=!!(r&&!r.arrives&&r.day===dayNumber()),status=!r?'Not in the community':r.arrives?'Still travelling':!today?'No breakfast recorded today':r.food&&r.water?'Daily food and water complete':'Missing '+(!r.food&&!r.water?'meal and bottle':!r.food?'meal':'bottle')
- const history=residentCareRows(b,key).slice().reverse().map(q=>'<p>Day '+q.day+' · Gave '+(q.kind==='food'?'meal':'bottle')+(q.complete?' · Daily care completed':'')+'</p>').join('')
- show('rounds','<small>Red Pine · Resident care</small><h2>Care for '+def[0]+'</h2><div class="base-summary"><div><small>Today</small><strong>'+(today?(r.food?'Meal':'No meal'):'—')+'</strong></div><div><small>Water</small><strong>'+(today?(r.water?'Bottle':'No bottle'):'—')+'</strong></div><div><small>Missed streak</small><strong>'+(r?.missed||0)+'</strong></div></div><p>'+safe(status)+' · '+(at?'Resident within reach':'Meet the actual resident at '+(def[1]===0?'the diner':def[1]===1?'the clinic':'the garage'))+'</p><p>Give only the missing portion from your carried supplies. Each handover takes five game minutes. Completing the day resets the consecutive shortage streak, but does not redo the morning shift or generate supplies. The original morning record remains unchanged.</p><details class="base-context"><summary>Actual care receipts</summary>'+(history||'<p>No after-breakfast support yet.</p>')+'</details>',[
-  ['Back',back],['Give late meal · 5 min',residentCareReady(key,'food',b)?()=>residentCareGift(key,'food',b):null],['Give late water · 5 min',residentCareReady(key,'water',b)?()=>residentCareGift(key,'water',b):null]])
+ const history=residentCareRows(b,key).slice().reverse().map(q=>'<p>Day '+q.day+' · Gave '+(q.kind==='food'?'meal':'bottle')+(q.source==='locker'?' · Shared diner locker':'')+(q.complete?' · Daily care completed':'')+'</p>').join('')
+ show('rounds','<small>Red Pine · Resident care</small><h2>Care for '+def[0]+'</h2><div class="base-summary"><div><small>Today</small><strong>'+(today?(r.food?'Meal':'No meal'):'—')+'</strong></div><div><small>Water</small><strong>'+(today?(r.water?'Bottle':'No bottle'):'—')+'</strong></div><div><small>Missed streak</small><strong>'+(r?.missed||0)+'</strong></div></div><p>'+safe(status)+' · '+(at?'Resident within reach':'Meet the actual resident at '+(def[1]===0?'the diner':def[1]===1?'the clinic':'the garage'))+'</p><p>Give only the missing portion from carried supplies. Beside an actual diner resident, you can instead use the shared locker above its protected reserves. Clinic and garage residents require carried supplies. Each handover takes five game minutes. Completing the day resets the consecutive shortage streak, but does not redo the morning shift or generate supplies. The original morning record remains unchanged.</p><details class="base-context"><summary>Actual care receipts</summary>'+(history||'<p>No after-breakfast support yet.</p>')+'</details>',[
+  ['Back',back],['Give late meal · 5 min',residentCareReady(key,'food',b)?()=>residentCareGift(key,'food',b,'pack',returnTo):null],['Give late water · 5 min',residentCareReady(key,'water',b)?()=>residentCareGift(key,'water',b,'pack',returnTo):null],...(def[1]===0?[['Give shared late meal · 5 min',residentCareSharedReady(key,'food',b)?()=>residentCareGift(key,'food',b,'locker',returnTo):null],['Give shared late water · 5 min',residentCareSharedReady(key,'water',b)?()=>residentCareGift(key,'water',b,'locker',returnTo):null]]:[])])
 }
 function communityDashFacts(b=g.free){
  const residents=[b.len,b.dee,b.rhea,b.noel,b.inez].filter(Boolean)
@@ -10780,9 +10785,29 @@ function communityDashFacts(b=g.free){
  const f=tableForecast(b)
  return {home,road,need:f.need,shortFood:f.shortFood,shortWater:f.shortWater}
 }
+function residentCareBoardRows(b=g.free){
+ if(!isCountySandbox()||g.free!==b)return []
+ return Object.entries(careResidents).filter(([key])=>!!b[key]).map(([key,def])=>{
+  const r=b[key],today=!r.arrives&&r.day===dayNumber(),missing=today?Number(!r.food)+Number(!r.water):0
+  return {key,name:def[0],place:def[1]===0?'Diner':def[1]===1?'Clinic':'Garage',missing,meal:today?!!r.food:null,water:today?!!r.water:null,missed:Number(r.missed)||0,arrives:!!r.arrives,local:residentCareAccess(key,b)}
+ }).sort((a,c)=>Number(c.missing>0)-Number(a.missing>0)||c.missed-a.missed||c.missing-a.missing||a.key.localeCompare(c.key))
+}
+function residentCarePriority(b=g.free){return residentCareBoardRows(b).find(r=>r.local&&r.missing>0)||null}
+function residentCareBoard(back=communityMenu){
+ if(!isCountySandbox())return back()
+ const b=g.free,rows=residentCareBoardRows(b),priority=residentCarePriority(b),again=()=>residentCareBoard(back),buttons=[['Back',back]]
+ if(priority)buttons.push(['Next local resident · '+priority.name,()=>{
+  const current=residentCarePriority(b);if(!current||current.key!==priority.key)return again();residentCareMenu(current.key,again)
+ }])
+ for(const r of rows){
+  const state=r.arrives?'Travelling':r.meal==null?'Breakfast not recorded':!r.missing?'Daily care complete':r.missing===2?'Missing meal and bottle':!r.meal?'Missing meal':'Missing bottle'
+  buttons.push(['Care for '+r.name+'<small>'+r.place+' · '+state+(r.missed?' · '+r.missed+' missed days':'')+(r.local?' · Within reach':'')+'</small>',()=>residentCareMenu(r.key,again)])
+ }
+ show('rounds','<small>Red Pine · Actual daily care</small><h2>Resident care board</h2><div class="base-summary"><div><small>Residents needing care</small><strong>'+rows.filter(r=>r.missing).length+'</strong></div><div><small>Shared meals</small><strong>'+b.store.food+' · keep '+optionalWorkReserve(b,'food')+'</strong></div><div><small>Shared bottles</small><strong>'+b.store.water+' · keep '+optionalWorkReserve(b,'water')+'</strong></div></div><p>Actual recorded breakfast and late care, with urgent shortage streaks first. Choose a resident to see their location and available actions. No remote supplies transfer; meet them in person.</p>',buttons)
+}
 function communityMenu(){
  const b=g.free,l=b.len
- const rows=[['Back to diner',diner],[mapText('contacts'),communityNetworkMenu]]
+ const rows=[['Back to diner',diner],[mapText('contacts'),communityNetworkMenu],...(isCountySandbox()?[['Care board',()=>residentCareBoard(communityMenu)]]:[])]
  const atHome=()=>nearby()===0&&shelterQuiet()
  if(l){
   rows.push([l.work?'Let Len rest':'Assign Len to garden',atHome()?()=>{
