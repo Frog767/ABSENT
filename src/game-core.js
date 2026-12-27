@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2070-1'
+const ABSENT_BUILD_ID='2080-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1706,7 +1706,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.07 · BEHIND THE WALL<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.08 · STAMINA BUDGET<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1791,7 +1791,7 @@ function quickFieldGuide(){
  show('settings','<small>Blackwater County · Field guide</small><h2>How to play</h2>'+guide,[['Back to settings',settings]],'',{shell:'settings-shell',groups:[{title:'',kind:'settings-start',match:()=>true}]})
 }
 function settings(){
- const rows=[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+(third?boom.toFixed(1)+' m':Math.round(isoScale*100)+'%'),()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Camera indoor focus · '+(indoorFocusOn?'on':'off'),()=>{indoorFocusToggle();settings()}],['Camera cutaway · '+(wideCountyCutaway?'Wide':'Balanced'),toggleCountyCutaway],['Graphics · '+(quality==1?'full':'reduced'),()=>{selectManualGraphics();settings()}],['Adaptive graphics · '+(adaptiveGraphics?'on':'off'),()=>{toggleAdaptiveGraphics();settings()}],['Graphics · Visual comfort',visualComfortMenu],[fxaaLabel(),()=>{toggleFXAA();settings()}],['Readable text · '+(readableUI?'on':'off'),()=>{toggleReadableUI();settings()}],[mapUiLanguage==='es'?'Idioma de Map Room · Español':'Map Room language · English',toggleMapLocale],['Survival HUD · '+(compactHudActive()?'Compact':'Standard'),toggleCompactHUD],['Touch controls · '+(lowProfileActive()?'Low profile':'Standard'),toggleLowProfile],['Touch controls · Layout and response',touchPreferencesMenu],['Device checks',deviceChecks],['Quick field guide',quickFieldGuide],['Back',()=>g?pack():menu()]]
+ const rows=[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+(third?boom.toFixed(1)+' m':Math.round(isoScale*100)+'%'),()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Camera indoor focus · '+(indoorFocusOn?'on':'off'),()=>{indoorFocusToggle();settings()}],['Camera cutaway · '+(wideCountyCutaway?'Wide':'Balanced'),toggleCountyCutaway],['Graphics · '+(quality==1?'full':'reduced'),()=>{selectManualGraphics();settings()}],['Adaptive graphics · '+(adaptiveGraphics?'on':'off'),()=>{toggleAdaptiveGraphics();settings()}],['Graphics · Visual comfort',visualComfortMenu],[fxaaLabel(),()=>{toggleFXAA();settings()}],['Readable text · '+(readableUI?'on':'off'),()=>{toggleReadableUI();settings()}],[mapUiLanguage==='es'?'Idioma de Map Room · Español':'Map Room language · English',toggleMapLocale],['Survival HUD · '+(compactHudActive()?'Compact':'Standard'),toggleCompactHUD],['Survival HUD · Action costs '+(showStaminaCosts?'On':'Off'),toggleStaminaCosts],['Touch controls · '+(lowProfileActive()?'Low profile':'Standard'),toggleLowProfile],['Touch controls · Layout and response',touchPreferencesMenu],['Device checks',deviceChecks],['Quick field guide',quickFieldGuide],['Back',()=>g?pack():menu()]]
  show('settings','<small>Blackwater County · Preferences</small><h2>Controls &amp; settings</h2><p class="settings-lead">Adjust the field interface, graphics, audio and readability. The quick guide is separate.</p>',rows,'',settingsLayout)
 }
 window.addEventListener('pagehide',()=>{if(g&&!g.free&&!g.dead)save()});
@@ -1890,6 +1890,24 @@ function verb(){if(g.free)return fieldVerb();if(g.escape)return 'Call out';if(g.
  return ['Diner','First aid','Search','Radio'][i]}
 let lastHUD=''
 const combatKeys=[['strike',11],['dodge',18],['shove',24]]
+let showStaminaCosts=false
+try{showStaminaCosts=localStorage.getItem('absent-stamina-costs')==='on'}catch{}
+function toggleStaminaCosts(){showStaminaCosts=!showStaminaCosts;try{localStorage.setItem('absent-stamina-costs',showStaminaCosts?'on':'off')}catch{}settings()}
+const combatNames={strike:'Strike',dodge:'Dodge',shove:'Shove'}
+function staminaActionState(key,cap=needLimits().cap){
+ const cost=key==='strike'?strikeCost():key==='dodge'?18:24,missing=Math.max(0,cost-(g.stam||0))
+ return {cost,cap,missing,ready:missing<=0,name:combatNames[key]||'Action'}
+}
+function staminaDenied(key){
+ if(!isCountySandbox())return notice('Catch your breath')
+ const q=staminaActionState(key)
+ return notice(q.name+' · Need '+Math.ceil(q.missing)+' more stamina')
+}
+function staminaReviewText(){
+ const cap=needLimits().cap,rate=staminaRecoveryRate(),seconds=Math.max(0,cap-g.stam)/Math.max(.01,rate)
+ return 'Current maximum '+cap+' · Recovery '+(Math.round(rate*10)/10)+' stamina/sec · About '+Math.ceil(seconds+(seconds>0?Math.max(0,g.cool||0):0))+'s to refill if resting without interruption. Needs, injury, weather and exertion can change this.'
+}
+
 function hudUrgentStatus(){
  if(!isCountySandbox())return null
  const b=g.free
@@ -1966,10 +1984,11 @@ function hud(){
   stoneButton.disabled=!!readyIn
  }
  for(const [key,cost] of combatKeys){
-  const button=$(key)
-  if(key==='strike'&&button.textContent!=='Strike')button.textContent='Strike'
-  const state=g.stam<(key==='strike'?strikeCost():cost)?'spent':''
+  const button=$(key),q=staminaActionState(key,cap),label=q.name+(isCountySandbox()&&showStaminaCosts?' · '+q.cost:'')
+  if(button.textContent!==label)button.textContent=label
+  const state=q.ready?'':'spent'
   if(button.className!==state)button.className=state
+  if(isCountySandbox()){const desc=q.cost+' stamina'+(q.ready?' available':' · '+Math.ceil(q.missing)+' more needed');if(button.getAttribute?.('aria-description')!==desc)button.setAttribute?.('aria-description',desc);if(button.title!==desc)button.title=desc}
  }
 }
 function time(){let n=g.free?Math.floor(g.free.minutes):g.night?1112+Math.floor((g.t-g.since)/6):432+Math.floor(g.t/6)+(g.rest?120:0);return clockLabel(n)}
@@ -5430,6 +5449,9 @@ function needLimits(hunger=g.hunger,thirst=g.thirst,strain=g.free?.needStrain,bl
  return {cap:strongest.cap,pace:Math.min(base.pace,persistent.pace,wound.pace,thermal.pace),name:strongest.name}
 }
 function conditionName(){return needLimits().name}
+function staminaRecoveryRate(){
+ return (Math.max(g.hunger,g.thirst)>75?5:15)*(hurtPart('ribs')?.6:1)*(fever()?.5:1)*(kitWeather()?.83:1)*fatigueRecovery()
+}
 function fatigueRecovery(){
  const value=g?.free?.fatigue||0
  return value>=90?.55:value>=70?.75:1
@@ -5777,7 +5799,7 @@ function closingCounter(){
 function fight(aim=aimInput()){
  releaseBodyDrag(false); if(g.cool>.001)return bufferAction('strike',aim)
  const cost=strikeCost()
- if(g.stam<cost)return notice('Catch your breath')
+ if(g.stam<cost)return staminaDenied('strike')
  const opening=counterTarget(aim)
  let f=opening||targetForStrike(aim)
  g.counter=!!opening
@@ -5807,7 +5829,7 @@ function connect(){
 }
 function shove(aim=aimInput()){
  releaseBodyDrag(false); if(g.cool>.001)return bufferAction('shove',aim)
- if(g.stam<24)return notice('Catch your breath')
+ if(g.stam<24)return staminaDenied('shove')
  if(aim!=null)facing=aim
  g.queue=null;g.stam-=24;g.cool=.57;g.brace=.38;g.run=g.quiet=false
  g.palms=true;g.attackDir=facing;pulse();g.noise=.88
@@ -5831,7 +5853,7 @@ function dodge(queued=false){
  releaseBodyDrag(false); const {dx,dz}=readDirection()
  let a=queued?g.dodgeDir:Math.hypot(dx,dz)>.001?Math.atan2(-dx,-dz):facing+Math.PI
  if(g.evade||g.swing>.245||g.brace>.23){g.dodgeDir=a;return bufferAction('dodge',a)}
- if(g.stam<18)return notice('Catch your breath')
+ if(g.stam<18)return staminaDenied('dodge')
  const planted=!running()&&!g.quiet
  g.queue=null;g.swing=g.brace=0;g.impact=g.palms=false;g.stam-=18;g.cool=.31;g.evade=.27;g.run=false
 
@@ -6111,7 +6133,7 @@ function live(dt){
  else{g.thirst=Math.min(100,g.thirst+dt*.16);g.hunger=Math.min(100,g.hunger+dt*.095)}
  if(walking&&bodyDrag){g.stam=Math.max(0,g.stam-8*dt);if(g.stam<=5)releaseBodyDrag(true)}
  else if(walking&&running()){g.stam=Math.max(0,g.stam-(g.free&&heavy()?25:15)*dt);if(g.stam<=2){g.tired=2;g.run=false;notice('Out of breath')}}
- else if(!g.cool)g.stam=Math.min(needLimits().cap,g.stam+dt*(Math.max(g.hunger,g.thirst)>75?5:15)*(hurtPart('ribs')?.6:1)*(fever()?.5:1)*(kitWeather()?.83:1)*fatigueRecovery())
+ else if(!g.cool)g.stam=Math.min(needLimits().cap,g.stam+dt*staminaRecoveryRate())
  if(g.stam<25&&clock>breath){note(89,.25,.024);breath=clock+.73}
  if(!g.drill&&isCountySandbox()){if(!g.free.cellarSession&&g.free.patrolKey!==patrolKey()&&!underPressure()){rememberPatrol();persistentSpawn()}}else if(!g.drill&&g.foes[0]?.home&&dist(g.p,g.foes[0].home)>54)spawn()
  for(let f of g.foes){
@@ -8335,7 +8357,7 @@ function foodClockMenu(){
 function fieldPack(){
  packScrollSession();if(packFilterOwner!==g)resetPackFilter()
  const b=g.free,h=firInside(g.p),loc=pileNear(),state=kitStatus()
- const condition='<div class="field-condition"><h3>Survivor status</h3><p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+(conditionName()?'<br>'+conditionName()+' · Slower movement · Maximum stamina '+needLimits().cap+' / 100. '+(isCountySandbox()&&(openBleeding()||strainLevel(b.bloodLoss)>=20)?'Treat bleeding and allow recovery time; address other needs as well.':/cold/i.test(conditionName())?'Rest in shelter and warm up to recover.':'Eat and drink to recover.'):'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(rawBottles().length?'<br>Untreated water · '+rawBottles().length:'')+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.len||b.lenLeft?'<br>'+residentStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p></div>'
+ const condition='<div class="field-condition"><h3>Survivor status</h3>'+(isCountySandbox()?'<p>'+staminaReviewText()+'</p>':'')+'<p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+(conditionName()?'<br>'+conditionName()+' · Slower movement · Maximum stamina '+needLimits().cap+' / 100. '+(isCountySandbox()&&(openBleeding()||strainLevel(b.bloodLoss)>=20)?'Treat bleeding and allow recovery time; address other needs as well.':/cold/i.test(conditionName())?'Rest in shelter and warm up to recover.':'Eat and drink to recover.'):'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(rawBottles().length?'<br>Untreated water · '+rawBottles().length:'')+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.len||b.lenLeft?'<br>'+residentStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p></div>'
  const layout={...packLayout,groups:packLayout.groups.map(group=>group.kind==='items-tab'?{...group,intro:packFilterMarkup()}:group.kind==='condition-tab'?{...group,intro:condition}:group)}
  show('pack','<div class="pack-heading"><small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>Survivor pack</h2><span>'+kitLabel('Back')+'</span></div>'+fieldSummary(false),[
  ['Resume',play],...(b.cellarSession?[['Cellar ladder',cellarMenu]]:[]),['Detailed inventory',openGear],...(isCountySandbox()&&foodClockRows(b).length?[['Food clock · '+foodClockRows(b).length+' portions',()=>{panelTabs['food-clock-shell']=0;foodClockMenu()}]]:[]),[loc?'Ground · Pick up':'Ground · Drop',groundView],...(isCountySandbox()&&flashlightPackId()?[['Flashlight · '+(activeFlashlight()?'On':'Off')+' · '+Math.ceil(flashlightCharge(b.kit.items[flashlightPackId()]))+' min',()=>{toggleFlashlight(flashlightPackId());fieldPack()}]]:[]),...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>{g.food--;trackIntake('tin');g.hunger=Math.max(0,g.hunger-65);play()}:null],

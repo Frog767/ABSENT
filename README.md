@@ -1,4 +1,4 @@
-# ABSENT 2.07 · Behind the Wall
+# ABSENT 2.08 · Stamina Budget
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1145,3 +1145,8 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.07 · Behind the Wall
 - County isometric view uses a tighter local silhouette cutaway for ordinary solid facades, avoiding oversized holes in neighboring solid buildings while still revealing the survivor. The existing wide tree reveal, third-person and legacy rendering remain intact.
 - Players can restore the original wide county wall cutaway under Camera settings. The choice is device-local and does not change collision, AI perception, actual roof state or any survival inputs.
+
+## 2.08 · Stamina Budget
+- Actual action availability now has accessible stamina cost/shortfall labels. Failed stamina actions provide concise exact shortfall feedback without spending resources or changing the original action engine.
+- Optional action cost text on the existing touch buttons shows the real current stamina costs, including the carried load/actual equipped item, while retaining the original minimal default HUD.
+- A pack Condition recovery note uses the same recovery rate as the actual simulation and the real maximum cap, with conditional time-to-refill at rest. No recovery or time passes while reading the note.

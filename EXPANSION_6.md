@@ -551,6 +551,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 392 | Actual county isometric shader uses a smaller world-relative foreground solid silhouette aperture to reduce large disappearing facade holes, tree reveal and other camera/legacy unchanged | `src/game-core.js` compactSolidCutaway shader, solidCutawayValue | Native original-mode guard, actual mobile rendered facade comparison | Original native implementation, 2.07 |
 | 393 | Actual optional original wide wall cutaway available in Camera settings, device-local and independent of true openings, AI or collision | `src/game-core.js` toggleCountyCutaway, settings | Native preference and actual mobile screenshot/reload | Original native implementation, 2.07 |
 
+| 394 | Actual combat action availability now has accessible exact stamina cost/shortfall, and blocked stamina actions show actual missing amount without resource mutation | `src/game-core.js` staminaActionState, staminaDenied, hud | Native real insufficient actions and actual mobile labels | Original native implementation, 2.08 |
+| 395 | Actual optional dynamic action cost text on original touch buttons shows current true stamina costs, including existing equipped/loading changes, default minimal and local saved | `src/game-core.js` toggleStaminaCosts, hud | Native setting and actual mobile HUD/reload | Original native implementation, 2.08 |
+| 396 | Actual pack Condition recovery estimate shares the same true stamina recovery formula and cap as live simulation; conditional rest time without advancing the clock | `src/game-core.js` staminaRecoveryRate, staminaReviewText | Native exact tick and mobile Condition panel | Original native implementation, 2.08 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

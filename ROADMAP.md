@@ -1292,3 +1292,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 2.07 Behind the Wall
 - [x] Actual tighter county isometric solid foreground fade, wider foliage carve unaffected.
 - [x] Actual optional old wide cutaway local preference with unchanged collision and true shelter.
+
+### 2.08 Stamina Budget
+- [x] Actual accessible action cost/shortfall and concise denied feedback.
+- [x] Actual optional dynamic action cost text with original default.
+- [x] Actual shared recovery-rate formula and conditional cap/refill note.
