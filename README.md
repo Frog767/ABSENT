@@ -1,4 +1,4 @@
-# ABSENT 1.64 · Side Hatch
+# ABSENT 1.65 · Field Notices
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -937,3 +937,7 @@ The five intact regional interiors now have distinct original roof forms instead
 ## 1.64 · Side Hatch
 
 Orchard packing shed, Ash Freight dispatch office and Coldwater boathouse now have one genuine physical side service hatch. It defaults shut in new and existing saves, preserving the original solid building footprint. A player inside can slide the hatch open, walk through the actual gap, leave it open for return or shut it after clearing the opening. Infected with an actual observed target can batter the closed hatch using the original local awareness model; three hits break the frame and the existing quiet inside repair action costs two real scrap and thirty minutes to restore it. An open or broken hatch prevents secure regional rest or fitting projects. These are fictional building and gameplay rules; the original front door and other sites remain unchanged.
+
+## 1.65 · Field Notices
+
+Five roofed county sites have original physical noticeboards with separate fragments of the county's missing people, improvised fallback routes and lingering mysteries. Reading one requires the survivor to approach the actual board while the room is quiet, spends five actual game minutes only on the first read, and records a reported nearby shelter without generating or revealing unsearched loot. Previously recovered original text stays in field notes and the searchable personal notebook; the player may optionally mark the reported entrance. Notices never guarantee safety or stock and do not force a quest. Unread notes are not revealed by the county map.

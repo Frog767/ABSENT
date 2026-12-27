@@ -376,6 +376,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 265 | Actual local inside opening, safe clear exterior closure, observed infected damage and two-scrap thirty-minute physical restoration | `src/game-core.js` countyHatchMenu, countyHatchBreach | Native exact observed breach and repair; actual mobile action | Original native implementation, 1.64 |
 | 266 | Actual open/broken side hatch condition prevents secure regional shelter actions, known register reflects state and independent save preserves original door/legacy | `src/game-core.js` countyRestReason, countyRoomRecord, countyHatchState | Native actual closure/rest and saved independent state; actual mobile offline | Original native implementation, 1.64 |
 
+
+| 267 | Five actual original roofed county noticeboards have unique original location-specific fragments, physically reachable from inside quiet rooms | `src/game-core.js` countyNoticeDefs, drawCountyRoom, countyNoticeFocus | Native physical discovery and actual unseen note; actual mobile read | Original authored narrative and geometry, 1.65 |
+| 268 | Reading physical notice once spends five real game minutes and records a reported location only, never fabricates or exposes unsearched stock, rejects remote access | `src/game-core.js` countyNoticeMenu, countyRoomRecord | Native exact one-time time and map rumor; actual mobile known-only discovery | Original native implementation, 1.65 |
+| 269 | Recovered original notes appear in actual field journal and existing searchable notebook, optional reported entrance compass persists offline without forced quests | `src/game-core.js` countyNoticesMenu, notebookEntries, fieldNotes | Native recovered record, saved state; actual mobile journal/route | Original native implementation, 1.65 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

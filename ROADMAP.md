@@ -1079,3 +1079,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual alternate service openings at Orchard, Ash Freight and Coldwater default sealed and preserve original footprint.
 - [x] Physical inside opening, alternate crossing and exterior closure, actual observed infected breach and finite local restoration.
 - [x] Secure shelter checks and actual known regional record include independent side hatch condition, saved separately from door.
+
+### 1.65 Field Notices
+- [x] Five actual original regional noticeboards with distinct site-specific fragments and physical quiet reading access.
+- [x] One-time five-minute read, reported known building clue only, no fabricated loot or remote access.
+- [x] Recovered notice list, searchable existing notebook and optional actual entrance route persist with original county story records.

@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1640-1'
+const ABSENT_BUILD_ID='1650-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1515,7 +1515,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.64 · SIDE HATCH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.65 · FIELD NOTICES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3431,6 +3431,41 @@ function countyRoomMenu(r){
 }
 // Record only physical discoveries. Older saves with searched fixtures
 // already know that particular building; a map preview reveals no loot.
+// Original site-specific fragments, read only at a real noticeboard before
+ // appearing in the personal notebook. A clue reports a place, never its loot.
+const countyNoticeDefs={
+ 1:{title:'Packing shift note',lead:6,text:'The last truck left before the storm. If the orchard road washes out, the forester hut at Nine Pines was our agreed fallback. Someone circled Thursday twice on the rota.'},
+ 2:{title:'Relay maintenance slip',lead:4,text:'Switchboard out of service. The ambulance crew were holding at Mercy Field. They asked us to leave the spare wire on the desk, but nobody returned to sign the receipt.'},
+ 4:{title:'Aid station departure list',lead:8,text:'The relief team left by the Coldwater road. The names on the second page were crossed out in pencil, not marked as evacuated. The boathouse was mentioned as a temporary waiting point.'},
+ 6:{title:'Forester watch sheet',lead:1,text:'Keep the packing shed route clear if the pines come down. The morning tally lists six people, the evening tally seven, and the last signature belongs to neither crew.'},
+ 8:{title:'Boathouse delivery note',lead:2,text:'The last delivery went to Signal Hill. Do not leave the boat out overnight. A message came back asking whether we had heard a dog on the radio.'}
+}
+function countyNoticePoint(r){return countyNoticeDefs[r?.site]?[r.x,r.z+4.23]:null}
+function countyNoticeFocus(p=g?.p){
+ if(!isCountySandbox()||!p||g.free.cellarSession)return null
+ const r=countyRoomInterior(p),at=countyNoticePoint(r)
+ return at&&dist(p,at)<1.56?r:null
+}
+function knownCountyNotices(b=g.free){
+ if(!isCountySandbox())return []
+ return Object.entries(countyNoticeDefs).filter(([site])=>b.countyNotices?.[site]===true).map(([site,def])=>({site:Number(site),...def}))
+}
+function countyNoticeMenu(r){
+ if(!r||countyNoticeFocus()?.site!==r.site)return play()
+ const b=g.free,def=countyNoticeDefs[r.site],read=b.countyNotices?.[r.site]===true,current=()=>g.free===b&&countyNoticeFocus()?.site===r.site&&shelterQuiet()
+ const rows=[['Leave',play]]
+ if(!read)rows.push(['Read faded notice · 5 min',current()?()=>{
+  if(!current()||b.countyNotices?.[r.site])return countyNoticeMenu(r)
+  advanceField(5);(b.countyNotices??={})[r.site]=true;(b.countyRumors??={})[def.lead]=true;fieldLog(r.name+' · Read '+def.title.toLowerCase()+'. Reported shelter: '+countyRooms[def.lead].name+'.');save();countyNoticeMenu(r)
+ }:null])
+ else rows.push(['Mark reported entrance',()=>{if(g.free!==b||!b.countyNotices?.[r.site])return countyNoticeMenu(r);markCountyRoom(def.lead);save()}],['All recovered notices',countyNoticesMenu])
+ show('journal','<small>'+r.name+' · Physical noticeboard</small><h2>'+(read?safe(def.title):'Unread notice')+'</h2><p>'+(read?safe(def.text):'There is a faded page pinned to the old board. Read it when the room is quiet.')+'</p>'+(read?'<p>Reported shelter · '+safe(countyRooms[def.lead].name)+'. The report gives no guarantee of supplies or safety.</p>':''),rows)
+}
+function countyNoticesMenu(){
+ const records=knownCountyNotices(),rows=[['Back to field notes',fieldNotes]]
+ for(const def of records)rows.push([safe(countyRooms[def.site].name)+' · '+safe(def.title),()=>show('journal','<small>'+safe(countyRooms[def.site].name)+' · Recovered notice</small><h2>'+safe(def.title)+'</h2><p>'+safe(def.text)+'</p><p>Reported shelter · '+safe(countyRooms[def.lead].name)+'</p>',[['Back to recovered notices',countyNoticesMenu],['Mark reported entrance',()=>{if(!knownCountyNotices().some(n=>n.site===def.site))return countyNoticesMenu();markCountyRoom(def.lead);save()}]])])
+ show('journal','<small>Blackwater · Original field records</small><h2>Recovered notices</h2><p>'+(records.length?records.length+' recovered notices.':'No notices read yet.')+' Actual physical discoveries only.</p>',rows)
+}
 function countyRoomKnown(site){return !!g.free?.countyVisits?.[site]||!!Object.keys(g.free?.countyInteriors?.[site]||{}).length}
 function observeCountyRoom(){
  if(!isCountySandbox()||mode!=='play')return
@@ -3444,7 +3479,7 @@ function countyRoomRecord(site){
  const stocks=g.free.countyInteriors?.[site]||{},searched=r.fixtures.map((_,i)=>i).filter(i=>Object.hasOwn(stocks,i))
  const remaining=searched.reduce((n,i)=>n+lootSnapshot(stocks[i]).total,0)
  const d=countyDoorState(r),door=d.broken?'door splintered':d.closed?'door shut':'door open'
- return (r.roofed?'Intact roof':'Damaged roof')+' · '+door+(countyHatchPoint(r)?(countyHatchState(r).broken?' · hatch broken':countyHatchState(r).open?' · hatch open':' · hatch shut'):'')+' · '+searched.length+'/'+r.fixtures.length+' searched'+(searched.length?' · '+remaining+' known supplies':'')+(searched.some(n=>kitIds(countyGearPlace(site,n)).length)?' · '+searched.reduce((sum,n)=>sum+kitIds(countyGearPlace(site,n)).length,0)+' equipment finds':'')+(g.free.countyCots?.[site]?' · Road cot fitted':'')+(g.free.countyWater?.[site]?' · Road collector '+countyWaterCount(g.free.countyWater[site])+'/3'+(g.free.countyWater[site].filter?' · Filter '+countyFilterLeft(g.free.countyWater[site])+'/3':''):'')+countyRadioSummary(site)
+ return (r.roofed?'Intact roof':'Damaged roof')+' · '+door+(countyHatchPoint(r)?(countyHatchState(r).broken?' · hatch broken':countyHatchState(r).open?' · hatch open':' · hatch shut'):'')+' · '+searched.length+'/'+r.fixtures.length+' searched'+(searched.length?' · '+remaining+' known supplies':'')+(searched.some(n=>kitIds(countyGearPlace(site,n)).length)?' · '+searched.reduce((sum,n)=>sum+kitIds(countyGearPlace(site,n)).length,0)+' equipment finds':'')+(g.free.countyNotices?.[site]?' · Notice read':'')+(g.free.countyCots?.[site]?' · Road cot fitted':'')+(g.free.countyWater?.[site]?' · Road collector '+countyWaterCount(g.free.countyWater[site])+'/3'+(g.free.countyWater[site].filter?' · Filter '+countyFilterLeft(g.free.countyWater[site])+'/3':''):'')+countyRadioSummary(site)
 }
 function countyRoomEntrance(site){
  const r=countyRoomAt(site);return r?[r.x,r.front-1.2,'ENTRANCE']:null
@@ -3800,6 +3835,14 @@ function drawCountyRoom(r,hard){
   hard(a,b,1.14,.84)
   countySurface(r,n,a,b,.24+h+(fitted?.004:.044))
  }
+ if(countyNoticeDefs[site]){
+  const [a,b]=countyNoticePoint(r)
+  for(const u of [-.48,.48])box(a+u,b,.24,.07,.10,1.68,0x6c6751,MAT.wornWood)
+  box(a,b,1.13,1.05,.09,.64,0x7a715e,MAT.wornWood)
+  box(a-.21,b-.064,1.22,.29,.022,.42,0xd1c3a1)
+  box(a+.21,b-.064,1.31,.28,.022,.29,0xb7b3a0)
+  for(let j=0;j<4;j++)box(a-.21,b-.079,1.31+j*.065,.18,.01,.012,0x827e70)
+ }
  const water=g.free.countyWater?.[site]
  if(water){
   const [a,b]=countyWaterPoint(r)
@@ -4142,7 +4185,8 @@ function notebookEntries(){
  const authored=ABSENTFieldGuide.map(n=>({...n,kind:'Guide'}))
  const notes=notebookNotes().slice().reverse().map(n=>({id:n.id,title:n.text.split('\n')[0].replace(/[*_#]/g,'').slice(0,74),body:n.text,kind:'Personal · Day '+n.day}))
  const logs=g.events.slice(-100).reverse().map((s,i)=>({id:'log-'+i,title:String(s).slice(0,76),body:String(s),kind:'Discovered event'}))
- return [...notes,...logs,...authored]
+ const discovered=isCountySandbox()?knownCountyNotices().map(n=>({id:'county-notice-'+n.site,title:countyRooms[n.site].name+' · '+n.title,body:n.text,kind:'Recovered notice'})):[]
+ return [...notes,...discovered,...logs,...authored]
 }
 function notebookView(id,q=''){
  const entry=notebookEntries().find(e=>e.id===id);if(!entry)return notebookMenu(q)
@@ -4184,7 +4228,7 @@ function fieldNotes(){
  if(g.free.bearing!=null||g.pin!=null||g.free.roomBearing!=null||g.free.supplyBearing)buttons.push(['Clear compass',()=>{delete g.free.bearing;clearCountyBearing();clearSupplyBearing();g.pin=null;save();fieldNotes()}])
  for(const t of leads)buttons.push([t.title+' · '+Math.round(dist(g.p,t.target))+' m',()=>show('journal','<small>'+districts[t.i][2]+'</small><h2>'+t.title+'</h2><p>'+t.hint+' The red bag is strapped to a roadside crate.</p>',[
   ['Mark bag on compass',()=>{g.pin=null;clearCountyBearing();clearSupplyBearing();g.free.bearing=t.i;play()}],['Back',fieldNotes]])])
- buttons.push(['Field notebook · '+notebookNotes().length+' notes',()=>notebookMenu()]);if(isCountySandbox())buttons.push(['Shelter register',()=>shelterRegisterMenu(fieldNotes)])
+ buttons.push(['Field notebook · '+notebookNotes().length+' notes',()=>notebookMenu()]);if(isCountySandbox())buttons.push(['Shelter register',()=>shelterRegisterMenu(fieldNotes)],['Recovered notices · '+knownCountyNotices().length,countyNoticesMenu])
  // Keep navigation above the history even after a long campaign.
  show('journal','<small>Last 100 entries</small><h2>Field notes</h2>'+(leads.length?'<p>Red bags · Select a route for directions.</p>':'')+cacheNotes(),buttons,'<p>'+(g.events.slice().reverse().join('<br><br>')||'No entries yet.')+'</p>')
 }
@@ -6978,6 +7022,7 @@ function fieldVerb(){
  const contact=countyContactNear();if(contact)return 'Talk to '+contact.def.name
  const door=countyDoorFocus();if(door)return 'Door'
  if(countyHatchFocus())return 'Side hatch'
+ if(countyNoticeFocus())return 'Read notice'
  if(corpseFocus())return 'Search body'
  if(bodyFocus())return 'Body'
  if(spot)return spot.label
@@ -7004,6 +7049,7 @@ function fieldAction(){
  const contact=countyContactNear();if(contact)return countyContactTalk()
  const door=countyDoorFocus();if(door)return countyDoorMenu(door)
  const hatch=countyHatchFocus();if(hatch)return countyHatchMenu(hatch)
+ const noticeRoom=countyNoticeFocus();if(noticeRoom)return countyNoticeMenu(noticeRoom)
  const body=corpseFocus();if(body)return startCorpseSearch(body)
  const depleted=bodyFocus();if(depleted)return corpseLootMenu(depleted)
  if(spot)return startSearch(8+spot.h.id*5+spot.i)
