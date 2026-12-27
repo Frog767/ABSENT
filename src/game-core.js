@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2330-1'
+const ABSENT_BUILD_ID='2340-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1463,7 +1463,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.33 · SURVIVAL CLOCK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.34 · BEYOND THE WALL<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -5334,6 +5334,21 @@ function infectedStride(f,x,z,dt){
  if(Math.floor((before+f.id)/Math.PI)!==Math.floor((f.motion+f.id)/Math.PI))fx('tread',f)
  f.moving=true
 }
+// Movement heard through a solid wall is muffled. Only actual obstructed
+// footsteps are affected; direct vision and discrete sound sources keep
+// their prior rules. A listener gets a coarse observation, not GPS tracking.
+function countyMuffledFootstep(f,range,d,sees,hears){
+ if(!isCountySandbox()||!hears||sees||sight(f.p,g.p))return null
+ const radius=Math.max(1.25,range*.62)
+ if(d>=radius)return {heard:false,radius}
+ const size=1.25,base=g.p.map(n=>(Math.floor(n/size)+.5)*size)
+ const options=[[0,0],[.55,0],[-.55,0],[0,.55],[0,-.55]]
+ for(const [x,z] of options){
+  const p=[base[0]+x,base[1]+z]
+  if(clear(...p))return {heard:true,radius,estimate:p}
+ }
+ return {heard:true,radius,estimate:base}
+}
 function infected(f,dt){
  f.paceBlend??=0
  f.uncoil=Math.max(0,(f.uncoil||0)-dt*8)
@@ -5352,34 +5367,46 @@ function infected(f,dt){
  let d=dist(f.p,g.p),dx=g.p[0]-f.p[0],dz=g.p[1]-f.p[1]
  let front=-(dx*Math.sin(f.angle)+dz*Math.cos(f.angle))>d*(f.alert?-.08:.32)
  let sees=d<infectedSightRange(f)&&(front||d<1.5)&&sight(f.p,g.p)
- let hears=walking&&d<movementHearingRange(f)
+ const hearingRange=walking?movementHearingRange(f):0
+ let hears=walking&&d<hearingRange
+ const muffled=countyMuffledFootstep(f,hearingRange,d,sees,hears)
+ if(muffled&&!muffled.heard)hears=false
  const sound=f.sound||(!sees&&!hears&&investigatePorch(f))
  f.sound=null
  if(g.infiltrate&&sees)g.spotted=true
  if(!sees)f.flankSide=0
  f.visiblePlayer=sees
  let prior=f.alert
- if(sees||hears){
+ if(sees||hears&&!muffled){
   if(sees&&!prior)for(const other of g.foes){
    if(other!==f&&other.hp&&!other.alert&&dist(other.p,f.p)<7){
     other.seen=f.p.slice();other.alert=3.6;other.react=.48
    }
   }
   if(f.checking)f.way=null
-  f.checking=false;f.seen=g.p.slice();f.alert=5.5;f.search=null
+  f.checking=false;f.seen=g.p.slice();f.alert=5.5;f.search=null;f.searchSecond=null;f.approxFootstep=false
+ }
+ else if(hears&&muffled?.heard){
+  // Replan only when the actually heard coarse location changes. Repeated
+  // footsteps cannot repeatedly restart the reaction delay or reveal an
+  // exact hidden position. The next clear sight supersedes this observation.
+  if(!f.approxFootstep||!f.seen||dist(f.seen,muffled.estimate)>.5){
+   f.seen=muffled.estimate;f.search=f.searchSecond=f.way=null
+  }
+  f.approxFootstep=true;f.checking=true;f.alert=Math.max(f.alert,4.6)
  }
  else if(sound){
-  f.seen=sound;f.alert=7;f.search=f.way=null;f.checking=true
+  f.seen=sound;f.alert=7;f.search=f.searchSecond=f.way=null;f.checking=true;f.approxFootstep=false
   f.react=.18+f.id*.04
  }
- else if(g.noise>0&&g.lure&&dist(f.p,g.lure)<(g.swing?12:18)){f.seen=g.lure.slice();f.alert=6;f.search=null;f.checking=false}
+ else if(g.noise>0&&g.lure&&dist(f.p,g.lure)<(g.swing?12:18)){f.seen=g.lure.slice();f.alert=6;f.search=f.searchSecond=null;f.checking=false;f.approxFootstep=false}
  else f.alert=Math.max(0,f.alert-dt)
  if(!prior&&f.alert){fx('snarl',f);f.react=.25}
  if(!f.alert){
   // A search can finish a metre from home with a solid wall in between.
   // Use the doorway route before switching back to a wandering patrol.
   if(prior&&(dist(f.p,f.home)>3.2||!sight(f.p,f.home))){f.returning=true;f.way=null}
-  f.checking=false;f.search=null
+  f.checking=false;f.search=f.searchSecond=null;f.approxFootstep=false
  }else f.returning=false
  if(f.react>0){
   if(f.checking){
@@ -5436,18 +5463,25 @@ function infected(f,dt){
   if(!f.search&&dist(f.p,f.seen)<.55){
    // Check the opposite shoulder if the first sweep runs into a wall.
    // Use only the last observation, never the hidden player's position.
-   f.search=f.seen.slice()
+   f.search=f.seen.slice();f.searchSecond=null
    const bias=f.id%2?1:-1
    for(const offset of [.97*bias,-.97*bias,0]){
     const side=f.angle+offset
     const probe=[f.seen[0]-Math.sin(side)*2.3,f.seen[1]-Math.cos(side)*2.3]
-    if(clear(...probe)&&sight(f.p,probe)){f.search=probe;break}
+    if(clear(...probe)&&sight(f.p,probe)){
+     if(dist(f.search,f.seen)<.01){f.search=probe;if(!isCountySandbox())break}
+     else if(!f.searchSecond&&dist(f.search,probe)>.6&&sight(f.search,probe))f.searchSecond=probe
+    }
    }
    f.bearing=f.angle
   }
   if(f.search)target=f.search
  }
  if(dist(f.p,target)<(sees?.92:.44)){
+  if(isCountySandbox()&&f.search&&f.searchSecond&&f.alert>1.05){
+   const next=f.searchSecond;f.searchSecond=null
+   if(dist(f.p,next)>.6&&clear(...next)&&sight(f.p,next)){f.search=next;f.bearing=f.angle;f.way=null;return}
+  }
   if(f.search)f.angle+=angleGap(f.bearing+1.1*Math.sin(f.alert*2),f.angle)*(1-Math.exp(-dt*4))
   return
  }

@@ -1,4 +1,4 @@
-# ABSENT 2.33 · Survival Clock
+# ABSENT 2.34 · Beyond the Wall
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1264,3 +1264,9 @@ The existing three specialist residents now have independent selectable work pri
 
 - The original survival clock, fatigue, hunger/thirst strain, bleeding, stamina limits and weather/time forecasts now live in a separate maintainable source module. All 22 original declarations have exact source and AST extraction proof; no game rates, saves or world behavior change.
 - The new module is locally bundled, mapped to original source and version-checked atomically by the game and offline cache, refusing a mixed release before touching saves.
+
+## 2.34 · Beyond the Wall
+
+- Actual county infected hearing of movement through solid obstructions is attenuated, while direct sight, immediate close detection and existing discrete sound events retain their rules.
+- A muffled audible footstep now triggers a coarse, reachable investigation position rather than exact tracking of the hidden survivor. Continuous sound updates only when its coarse position changes; direct sight supersedes it.
+- An infected that reaches its last observation can check a second distinct, physically clear nearby probe if search time remains. Both probes derive only from the original observation, not the player's hidden position.

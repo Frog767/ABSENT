@@ -1,6 +1,6 @@
 {
-  "version": "2.33.0",
-  "cache": "2330",
+  "version": "2.34.0",
+  "cache": "2340",
   "images": [
     {
       "file": "app-180.png",
@@ -326,7 +326,7 @@
     "vendor/world-shaders-v1.js": 21112,
     "vendor/actor-render-v1.js": 21054,
     "vendor/survival-clock-v1.js": 16752,
-    "vendor/game-core-v1.js": 759964,
+    "vendor/game-core-v1.js": 761376,
     "vendor/recovery-v1.js": 10141,
     "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,

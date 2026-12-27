@@ -1389,3 +1389,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 2.33 Survival Clock
 - [x] Actual exact source extraction of 22 survival clock/needs/forecast declarations and retained original core AST.
 - [x] Atomic offline/startup coherence and source mappings for survival clock module.
+
+### 2.34 Beyond the Wall
+- [x] Actual obstruction-aware county movement hearing, exact legacy/discrete/direct vision rules.
+- [x] Actual coarse muffled-footstep investigation without hidden-player tracking.
+- [x] Actual second clear investigation probe from last observation only.

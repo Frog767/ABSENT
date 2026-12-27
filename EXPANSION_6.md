@@ -623,6 +623,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 437 | Actual original survival clock, need and forecast declarations extracted from core as a coherent maintainable module with exact previous-source and retained AST proof | `src/survival-clock.js`, `tools/toolchain/survival-extraction-proof.json` | Native full simulation parity and actual mobile rest/forecast | Original native architecture, 2.33 |
 | 438 | Actual survival module version and atomic offline install/startup guard reject mixed releases before save mutation, exact declaration bundle and source-map anchors | `sw.js`, `tools/toolchain/build-core.mjs`, `vendor/survival-clock-v1.js` | Native tamper and actual mobile offline/boot | Original native architecture, 2.33 |
 
+| 439 | Actual COUNTY footstep hearing through physical obstruction retains bounded immediate range while attenuation does not alter direct sight, clear movement, discrete sounds or legacy | `src/game-core.js` | Native and actual mobile wall fixture | Original native AI, 2.34 |
+| 440 | Actual muffled audible movement generates coarse clear observation and investigation, replans on observed change not hidden exact position, direct sight supersedes | `src/game-core.js` | Native and actual mobile real infected investigation | Original native AI, 2.34 |
+| 441 | Actual county infected can check a second distinct clear last-observation probe before alert expires; no information about hidden player, legacy first probe preserved | `src/game-core.js` | Native and actual mobile observed-only probe movement | Original native AI, 2.34 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
