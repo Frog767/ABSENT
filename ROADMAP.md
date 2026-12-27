@@ -695,3 +695,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Finite ration cost, timed travel, explicit pickup and delivery events.
 - [x] Actual stock contention, observed danger and persistent in-transit cargo.
 - [x] No generated pickup/return extras or overlapping daily trips.
+
+### 0.96 Passing Survivors
+- [x] Four rare physical county contacts with deterministic, nonoverlapping presence windows.
+- [x] Finite separate contact packs, one-time barter and optional aid.
+- [x] Threat-aware conversation suppression and observed retreat through open escape.
+- [x] Persistent unverified shelter rumors without exposing unvisited inventory.
