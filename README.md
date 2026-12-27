@@ -739,3 +739,7 @@ A claimed, secure Fir Street shelter in the county sandbox can prepare its actua
 ## 1.15 · Home Dashboard
 
 The independent county shelter now uses a compact three-section dashboard rather than an expanding wall of actions. Shelter shows the actual current claim or safety state, door and window condition, local rain stock and fitted worktable. Projects isolates the existing collector and worktable actions. Plan retains the exact physical floor plan and player dot, with the existing cellar inspection where applicable. Resume, Pack and Journal remain in a fixed action area. The existing claim, alarm, water, crafting, moved furniture and cellar mechanics are unchanged. A different address starts on its Shelter tab; the old legacy house menu remains unchanged.
+
+## 1.16 · Home Cookery
+
+A claimed, secure Fir Street shelter can fit a local cooking station using two scrap, one fuse and 25 game minutes. From the actual kitchen cupboard, one carried sealed fuel can provides 90 game minutes of heat, with no remote power or free supplies. The original finite fish and hot-pot recipes use the same carried ingredients, freshness rules, cooking times and skill experience; the stove must have enough heat remaining for the whole recipe. Stopping the stove discards its remaining heat. Each installed stove stays at its actual address even after a change of shelter. The Shelter Projects and cupboard menus provide access to its compact controls. The shared Red Pine kitchen and legacy modes retain their original rules. These are fictional game recipes.

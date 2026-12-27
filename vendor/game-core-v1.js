@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1150-1'
+const ABSENT_BUILD_ID='1160-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1427,7 +1427,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.15 · HOME DASHBOARD<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.16 · HOME COOKERY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -5578,10 +5578,51 @@ function houseWorkbenchMenu(h){
    g.scrap-=2;delete g.free.kit.items[clothIds()[0]];recalcKit();advanceField(25);s.worktable=true;houseWaterChanged(h,s);fieldLog(h.name+' · Prepared the local handwork table.');save();workbench(0,null,h)
   }:null],['Resume',play]])
 }
+const houseStoveDuration=90
+function houseCookNear(h){
+ if(!isCountySandbox()||firInside(g.p)!==h)return false
+ const [x,z]=firPiece(firState(h),1)
+ return dist(g.p,[x-22,h.z+z*h.dir])<1.92
+}
+function houseCookAccess(h){return houseCookNear(h)&&shelterQuiet()}
+function houseStoveLeft(h,b=g.free){
+ const stove=firState(h)?.stove
+ return stove?Math.max(0,Math.ceil((Number(stove.until)||0)-b.minutes-1e-7)):0
+}
+function houseStovePowered(h,minutes=1){return !!firState(h)?.stove&&(Number(firState(h).stove.until)||0)-g.free.minutes+1e-7>=minutes}
+const houseCookLayout={shell:'house-cook-shell',tabs:true,groups:[
+ {title:'Meals',kind:'house-cook-meals',match:s=>/^(Prepare fish|Cook hot pot)/.test(s)},
+ {title:'Stove',kind:'house-cook-stove',match:s=>/^(Fit portable stove|Start stove|Stop stove)/.test(s)},
+ {dock:true,match:()=>true}
+]}
+function houseStoveMenu(h){
+ if(!isCountySandbox()||firInside(g.p)!==h)return play()
+ const b=g.free,s=firState(h),stove=s.stove,at=()=>g.free===b&&houseCookAccess(h),back=()=>houseStoveMenu(h),build=()=>at()&&claimed(h)&&!firRisk(h)
+ const rows=[['Back to house',()=>houseMenu(h)],['Resume',play]]
+ if(!stove){
+  rows.push(['Fit portable stove · 2 scrap + 1 fuse · 25 min',build()&&g.scrap>=2&&g.parts>0?()=>{
+   if(!build()||s.stove||g.scrap<2||g.parts<1)return back()
+   g.scrap-=2;g.parts--;advanceField(25);s.stove={until:0};houseWaterChanged(h,s);fieldLog(h.name+' · Fitted the optional game cooking station.');save();panelTabs['house-cook-shell']=1;back()
+  }:null])
+  panelTabs['house-cook-shell']=1
+ }else{
+  const ready=()=>at()&&s.stove===stove
+  if(houseStoveLeft(h))rows.push(['Stop stove · discard remaining run',ready()?()=>{
+   if(!ready()||!houseStoveLeft(h))return back();stove.until=b.minutes;houseWaterChanged(h,s);fieldLog(h.name+' · Stopped the stove.');save();back()
+  }:null])
+  else rows.push(['Start stove · 1 sealed can · 90 min',ready()&&fuelIds().length?()=>{
+   const id=fuelIds()[0];if(!ready()||houseStoveLeft(h)||!id)return back()
+   delete b.kit.items[id];recalcKit();advanceField(5);stove.until=b.minutes+houseStoveDuration;houseWaterChanged(h,s);firNoise(h,'floor',8,[g.p[0],g.p[1]]);fieldLog(h.name+' · Started the finite game cooking station.');save();back()
+  }:null])
+  rows.push(['Prepare fish',ready()&&houseStovePowered(h,skillMinutes('cooking',20))?()=>cookFish(h):null])
+  rows.push(['Cook hot pot · 1 tin + 1 fresh crop + 1 water · 15 min',ready()&&houseStovePowered(h,15)&&g.food&&g.water&&cookedTin().length?()=>prepareHotPotAt(()=>ready()&&houseStovePowered(h,15),back,h.name):null])
+ }
+ show('gear','<small>'+h.name+' · Cookery</small><h2>Shelter cooking station</h2><div class="base-summary"><div><small>Heat</small><strong>'+(stove?houseStoveLeft(h)+'m':'—')+'</strong></div><div><small>Fuel</small><strong>'+fuelIds().length+'</strong></div><div><small>Water</small><strong>'+g.water+'</strong></div></div><details class="base-context"><summary>'+(houseCookNear(h)?'At the kitchen counter':'Approach the actual kitchen counter')+'</summary><p>Build only in a claimed secure house. The optional local station uses a real sealed game fuel can per ninety-minute run. The original fish and hot-meal recipes keep their actual material costs, spoilage limits and time. Cooking cannot finish beyond the remaining heat. The station belongs to this address. These are fictional game abstractions, not real cooking procedures.</p></details>',rows,'',houseCookLayout)
+}
 let houseMenuOwner=null
 const houseLayout={shell:'house-shell',tabs:true,groups:[
  {title:'Shelter',kind:'house-shelter-tab',match:(s,i)=>i===1||s.startsWith('Bedside clock')},
- {title:'Projects',kind:'house-projects-tab',match:s=>/^(Rain collector|Work table)/.test(s)},
+ {title:'Projects',kind:'house-projects-tab',match:s=>/^(Rain collector|Work table|Cooking station)/.test(s)},
  {title:'Plan',kind:'house-plan-tab',match:s=>s.startsWith('Inspect cellar hatch')},
  {dock:true,match:()=>true}
 ]}
@@ -5600,6 +5641,7 @@ function houseMenu(h){
    }]])
  }])
  if(isCountySandbox()&&(home||s.worktable))buttons.push(['Work table · '+(s.worktable?'Ready':'Not fitted'),()=>houseWorkbenchMenu(h)])
+ if(isCountySandbox()&&(home||s.stove))buttons.push(['Cooking station · '+(s.stove?houseStoveLeft(h)+' min':'Not fitted'),()=>houseStoveMenu(h)])
  if(isCountySandbox()&&(home||s.water))buttons.push(['Rain collector · '+(s.water?houseWaterCount(s)+'/4 untreated':'Not fitted'),()=>houseWaterMenu(h)])
  if(h.id===1)buttons.push(['Inspect cellar hatch',!underPressure()&&shelterQuiet()?()=>enterCellar(h):null])
  buttons.push(['Open pack',()=>{panelTabs['pack-shell']=0;resetPackFilter();fieldPack()}],['Journal',fieldNotes]);if(home)buttons.push(['Bedside clock · '+time(),risk?null:()=>alarm(h)])
@@ -5803,6 +5845,7 @@ function firSearch({h,i}){
  ...findRows('f'+h.id+i,()=>firSearch({h,i})),
  ['Store supplies',()=>firStorage(h,i,stock)],
  ...(isCountySandbox()&&i===4&&(claimed(h)||s.worktable)?[['Work table · '+(s.worktable?'Ready':'Not fitted'),()=>houseWorkbenchMenu(h)]]:[]),
+ ...(isCountySandbox()&&i===1&&(claimed(h)||s.stove)?[['Cooking station · '+(s.stove?houseStoveLeft(h)+' min':'Not fitted'),()=>houseStoveMenu(h)]]:[]),
  ...([2,4].includes(i)?[['Move '+firFurniture[i][4].toLowerCase(),()=>movePiece(h,i)]]:[]),
  [claimed(h)?'Safehouse':'House',()=>houseMenu(h)],...(lootSnapshot(stock).total?[['Take all supplies',sameFirSearch(8+h.id*5+i)&&shelterQuiet()?()=>quickLoot(stock,firFurniture[i][4],()=>sameFirSearch(8+h.id*5+i)&&firState(h)?.stock?.[i]===stock,()=>firSearch({h,i}),()=>{if(i===2||i===4){s.revision=(s.revision||0)+1;h.key=null}}):null]]:[])],'',lootLayout)
 }
@@ -5905,6 +5948,12 @@ function firModel(h,s,cut){
  if(!kitchenCabinet)B(-1.25,-2.81,.17,1.52,.84,.86,wood)
  B(-1.25,-2.81,1.03,1.62,.92,.07,0xd6c7a1,MAT.peelingWood)
  B(-1.4,-2.81,1.1,.79,.53,.025,0x4e6566)
+ if(isCountySandbox()&&s.stove){
+  B(-.72,-2.83,1.11,.44,.42,.12,0x555b56,MAT.paintedRust)
+  cylinder(-22-.72,h.z-2.83*h.dir,1.23,.135,.035,0x262c2b,12)
+  B(-.72,-2.59,1.15,.10,.05,.055,0x262b29)
+ }
+
  if(!kitchenCabinet)for(let a of [-1,1]){
   B(-1.25+a*.4,-2.36,.29,.72,.05,.64,0x986948)
   B(-1.25+a*.13,-2.3,.61,.055,.07,.09,trim)
@@ -6584,17 +6633,17 @@ function wildlifeMenu(o){
  ['Back to crate',()=>trailCache(o)],
  ['Observe wildlife · 10 min',at()&&g.quiet&&present&&!seen?()=>{if(!at()||!g.quiet||b.deerFled===dayNumber()||b.deerSeen===dayNumber())return wildlifeMenu(o);b.deerSeen=dayNumber();advanceField(10);fieldLog('You observed a deer at the orchard. Noise scares it away; it returns on another day.');save();wildlifeMenu(o)}:null],['Leave',play]])
 }
-function cookFish(){
- const b=g.free,k=b.kit,at=()=>nearby()===0&&shelterQuiet()
- const rows=[['Back to kitchen',kitchen]]
+function cookFish(houseFocus=null){
+ const b=g.free,k=b.kit,owner=g,at=()=>g===owner&&(houseFocus?houseCookAccess(houseFocus)&&houseStovePowered(houseFocus,skillMinutes('cooking',20)):nearby()===0&&shelterQuiet())
+ const back=houseFocus?()=>houseStoveMenu(houseFocus):kitchen,again=()=>cookFish(houseFocus),rows=[['Back to kitchen',back]]
  for(const id of kitIds('pack').filter(id=>k.items[id].type==='fishRaw')){
   const o=k.items[id],minutes=skillMinutes('cooking',20),ok=at()&&g.water>0&&o.until>b.minutes+minutes
   rows.push(['Cook fish · 1 water · '+minutes+' min'+(o.until<=b.minutes+minutes?' · Not fresh enough':''),ok?()=>{
-   if(!at()||k.items[id]!==o||o.place!=='pack'||g.water<1||o.until<=b.minutes+skillMinutes('cooking',20))return cookFish()
-   g.water--;advanceField(skillMinutes('cooking',20));o.type='fishCooked';o.until=b.minutes+patterns.fishCooked[4];trainFieldSkill('cooking');fieldLog('Cooked the fish at Red Pine.');save();cookFish()
+   if(!at()||k.items[id]!==o||o.place!=='pack'||g.water<1||o.until<=b.minutes+skillMinutes('cooking',20))return again()
+   g.water--;advanceField(skillMinutes('cooking',20));o.type='fishCooked';o.until=b.minutes+patterns.fishCooked[4];trainFieldSkill('cooking');fieldLog('Cooked the fish at '+(houseFocus?houseFocus.name:'Red Pine')+'.');save();again()
   }:null])
  }
- show('kitchen','<small>Red Pine · Cookery</small><h2>Prepare fish</h2><p>Use one clean bottle for preparation and '+skillMinutes('cooking',20)+' minutes. A cooked fish is one meal, keeps for eight hours and can be shared with a resident. Never use spoiled raw fish.</p><p>Clean water '+g.water+'</p>',rows)
+ show('kitchen','<small>'+(houseFocus?houseFocus.name:'Red Pine')+' · Cookery</small><h2>Prepare fish</h2><p>Use one clean bottle for preparation and '+skillMinutes('cooking',20)+' minutes. A cooked fish is one meal, keeps for eight hours and can be shared with a resident. Never use spoiled raw fish.</p><p>Clean water '+g.water+'</p>',rows)
 }
 const filterCapacity=12
 function rainCatchRate(b){return b.rainCatchment?3:2}
@@ -7535,6 +7584,13 @@ function hygieneMenu(){
  show('gear','<small>Red Pine · Community upkeep</small><h2>Refuse station</h2><p>'+hygieneStatus(b)+'</p><p>Shared meals leave refuse in an installed station. Clear it to ease one point of perimeter wear that night, when a watch post exists. Without the project, all earlier rules stay unchanged.</p>',rows)
 }
 function cookedTin(){return kitIds('pack').filter(id=>{const o=g.free.kit.items[id];return o.type==='produce'&&o.until>g.free.minutes+15})}
+function prepareHotPotAt(at,back,where){
+ const b=g.free,id=cookedTin()[0]
+ if(!at()||!g.food||!g.water||!id)return back()
+ delete b.kit.items[id];g.food--;g.water--;recalcKit();advanceField(15)
+ for(let i=0;i<2;i++)b.kit.items['stew'+ ++b.kit.serial]={type:'stew',place:'pack',left:0,until:b.minutes+480}
+ recalcKit();fieldLog(where==='Red Pine'?'Cooked two hot pot meals from carried ingredients.':'Cooked two hot pot meals from carried ingredients at '+where+'.');save();back()
+}
 function poweredKitchen(){
  const b=g.free,safe=mechAccess()&&!!b.mech?.installed,left=powerLeft(b),rows=[['Back to diner',diner]]
  if(!b.cookPower)rows.push(['Fit electric kitchen station · 1 scrap + 1 fuse · 20 min',safe&&g.scrap&&g.parts?()=>{
@@ -7547,10 +7603,7 @@ function poweredKitchen(){
    delete b.kit.items[id];recalcKit();advanceField(10);g.water++;fieldLog('The powered kettle prepared one game water portion.');save();poweredKitchen()
   }:null])
   rows.push(['Cook hot pot · 1 tin + 1 fresh crop + 1 water · 15 min',safe&&powerAvailable(15)&&g.food&&g.water&&cookedTin().length?()=>{
-   const id=cookedTin()[0];if(!mechAccess()||!b.cookPower||!powerAvailable(15)||!g.food||!g.water||!id)return poweredKitchen()
-   delete b.kit.items[id];g.food--;g.water--;recalcKit();advanceField(15)
-   for(let i=0;i<2;i++)b.kit.items['stew'+ ++b.kit.serial]={type:'stew',place:'pack',left:0,until:b.minutes+480}
-   recalcKit();fieldLog('Cooked two hot pot meals from carried ingredients.');save();poweredKitchen()
+   prepareHotPotAt(()=>mechAccess()&&b.cookPower&&powerAvailable(15),poweredKitchen,'Red Pine')
   }:null])
  }
  show('gear','<small>Red Pine · Optional powered cooking</small><h2>Electric kitchen station</h2><p>Power: '+left+' min · '+(b.cookPower?'Fitted':'Not fitted')+'</p><p>Uses the existing finite generator run. The manual fish kitchen and rain filter remain available as before. Fictional game recipes, not real-world food or water guidance.</p>',rows)

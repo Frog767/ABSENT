@@ -822,3 +822,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 1.15 Home Dashboard
 - [x] Compact shelter status cards linked to actual door, window, water and worktable state.
 - [x] Dedicated Projects and Plan tabs with existing physical floor plan, fixed actions and preserved gameplay.
+
+### 1.16 Home Cookery
+- [x] Local stove fitting and actual finite fuel heat.
+- [x] Original finite fish recipe with sufficient heat, freshness and cooking skill.
+- [x] Existing hot-pot recipe shares the same native cooking function.
+- [x] Separate saved address, physical stove and compact menu access.

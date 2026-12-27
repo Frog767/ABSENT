@@ -144,6 +144,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 106 | Compact county safehouse overview shows actual claim, door/window, separate rain stock and fitted worktable status, with optional safety details | `src/game-core.js` houseMenu, houseLayout | Native real state/no mutation and legacy layout, actual mobile portrait/landscape status | Original native implementation, 1.15 |
 | 107 | Dedicated Shelter, Projects and Plan tabs separate rest and construction from the original physical floor plan and cellar; fixed Resume/Pack/Journal and per-address navigation | `src/game-core.js` houseLayout, firPlan, houseMenu | Native preserved actions, actual mobile isolated project and plan controls, offline saved house | Original native implementation, 1.15 |
 
+| 108 | Local cooking station fitted at an actual claimed, quiet house, with real installation materials, elapsed time and finite carried fuel | `src/game-core.js` houseStoveMenu, houseStoveLeft | Native exact build and fuel time, actual mobile fitting and fuel | Original native implementation, 1.16 |
+| 109 | Local fish cooking uses the exact original recipe, real fresh fish, water, heat and skill progression with enough power for the entire preparation | `src/game-core.js` cookFish, houseStoveAccess | Native exact output and expiry, actual mobile fish preparation | Original native implementation, 1.16 |
+| 110 | Local hot meal uses the shared original powered kitchen recipe rather than a new supply source; stopping discards actual remaining heat | `src/game-core.js` houseStoveMenu, hotMeal | Native finite hot meal and power loss, actual mobile cooking | Original native implementation, 1.16 |
+| 111 | Real per-address stove state persists after shelter changes; actual physical cupboard access, rendered station and Shelter Projects link | `src/game-core.js` firModel, firSearch, houseStoveMenu | Native independent ownership, actual mobile save and offline persistence | Original native implementation, 1.16 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
