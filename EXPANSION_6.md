@@ -127,6 +127,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 93 | A fed maintenance resident can treat one real stored portion when shared water is scarce, honoring existing maintenance priorities and finite stock | `src/game-core.js` maintenancePlan, deeWork, residentMorning | Native one-job and water/filter accounting; actual mobile morning work and offline save | Original native implementation, 1.11 |
 | 94 | Compact water-station Filter/Reserve/Upgrades tabs, actual project capacity/status and physical gauge, conditional next-rain clean/raw/lost forecast | `src/game-core.js` waterLayout, rainReserveQuote, dinerProps | Native forecast, actual mobile navigation and visible station status | Original native implementation, 1.11 |
 
+| 95 | Optional eight-unit cold cabinet fits to the existing generator with finite materials/time, individually stored food ownership and no free supplies | `src/game-core.js` coldStorageMenu, coldShelf, kitMove | Native build/capacity and finite take/store; actual mobile food transfer | Original native implementation, 1.12 |
+| 96 | Chilled food's fictional expiration progresses at quarter speed only during exact existing powered intervals, with no unpowered extension or revival of spoiled food | `src/game-core.js` coldUntil, coldStorageStep, fieldSlice | Native partial-power/time partition, old spoilage and actual mobile generator start/stop | Original native implementation, 1.12 |
+| 97 | Explicit private/shared cold food policy integrates actual edible items with the existing breakfast chooser and conditional expiry forecast, excluding raw fish | `src/game-core.js` sharedFresh, coldStorageMenu, tableForecast | Native actual meal consumption, no private leakage, exact forecast and mobile offline choice | Original native implementation, 1.12 |
+| 98 | Compact Take/Store/Settings cabinet, power/ownership overview, generator and locker links and actual fitted fridge geometry at Red Pine | `src/game-core.js` coldLayout, coldStorageMenu, mechMenu, dinerProps | Native real ownership link, actual mobile navigation and visual state | Original native implementation with previously credited Quaternius CC0 fridge, 1.12 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

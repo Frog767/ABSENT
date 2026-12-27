@@ -797,3 +797,10 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Stored portions use finite filter capacity/time and transfer only to clean shared stock.
 - [x] Fed resident can process one real reserve portion when locker water is scarce.
 - [x] Compact Filter/Reserve/Upgrades tabs, actual gauge and conditional next-rain summary.
+
+
+### 1.12 Cold Shelf
+- [x] Finite cold cabinet installation and eight-unit individual food ownership.
+- [x] Exact power-dependent expiry and no resurrection of expired food.
+- [x] Explicit private/shared breakfast choice and real conditional forecast.
+- [x] Compact cabinet controls and visible fitted model; existing generator integration.

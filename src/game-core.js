@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1110-1'
+const ABSENT_BUILD_ID='1120-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1411,7 +1411,7 @@ const benchLayout={shell:'bench-shell',tabs:true,groups:[
 const storageLayout={shell:'storage-shell',tabs:true,groups:[
  {title:'Take',kind:'take-tab',match:s=>s.startsWith('Take ')},
  {title:'Store',kind:'store-tab',match:s=>s.startsWith('Store ')},
- {title:'Fresh food',kind:'fresh-tab',match:s=>s.startsWith('Fresh shelf')},
+ {title:'Fresh food',kind:'fresh-tab',match:s=>s.startsWith('Fresh shelf')||s.startsWith('Cold cabinet')},
  {dock:true,match:()=>true}
 ]}
 const residentLayout={shell:'resident-shell',tabs:true,groups:[
@@ -1426,7 +1426,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.11 · RAIN RESERVE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.12 · COLD SHELF<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -5239,6 +5239,7 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
   if(i>=0)b.hold={site:i,present:visiting(i)}
  }
  if(minutes>0)b.wetness=wetnessAfter(b.wetness,b.minutes,end,!exposedRoute&&weatherSheltered(),!!worn('Torso')?.left)
+ if(minutes>0&&b.coldReserve)coldStorageStep(b,b.minutes,end)
  b.minutes=end;kitTime(minutes);if(minutes>0&&b.groundsTask)groundDutyStep(b,end)
  const boots=worn('Feet'),weatherEffort=!resting&&!b.cellarSession&&!firInside(g.p)&&!countyWeatherCovered()&&nearby()<0&&boots?.type==='rubberBoots'&&boots.left>0&&rainfall(b.minutes)>.6?effort*.84:effort
  b.fatigue=fatigueAfter(b.fatigue,minutes,weatherEffort,resting)
@@ -6248,6 +6249,7 @@ function mechMenu(){
   delete b.kit.items[id];recalcKit();advanceField(gen.startupMinutes);own().until=b.minutes+gen.runMinutes;pulse();g.noise=own().quietReady?2:gen.startupNoise;delete own().quietReady;fieldLog('The portable generator started loudly. Workshop power lasts '+gen.runMinutes+' minutes.');save();mechMenu()
  }:null])
  if(m.installed){
+  if(isCountySandbox())rows.push(['Cold cabinet · '+(b.coldReserve?kitLoad(coldShelf)+'/8':'Not fitted'),coldStorageMenu])
   const canister=kitIds('pack').find(id=>b.kit.items[id].type==='safetyCanister')
   if(!m.safetyCanister)rows.push(['Fit workshop safety canister',safeHere&&canister?()=>{
    const id=kitIds('pack').find(id=>b.kit.items[id].type==='safetyCanister');if(!mechAccess()||!b.mech?.installed||own().safetyCanister||!id)return mechMenu()
@@ -6568,9 +6570,64 @@ function waterStation(){
 const freshShelf='shared-food'
 const smallMealFoods=['pear','apple','banana','produce'],wholeMealFoods=['roll','fishCooked','stew']
 const shareableFood=type=>smallMealFoods.includes(type)||wholeMealFoods.includes(type)
+const coldShelf='county-cold-shelf',coldCapacity=8
+function coldFood(o){return !!o&&Number.isFinite(o.until)&&o.until>0&&(shareableFood(o.type)||o.type==='fishRaw')}
+function coldPowerMinutes(b,start,end){return b.mech?.installed?Math.max(0,Math.min(end,Number(b.mech.until)||0)-start):0}
+function coldUntil(o,b,start,end){
+ if(!o||!Number.isFinite(o.until)||o.until<=start||o.place!==coldShelf||!b.coldReserve)return o?.until||0
+ const minutes=Math.min(coldPowerMinutes(b,start,end),(o.until-start)*4)
+ return o.until+minutes*.75
+}
+function coldStorageStep(b,start,end){
+ if(!isCountySandbox()||!b.coldReserve||!b.kit?.items)return
+ for(const o of Object.values(b.kit.items))if(o.place===coldShelf&&coldFood(o))o.until=coldUntil(o,b,start,end)
+}
+function coldAccess(){return isCountySandbox()&&nearby()===0&&shelterQuiet()&&!g.free.cellarSession}
+const coldLayout={shell:'cold-shell',tabs:true,groups:[
+ {title:'Take',kind:'cold-take',match:s=>/^(Take |Discard spoiled)/.test(s)},
+ {title:'Store',kind:'cold-store',match:s=>s.startsWith('Store ')},
+ {title:'Settings',kind:'cold-settings',match:s=>/^(Fit cold cabinet|Share chilled food|Keep chilled food private|Workshop power)/.test(s)},
+ {dock:true,match:()=>true}
+]}
+function coldStorageMenu(){
+ if(!isCountySandbox())return locker()
+ const b=g.free,k=b.kit,at=()=>g.free===b&&coldAccess(),cold=b.coldReserve,weight=kitLoad(coldShelf),rows=[['Back to locker',locker],['Resume',play]]
+ if(!cold)rows.push(['Fit cold cabinet · 3 scrap + 1 fuse · 35 min',at()&&b.mech?.installed&&g.scrap>=3&&g.parts>0?()=>{
+  if(!at()||b.coldReserve||!b.mech?.installed||g.scrap<3||g.parts<1)return coldStorageMenu()
+  g.scrap-=3;g.parts--;advanceField(35);b.coldReserve={shared:false};fieldLog('Fitted a cold cabinet to the existing generator circuit.');save();panelTabs['cold-shell']=1;coldStorageMenu()
+ }:null])
+ else{
+  const kOwner=b.coldReserve
+  for(const id of kitIds(coldShelf)){
+   const o=k.items[id];rows.push([(expired(o)?'Discard spoiled ':'Take ')+patterns[o.type][0].toLowerCase()+' · '+kitHint(o),at()?()=>{
+    if(at()&&b.coldReserve===kOwner&&k.items[id]===o&&o.place===coldShelf){if(expired(o)){delete k.items[id];recalcKit();save()}else kitMove(id,'pack')}
+    coldStorageMenu()
+   }:null])
+  }
+  for(const id of kitIds('pack')){const o=k.items[id],p=patterns[o.type];if(!coldFood(o)||expired(o)||Object.values(k.slots).includes(id))continue
+   rows.push(['Store '+p[0].toLowerCase()+' · '+kitHint(o),at()&&weight+p[2]<=coldCapacity?()=>{
+    if(at()&&b.coldReserve===kOwner&&k.items[id]===o&&o.place==='pack'&&!expired(o)&&!Object.values(k.slots).includes(id)&&kitLoad(coldShelf)+p[2]<=coldCapacity)kitMove(id,coldShelf)
+    coldStorageMenu()
+   }:null])
+  }
+  rows.push([cold.shared?'Keep chilled food private':'Share chilled food at breakfast',at()?()=>{
+   if(at()&&b.coldReserve===kOwner){cold.shared=!cold.shared;fieldLog(cold.shared?'Agreed to share edible chilled food at breakfast.':'Reserved chilled food for the player.');save()}
+   coldStorageMenu()
+  }:null])
+ }
+ rows.push(['Workshop power · '+(powerLeft(b)?powerLeft(b)+' min':'Off'),mechMenu])
+ const status=cold?(powerLeft(b)?'Powered · '+powerLeft(b)+' min left':'Unpowered · normal spoilage'):'Not fitted'
+ const shared=cold?.shared?'Shared edible food eligible for the table':'Private · breakfast leaves it alone'
+ const intro='<small>Red Pine · Food storage</small><h2>Cold cabinet</h2><div class="resource-stack"><strong>'+weight+' / '+coldCapacity+'</strong><span>'+status+'<br>'+shared+'</span></div><details class="base-context"><summary>How cold storage works</summary><p>Fitting needs an installed generator and real materials. While that finite generator runs, stored perishable food loses fictional freshness at one-quarter speed. Without power it expires normally, and already spoiled food never revives. Sharing is optional and only edible meal items count; raw fish stays private. Equipped belt items must be removed before storing. Food can be taken, used or discarded as before.</p></details>'
+ const layout=!cold&&panelTabs['cold-shell']==null?{...coldLayout}:coldLayout
+ if(!cold)panelTabs['cold-shell']=2
+ show('locker',intro,rows,'',layout)
+}
 function sharedFresh(at=g.free.minutes){
- const k=g.free.kit
- return kitIds(freshShelf).filter(id=>k.items[id].until>at).sort((a,b)=>k.items[a].until-k.items[b].until)
+ const b=g.free,k=b.kit,ids=kitIds(freshShelf)
+ if(isCountySandbox()&&b.coldReserve?.shared)ids.push(...kitIds(coldShelf).filter(id=>shareableFood(k.items[id].type)))
+ const expiry=id=>k.items[id].place===coldShelf?coldUntil(k.items[id],b,b.minutes,Math.max(b.minutes,at)):k.items[id].until
+ return ids.filter(id=>expiry(id)>at).sort((a,c)=>expiry(a)-expiry(c))
 }
 function freshMeals(at=g.free.minutes){
  const ids=sharedFresh(at),k=g.free.kit
@@ -6630,7 +6687,7 @@ function gardenTableMenu(back=tableForecastMenu,backLabel='Back to breakfast for
  show('rounds','<small>Red Pine · Garden</small><h2>Garden breakfast</h2><p>Allow residents to eat two already-ripe portions from the garden at 08:00 if the fresh shelf cannot provide a full meal, before any tin is opened. They still need one clean bottle. The tray’s real remaining portions and original deadline are used; no harvest or food appears from an unripe or spoiled crop. No scrap is spent.</p><p>Enabled garden breakfast serves everyone before June’s optional tin preservation; any later work may use only what’s left. You can switch back to manual harvesting at any time.</p><p>Currently '+(b.gardenTable?'enabled':'disabled')+' · '+bedState()+'</p>',[[backLabel,back],[b.gardenTable?'Disable garden breakfast':'Enable garden breakfast',at()?()=>{if(!at())return gardenTableMenu(back,backLabel);b.gardenTable=!b.gardenTable;fieldLog(b.gardenTable?'Agreed to share ripe garden portions at breakfast.':'Returned to manual garden sharing.');save();gardenTableMenu(back,backLabel)}:null]])
 }
 function freshShelfMenu(){
- const b=g.free,k=b.kit,safe=()=>nearby()===0&&shelterQuiet(),rows=[['Back to locker',locker]]
+ const b=g.free,k=b.kit,safe=()=>nearby()===0&&shelterQuiet(),rows=[['Back to locker',locker],...(isCountySandbox()?[['Cold cabinet',coldStorageMenu]]:[])]
  const still=(id,place)=>safe()&&k.items[id]?.place===place
  for(const id of kitIds(freshShelf)){
   const o=k.items[id]
@@ -6648,7 +6705,7 @@ function freshShelfMenu(){
    freshShelfMenu()
   }:null])
  }
- show('locker','<small>Red Pine · Shared food</small><h2>Fresh shelf</h2><p>Share two fresh small portions (fruit or garden greens), one bread roll, a cooked fish or a hot pot meal for a resident breakfast. They use fresh food before tins, oldest available meal first. The food keeps its original expiry. One lone fruit or greens portion is not a meal. Water is still needed.</p><p>Fresh meals now · '+freshMeals()+'<br>Still fresh at next 08:00 · '+freshMeals(nextBreakfast())+'</p>',rows)
+ show('locker','<small>Red Pine · Shared food</small><h2>Fresh shelf</h2><p>Share two fresh small portions (fruit or garden greens), one bread roll, a cooked fish or a hot pot meal for a resident breakfast. They use fresh food before tins, oldest available meal first. Shelf food keeps its original expiry. Optional shared chilled food uses its real powered expiry. One lone fruit or greens portion is not a meal. Water is still needed.</p><p>Fresh meals now · '+freshMeals()+'<br>Still fresh at next 08:00 · '+freshMeals(nextBreakfast())+'</p>',rows)
 }
 function lockerStacks(){
  const b=g.free,at=()=>g.free===b&&nearby()===0&&shelterQuiet(),rows=[['Back to shared locker',locker]]
@@ -6678,7 +6735,7 @@ function locker(){
  }
  const counts=bag=>Object.entries(goods).map(([key,name])=>'<span><small>'+safe(name)+'</small><b>'+Number(bag[key]||0)+'</b></span>').join('')
  const scroll=mode==='locker'?ui.querySelector?.('.tab-body')?.scrollTop:0
- show('locker','<small>Red Pine Diner</small><h2>Shared locker</h2><div class="locker-overview"><div><h3>Shared locker</h3>'+counts(s)+'</div><div><h3>Your pack</h3>'+counts(g)+'</div></div>',[['Back to diner',diner],...buttons,['Fresh shelf · '+freshMealDescription(),freshShelfMenu],['Move a stack',lockerStacks]],'',storageLayout)
+ show('locker','<small>Red Pine Diner</small><h2>Shared locker</h2><div class="locker-overview"><div><h3>Shared locker</h3>'+counts(s)+'</div><div><h3>Your pack</h3>'+counts(g)+'</div></div>',[['Back to diner',diner],...buttons,['Fresh shelf · '+freshMealDescription(),freshShelfMenu],...(isCountySandbox()?[['Cold cabinet · '+(g.free.coldReserve?kitLoad(coldShelf)+'/8':'Not fitted'),coldStorageMenu]]:[]),['Move a stack',lockerStacks]],'',storageLayout)
  if(scroll){const body=ui.querySelector?.('.tab-body');if(body)body.scrollTop=scroll}
 }
 // The same saved trip drives the home roster, the county actor and delivery.
@@ -7540,6 +7597,7 @@ function dinerProps(){
   comfortProp('metal_trash_can',-5.03,-7.05,.12,.72,Math.PI/2)
   for(let j=0;j<Math.min(3,b.hygiene.refuse||0);j++)comfortProp('trashbag',-4.98,-6.45+j*.27,.12,.27,.4+j)
  }
+ if(isCountySandbox()&&b.coldReserve){houseItem('fridge',-10.56,-10.13,.20,.64,.66,1.62,0);box(-10.25,-10.13,1.63,.04,.07,.045,powerLeft(b)?0x82c69d:0x4a4b44)}
  if(b.cookPower){
   comfortProp('electric_stove',-5.91,-9.24,.20,.90,Math.PI/2)
   comfortProp('pot_enamel_01',-5.91,-9.24,1.10,.38,.4)
