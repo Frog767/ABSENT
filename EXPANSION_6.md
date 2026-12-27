@@ -204,6 +204,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 153 | Assigned fully fed Inez moves one actual oldest eligible item from shared fresh shelf to shared powered cold cabinet, with capacity and privacy checks, no free food or heat | `src/game-core.js` inezPlan, inezWork | Native one real item identity, power/private rejection and no double shift; actual mobile transfer | Original native implementation, 1.28 |
 | 154 | Actual diner berth and resident visual, pantry work/rest/leave/care interface and bounded saved shift records plus community dashboard/contacts integration | `src/game-core.js` pantrySupport, inezAtHome, inezNote | Native actor, saved ownership and legacy; actual mobile records and offline | Original native implementation, 1.28 |
 
+| 155 | Optional all-resident table rotation shifts the actual eligible roster by one position per day, preserving June's existing first breakfast, default and older Len/Dee policies | `src/game-core.js` tablePriority, residentMealOrder, tableForecastMenu | Native exact existing default and two-day rotation; mobile actual selection | Original native implementation, 1.29 |
+| 156 | A single shared ordered roster now drives both actual breakfast allocation and conditional forecast, including real timed arrivals and departures | `src/game-core.js` tableOrder, residentMorning | Native six-person exact allocation, membership and no duplicate meal; actual mobile successive mornings | Original native implementation, 1.29 |
+| 157 | All actual breakfasts still precede optional jobs and Len's shift water ledger excludes other breakfast consumption; opt-in choice persists and legacy remains unchanged | `src/game-core.js` residentMorning, recordResidentShift | Native old table/shift regression and actual resource conservation; actual mobile offline policy | Original native implementation, 1.29 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

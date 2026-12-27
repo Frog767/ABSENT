@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1280-1'
+const ABSENT_BUILD_ID='1290-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1476,7 +1476,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.28 · PANTRY KEEPER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.29 · FAIR TABLE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -7055,17 +7055,20 @@ function nextBreakfast(){
  const b=g.free
  return (Math.floor((b.minutes-480)/1440)+1)*1440+480
 }
-function tablePriority(b){return ['len','dee','alternate'].includes(b.tablePriority)?b.tablePriority:'len'}
+function tablePriority(b){return b.tablePriority==='circle'&&isCountySandbox()?'circle':['len','dee','alternate'].includes(b.tablePriority)?b.tablePriority:'len'}
 function deeFirstAt(b,day){const p=tablePriority(b);return p==='dee'||p==='alternate'&&day%2===0}
+const tableNames={len:'Len',dee:'Dee',rhea:'Rhea',noel:'Noel',inez:'Inez'}
+function residentMealOrder(b,at){
+ const day=1+Math.floor(at/1440),base=deeFirstAt(b,day)?['dee','len','rhea','noel','inez']:['len','dee','rhea','noel','inez']
+ const ready=base.filter(key=>b[key]&&(!b[key].arrives||b[key].arrives<=at))
+ if(tablePriority(b)!=='circle'||ready.length<2)return ready
+ const offset=(day-1)%ready.length
+ return [...ready.slice(offset),...ready.slice(0,offset)]
+}
 function tableOrder(b,at){
- const day=1+Math.floor(at/1440),rows=[]
+ const rows=[]
  if(b.rations?.enabled)rows.push({name:'June',missed:b.rations.missed||0})
- for(const [key,name] of deeFirstAt(b,day)?[['dee','Dee'],['len','Len']]:[['len','Len'],['dee','Dee']]){
-  const d=b[key];if(d&&(!d.arrives||d.arrives<=at))rows.push({name,missed:d.missed||0})
- }
- if(b.rhea&&(!b.rhea.arrives||b.rhea.arrives<=at))rows.push({name:'Rhea',missed:b.rhea.missed||0})
- if(b.noel&&(!b.noel.arrives||b.noel.arrives<=at))rows.push({name:'Noel',missed:b.noel.missed||0})
- if(b.inez&&(!b.inez.arrives||b.inez.arrives<=at))rows.push({name:'Inez',missed:b.inez.missed||0})
+ for(const key of residentMealOrder(b,at))rows.push({name:tableNames[key],missed:b[key].missed||0})
  return rows
 }
 // Conditional inventory snapshot; don't claim tomorrow's weather, runs or
@@ -7083,8 +7086,9 @@ function tableForecastMenu(){
   const chosen=tablePriority(b)===id
   rows.push([label+(chosen?' · Selected':''),!chosen&&at()?()=>{if(!at()||!b.len||!b.dee)return tableForecastMenu();b.tablePriority=id;fieldLog('Shared table priority · '+label+'.');save();tableForecastMenu()}:null])
  }
+ if(isCountySandbox()&&(['len','dee','rhea','noel','inez'].filter(k=>b[k]).length>=2||tablePriority(b)==='circle')){const selected=tablePriority(b)==='circle';rows.push([selected?'Rotate all residents · Selected':'Rotate all residents',!selected&&at()?()=>{if(!at())return tableForecastMenu();b.tablePriority='circle';fieldLog('Shared table priority · Rotate every eligible resident daily.');save();tableForecastMenu()}:null]);if(selected&&!(b.len&&b.dee))rows.push(['Use fixed resident order',at()?()=>{if(!at())return tableForecastMenu();b.tablePriority='len';save();tableForecastMenu()}:null])}
  const results=f.rows.map(q=>'<p><strong>'+q.name+'</strong> · '+(q.food?'Meal':'No meal')+' / '+(q.water?'Bottle':'No bottle')+(q.name!=='June'&&q.missed>=3&&(!q.food||!q.water)?' · May leave if shortage occurs':'')+'</p>').join('')
- show('rounds','<small>Red Pine · Day '+(1+Math.floor(f.at/1440))+' at '+clockLabel(f.at)+'</small><h2>Breakfast forecast</h2><p>'+f.need+' expected breakfast'+(f.need===1?'':'s')+' · '+f.fresh+' fresh meal'+(f.fresh===1?'':'s')+' still edible at 08:00'+(b.gardenTable?' ('+f.shelf+' shelf, '+f.garden+' ripe tray)':'')+' · '+f.tins+' tins · '+f.water+' bottles now in the locker.</p><p>'+(f.shortFood||f.shortWater?'Projected shortage · '+f.shortFood+' meal'+(f.shortFood===1?'':'s')+' / '+f.shortWater+' bottle'+(f.shortWater===1?'':'s'):'Current stock covers the expected table.')+'</p>'+(results||'<p>No automatic breakfasts scheduled.</p>')+'<p>Snapshot only: future rain, supply returns, preserving, new donations and withdrawals can change this. Pack supplies are excluded. June’s enabled breakfast always comes first. Resident order is optional; the next day alternates Len first on odd days, Dee first on even days. All resident breakfasts come before their optional jobs. If Rhea, Noel or Inez joins, their breakfasts follow Len and Dee in that order.</p>',rows)
+ show('rounds','<small>Red Pine · Day '+(1+Math.floor(f.at/1440))+' at '+clockLabel(f.at)+'</small><h2>Breakfast forecast</h2><p>'+f.need+' expected breakfast'+(f.need===1?'':'s')+' · '+f.fresh+' fresh meal'+(f.fresh===1?'':'s')+' still edible at 08:00'+(b.gardenTable?' ('+f.shelf+' shelf, '+f.garden+' ripe tray)':'')+' · '+f.tins+' tins · '+f.water+' bottles now in the locker.</p><p>'+(f.shortFood||f.shortWater?'Projected shortage · '+f.shortFood+' meal'+(f.shortFood===1?'':'s')+' / '+f.shortWater+' bottle'+(f.shortWater===1?'':'s'):'Current stock covers the expected table.')+'</p>'+(results||'<p>No automatic breakfasts scheduled.</p>')+'<p>Snapshot only: future rain, supply returns, preserving, new donations and withdrawals can change this. Pack supplies are excluded. June’s enabled breakfast always comes first. Fixed order follows the existing Len/Dee priority, then Rhea, Noel and Inez. Alternate switches Len and Dee. Rotate all shifts the actual eligible roster by one position per game day, so no specialist is always last. Arrivals and departures can change the rotation. Everyone eats before optional work.</p>',rows)
 }
 function breakfastFood(){
  const b=g.free,k=b.kit,ids=sharedFresh(),roll=ids.find(id=>wholeMealFoods.includes(k.items[id].type)),pears=ids.filter(id=>smallMealFoods.includes(k.items[id].type)).slice(0,2)
@@ -8638,15 +8642,23 @@ function shiftNotesMenu(){
  show('rounds','<small>Red Pine · Recorded mornings</small><h2>Resident shift notes</h2><p>Only actual completed breakfasts, shortages and work are recorded. Up to 28 morning shifts; no invented earlier history.</p>'+(lines||'<p>No resident shift has been recorded yet.</p>'),[['Back to community',communityMenu]])
 }
 function residentMorning(){
- const b=g.free,l=b.len,s=b.store,r=b.bed,deeFirst=deeFirstAt(b,dayNumber())
- if(deeFirst)deeBreakfast()
- if(!l||l.arrives||l.day===dayNumber()){if(!deeFirst)deeBreakfast();rheaBreakfast();noelBreakfast();inezBreakfast();return}
- const scrapBefore=s.scrap||0;let waterBefore=s.water||0
- l.day=dayNumber();try{const meal=breakfastFood();l.food=!!meal;l.water=s.water>0;delete l.done;if(l.water)s.water--
- if(!deeFirst&&deeBreakfast())waterBefore--
- if(rheaBreakfast())waterBefore--
- if(noelBreakfast())waterBefore--
- if(inezBreakfast())waterBefore--
+ const b=g.free,l=b.len,s=b.store,r=b.bed,scrapBefore=s.scrap||0
+ let ate=false,meal=''
+ // Use exactly the same ordered resident roster as the conditional forecast.
+ // Every actually eligible breakfast resolves before the first optional job.
+ for(const key of residentMealOrder(b,b.minutes)){
+  if(key==='len'){
+   if(!l||l.arrives||l.day===dayNumber())continue
+   l.day=dayNumber();meal=breakfastFood();l.food=!!meal;l.water=s.water>0;delete l.done;if(l.water)s.water--;ate=true
+  }else if(key==='dee')deeBreakfast()
+  else if(key==='rhea')rheaBreakfast()
+  else if(key==='noel')noelBreakfast()
+  else if(key==='inez')inezBreakfast()
+ }
+ if(!ate)return
+ // Len's shift record measures only his optional use, not other breakfasts.
+ const waterBefore=(s.water||0)+(l.water?1:0)
+ try{
  if(!l.food||!l.water){
   l.missed=ABSENTLib.residentBreakfast(l.missed,false)
   fieldLog('Len missed part of breakfast and rested instead of working.')

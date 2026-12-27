@@ -895,3 +895,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Sixth resident's real breakfast, order, forecast, late care and departure.
 - [x] One actual oldest shared fresh-item transfer to a shared powered cold cabinet; respects privacy and capacity.
 - [x] Physical berth and actor, actual shift records, support controls and saved ownership.
+
+### 1.29 Fair Table
+- [x] Optional deterministic whole-roster daily rotation with existing fixed and alternate priorities preserved.
+- [x] One actual order shared by real breakfasts and conditional forecast, including timed arrivals and departures.
+- [x] All resident meals before jobs, correct Len shift accounting, saved option and actual resource conservation.

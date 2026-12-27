@@ -1,4 +1,4 @@
-# ABSENT 1.28 · Pantry Keeper
+# ABSENT 1.29 · Fair Table
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -793,3 +793,7 @@ If a resident actually missed part of today's morning breakfast but is still liv
 ## 1.28 · Pantry Keeper
 
 Inez, the existing rare Mercy Field contact, can now join the community after two real acts of trust, a finite spare pantry berth at the diner (two scrap, two cloth and thirty game minutes), and a second in-person invitation within the agreed three-day window. She travels for 120 game minutes and becomes a sixth resident only when she arrives. Inez eats after the existing residents, using one actual shared meal and water; four incomplete breakfasts cause departure unless the player completes the day's care in time. When fed and assigned, she transfers one real oldest eligible item from the shared fresh shelf to the shared cold cabinet if space and at least fifteen minutes of current generator power remain. Private chilled food is never touched. She creates no food or fuel, and the actual item's identity and expiry are preserved. The diner contains her visible berth and resident, with rest/leave/care controls, actual pantry shift records, breakfast and arrival forecasts. Legacy survival remains unchanged.
+
+## 1.29 · Fair Table
+
+The shared table can optionally rotate all actual eligible residents, rather than permanently putting later arrivals last. In Community → Records → Breakfast forecast, choose Rotate all residents. The actual eligible roster shifts by one position each game day; arrival or departure changes the roster, and the forecast uses the same order as the real morning allocation. June's previously enabled breakfast remains first. The existing fixed Len/Dee priority and alternate option remain, and the fixed default is unchanged. Every resident's breakfast consumes the same real food and water before any optional job, with Len's shift record continuing to exclude other residents' meal water. The rotation is saved locally and can be disabled; no legacy modes or supplies change.
