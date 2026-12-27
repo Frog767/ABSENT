@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1500-1'
+const ABSENT_BUILD_ID='1510-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -27,7 +27,7 @@ void main(){
 }`)
 shader(gl.FRAGMENT_SHADER,`precision highp float;
 varying vec3 color,world;varying float depth,surfaceKind;
-uniform vec4 eye,cam;uniform vec2 pixels,hero,tilt;uniform float phase,scenery,dusk,mirror,wet,shower;
+uniform vec4 eye,cam;uniform vec2 pixels,hero,tilt;uniform float phase,scenery,dusk,mirror,wet,shower,groundMoisture;
 uniform sampler2D reflection,groundTexture,surfaceAtlas,atmosphereTexture,polySurfaceTexture,fenceWireMask,fourthSurfaceTexture,fifthSurfaceTexture;
 uniform float fenceMaskReady;
 uniform float polyAtlasReady,fourthAtlasReady,fifthAtlasReady;
@@ -196,13 +196,16 @@ void main(){
   vec2 gridRoad=abs(mod(p+128.,256.)-128.);vec2 uvRoad=gridRoad.x<gridRoad.y?p:p.yx;
   if(abs(mod(uvRoad.x+128.,256.)-128.)<3.02 && h>.115){
    float patch=noise(uvRoad*vec2(.84,.47))+noise(uvRoad*4.)*.26+grain*.064;
-   float puddle=smoothstep(.54-.09*shower,.785-.06*shower,patch);
+   float retained=groundMoisture<0.?shower:groundMoisture;
+   float waterAmount=groundMoisture<0.?1.:smoothstep(.09,.68,retained);
+   float puddle=smoothstep(.54-.09*retained,.785-.06*retained,patch);
    // Water collects in worn wheel paths. Use road space so it stays
    // anchored to the asphalt as the player looks around.
    float lane=abs(mod(uvRoad.x+128.,256.)-128.);
    float rut=1.-smoothstep(.06,.24,abs(abs(lane-1.5)-.78+.065*(cloud-.5)));
-   puddle=max(puddle,rut*(.15+.59*shower));
+   puddle=max(puddle,rut*(.15+.59*retained))*waterAmount;
    base*=1.-rut*(.095+.08*cloud);
+   if(groundMoisture>=0.)base*=1.-.20*waterAmount;
    float streak=sin(uvRoad.y*91.+phase*3.+uvRoad.x*12.);
    float rip=noise(uvRoad*vec2(23.,51.)+vec2(0,phase*1.5))-.5;
    vec2 sampleAt=gl_FragCoord.xy/pixels+vec2(rip*.006,rip*.019+streak*.0016);
@@ -218,8 +221,8 @@ void main(){
    }
    vec3 reflected=texture2D(reflection,sampleAt).rgb;
    base*=.79+.08*grain+.19*cloud;
-   base=mix(base,reflected,wet*(.11+.38*puddle)*smoothstep(.5,6.,depth));
-   base+=amber*lamp*(.07+.15*puddle)*(1.+rip);
+   base=mix(base,reflected,wet*(.11+.38*puddle)*waterAmount*smoothstep(.5,6.,depth));
+   base+=amber*lamp*(.07+.15*puddle)*(1.+rip)*waterAmount;
    base+=vec3(.04,.054,.061)*puddle*(.8+rip);
    base+=splash*(vec3(.24,.32,.39)+amber*lamp*.27);
   }else base*=.81+.24*cloud+.02*grain;
@@ -1180,7 +1183,7 @@ function fx(kind,f){
  const rustle=kind==='rustle',foot=kind==='tread'
  if(foot&&dist(g.p,f.p)>13)return
  const scuff=foot&&f.id===2&&Math.floor(((f.motion||0)+f.id)/Math.PI)%2===1
- const wetStep=foot&&g.free&&rainfall(g.free.minutes)>.35&&!sites.some(([x,z])=>Math.abs(f.p[0]-x)<2.84&&Math.abs(f.p[1]-z)<2.84)
+ const wetStep=foot&&g.free&&wetSurfaceStep(f.p,g.free.minutes)
  const t=ac.currentTime,voice=kind==='snarl',stone=kind==='stone',hit=kind==='impact',dur=scuff?.21:foot?.135:rustle?.38:voice?.55:hit?.17:.125
  const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain()
  src.buffer=textureNoise
@@ -1512,7 +1515,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.50 · FIELD HANDOFF<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.51 · AFTER THE RAIN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -2986,6 +2989,27 @@ function rainfall(minutes){
  const overcast=.5+.5*Math.sin(minutes*.017+1.6*Math.sin(minutes*.006))
  return .065+.49*overcast*overcast+.42*evening
 }
+// A short deterministic memory of actual game rain, with gradual drying.
+// It is derived from the clock, so travel/reload cannot reset the road.
+function groundMoistureAt(minutes){
+ if(!Number.isFinite(minutes))return 0
+ const t=Math.max(0,minutes),sample=rain=>clamp01((rain-.15)/.68)
+ let moisture=sample(seasonalRain(t))
+ for(let elapsed=15;elapsed<=180&&t>=elapsed;elapsed+=15)moisture=Math.max(moisture,sample(seasonalRain(t-elapsed))*Math.exp(-elapsed/92))
+ return moisture
+}
+let moistureBucket=-1,moistureCached=0
+function groundMoisture(minutes){
+ const bucket=Math.max(0,Math.floor(minutes/5))
+ if(bucket!==moistureBucket){moistureBucket=bucket;moistureCached=groundMoistureAt(bucket*5)}
+ return Math.max(moistureCached,clamp01((seasonalRain(minutes)-.15)/.68))
+}
+function roadMoistureLabel(minutes){const n=groundMoisture(minutes);return n>=.65?'Wet road':n>=.35?'Damp road':n>=.15?'Drying road':'Mostly dry road'}
+function wetSurfaceStep(p,minutes){
+ if(!isCountySandbox())return rainfall(minutes)>.35&&!sites.some(([x,z])=>Math.abs(p[0]-x)<2.84&&Math.abs(p[1]-z)<2.84)
+ if(g.free.cellarSession||firInside(p)||countyWeatherCovered(p)||sites.some(([x,z])=>Math.abs(p[0]-x)<2.84&&Math.abs(p[1]-z)<2.84))return false
+ return groundMoisture(minutes)>.35
+}
 const particleAtlas=typeof Image==='function'?new Image():null
 if(particleAtlas)particleAtlas.src='vendor/particle-atlas.png'
 function particleReady(){return !!(particleAtlas?.complete&&particleAtlas.naturalWidth===128)}
@@ -3044,7 +3068,7 @@ let night=g?.free?fieldDusk(g.free.minutes):g?.night?1:home?.64:0
 if(g?.free?.cellarSession)night=.88
 else if(g?.free&&night>.58){const moon=moonField(dayNumber());night*=1-.085*moon.fraction}
 const shower=home?.53:g.free?.cellarSession?0:g.free?seasonalRain(g.free.minutes):g.night?.23:g.rest?.12:g.stage>=1&&g.stage<3?1:.35
-gl.uniform1f(loc('shower'),shower);gl.uniform1f(loc('atmosphereQuality'),quality===1?1:0);gl.uniform1f(loc('polyAtlasReady'),polyAtlasReady?1:0);gl.uniform1f(loc('fourthAtlasReady'),fourthAtlasReady?1:0);gl.uniform1f(loc('fifthAtlasReady'),fifthAtlasReady?1:0);gl.uniform1f(loc('fenceMaskReady'),fenceMaskReady?1:0)
+gl.uniform1f(loc('shower'),shower);gl.uniform1f(loc('groundMoisture'),isCountySandbox()?(g.free.cellarSession?0:groundMoisture(g.free.minutes)):-1);gl.uniform1f(loc('atmosphereQuality'),quality===1?1:0);gl.uniform1f(loc('polyAtlasReady'),polyAtlasReady?1:0);gl.uniform1f(loc('fourthAtlasReady'),fourthAtlasReady?1:0);gl.uniform1f(loc('fifthAtlasReady'),fifthAtlasReady?1:0);gl.uniform1f(loc('fenceMaskReady'),fenceMaskReady?1:0)
 gl.uniform1f(loc('dusk'),night)
  const season=g?.free?countyLight(seasonForDay(dayNumber()),g.free.minutes,shower,night):ABSENTRenderPolish.palette.autumn
  gl.uniform3f(loc('seasonMist'),...season.mist);gl.uniform3f(loc('seasonSky'),...season.sky);gl.uniform1f(loc('seasonAmount'),g?.free?1:0)
@@ -6709,7 +6733,7 @@ function trackIntake(type){
 function nutritionMenu(){
  const b=g.free,n=b.nutrition?.day===dayNumber()?b.nutrition:{kcal:0,protein:0,water:0,untracked:0}
  const weather=climateProfile(b.minutes),comfort=exposedComfort(b.minutes,clothingWetness(),worn('Head')?.type==='hat',!!worn('Torso')?.left)
- show('pack','<small>Blackwater · Day '+dayNumber()+'</small><h2>Field nutrition and weather</h2><p>Recorded modelled provisions today · '+Math.round(n.kcal)+' kcal · '+Math.round(n.protein*10)/10+' g protein · '+Math.round(n.water)+' g water in food/drinks'+(n.untracked?' · '+n.untracked+' untracked servings':'')+'.</p><p>Fictional fixed generic food portions from public USDA data; hunger and thirst bars remain the gameplay authority. This is not personal nutrition advice.</p><p>Clothing wetness '+Math.round(clothingWetness())+'% · Oilskin reduces wetting; shelter dries clothing. Seasonal estimate '+Math.round(weather.temperature)+' °C · '+(weatherSheltered()?'Sheltered':comfort.cold?'Cold exposure':'Comfortable for now')+' · Month '+weather.month+' · '+(weather.wet?'Wet pattern':'Drier pattern')+'</p>',[['Back to pack',fieldPack]])
+ show('pack','<small>Blackwater · Day '+dayNumber()+'</small><h2>Field nutrition and weather</h2><p>Recorded modelled provisions today · '+Math.round(n.kcal)+' kcal · '+Math.round(n.protein*10)/10+' g protein · '+Math.round(n.water)+' g water in food/drinks'+(n.untracked?' · '+n.untracked+' untracked servings':'')+'.</p><p>Fictional fixed generic food portions from public USDA data; hunger and thirst bars remain the gameplay authority. This is not personal nutrition advice.</p><p>Clothing wetness '+Math.round(clothingWetness())+'% · Oilskin reduces wetting; shelter dries clothing. Seasonal estimate '+Math.round(weather.temperature)+' °C · '+(weatherSheltered()?'Sheltered':comfort.cold?'Cold exposure':'Comfortable for now')+' · Month '+weather.month+' · '+(weather.wet?'Wet pattern':'Drier pattern')+'</p>'+(isCountySandbox()?'<p>Outdoor surfaces · '+roadMoistureLabel(b.minutes)+' · '+Math.round(groundMoisture(b.minutes)*100)+'% fictional surface moisture. Roads can remain damp after rain stops. This is a visual and sound condition, not a new movement penalty.</p>':''),[['Back to pack',fieldPack]])
 }
 // Practice is earned only by successfully completing existing finite tasks.
 // Old saves begin untrained; no retroactive reward or extra stock.

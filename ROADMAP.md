@@ -1009,3 +1009,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual safe local post-pickup June encounter may hand one collected unit to the player, leaving the last for the shared locker.
 - [x] Exact handoff ownership reduces actual return delivery, rejects pre-pickup, remote and repeated use, persists active state.
 - [x] Actual current collection and bounded completed receipt notebook records real requested, handed, delivered, source and recorded cost.
+
+### 1.51 After the Rain
+- [x] Deterministic bounded recent-weather moisture memory and gradual road drying across travel and saves.
+- [x] Existing anchored asphalt/rut/puddle/reflection shading follows actual retained moisture with current rain splashes, no extra pass.
+- [x] Actual tread sound distinguishes damp outdoor surfaces from roofed locations and the existing weather readout reports road state.

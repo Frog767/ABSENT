@@ -1,4 +1,4 @@
-# ABSENT 1.50 · Field Handoff
+# ABSENT 1.51 · After the Rain
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -881,3 +881,7 @@ June's existing daily cache collection can now visit an actual previously inspec
 ## 1.50 · Field Handoff
 
 After a real county fixture or abandoned trunk collection, a player who reaches June's actual safe local encounter may ask her for one of the already collected ordinary supplies, only once, only if she has more than one. The last unit remains for Red Pine. The action checks actual collection state and local proximity again, subtracts that exact unit from her cargo and adds it to the player's pack. Her later delivery is reduced by exactly one. The collection notebook lists current requested, collected, carried and handed quantities, and up to twelve actual completed collection receipts with source, actual cost where recorded, player handoff and delivered stock. It does not fabricate old receipts or add supplies.
+
+## 1.51 · After the Rain
+
+County roads now retain a bounded fictional surface moisture value derived from the last three hours of existing game weather, then dry gradually. The same clock reconstructs the surface after travel or offline reload; rain data, clothing wetting, harvesting and existing movement rules remain unchanged. Existing road-space asphalt darkening, wheel ruts, local puddles and lamp reflections vary with retained moisture rather than instant precipitation alone, while visible splashes still require actual current rain. Outdoor infected tread sound uses the same dampness and remains dry in actual roofed rooms and cellars. The existing weather report describes the actual visual road condition; legacy weather appearance and simulation are not changed.
