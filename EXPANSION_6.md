@@ -562,6 +562,9 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 400 | Actual original WebGL shader templates extracted into a separately maintained local versioned chunk with exact shader token/AST proof, reducing gameplay-core size while preserving rendered behavior and offline loading | `src/world-shaders.js`, `tools/toolchain/build-core.mjs`, `index.html` | Exact shader/template and actual mobile WebGL regression | Original native implementation, 2.10 |
 | 401 | Actual build coherence guard now includes the new shader module on startup and service-worker atomic install; rejects mixed versions before touching progress, includes exact asset hash/offline proof | `src/game-core.js`, `sw.js`, `test-offline.cjs` | Actual tampered worker install, missing/mixed startup test and real offline browser | Original native implementation, 2.10 |
 
+| 402 | Actual weather-driven, root-anchored pine/oak sprite motion in the world vertex shader, bounded within existing scenery clearance and identical collision | `src/world-shaders.js`, `src/game-core.js` | Native bounds/invariance and actual mobile rendered foliage motion | Original native implementation, 2.11 |
+| 403 | Actual still-foliage accessibility preference follows device reduced motion by default, with persisted override and zero wind in reduced graphics | `src/game-core.js` | Actual mobile preference, reduced graphics, and offline reload | Original native implementation, 2.11 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

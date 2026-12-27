@@ -1306,3 +1306,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 2.10 Separate Skies
 - [x] Actual original shader module extracted, exact token/AST and source map retained, main core size reduced.
 - [x] Actual offline shader chunk cache and mixed-release fail-closed version coherence without save mutation.
+
+### 2.11 Wind in the Pines
+- [x] Actual bounded wind-driven tree foliage in full graphics, respecting existing clearance and collision.
+- [x] Persistent still-foliage accessibility and automatic reduced-graphics/device-motion fallback.

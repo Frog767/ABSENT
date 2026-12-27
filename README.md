@@ -1,4 +1,4 @@
-# ABSENT 2.10 · Separate Skies
+# ABSENT 2.11 · Wind in the Pines
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1159,3 +1159,8 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.10 · Separate Skies
 - Move the original WebGL shader templates into their own locally authored, separately emitted module, preserving exact original source tokens and template structure. The main gameplay core shrinks and both remain offline-ready and under the release byte cap.
 - The service worker and startup now verify the shader build alongside HTML and gameplay core. A mismatched shader release fails closed before saved progress changes. Actual shader module hash, VM harness and offline cache proof cover the new split.
+
+## 2.11 · Wind in the Pines
+
+- Tagged pine and oak sprites bend gently with actual scene rain in full graphics; roots, tree collision, scenery and the existing clearance remain unchanged.
+- Still foliage under Visual comfort follows the device reduced-motion preference by default; an explicit choice is stored on that device. Reduced graphics and underground scenes remain still.

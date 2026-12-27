@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2100-1'
+const ABSENT_BUILD_ID='2110-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1241,24 +1241,28 @@ let wideCountyCutaway=false
 try{wideCountyCutaway=localStorage.getItem('absent-county-cutaway')==='wide'}catch{}
 function solidCutawayValue(){return isCountySandbox()&&!wideCountyCutaway?1:0}
 function toggleCountyCutaway(){wideCountyCutaway=!wideCountyCutaway;try{localStorage.setItem('absent-county-cutaway',wideCountyCutaway?'wide':'balanced')}catch{}settings()}
-let brighterScene=false,gentlerGrain=false,gentlerRain=false
-function readVisualPreferences(){try{brighterScene=localStorage.getItem('absent-brighter-scene')==='on';gentlerGrain=localStorage.getItem('absent-gentler-grain')==='on';gentlerRain=localStorage.getItem('absent-gentler-rain')==='on'}catch{}}
+let brighterScene=false,gentlerGrain=false,gentlerRain=false,stillFoliage=null
+const foliageMotionMedia=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null
+function readVisualPreferences(){try{brighterScene=localStorage.getItem('absent-brighter-scene')==='on';gentlerGrain=localStorage.getItem('absent-gentler-grain')==='on';gentlerRain=localStorage.getItem('absent-gentler-rain')==='on';const motion=localStorage.getItem('absent-still-foliage');stillFoliage=motion==='on'?true:motion==='off'?false:null}catch{}}
 function sceneReadability(){return brighterScene?.22:0}
 function sceneGrain(){return gentlerGrain?.25:1}
+function stillFoliageActive(){return stillFoliage??!!foliageMotionMedia?.matches}
+function foliageWind(amount){return quality===1&&!stillFoliageActive()&&!g?.free?.cellarSession?(.026+.074*Math.max(0,Math.min(1,amount))):0}
 function visibleRain(amount){return gentlerRain?amount*.42:amount}
 function setVisualPreference(key,value){
  if(typeof value!=='boolean')return false
  if(key==='brightness')brighterScene=value
  else if(key==='grain')gentlerGrain=value
  else if(key==='rain')gentlerRain=value
+ else if(key==='foliage')stillFoliage=value
  else return false
- try{localStorage.setItem('absent-brighter-scene',brighterScene?'on':'off');localStorage.setItem('absent-gentler-grain',gentlerGrain?'on':'off');localStorage.setItem('absent-gentler-rain',gentlerRain?'on':'off')}catch{}
+ try{localStorage.setItem('absent-brighter-scene',brighterScene?'on':'off');localStorage.setItem('absent-gentler-grain',gentlerGrain?'on':'off');localStorage.setItem('absent-gentler-rain',gentlerRain?'on':'off');if(stillFoliage!==null)localStorage.setItem('absent-still-foliage',stillFoliage?'on':'off')}catch{}
  return true
 }
 readVisualPreferences()
 function visualComfortMenu(){
- show('settings','<small>Blackwater County · Visual accessibility</small><h2>Visual comfort</h2><p>Lift scene midtones slightly to read terrain and silhouettes on a small screen, reduce the moving film grain, or reduce visible foreground rain streak density. Dark and light still differ. None of these changes the actual weather, enemy hearing or sight, light batteries, collision, or other survival rules.</p>',[
-  ['Back to settings',settings],['Brighter scene · '+(brighterScene?'On':'Off'),()=>{setVisualPreference('brightness',!brighterScene);visualComfortMenu()}],['Gentler film grain · '+(gentlerGrain?'On':'Off'),()=>{setVisualPreference('grain',!gentlerGrain);visualComfortMenu()}],['Gentler rain streaks · '+(gentlerRain?'On':'Off'),()=>{setVisualPreference('rain',!gentlerRain);visualComfortMenu()}]])
+ show('settings','<small>Blackwater County · Visual accessibility</small><h2>Visual comfort</h2><p>Lift scene midtones slightly to read terrain and silhouettes on a small screen, reduce the moving film grain, or reduce visible foreground rain streak density, or keep tree foliage still (automatically still in reduced graphics). Dark and light still differ. None of these changes the actual weather, enemy hearing or sight, light batteries, collision, or other survival rules.</p>',[
+  ['Back to settings',settings],['Brighter scene · '+(brighterScene?'On':'Off'),()=>{setVisualPreference('brightness',!brighterScene);visualComfortMenu()}],['Gentler film grain · '+(gentlerGrain?'On':'Off'),()=>{setVisualPreference('grain',!gentlerGrain);visualComfortMenu()}],['Gentler rain streaks · '+(gentlerRain?'On':'Off'),()=>{setVisualPreference('rain',!gentlerRain);visualComfortMenu()}],['Still foliage · '+(stillFoliageActive()?'On':'Off'),()=>{setVisualPreference('foliage',!stillFoliageActive());visualComfortMenu()}]])
 }
 function lowProfileActive(){return lowProfileControls??(touchDevice&&!!isCountySandbox())}
 function toggleLowProfile(){lowProfileControls=!lowProfileActive();try{localStorage.setItem('absent-low-profile-controls',lowProfileControls?'on':'off')}catch{}settings()}
@@ -1426,7 +1430,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.10 · SEPARATE SKIES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.11 · WIND IN THE PINES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3059,7 +3063,7 @@ let night=g?.free?fieldDusk(g.free.minutes):g?.night?1:home?.64:0
 if(g?.free?.cellarSession)night=.88
 else if(g?.free&&night>.58){const moon=moonField(dayNumber());night*=1-.085*moon.fraction}
 const shower=home?.53:g.free?.cellarSession?0:g.free?seasonalRain(g.free.minutes):g.night?.23:g.rest?.12:g.stage>=1&&g.stage<3?1:.35
-gl.uniform1f(loc('shower'),shower);gl.uniform1f(loc('groundMoisture'),isCountySandbox()?(g.free.cellarSession?0:groundMoisture(g.free.minutes)):-1);gl.uniform1f(loc('atmosphereQuality'),quality===1?1:0);gl.uniform1f(loc('polyAtlasReady'),polyAtlasReady?1:0);gl.uniform1f(loc('fourthAtlasReady'),fourthAtlasReady?1:0);gl.uniform1f(loc('fifthAtlasReady'),fifthAtlasReady?1:0);gl.uniform1f(loc('fenceMaskReady'),fenceMaskReady?1:0)
+gl.uniform1f(loc('shower'),shower);gl.uniform1f(loc('foliageWind'),foliageWind(shower));gl.uniform1f(loc('groundMoisture'),isCountySandbox()?(g.free.cellarSession?0:groundMoisture(g.free.minutes)):-1);gl.uniform1f(loc('atmosphereQuality'),quality===1?1:0);gl.uniform1f(loc('polyAtlasReady'),polyAtlasReady?1:0);gl.uniform1f(loc('fourthAtlasReady'),fourthAtlasReady?1:0);gl.uniform1f(loc('fifthAtlasReady'),fifthAtlasReady?1:0);gl.uniform1f(loc('fenceMaskReady'),fenceMaskReady?1:0)
 gl.uniform1f(loc('dusk'),night);gl.uniform2f(loc('visualAid'),sceneReadability(),sceneGrain());gl.uniform1f(loc('compactSolidCutaway'),solidCutawayValue())
  const season=g?.free?countyLight(seasonForDay(dayNumber()),g.free.minutes,shower,night):ABSENTRenderPolish.palette.autumn
  gl.uniform3f(loc('seasonMist'),...season.mist);gl.uniform3f(loc('seasonSky'),...season.sky);gl.uniform1f(loc('seasonAmount'),g?.free?1:0)

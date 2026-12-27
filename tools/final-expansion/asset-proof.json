@@ -197,10 +197,10 @@
   "integrity": {
     "method": "native and forced Noble fallback, exact SHA-256 of actual release files; deliberate corruption rejected",
     "files": {
-      "index.html": "e6c429c66cff2ddd821cf3fd135c2cba225a39e30855976df097841320dc6722",
-      "sw.js": "b32932ea00d869874ddad34db616555d1419221e03daab5837b100354e8a2e9c",
-      "vendor/game-core-v1.js": "f6abe40ed707f603cf435150e5a1a1d603b8de8863fdba8553223a7967e471f8",
-      "vendor/world-shaders-v1.js": "863acfa82f015db0f0206d1a8dc02d3759fe79fae27159b7b0f9eb262d1f4cf4",
+      "index.html": "864ea08848c6f3e4d647c33c0660dad6d685fcb54945a8e31d41583c038f8b4f",
+      "sw.js": "4d36696ab337a2c09a3609ab082df9a349ea43aa00eb60632c882db7f4774096",
+      "vendor/game-core-v1.js": "a98df55fd93da7ccf02111a4b3ea25b564bfa1a08b960111aed3ff36d3035e8f",
+      "vendor/world-shaders-v1.js": "9eabde2a77938358d0fe5fc33279b4b6d6eff591b1b09f10793dd56f23a67360",
       "vendor/recovery-v1.js": "2e7fcfa6bab1f10877fbb199d3ac02eec335bbed764745280e1340425a239ea3",
       "vendor/annex-draft-loop.wav": "f0817e6f5e37fc1233d58de175d028b75d447039995d722b3b054f75bb21954c",
       "vendor/poly-surfaces-v1.png": "460b36aa033bdd674c2499484738fe99c4b0ca75f2fca2ee74d201001bbab342"

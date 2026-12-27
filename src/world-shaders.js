@@ -1,12 +1,23 @@
 'use strict'
 // Original WebGL scene sources; evaluated after the bundled atmosphere math.
-const ABSENTWorldShaders=Object.freeze({vertex:`attribute vec3 pos,col;uniform vec4 cam,eye;uniform vec2 tilt;uniform float mirror,scenery;varying vec3 color,world;varying float depth,surfaceKind;
+const ABSENTWorldShaders=Object.freeze({vertex:`attribute vec3 pos,col;uniform vec4 cam,eye;uniform vec2 tilt;uniform float mirror,scenery,phase,foliageWind;varying vec3 color,world;varying float depth,surfaceKind;
 void main(){
- vec2 d=scenery>2.5?pos.xy:pos.xy-cam.xy;float a=dot(d,vec2(eye.x,-eye.y)),b=dot(d,eye.yx);
+ surfaceKind=floor(col.r/4.);
+ vec3 bent=pos;
+ // Only explicitly tagged alpha foliage bends. UV height keeps the root
+ // anchored; bounded displacement fits within the existing 0.12m eaves margin.
+ // Both reflection and direct render use the same phase, static meshes stay static.
+ if(foliageWind>0.&&surfaceKind>55.5&&surfaceKind<59.5){
+  float height=clamp(col.b,0.,1.);
+  float gust=sin(phase*1.35+dot(pos.xy,vec2(.13,.09)))*.74+
+             sin(phase*2.81+dot(pos.xy,vec2(-.06,.14)))*.26;
+  bent.xy+=vec2(.8,.6)*gust*foliageWind*height*height;
+ }
+ vec2 d=scenery>2.5?bent.xy:bent.xy-cam.xy;float a=dot(d,vec2(eye.x,-eye.y)),b=dot(d,eye.yx);
  float h=mix(pos.z,.26-pos.z,mirror)-eye.z;
  float z=eye.w-b*tilt.x-h*tilt.y;
  float q=h*tilt.x-b*tilt.y;
- world=pos;surfaceKind=floor(col.r/4.);color=vec3(col.r-4.*surfaceKind,col.gb);depth=z;
+ world=bent;color=vec3(col.r-4.*surfaceKind,col.gb);depth=z;
  if(eye.w>0.)gl_Position=vec4(a*cam.z,q*cam.w,z*1.004-.24,z);
  else gl_Position=vec4(a*cam.z,q*cam.w,z*.012,1.);
 }`,fragment:`precision highp float;
