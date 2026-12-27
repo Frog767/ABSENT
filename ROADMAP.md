@@ -1274,3 +1274,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual procedural tree/roof intersection clearance and bounded crown narrowing.
 - [x] Actual ground greenery and real entrance approaches remain free of procedural clutter.
 - [x] Actual site groves and orchard use same deterministic clearances without new collision or RNG.
+
+### 2.04 Morning Work
+- [x] Actual precise medical target/cloth/water work eligibility and shift receipt.
+- [x] Actual recruited specialists' current assignment, work and role navigation board.
+- [x] Actual next-table conditional medical readiness and per-specialist meal coverage.

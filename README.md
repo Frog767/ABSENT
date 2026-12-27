@@ -1,4 +1,4 @@
-# ABSENT 2.03 · Clearing the Roofs
+# ABSENT 2.04 · Morning Work
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1127,3 +1127,8 @@ The existing three specialist residents now have independent selectable work pri
 - Fixed procedural trees protruding through real county roofs. Existing structure footprints protect the full visual foliage crown; nearby viable trees narrow naturally rather than add new obstacles, and intersecting trunks are removed.
 - Existing ground plants, rock details and bushes stay outside actual building shells and real door/hatch approaches; intentional planted roof-edge greenery is unchanged.
 - The actual nearby orchard and pine grove fit the same clearances without new tree placements or world random draws. Legacy world geometry is unchanged.
+
+## 2.04 · Morning Work
+- Medical work now uses a shared exact eligibility check instead of a generic no-work note: actual dressing target, donated cloth and protected locker water. The same reason appears in the real clinic and actual shift receipt.
+- An optional specialist work readiness board collects only actual recruited residents, their existing assignment, recorded work today and current resource checks, with direct access to their existing support menus.
+- The board displays next-breakfast coverage and a conditional post-breakfast medical water check; pantry and garage checks remain explicitly current, not promises of future safety or stock. It never consumes time, resources or grants a second work shift.

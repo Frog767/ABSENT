@@ -537,6 +537,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 382 | Actual procedural ground greenery, low rock and bush details avoid existing built shells and functional door/hatch approaches without changing original collision | `src/game-core.js` countyGroundClear, buildCell | Native geometry/exit preservation and actual mobile rendering | Original native implementation, 2.03 |
 | 383 | Actual fixed site pine grove and orchard apply the same roof clearance with no new placements, preserved original RNG and legacy geometry | `src/game-core.js` countyVegetationFootprints, oakSprite, buildCell | Native deterministic site cells and actual mobile screenshot | Original native implementation, 2.03 |
 
+| 384 | Actual medical work eligibility has exact target, cloth and water reserve reason, shared by real clinic display and actual one-shift execution/receipt | `src/game-core.js` rheaPlan, rheaWork, medicalSupport | Native actual work outcomes and mobile role check | Original native implementation, 2.04 |
+| 385 | Actual recruited specialist work board brings real current assignments, today’s recorded work and medical/garage/pantry resource checks together with existing support navigation | `src/game-core.js` specialistReadinessRows, specialistReadinessMenu | Native actual roster and mobile navigation | Original native implementation, 2.04 |
+| 386 | Actual next-table specialist forecast shows per-resident meal/bottle and conditional medical water after anticipated table use; no claim of future garage/pantry eligibility or second shift | `src/game-core.js` specialistReadinessRows | Native exact forecast after resources and actual mobile read-only view | Original native implementation, 2.04 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

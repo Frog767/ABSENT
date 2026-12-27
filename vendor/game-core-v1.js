@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2030-1'
+const ABSENT_BUILD_ID='2040-1'
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1677,7 +1677,7 @@ const storageLayout={shell:'storage-shell',tabs:true,groups:[
 ]}
 const residentLayout={shell:'resident-shell',tabs:true,groups:[
  {title:'Roster',kind:'roster-tab',match:s=>s===mapText('contacts')||(s==='Medical support'||s==='Mechanic support'||s==='Pantry support')||s.startsWith('Spare cot')||s.startsWith('Care for ')||s==='Care board'||s==='Ask Len to leave'},
- {title:'Duties',kind:'duties-tab',match:s=>/^(Assign Len|Let Len rest|End maintenance|Enable rest rota|Disable rest rota|Discuss assignments|Enable self-directed|Disable self-directed|Optional work reserves)/.test(s)},
+ {title:'Duties',kind:'duties-tab',match:s=>/^(Assign Len|Let Len rest|End maintenance|Enable rest rota|Disable rest rota|Discuss assignments|Enable self-directed|Disable self-directed|Optional work reserves|Work readiness)/.test(s)},
  {title:'Records',kind:'records-tab',match:s=>s!=='Back to diner'},
  {dock:true,match:()=>true}
 ]}
@@ -1687,7 +1687,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.03 · CLEARING THE ROOFS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.04 · MORNING WORK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -10602,14 +10602,22 @@ function rheaBreakfast(){
  }else fieldLog('Rhea ate '+meal+' and drank clean water from the locker.')
  return r.water
 }
+ 
+function rheaPlan(b=g.free,water=b.store.water){
+ const target=specialistOrder('rhea',b)
+ if(b.store.kits>=target)return {label:'Dressing target already met · '+target}
+ const cloth=medicalClothIds()[0];if(!cloth)return {label:'No donated cloth'}
+ if(water<=optionalWorkReserve(b,'water'))return {label:'Protected water reserve'}
+ return {cloth,label:'Prepare one dressing'}
+}
 function rheaWork(){
  const b=g.free,r=b.rhea;if(!isCountySandbox()||!r||r.arrives||r.day!==dayNumber()||r.done)return
- const cloth=medicalClothIds()[0]
- if(r.food&&r.water&&r.work&&b.store.kits<specialistOrder('rhea',b)&&cloth&&spareWorkStock(b,'water')){
-  delete b.kit.items[cloth];b.store.water--;b.store.kits++;r.done='Prepared one dressing';recalcKit()
- }else if(!r.food||!r.water)r.done='Rested after incomplete breakfast'
+ if(!r.food||!r.water)r.done='Rested after incomplete breakfast'
  else if(!r.work)r.done='Rested'
- else r.done='Checked medical reserve · no eligible work'
+ else {const plan=rheaPlan(b)
+  if(plan.cloth){delete b.kit.items[plan.cloth];b.store.water--;b.store.kits++;r.done='Prepared one dressing';recalcKit()}
+  else r.done=plan.label
+ }
  fieldLog('Rhea · '+r.done+'.');rheaNote(b,r,r.done)
 }
 function medicalNotesMenu(){
@@ -10643,7 +10651,7 @@ function medicalSupport(){
  }:null])
  if(b.rheaNotes?.length)rows.push(['Medical shift records',medicalNotesMenu])
  const summary='<div class="base-summary"><div><small>Cloth</small><strong>'+cloth.length+'</strong></div><div><small>Dressings</small><strong>'+b.store.kits+'</strong></div><div><small>Water reserve</small><strong>'+optionalWorkReserve(b,'water')+'</strong></div></div>'
- show('rounds','<small>Red Pine · Medical support</small><h2>Clinic berth</h2><div class="base-context"><p>'+rheaStatus(b)+'</p></div>'+summary+'<details class="base-context"><summary>How medical support works</summary><p>Fit the berth at the old clinic, then confirm the invitation with Rhea at Signal Hill before her rendezvous expires. She eats one meal and bottle after the existing residents. When fed and assigned, she uses one donated clean cloth and one spare locker water to make a dressing if fewer than the selected actual target are stored. Respects the current water reserve. Four incomplete breakfasts cause departure. No materials are generated.</p></details>',rows,'',medicalLayout)
+ show('rounds','<small>Red Pine · Medical support</small><h2>Clinic berth</h2><div class="base-context"><p>'+rheaStatus(b)+'</p></div>'+summary+'<p>Current work check · '+safe(rheaPlan(b).label)+'</p><details class="base-context"><summary>How medical support works</summary><p>Fit the berth at the old clinic, then confirm the invitation with Rhea at Signal Hill before her rendezvous expires. She eats one meal and bottle after the existing residents. When fed and assigned, she uses one donated clean cloth and one spare locker water to make a dressing if fewer than the selected actual target are stored. Respects the current water reserve. Four incomplete breakfasts cause departure. No materials are generated.</p></details>',rows,'',medicalLayout)
 }
 function rheaAtHome(){
  const r=g?.free?.rhea;if(!r||r.arrives||dist(g.p,[8,-8])>24)return null
@@ -11160,9 +11168,30 @@ function residentCareBoard(back=communityMenu){
  }
  show('rounds','<small>Red Pine · Actual daily care</small><h2>Resident care board</h2><div class="base-summary"><div><small>Residents needing care</small><strong>'+rows.filter(r=>r.missing).length+'</strong></div><div><small>Shared meals</small><strong>'+b.store.food+' · keep '+optionalWorkReserve(b,'food')+'</strong></div><div><small>Shared bottles</small><strong>'+b.store.water+' · keep '+optionalWorkReserve(b,'water')+'</strong></div></div><p>Actual recorded breakfast and late care, with urgent shortage streaks first. Choose a resident to see their location and available actions. No remote supplies transfer; meet them in person.</p>',buttons)
 }
+ 
+ 
+function specialistReadinessRows(b=g.free){
+ if(!isCountySandbox())return []
+ const f=tableForecast(b),rows=[]
+ for(const key of ['rhea','noel','inez']){
+  const r=b[key],def=specialistOrders[key];if(!r)continue
+  const fed=f.rows.find(q=>q.name===def.name),done=r.day===dayNumber()&&r.done?String(r.done):''
+  const current=key==='rhea'?rheaPlan(b).label:key==='noel'?noelPlan(b):inezPlan(b).label
+  const next=!fed?'Not expected at the next breakfast':!fed.food||!fed.water?'Projected incomplete breakfast · Work would not start':!r.work?'Assigned rest':key==='rhea'?rheaPlan(b,Math.max(0,f.water-f.need)).label:'Breakfast currently covered · Recheck resources and danger after breakfast'
+  rows.push({key,name:def.name,done,arrives:!!r.arrives,assigned:!!r.work,current,next,meal:fed?.food??null,water:fed?.water??null})
+ }
+ return rows
+}
+function specialistReadinessMenu(){
+ if(!isCountySandbox())return communityMenu()
+ const b=g.free,rows=specialistReadinessRows(b),at=nextBreakfast(),buttons=[['Back to community',communityMenu],['Breakfast forecast',tableForecastMenu],['Optional work reserves',workReserveMenu]]
+ const cards=rows.map(r=>'<p><strong>'+safe(r.name)+'</strong> · '+(r.arrives?'Travelling':r.assigned?'Assigned work':'Assigned rest')+'<br>Today: '+safe(r.done||'No recorded work yet')+'<br>Current resource check: '+safe(r.current)+'<br>Next: '+safe(r.next)+(r.meal==null?'':' · '+(r.meal?'Meal':'No meal')+' / '+(r.water?'Bottle':'No bottle'))+'</p>').join('')
+ for(const r of rows)buttons.push(['Open '+r.name+' support',r.key==='rhea'?medicalSupport:r.key==='noel'?mechanicSupport:pantrySupport])
+ show('rounds','<small>Red Pine · Conditional planning</small><h2>Work readiness</h2><p>Next breakfast · Day '+(1+Math.floor(at/1440))+' '+clockLabel(at%1440)+'.</p>'+(cards||'<p>No specialist residents recruited yet.</p>')+'<p>Current checks use only actual shared resources and saved local conditions. The breakfast projection is a snapshot, not a promise. Medical water after the table is accounted for; the pantry and garage are rechecked after breakfast. Late care cannot redo a work shift.</p>',buttons)
+}
 function communityMenu(){
  const b=g.free,l=b.len
- const rows=[['Back to diner',diner],[mapText('contacts'),communityNetworkMenu],...(isCountySandbox()?[['Care board',()=>residentCareBoard(communityMenu)]]:[])]
+ const rows=[['Back to diner',diner],[mapText('contacts'),communityNetworkMenu],...(isCountySandbox()?[['Care board',()=>residentCareBoard(communityMenu)],['Work readiness',specialistReadinessMenu]]:[])]
  const atHome=()=>nearby()===0&&shelterQuiet()
  if(l){
   rows.push([l.work?'Let Len rest':'Assign Len to garden',atHome()?()=>{
