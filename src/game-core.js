@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1820-1'
+const ABSENT_BUILD_ID='1830-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1528,7 +1528,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.82 · HOLD THE DOOR<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.83 · WORD GIVEN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3807,9 +3807,61 @@ function reassureCountyContact(site,rec,b){
  }
  countyContactTalk()
 }
+// Only an actual encounter can create or fulfill a supply promise. The
+// existing rare contact schedule is unchanged; the clock resolves deadlines.
+function countyPromiseDue(site,b,rec){
+ return Math.min(b.minutes+720,Math.max(countyContactWindow(site).last,Number(rec.waitUntil)||0)*1440)
+}
+function countyPromisePending(rec,b){return rec?.promise?.state==='pending'&&Number.isFinite(rec.promise.due)&&rec.promise.due>b.minutes&&!rec.departed&&!rec.recruited}
+function countyPromiseTick(b){
+ if(!isCountySandbox()||g.free!==b)return
+ let changed=false
+ for(const [raw,rec] of Object.entries(b.countyContacts||{})){
+  const site=Number(raw),p=rec?.promise,def=countyContactDefs[site]
+  if(!def||p?.state!=='pending'||!Number.isFinite(p.due))continue
+  if(rec.departed||rec.recruited){p.state='unavailable';p.resolved=b.minutes;fieldLog(def.name+' · Promise closed because they are no longer waiting.');changed=true}
+  else if(b.minutes>=p.due){p.state='missed';p.resolved=p.due;rec.trust=Math.max(-2,(Number(rec.trust)||0)-1);fieldLog(def.name+' · Missed the supply promise.');changed=true}
+ }
+ if(changed)save()
+}
+function countyPromiseOffer(site,rec,b){
+ const a=countyContactNear(),def=countyContactDefs[site]
+ return isCountySandbox()&&g.free===b&&a?.r.site===site&&countyContactRecord(site)===rec&&!rec.helped&&!rec.promise&&g[def.want]<1&&countyPromiseDue(site,b,rec)-b.minutes>=60
+}
+function countyPromiseMake(site,rec,b){
+ if(!countyPromiseOffer(site,rec,b))return countyContactTalk()
+ const d=countyContactDefs[site],due=countyPromiseDue(site,b,rec)
+ rec.promise={state:'pending',want:d.want,due,created:b.minutes};fieldLog('Promised '+d.name+' one '+goods[d.want].toLowerCase()+' before '+clockLabel(due%1440)+'.');save();countyContactTalk()
+}
+function countyPromiseLocal(site,rec,b){
+ return isCountySandbox()&&g.free===b&&countyContactNear()?.r.site===site&&countyContactRecord(site)===rec&&countyPromisePending(rec,b)&&!rec.helped
+}
+function countyPromiseResolve(site,rec,b,fulfill){
+ if(!countyPromiseLocal(site,rec,b))return countyContactTalk()
+ const d=countyContactDefs[site],key=d.want,p=rec.promise
+ if(p.want!==key||fulfill&&g[key]<1)return countyContactTalk()
+ if(fulfill){g[key]--;rec.pack[key]=(rec.pack[key]||0)+1;rec.helped=true;rec.trust=(Number(rec.trust)||0)+2;p.state='kept';fieldLog('Kept the supply promise to '+d.name+'.')}
+ else{p.state='released';fieldLog('Told '+d.name+' in person that the supply promise could not be kept.')}
+ p.resolved=b.minutes;save();countyContactTalk()
+}
+function countyPromiseText(rec){
+ const p=rec?.promise;if(!p)return ''
+ const date='Day '+(1+Math.floor(p.due/1440))+' · '+clockLabel(p.due%1440)
+ return p.state==='pending'?'Pending · due '+date:p.state==='kept'?'Kept':p.state==='missed'?'Missed · trust fell':p.state==='released'?'Released in person':'Closed · contact left'
+}
+function countyPromiseRows(b=g.free){
+ if(!isCountySandbox()||g.free!==b)return []
+ return Object.entries(b.countyContacts||{}).filter(([raw,rec])=>countyContactDefs[Number(raw)]&&rec.promise&&Number.isFinite(rec.promise.due)).map(([raw,rec])=>({site:Number(raw),rec,def:countyContactDefs[Number(raw)]})).sort((a,c)=>Number(c.rec.promise.state==='pending')-Number(a.rec.promise.state==='pending')||a.rec.promise.due-c.rec.promise.due)
+}
+function countyPromisesMenu(){
+ const b=g.free,rows=countyPromiseRows(b),buttons=[['Back to field notes',fieldNotes]]
+ for(const {site,rec,def} of rows)buttons.push([def.name+' · '+countyPromiseText(rec),()=>show('journal','<small>'+countyRooms[site].name+' · Recorded promise</small><h2>'+def.name+'</h2><p>One '+goods[def.want].toLowerCase()+' · '+countyPromiseText(rec)+'</p><p>Only an actual local encounter can fulfill or release the promise. The contact may have moved on.</p>',[['Back to promises',countyPromisesMenu],...(countyPromisePending(rec,b)?[['Mark recorded meeting place',g.free.cellarSession?null:()=>{if(g.free!==b||!countyPromisePending(rec,b))return countyPromisesMenu();markCountyRoom(site);save()}]]:[])] )])
+ show('journal','<small>Field notes · Recorded commitments</small><h2>Supply promises</h2><p>'+rows.filter(r=>countyPromisePending(r.rec,b)).length+' active · No supplies are reserved or transferred automatically.</p>',buttons)
+}
 function countyContactTalk(){
  const a=countyContactNear();if(!a)return play()
  const owner=g,b=g.free,site=a.r.site,def=a.def,rec=countyContactRecord(site,true),d=def.want,reward=def.reward
+ countyPromiseTick(b)
  const current=()=>g===owner&&countyContactNear()?.r.site===site&&countyContactRecord(site)===rec
  const rows=[['Leave',play]]
  if(contactReassuranceReady(site,rec,b))rows.push(['Wait together after the danger · 5 min',()=>reassureCountyContact(site,rec,b)])
@@ -3817,7 +3869,9 @@ function countyContactTalk(){
   if(!current()||rec.dealt||g[d]<1||(rec.pack[reward]||0)<def.amount)return play()
   g[d]--;rec.pack[d]=(rec.pack[d]||0)+1;rec.pack[reward]-=def.amount;g[reward]=(g[reward]||0)+def.amount;rec.dealt=true;rec.trust++;fieldLog('Traded with '+def.name+' at '+a.r.name+'.');save();countyContactTalk()
  }:null])
- if(!rec.helped)rows.push(['Share 1 '+goods[d].toLowerCase()+' without a trade',g[d]>0?()=>{
+ if(countyPromisePending(rec,b))rows.push(['Keep promise · Give 1 '+goods[d].toLowerCase(),g[d]>0?()=>countyPromiseResolve(site,rec,b,true):null],['Tell them you cannot bring it',()=>countyPromiseResolve(site,rec,b,false)])
+ else if(countyPromiseOffer(site,rec,b))rows.push(['Promise to bring 1 '+goods[d].toLowerCase(),()=>countyPromiseMake(site,rec,b)])
+ if(!rec.helped&&!countyPromisePending(rec,b))rows.push(['Share 1 '+goods[d].toLowerCase()+' without a trade',g[d]>0?()=>{
   if(!current()||rec.helped||g[d]<1)return play()
   g[d]--;rec.pack[d]=(rec.pack[d]||0)+1;rec.helped=true;rec.trust++;fieldLog('Shared supplies with '+def.name+' without asking for anything.');save();countyContactTalk()
  }:null])
@@ -3854,7 +3908,7 @@ function countyContactTalk(){
    g.free.inez={arrives:g.free.minutes+120,work:true};rec.recruited=true;rec.departed=true;fieldLog('Inez set out for Red Pine.');save();play()}:null])
  }
  const detail=rec.rumor?'<br><br>“Try '+countyRooms[def.lead].name+'. I cannot promise what is left there.”':''
- show('story','<small>'+a.r.name+' · Passing survivor</small><h2>'+def.name+'</h2><p>'+def.line+(rec.reassured?'<br><br>“'+safe(contactReassuranceLines[site]||'Thank you for waiting.')+'”':'')+detail+'</p><p>Travel pack · '+inventory(rec.pack)+'<br>Trust · '+rec.trust+' · here through day '+Math.max(countyContactWindow(site).last,rec.waitUntil||0)+'</p>',rows)
+ show('story','<small>'+a.r.name+' · Passing survivor</small><h2>'+def.name+'</h2><p>'+def.line+(rec.reassured?'<br><br>“'+safe(contactReassuranceLines[site]||'Thank you for waiting.')+'”':'')+detail+'</p><p>Travel pack · '+inventory(rec.pack)+'<br>Trust · '+rec.trust+' · here through day '+Math.max(countyContactWindow(site).last,rec.waitUntil||0)+(rec.promise?'<br>Promise · '+countyPromiseText(rec):'')+'</p>',rows)
 }
 function countyRoomFocus(p=g?.p){
  if(!p||!isCountySandbox()||g.free.cellarSession)return null
@@ -4731,7 +4785,7 @@ function fieldNotes(){
  if(g.free.bearing!=null||g.pin!=null||g.free.roomBearing!=null||g.free.supplyBearing)buttons.push(['Clear compass',()=>{delete g.free.bearing;clearCountyBearing();clearSupplyBearing();g.pin=null;save();fieldNotes()}])
  for(const t of leads)buttons.push([t.title+' · '+Math.round(dist(g.p,t.target))+' m',()=>show('journal','<small>'+districts[t.i][2]+'</small><h2>'+t.title+'</h2><p>'+t.hint+' The red bag is strapped to a roadside crate.</p>',[
   ['Mark bag on compass',()=>{g.pin=null;clearCountyBearing();clearSupplyBearing();g.free.bearing=t.i;play()}],['Back',fieldNotes]])])
- buttons.push(['Field notebook · '+notebookNotes().length+' notes',()=>notebookMenu()]);if(isCountySandbox())buttons.push(['Shelter register',()=>shelterRegisterMenu(fieldNotes)],['Recovered notices · '+knownCountyNotices().length,countyNoticesMenu])
+ buttons.push(['Field notebook · '+notebookNotes().length+' notes',()=>notebookMenu()]);if(isCountySandbox())buttons.push(['Shelter register',()=>shelterRegisterMenu(fieldNotes)],['Recovered notices · '+knownCountyNotices().length,countyNoticesMenu],['Supply promises · '+countyPromiseRows().filter(q=>countyPromisePending(q.rec,g.free)).length+' active',countyPromisesMenu])
  // Keep navigation above the history even after a long campaign.
  show('journal','<small>Last 100 entries</small><h2>Field notes</h2>'+(leads.length?'<p>Red bags · Select a route for directions.</p>':'')+cacheNotes(),buttons,'<p>'+(g.events.slice().reverse().join('<br><br>')||'No entries yet.')+'</p>')
 }
@@ -6496,7 +6550,7 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
  }
  if(minutes>0&&b.coldReserve)coldStorageStep(b,b.minutes,end)
  if(minutes>0&&b.cellarShelf)cellarShelfStep(b,b.minutes,end)
- b.minutes=end;kitTime(minutes);flashlightStep(b,minutes);if(minutes>0&&b.groundsTask)groundDutyStep(b,end)
+ b.minutes=end;kitTime(minutes);flashlightStep(b,minutes);if(minutes>0&&b.countyContacts)countyPromiseTick(b);if(minutes>0&&b.groundsTask)groundDutyStep(b,end)
  const boots=worn('Feet'),weatherEffort=!resting&&!b.cellarSession&&!firInside(g.p)&&!countyWeatherCovered()&&nearby()<0&&boots?.type==='rubberBoots'&&boots.left>0&&rainfall(b.minutes)>.6?effort*.84:effort
  b.fatigue=fatigueAfter(b.fatigue,minutes,weatherEffort,resting,restRate)
  if(b.len?.arrives&&b.minutes>=b.len.arrives){

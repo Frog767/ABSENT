@@ -1169,3 +1169,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual finite local door reinforcement project with inside access, occupancy and safety checks.
 - [x] Actual observed infected impact consumes extra layer first, then original door pressure.
 - [x] Actual condition-linked visible reinforcement, saved independent state and door report, unchanged traversal.
+
+### 1.83 Word Given
+- [x] Actual rare contact supply promise with real local fulfillment, finite transfer and persistent trust.
+- [x] Actual simulated time resolves missed deadline once; local honest withdrawal or departing contact treated separately.
+- [x] Actual known-only field notes promise record and optional pending room entrance waypoint.

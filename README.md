@@ -1,4 +1,4 @@
-# ABSENT 1.82 · Hold the Door
+# ABSENT 1.83 · Word Given
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1022,3 +1022,8 @@ The existing three specialist residents now have independent selectable work pri
 - From inside a quiet regional room with a clear, shut, intact door, spend one scrap and fuse and 20 game minutes fitting fictional reinforcement plates.
 - Only an existing observed infected attack consumes one of two extra impact layers before original door wear; blind enemies cannot break it and conversion never changes the original walkable gap.
 - Visible reinforcement plates correspond to actual remaining health on both closed and opened door geometry, persisted separately and shown in known refuge records; ordinary doors and prior saves are unchanged.
+
+## 1.83 · Word Given
+- Rare contacts can receive a voluntary promise of one needed supply if you do not carry it, with an actual deadline within their existing visit. Fulfillment requires physical return and real transfer, earns trust, and replaces the ordinary gift.
+- A missed actual deadline diminishes trust once; an honest in-person release does not. Contacts who leave close the promise without unfair punishment.
+- Field notes track only actual recorded promises and allow a pending meeting location to be marked on the existing compass without tracking unknown survivors or moving automatically.

@@ -453,6 +453,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 319 | Actual existing observation-limited infected pounding first consumes two finite door reinforcement layers, then original wear and breach; no free protection or new collision | `src/game-core.js` countyDoorBreach | Native finite damage and old collision/awareness; actual mobile live simulated attack | Original native implementation, 1.82 |
 | 320 | Visible original reinforcement plates disappear with actual remaining layers, follow the opened door geometry and persist independently in known refuge and building records | `src/game-core.js` drawCountyRoom, countyRoomRecord, knownRegionalShelters | Native actual mesh and save, actual mobile replay | Original native implementation, 1.82 |
 
+| 321 | Actual rare local contact supply promise when needed resource is absent, due within existing visit, real later transfer increases trust and substitutes for ordinary gift | `src/game-core.js` countyPromiseOffer, countyPromiseMake, countyPromiseResolve | Native real finite ownership and local/clock checks; actual mobile encounter | Original native implementation, 1.83 |
+| 322 | Actual elapsed simulation resolves missed promise once with trust loss, while honest in-person release or a departing contact closes promise without penalty | `src/game-core.js` countyPromiseTick, countyPromiseResolve | Native actual deadline, one-time trust and independent states; actual mobile | Original native implementation, 1.83 |
+| 323 | Actual known-only recorded field journal promise list offers optional pending meeting-room marker, saved status and no unknown survivor reveal or automatic travel | `src/game-core.js` countyPromiseRows, countyPromisesMenu, fieldNotes | Native actual saved records and marker; actual mobile offline | Original native implementation, 1.83 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
