@@ -1163,7 +1163,7 @@ function ensureNotebook(back){
  show('journal','<small>Field notebook</small><h2>Local field notes</h2><p id="nbLoading">Opening local notebook…</p>',[['Back',fieldNotes]])
  return false
 }
-function show(m,html,buttons=[],after=''){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.64 · RAIN CATCHMENT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.65 · GARDEN TABLE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -5353,18 +5353,20 @@ function waterStation(){
 // Keep individual expiry and ownership in the existing inventory. The
 // shared food shelf is not interchangeable with the non-perishable tins.
 const freshShelf='shared-food'
+const smallMealFoods=['pear','apple','banana','produce'],wholeMealFoods=['roll','fishCooked','stew']
+const shareableFood=type=>smallMealFoods.includes(type)||wholeMealFoods.includes(type)
 function sharedFresh(at=g.free.minutes){
  const k=g.free.kit
  return kitIds(freshShelf).filter(id=>k.items[id].until>at).sort((a,b)=>k.items[a].until-k.items[b].until)
 }
 function freshMeals(at=g.free.minutes){
  const ids=sharedFresh(at),k=g.free.kit
- return ids.filter(id=>['roll','fishCooked','stew'].includes(k.items[id].type)).length+Math.floor(ids.filter(id=>['pear','apple','banana'].includes(k.items[id].type)).length/2)
+ return ids.filter(id=>wholeMealFoods.includes(k.items[id].type)).length+Math.floor(ids.filter(id=>smallMealFoods.includes(k.items[id].type)).length/2)
 }
 function freshMealDescription(at=g.free.minutes){
- const ids=sharedFresh(at),k=g.free.kit,n=ids.filter(id=>['roll','fishCooked','stew'].includes(k.items[id].type)).length,small=ids.filter(id=>['pear','apple','banana'].includes(k.items[id].type)).length
+ const ids=sharedFresh(at),k=g.free.kit,n=ids.filter(id=>wholeMealFoods.includes(k.items[id].type)).length,small=ids.filter(id=>smallMealFoods.includes(k.items[id].type)).length
  const r=typeof ABSENTShiftTools==='object'?ABSENTShiftTools.rationSummary(n,small):{whole:freshMeals(at),half:small%2===1}
- return r.whole+' meals'+(r.half?' + half fruit portion':'')
+ return r.whole+' meals'+(r.half?(ids.some(id=>k.items[id].type==='produce')?' + half fruit/greens portion':' + half fruit portion'):'')
 }
 function nextBreakfast(){
  const b=g.free
@@ -5398,7 +5400,7 @@ function tableForecastMenu(){
  show('rounds','<small>Red Pine · Day '+(1+Math.floor(f.at/1440))+' at '+clockLabel(f.at)+'</small><h2>Breakfast forecast</h2><p>'+f.need+' expected breakfast'+(f.need===1?'':'s')+' · '+f.fresh+' fresh meal'+(f.fresh===1?'':'s')+' still edible at 08:00 · '+f.tins+' tins · '+f.water+' bottles now in the locker.</p><p>'+(f.shortFood||f.shortWater?'Projected shortage · '+f.shortFood+' meal'+(f.shortFood===1?'':'s')+' / '+f.shortWater+' bottle'+(f.shortWater===1?'':'s'):'Current stock covers the expected table.')+'</p>'+(results||'<p>No automatic breakfasts scheduled.</p>')+'<p>Snapshot only: future rain, supply returns, preserving, new donations and withdrawals can change this. Pack supplies are excluded. June’s enabled breakfast always comes first. Resident order is optional; the next day alternates Len first on odd days, Dee first on even days. All resident breakfasts come before their optional jobs.</p>',rows)
 }
 function breakfastFood(){
- const b=g.free,k=b.kit,ids=sharedFresh(),roll=ids.find(id=>['roll','fishCooked','stew'].includes(k.items[id].type)),pears=ids.filter(id=>['pear','apple','banana'].includes(k.items[id].type)).slice(0,2)
+ const b=g.free,k=b.kit,ids=sharedFresh(),roll=ids.find(id=>wholeMealFoods.includes(k.items[id].type)),pears=ids.filter(id=>smallMealFoods.includes(k.items[id].type)).slice(0,2)
  const meal=roll&&(pears.length<2||k.items[roll].until<=k.items[pears[0]].until)?[roll]:pears.length===2?pears:[]
  if(meal.length){
   for(const id of meal)delete k.items[id]
@@ -5419,14 +5421,14 @@ function freshShelfMenu(){
    freshShelfMenu()
   }:null])
  }
- for(const id of kitIds('pack').filter(id=>['pear','apple','banana','roll','fishCooked','stew'].includes(k.items[id].type)&&!expired(k.items[id]))){
+ for(const id of kitIds('pack').filter(id=>shareableFood(k.items[id].type)&&!expired(k.items[id]))){
   const o=k.items[id]
   rows.push(['Share '+patterns[o.type][0].toLowerCase()+' · '+kitHint(o),safe()?()=>{
    if(still(id,'pack')&&!expired(o))kitMove(id,freshShelf)
    freshShelfMenu()
   }:null])
  }
- show('locker','<small>Red Pine · Shared food</small><h2>Fresh shelf</h2><p>Share two fresh small fruits, one bread roll, a cooked fish or a hot pot meal for a resident breakfast. They use fresh food before tins, oldest available meal first. The food keeps its original expiry. A lone pear is not a meal. Water is still needed.</p><p>Fresh meals now · '+freshMeals()+'<br>Still fresh at next 08:00 · '+freshMeals(nextBreakfast())+'</p>',rows)
+ show('locker','<small>Red Pine · Shared food</small><h2>Fresh shelf</h2><p>Share two fresh small portions (fruit or garden greens), one bread roll, a cooked fish or a hot pot meal for a resident breakfast. They use fresh food before tins, oldest available meal first. The food keeps its original expiry. One lone fruit or greens portion is not a meal. Water is still needed.</p><p>Fresh meals now · '+freshMeals()+'<br>Still fresh at next 08:00 · '+freshMeals(nextBreakfast())+'</p>',rows)
 }
 function locker(){
  const s=g.free.store,buttons=[]
@@ -5695,13 +5697,14 @@ function gardenWaterMenu(){
  }:null])
  show('gear','<small>Red Pine · Irrigation</small><h2>Garden water</h2><p>Rain catch: '+(w.bucket?(w.caught||0)+'/2':'Not fitted')+' · Can: '+(can?(can.water||0)+'/2':'Find one at the Orchard')+' · Hose: '+(w.hose?'Fitted':'Not fitted')+'</p><p>Captured rain in this bucket is irrigation only. A hose uses spare shared locker water and always keeps the last bottle. The original tray and bottle watering remain available.</p>',rows)
 }
-function harvestCarry(){
+function harvestCarry(place='pack'){
  const b=g.free,r=b.bed;if(!gardenAccess()||!r?.portions)return kitchen()
  const gloves=gardenGloves(),crop=r.crop,until=Math.min(r.due,b.minutes+720),mins=gloves?5:10
+ if(place===freshShelf&&until<=b.minutes+mins)return kitchen()
  if(gloves)gloves.left--
- r.portions--;b.kit.items['produce'+ ++b.kit.serial]={type:'produce',crop,place:'pack',left:0,until}
+ r.portions--;b.kit.items['produce'+ ++b.kit.serial]={type:'produce',crop,place:place===freshShelf?freshShelf:'pack',left:0,until}
  if(!r.portions)clearBed()
- recalcKit();advanceField(mins);fieldLog('Packed one portion of '+seeds[crop].name.toLowerCase()+(gloves?' with gardening gloves.':'.'));save();kitchen()
+ recalcKit();advanceField(mins);fieldLog((place===freshShelf?'Shared one portion of ':'Packed one portion of ')+seeds[crop].name.toLowerCase()+(gloves?' with gardening gloves.':'.'));save();kitchen()
 }
 function kitchen(){
  const b=g.free,r=b.bed
@@ -5718,14 +5721,14 @@ function kitchen(){
   })
  }else if(r.portions){
   const c=seeds[r.crop]
-  tip='Eat here or put a sealed tin in the shared locker. Unused greens spoil together.'
+  tip='Eat here, harvest directly to the fresh shelf, or put a sealed tin in the shared locker. Two fresh small portions make one breakfast without using scrap. Greens keep their original expiry, capped at twelve hours when harvested.'
   add('Eat fresh · −'+c.meal+' hunger / −12 thirst',g.hunger>=1||g.thirst>=1,()=>{
    if(r!==b.bed||!r.portions)return
    trackIntake(r.crop);g.hunger=Math.max(0,g.hunger-c.meal);g.thirst=Math.max(0,g.thirst-12)
    if(!--r.portions)clearBed()
   })
   add('Seal 1 tin · 2 portions + 1 scrap',r.portions>=2&&g.scrap>=1,()=>preserveCrop())
-  buttons.push(['Harvest to pack · '+(gardenGloves()?5:10)+' min',gardenAccess()?harvestCarry:null])
+  buttons.push(['Harvest to pack · '+(gardenGloves()?5:10)+' min',gardenAccess()?()=>harvestCarry():null],['Harvest to fresh shelf · '+(gardenGloves()?5:10)+' min',gardenAccess()&&r.due>b.minutes+(gardenGloves()?5:10)?()=>harvestCarry(freshShelf):null])
  }else{
   tip=r.due?'Soil is damp. Check the timer in your pack.':'The 18:00 rain waters a dry tray, even without a filter.'
   if(!r.due)add('Water tray · 1 bottle',g.water>=1,()=>wetBed())
@@ -6049,6 +6052,8 @@ function dinerProps(){
  // Display up to three actual shared bread portions on the existing booth
  // table; extra meals stay in the shelf ledger, not duplicated in the world.
  const rolls=kitIds('shared-food').filter(id=>b.kit.items[id]?.type==='roll'&&!expired(b.kit.items[id]))
+ const greens=kitIds(freshShelf).filter(id=>b.kit.items[id]?.type==='produce'&&!expired(b.kit.items[id]))
+ for(let n=0;n<Math.min(3,greens.length);n++)importedProp('lettuce4',-6.48,-7.45+n*.34,1.04,.24,.35*n)
  for(let n=0;n<Math.min(3,rolls.length);n++)foodShipItem('bread',-9.78,-7.38+n*.34,1.04,.18,.25,.13,.22*n)
  if(b.security){
   for(const side of [-.48,.48])box(-9.7+side,-4.68,.19,.09,.09,1.05,0x625240)

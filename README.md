@@ -511,3 +511,7 @@ The community and shared table offer a conditional, read-only next-breakfast for
 ## 0.64 · Rain Catchment
 
 Fit a second rain collector at the Red Pine water station with three carried scrap, one fuse and 45 simulated minutes of construction. Rain during those minutes uses the original two-bottle collector. Once finished, subsequent rain can fill up to three bottles, still limited by the original twelve-use filter and its existing wear. No free water, filter reset or extra storage appears on installation. Len's and Dee's maintenance prioritises cleaning a nearly spent filter at the new three-bottle threshold; default unexpanded saves retain the original two-bottle threshold. A visible second collector and the water-station capacity snapshot reflect the actual saved upgrade.
+
+## 0.65 · Garden Table
+
+Harvest ripe greens directly to Red Pine's fresh shelf, or share greens carried in the pack. Each portion is removed from the actual crop or pack, respects the original crop deadline and twelve-hour carried-food cap, and costs the existing harvesting time and glove wear. Two small fresh portions (greens or fruit, including a mixed pair) make one resident meal without consuming scrap; a single portion is never counted as a full meal. The breakfast forecast uses the same exact portion and expiry rules as real consumption. Remaining greens can be eaten, reclaimed, or preserved under the existing rules. The shelf shows a limited visible representation of the real stored greens.

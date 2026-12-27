@@ -544,3 +544,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.64 Rain Catchment
 - Material- and time-costed second rain collector expands base water production from two to three possible bottles per rain.
 - Unchanged finite filter capacity, preserved wear throughout construction, and resident maintenance threshold matches the collector.
+
+### 0.65 Garden Table
+- Connect existing agriculture to shared resident food without requiring scrap for every meal.
+- Finite timed harvest and real portion/expiry ledger, actual breakfast and forecast parity.
