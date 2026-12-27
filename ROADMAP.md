@@ -1297,3 +1297,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual accessible action cost/shortfall and concise denied feedback.
 - [x] Actual optional dynamic action cost text with original default.
 - [x] Actual shared recovery-rate formula and conditional cap/refill note.
+
+### 2.09 Sound Balance
+- [x] Actual independent rain/wind/shelter ambience level.
+- [x] Actual independent procedural, spatial and UI effects volume, game hearing unchanged.
+- [x] Actual dialogue volume across existing playback paths and persisted device mix.

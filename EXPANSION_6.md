@@ -555,6 +555,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 395 | Actual optional dynamic action cost text on original touch buttons shows current true stamina costs, including existing equipped/loading changes, default minimal and local saved | `src/game-core.js` toggleStaminaCosts, hud | Native setting and actual mobile HUD/reload | Original native implementation, 2.08 |
 | 396 | Actual pack Condition recovery estimate shares the same true stamina recovery formula and cap as live simulation; conditional rest time without advancing the clock | `src/game-core.js` staminaRecoveryRate, staminaReviewText | Native exact tick and mobile Condition panel | Original native implementation, 2.08 |
 
+| 397 | Actual independent ambient audio gain control for wind, roof-dependent rain, cellar draft and finite local stove, no changes to simulated weather or shelter acoustics | `src/game-core.js` soundMix, ambienceBus, updateRainAudio | Native separate mix and actual mobile audio | Original native implementation, 2.09 |
+| 398 | Actual independent procedural/spatial and interface effects level via real audio bus, no change to game AI hearing or master switch | `src/game-core.js` effectsBus, spatialOutput, fx, uiClip | Native level separation and actual mobile audio bus | Original native implementation, 2.09 |
+| 399 | Actual independent original dialogue volume on native/Howler/device fallback, preserved mute/subtitles and device-local saved channel mix | `src/game-core.js` playCast, say, soundMixMenu | Native preference and actual mobile dialogue playback | Original native implementation, 2.09 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

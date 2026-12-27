@@ -1,4 +1,4 @@
-# ABSENT 2.08 · Stamina Budget
+# ABSENT 2.09 · Sound Balance
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1150,3 +1150,8 @@ The existing three specialist residents now have independent selectable work pri
 - Actual action availability now has accessible stamina cost/shortfall labels. Failed stamina actions provide concise exact shortfall feedback without spending resources or changing the original action engine.
 - Optional action cost text on the existing touch buttons shows the real current stamina costs, including the carried load/actual equipped item, while retaining the original minimal default HUD.
 - A pack Condition recovery note uses the same recovery rate as the actual simulation and the real maximum cap, with conditional time-to-refill at rest. No recovery or time passes while reading the note.
+
+## 2.09 · Sound Balance
+- Independent local ambience level controls actual wind, rain, annex draft and finite local stove sounds, retaining the existing shelter acoustic attenuation and simulated weather.
+- Independent effects level controls the actual procedural footstep/impact/noise audio and existing interface clips, separate from game AI hearing and the master mute.
+- Independent dialogue level controls existing native or Howler audio and device speech fallback, preserving separate dialogue/master mute, subtitles and no external audio fetch. Original 100% levels and device-local saved preferences are retained.

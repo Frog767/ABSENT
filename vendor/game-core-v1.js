@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2080-1'
+const ABSENT_BUILD_ID='2090-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1259,18 +1259,48 @@ track.next=ac.currentTime+.04
 }
 }
 }
-function spatialOutput(gain,actor,end){
+ 
+ 
+const mixLevels=[0,35,70,100],soundMix={ambience:100,effects:100,dialogue:100}
+let ambienceBus=null,effectsBus=null
+try{const saved=JSON.parse(localStorage.getItem('absent-sound-mix')||'{}');for(const key of Object.keys(soundMix))if(mixLevels.includes(saved[key]))soundMix[key]=saved[key]}catch{}
+function mixGain(key){return (soundMix[key]??100)/100}
+function audioMixOutput(key){return (key==='ambience'?ambienceBus:effectsBus)||ac?.destination}
+function applySoundMix(){
+if(ambienceBus)ambienceBus.gain.value=mixGain('ambience')
+if(effectsBus)effectsBus.gain.value=mixGain('effects')
+for(const clip of uiClips.values())clip.volume=.24*mixGain('effects')
+if(annexDraft)annexDraft.volume=.12*mixGain('ambience')
+if(porchRain){rainNext=0;if(!mixGain('ambience')){porchRain.volume=0;porchRain.pause()}}
+if(linePlayer)linePlayer.volume=mixGain('dialogue')
+if(voiceHowl?.volume)voiceHowl.volume(mixGain('dialogue'))
+}
+function setSoundMix(key,value){
+if(!Object.hasOwn(soundMix,key)||!mixLevels.includes(value))return false
+soundMix[key]=value;try{localStorage.setItem('absent-sound-mix',JSON.stringify(soundMix))}catch{}applySoundMix();return true
+}
+function soundMixMenu(){
+const rows=[['Back to settings',settings]]
+for(const [key,label] of [['ambience','Ambience'],['effects','Effects'],['dialogue','Dialogue']]){
+rows.push([label+' · '+soundMix[key]+'%',()=>soundMixChannel(key,label)])
+}
+show('settings','<small>Blackwater County · Local audio</small><h2>Sound balance</h2><p>Choose individual levels for rain, wind and shelter ambience; footsteps, impacts and interface effects; or the existing voiced dialogue. The master sound and dialogue mute switches still apply. The mix has no effect on what infected hear, resource use or other survival rules.</p>',rows)
+}
+function soundMixChannel(key,label){
+show('settings','<small>Sound balance · '+safe(label)+'</small><h2>'+safe(label)+' volume</h2><p>Current '+soundMix[key]+'%. The original level is 100%.</p>',[['Back to sound balance',soundMixMenu],...mixLevels.map(n=>[n+'%'+(soundMix[key]===n?' · Selected':''),n===soundMix[key]?null:()=>{setSoundMix(key,n);soundMixChannel(key,label)}])])
+}
+function spatialOutput(gain,actor,end,bus='effects'){
 const stereo=ac.createStereoPanner?.(),tone=ac.createBiquadFilter(),volume=ac.createGain()
 tone.type='lowpass';tone.Q.value=-3
 const channel={actor,owner:g,stereo,tone,volume,end,next:ac.currentTime+.04}
 placeSound(channel,true)
 gain.connect(tone).connect(volume)
-if(stereo)volume.connect(stereo).connect(ac.destination)
-else volume.connect(ac.destination)
+if(stereo)volume.connect(stereo).connect(audioMixOutput(bus))
+else volume.connect(audioMixOutput(bus))
 audible.add(channel)
 }
 function fx(kind,f){
-if(!sound||!ac||!textureNoise)return
+if(!sound||!ac||!textureNoise||!mixGain('effects'))return
 const rustle=kind==='rustle',foot=kind==='tread'
 if(foot&&dist(g.p,f.p)>13)return
 const scuff=foot&&f.id===2&&Math.floor(((f.motion||0)+f.id)/Math.PI)%2===1
@@ -1286,7 +1316,7 @@ gain.gain.exponentialRampToValueAtTime(foot?(f.alert?.195:.107):rustle?(g.quiet?
 gain.gain.exponentialRampToValueAtTime(.001,t+dur)
 src.connect(filter).connect(gain)
 if(f)spatialOutput(gain,f,t+(stone?.22:dur))
-else gain.connect(ac.destination)
+else gain.connect(audioMixOutput('effects'))
 src.start(t,Math.random()*1.8,dur)
 if(stone){
 for(const delay of [.105,.17]){
@@ -1298,11 +1328,11 @@ bounce.start(t+delay,.7+delay,.044)
 }
 }
 }
-function audio(){try{if(!ac){ac=new AudioContext();let n=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;let source=ac.createBufferSource(),filter=ac.createBiquadFilter();filter.frequency.value=900;wind=ac.createGain();wind.gain.value=.04;textureNoise=n;source.buffer=n;source.loop=true;source.connect(filter).connect(wind).connect(ac.destination);source.start()}if(sound)ac.resume();else{ac.suspend();for(const clip of uiClips.values())clip.pause();if(porchRain)porchRain.pause();if(annexDraft)annexDraft.pause()}}catch{}}
+function audio(){try{if(!ac){ac=new AudioContext();ambienceBus=ac.createGain();effectsBus=ac.createGain();ambienceBus.gain.value=mixGain('ambience');effectsBus.gain.value=mixGain('effects');ambienceBus.connect(ac.destination);effectsBus.connect(ac.destination);let n=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;let source=ac.createBufferSource(),filter=ac.createBiquadFilter();filter.frequency.value=900;wind=ac.createGain();wind.gain.value=.04;textureNoise=n;source.buffer=n;source.loop=true;source.connect(filter).connect(wind).connect(ambienceBus);source.start()}if(sound)ac.resume();else{ac.suspend();for(const clip of uiClips.values())clip.pause();if(porchRain)porchRain.pause();if(annexDraft)annexDraft.pause()}}catch{}}
 const uiClips=new Map()
 function uiClip(name,extension='wav'){
-if(!sound||typeof Audio!=='function')return
-try{let clip=uiClips.get(name);if(!clip){clip=new Audio('vendor/'+name+'.'+extension);clip.volume=.24;uiClips.set(name,clip)}clip.currentTime=0;clip.play().catch(()=>{})}catch{}
+if(!sound||!mixGain('effects')||typeof Audio!=='function')return
+try{let clip=uiClips.get(name);if(!clip){clip=new Audio('vendor/'+name+'.'+extension);clip.volume=.24*mixGain('effects');uiClips.set(name,clip)}clip.currentTime=0;clip.play().catch(()=>{})}catch{}
 }
 let porchRain=null,rainNext=0,annexDraft=null,draftNext=0,stoveAudioNext=0,stoveAudioOwner=null
 function countyAcousticProfile(){
@@ -1325,7 +1355,7 @@ const p=countyStovePoint(r),d=dist(g.p,p)
 return d<9?{p,d,site:r.site}:null
 }
 function updateCountyStoveAudio(){
-if(!sound||mode!=='play'||!ac||!textureNoise||ac.state==='suspended')return
+if(!sound||!mixGain('ambience')||mode!=='play'||!ac||!textureNoise||ac.state==='suspended')return
 if(stoveAudioOwner!==g){stoveAudioOwner=g;stoveAudioNext=clock}
 const actor=countyStoveAudioSource();if(!actor||clock<stoveAudioNext)return
 stoveAudioNext=clock+1.05+hash(actor.site,Math.floor(clock))*.8
@@ -1333,21 +1363,21 @@ try{
 const t=ac.currentTime,src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain()
 src.buffer=textureNoise;filter.type='bandpass';filter.Q.value=.85;filter.frequency.value=850
 gain.gain.setValueAtTime(.001,t);gain.gain.linearRampToValueAtTime(.026,t+.09);gain.gain.exponentialRampToValueAtTime(.001,t+.50)
-src.connect(filter).connect(gain);spatialOutput(gain,actor,t+.53);src.start(t,hash(actor.site,Math.floor(t*17))*1.6,.55)
+src.connect(filter).connect(gain);spatialOutput(gain,actor,t+.53,'ambience');src.start(t,hash(actor.site,Math.floor(t*17))*1.6,.55)
 }catch{}
 }
-function updateAnnexAmbience(){if(typeof Audio!=='function')return;const open=sound&&mode==='play'&&!!g?.free?.cellarSession?.annex;if(!open){if(annexDraft&&!annexDraft.paused)annexDraft.pause();return}if(clock<draftNext)return;draftNext=clock+.4;try{if(!annexDraft){annexDraft=new Audio('vendor/annex-draft-loop.wav');annexDraft.loop=true;annexDraft.volume=.12}if(annexDraft.paused&&!annexDraft._pending){annexDraft._pending=true;annexDraft.play().then(()=>{if(!sound||mode!=='play'||!g?.free?.cellarSession?.annex)annexDraft.pause()}).catch(()=>{draftNext=clock+1}).finally(()=>{annexDraft._pending=false})}}catch{}}
+function updateAnnexAmbience(){if(typeof Audio!=='function')return;const open=sound&&mixGain('ambience')>0&&mode==='play'&&!!g?.free?.cellarSession?.annex;if(!open){if(annexDraft&&!annexDraft.paused)annexDraft.pause();return}if(clock<draftNext)return;draftNext=clock+.4;try{if(!annexDraft){annexDraft=new Audio('vendor/annex-draft-loop.wav');annexDraft.loop=true;annexDraft.volume=.12*mixGain('ambience')}if(annexDraft.paused&&!annexDraft._pending){annexDraft._pending=true;annexDraft.play().then(()=>{if(!sound||mode!=='play'||!g?.free?.cellarSession?.annex)annexDraft.pause()}).catch(()=>{draftNext=clock+1}).finally(()=>{annexDraft._pending=false})}}catch{}}
 function updateRainAudio(){
 updateAnnexAmbience()
 if(typeof Audio!=='function')return
 const level=sound&&mode==='play'&&g?.free&&!g.free.cellarSession?Math.max(0,seasonalRain(g.free.minutes)-.36)*countyAcousticProfile().rain:0
-if(!level){if(porchRain&&!porchRain.paused)porchRain.pause();return}
+if(!level||!mixGain('ambience')){if(porchRain&&!porchRain.paused)porchRain.pause();return}
 if(clock<rainNext)return;rainNext=clock+.35
 try{if(!porchRain){porchRain=new Audio('vendor/rain-porch-loop.mp3');porchRain.loop=true}
-const target=Math.min(.20,level*.23),former=porchRain.volume;porchRain.volume=porchRain.paused||!isCountySandbox()?target:Math.min(1,Math.max(0,former+(target-former)*.62));if(porchRain.paused&&!porchRain._pending){porchRain._pending=true;porchRain.play().then(()=>{if(!sound||mode!=='play')porchRain.pause()}).catch(()=>{rainNext=clock+1}).finally(()=>{porchRain._pending=false})}
+const target=Math.min(.20,level*.23)*mixGain('ambience'),former=porchRain.volume;porchRain.volume=porchRain.paused||!isCountySandbox()?target:Math.min(1,Math.max(0,former+(target-former)*.62));if(porchRain.paused&&!porchRain._pending){porchRain._pending=true;porchRain.play().then(()=>{if(!sound||mode!=='play')porchRain.pause()}).catch(()=>{rainNext=clock+1}).finally(()=>{porchRain._pending=false})}
 }catch{}
 }
-function note(f,d=.4,vol=.055){if(!ac||!sound)return;let o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f;o.connect(a).connect(ac.destination);a.gain.setValueAtTime(vol,ac.currentTime);a.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}
+function note(f,d=.4,vol=.055){if(!ac||!sound||!mixGain('effects'))return;let o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f;o.connect(a).connect(audioMixOutput('effects'));a.gain.setValueAtTime(vol,ac.currentTime);a.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}
 const pad=$('stick'),nub=$('nub'),stick={id:null,x:0,y:0}
 function release(e){
 if(e&&e.pointerId!==stick.id)return
@@ -1393,7 +1423,7 @@ if(typeof Audio==='undefined')return say(lines)
 const id=session
 let remaining=lines.slice()
 if(!linePlayer)linePlayer=new Audio()
-const a=linePlayer
+const a=linePlayer;a.volume=mixGain('dialogue')
 function next(){
 if(session!==id)return
 if(!remaining.length){if($('voiceStatus'))$('voiceStatus').textContent='Dialogue on';return}
@@ -1420,7 +1450,7 @@ function dispose(){if(voiceHowl===clip)voiceHowl=null;try{clip?.unload()}catch{}
 function failed(){if(settled||session!==id)return;settled=true;dispose();native()}
 try{
 clip=ABSENTLib.voiceClip(url,{onend:()=>{if(settled||session!==id)return;settled=true;dispose();remaining.shift();next()},onloaderror:failed,onplayerror:failed})
-voiceHowl=clip;clip.play();return
+voiceHowl=clip;clip.volume?.(mixGain('dialogue'));clip.play();return
 }catch{failed();return}
 }
 native()
@@ -1461,7 +1491,7 @@ loadVoices()
 for(const [role,line] of lines){
 let u=new SpeechSynthesisUtterance(line),v=pickVoice(role)
 if(v)u.voice=v
-u.lang=v?.lang||'en-US'
+u.lang=v?.lang||'en-US';u.volume=mixGain('dialogue')
 u.rate=role==='June'?.96:role==='Ellis'?.93:.83
 u.pitch=role==='June'?1.06:role==='Ellis'?.93:.79
 u.onerror=e=>{if(speaking.includes(u)&&!['canceled','interrupted'].includes(e.error)&&$('voiceStatus'))$('voiceStatus').textContent='Speech unavailable · Subtitles'}
@@ -1707,7 +1737,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.08 · STAMINA BUDGET<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.09 · SOUND BALANCE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1792,7 +1822,7 @@ const guide=sections.map(([title,body],i)=>'<details class="settings-guide" '+(i
 show('settings','<small>Blackwater County · Field guide</small><h2>How to play</h2>'+guide,[['Back to settings',settings]],'',{shell:'settings-shell',groups:[{title:'',kind:'settings-start',match:()=>true}]})
 }
 function settings(){
-const rows=[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+(third?boom.toFixed(1)+' m':Math.round(isoScale*100)+'%'),()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Camera indoor focus · '+(indoorFocusOn?'on':'off'),()=>{indoorFocusToggle();settings()}],['Camera cutaway · '+(wideCountyCutaway?'Wide':'Balanced'),toggleCountyCutaway],['Graphics · '+(quality==1?'full':'reduced'),()=>{selectManualGraphics();settings()}],['Adaptive graphics · '+(adaptiveGraphics?'on':'off'),()=>{toggleAdaptiveGraphics();settings()}],['Graphics · Visual comfort',visualComfortMenu],[fxaaLabel(),()=>{toggleFXAA();settings()}],['Readable text · '+(readableUI?'on':'off'),()=>{toggleReadableUI();settings()}],[mapUiLanguage==='es'?'Idioma de Map Room · Español':'Map Room language · English',toggleMapLocale],['Survival HUD · '+(compactHudActive()?'Compact':'Standard'),toggleCompactHUD],['Survival HUD · Action costs '+(showStaminaCosts?'On':'Off'),toggleStaminaCosts],['Touch controls · '+(lowProfileActive()?'Low profile':'Standard'),toggleLowProfile],['Touch controls · Layout and response',touchPreferencesMenu],['Device checks',deviceChecks],['Quick field guide',quickFieldGuide],['Back',()=>g?pack():menu()]]
+const rows=[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Sound balance',soundMixMenu],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+(third?boom.toFixed(1)+' m':Math.round(isoScale*100)+'%'),()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Camera indoor focus · '+(indoorFocusOn?'on':'off'),()=>{indoorFocusToggle();settings()}],['Camera cutaway · '+(wideCountyCutaway?'Wide':'Balanced'),toggleCountyCutaway],['Graphics · '+(quality==1?'full':'reduced'),()=>{selectManualGraphics();settings()}],['Adaptive graphics · '+(adaptiveGraphics?'on':'off'),()=>{toggleAdaptiveGraphics();settings()}],['Graphics · Visual comfort',visualComfortMenu],[fxaaLabel(),()=>{toggleFXAA();settings()}],['Readable text · '+(readableUI?'on':'off'),()=>{toggleReadableUI();settings()}],[mapUiLanguage==='es'?'Idioma de Map Room · Español':'Map Room language · English',toggleMapLocale],['Survival HUD · '+(compactHudActive()?'Compact':'Standard'),toggleCompactHUD],['Survival HUD · Action costs '+(showStaminaCosts?'On':'Off'),toggleStaminaCosts],['Touch controls · '+(lowProfileActive()?'Low profile':'Standard'),toggleLowProfile],['Touch controls · Layout and response',touchPreferencesMenu],['Device checks',deviceChecks],['Quick field guide',quickFieldGuide],['Back',()=>g?pack():menu()]]
 show('settings','<small>Blackwater County · Preferences</small><h2>Controls &amp; settings</h2><p class="settings-lead">Adjust the field interface, graphics, audio and readability. The quick guide is separate.</p>',rows,'',settingsLayout)
 }
 window.addEventListener('pagehide',()=>{if(g&&!g.free&&!g.dead)save()});
