@@ -921,3 +921,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Optional saved carried resource targets, exact real current amount and missing count.
 - [x] Actual known-source lookup in supply ledger for the selected missing resource; no transfer.
 - [x] Compact Pack/ledger entry points, immediate target completion and individual reset, legacy unchanged.
+
+### 1.34 Marked Storage
+- [x] Safe physical custom storage labels with actual optional categories and removal.
+- [x] Small visible category plate on existing real container geometry.
+- [x] Label identity follows actual empty container pack-up/replacement, preserving capacity and contents.
+- [x] Actual named ground menu, journal, supply ledger, packed item hint and offline persistence.

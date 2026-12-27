@@ -1,4 +1,4 @@
-# ABSENT 1.33 · Pack Goals
+# ABSENT 1.34 · Marked Storage
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -813,3 +813,7 @@ Map and Pack now offer a read-only Supply ledger for actual saved supplies: the 
 ## 1.33 · Pack Goals
 
 Set optional minimum carried amounts for the five original resources (tinned meals, clean water, dressings, scrap and fuses) through Pack → More → Pack goals or the Supply ledger. The targets compare against the actual carried counters, not shared locker contents or fresh individual food. A shortfall shows the exact remaining amount and a link to known actual sources filtered by that resource; the target updates as the player takes, eats, drinks or stores supplies. Targets can be turned off individually and are saved locally. Nothing is reserved, collected, discarded or generated automatically, and the existing weight and survival rules remain unchanged.
+
+## 1.34 · Marked Storage
+
+Placed crates and cardboard boxes can be given short personal names and optional muted category labels (food, water, medical, tools or mixed) when you are physically within safe reach. The colored plate is rendered on the actual container; the name also appears in the ground menu, journal and supply ledger. Labels belong to the container's actual identity, so an empty box keeps its name and color when packed up and placed elsewhere. Changing a label does not move or create any supplies, alter capacity, or allow remote storage access. The label can be removed at the actual container and remains saved locally. Legacy survival retains its original storage interface.

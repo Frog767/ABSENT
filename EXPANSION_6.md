@@ -225,6 +225,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 169 | Missing-resource goals link to the actual supply ledger filtered by that resource, displaying true known stock and carried shortfall without remotely collecting anything | `src/game-core.js` packGoalsMenu, supplyLedgerMenu | Native exact existing aggregate and filter; actual mobile known source lookup | Original native implementation, 1.33 |
 | 170 | Compact Pack and ledger entry points, live completion and per-resource reset, with saved offline preferences and unchanged legacy modes | `src/game-core.js` packGoalStatus, fieldPack, packGoalsLayout | Native completion, reset and saved state; actual mobile offline | Original native implementation, 1.33 |
 
+| 171 | Actual safely reachable placed storage can be given a bounded, sanitized personal label, optional category or removal, never remotely | `src/game-core.js` storageLabelMenu, applyStorageLabel, storageLabelAccess | Native physical and remote rejection, safe text; actual mobile label entry | Original native implementation, 1.34 |
+| 172 | Muted category plate renders on the actual existing container's fitted/fallback mesh bounds rather than adding a floating marker | `src/game-core.js` storageTagPlate, storageProp | Native exact extra finite geometry, actual mobile scene | Original native detail on existing credited container assets, 1.34 |
+| 173 | Actual empty container retains its label/category through pack-up and replacement with the same item ID and unchanged finite storage capacity/content | `src/game-core.js` putContainer, takeContainer, kitHint | Native exact identity, nonempty rejection and ownership; actual mobile move | Original native implementation, 1.34 |
+| 174 | Named actual storage appears in the local menu, journal and supply ledger, with optional saved category and offline state; legacy stays unchanged | `src/game-core.js` groundView, cacheNotes, supplyLedgerRows | Native actual named record and saved state; actual mobile ledger/offline | Original native implementation, 1.34 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1330-1'
+const ABSENT_BUILD_ID='1340-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1475,7 +1475,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.33 · PACK GOALS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.34 · MARKED STORAGE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2678,11 +2678,21 @@ function ensureStorageModels(){
  }
  return false
 }
-function storageProp(kind,x,z,y,size){
- if(kind==='storageCrate'&&g?.free&&y<.16&&ensureFifthItems()&&fifthFitted('items','plastic_crate_02',x,z,y,size*.78,size*.62,size*.47,0))return
- if(!ensureStorageModels()){box(x,z,y,size*.7,size*.58,size*.28,kind==='storageCrate'?0x57685f:0x9e7853);return}
+const storageTagColors={food:0xc29964,water:0x76b6c4,medical:0xc07870,tools:0x889b83,mixed:0xb3a0bf}
+function storageTagPlate(x,z,y,w,d,h,tag){
+ if(!Object.hasOwn(storageTagColors,tag))return
+ box(x,z+d*.5+.009,y+h*.46,Math.min(.18,w*.38),.014,Math.min(.075,h*.28),storageTagColors[tag])
+}
+function storageProp(kind,x,z,y,size,tag=null){
+ if(kind==='storageCrate'&&g?.free&&y<.16&&ensureFifthItems()&&fifthFitted('items','plastic_crate_02',x,z,y,size*.78,size*.62,size*.47,0)){storageTagPlate(x,z,y,size*.78,size*.62,size*.47,tag);return}
+ if(!ensureStorageModels()){box(x,z,y,size*.7,size*.58,size*.28,kind==='storageCrate'?0x57685f:0x9e7853);storageTagPlate(x,z,y,size*.7,size*.58,size*.28,tag);return}
  const model=ABSENTStorageModels[kind==='storageCrate'?'plastic_crate_01':'cardboard_box_01'],pts=ABSENTLib.modelVertices(model.v,x,z,y,size,0)
  for(const [i,j,k,c] of model.f)tri(pts[i],pts[j],pts[k],c,.9)
+ if(Object.hasOwn(storageTagColors,tag)){
+  let maxX=-Infinity,minX=Infinity,maxZ=-Infinity,minZ=Infinity,maxY=-Infinity,minY=Infinity
+  for(const q of pts){maxX=Math.max(maxX,q[0]);minX=Math.min(minX,q[0]);maxZ=Math.max(maxZ,q[1]);minZ=Math.min(minZ,q[1]);maxY=Math.max(maxY,q[2]);minY=Math.min(minY,q[2])}
+  if([maxX,minX,maxZ,minZ,maxY,minY].every(Number.isFinite))storageTagPlate((maxX+minX)/2,(maxZ+minZ)/2,minY,maxX-minX,maxZ-minZ,maxY-minY,tag)
+ }
 }
 let gardenRequest=null,gardenRetryAt=0
 function ensureGardenProps(){
@@ -3972,7 +3982,7 @@ function supplyLedgerRows(b=g.free){
  if(b.vehicle?.roadReady)push('vehicle','Sedan · '+districts[vehicleSite(b)][2]+' trunk',b.vehicle.cargo,sedanCargoPlace,vehicleParking(vehicleSite(b)))
  for(const [id,pile] of Object.entries(k.piles||{})){
   if(!pile||!point(pile.p))continue
-  const site=here(pile.p).site,name=pile.kind&&patterns[pile.kind]?patterns[pile.kind][0]:'Ground bundle'
+  const site=here(pile.p).site,name=pile.kind&&patterns[pile.kind]?storageLabelText(pile)||patterns[pile.kind][0]:'Ground bundle'
   push('pile:'+id,(pile.cellar?'Cellar':site>=0?districts[site][2]:'County roadside')+' · '+name,pile.stock,id,pile.cellar?null:pile.p)
  }
  return rows.sort((a,c)=>(a.p?dist(g.p,a.p):Infinity)-(c.p?dist(g.p,c.p):Infinity)||a.label.localeCompare(c.label)||a.id.localeCompare(c.id))
@@ -5111,6 +5121,7 @@ function kitUse(id){
  return true
 }
 function kitHint(o){
+ if(isCountySandbox()&&['storageCrate','storageBox'].includes(o.type)&&storageLabelText(o))return 'Marked: '+storageLabelText(o)
  const p=patterns[o.type]
  if(o.type==='raw')return 'Untreated'
  if(o.type==='cloth')return 'Workbench material'
@@ -5169,15 +5180,34 @@ function storageLoad(id){
  return Object.keys(goods).reduce((sum,key)=>sum+(p.stock[key]||0)*(key==='scrap'?2:1),kitLoad(id))
 }
 function canStore(id,weight){const p=g.free.kit.piles[id];return !p?.kind||storageLoad(id)+weight<=storageCap(p.kind)}
+function storageLabelText(o){return typeof o?.label==='string'?safe(o.label).replace(/\s+/g,' ').trim().slice(0,28):''}
+function storageLabelKind(o){return Object.hasOwn(storageTagColors,o?.labelKind)?o.labelKind:''}
+function storageLabelAccess(id,p=g.free.kit.piles[id]){return !!(isCountySandbox()&&p?.kind&&g.free.kit.piles[id]===p&&pileNear()===id&&shelterQuiet())}
+function applyStorageLabel(id,label,kind,p=g.free.kit.piles[id]){
+ if(!storageLabelAccess(id,p))return false
+ const value=storageLabelText({label})
+ if(value)p.label=value;else delete p.label
+ if(Object.hasOwn(storageTagColors,kind))p.labelKind=kind;else delete p.labelKind
+ save();return true
+}
+function storageLabelMenu(id){
+ const p=g.free.kit.piles[id],owner=g
+ if(!storageLabelAccess(id,p))return groundView()
+ const current=storageLabelKind(p),back=()=>groundView(),set=(kind)=>{if(g!==owner||!storageLabelAccess(id,p))return back();const value=$('storageLabel')?.value||'';if(applyStorageLabel(id,value,kind,p))storageLabelMenu(id);else back()}
+ show('gear','<small>Personal storage · Location label</small><h2>Mark container</h2><p>Give this actual placed container a short name. The optional colored label helps distinguish it in the world and ledger; no contents or capacity change.</p><label>Container name<input id="storageLabel" maxlength="28" aria-label="Container name" value="'+storageLabelText(p)+'" placeholder="e.g. Medical supplies"></label>',[
+  ['Save label',()=>{if(g===owner&&applyStorageLabel(id,$('storageLabel')?.value||'',current,p))back()}],
+  ...Object.entries(storageTagColors).map(([kind,color])=>['<span class="storage-tag-dot" style="background:#'+color.toString(16).padStart(6,'0')+'"></span>'+kind[0].toUpperCase()+kind.slice(1)+(current===kind?' · Selected':''),()=>set(kind)]),
+  ['Remove label',()=>{if(g===owner&&applyStorageLabel(id,'','',p))back()}],['Cancel',back]])
+}
 function putContainer(id){
  const k=g.free.kit,item=k.items[id],near=pileNear(),p=k.piles[near]
  if(!item||item.place!=='pack'||!['storageCrate','storageBox'].includes(item.type)||!shelterQuiet()||p?.kind||storageLoad(near)>storageCap(item.type))return groundView()
- const target=groundPile(),pile=k.piles[target];pile.kind=item.type;pile.containerId=id;delete k.items[id];bundleDrops.delete(target);recalcKit();fieldLog('Placed a '+patterns[item.type][0].toLowerCase()+'.');save();groundView()
+ const target=groundPile(),pile=k.piles[target];pile.kind=item.type;pile.containerId=id;if(isCountySandbox()){if(storageLabelText(item))pile.label=storageLabelText(item);if(storageLabelKind(item))pile.labelKind=storageLabelKind(item)}delete k.items[id];bundleDrops.delete(target);recalcKit();fieldLog('Placed a '+patterns[item.type][0].toLowerCase()+'.');save();groundView()
 }
 function takeContainer(id){
  const k=g.free.kit,p=k.piles[id]
  if(!p?.kind||pileNear()!==id||storageLoad(id)||!shelterQuiet()||!p.containerId||k.items[p.containerId])return groundView()
- k.items[p.containerId]={type:p.kind,place:'pack',left:0};delete k.piles[id];spatialPileDirty=true;bundleDrops.delete(id);recalcKit();save();groundView()
+ k.items[p.containerId]={type:p.kind,place:'pack',left:0,...(isCountySandbox()&&storageLabelText(p)?{label:storageLabelText(p)}:{}),...(isCountySandbox()&&storageLabelKind(p)?{labelKind:storageLabelKind(p)}:{})};delete k.piles[id];spatialPileDirty=true;bundleDrops.delete(id);recalcKit();save();groundView()
 }
 function kitMove(id,place){
  const k=g.free.kit,item=k.items[id],old=item.place
@@ -5201,8 +5231,9 @@ function groundView(){
  for(const kid of kitIds('pack'))if(['storageCrate','storageBox'].includes(g.free.kit.items[kid].type)){
   const o=g.free.kit.items[kid];rows.push(['Place '+patterns[o.type][0].toLowerCase(),!p?.kind&&shelterQuiet()&&storageLoad(id)<=storageCap(o.type)?()=>putContainer(kid):null])
  }
+ if(p?.kind&&isCountySandbox())rows.push(['Mark container',storageLabelAccess(id,p)?()=>storageLabelMenu(id):null])
  if(p?.kind)rows.push(['Pack up empty '+patterns[p.kind][0].toLowerCase(),storageLoad(id)===0&&shelterQuiet()?()=>takeContainer(id):null])
- show('gear','<small>'+loadText()+'</small><h2>'+(p?.kind?patterns[p.kind][0]:'On the ground')+'</h2><p>'+(p?.kind?'Stored '+storageLoad(id)+'/'+storageCap(p.kind)+' load. Empty containers remain placed.':p?'Within reach. Pick up one item at a time.':'Leave a bundle at your feet. Come back to the same spot to collect it.')+'</p>',rows)
+ show('gear','<small>'+loadText()+'</small><h2>'+(p?.kind?(isCountySandbox()&&storageLabelText(p)?storageLabelText(p)+' · ':'')+patterns[p.kind][0]:'On the ground')+'</h2><p>'+(p?.kind?'Stored '+storageLoad(id)+'/'+storageCap(p.kind)+' load. Empty containers remain placed.':p?'Within reach. Pick up one item at a time.':'Leave a bundle at your feet. Come back to the same spot to collect it.')+'</p>',rows)
 }
 function findRows(place,back){
  const k=g.free.kit
@@ -5225,7 +5256,7 @@ function groundModels(){
   let height=0
   if(drop&&drop.owner===g&&frame>=0&&frame<drop.samples.length)height=drop.samples[frame]
   else if(drop)bundleDrops.delete(id)
-  if(k.piles[id].kind){storageProp(k.piles[id].kind,x,z,.13,.62);continue}
+  if(k.piles[id].kind){storageProp(k.piles[id].kind,x,z,.13,.62,isCountySandbox()?storageLabelKind(k.piles[id]):null);continue}
   if(kitIds(id).some(kid=>k.items[kid].type==='fuel')){mechanicProp('metal_jerrycan',x,z,.205+height,.37,0);continue}
   if(kitIds(id).some(kid=>k.items[kid].type==='wateringCan')){gardenProp('watering_can_metal_01',x,z,.205+height,.47,0);continue}
   if(kitIds(id).some(kid=>k.items[kid].type==='rubberBoots')){comfortProp('rubber_boots',x,z,.205+height,.34,0);continue}
@@ -6886,7 +6917,7 @@ function cacheNotes(){
   const names=kitIds(id).map(i=>patterns[k.items[i].type][0])
   if(packed(pile.stock))names.push(inventory(pile.stock))
   const [dx,dz]=pile.p.map((v,i)=>Math.round(v-g.p[i]))
-  rows.push('Bundle · '+(dx?Math.abs(dx)+(dx<0?' m west ':' m east '):'')+(dz?Math.abs(dz)+(dz<0?' m north':' m south'):'')+(!dx&&!dz?'Here':'')+' · '+names.join(', '))
+  rows.push((isCountySandbox()&&storageLabelText(pile)?storageLabelText(pile):'Bundle')+' · '+(dx?Math.abs(dx)+(dx<0?' m west ':' m east '):'')+(dz?Math.abs(dz)+(dz<0?' m north':' m south'):'')+(!dx&&!dz?'Here':'')+' · '+names.join(', '))
  }
  for(const h of firHomes){
   const s=firState(h)
