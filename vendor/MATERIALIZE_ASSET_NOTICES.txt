@@ -1,0 +1,74 @@
+ABSENT — offline Materialize-derived brick relief
+================================================
+This release uses an independently adapted CPU execution of the actual
+upstream Materialize GPU shader algorithm. It does not run or ship the
+official Unity desktop application and is not a substitute texture generator
+unrelated to Materialize.
+
+Original tool: Bounding Box Software Materialize
+https://boundingboxsoftware.com/materialize/
+Upstream GPL-3 source:
+https://github.com/BoundingBoxSoftware/Materialize/tree/366579fb3bee53bee95b659f0506a415a3ac5c7c
+Shader source:
+https://github.com/BoundingBoxSoftware/Materialize/blob/366579fb3bee53bee95b659f0506a415a3ac5c7c/Assets/Shaders/Resources/Blit_Shader.shader
+SHA-256: 44698381f792400a3fc3d33507fb7b53e551d0b1ebc2d8247f5b96f93ce00aad
+GUI processing order:
+https://github.com/BoundingBoxSoftware/Materialize/blob/366579fb3bee53bee95b659f0506a415a3ac5c7c/Assets/Scripts/NormalFromHeightGui.cs
+SHA-256: 8f53789a83532a441357497ef53cc1747d634e792c03e48b3a239cc1b69d9ec0
+Licence: GNU General Public License v3; original COPYING text SHA-256
+3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986.
+
+Standalone build-time source materialize_normal_port.py (GPL-3.0-only)
+faithfully translates Blit_Shader's fragNormal pass 3, fragBlur pass 1, and
+fragCombineNormal pass 4, and the seven-frequency processing in
+NormalFromHeightGui. Settings: height-only input, shape recognition=0,
+angularity=0, wrapped bilinear sampling, default seven frequency weights,
+pre contrast 40, final contrast 5, FlipNormalY=0. NumPy uses floating-point
+arithmetic rather than hardware-specific HLSL half precision; no claim of
+pixel-identical Unity GPU results. The preliminary slope calculation has no
+effect when shape recognition is 0 and is omitted.
+The GPU algorithm produces a 1024x1024 normal map which is vector-averaged
+and renormalized to 64x64 as part of the mobile asset-export workflow.
+
+Input CC0 asset (TextureCan red brick Bricks 0018):
+https://www.texturecan.com/details/187/
+https://www.texturecan.com/terms/
+Official archive:
+https://www.texturecan.com/downloads/bricks_0018/bricks_0018_1k_ez99Zt.zip
+Archive SHA-256: b114a51f558c42b8a6d68d9a38bf332db9ba9e0ad7157779445fe77b51c9e872
+Exact 16-bit height map member: bricks_0018_height_1k.png
+Source height SHA-256: 2f2c9665e72f191582b6991d0d4c89003b03ea5256238be7b18ca72a3dbad990
+Original CC0 base-color atlas provenance: SURFACE_ASSET_NOTICES.txt.
+
+Reproduction (from the standalone authoring source directory, using Python
+3+ with numpy and Pillow; no Unity, Wine, X11, or network in the game runtime):
+  python materialize_normal_port.py --self-test --contrast 40 --final-contrast 5 \
+    --input /path/to/bricks_0018_1k_ez99Zt.zip \
+    --output materialize-brick-normal-64.png --full materialize-brick-normal-1k.png
+  python bake_materialize_relief.py --atlas /path/to/surface-atlas-v1.js \
+    --normal materialize-brick-normal-64.png --output surface-atlas-v2.js
+The second helper is standalone game-specific directional relief baking,
+not a Materialize shader; it consumes the generated normal map and changes
+only the blue brick detail channel of the existing atlas.
+
+Validated:
+323 independent scalar coordinate/normal comparisons with direct shader
+cross/normalize math, fractional repeat-bilinear sampling, seven-frequency
+constant-field invariance, scalar combination; quantized 64² normals max
+unit-length error 0.004128, X/Y standard deviations 0.037428/0.034468,
+minimum Z 0.992157. 3,728/4,096 brick channel pixels changed, with mean
+absolute luminance change 8.714; asphalt, concrete and wood channels
+unchanged byte-for-byte; GPU atlas payload unchanged at 16,384 bytes.
+Full RGB norm map SHA-256: eef2d4f8845246a90d355a262677106e0e311766f47e2d3742aec510e088197b
+64² RGB norm map SHA-256: 11fd26672069c755ff7ce0fea7a14ed97403dce043f4e2ada14d3bcd0d957012
+64² PNG SHA-256: fddea6576eee50688a89854d170fa7af11fac14ab8d81585cbf2a20399d23702
+Input atlas JS SHA-256: f98980420217ca304ad7eba77e2d933689a514e98e6774bb4c673bb1b38a1073
+Updated atlas raw SHA-256: b7feea592b7cc2dec1e3f5a5bda123fdccd06959845a1bfa1686b815a4ef5a3d
+Updated atlas JS SHA-256: 9d7e76c4428cb744ae8474fc6c882c60def6110da03da552be613ddc0e9c89ef
+
+The generator is a standalone GPL-3.0-only tool; corresponding editable
+adapted source, upstream GLSL/HLSL shader and orchestration, and full
+COPYING are supplied separately from the game. Only bitmap output
+derived from CC0 assets is incorporated in the runtime as numerical pixel
+data; none of Materialize's program code or GPL generator is linked or shipped
+as game runtime code. No assertions are made about unrelated source licences.

@@ -121,3 +121,28 @@ export function modelVertices(vertices,x,z,y,size,angle){
   return [x+size*out[0],z+size*out[1],y+size*h];
  });
 }
+
+// Discrete time skips use a priority queue, while sub-minute simulation retains its fast path.
+import TinyQueue from 'tinyqueue';
+import {getMoonIllumination} from 'suncalc';
+import {Story} from 'inkjs';
+import {Engine} from 'json-rules-engine';
+export function fieldCut(times){return new TinyQueue(times.slice()).peek()}
+export function moonAt(day){
+ // Fixed fictional October starting date, no real-world location dependency.
+ const {fraction,phase}=getMoonIllumination(new Date(Date.UTC(2026,9,14+Math.max(0,day-1),23)));
+ return {fraction,phase};
+}
+export function dutyStory(compiled){return new Story(compiled)}
+const perimeterRules=[
+ {conditions:{all:[{fact:'condition',operator:'lessThanInclusive',value:0}]},event:{type:'breached',params:{line:'The perimeter is broken. Repair the post before relying on it.'}},priority:10},
+ {conditions:{all:[{fact:'nearThreat',operator:'equal',value:true}]},event:{type:'threat',params:{line:'Infected activity nearby. Do not rely on the watch; clear the area first.'}},priority:9},
+ {conditions:{all:[{fact:'condition',operator:'lessThanInclusive',value:1},{fact:'condition',operator:'greaterThan',value:0}]},event:{type:'worn',params:{line:'Only one level of perimeter condition remains.'}},priority:8},
+ {conditions:{all:[{fact:'guardReady',operator:'equal',value:false}]},event:{type:'unguarded',params:{line:'No fed resident is assigned to the watch today.'}},priority:7},
+ {conditions:{all:[{fact:'spareScrap',operator:'lessThanInclusive',value:1}]},event:{type:'shortage',params:{line:'There is no spare scrap for a resident repair.'}},priority:5}
+];
+export async function inspectPerimeter(facts){
+ const engine=new Engine(perimeterRules);
+ const {events}=await engine.run(facts);
+ return events.map(e=>e.params.line);
+}

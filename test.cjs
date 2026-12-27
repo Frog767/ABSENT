@@ -2,14 +2,16 @@ const fs=require('fs'),vm=require('vm')
 const src=fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]
 const noop=()=>true, fake=new Proxy({createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]||noop})
 const elements={},data={}
-const ctx={window:{addEventListener:noop},document:{getElementById:id=>elements[id]??={style:{},setPointerCapture:noop,getBoundingClientRect:()=>({left:0,top:0,width:100,height:100}),getContext:()=>fake,value:'Lee',selectedIndex:0}},console,performance,innerWidth:1000,innerHeight:650,devicePixelRatio:1,onblur:null,onkeydown:null,onkeyup:null,onresize:null,requestAnimationFrame:noop,localStorage:{setItem:(k,v)=>data[k]=v,getItem:k=>data[k]}}
+const ctx={setTimeout,clearTimeout,setImmediate,clearImmediate,window:{addEventListener:noop},document:{getElementById:id=>elements[id]??={style:{},setPointerCapture:noop,getBoundingClientRect:()=>({left:0,top:0,width:100,height:100}),getContext:()=>fake,value:'Lee',selectedIndex:0}},console,performance,innerWidth:1000,innerHeight:650,devicePixelRatio:1,onblur:null,onkeydown:null,onkeyup:null,onresize:null,requestAnimationFrame:noop,localStorage:{setItem:(k,v)=>data[k]=v,getItem:k=>data[k]}}
 const spoken=[]
 ctx.SpeechSynthesisUtterance=class{constructor(text){if(!text)throw Error('empty speech');this.text=text}}
 ctx.window.speechSynthesis={getVoices:()=>[{name:'Samantha',lang:'en-US'},{name:'Daniel',lang:'en-US'}],speak:u=>spoken.push(u),cancel:noop}
 vm.createContext(ctx)
-vm.runInContext(fs.readFileSync('vendor/game-libs-v6.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/game-libs-v7.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/field-assets-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/props-v2.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/len-duty-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/bulletin-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/street-art-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/kaytools-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/kaydiner-city-v1.js','utf8'),ctx)
@@ -20,7 +22,7 @@ vm.runInContext(fs.readFileSync('vendor/scan-props-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/ground-compressed-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/makehuman-head-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/modular-men-v1.js','utf8'),ctx)
-vm.runInContext(fs.readFileSync('vendor/surface-atlas-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/surface-atlas-v2.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/ui-assets-v1.js','utf8'),ctx)
 vm.runInContext(src,ctx)
 function run(s){return vm.runInContext(s,ctx)}
@@ -2481,3 +2483,38 @@ run(`{
  for(const d of Object.values(ABSENTKayTools))if(d.v.flat().some(n=>!Number.isFinite(n))||d.f.some(f=>f.slice(0,3).some(i=>i>=d.v.length)))throw Error('kay tools geometry')
 }`)
 console.log('Road and Rain: street prop geometry, KayKit stock assets and zombie idle samples passed')
+
+run(`{
+ const press=prefix=>{
+  const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(prefix))
+  if(!row||!actions[row[1]])throw Error(prefix+' unavailable in '+mode);actions[row[1]]()
+ }
+ create(true);start(true);g.foes=[];g.scrap=3
+ const b=g.free,s=b.store
+ if(b.security)throw Error('legacy/default auto build')
+ securityMenu();press('Build watch post')
+ if(g.scrap!==1||b.security.condition!==3||b.minutes!==462)throw Error('build cost/time')
+ b.len={work:true};s.food=5;s.water=5;s.scrap=3;b.bed={};b.security.condition=2
+ communityMenu();press('Discuss assignments');press('Take the watch');press('Back to community')
+ if(!b.len.guard||b.len.work)throw Error('watch job not persistent')
+ advanceField(18)
+ if(b.security.condition!==3||b.security.guardDay!==1||s.scrap!==2||s.food!==4||s.water!==4||b.bed.crop)throw Error('guard and garden double duty or resource issue')
+ const before=b.security.condition,loss=rainfall(1320)>.70?1:0
+ advanceField(840)
+ if(b.security.lastNight!==1||b.security.condition!==before-loss)throw Error('night check')
+ securityNight();advanceField(0)
+ if(b.security.condition!==before-loss)throw Error('duplicate wear')
+ const guarded=b.security.condition;b.security.condition=3
+ spawn();const far=Math.min(...g.foes.map(f=>dist(f.p,[-8,-8])))
+ if(g.foes.length!==4||far<15)throw Error('watch post spawn distance')
+ b.security.condition=guarded;save();menu();actions[0]();g.foes=[]
+ if(!g.free.len.guard||g.free.security.condition!==guarded||g.free.security.lastNight!==1)throw Error('watch reload')
+ communityMenu();press('Discuss assignments');press('Keep the garden going.');press('Back to community')
+ if(g.free.len.guard||!g.free.len.work)throw Error('role switch')
+ const sec=g.free.security;const expected=Math.max(0,sec.condition-1-(rainfall(2760)>.70?1:0))
+ advanceField(1440)
+ if(sec.lastNight!==2||sec.condition!==expected||g.free.bed.crop!=='cress')throw Error('unguarded night/garden ledger')
+ bulletinMenu();if(!ui.innerHTML.includes('Unverified message')||!ui.innerHTML.includes('Moon illumination'))throw Error('bulletin')
+ menu()
+}`)
+console.log('Night Watch: opt-in project, costs, fed guard, mutually exclusive jobs, nightly wear, spawn boundary and reload passed')

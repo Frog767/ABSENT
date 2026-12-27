@@ -112,6 +112,20 @@ const server=http.createServer((req,res)=>{
   await tap('Resume');await p.waitForTimeout(800);
   assert.equal(await p.evaluate(()=>Object.values(g.free.kit.piles).some(p=>p.stock.food===1)),true);
   console.log('Inventory search and bundle fixture passed');
+  // Optional Red Pine base watch: real touch actions, asynchronous rules and branching Ink.
+  await p.evaluate(()=>{g.p=[-8,-7.1];g.scrap=3;g.foes.forEach(f=>f.hp=0);play()});
+  await tap(/Diner/);await tap(/Perimeter · Unbuilt/);await tap(/Build watch post/);
+  assert.equal(await p.evaluate(()=>g.free.security.condition),3);
+  await tap('Inspect perimeter');await p.getByRole('heading',{name:'Watch report'}).waitFor();
+  await p.getByText(/No fed resident is assigned/).waitFor();
+  await tap('Back');await tap('Discuss watch duty');await tap('Take the watch.');
+  await p.getByRole('heading',{name:'Assignment agreed'}).waitFor();
+  assert.equal(await p.evaluate(()=>g.free.len.guard),true);
+  await tap('Back to community');await tap('Back to diner');await tap('Community noticeboard');
+  await p.getByText(/Moon illumination tonight/).waitFor();
+  await tap('Back to diner');await tap('Step away');
+  console.log('Night Watch project, rule inspection, branching assignment and bulletin passed');
+
   // Real offline story dialogue path, including Howler and stop-on-skip.
   await p.evaluate(()=>menu());await tap('New story');await tap('Start the morning');await tap('Pick up');
   await p.waitForFunction(()=>voiceHowl?.playing()===true,{},{timeout:20000});

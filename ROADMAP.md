@@ -399,3 +399,8 @@ Eleven further approved sources applied in a cohesive art pass, with existing wo
 ## 0.32 · Road and Rain
 
 Eight more source integrations: central sedan and sign, stock-linked resource/tools props, separate calm infected idle adaptation and licensed environmental sound effects, diner stove/pot and street clutter. Preserve interaction and collision logic, original renderer and legacy saves.
+
+
+## 0.33 · Night Watch
+
+Core base security and resident roles at Red Pine: optional watch post with persistent condition, precisely scheduled 22:00 wear, food/water-gated guard assignments and spare-material repairs; guarded fresh arrivals begin farther from the diner without reducing combat or cancelling existing pursuit. Rule-driven inspection, original branching dialogue, daily fictional message board and visual-only moon phase, with compatible older saves. Materialize upstream source adaptation generates enhanced brick relief offline; original GUI not used.

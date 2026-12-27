@@ -4,11 +4,12 @@ import vm from 'node:vm'
 import {fileURLToPath} from 'node:url'
 import {describe,it,expect} from 'vitest'
 import * as fc from 'fast-check'
+import * as idbMock from 'fake-indexeddb'
 
 // Run from a temporary dev dependency folder so nothing is shipped to phones.
 const repo=process.env.ABSENT_REPO||path.dirname(fileURLToPath(import.meta.url))
-const ctx=vm.createContext({})
-vm.runInContext(fs.readFileSync(path.join(repo,'vendor/game-libs-v6.js'),'utf8'),ctx)
+const ctx=vm.createContext({setTimeout,clearTimeout,setImmediate,clearImmediate})
+vm.runInContext(fs.readFileSync(path.join(repo,'vendor/game-libs-v7.js'),'utf8'),ctx)
 const lib=ctx.ABSENTLib
 const oldCheck=(d,survival)=>!!(d&&typeof d.name==='string'&&Number.isInteger(d.hp)&&d.hp>=0&&d.hp<=3&&Array.isArray(d.p)&&d.p.length===2&&d.p.every(Number.isFinite)&&!!d.free===survival&&(!d.free||(Number.isFinite(d.free.minutes)&&d.free.minutes>=0&&typeof d.free==='object'&&!Array.isArray(d.free))))
 describe('Field Tools foundation',()=>{
@@ -58,5 +59,55 @@ describe('Kit and Signal',()=>{
   const items=[{id:'a',name:'Canvas pack',kind:'Back',detail:'Soft canvas'},{id:'b',name:'Claw hammer',kind:'Weapon',detail:'Knocks back'}];
   expect(Array.from(lib.searchItems(items,'canvs pack'))).toEqual(['a']);
   expect(Array.from(lib.searchItems(items,'qzxnosuchthing'))).toEqual([]);
+ })
+})
+
+describe('Night Watch',()=>{
+ it('priority queue matches the existing minimum at time boundaries',()=>{
+  fc.assert(fc.property(fc.array(fc.oneof(fc.integer({min:0,max:150000}),fc.constant(Infinity)),{minLength:1,maxLength:20}),times=>{
+   expect(lib.fieldCut(times)).toBe(Math.min(...times))
+  }),{numRuns:100,seed:3301})
+ })
+ it('moon values remain finite and valid per game day',()=>{
+  for(let d=1;d<100;d++){const m=lib.moonAt(d);expect(m.fraction).toBeGreaterThanOrEqual(0);expect(m.fraction).toBeLessThanOrEqual(1)}
+ })
+ it('perimeter rule engine reports multiple true conditions and excludes safe state',async()=>{
+  expect(Array.from(await lib.inspectPerimeter({condition:0,nearThreat:true,guardReady:false,spareScrap:0}))).toHaveLength(4)
+  expect(Array.from(await lib.inspectPerimeter({condition:3,nearThreat:false,guardReady:true,spareScrap:5}))).toEqual([])
+ })
+ it('original Ink dialogue produces all three authored role choices',()=>{
+  vm.runInContext(fs.readFileSync(path.join(repo,'vendor/len-duty-v1.js'),'utf8')+';globalThis.testDuty=ABSENTDuty',ctx)
+  for(let i=0;i<3;i++){const d=lib.dutyStory(ctx.testDuty);expect(d.ContinueMaximally()).toContain('perimeter');expect(d.currentChoices.length).toBe(3);d.ChooseChoiceIndex(i);expect(d.ContinueMaximally().trim().length).toBeGreaterThan(5)}
+ })
+})
+
+describe('Local backup database regression',()=>{
+ it('migrates a legacy text backup, retains prior valid copy and isolates slots',async()=>{
+  const memory=vm.createContext({...idbMock,indexedDB:new idbMock.IDBFactory(),structuredClone,setTimeout,clearTimeout,setImmediate,clearImmediate})
+  vm.runInContext(fs.readFileSync(path.join(repo,'vendor/game-libs-v7.js'),'utf8'),memory)
+  const l=memory.ABSENTLib,db=await new Promise((ok,fail)=>{
+   const r=memory.indexedDB.open('absent-blackwater-backups',1)
+   r.onupgradeneeded=()=>r.result.createObjectStore('saves')
+   r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error)
+  })
+  const put=(key,value)=>new Promise((ok,fail)=>{const t=db.transaction('saves','readwrite');t.objectStore('saves').put(value,key);t.oncomplete=ok;t.onerror=()=>fail(t.error)})
+  const get=key=>new Promise((ok,fail)=>{const r=db.transaction('saves').objectStore('saves').get(key);r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error)})
+  await put('survival',{current:'legacy-current',previous:'legacy-prior'})
+  await l.backupWrite('survival','legacy-current','legacy-prior')
+  const migrated=await get('survival')
+  expect(Object.prototype.toString.call(migrated.current)).toBe('[object Uint8Array]')
+  expect((await l.backupRead('survival')).previous).toBe('legacy-prior')
+  await l.backupWrite('story','story-checkpoint',null)
+  await l.backupWrite('survival','next-checkpoint',null)
+  expect((await l.backupRead('survival')).current).toBe('next-checkpoint')
+  expect((await l.backupRead('survival')).previous).toBe('legacy-current')
+  expect((await l.backupRead('story')).current).toBe('story-checkpoint')
+  const valid=await get('survival')
+  await put('survival',{current:new Uint8Array(22),previous:valid.previous})
+  const fallback=await l.backupRead('survival')
+  expect(fallback.current).toBeNull();expect(fallback.previous).toBe('legacy-current')
+  await l.backupWrite('survival','after-recovery',null)
+  expect((await l.backupRead('survival')).previous).toBe('legacy-current')
+  db.close()
  })
 })

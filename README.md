@@ -1,4 +1,4 @@
-# ABSENT 0.32 · Road and Rain
+# ABSENT 0.33 · Night Watch
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -295,14 +295,14 @@ Use Node 24+ on Linux. In a separate temporary directory, install dev-only pinne
 
 ### Rebuild the optional library bundle
 
-The committed browser bundle is generated from `vendor/game-libs-entry.mjs`. In a temporary directory install the pinned build inputs with `npm install --save-exact --ignore-scripts --no-audit --no-fund easystarjs@0.4.4 heap@0.2.6 rbush@4.0.1 quickselect@3.0.0 xstate@5.33.5 open-simplex-noise@3.0.0 howler@2.2.4 cannon-es@0.20.0 idb@8.0.4 gl-matrix@3.4.4 zod@4.6.7 seedrandom@3.0.5 fuse.js@7.5.0 fflate@0.8.4 esbuild@0.28.2`, copy the entry file there, and run `node_modules/.bin/esbuild game-libs-entry.mjs --bundle --minify --format=iife --global-name=ABSENTLib --platform=browser --target=es2020 --outfile=game-libs-v6.js`. Copy the result only after checking the notices and regression tests. If changing library versions, use a new bundle filename and update the cache list.
+The committed browser bundle is generated from `vendor/game-libs-entry.mjs`. In a temporary directory install the pinned build inputs with `npm install --save-exact --ignore-scripts --no-audit --no-fund easystarjs@0.4.4 heap@0.2.6 rbush@4.0.1 quickselect@3.0.0 xstate@5.33.5 open-simplex-noise@3.0.0 howler@2.2.4 cannon-es@0.20.0 idb@8.0.4 gl-matrix@3.4.4 zod@4.6.7 seedrandom@3.0.5 fuse.js@7.5.0 fflate@0.8.4 tinyqueue@3.0.0 suncalc@2.1.4 inkjs@2.4.1 json-rules-engine@7.3.1 hash-it@6.0.1 clone@2.1.2 eventemitter2@6.4.9 jsonpath-plus@10.4.0 esbuild@0.28.2`, copy the entry file there, and run `node_modules/.bin/esbuild game-libs-entry.mjs --bundle --minify --format=iife --global-name=ABSENTLib --platform=browser --target=es2020 --outfile=game-libs-v7.js`. Copy the result only after checking the notices and regression tests. If changing library versions, use a new bundle filename and update the cache list.
 
 
 ## 0.29 · Field Tools
 
 The first five resources of the planned seventy-source expansion are used at narrow seams. gl-matrix transforms selected imported meshes; Zod Mini validates backup candidates with the same acceptance rules as 0.28, preserving every saved field; Seedrandom generates the original nine-visitor rotation from a seed recorded on new survival starts. Existing saved rotations, collision and story remain unchanged. Fast-check and Vitest are test-only: 1,200 deterministic generated cases and focused legacy recovery tests, no new runtime test code or network requirement.
 
-For the expanded property tests, in a separate temp directory install `npm install --save-exact --ignore-scripts --no-audit --no-fund fast-check@5.0.1 vitest@5.1.2`, copy `test-foundation.test.mjs` into that folder, then run `ABSENT_REPO=/absolute/path/to/ABSENT node_modules/.bin/vitest run test-foundation.test.mjs` from the temp directory. See [EXPANSION.md](EXPANSION.md) for the seventy-resource implementation ledger.
+For the expanded property tests, in a separate temp directory install `npm install --save-exact --ignore-scripts --no-audit --no-fund fast-check@5.0.1 vitest@5.1.2 fake-indexeddb@6.2.9`, copy `test-foundation.test.mjs` into that folder, then run `ABSENT_REPO=/absolute/path/to/ABSENT node_modules/.bin/vitest run test-foundation.test.mjs` from the temp directory. See [EXPANSION.md](EXPANSION.md) for the seventy-resource implementation ledger.
 
 
 ## 0.30 · Kit and Signal
@@ -326,3 +326,12 @@ Four licensed CC0 source surfaces from ambientCG, CGBookcase, TextureCan and 3DT
 ## 0.32 · Road and Rain
 
 Two central parked cars use a correctly fitted detailed CC0 Quaternius sedan, with far procedural cars and exact original collision retained. A modular-street No Parking sign is a roadside prop. KayKit Resource Bits and RPG Tools add stock-linked cog, folded fabric and hammer appearances, plus a garage workbench wrench. Calm idle infected use a small original Quaternius pack-derived animation curve without affecting movement, combat, AI or existing UAL walk. Individually CC0 Freesound door creak and conditional quiet rain loop are bundled locally and respect the sound setting. [Expansion ledger](EXPANSION.md): 33/70. Additional free KayKit Restaurant and City Builder props include a stove, pot, dumpster and hydrant fitted to existing scenery.
+
+
+## 0.33 · Night Watch
+
+Red Pine can establish a perimeter watch post using two scrap and 30 minutes. Its 0–3 condition wears at 22:00, with an additional level of wear in heavy rain. A fed, hydrated resident assigned to the watch counters a level of wear and can spend spare locker scrap to patch it each morning. A maintained post positions fresh patrols a little farther away from the diner: no infected removed, no immunity, and existing patrols can still enter. Existing saves and the established garden/meal loop remain unaltered until the player builds the post. Inspecting a perimeter evaluates actual condition, nearby patrols, duty state and supplies, and records observations in the journal. Len can use an original three-choice Ink dialogue to take a garden, watch or rest assignment; the saved role controls daily work.
+
+The new community noticeboard shows varied original unconfirmed messages with fictional names (offline Tracery and Faker authoring), and a SunCalc-derived moon phase provides subtle visual-only night variation, keeping the original game clock. TinyQueue schedules discrete events during travel, rest and crafting; no per-frame allocation of the queue. The brick atlas uses an actual faithful offline Materialize shader adaptation, not the original GUI. Source and GPL license remain standalone under tools/materialize; only generated CC0-derived bitmap/notice shipped.
+
+The expanded [100-resource ledger](EXPANSION.md) now includes the 30 additional sources approved on 27 December. 41/100 integrated after this batch, including the actual isolated fake IndexedDB migration/fallback regression.

@@ -1,6 +1,6 @@
-# ABSENT · 70-resource expansion ledger
+# ABSENT · 100-resource expansion ledger
 
-Approved 27 December 2026. Use free licensed versions only. Each row is complete only when there is a meaningful working use (including actual development-time tools), source/licence evidence, relevant tests and a published release. Avoid redundant runtime dependencies, keep save compatibility, mobile budgets, and offline support. The prior four approved additions are already live in 0.27–0.28 and are not counted here.
+First 70 approved 27 December 2026 at 15:10; 30 more approved at 15:36. All 100 are authorized. Use free licensed versions only. Each row is complete only when there is a meaningful working use (including actual development-time tools), source/licence evidence, relevant tests and a published release. Avoid redundant runtime dependencies, keep save compatibility, mobile budgets, and offline support. The prior four approved additions are already live in 0.27–0.28 and are not counted here.
 
 | # | Resource | Intended application | Status |
 |---:|---|---|---|
@@ -29,8 +29,8 @@ Approved 27 December 2026. Use free licensed versions only. Each row is complete
 | 23 | Mistreevous | NPC behavior tree distinct from existing state | Queued |
 | 24 | D3-Delaunay | District distribution or procedural layouts | Queued |
 | 25 | Fuse.js | Inventory search | 0.30: fuzzy carried-equipment search, Apache-2 |
-| 26 | TinyQueue | Prioritised scheduled events | Queued |
-| 27 | SunCalc | Sun, dusk, moon calculation | Queued |
+| 26 | TinyQueue | Prioritised scheduled events | 0.33: priority queue for discrete survival clock advances, ISC |
+| 27 | SunCalc | Sun, dusk, moon calculation | 0.33: fictional world moon phase and subtle night lighting, BSD |
 | 28 | WebGL Noise | Environment shader variation | Queued |
 | 29 | Stats.js | Developer frame performance measurement | Queued |
 | 30 | Spector.js | Developer WebGL diagnostic capture | Queued |
@@ -52,12 +52,12 @@ Approved 27 December 2026. Use free licensed versions only. Each row is complete
 | 46 | TextureCan | Weathered surface material | 0.31: weathered brick surface on Fir St 17, CC0 |
 | 47 | 3DTextures | Additional surface material | 0.31: Wood Planks 012 surface on original floor planks, CC0 |
 | 48 | KayKit Forest Nature | Distant foliage/clutter | 0.31: selected grass and shrub mesh details, free CC0 |
-| 49 | Materialize | Offline texture material authoring | Queued |
+| 49 | Materialize | Offline texture material authoring | 0.33: faithful GPL-3 offline source adaptation generated v2 brick-relief atlas; source alone separate from runtime |
 | 50 | GLSL Film Grain | Optional atmospheric grain, performance-tested | Queued |
-| 51 | InkJS | Persistent branching interactions | Queued |
-| 52 | Tracery | Varied lore and survivor reports | Queued |
-| 53 | JSON Rules Engine | Conditional world events | Queued |
-| 54 | Faker JS | Offline fictional identity data | Queued |
+| 51 | InkJS | Persistent branching interactions | 0.33: original branching Len duty conversation, MIT |
+| 52 | Tracery | Varied lore and survivor reports | 0.33: generated original daily bulletin records, dev-only |
+| 53 | JSON Rules Engine | Conditional world events | 0.33: rule-driven base inspection and saved report, ISC |
+| 54 | Faker JS | Offline fictional identity data | 0.33: fictional bulletin identities generated offline, MIT |
 | 55 | Wave Function Collapse | Procedural map/room patterns | Queued |
 | 56 | Poisson Disk Sampling | Natural scatter | Queued |
 | 57 | Bezier.js | Curved world paths | Queued |
@@ -74,5 +74,35 @@ Approved 27 December 2026. Use free licensed versions only. Each row is complete
 | 68 | SortableJS | Touch inventory interaction | Queued |
 | 69 | GLSL FXAA | Mobile-friendly antialiasing | Queued |
 | 70 | Barlow Condensed | Readable consistent type | 0.30: local Latin 600 UI headings, OFL 1.1 |
+| 71 | Graphology | Persistent faction network | Queued |
+| 72 | @ankhzet/goap | Autonomous NPC planning | Queued |
+| 73 | Simple Statistics | Survival balance simulation | Queued |
+| 74 | Turf.js | Spatial trade and territory operations | Queued |
+| 75 | Polygon Clipping | Irregular base footprints | Queued |
+| 76 | D3 Contour | Flood and hazard contours | Queued |
+| 77 | USGS 3DEP | Public-domain elevation reference | Queued |
+| 78 | NOAA Climate Data | Seasonal weather reference inputs | Queued |
+| 79 | USDA FoodData Central | In-game food nutrition reference | Queued |
+| 80 | Colyseus | Local prototype co-op, no paid hosting | Queued |
+| 81 | GLSLify | Developer-time shader modules | Queued |
+| 82 | Khronos Tone Mapping | Lighting/exposure reference | Queued |
+| 83 | GLSL Fog | Atmospheric distance fog | Queued |
+| 84 | HSLuv | Perceptual environment colour | Queued |
+| 85 | MSDF Atlas Generator | World text and sign atlas | Queued |
+| 86 | Oxipng | Developer PNG optimisation | Queued |
+| 87 | TWGL | Focused WebGL helpers | Queued |
+| 88 | KayKit Dungeon | Basements and tunnels | Queued |
+| 89 | Quaternius Modular Ruins | Broken/abandoned structures | Queued |
+| 90 | Quaternius Modular Sci-Fi | Grounded labs/bunkers free subset | Queued |
+| 91 | Quaternius Ships | Harbour or waterways | Queued |
+| 92 | Quaternius Ultimate Food | Food model variety | Queued |
+| 93 | Quaternius Ultimate Nature | Terrain and foliage details | Queued |
+| 94 | Kenney City Kit Industrial | Warehouse/factory scenery | Queued |
+| 95 | Kenney Train Kit | Rail scenery | Queued |
+| 96 | Kenney Impact Sounds | Original nonmusical foley | Queued |
+| 97 | Web Vitals | Local-only measurements, no telemetry | Queued |
+| 98 | Lighthouse | Developer mobile PWA analysis | Queued |
+| 99 | Pixelmatch | Visual regression assertions | Queued |
+| 100 | Fake IndexedDB | Offline recovery tests | 0.33: legacy record migration, separate slots, corrupt-current fallback tests, Apache-2 dev-only |
 
-0.32: 33/70 integrated; 37 queued. Dev dependencies are not served or cached as runtime resources. Runtime licence notices in vendor/THIRD_PARTY_NOTICES.txt.
+0.33: 41/100 integrated; 59 queued. Dev dependencies are not served or cached as runtime resources. Runtime licence notices in vendor/THIRD_PARTY_NOTICES.txt.
