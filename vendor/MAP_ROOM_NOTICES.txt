@@ -1,0 +1,2 @@
+ABSENT Map Room original integration; no added remote requests or paid components.
+Runtime bundle uses @dagrejs/dagre 3.1.5 (MIT), d3-scale 4.0.3 (ISC), i18next 27.2.17 (MIT), @use-gesture/vanilla 10.3.1 (MIT) and their dependencies. Exact upstream license texts are copied under tools/map-ui/licenses. Polylabel 2.1.0 (ISC) derives explored annex label anchors using original grid cells. uPlot 1.6.32 (MIT) is local developer-only and not service-worker cached. See source, pinned lock and licenses in tools/map-ui.

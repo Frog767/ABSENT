@@ -31,10 +31,10 @@ The list contains 45 pinned software/typography sources and 55 distinct individu
 | 23 | [webgl-lint](https://www.npmjs.com/package/webgl-lint/v/1.11.4) | Detect silent WebGL API errors in a dedicated development playtest. | 1.11.4; MIT | Shortlisted |
 | 24 | [image-size](https://www.npmjs.com/package/image-size/v/2.4.0) | Enforce decoded texture size and asset budget preflight. | 2.4.0; MIT | 0.39: actual runtime PNG dimensions and max-size release audit |
 | 25 | [colorjs.io](https://www.npmjs.com/package/colorjs.io/v/0.7.1) | Perceptual and contrast checks for dark survival menus and weather. | 0.7.1; MIT | 0.46: actual Color.js CSS contrast report for four real notebook and menu pairs |
-| 26 | [polylabel](https://www.npmjs.com/package/polylabel/v/2.1.0) | Place readable county/annex region labels inside boundaries. | 2.1.0; ISC | Shortlisted |
-| 27 | [@dagrejs/dagre](https://www.npmjs.com/package/@dagrejs/dagre/v/3.1.5) | Automatic layout for a spoiler-safe known community contact network. | 3.1.5; MIT | Shortlisted |
-| 28 | [d3-scale](https://www.npmjs.com/package/d3-scale/v/4.0.3) | Scale detailed resource history charts with bounded numeric axes. | 4.0.3; ISC | Shortlisted |
-| 29 | [uplot](https://www.npmjs.com/package/uplot/v/1.6.32) | Local-only developer performance or survival balance time-series plots. | 1.6.32; MIT | Shortlisted |
+| 26 | [polylabel](https://www.npmjs.com/package/polylabel/v/2.1.0) | Place readable county/annex region labels inside boundaries. | 2.1.0; ISC | 0.48: Polylabel generates five original walkable Annex label anchors, revealed only when explored |
+| 27 | [@dagrejs/dagre](https://www.npmjs.com/package/@dagrejs/dagre/v/3.1.5) | Automatic layout for a spoiler-safe known community contact network. | 3.1.5; MIT | 0.48: actual Dagre layout of native known contact graph, tested against discoveries |
+| 28 | [d3-scale](https://www.npmjs.com/package/d3-scale/v/4.0.3) | Scale detailed resource history charts with bounded numeric axes. | 4.0.3; ISC | 0.48: actual D3 scale axes over saved morning locker observations |
+| 29 | [uplot](https://www.npmjs.com/package/uplot/v/1.6.32) | Local-only developer performance or survival balance time-series plots. | 1.6.32; MIT | 0.48: actual local uPlot chart uses seven-day balance report, developer only |
 | 30 | [msgpackr](https://www.npmjs.com/package/msgpackr/v/2.1.6) | Compact serialization proof for localhost co-op snapshots. | 2.1.6; MIT | Shortlisted |
 | 31 | [crc-32](https://www.npmjs.com/package/crc-32/v/1.2.2) | Checksum optional recovery export before restore. | 1.2.2; Apache-2.0 | Shortlisted |
 | 32 | [@noble/hashes](https://www.npmjs.com/package/@noble/hashes/v/2.5.1) | Offline manifest hash verification when WebCrypto is missing. | 2.5.1; MIT | Shortlisted |
@@ -43,10 +43,10 @@ The list contains 45 pinned software/typography sources and 55 distinct individu
 | 35 | [markdown-it](https://www.npmjs.com/package/markdown-it/v/15.2.2) | Render authored field journal pages safely in build tooling. | 15.2.2; MIT | 0.46: actual Markdown-it original field guide and optional personal note rendering |
 | 36 | [dompurify](https://www.npmjs.com/package/dompurify/v/3.5.2) | Sanitize optional player-written field note display. | 3.5.2; (MPL-2.0 OR Apache-2.0) | 0.46: actual DOMPurify sanitization of formatted note output with explicit tag and attribute allowlist |
 | 37 | [lunr](https://www.npmjs.com/package/lunr/v/2.3.9) | Offline search across discovered journal and field guide entries. | 2.3.9; MIT | 0.46: actual local Lunr search across authored guide, discovered history and saved notes |
-| 38 | [i18next](https://www.npmjs.com/package/i18next/v/27.2.17) | Introduce separable translation strings without rewriting simulation. | 27.2.17; MIT | Shortlisted |
+| 38 | [i18next](https://www.npmjs.com/package/i18next/v/27.2.17) | Introduce separable translation strings without rewriting simulation. | 27.2.17; MIT | 0.48: i18next English/Spanish Map Room opt-in, preserving original dialogue |
 | 39 | [focus-trap](https://www.npmjs.com/package/focus-trap/v/8.2.6) | Accessible focus management in newly tested pack/dialog overlays. | 8.2.6; MIT | 0.46: actual focus-trap on text editor with tested mobile focus and cleanup |
 | 40 | [@floating-ui/dom](https://www.npmjs.com/package/@floating-ui/dom/v/1.8.1) | Keep compact touch item-context popovers inside viewport. | 1.8.1; MIT | 0.46: actual Floating UI anchored journal search quick match checked in portrait and landscape |
-| 41 | [@use-gesture/vanilla](https://www.npmjs.com/package/@use-gesture/vanilla/v/10.3.1) | Optional map pinch/pan gesture handling, existing joystick unchanged. | 10.3.1; MIT | Shortlisted |
+| 41 | [@use-gesture/vanilla](https://www.npmjs.com/package/@use-gesture/vanilla/v/10.3.1) | Optional map pinch/pan gesture handling, existing joystick unchanged. | 10.3.1; MIT | 0.48: actual use-gesture mobile pinch/pan/reset on original county map |
 | 42 | [wavefile](https://www.npmjs.com/package/wavefile/v/11.0.0) | Author and validate one seamless nonmusical ambience loop offline. | 11.0.0; MIT | Shortlisted |
 | 43 | [meyda](https://www.npmjs.com/package/meyda/v/5.6.3) | Analyze nonmusical sound-effect spectral and loudness consistency offline. | 5.6.3; MIT | Shortlisted |
 | 44 | [fontkit](https://www.npmjs.com/package/fontkit/v/3.1.1) | Check original world-sign glyph coverage before atlas output. | 3.1.1; MIT | 0.46: actual Fontkit glyph coverage of both shipped Barlow and readable Atkinson fonts |
@@ -108,3 +108,5 @@ The list contains 45 pinned software/typography sources and 55 distinct individu
 | 100 | [Abandoned Greenhouse](https://polyhaven.com/a/abandoned_greenhouse) by Andreas Mischok | Offline sampled bright filtered daylight reference for greenhouse. | CC0, hdri | 0.42: actual source filtered daylight tint on growing tray and lettuce models |
 
 **0.47 release: 85/100 implemented.** 15 remain shortlisted. First three release-audit tools and seven workshop sources have working uses and licence evidence. No money spent.
+
+**0.48 release: 91/100 implemented.** 9 remain shortlisted. Six local map, community and developer tools have working uses and licence evidence. No money spent.

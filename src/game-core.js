@@ -1057,6 +1057,27 @@ function applyReadableUI(){document.body?.classList?.toggle('readable',readableU
 applyReadableUI()
 function toggleReadableUI(){readableUI=!readableUI;try{localStorage.setItem('absent-readable',readableUI?'on':'off')}catch{}applyReadableUI()}
 let notebookTrap=null,notebookFloat=null,notebookLoad=null
+let mapUiCleanup=null,mapUiScript=null,mapUiLanguage='en'
+try{mapUiLanguage=localStorage.getItem('absent-map-language')==='es'?'es':'en'}catch{}
+const mapUiEnglish={mapTools:'Pinch to zoom or drag the county map',reset:'Reset map view',contacts:'Contact network',history:'Resource history',noHistory:'No morning snapshots yet. Enable community routines to record real daily values.',food:'Food',water:'Water',scrap:'Scrap',back:'Back',language:'UI language · English'}
+function mapText(key){return typeof ABSENTMapUI==='object'?ABSENTMapUI.t(key):mapUiEnglish[key]||key}
+function closeMapUI(){if(mapUiCleanup){mapUiCleanup();mapUiCleanup=null}}
+function ensureMapUI(id,ready){
+ const active=()=>$(id)
+ if(typeof ABSENTMapUI==='object'){ABSENTMapUI.setLocale(mapUiLanguage);if(active())ready();return}
+ if(!mapUiScript&&typeof document.createElement==='function'){
+  const script=document.createElement('script');mapUiScript=script;script.src='vendor/map-ui-v1.js'
+  script.onload=()=>{mapUiScript=null;ABSENTMapUI.setLocale(mapUiLanguage);if(active())ready()}
+  script.onerror=()=>{mapUiScript=null;script.remove()}
+  document.head.appendChild(script)
+ }else if(mapUiScript)mapUiScript.addEventListener('load',()=>{if(active())ready()},{once:true})
+}
+function toggleMapLocale(){
+ mapUiLanguage=mapUiLanguage==='es'?'en':'es'
+ try{localStorage.setItem('absent-map-language',mapUiLanguage)}catch{}
+ if(typeof ABSENTMapUI==='object')ABSENTMapUI.setLocale(mapUiLanguage)
+ settings()
+}
 function closeNotebookUI(){
  if(notebookTrap){try{notebookTrap()}catch{}notebookTrap=null}
  if(notebookFloat){try{notebookFloat()}catch{}notebookFloat=null}
@@ -1072,7 +1093,7 @@ function ensureNotebook(back){
  show('journal','<small>Field notebook</small><h2>Local field notes</h2><p id="nbLoading">Opening local notebook…</p>',[['Back',fieldNotes]])
  return false
 }
-function show(m,html,buttons=[],after=''){closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.47 · LOCAL CORE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.48 · MAP ROOM<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1108,7 +1129,7 @@ function talk(k,t,s,b,custom){
  actions.push(()=>{if(!voiceOn)voiceSetting();$('voiceToggle').textContent='Mute';$('voiceStatus').textContent=status();playCast(lines)},()=>{voiceSetting();$('voiceToggle').textContent=voiceOn?'Mute':'Unmute';$('voiceStatus').textContent=status();playCast(lines)})
  playCast(lines)
 }
-function settings(){show('settings','<small>Field guide</small><h2>How to play</h2><p>Drag the left stick to move. In survival tap View to change cameras. Pinch the isometric scene with two fingers to zoom. Use Pack → Inventory for tools, clothing and repairs. Search the garage for a hammer. Use Ground to leave a bundle or collect one. Reopen the Orchard crate for a frame pack. In First aid, clean new wounds or dress them before fever sets in. Swipe to look around or use Q and R to turn. V switches view. Push farther for speed. Release to stop. Choose a dotted route from Map. Use the right buttons to sneak, call out and interact.</p><p>WASD or arrows move across the screen. E interacts, C toggles quiet steps. While sneaking, aim with the camera or stick and tap Throw stone (T). Space calls out and Esc pauses. Shift sprints, F strikes, G shoves, X dodges. Aim a strike or shove with the stick or movement keys. Watch their shoulders. When they plant a foot and lean in, dodge sideways, let go of the stick and strike as they stumble. Sprint for a full escape instead. Z changes shoulder. Use + and − to zoom. Sprinting attracts infected. Search gold crates for supplies. In open survival, stand still while searching. Sneaking takes longer but makes less noise. Move or fight to stop. If caught, break free or retreat. Treat injuries from the pack.</p>',[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+(third?boom.toFixed(1)+' m':Math.round(isoScale*100)+'%'),()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],[fxaaLabel(),()=>{toggleFXAA();settings()}],['Readable text · '+(readableUI?'on':'off'),()=>{toggleReadableUI();settings()}],['Back',()=>g?pack():menu()]])}
+function settings(){show('settings','<small>Field guide</small><h2>How to play</h2><p>Drag the left stick to move. In survival tap View to change cameras. Pinch the isometric scene with two fingers to zoom. Use Pack → Inventory for tools, clothing and repairs. Search the garage for a hammer. Use Ground to leave a bundle or collect one. Reopen the Orchard crate for a frame pack. In First aid, clean new wounds or dress them before fever sets in. Swipe to look around or use Q and R to turn. V switches view. Push farther for speed. Release to stop. Choose a dotted route from Map. Use the right buttons to sneak, call out and interact.</p><p>WASD or arrows move across the screen. E interacts, C toggles quiet steps. While sneaking, aim with the camera or stick and tap Throw stone (T). Space calls out and Esc pauses. Shift sprints, F strikes, G shoves, X dodges. Aim a strike or shove with the stick or movement keys. Watch their shoulders. When they plant a foot and lean in, dodge sideways, let go of the stick and strike as they stumble. Sprint for a full escape instead. Z changes shoulder. Use + and − to zoom. Sprinting attracts infected. Search gold crates for supplies. In open survival, stand still while searching. Sneaking takes longer but makes less noise. Move or fight to stop. If caught, break free or retreat. Treat injuries from the pack.</p>',[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+(third?boom.toFixed(1)+' m':Math.round(isoScale*100)+'%'),()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{quality=quality==1?.65:1;resize();settings()}],[fxaaLabel(),()=>{toggleFXAA();settings()}],['Readable text · '+(readableUI?'on':'off'),()=>{toggleReadableUI();settings()}],[mapUiLanguage==='es'?'Idioma de Map Room · Español':'Map Room language · English',toggleMapLocale],['Back',()=>g?pack():menu()]])}
 window.addEventListener('pagehide',()=>{if(g&&!g.free&&!g.dead)save()});
 function scene(title,body,ids,buttons){
  const lines=ids.map(i=>cast[i])
@@ -1248,7 +1269,7 @@ function hud(){
 }
 function time(){let n=g.free?Math.floor(g.free.minutes):g.night?1112+Math.floor((g.t-g.since)/6):432+Math.floor(g.t/6)+(g.rest?120:0);return clockLabel(n)}
 function clockLabel(minutes){let n=Math.floor(minutes);return String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
-function play(){closeNotebookUI();followDistance=0;prepare();if(g.free?.overhead&&!manualView)third=false
+function play(){closeMapUI();closeNotebookUI();followDistance=0;prepare();if(g.free?.overhead&&!manualView)third=false
  walking=false;g.speed=0;dropCameraTouches();silence();release();pad.hidden=false;mode='play';ui.className='';lastHUD='';path=[];keys={};actions=[pack,sneak,sprint,interact,map,fight,dodge,shove,toss,touchView];save();if(blocked)notice('Local saves unavailable in this browser');hud()}
 function sneak(){g.run=false;g.quiet=!g.quiet}
 // Resolve against the same obstructions as movement. A throw cannot pass
@@ -2828,7 +2849,8 @@ function county(){
  const legend=layer==='terrain'?'Blue · relative low ground; ochre · ridges. Fictional terrain classes, not a flood or safety forecast.':layer==='reach'?'Green · 750 m district reach; amber · overlapping reach. Proximity only, not territory ownership or guaranteed safety. Remote areas '+over.stats.remote+'%.':'Blue marks your position.'
 
  let pins=districts.map(([x,z,n],i)=>'<circle fill="#ffc381" cx="'+(150+x*.06)+'" cy="'+(150+z*.06)+'" r="9"/><text text-anchor="middle" x="'+(150+x*.06)+'" y="'+(154+z*.06)+'">'+(i+1)+'</text>').join('')
- show('county','<small>Blackwater · 5 × 5 km · North up</small><h2>County routes</h2><svg viewBox="0 0 300 300" style="display:block;margin:auto;width:min(100%,31vh);font:bold 11px monospace;background:#213735"><defs><pattern id="roads" width="15.36" height="15.36" patternUnits="userSpaceOnUse" x="150" y="150"><path d="M0 15.36V0H15.36" fill="none" stroke="#59716a"/></pattern></defs><rect width="300" height="300" fill="url(#roads)"/>'+overlay+pins+'<circle cx="'+(150+g.p[0]*.06)+'" cy="'+(150+g.p[1]*.06)+'" r="5" fill="#64faff" stroke="black"/></svg><p>'+legend+' Travel advances the clock and increases thirst. Find the amber supply crate at each stop.</p>',[['Back',play],['Four Corners',()=>travel(0)],...(g.free?[[layer==='routes'?'Map layer · Routes':layer==='terrain'?'Map layer · Terrain':'Map layer · District reach',()=>{g.free.mapLayer=layer==='routes'?'terrain':layer==='terrain'?'reach':'routes';save();county()}]]:[]),...districts.map(([x,z,n],i)=>[(i+1)+' · '+n+' · '+(dist(g.p,[x,z])/1000).toFixed(2)+' km'+(g.found[here([x,z]).key]?' ✓':'')+(g.free&&layer==='terrain'?' · '+over.sites[i].terrain:g.free&&layer==='reach'?' · '+over.sites[i].nearbyDistricts.length+' nearby':''),()=>travel(i)])])
+ show('county','<small>Blackwater · 5 × 5 km · North up</small><h2>County routes</h2><svg id="countyInteractive" viewBox="0 0 300 300" style="display:block;margin:auto;width:min(100%,31vh);font:bold 11px monospace;background:#213735"><defs><pattern id="roads" width="15.36" height="15.36" patternUnits="userSpaceOnUse" x="150" y="150"><path d="M0 15.36V0H15.36" fill="none" stroke="#59716a"/></pattern></defs><rect width="300" height="300" fill="url(#roads)"/>'+overlay+pins+'<circle cx="'+(150+g.p[0]*.06)+'" cy="'+(150+g.p[1]*.06)+'" r="5" fill="#64faff" stroke="black"/></svg><p>'+legend+' Travel advances the clock and increases thirst. Find the amber supply crate at each stop.</p><p id="countyMapTools" hidden></p><button id="countyReset" type="button" hidden>Reset map view</button>',[['Back',play],['Four Corners',()=>travel(0)],...(g.free?[[layer==='routes'?'Map layer · Routes':layer==='terrain'?'Map layer · Terrain':'Map layer · District reach',()=>{g.free.mapLayer=layer==='routes'?'terrain':layer==='terrain'?'reach':'routes';save();county()}]]:[]),...districts.map(([x,z,n],i)=>[(i+1)+' · '+n+' · '+(dist(g.p,[x,z])/1000).toFixed(2)+' km'+(g.found[here([x,z]).key]?' ✓':'')+(g.free&&layer==='terrain'?' · '+over.sites[i].terrain:g.free&&layer==='reach'?' · '+over.sites[i].nearbyDistricts.length+' nearby':''),()=>travel(i)])])
+ ensureMapUI('countyInteractive',()=>{const svg=$('countyInteractive'),reset=$('countyReset'),note=$('countyMapTools');if(!svg||!reset||!note)return;reset.hidden=false;note.hidden=false;reset.textContent=mapText('reset');note.textContent=mapText('mapTools');closeMapUI();mapUiCleanup=ABSENTMapUI.attachGesture(svg,reset)})
 }
 function underPressure(){
  return g.cool||g.evade||g.foes.some(f=>f.hp&&dist(f.p,g.p)<12&&(f.wind||f.charge||f.visiblePlayer||f.alert&&sight(f.p,g.p)))
@@ -4020,6 +4042,7 @@ function advanceField(minutes,effort=1,resting=false){
    shareBreakfast()
    residentMorning()
    morningRound()
+   recordResourceHistory()
   }
   if(cut===nextNight)securityNight()
  }
@@ -4251,6 +4274,7 @@ function annexMap(b,at){
  const d=ABSENTAnnex,u=ABSENTAnnexUtil,seen=new Set(b.annexSeen||[]),zoneColors=['#576b60','#476c75','#837052','#786861','#666c69']
  let svg='<svg viewBox="0 0 '+d.width+' '+d.height+'" aria-label="Explored annex map" style="display:block;width:100%;height:min(32vh,220px);background:#172427">'
  for(const i of seen){if(d.layout[Math.floor(i/d.width)]?.[i%d.width]==='#')continue;const zone=u.district(i);svg+='<rect x="'+(i%d.width)+'" y="'+Math.floor(i/d.width)+'" width="1" height="1" fill="'+(zoneColors[zone?.id]||'#475951')+'" stroke="#102022" stroke-width=".035"/>'}
+ if(typeof ABSENTAnnexLabels!=='undefined')for(const label of ABSENTAnnexLabels)if(seen.has(label.cell))svg+='<text x="'+label.x+'" y="'+label.y+'" text-anchor="middle" font-size=".25" fill="#fff2d8" paint-order="stroke" stroke="#172427" stroke-width=".06">'+safe(label.name)+'</text>'
  const target=d.scatter.find(c=>c.id===b.annexGuide)
  const routes=typeof ABSENTAnnexGuideRoutes!=='undefined'?ABSENTAnnexGuideRoutes.routes:ABSENTAnnexNav.routes
  const path=target&&!b.annexFound?.[target.id]&&routes[at]?.[ABSENTAnnexNav.cacheIds.indexOf(target.id)]
@@ -5981,18 +6005,41 @@ function residentMorning(){
  }
  if(l.done)fieldLog('Len · '+l.done+'.')
 }
+function contactFacts(b){return {deals:g.deals,helped:!!b.helped,trip:!!b.trip,len:b.len?(b.len.arrives?'arriving':'home'):null,lenLeft:!!b.lenLeft}}
+function contactLayout(graph){
+ const layout=ABSENTMapUI.graphLayout(graph)
+ const lines=layout.edges.map(e=>'<polyline points="'+e.points.map(p=>p.x+','+p.y).join(' ')+'" fill="none" stroke="#9aada2" stroke-width="1.4"/>').join('')
+ const nodes=layout.nodes.map(n=>'<rect x="'+(n.x-44)+'" y="'+(n.y-16)+'" width="88" height="32" rx="4" fill="'+(n.kind==='resident'?'#375c52':'#3b4648')+'" stroke="#a6c8b6"/><text x="'+n.x+'" y="'+(n.y+4)+'" text-anchor="middle" font-size="12" fill="#f6e6cd">'+safe(n.label)+'</text>').join('')
+ return '<svg aria-label="Known contacts graph" viewBox="0 0 '+layout.width+' '+layout.height+'" style="display:block;width:100%;max-height:45vh">'+lines+nodes+'</svg>'
+}
 function communityNetworkMenu(){
  const b=g.free
- if(typeof ABSENTCommunity!=='object')return show('rounds','<small>Red Pine · Community</small><h2>Contact network</h2><p>Contact records are temporarily unavailable.</p>',[['Back',communityMenu]])
- const n=ABSENTCommunity.networkSummary({deals:g.deals,helped:!!b.helped,trip:!!b.trip,
-  len:b.len?(b.len.arrives?'arriving':'home'):null,lenLeft:!!b.lenLeft})
- const lines=n.contacts.map(c=>safe(c.label)+' · '+safe(c.status)+
-  (c.ties.length?'<br>'+c.ties.map(t=>safe(t.kind)+': '+safe(t.label)).join('<br>'):''))
- show('rounds','<small>Red Pine · Known contacts</small><h2>Contact network</h2><p>Home · '+n.residents.map(safe).join(', ')+'</p><p>June · '+safe(n.june)+(n.joined?' · Shared supplies':'')+'</p><p>'+(lines.length?lines.join('<br><br>'):'No other completed deals yet.')+'</p><p>Only confirmed deals and actual residents are shown. Old contacts are not a guarantee of safety or current availability.</p>',[['Back to community',communityMenu]])
+ if(typeof ABSENTCommunity!=='object')return show('rounds','<small>Red Pine · Community</small><h2>'+mapText('contacts')+'</h2><p>Contact records are temporarily unavailable.</p>',[['Back',communityMenu]])
+ const facts=contactFacts(b),n=ABSENTCommunity.networkSummary(facts)
+ const lines=n.contacts.map(c=>safe(c.label)+' · '+safe(c.status)+(c.ties.length?'<br>'+c.ties.map(t=>safe(t.kind)+': '+safe(t.label)).join('<br>'):''))
+ show('rounds','<small>Red Pine · Known contacts</small><h2 id="contactMapHeading">'+mapText('contacts')+'</h2><div id="contactMap"></div><p>Home · '+n.residents.map(safe).join(', ')+'</p><p>June · '+safe(n.june)+(n.joined?' · Shared supplies':'')+'</p><p>'+(lines.length?lines.join('<br><br>'):'No other completed deals yet.')+'</p><p>Only confirmed deals and actual residents are shown. Old contacts are not a guarantee of safety or current availability.</p>',[['Back to community',communityMenu]])
+ ensureMapUI('contactMap',()=>{if(g.free===b){$('contactMapHeading').textContent=mapText('contacts');$('contactMap').innerHTML=contactLayout(ABSENTCommunity.communityNetwork(facts))}})
+}
+function resourceHistoryRows(b){
+ return (Array.isArray(b.resourceHistory)?b.resourceHistory:[]).filter(r=>r&&Number.isInteger(r.day)&&r.day>=1&&['food','water','scrap'].every(k=>Number.isFinite(r[k])&&r[k]>=0)).slice(-14)
+}
+function recordResourceHistory(){
+ const b=g.free,day=dayNumber(),last=resourceHistoryRows(b).filter(r=>r.day<day)
+ const n=k=>Math.max(0,Number(b.store?.[k])||0)
+ b.resourceHistory=[...last,{day,food:n('food'),water:n('water'),scrap:n('scrap')}].slice(-14)
+}
+function resourceHistoryMenu(){
+ const b=g.free,rows=resourceHistoryRows(b)
+ show('rounds','<small>Red Pine · Locker at 08:00</small><h2 id="resourceHistoryHeading">'+mapText('history')+'</h2><div id="resourceHistoryChart"></div><p id="resourceHistoryNote">'+(rows.length?'Actual locker stock after morning work. Pack contents excluded. Up to 14 recorded mornings.':mapText('noHistory'))+'</p>'+rows.map(r=>'<p>Day '+r.day+' · '+r.food+' food · '+r.water+' water · '+r.scrap+' scrap</p>').join(''),[['Back to community',communityMenu]])
+ ensureMapUI('resourceHistoryChart',()=>{if(g.free!==b)return;$('resourceHistoryHeading').textContent=mapText('history');const chart=ABSENTMapUI.historyLines(rows);if(!chart){$('resourceHistoryNote').textContent=mapText('noHistory');return}
+ const colors={food:'#b7de8e',water:'#8bd8ed',scrap:'#ffce94'},ticks=chart.ticks.map(q=>'<path d="M30 '+q.y+'H280" stroke="#506462"/><text x="25" y="'+(q.y+3)+'" text-anchor="end" font-size="9" fill="#eee">'+q.value+'</text>').join('')
+ const series=chart.lines.map(l=>'<polyline points="'+l.points.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+colors[l.key]+'" stroke-width="2"/>'+l.points.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.6" fill="'+colors[l.key]+'"/>').join('')).join('')
+ $('resourceHistoryChart').innerHTML='<svg viewBox="0 0 300 160" aria-label="Actual morning locker history" style="display:block;width:100%">'+ticks+series+chart.days.filter((d,i)=>i===0||i===chart.days.length-1).map(d=>'<text x="'+d.x+'" y="150" text-anchor="middle" font-size="9" fill="#eee">D'+d.day+'</text>').join('')+'</svg><p>'+Object.entries(colors).map(([k,c])=>'<span style="color:'+c+'">'+mapText(k)+'</span>').join(' · ')+'</p>'
+ })
 }
 function communityMenu(){
  const b=g.free,l=b.len
- const rows=[['Back to diner',diner],['Contact network',communityNetworkMenu]]
+ const rows=[['Back to diner',diner],[mapText('contacts'),communityNetworkMenu]]
  const atHome=()=>nearby()===0&&shelterQuiet()
  if(l){
   rows.push([l.work?'Let Len rest':'Assign Len to garden',atHome()?()=>{
@@ -6017,6 +6064,7 @@ function communityMenu(){
    save();communityMenu()
   }:null])
  }
+ rows.push([mapText('history'),resourceHistoryMenu])
  show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2><p>'+runStatus(b)+'<br>'+rationStatus(b)+'</p><p>'+residentStatus(b)+(l?'<br>Assignment · '+(l.auto?'Self-directed':l.guard?'Perimeter watch':l.work?'Garden':'Rest')+'<br>One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using a spare bottle, or seal two ripe portions using spare scrap. One job per day; retains the last water and scrap. Self-directed work is optional: Len chooses among watch, garden and rest, prioritising a damaged perimeter or ripe food. It spends no extra breakfast; disabling it restores his manual assignment. Four incomplete breakfasts in a row cause him to leave, with a warning after the third.':'<br>Help Len at Coldwater, then offer him a spare bed.')+'</p><p>Locker · '+inventory(b.store)+'<br>Fresh meals at next 08:00 · '+freshMeals(nextBreakfast())+'</p>',rows)
 }
 function disperse(x,z){

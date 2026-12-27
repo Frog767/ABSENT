@@ -1,0 +1,2 @@
+// Derived from original annex floor cells with Polylabel; visible only when explored.
+const ABSENTAnnexLabels=Object.freeze([{"id":0,"name":"West Stores","x":3,"y":2.5,"cell":29,"distance":1.5,"area":12},{"id":1,"name":"Pump Controls","x":9.5,"y":2.5,"cell":35,"distance":1.5,"area":15},{"id":2,"name":"South Lockers","x":3,"y":8.5,"cell":107,"distance":1.5,"area":12},{"id":3,"name":"Workshop","x":10,"y":8.5,"cell":114,"distance":1.5,"area":12},{"id":4,"name":"Service Corridor","x":6,"y":5.5,"cell":71,"distance":0.5,"area":6}]);

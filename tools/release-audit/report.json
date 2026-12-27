@@ -1,6 +1,6 @@
 {
-  "version": "0.47.0",
-  "cache": "0470",
+  "version": "0.48.0",
+  "cache": "0480",
   "images": [
     {
       "file": "app-180.png",
@@ -54,6 +54,7 @@
     "vendor/wildlife-client-v1.js": 5529,
     "vendor/props-v2.js": 13878,
     "vendor/annex-layout-v1.js": 6537,
+    "vendor/annex-labels-v1.js": 534,
     "vendor/workshop-rules-v1.js": 438,
     "vendor/hdri-samples-v1.js": 267,
     "vendor/pile-index-v1.js": 4236,
@@ -92,7 +93,8 @@
     "vendor/render-polish-v1.js": 6263,
     "vendor/atmosphere-v1.js": 34926,
     "vendor/map-overlays-v1.js": 13470,
-    "vendor/game-core-v1.js": 355987,
+    "vendor/game-core-v1.js": 361634,
+    "vendor/map-ui-v1.js": 163270,
     "vendor/notebook-v1.js": 208708,
     "vendor/garage-props-v1.js": 336624,
     "vendor/comfort-props-v1.js": 243290,

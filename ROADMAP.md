@@ -464,3 +464,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.47 architecture and optional direction
 - Canonical native source + cacheable emitted core, ordered deferred scripts, local source map and actual offline dependency checks.
 - Optional objective board records real milestones without rewards or mandatory progression. Typed authored content, checked UI and scoped coverage support future changes.
+
+### 0.48 Map Room
+- Spoiler-safe annex labels and confirmed-contact graph; optional county map pinch, zoom reset and drag.
+- Bounded real morning locker history and partial opt-in Spanish Map Room UI.
+- Local developer balance charts consume actual test observations, not simulated telemetry.
