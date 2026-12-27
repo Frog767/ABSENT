@@ -409,3 +409,8 @@ Core base security and resident roles at Red Pine: optional watch post with pers
 ## 0.34 · Living County
 
 Optional renewable fishing and cooking integrate the existing load, expiry, safe access, travel and resident breakfast mechanics. New lettuce uses the same proven garden clock and shows actual growth meshes. Skittish moving wildlife reacts to player noise; observation and fleeing persist on the current day. Further CC0 house, barn, urban, consumable, boat and particle details plus two original licensed impact sounds. Original procedural placement and saved collision geometry remain intact.
+
+
+## 0.35 · Below the Surface
+
+Ten additional integrations: a finite, accessible, separate walkable cellar under Fir Street with layered ground items and the surface-patrol return ledger; actual industrial warehouse and rail pieces; official offline public world-input datasets for consumption tracking, weather and relief; crisp MSDF-derived signs, lossless icon reductions and actual rendered visual regression checks. Existing save data, collision footprints and hunting/fishing/garden loops remain intact.

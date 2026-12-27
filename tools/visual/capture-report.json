@@ -1,0 +1,15 @@
+{
+  "mode": "play",
+  "glError": 0,
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "canvas": [
+    390,
+    844
+  ],
+  "position": [
+    -8,
+    -7.1
+  ],
+  "clock": 0,
+  "indexSHA256": "05917b8d92e59dc7833bcaac87da72e631c79aac8522636813a24416c7500ab8"
+}

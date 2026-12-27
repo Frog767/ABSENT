@@ -1,0 +1,82 @@
+Kenney City Kit Industrial 2.0 — CC0 1.0 Universal.
+Creator Kenney (https://kenney.nl/).
+Official asset page: https://kenney.nl/assets/city-kit-industrial
+Creator's CC0 publication: https://opengameart.org/content/city-kit-industrial (uploader Kenney, CC0).
+Exact public archive: https://opengameart.org/sites/default/files/kenney_city-kit-industrial_2.0.zip
+Archive SHA-256 5b381164e5760f3830a2dbee43b972deee38b2a695d091b56e238ab2910c96d2.
+Selected: Models/GLB format/building-s.glb SHA-256 065fbcbeb5e79ab21d8cd71b69b925a41d842e6f61296078619e6682d4487a82
+Color atlas: Models/GLB format/Textures/colormap.png SHA-256 950f4f891ebd05a2affac810e6eeb0fea1511bc39039b65a3cbf2e17d17bc6a2
+Archive License.txt SHA-256 60a8c5c31191256ec9779dc18745dea6d69c46f4b29703459ce064c1765a59ea
+
+Kenney Train Kit 1.1 — CC0 1.0 Universal.
+Creator Kenney (https://kenney.nl/), additional credits: Guus Vermeulen, Tony Schaer.
+Official asset page: https://kenney.nl/assets/train-kit
+Creator's CC0 publication: https://opengameart.org/content/train-kit (uploader Kenney, CC0).
+Exact public archive: https://opengameart.org/sites/default/files/kenney_train-kit_0.zip
+Archive SHA-256 cf50d77e8cbacbf38dd50826d4bce5392db8e4f67373d3c4e583b0ed0e474475.
+Selected: Models/GLB format/railroad-damaged-straight.glb SHA-256 da9f7d69c1c3902c2fa5058c2e2b9ebc67018b2852df99499c726d73c87f604a
+Color atlas: Models/GLB format/Textures/colormap.png SHA-256 e264660f3fc9ecbd642bdb7fb7b7dc10755a061560a66651baf48274c729af09
+Archive License.txt SHA-256 8ad3a0453dc1416d54e9af692dafe875a24069d577fe64edb193d3c8d868881a
+
+Source CC0 licence: https://creativecommons.org/publicdomain/zero/1.0/
+Derivatives: source GLB node transforms flattened, source atlas sampled per triangle UV centroid in sRGB, position weld/quantized using glTF Transform; mesh simplification by color group using Meshoptimizer. Native v/f meshes validated with Khronos glTF Validator and derived geometry reconstruction. Warehouse fitted to pre-existing solid volume; shallow railroad segment decorative only. No runtime texture, decoder, extra downloads, or collision edits. See INDUSTRY_MESH_REPORT.json.
+
+==== Original Industrial Kit License.txt ====
+
+
+	City Kit Industrial (2.0)
+
+	Created/distributed by Kenney (www.kenney.nl)
+	Creation date: 31-08-2026 12:22
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	You can use this content for personal, educational, and commercial purposes.
+
+	Support by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)
+
+			------------------------------
+
+	• Website : www.kenney.nl
+	• Donate  : www.kenney.nl/donate
+
+	• Patreon : patreon.com/kenney
+
+	Follow on social media for updates:
+
+	• Twitter:	 twitter.com/KenneyNL
+	• BlueSky:	 kenney.bsky.social
+	• Instagram: instagram.com/kenney_nl
+==== Original Train Kit License.txt ====
+
+
+	Train Kit (1.1)
+
+	Created/distributed by Kenney (www.kenney.nl)
+	Creation date: 22-09-2024 23:33
+	Additional credit(s): Guus Vermeulen, Tony Schaer
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	You can use this content for personal, educational, and commercial purposes.
+
+	Support by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)
+
+			------------------------------
+
+	• Website : www.kenney.nl
+	• Donate  : www.kenney.nl/donate
+
+	• Patreon : patreon.com/kenney
+
+	Follow on social media for updates:
+
+	• Twitter:   twitter.com/KenneyNL
+	• Instagram: instagram.com/kenney_nl
+	• Mastodon:  mastodon.gamedev.place/@kenney

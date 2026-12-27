@@ -1,0 +1,555 @@
+{
+  "creator": "Kenney",
+  "license": "CC0-1.0 Universal",
+  "tools": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "gltfValidator": "2.0.0-dev.3.10",
+    "sharp": "0.35.6"
+  },
+  "models": {
+    "warehouse": {
+      "pack": "City Kit Industrial 2.0",
+      "page": "https://opengameart.org/content/city-kit-industrial",
+      "archive": "https://opengameart.org/sites/default/files/kenney_city-kit-industrial_2.0.zip",
+      "archiveSHA256": "5b381164e5760f3830a2dbee43b972deee38b2a695d091b56e238ab2910c96d2",
+      "sourceFile": "industrial/building-s.glb",
+      "sourceSHA256": "065fbcbeb5e79ab21d8cd71b69b925a41d842e6f61296078619e6682d4487a82",
+      "textureSHA256": "950f4f891ebd05a2affac810e6eeb0fea1511bc39039b65a3cbf2e17d17bc6a2",
+      "sourceValidation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 3,
+        "issues": [
+          "URI_GLB",
+          "UNUSED_MESH_TANGENT",
+          "UNUSED_MESH_TANGENT"
+        ]
+      },
+      "sourceTriangles": 876,
+      "weldedVertices": 486,
+      "triangles": 868,
+      "vertices": 482,
+      "groups": [
+        {
+          "color": 8554397,
+          "trianglesBefore": 26,
+          "trianglesAfter": 26,
+          "relativeError": 0
+        },
+        {
+          "color": 7303301,
+          "trianglesBefore": 15,
+          "trianglesAfter": 15,
+          "relativeError": 0
+        },
+        {
+          "color": 7961745,
+          "trianglesBefore": 45,
+          "trianglesAfter": 45,
+          "relativeError": 0
+        },
+        {
+          "color": 6908286,
+          "trianglesBefore": 42,
+          "trianglesAfter": 42,
+          "relativeError": 0
+        },
+        {
+          "color": 6645114,
+          "trianglesBefore": 46,
+          "trianglesAfter": 38,
+          "relativeError": 0.0000758674941607751
+        },
+        {
+          "color": 6776957,
+          "trianglesBefore": 23,
+          "trianglesAfter": 23,
+          "relativeError": 0
+        },
+        {
+          "color": 6711164,
+          "trianglesBefore": 23,
+          "trianglesAfter": 23,
+          "relativeError": 0
+        },
+        {
+          "color": 7962002,
+          "trianglesBefore": 13,
+          "trianglesAfter": 13,
+          "relativeError": 0
+        },
+        {
+          "color": 7435144,
+          "trianglesBefore": 56,
+          "trianglesAfter": 56,
+          "relativeError": 0
+        },
+        {
+          "color": 7830159,
+          "trianglesBefore": 6,
+          "trianglesAfter": 6,
+          "relativeError": 0
+        },
+        {
+          "color": 7303558,
+          "trianglesBefore": 6,
+          "trianglesAfter": 6,
+          "relativeError": 0
+        },
+        {
+          "color": 6776700,
+          "trianglesBefore": 6,
+          "trianglesAfter": 6,
+          "relativeError": 0
+        },
+        {
+          "color": 6710907,
+          "trianglesBefore": 6,
+          "trianglesAfter": 6,
+          "relativeError": 0
+        },
+        {
+          "color": 7500937,
+          "trianglesBefore": 14,
+          "trianglesAfter": 14,
+          "relativeError": 0
+        },
+        {
+          "color": 7237765,
+          "trianglesBefore": 14,
+          "trianglesAfter": 14,
+          "relativeError": 0
+        },
+        {
+          "color": 7764366,
+          "trianglesBefore": 49,
+          "trianglesAfter": 49,
+          "relativeError": 0
+        },
+        {
+          "color": 7171972,
+          "trianglesBefore": 4,
+          "trianglesAfter": 4,
+          "relativeError": 0
+        },
+        {
+          "color": 7237508,
+          "trianglesBefore": 4,
+          "trianglesAfter": 4,
+          "relativeError": 0
+        },
+        {
+          "color": 8027795,
+          "trianglesBefore": 39,
+          "trianglesAfter": 39,
+          "relativeError": 0
+        },
+        {
+          "color": 8488347,
+          "trianglesBefore": 24,
+          "trianglesAfter": 24,
+          "relativeError": 0
+        },
+        {
+          "color": 8422554,
+          "trianglesBefore": 24,
+          "trianglesAfter": 24,
+          "relativeError": 0
+        },
+        {
+          "color": 8225175,
+          "trianglesBefore": 24,
+          "trianglesAfter": 24,
+          "relativeError": 0
+        },
+        {
+          "color": 8290968,
+          "trianglesBefore": 24,
+          "trianglesAfter": 24,
+          "relativeError": 0
+        },
+        {
+          "color": 7106179,
+          "trianglesBefore": 24,
+          "trianglesAfter": 24,
+          "relativeError": 0
+        },
+        {
+          "color": 8093332,
+          "trianglesBefore": 40,
+          "trianglesAfter": 40,
+          "relativeError": 0
+        },
+        {
+          "color": 8027539,
+          "trianglesBefore": 15,
+          "trianglesAfter": 15,
+          "relativeError": 0
+        },
+        {
+          "color": 7632523,
+          "trianglesBefore": 10,
+          "trianglesAfter": 10,
+          "relativeError": 0
+        },
+        {
+          "color": 7171715,
+          "trianglesBefore": 10,
+          "trianglesAfter": 10,
+          "relativeError": 0
+        },
+        {
+          "color": 7566987,
+          "trianglesBefore": 11,
+          "trianglesAfter": 11,
+          "relativeError": 0
+        },
+        {
+          "color": 7961746,
+          "trianglesBefore": 10,
+          "trianglesAfter": 10,
+          "relativeError": 0
+        },
+        {
+          "color": 7040386,
+          "trianglesBefore": 10,
+          "trianglesAfter": 10,
+          "relativeError": 0
+        },
+        {
+          "color": 7698316,
+          "trianglesBefore": 2,
+          "trianglesAfter": 2,
+          "relativeError": 0
+        },
+        {
+          "color": 7369351,
+          "trianglesBefore": 2,
+          "trianglesAfter": 2,
+          "relativeError": 0
+        },
+        {
+          "color": 7895953,
+          "trianglesBefore": 1,
+          "trianglesAfter": 1,
+          "relativeError": 0
+        },
+        {
+          "color": 15263984,
+          "trianglesBefore": 9,
+          "trianglesAfter": 9,
+          "relativeError": 0
+        },
+        {
+          "color": 14211302,
+          "trianglesBefore": 14,
+          "trianglesAfter": 14,
+          "relativeError": 0
+        },
+        {
+          "color": 13948132,
+          "trianglesBefore": 4,
+          "trianglesAfter": 4,
+          "relativeError": 0
+        },
+        {
+          "color": 13684961,
+          "trianglesBefore": 14,
+          "trianglesAfter": 14,
+          "relativeError": 0
+        },
+        {
+          "color": 13224412,
+          "trianglesBefore": 14,
+          "trianglesAfter": 14,
+          "relativeError": 0
+        },
+        {
+          "color": 13882339,
+          "trianglesBefore": 5,
+          "trianglesAfter": 5,
+          "relativeError": 0
+        },
+        {
+          "color": 14935021,
+          "trianglesBefore": 10,
+          "trianglesAfter": 10,
+          "relativeError": 0
+        },
+        {
+          "color": 15658740,
+          "trianglesBefore": 10,
+          "trianglesAfter": 10,
+          "relativeError": 0
+        },
+        {
+          "color": 15987704,
+          "trianglesBefore": 5,
+          "trianglesAfter": 5,
+          "relativeError": 0
+        },
+        {
+          "color": 15724533,
+          "trianglesBefore": 5,
+          "trianglesAfter": 5,
+          "relativeError": 0
+        },
+        {
+          "color": 4079949,
+          "trianglesBefore": 10,
+          "trianglesAfter": 10,
+          "relativeError": 0
+        },
+        {
+          "color": 4014156,
+          "trianglesBefore": 10,
+          "trianglesAfter": 10,
+          "relativeError": 0
+        },
+        {
+          "color": 4606294,
+          "trianglesBefore": 5,
+          "trianglesAfter": 5,
+          "relativeError": 0
+        },
+        {
+          "color": 4869467,
+          "trianglesBefore": 4,
+          "trianglesAfter": 4,
+          "relativeError": 0
+        },
+        {
+          "color": 4079692,
+          "trianglesBefore": 4,
+          "trianglesAfter": 4,
+          "relativeError": 0
+        },
+        {
+          "color": 4145485,
+          "trianglesBefore": 4,
+          "trianglesAfter": 4,
+          "relativeError": 0
+        },
+        {
+          "color": 4145742,
+          "trianglesBefore": 8,
+          "trianglesAfter": 8,
+          "relativeError": 0
+        },
+        {
+          "color": 4277329,
+          "trianglesBefore": 1,
+          "trianglesAfter": 1,
+          "relativeError": 0
+        },
+        {
+          "color": 16757063,
+          "trianglesBefore": 8,
+          "trianglesAfter": 8,
+          "relativeError": 0
+        },
+        {
+          "color": 16761686,
+          "trianglesBefore": 4,
+          "trianglesAfter": 4,
+          "relativeError": 0
+        },
+        {
+          "color": 16753210,
+          "trianglesBefore": 16,
+          "trianglesAfter": 16,
+          "relativeError": 0
+        },
+        {
+          "color": 16758347,
+          "trianglesBefore": 4,
+          "trianglesAfter": 4,
+          "relativeError": 0
+        },
+        {
+          "color": 16751669,
+          "trianglesBefore": 4,
+          "trianglesAfter": 4,
+          "relativeError": 0
+        },
+        {
+          "color": 16752440,
+          "trianglesBefore": 4,
+          "trianglesAfter": 4,
+          "relativeError": 0
+        },
+        {
+          "color": 16753981,
+          "trianglesBefore": 8,
+          "trianglesAfter": 8,
+          "relativeError": 0
+        },
+        {
+          "color": 16754495,
+          "trianglesBefore": 8,
+          "trianglesAfter": 8,
+          "relativeError": 0
+        },
+        {
+          "color": 16755265,
+          "trianglesBefore": 8,
+          "trianglesAfter": 8,
+          "relativeError": 0
+        },
+        {
+          "color": 10272748,
+          "trianglesBefore": 4,
+          "trianglesAfter": 4,
+          "relativeError": 0
+        },
+        {
+          "color": 10141163,
+          "trianglesBefore": 4,
+          "trianglesAfter": 4,
+          "relativeError": 0
+        }
+      ],
+      "shippedBounds": [
+        [
+          -0.2778,
+          0.2778
+        ],
+        [
+          -0.5,
+          0.5
+        ],
+        [
+          0,
+          0.3556
+        ]
+      ],
+      "derivedGLBSHA256": "f9c29911df7218694c7dc21d251bb635cebcbb229ad8dee36a97f6d9a816695a",
+      "derivedValidation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "issues": []
+      }
+    },
+    "damagedTrack": {
+      "pack": "Train Kit 1.1",
+      "page": "https://opengameart.org/content/train-kit",
+      "archive": "https://opengameart.org/sites/default/files/kenney_train-kit_0.zip",
+      "archiveSHA256": "cf50d77e8cbacbf38dd50826d4bce5392db8e4f67373d3c4e583b0ed0e474475",
+      "sourceFile": "train/railroad-damaged-straight.glb",
+      "sourceSHA256": "da9f7d69c1c3902c2fa5058c2e2b9ebc67018b2852df99499c726d73c87f604a",
+      "textureSHA256": "e264660f3fc9ecbd642bdb7fb7b7dc10755a061560a66651baf48274c729af09",
+      "sourceValidation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 2,
+        "issues": [
+          "URI_GLB",
+          "UNUSED_MESH_TANGENT"
+        ]
+      },
+      "sourceTriangles": 376,
+      "weldedVertices": 240,
+      "triangles": 376,
+      "vertices": 240,
+      "groups": [
+        {
+          "color": 9738421,
+          "trianglesBefore": 68,
+          "trianglesAfter": 68,
+          "relativeError": 0
+        },
+        {
+          "color": 10923472,
+          "trianglesBefore": 52,
+          "trianglesAfter": 52,
+          "relativeError": 0
+        },
+        {
+          "color": 11976677,
+          "trianglesBefore": 16,
+          "trianglesAfter": 16,
+          "relativeError": 0
+        },
+        {
+          "color": 11581917,
+          "trianglesBefore": 16,
+          "trianglesAfter": 16,
+          "relativeError": 0
+        },
+        {
+          "color": 10528969,
+          "trianglesBefore": 32,
+          "trianglesAfter": 32,
+          "relativeError": 0
+        },
+        {
+          "color": 9212334,
+          "trianglesBefore": 16,
+          "trianglesAfter": 16,
+          "relativeError": 0
+        },
+        {
+          "color": 8159641,
+          "trianglesBefore": 32,
+          "trianglesAfter": 32,
+          "relativeError": 0
+        },
+        {
+          "color": 12436973,
+          "trianglesBefore": 24,
+          "trianglesAfter": 24,
+          "relativeError": 0
+        },
+        {
+          "color": 13071184,
+          "trianglesBefore": 36,
+          "trianglesAfter": 36,
+          "relativeError": 0
+        },
+        {
+          "color": 14123355,
+          "trianglesBefore": 36,
+          "trianglesAfter": 36,
+          "relativeError": 0
+        },
+        {
+          "color": 11822148,
+          "trianglesBefore": 24,
+          "trianglesAfter": 24,
+          "relativeError": 0
+        },
+        {
+          "color": 15504232,
+          "trianglesBefore": 24,
+          "trianglesAfter": 24,
+          "relativeError": 0
+        }
+      ],
+      "shippedBounds": [
+        [
+          -0.1283,
+          0.1283
+        ],
+        [
+          -0.5,
+          0.5
+        ],
+        [
+          0,
+          0.025
+        ]
+      ],
+      "derivedGLBSHA256": "e2e825de4906a5cae7eb81daea938fea39583d4269b9955fb30f12dcf9aaf606",
+      "derivedValidation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "issues": []
+      }
+    }
+  },
+  "shippedJSBytes": 43084,
+  "shippedJSSHA256": "10e7bff6c476b5293c0394441aa062fd99be92e8eae7208bb2752ad34eb8d8b8"
+}

@@ -1,4 +1,4 @@
-# ABSENT 0.34 · Living County
+# ABSENT 0.35 · Below the Surface
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -344,3 +344,12 @@ Coldwater now offers an optional renewable fishing pool with reusable tackle, tw
 Selected CC0 barn, ruined-weathered exterior details, original house furniture, stock-based bread/water/first-aid models and a small Coldwater rowboat use existing scene geometry and native collision; no new boat travel. Actual Kenney particle atlas supplies subtle near rain and running dust, and two licensed impact samples play on successful shoves and furniture shifts. [Expansion ledger](EXPANSION.md): 53/100 after this release. Local source-specific licence notices and build scripts are included.
 
 A browser playtest also uncovered an empty-patrol-list edge case during county travel; the update now guards the missing entry rather than dereferencing it.
+
+
+## 0.35 · Below the Surface
+
+17 Fir Street now has a small explorable cellar reached through the house menu: walk to the old crate and search once, then return to the ladder. Surface patrol positions and the exact return point survive entering, saving, reloading and exiting; existing surface collision and old inventories are preserved. Items left underground stay on that layer. The cellar uses selected free KayKit floor/wall pieces and actual Quaternius rubble. No free repeat loot or shortcuts through the county. The Ash Freight location gains an appropriately fitted industrial warehouse and a derelict rail crossing. Native world signs use offline MSDF-derived glyphs.
+
+The field nutrition/weather panel tracks the fictional survivor's consumed modeled portions using verified generic public USDA source records, including calorie, protein and water estimates with untracked servings clearly identified. This does not change survival difficulty or provide real nutritional guidance. NOAA normals add seasonal visual/audio rain variation and in-game temperature; the original time/filter and gameplay weather logic remain authoritative. USGS-derived fictional relief varies streamed off-road terrain shading without reproducing real geography or changing traversable heights. Oxipng reduced three original app icons by 24.76% without altering pixels. Pixelmatch developer tooling compares actual deterministic WebGL screenshot fixtures and detects intentional visual changes; no external telemetry.
+
+[Expansion ledger](EXPANSION.md): 63/100. Development visual tool source, world input data, precise licenses and conversion reports are included. The game remains offline and original.

@@ -10,6 +10,12 @@ vm.createContext(ctx)
 vm.runInContext(fs.readFileSync('vendor/game-libs-v7.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/field-assets-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/props-v2.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/food-data-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/climate-data-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/terrain-data-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/industry-art-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/dungeon-ruins-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/msdf-sign-glyphs-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/food-ships-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/farm-art-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/interior-survival-v1.js','utf8'),ctx)
@@ -2557,3 +2563,30 @@ run(`{
  menu()
 }`)
 console.log('Living County: fishing quota, raw/cooked expiry, shared fish, lettuce growth, deer flight and animation passed')
+
+run(`{
+ const press=prefix=>{
+  const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(prefix))
+  if(!row||!actions[row[1]])throw Error(prefix+' unavailable in '+mode);actions[row[1]]()
+ }
+ create(true);start(true);g.foes.forEach(f=>f.hp=0)
+ g.food=2;g.water=2;g.hunger=g.thirst=80;fieldPack();press('Eat');fieldPack();press('Drink')
+ const tracked=g.free.nutrition
+ if(Math.abs(tracked.kcal-238.76)>.01||Math.abs(tracked.protein-12.065)>.01||tracked.water<400||g.food!==1||g.water!==1)throw Error('food data ledger')
+ if(climateProfile(432).month!==10||!Number.isFinite(climateProfile(432).temperature)||seasonalRain(432)<0||seasonalRain(432)>1||terrainRelief(-1,-1)===terrainRelief(0,0))throw Error('data inputs')
+ const h=firHomes[1];g.p=[-22,h.z];g.foes.forEach(f=>f.hp=0);const surface=JSON.stringify(g.foes),ret=JSON.stringify(g.p),b=g.free
+ houseMenu(h);press('Inspect cellar hatch')
+ if(!b.cellarSession||g.foes.length||clear(-2423,2432)||!clear(...g.p))throw Error('cellar boundary or patrol alias')
+ const id=groundPile();b.kit.piles[id].stock.food=1
+ if(!b.kit.piles[id].cellar||pileNear()!==id)throw Error('cellar bundle layer')
+ g.p=[-2432-.5,2432-1.8];cellarMenu();const food=g.food;press('Search cellar crate')
+ if(!b.cellarFound||g.food!==food+1)throw Error('finite cellar loot')
+ save();menu();actions[0]();if(!g.free.cellarSession||!g.free.cellarFound||g.foes.length)throw Error('cellar reload')
+ stream();if(cells.size!==1||clear(-2423,2432))throw Error('cellar map isolation')
+ g.p=[-2432,2432+2.3];cellarMenu();press('Climb upstairs')
+ if(g.free.cellarSession||JSON.stringify(g.p)!==ret||JSON.stringify(g.foes)!==surface||g.free.kit.piles[id].stock.food!==1)throw Error('surface patrol restore or cellar inventory')
+ // The reserved surface map coordinate must not reveal an underground bundle.
+ const outside=g.p;g.p=[-2432,2432+2.3];if(pileNear()===id)throw Error('cross-layer bundle');g.p=outside
+ menu()
+}`)
+console.log('Below the Surface: real nutrition inputs, climate/terrain, finite cellar, layered stash, reload and patrol restore passed')

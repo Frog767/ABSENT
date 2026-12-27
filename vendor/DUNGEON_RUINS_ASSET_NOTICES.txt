@@ -1,0 +1,66 @@
+ABSENT basement masonry and rubble — source provenance
+
+KayKit Dungeon Remastered (1.0), Kay Lousberg (2023), CC0 1.0 Universal.
+Official pack/free tier: https://kaylousberg.itch.io/kaykit-dungeon-pack
+Official free asset repository:
+https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0
+Pinned commit b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07
+Source base:
+https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07/addons/kaykit_dungeon_remastered/Assets/
+Selected files:
+  obj/floor_tile_small.obj -> basementFloor
+  SHA256 29980e0b375e57ecee2b81db450e5724ac8c7fdfd6f76f3e19178e350a29f1ce
+  obj/floor_tile_small_broken_A.obj -> basementCrackedFloor
+  SHA256 18fbc22f7e4919a63940262de9bb5018cb65c5541ee107948b3a06203ee672d0
+  obj/wall_half.obj -> basementWall
+  SHA256 995f2c00f41fa1f1707ad2709c842f13aa555f79974f497c17e1846d0129d38b
+  obj/dungeon_texture.png (colour sampling only)
+  SHA256 f9ae182518f908bd09461a56a430b9ca7369812ac10890224cc6f32e7da3e1ee
+  LICENSE.txt (embedded repository asset license)
+  SHA256 c5f17abf619731f57f6bbff450f6484214605c13aa96bb75bbcfc70930941ff7
+Repository file declares Creative Commons Zero, CC0 and permits personal,
+educational and commercial use. No paid assets. ABSENT uses actual source
+geometry and source atlas samples with original desaturation; half wall
+compressed vertically and depth-wise to matching urban basement dimensions.
+
+Quaternius Ultimate Modular Ruins Pack (August 2021), CC0 1.0 Universal.
+Official pack page: https://quaternius.com/packs/ultimatemodularruins.html
+Creator's own Poly Pizza distribution of Modular Ruins Pack:
+https://poly.pizza/m/F2LAK03B0r
+By Quaternius, Public Domain CC0, June 21 2022. Downloaded official creator
+GLTF/GLB, not a paid or third-party game asset.
+Direct GLB: https://static.poly.pizza/fa6cf69d-a091-4eb7-b62e-56290d8b9097.glb
+SHA256 0f942354dd20b00b91d2ce9d1641da481fab553361139877cd23dcdc62cfaa55
+Original whole GLB contains named meshes. ABSENT extracts ONLY named
+node/mesh "Bricks" -> ruinRubble. Preserve exact node affine scale,
+rotation, and translation before normalizing selected mesh. Original
+solid material RGB factors converted from linear to sRGB with minor
+desaturation and face shading. 312 original triangles -> 300 after weld,
+quantization and duplicate/degenerate filtering. No other pack asset,
+texture, animation, or demonstration layout is retained in game.
+
+CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
+Reproduction: mkdir -p source/kaykit; obtain listed official KayKit files
+into source/kaykit (basename only), download exact Poly Pizza GLB into
+source/ruins-pack.glb; run:
+  python extract-dungeon-ruins.py source dungeon-ruins-v1.js
+Python standard library + Pillow (dev only). No runtime image assets,
+asset decoder, engine dependency, or remote connection required.
+
+KayKit original asset licence declaration:
+
+	KayKit : Dungeon Remastered (1.0)
+
+	Created/distributed by Kay Lousberg (www.kaylousberg.com)
+	Creation date: 13/03/2023 09:00
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+
+	Support me by crediting Kay Lousberg, www.kaylousberg.com (this is not mandatory)
+
+			------------------------------

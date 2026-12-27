@@ -1,0 +1,15 @@
+{
+  "atlasType": "msdf",
+  "glyphs": 38,
+  "atlasSize": [
+    128,
+    128
+  ],
+  "glyphSizePx": 24,
+  "range": 4,
+  "atlasSHA256": "bc566a2dd5623be5fdcafc0e6cf46921d925d3b81629e1b6811dbefecdae50dd",
+  "metadataSHA256": "6afd1cd5b0674def918061d2a493294437aea12d0696168fd3d12778af9ad014",
+  "glyphRectangles": 350,
+  "nativeJSBytes": 6137,
+  "nativeJSSHA256": "0fc8ba3c3f594e817d9d12ed0fe5a6ce16a2ab37c523ccc3bb0621b1ec60548d"
+}

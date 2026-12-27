@@ -1,0 +1,38 @@
+{
+  "app-512.png": {
+    "dimensions": [
+      512,
+      512
+    ],
+    "sourceBytes": 119970,
+    "optimizedBytes": 88507,
+    "savedBytes": 31463,
+    "sourceSHA256": "7d604a629137b8f267aec5e0d334354b977d52e24d122775e160fdf39624e2b4",
+    "optimizedSHA256": "57bace32ada4ce93176dd176754577172d5191cd0cdd8b157fdbfa0ab217982f",
+    "RGBA_SHA256": "359f8573bb95fff5d5ce9942147dcd08978e34c1144b4bf541fcfd3d75579668"
+  },
+  "app-192.png": {
+    "dimensions": [
+      192,
+      192
+    ],
+    "sourceBytes": 25540,
+    "optimizedBytes": 20090,
+    "savedBytes": 5450,
+    "sourceSHA256": "3c63fb0354449fba96f945acdbf2d312a21f0f98662cd07e76ce603ce674a2be",
+    "optimizedSHA256": "bb835e138152422281b7a26bb5fcb7541f6e9418e4b951eb666752e73a8342f9",
+    "RGBA_SHA256": "9589b9420e59c81087631e9f4d90f965f14a29f6017d6ee12900366c5d151c0b"
+  },
+  "app-180.png": {
+    "dimensions": [
+      180,
+      180
+    ],
+    "sourceBytes": 23216,
+    "optimizedBytes": 18355,
+    "savedBytes": 4861,
+    "sourceSHA256": "d457659d59d7f03528dc362313a87862426e1983cc660853cd5fddb051be12a3",
+    "optimizedSHA256": "7a7ca7c6e721aeb18f1ea0d12b56d32109a24b966d5b0d7e45b150b1c81b53a6",
+    "RGBA_SHA256": "f638212db3e2ae116f4f0d3143f4b494b7e17395e95226a46f35fdb1efdb009d"
+  }
+}

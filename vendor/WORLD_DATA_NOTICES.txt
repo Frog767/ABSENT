@@ -1,0 +1,107 @@
+ABSENT — offline federal-source simulation inputs
+=================================================
+Selected public US datasets for a fictional Southern-Appalachian-inspired
+Blackwater climate and terrain. None is tied to the player or user's actual
+location; no live requests, geolocation, accounts, or medical/nutrition advice.
+Gameplay adjustments and approximate model assumptions are separate from
+observed source data. The game is not affiliated with or endorsed by any
+source agency. No logos, imagery, brand names or third-party media are used.
+
+USDA FoodData Central — food-data-v1.js
+--------------------------------------
+US Department of Agriculture, Agricultural Research Service,
+Beltsville Human Nutrition Research Center, FoodData Central.
+https://fdc.nal.usda.gov/ (data published under CC0 1.0 Universal).
+https://fdc.nal.usda.gov/download-datasets/
+Selected SR Legacy release April 2018 (FoodData Central CSV repackaged 2023):
+https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip
+ZIP SHA-256 b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0
+Exact CSV member hashes (under FoodData_Central_sr_legacy_food_csv_2018-04/):
+food.csv de8b0390058db4f102368c9fbdfde144790b480ff4cb0507c0e060ef99805dee
+nutrient.csv 466ab9d011094cc1ad8d939b246693988b56817c42d0e40a98820723695c6084
+food_nutrient.csv 6d07e6fc062b09750c4d95112be5a5cdb56a2346efcfd0c96b7a7d705812d4bd
+food_portion.csv 6332e29da61e13f7bd950b759461af73303c76e8b0e64dc9df4e41d5347cf3d1
+Exact extracted record IDs:
+tin generic vegetarian/plain canned baked beans 175182, portion 95810/cup 254g
+pear generic raw 169118, portion 84275/medium 178g
+apple raw skin-on 171688, portion 89193/medium 182g
+cress garden raw 168407, portion 83045/cup 50g
+water bottled generic 174158, portion 93846/cup 237g
+tuna light canned water drained 173709; canned drained kidney beans 174285;
+canned black beans low sodium 175238; cooked white long-grain rice salted
+168935; oats 169705; boiled potato flesh no skin/no salt 170440;
+raw carrot 170393; hard-boiled egg 173424; roasted chicken breast 171477.
+The latter nine have 100 g reference portions for simulation, not serving
+recommendations. All chosen records are generic/unbranded SR Legacy foods.
+Nutrient IDs: 1008 Energy (kcal), 1003 Protein (g), 1004 Total lipid/fat (g),
+1005 Carbohydrate by difference (g), 1079 Total dietary fiber (g), 1051 Water
+(g), 1093 Sodium (mg). Amounts are the source's per-100g entries with no
+invented missing values; all seven nutrients present for every selected food.
+The fictional tinned-meal counter uses plain vegetarian baked beans as a
+representative nutritional proxy, not a claim about every canned meal.
+Output JS SHA-256 fd130fec57193978e90968cdb3ec97a2116904063a2bd3720446c21de8b4202f.
+
+NOAA National Centers for Environmental Information — climate-data-v1.js
+------------------------------------------------------------------------
+U.S. National Climate Normals 1991–2020, Monthly Normals.
+https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals
+Official federal data generally public domain; NOAA data-use FAQ:
+https://www.noaa.gov/office-education/outreach-communication/faq
+Station ASHEVILLE RGNL AP, NC US (USW00003812; federal airport station),
+chosen solely as a representative fictional game climate, not user location.
+Exact 12-row official CSV:
+https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00003812.csv
+SHA-256 0041c0bdd253456848e98a66285f4aabb8d1a826d5ebd4cd2937ff1f4b310998
+Official field definitions:
+https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/doc/Normals_MLY_Documentation_1991-2020.pdf
+Document SHA-256 b12c9aee6770f84b5fa902740413bffca5cbf9a83bbebcf7e73306f46168ffc6
+Fields MLY-TMIN-NORMAL, MLY-TAVG-NORMAL, MLY-TMAX-NORMAL were Fahrenheit
+and converted (F-32)*5/9, rounded to .01 C. MLY-PRCP-NORMAL and
+MLY-SNOW-NORMAL (total monthly depth inches) converted by *25.4 to mm.
+MLY-PRCP-AVGNDS-GE001HI = monthly mean days >=0.01 in (0.254 mm) precip;
+MLY-SNOW-AVGNDS-GE001TI = monthly mean days >=0.1 in (2.54 mm) snowfall;
+MLY-TMIN-AVGNDS-LSTH032 = monthly mean days minimum temperature <=32 F.
+Each count divided by mean month length across actual years 1991–2020
+(8 leap Februaries), rounded four places, for approximate simulation-day
+frequency (not a forecast or independently calibrated weather model).
+All selected computation flags S (standard), sample years 30 (snow
+total 29–30), no missing values. An example October monthly mean is
+14.39 C, precipitation 85.60 mm, wet-day frequency 0.2516; July mean
+23.94 C, wet frequency .4484; January mean 3.72 C and freeze frequency .6968.
+Monthly normal climatology is not current weather.
+Output JS SHA-256 1e93b286511ba86366311acc3da876ce35863f768171af4e8b5c6180579cee0f.
+
+USGS 3D Elevation Program (3DEP) — terrain-data-v1.js
+---------------------------------------------------
+https://www.usgs.gov/3d-elevation-program/
+https://www.usgs.gov/3d-elevation-program/about-3dep-products-services
+All 3DEP products available free without use restrictions, public domain.
+Official USGS 3DEP Bare Earth DEM dynamic service:
+https://www.usgs.gov/news/technical-announcement/new-elevation-map-service-available-usgs-3d-elevation-program
+Exact query retrieving float32 GeoTIFF:
+https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-82.45,35.69,-82.43,35.71&bboxSR=4326&size=64,64&imageSR=4326&format=tiff&pixelType=F32&f=image
+Source SHA-256 fe1b21b30175d8149d5a50714b8de7416c27363aedc9db22c68a9b7a85f5542d
+Public Southern Appalachian reference topography, not user-associated.
+Source actual TIFF: 64x64 single-channel F32, WGS84 georeferenced, 4,096
+finite elevation samples, source extent 810.764343–1265.132812 meters.
+2x2 averaging -> 32x32, subtract mean, real FFT. Keep magnitude spectrum
+but replace spatial phases by those from seeded real noise (NumPy seed
+30298), inverse FFT. This produces newly arranged fictional hills with
+source-derived spatial roughness, not a copy of actual geographic contours.
+Relative amplitude spectrum preservation error 6.15e-17 (before
+normalization), correlation of source/anonymized normalized heights
+0.098758 (not a privacy guarantee; no geographic identifiers shipped).
+Then min-max normalize and quantize to 8 bit (max normalized error .001961).
+Runtime data = 32x32/1024 bytes of normalized relief, encoded as hex.
+No source coordinates, absolute heights, GIS metadata or identifiable
+imagery are in runtime; game units/vertical scale must be chosen separately.
+Raw normalized field SHA-256 9742c730a9abd2bf99ceeafe8730e543715828f30c52610c944504b43ed483d3.
+Output JS SHA-256 6efd53b35482e4e37f2d9055a6820e5a3bf6c7129dcab79bafab63e228d7c709.
+
+Reproduce using prepare-world-data.py in a separate authoring directory
+(Python 3.12, numpy 2.3.5, Pillow 13.0.0, curl).
+python prepare-world-data.py --cache /path/to/cached-source-data --output /path/to/output
+Downloader pins exact hashes and refuses changed files; game neither
+contains full datasets nor contacts remote servers. Full input archives
+not required in game runtime, source URLs/record IDs/hashes provided here.
+Retrieved and derived 27 December 2026 UTC.

@@ -80,29 +80,29 @@ First 70 approved 27 December 2026 at 15:10; 30 more approved at 15:36. All 100 
 | 74 | Turf.js | Spatial trade and territory operations | Queued |
 | 75 | Polygon Clipping | Irregular base footprints | Queued |
 | 76 | D3 Contour | Flood and hazard contours | Queued |
-| 77 | USGS 3DEP | Public-domain elevation reference | Queued |
-| 78 | NOAA Climate Data | Seasonal weather reference inputs | Queued |
-| 79 | USDA FoodData Central | In-game food nutrition reference | Queued |
+| 77 | USGS 3DEP | Public-domain elevation reference | 0.35: source-spectrum fictional terrain variation in streamed cells, federal PD |
+| 78 | NOAA Climate Data | Seasonal weather reference inputs | 0.35: monthly climate and deterministic seasonal visual/audio rain, federal PD |
+| 79 | USDA FoodData Central | In-game food nutrition reference | 0.35: tracked fictional food consumption ledger using exact generic inputs, CC0 |
 | 80 | Colyseus | Local prototype co-op, no paid hosting | Queued |
 | 81 | GLSLify | Developer-time shader modules | Queued |
 | 82 | Khronos Tone Mapping | Lighting/exposure reference | Queued |
 | 83 | GLSL Fog | Atmospheric distance fog | Queued |
 | 84 | HSLuv | Perceptual environment colour | Queued |
-| 85 | MSDF Atlas Generator | World text and sign atlas | Queued |
-| 86 | Oxipng | Developer PNG optimisation | Queued |
+| 85 | MSDF Atlas Generator | World text and sign atlas | 0.35: actual offline Barlow MSDF-derived native road sign glyphs, MIT dev-only |
+| 86 | Oxipng | Developer PNG optimisation | 0.35: three losslessly optimized app icons (-24.76% bytes), MIT dev-only |
 | 87 | TWGL | Focused WebGL helpers | Queued |
-| 88 | KayKit Dungeon | Basements and tunnels | Queued |
-| 89 | Quaternius Modular Ruins | Broken/abandoned structures | Queued |
+| 88 | KayKit Dungeon | Basements and tunnels | 0.35: accessible original isolated cellar with actual modular tiles/walls, free CC0 |
+| 89 | Quaternius Modular Ruins | Broken/abandoned structures | 0.35: rubble inside the cellar, CC0 |
 | 90 | Quaternius Modular Sci-Fi | Grounded labs/bunkers free subset | Queued |
 | 91 | Quaternius Ships | Harbour or waterways | 0.34: small abandoned decorative Coldwater rowboat, CC0 |
 | 92 | Quaternius Ultimate Food | Food model variety | 0.34: stock-linked bread and decorative orchard apple, CC0 |
 | 93 | Quaternius Ultimate Nature | Terrain and foliage details | Queued |
-| 94 | Kenney City Kit Industrial | Warehouse/factory scenery | Queued |
-| 95 | Kenney Train Kit | Rail scenery | Queued |
+| 94 | Kenney City Kit Industrial | Warehouse/factory scenery | 0.35: Ash Freight warehouse fitted to existing footprint, CC0 |
+| 95 | Kenney Train Kit | Rail scenery | 0.35: damaged railway visual crossing at Ash Freight, CC0 |
 | 96 | Kenney Impact Sounds | Original nonmusical foley | 0.34: actual confirmed shove and furniture movement foley, CC0 |
 | 97 | Web Vitals | Local-only measurements, no telemetry | Queued |
 | 98 | Lighthouse | Developer mobile PWA analysis | Queued |
-| 99 | Pixelmatch | Visual regression assertions | Queued |
+| 99 | Pixelmatch | Visual regression assertions | 0.35: repeatable controlled rendered fixture comparison and intentional change detection, ISC dev-only |
 | 100 | Fake IndexedDB | Offline recovery tests | 0.33: legacy record migration, separate slots, corrupt-current fallback tests, Apache-2 dev-only |
 
-0.34: 53/100 integrated; 47 queued. Dev dependencies are not served or cached as runtime resources. Runtime licence notices in vendor/THIRD_PARTY_NOTICES.txt.
+0.35: 63/100 integrated; 37 queued. Dev dependencies are not served or cached as runtime resources. Runtime licence notices in vendor/THIRD_PARTY_NOTICES.txt.

@@ -137,6 +137,19 @@ const server=http.createServer((req,res)=>{
   assert.equal(await p.evaluate(()=>g.water),1);
   await tap('Back to kitchen');await tap('Back to diner');await tap('Step away');
   console.log('Living County fishing, local particle atlas and cooking passed');
+  // Real cellar transition and isolated saved patrols, not a chapter cutscene.
+  await p.evaluate(()=>{const h=firHomes[1];g.p=[-22,h.z];g.foes.forEach(f=>f.hp=0);houseMenu(h)});
+  await tap('Inspect cellar hatch');assert.equal(await p.evaluate(()=>!!g.free.cellarSession),true);
+  await p.waitForFunction(()=>cells.size===1&&mode==='play');assert.equal(await p.evaluate(()=>clear(-2423,2432)),false);
+  await p.evaluate(()=>{g.p=[-2432-.5,2432-1.8];play()});await tap(/Cellar/);await tap('Search cellar crate');
+  assert.equal(await p.evaluate(()=>g.free.cellarFound),true);
+  assert.equal(await button('Search cellar crate').isDisabled(),true);
+  await p.evaluate(()=>{g.p=[-2432,2432+2.3];save();menu()});await tap(/Continue survival/);
+  await tap('Map');await tap('Climb upstairs');assert.equal(await p.evaluate(()=>g.free.cellarSession),undefined);
+  await tap('Pack');await tap('Field nutrition and weather');await p.getByText(/Seasonal estimate/).waitFor();
+  await tap('Back to pack');await tap('Resume');
+  console.log('Below the Surface actual cellar, finite loot, save/reload and nutrition report passed');
+
 
 
   // Real offline story dialogue path, including Howler and stop-on-skip.
