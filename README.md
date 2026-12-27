@@ -603,3 +603,9 @@ The Items tab now has a real in-place search and category filter, with matching 
 ## 0.86 · Community Workspace
 
 The same responsive workspace architecture now applies inside the Shared locker, Workbench and People at Red Pine. Locker and carried stock are directly comparable; Take, Store and Fresh food are distinct views, with bulk and exit controls always reachable. Workbench Craft and Repair tabs retain all costs, timing, access checks and ownership. The community screen surfaces the actual resident roster, assignments and breakfast status separately from duties and records; the detailed household rules remain available in a disclosure instead of filling the entire screen. The underlying daily simulation, shifts, resource conservation and save format are unchanged.
+
+## 0.87 · Safe Updates
+
+The HTML shell, emitted game core and service worker now share an explicit build identifier checked by the release audit. An incomplete or mixed release cannot activate: installation checks both downloaded files, and an active worker serves its own compatible cached HTML if the network has already begun exposing a different build. New service-worker control announces an available update instead of interrupting gameplay. Refresh from the title or Pack → More → Save & update game. An in-progress checkpoint is written and checked before reloading; a blocked write refuses the refresh rather than losing state. The first installation does not display a false update notification.
+
+Future releases must advance `ABSENT_BUILD_ID` in the canonical game core, the `absent-build` meta tag in index.html, and the service-worker cache version together, rebuild the emitted bundle and regenerate verification reports.

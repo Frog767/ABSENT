@@ -10,6 +10,10 @@ const title=releaseSource.match(/BLACKWATER COUNTY &nbsp; \/ &nbsp; (\d+\.\d+) Â
 assert(a&&worker,'release metadata missing')
 const ver=semver.parse(a),tag=String(ver.major).padStart(1,'0')+String(ver.minor).padStart(2,'0')+String(ver.patch)
 assert.equal(tag,worker[1],'menu and service worker versions differ')
+const build=sw.match(/version=prefix\+'([^']+)'/)[1]
+const htmlBuild=html.match(/<meta name="absent-build" content="([^"]+)">/)?.[1],coreBuild=releaseSource.match(/const ABSENT_BUILD_ID=['"]([^'"]+)['"]/)?.[1]
+assert.equal(htmlBuild,build,'HTML and service worker build identifiers differ')
+assert.equal(coreBuild,build,'core and service worker build identifiers differ')
 assert(semver.gt(a,'0.38.0'),'release not newer than 0.38 baseline')
 assert(!semver.valid('0.39-invalid version'));assert(semver.lt('0.38.0',a))
 const dimensions={'app-180.png':[180,180],'app-192.png':[192,192],'app-512.png':[512,512],'vendor/particle-atlas.png':null,'vendor/poly-surfaces-v1.png':[256,256],'vendor/fourth-surfaces-v1.png':[256,256],'vendor/fence-wire-mask.png':[128,128]}

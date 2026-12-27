@@ -18,6 +18,9 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 9 | Workbench workspace: separate craft and repair surfaces with original recipe requirements and persistent back action | `src/game-core.js` benchLayout, workbench | Actual mobile finite dressing craft and damaged pack repair | Original native implementation, 0.86 |
 | 10 | Community workspace: readable real roster, duties and records sections; optional long explanatory rules remain accessible | `src/game-core.js` residentLayout, communityMenu; `index.html` resident-overview | Actual resident assignment, breakfast and rota regression, offline save | Original native implementation, 0.86 |
 
+| 11 | Version-coherent offline deployment: install rejects a mixed HTML/core build; active worker never serves another release's HTML with its cached resources | `index.html`, `src/game-core.js` ABSENT_BUILD_ID, `sw.js`, release audit | Native mixed-install and navigation tests; actual staged mobile release test | Original native implementation, 0.87 |
+| 12 | Non-disruptive update availability and safe save/refresh: current checkpoint must be confirmed before restarting; never reset storage | `src/game-core.js` prepareOffline, offerGameUpdate, saveAndRefresh | Actual mobile controller change, voluntary save-refresh and offline checkpoint preservation | Original native implementation, 0.87 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

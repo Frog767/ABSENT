@@ -642,3 +642,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Separate workbench craft and repair navigation.
 - [x] Compact community roster, duties and records with accessible rules.
 - [x] Preserve exact costs, actual shifts, safe transfers and save compatibility.
+
+### 0.87 Safe Updates
+- [x] Explicit synchronized shell/core/worker build identity and install rejection.
+- [x] Coherent cached HTML during a partially deployed update.
+- [x] Non-disruptive update notice and verified safe save/refresh.

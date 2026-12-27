@@ -1,5 +1,16 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
+const ABSENT_BUILD_ID='0870-1'
+// Uncontrolled first loads also fail closed before touching a checkpoint.
+const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
+if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
+ const mount=document.getElementById('ui')
+ mount.innerHTML='<section class="panel"><small>ABSENT · Game update</small><h2>Update still downloading</h2><p>These files belong to different releases. Your saved game has not changed. Refresh once the download is ready.</p><button id="buildReload">Refresh game</button></section>'
+ const reload=document.getElementById('buildReload');if(reload)reload.onclick=()=>location.reload()
+ if(typeof navigator!=='undefined'&&navigator.serviceWorker)navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{})
+ throw Error('ABSENT build mismatch; checkpoint untouched')
+}
+
 const $=id=>document.getElementById(id),ui=$('ui'),W=$('world'),F=$('fx'),c=F.getContext('2d'),gl=W.getContext('webgl',{antialias:true,alpha:false})
 if(!gl){ui.innerHTML='<section class="panel">3D graphics unavailable. Open this file in a browser with WebGL enabled.</section>';throw Error('WebGL unavailable')}
 const prog=gl.createProgram()
@@ -829,11 +840,36 @@ function offlineMessage(s){
  const node=$('offline')
  if(node)node.textContent=s
 }
+let updateReady=false,offlineRegistration=null,lastUpdateCheck=0
+function offerGameUpdate(){
+ if(updateReady)return
+ updateReady=true
+ if(mode==='menu')menu()
+ else if(g)notice('Update ready · Save and refresh from Pack → More')
+}
+function checkGameUpdate(){
+ if(!offlineRegistration||Date.now()-lastUpdateCheck<60000)return
+ lastUpdateCheck=Date.now()
+ offlineRegistration.update().catch(()=>{})
+}
+async function saveAndRefresh(){
+ if(g&&!g.drill){
+  const key=checkpointKey(g);save()
+  try{if(localStorage.getItem(key)!==JSON.stringify(g))throw Error('save not confirmed')}
+  catch{show('pack','<h2>Update waiting</h2><p>The current checkpoint could not be confirmed. Keep playing or export a backup before refreshing.</p>',[['Back to pack',pack],['Resume',play]]);return}
+  await backupQueue
+ }
+ location.reload()
+}
 async function prepareOffline(){
  if(typeof navigator==='undefined'||!navigator.serviceWorker||location.protocol==='file:')return
  offlineMessage('Preparing offline play…')
  try{
-  await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
+  let hadController=!!navigator.serviceWorker.controller
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController)offerGameUpdate();hadController=true})
+  offlineRegistration=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
+  checkGameUpdate()
+  window.addEventListener('visibilitychange',()=>{if(!document.hidden)checkGameUpdate()})
   await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,45000))])
   offlineMessage('Ready offline')
  }catch{offlineMessage('Offline copy unavailable')}
@@ -1311,7 +1347,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.86 · COMMUNITY WORKSPACE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.87 · SAFE UPDATES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1334,7 +1370,7 @@ function menu(){
  ...(sandbox&&!sandbox.dead?[['Continue sandbox · '+safe(sandbox.name),()=>{g=sandbox;play()}]]:[]),
  ...(wild&&!wild.dead?[['Continue survival · '+safe(wild.name),()=>{g=wild;play()}]]:[]),
  ...(s&&!s.dead?[['Continue story · '+safe(s.name),()=>{g=s;play()}]]:[]),
- ['New county sandbox',()=>create(true,true)],['New survival',()=>create(true)],['Street drills',practice],['New story',()=>create()],['Controls & settings',settings],...(backupEnabled()?[['Save backups',backupMenu]]:[])],'',menuLayout)
+ ...(updateReady?[['Update ready · refresh game',saveAndRefresh]]:[]),['New county sandbox',()=>create(true,true)],['New survival',()=>create(true)],['Street drills',practice],['New story',()=>create()],['Controls & settings',settings],...(backupEnabled()?[['Save backups',backupMenu]]:[])],'',menuLayout)
 }
 function create(free=false,sandbox=false){show('setup','<small>Blackwater County</small><h2>'+(sandbox?'County sandbox':free?'Open survival':'Before the rain')+'</h2><label>First name<input id="name" value="Alex" maxlength="16"></label><label>Morning shift<select id="job"><option>Mechanic</option><option>Paramedic</option></select></label><label>Jacket<select id="coat"><option>Ochre</option><option>Sea glass</option><option>Rust</option></select></label>'+(sandbox?'<label>Background<select id="sandboxCareer"><option>Untrained survivor</option><option>Tradesperson</option><option>Store worker</option><option>Gardener</option><option>Cook</option><option>Angler</option></select></label><label>Starting location<select id="sandboxStart"><option>Red Pine Diner</option><option>14 Fir Street</option><option>Orchard road</option><option>Random county stop</option></select></label><p>Persistent patrols remember your actions across travel and rest. Prolonged severe hunger or thirst leave physical strain that takes time to recover. Start where you choose. The old survival and story saves are not touched.':'')+(free?'<p>June has the diner. Try Map → 17 Fir St. Close the door and open Pack → House to settle in. Pinch to zoom overhead or tap View for the other camera. Search the town, share supplies or head out alone. After one death Robin can carry on. Your story save stays separate.</p>':'<label>Campaign<select id="diff"><option>Story · Retry after a loss</option><option>Survival · Permanent death and succession</option></select></label>')+'<p>'+(read(sandbox?sandboxSlot:free?wildSlot:slot)?'Starting replaces your '+(sandbox?'county sandbox':free?'survival':'story')+' save.':'Progress saves in this browser.')+'</p>',[[free?'Move in':'Start the morning',()=>start(free,sandbox)],['Back',menu]])}
 function start(free=false,sandbox=false){gaitAngle=Math.PI;let job=$('job').selectedIndex;yaw=Math.PI;pitch=.35;facing=yaw;g={name:safe($('name').value).trim()||'Alex',job,coat:$('coat').selectedIndex,hard:free||!!$('diff').selectedIndex,p:job?[8,-6]:[-8,10],e:[3,0],hp:3,kits:job?1:0,parts:job?0:1,loot:[false,false,false,false],stage:0,quiet:false,trust:0,events:[],noise:0,grace:0,t:0,legacy:false,rest:false}
@@ -5356,7 +5392,7 @@ function fieldPack(){
  ['Drink',g.water&&g.thirst>=1?()=>{g.water--;trackIntake('water');g.thirst=Math.max(0,g.thirst-65);play()}:null],
  ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],
  ['Call out',()=>{play();call()}],['Journal',fieldNotes],
- ['Field nutrition and weather',nutritionMenu],['Field skills',fieldSkillsMenu],['Controls & settings',settings],['Save and exit',()=>{save();menu()}],...packItemRows(),...packSlotRows()],'',layout)
+ ['Field nutrition and weather',nutritionMenu],['Field skills',fieldSkillsMenu],['Controls & settings',settings],...(updateReady?[['Save & update game',saveAndRefresh]]:[]),['Save and exit',()=>{save();menu()}],...packItemRows(),...packSlotRows()],'',layout)
  attachPackFilter()
 }
 function transfer(from,to,key,back){
