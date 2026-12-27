@@ -194,6 +194,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 145 | One fictional sealed meal converts exactly two fruits, one actual scrap, one clean water and twenty minutes of existing heat, advancing real cooking experience | `src/game-core.js` fruitPreserveReady, preservePackedFruit | Native real input/output, time and skill, actual mobile conservation | Original native implementation, 1.26 |
 | 146 | Same finite actual recipe at both physically accessible powered kitchens, named quote and saved pack result with original crop preservation and legacy rules unchanged | `src/game-core.js` houseStoveMenu, poweredKitchen | Native both stations, low-power rejection and saved state; actual mobile local and diner plus offline | Original native implementation, 1.26 |
 
+| 147 | Resident care actions require actual living resident presence, proximity, line of sight and quiet diner, clinic or garage location, only after a recorded incomplete daily breakfast | `src/game-core.js` residentCareAccess, residentCareReady, residentCareMenu | Native exact physical and remote rejection, actual mobile Len/Rhea care | Original native implementation, 1.27 |
+| 148 | Each late meal or water donation consumes one actual missing carried portion and five game minutes; already complete portions cannot be duplicated | `src/game-core.js` residentCareGift | Native exact conservation, partial donation and duplicate rejection; actual mobile handovers | Original native implementation, 1.27 |
+| 149 | Completing real daily care resets that resident's actual consecutive missed streak without repeating the morning work or rewriting existing breakfast records | `src/game-core.js` residentCareGift, existing resident ledgers | Native streak rescue and no second work/morning record mutation; mobile actual shortage and reset | Original native implementation, 1.27 |
+| 150 | Roster and physical specialist menus link to actual care, with bounded separate receipts, saved state and unchanged legacy rules | `src/game-core.js` residentCareRows, communityMenu, medicalSupport, mechanicSupport | Native real receipts and save, actual mobile receipt and offline reload | Original native implementation, 1.27 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

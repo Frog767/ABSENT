@@ -1,4 +1,4 @@
-# ABSENT 1.26 · Pantry Stores
+# ABSENT 1.27 · Late Care
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -785,3 +785,7 @@ Red Hollow has a physical patch of three low fictional berry shrubs near its ori
 ## 1.26 · Pantry Stores
 
 At either an actual powered shelter stove or the fitted Red Pine kitchen, seal one ordinary game ration from the two oldest eligible fresh carried fruit portions (pear, apple, banana or fictional berry), one actual scrap and one clean water. The recipe requires twenty minutes of heat for its full duration; fruit that will expire before the end is excluded. The confirmation names the exact selected items and time remaining, and the ingredients are checked again before being consumed. One sealed meal enters the player's pack and cooking experience advances; no food, water or fuel is created beyond that explicitly converted output. The original garden preservation and recipes are unchanged. This is a fictional game conversion, not a real-world preservation or food safety procedure.
+
+## 1.27 · Late Care
+
+If a resident actually missed part of today's morning breakfast but is still living with the community, you can bring the missing meal or bottle from your carried supplies. Len and Dee are managed from the community roster; Rhea and Noel from their clinic and garage support menus. You must be physically within reach of the actual local resident and safe from nearby infected. Each handover consumes one real carried ration and five game minutes. Partial help does not erase the shortage streak; completing both daily needs resets that resident's consecutive shortage count without repeating their morning work, changing the original breakfast record or generating any resource. A bounded record of actual late-care receipts is stored separately. The existing departure after four incomplete breakfasts and legacy survival remain unchanged.

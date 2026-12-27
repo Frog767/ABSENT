@@ -883,3 +883,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Exact oldest eligible individually carried fruit selection, with spoilage guard through the full recipe.
 - [x] Finite shared recipe consumes two fruits, one scrap, clean water and twenty minutes of existing power; yields one sealed game meal and real skill.
 - [x] Actual local/diner kitchens, named confirmation and saved output, legacy untouched.
+
+### 1.27 Late Care
+- [x] Actual daily shortage-based resident care at the physical diner, clinic or garage actor.
+- [x] Finite one-portion handovers from the carried pack, real time and no duplicate donation.
+- [x] Complete daily care resets actual consecutive shortage streak, without replaying work or rewriting morning record.
+- [x] Actual separate bounded care receipts and integrated resident support links with saved state.
