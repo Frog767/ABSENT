@@ -1,0 +1,17 @@
+const dep=n=>require(require.resolve(n,{paths:[process.env.ABSENT_BROWSER_DEPS||__dirname]}))
+const chromium=dep('@sparticuz/chromium').default,{chromium:pw}=dep('playwright-core')
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),root=path.resolve(process.argv[2]||__dirname)
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2','.webmanifest':'application/manifest+json'}
+const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req.url,'http://localhost').pathname.replace(/^\/ABSENT\//,'')||'index.html');if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)})
+;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
+ b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
+ const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message))
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=n=>p.getByRole('button',{name:n,exact:typeof n==='string'}).tap({timeout:20000})
+ await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New survival');await tap('Move in')
+ await p.evaluate(()=>{g.p=[-8,-7.1];g.foes.forEach(f=>f.hp=0);const b=g.free;b.len={maintenance:true};b.security={condition:2,fence:{condition:0}};b.store={food:4,water:4,scrap:3,parts:0,kits:0};b.minutes=479;communityMenu()})
+ await tap('Optional work reserves');await tap(/Raise scrap/);await tap(/Raise scrap/);await p.getByText(/Scrap · 3 stock · reserve 3/).waitFor()
+ await tap('Back to community');await p.getByText(/No eligible upkeep/).waitFor();await p.evaluate(()=>{advanceField(1);communityMenu()});await p.getByText(/Maintenance checked · no eligible job/).waitFor()
+ assert.deepEqual(await p.evaluate(()=>[g.free.store.scrap,g.free.store.food,g.free.store.water,g.free.security.fence.condition]),[3,3,3,0])
+ await p.evaluate(()=>{save();menu()});await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:60000});await ctx.setOffline(true);await p.reload({waitUntil:'domcontentloaded',timeout:60000});await tap(/Continue survival/);await p.evaluate(()=>communityMenu());await tap('Optional work reserves');await p.getByText(/reserve 3/).waitFor();assert.deepEqual(errors,[])
+ console.log('Actual mobile optional-work reserve, protected scrap, breakfast retained, offline reload passed.')
+ }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1})

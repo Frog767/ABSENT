@@ -495,3 +495,7 @@ Residents can opt into a simple work/rest rotation at Red Pine. When explicitly 
 ## 0.60 · Watch Forecast
 
 The Red Pine watch post can show the next scheduled 22:00 perimeter check. The forecast uses the same native night-pressure calculation as the actual event: base pressure, simulated rain, the watch actually completed that day, the refuse station actually cleared, and the installed fence's remaining absorption. It shows the projected perimeter and fence condition before and after. It is strictly read-only, advances no time, spends no supplies and does not assume unfinished future resident tasks. Existing defense damage and reporting rules remain unchanged; 108 original-formula parity fixtures plus actual mobile event and offline reload verify the same result.
+
+## 0.61 · Reserve Policy
+
+The community can explicitly set one-to-five-bottle water and one-to-five-piece scrap minimums for automatic optional upkeep. The chosen reserves apply after actual resident breakfast consumption: Len's maintenance/fence work, autonomous or manual-assigned gardening/watch repairs, and June's automatic crop sealing use only surplus. The old default remains one spare item, and explicit player actions, resident breakfasts and June's supply trips retain their existing independent rules. The policy is optional, persists offline, and changes no resources simply by being viewed or edited. The original JSON Logic maintenance adapter receives the same actual configurable scrap threshold as the native fallback.

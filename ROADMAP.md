@@ -527,3 +527,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.60 Watch Forecast
 - Transparent conditional next-night perimeter forecast derived from actual existing native event.
 - Read-only, no fabricated completed duties and no changes to the original event accounting.
+
+### 0.61 Reserve Policy
+- Explicit configurable optional-job reserve floors for water and scrap, preserving one-item legacy default.
+- Real breakfast accounting remains before optional jobs. No automatic free inventory or restriction on explicit manual use.

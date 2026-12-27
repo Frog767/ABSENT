@@ -5,11 +5,11 @@ import {ok,err} from 'neverthrow'
 import {match} from 'ts-pattern'
 const rules={if:[
  {and:[{var:'filter'},{'<=':[{var:'remaining'},2]}]},'filter',
- {and:[{var:'fence'},{'<':[{var:'condition'},2]},{'>':[{var:'scrap'},1]}]},'fence',
+ {and:[{var:'fence'},{'<':[{var:'condition'},2]},{'>':[{var:'scrap'},{var:'scrapReserve'}]}]},'fence',
  {and:[{var:'bin'},{'>=':[{var:'refuse'},2]}]},'refuse','rest'
 ]}
 const roles=['Self-directed','Maintenance','Perimeter watch','Garden','Rest']
-export function maintenance(facts){const kind=jsonLogic.apply(rules,facts);return match(kind).with('filter',()=>({kind:'filter',label:'Clean rain filter'})).with('fence',()=>({kind:'fence',label:'Repair reinforced fence · 1 spare scrap'})).with('refuse',()=>({kind:'refuse',label:'Clear refuse station'})).otherwise(()=>({kind:'rest',label:'No eligible upkeep'}))}
+export function maintenance(facts){const kind=jsonLogic.apply(rules,{...facts,scrapReserve:Number.isInteger(facts.scrapReserve)?Math.max(1,Math.min(5,facts.scrapReserve)):1});return match(kind).with('filter',()=>({kind:'filter',label:'Clean rain filter'})).with('fence',()=>({kind:'fence',label:'Repair reinforced fence · 1 spare scrap'})).with('refuse',()=>({kind:'refuse',label:'Clear refuse station'})).otherwise(()=>({kind:'rest',label:'No eligible upkeep'}))}
 export function rationSummary(full,small){
  if(!Number.isSafeInteger(full)||!Number.isSafeInteger(small)||full<0||small<0)return {whole:0,half:false}
  const sum=new Fraction(full).add(new Fraction(small,2));return {whole:Number(sum.floor().valueOf()),half:!sum.mod(1).equals(0)}
