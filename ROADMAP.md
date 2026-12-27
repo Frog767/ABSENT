@@ -1204,3 +1204,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual persistent manual full/reduced graphics preference.
 - [x] Actual measured local gameplay frame diagnostics separate from GPU tier estimates.
 - [x] Opt-in real adaptive graphics with sustained thresholds, cooldown and manual override.
+
+### 1.90 Roof and Rain
+- [x] Actual roof/opening condition affects local rain and wind playback.
+- [x] Original quiet localized procedural active stove sound with real finite fuel gate.
+- [x] Actual smoothed audio transition and sound-off/pause behavior, no change to simulation hearing.

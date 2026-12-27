@@ -481,6 +481,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 340 | Actual local recent gameplay measured FPS, median frame time and sample count shown in Device checks, explicitly separated from GPU benchmark estimates and no external telemetry | `src/game-core.js` sampleGameplayFrame, measuredGraphicsText | Native deterministic measured sample and real mobile local diagnostic | Original native implementation, 1.89 |
 | 341 | Actual opt-in adaptive full/reduced rendering changes only on sustained measured frame conditions with cooldown, no automatic changes when off and explicit manual override | `src/game-core.js` adaptiveFrameDecision, sampleGameplayFrame, toggleAdaptiveGraphics | Native exact thresholds and real mobile resize/preference checks | Original native implementation, 1.89 |
 
+| 342 | Actual county roof and door/hatch condition, and existing private house openings, affect rain/wind ambience according to genuine current shelter state; legacy unchanged | `src/game-core.js` countyAcousticProfile, updateRainAudio | Native exact observed state and actual mobile audio level | Original native implementation, 1.90 |
+| 343 | Original quiet procedural localized running road stove sound uses existing noise buffer, spatial system and real finite stove timer; off/expired/remote source silent | `src/game-core.js` countyStoveAudioSource, updateCountyStoveAudio | Native true actual fuel and location; real mobile WebAudio source | Original native procedural effect, 1.90 |
+| 344 | Actual rain/wind playback transitions gradually upon shelter change with original sound-off and pause behavior, independent of enemy hearing simulation | `src/game-core.js` updateRainAudio, updateFieldAudio, live | Native actual transition inputs and actual mobile sound toggle | Original native implementation, 1.90 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

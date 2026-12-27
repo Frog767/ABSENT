@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1890-1'
+const ABSENT_BUILD_ID='1900-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1223,7 +1223,7 @@ function placeSound(track,instant){
  apply(track.tone.frequency,cut)
 }
 function updateFieldAudio(){
- updateRainAudio()
+ updateRainAudio();updateCountyStoveAudio()
  if(!audible.size)return
  for(const track of audible){
   if(!sound||mode!=='play'||track.owner!==g||ac.currentTime>=track.end){
@@ -1280,16 +1280,47 @@ function uiClip(name,extension='wav'){
  if(!sound||typeof Audio!=='function')return
  try{let clip=uiClips.get(name);if(!clip){clip=new Audio('vendor/'+name+'.'+extension);clip.volume=.24;uiClips.set(name,clip)}clip.currentTime=0;clip.play().catch(()=>{})}catch{}
 }
-let porchRain=null,rainNext=0,annexDraft=null,draftNext=0
+let porchRain=null,rainNext=0,annexDraft=null,draftNext=0,stoveAudioNext=0,stoveAudioOwner=null
+function countyAcousticProfile(){
+ const normal={rain:1,wind:1,kind:'Outside'}
+ if(!isCountySandbox()||g.free.cellarSession)return normal
+ const r=countyRoomInterior()
+ if(r){
+  if(!r.roofed)return {rain:.88,wind:.78,kind:'Damaged roof'}
+  const sealed=countyDoorState(r).closed&&(!countyHatchPoint(r)||!countyHatchState(r).open)
+  return sealed?{rain:.46,wind:.33,kind:'Secured roof'}:{rain:.68,wind:.55,kind:'Open shelter'}
+ }
+ const h=firInside(g.p),s=h&&firState(h)
+ return h?(s&&!s.door&&!s.window?{rain:.46,wind:.33,kind:'Secured house'}:{rain:.68,wind:.55,kind:'Open house'}):normal
+}
+function countyStoveAudioSource(){
+ if(!isCountySandbox()||g.free.cellarSession)return null
+ const r=countyRoomAt(here().site)
+ if(!r||countyStoveLeft(r)<=1e-7)return null
+ const p=countyStovePoint(r),d=dist(g.p,p)
+ return d<9?{p,d,site:r.site}:null
+}
+function updateCountyStoveAudio(){
+ if(!sound||mode!=='play'||!ac||!textureNoise||ac.state==='suspended')return
+ if(stoveAudioOwner!==g){stoveAudioOwner=g;stoveAudioNext=clock}
+ const actor=countyStoveAudioSource();if(!actor||clock<stoveAudioNext)return
+ stoveAudioNext=clock+1.05+hash(actor.site,Math.floor(clock))*.8
+ try{
+  const t=ac.currentTime,src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain()
+  src.buffer=textureNoise;filter.type='bandpass';filter.Q.value=.85;filter.frequency.value=850
+  gain.gain.setValueAtTime(.001,t);gain.gain.linearRampToValueAtTime(.026,t+.09);gain.gain.exponentialRampToValueAtTime(.001,t+.50)
+  src.connect(filter).connect(gain);spatialOutput(gain,actor,t+.53);src.start(t,hash(actor.site,Math.floor(t*17))*1.6,.55)
+ }catch{}
+}
 function updateAnnexAmbience(){if(typeof Audio!=='function')return;const open=sound&&mode==='play'&&!!g?.free?.cellarSession?.annex;if(!open){if(annexDraft&&!annexDraft.paused)annexDraft.pause();return}if(clock<draftNext)return;draftNext=clock+.4;try{if(!annexDraft){annexDraft=new Audio('vendor/annex-draft-loop.wav');annexDraft.loop=true;annexDraft.volume=.12}if(annexDraft.paused&&!annexDraft._pending){annexDraft._pending=true;annexDraft.play().then(()=>{if(!sound||mode!=='play'||!g?.free?.cellarSession?.annex)annexDraft.pause()}).catch(()=>{draftNext=clock+1}).finally(()=>{annexDraft._pending=false})}}catch{}}
 function updateRainAudio(){
  updateAnnexAmbience()
  if(typeof Audio!=='function')return
- const level=sound&&mode==='play'&&g?.free&&!g.free.cellarSession?Math.max(0,seasonalRain(g.free.minutes)-.36):0
+ const level=sound&&mode==='play'&&g?.free&&!g.free.cellarSession?Math.max(0,seasonalRain(g.free.minutes)-.36)*countyAcousticProfile().rain:0
  if(!level){if(porchRain&&!porchRain.paused)porchRain.pause();return}
  if(clock<rainNext)return;rainNext=clock+.35
  try{if(!porchRain){porchRain=new Audio('vendor/rain-porch-loop.mp3');porchRain.loop=true}
- porchRain.volume=Math.min(.20,level*.23);if(porchRain.paused&&!porchRain._pending){porchRain._pending=true;porchRain.play().then(()=>{if(!sound||mode!=='play')porchRain.pause()}).catch(()=>{rainNext=clock+1}).finally(()=>{porchRain._pending=false})}
+ const target=Math.min(.20,level*.23),former=porchRain.volume;porchRain.volume=porchRain.paused||!isCountySandbox()?target:Math.min(1,Math.max(0,former+(target-former)*.62));if(porchRain.paused&&!porchRain._pending){porchRain._pending=true;porchRain.play().then(()=>{if(!sound||mode!=='play')porchRain.pause()}).catch(()=>{rainNext=clock+1}).finally(()=>{porchRain._pending=false})}
  }catch{}
 }
 function note(f,d=.4,vol=.055){if(!ac||!sound)return;let o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f;o.connect(a).connect(ac.destination);a.gain.setValueAtTime(vol,ac.currentTime);a.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}
@@ -1588,7 +1619,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.89 · SMOOTH FIELD<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.90 · ROOF AND RAIN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3304,7 +3335,10 @@ if(g.wound>0){c.strokeStyle='rgba(192,39,22,'+g.wound+')';c.lineWidth=38;c.strok
 }
 let indoors=g&&weatherSheltered()
 const rain=indoors?0:shower
-if(wind)wind.gain.value=(voiceHowl?.playing()||linePlayer&&!linePlayer.paused)?.012:.025+rain*.05
+if(wind){
+ const target=(voiceHowl?.playing()||linePlayer&&!linePlayer.paused)?.012:(.025+rain*.05)*countyAcousticProfile().wind
+ if(isCountySandbox())wind.gain.value+=(target-wind.gain.value)*Math.min(1,dt*7);else wind.gain.value=target
+}
 if(!home&&g?.free&&walking&&running()&&rain<.25&&particleReady()&&quality===1){const [px,py,r]=project(...g.p,.10);if(r>0){c.save();c.globalAlpha=.18;c.drawImage(particleAtlas,64,0,64,64,px-13,py-8,26,16);c.restore()}}
 if(rain){
  const lean=-(.175+.079*Math.sin(clock*.77)+.045*Math.sin(clock*1.8))*(co-.45*si)

@@ -1,4 +1,4 @@
-# ABSENT 1.89 · Smooth Field
+# ABSENT 1.90 · Roof and Rain
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1057,3 +1057,8 @@ The existing three specialist residents now have independent selectable work pri
 - Manual full/reduced graphics choice is saved locally across reloads and game modes.
 - Device checks now show an actual local recent gameplay sample with average FPS, median frame time and sample count, distinct from estimated GPU capabilities. No telemetry.
 - Optional adaptive graphics changes only existing full/reduced rendering resolution after sustained slow or stable fast frames, with cooldown and no automatic change unless explicitly enabled. A manual selection disables adaptation and restores user control.
+
+## 1.90 · Roof and Rain
+- Actual closed roofed refuges and houses sound more protected from rain and wind than open or damaged structures, based on their genuine current roof/opening state. Original legacy ambience remains.
+- Existing active finite regional cooking stations emit a quiet original procedural localized stove sound while nearby, naturally ending when the fuel runs out. No music or third-party recording is added.
+- Rain and wind levels transition gradually with physical room state; pause and sound-off continue to stop the actual nearby effect. Enemy movement hearing rules are unchanged.
