@@ -1,4 +1,4 @@
-# ABSENT 1.85 · Walk the County
+# ABSENT 1.86 · Field Triage
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1037,3 +1037,8 @@ The existing three specialist residents now have independent selectable work pri
 - Actual county foot travel offers careful, normal and hurried paces, with different real elapsed time and exertion; normal retains the previous route behavior.
 - Live arrival forecasts show actual needs/weather and hurried stamina cost; exhausted players cannot hurry, and changed location/time/pursuit rechecks the route before movement.
 - Prepare carried meals and clean water directly from the route without moving, then return to the recalculated forecast. Existing vehicles and supply ownership remain unchanged.
+
+## 1.86 · Field Triage
+- Renew an actual temporary wound wrap within its last 25 game minutes using one real cloth and five minutes; if the old wrap expires during work, the existing blood-loss simulation still applies.
+- Read actual 15/30/60-minute game-clock projections for ordinary activity or rest, including next wrap expiry and predicted blood-loss strain, without advancing time.
+- Explicit priority dressing selects the actual open wound (untreated first, then earliest expiring wrap) and rechecks it before spending a real dressing. Manual wound selection remains available. All are fictional game mechanics, not medical instructions.

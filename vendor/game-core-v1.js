@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1850-1'
+const ABSENT_BUILD_ID='1860-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1551,7 +1551,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.85 · WALK THE COUNTY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.86 · FIELD TRIAGE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -6543,6 +6543,35 @@ function fieldWrap(index,b,part){
  ;(b.bleedWrapUntil??=Array.from({length:3-g.hp},()=>0))[index]=b.minutes+fieldWrapDuration
  fieldLog('Temporary cloth wrap on '+woundTypes[part][0].toLowerCase()+'; the actual wound remains.');save();firstAid()
 }
+const fieldRenewWindow=25
+function fieldRewrapReady(index,b=g.free){
+ const left=wrapLeft(b,index)
+ return isCountySandbox()&&g.free===b&&index>=0&&index<3-g.hp&&b.bleedOpen?.[index]===true&&left>0&&left<=fieldRenewWindow&&clothIds().length>0&&shelterQuiet()
+}
+function fieldRewrapQuote(index,b,part){
+ if(!fieldRewrapReady(index,b)||wounds()[index]!==part)return firstAid()
+ const owner=g,clock=b.minutes,until=b.bleedWrapUntil[index],id=clothIds()[0],cloth=b.kit.items[id]
+ const ready=()=>g===owner&&g.free===b&&b.minutes===clock&&b.bleedWrapUntil?.[index]===until&&wounds()[index]===part&&b.kit.items[id]===cloth&&clothIds().includes(id)&&fieldRewrapReady(index,b)
+ show('care','<small>Condition · '+woundTypes[part][0]+'</small><h2>Renew temporary wrap</h2><p>Current wrap · '+Math.ceil(wrapLeft(b,index))+' min left<br>Projected fictional blood-loss strain during work · '+Math.round(bloodForecast(b,5,1,false))+'%</p><p>Use one actual cloth and five game minutes. The old wrap can expire during the work. Renewed control is temporary and does not heal the wound or clear infection risk. Fictional game mechanic, not medical advice.</p>',[['Back to first aid',firstAid],['Renew wrap · 1 cloth · 5 min',()=>{
+  if(!ready())return firstAid()
+  delete b.kit.items[id];recalcKit();advanceField(5);b.bleedWrapUntil[index]=b.minutes+fieldWrapDuration
+  fieldLog('Renewed temporary cloth wrap on '+woundTypes[part][0].toLowerCase()+'.');save();firstAid()
+ }]])
+}
+function fieldPriorityWound(b=g.free){
+ if(!isCountySandbox())return null
+ const list=wounds(),rows=list.map((part,index)=>({part,index,open:b.bleedOpen?.[index]===true,left:wrapLeft(b,index)}))
+ return rows.filter(r=>r.open).sort((a,c)=>a.left-c.left||a.index-c.index)[0]||rows[0]||null
+}
+function fieldTriageForecast(resting=false){
+ if(!isCountySandbox())return firstAid()
+ const b=g.free,rows=[15,30,60].map(minutes=>{
+  const at=b.minutes+minutes,active=openBleeding(b,at),loss=Math.round(bloodForecast(b,minutes,1,resting))
+  return '<div><small>'+minutes+' min</small><strong>'+loss+'% strain</strong><small>'+active+' active wounds</small></div>'
+ })
+ const wraps=wounds().map((part,index)=>({part,left:wrapLeft(b,index)})).filter(q=>q.left>0).sort((a,c)=>a.left-c.left)
+ show('care','<small>Condition · Game-clock projection</small><h2>Bleeding forecast</h2><p>Current blood-loss strain '+Math.round(strainLevel(b.bloodLoss))+'% · '+(resting?'Resting':'Ordinary activity')+'</p><div class="base-summary">'+rows.join('')+'</div><p>'+(wraps.length?'Next wrap expires · '+woundTypes[wraps[0].part][0]+' in '+Math.ceil(wraps[0].left)+' min':'No temporary wraps fitted')+'</p><p>Forecast assumes current wounds and no new treatment or injury. Spends no time and changes no supplies. These are fictional game statistics, not medical guidance.</p>',[['Back to first aid',firstAid],[resting?'Forecast ordinary activity':'Forecast resting',()=>fieldTriageForecast(!resting)],['Resume',play]])
+}
 function firstAid(){
  const list=wounds(),b=g.free
  const ink=part=>list.includes(part)?'#ed906a':'#749b91'
@@ -6551,10 +6580,10 @@ function firstAid(){
  '<path fill="'+ink('ribs')+'" d="M30 42L46 36H58L74 42L68 88L72 108H32L36 88Z"/>'+
  '<path fill="'+ink('arm')+'" d="M27 44L16 50L5 113L16 116L28 78ZM77 44L88 50L99 113L88 116L76 78Z"/>'+
  '<path fill="'+ink('leg')+'" d="M33 112H50L46 195H27L32 184ZM54 112H71L72 184L77 195H58Z"/></svg>'
- const notes=list.map((k,i)=>'<p><strong>'+woundTypes[k][0]+'</strong><br>'+woundTypes[k][1]+(isCountySandbox()&&g.free.bleedOpen?.[i]===true?(wrapLeft(g.free,i)?'<br>Temporary wrap · '+Math.ceil(wrapLeft(g.free,i))+' min left · wound still present':'<br>Actively bleeding · use a dressing or temporary wrap'):'')+'</p>').join('')
+ const priority=fieldPriorityWound(b),notes=list.map((k,i)=>'<p><strong>'+woundTypes[k][0]+'</strong><br>'+woundTypes[k][1]+(isCountySandbox()&&g.free.bleedOpen?.[i]===true?(wrapLeft(g.free,i)?'<br>Temporary wrap · '+Math.ceil(wrapLeft(g.free,i))+' min left · wound still present':'<br>Actively bleeding · use a dressing or temporary wrap'):'')+'</p>').join('')
  show('care','<small>First aid · '+g.kits+' dressings</small><h2>Condition</h2>'+(kitStatus()?'<p>'+kitStatus()+'</p>':'')+'<div class="injuries">'+body+'<div>'+(notes||'<p>No open wounds.</p>')+
  (list.length&&!g.kits?'<p>Check the clinic or a supply crate.</p>':'')+(isCountySandbox()&&g.free.bleedOpen?.some(Boolean)?'<p>Temporary wrap: one actual cloth, five minutes, controls bleeding for ninety game minutes without healing or removing infection risk. Fictional game abstraction, not first-aid advice.</p>':'')+'</div></div>',[
- ['Back to pack',pack],['Resume',play],...list.map((k,i)=>['Dress '+woundTypes[k][0].toLowerCase(),g.kits?()=>dress(i):null]),...(isCountySandbox()?list.flatMap((k,i)=>g.free.bleedOpen?.[i]===true&&!wrapLeft(g.free,i)?[['Temporary wrap · '+woundTypes[k][0]+' · 1 cloth · 5 min',fieldWrapReady(i)?()=>fieldWrap(i,b,k):null]]:[]):[]),...kitCare()])
+ ['Back to pack',pack],['Resume',play],...(isCountySandbox()&&list.length?[['Bleeding forecast',()=>fieldTriageForecast(false)],...(priority?[['Dress priority wound · '+woundTypes[priority.part][0],g.kits?()=>{const fresh=fieldPriorityWound(b);if(g.free!==b||!fresh||fresh.index!==priority.index||fresh.part!==priority.part||g.kits<1)return firstAid();dress(fresh.index)}:null]]:[])]:[]),...list.map((k,i)=>['Dress '+woundTypes[k][0].toLowerCase(),g.kits?()=>dress(i):null]),...(isCountySandbox()?list.flatMap((k,i)=>g.free.bleedOpen?.[i]===true?(!wrapLeft(g.free,i)?[['Temporary wrap · '+woundTypes[k][0]+' · 1 cloth · 5 min',fieldWrapReady(i)?()=>fieldWrap(i,b,k):null]]:wrapLeft(g.free,i)<=fieldRenewWindow?[['Renew wrap · '+woundTypes[k][0]+' · 1 cloth · 5 min',fieldRewrapReady(i,b)?()=>fieldRewrapQuote(i,b,k):null]]:[]):[]):[]),...kitCare()])
 }
 function loadUnits(){return g.food+g.water+g.kits+g.parts+2*g.scrap+(g.free?.kit?.weight||0)}
 function meter(name,level,label,low){

@@ -465,6 +465,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 328 | Actual selected arrival forecast shows changed needs, weather and stamina; rushing requires stamina, exhaustion and live route quote rechecked before committing | `src/game-core.js` countyWalkMenu, countyWalkCommit | Native stale/no-move and rush resource guard; actual mobile quote | Original native implementation, 1.85 |
 | 329 | Actual carried provision preparation directly within foot route planning consumes existing meal or bottle, updates precise needs and recalculates forecast with no travel or vehicle changes | `src/game-core.js` countyWalkPrep | Native real finite ownership; actual phone route-prep and offline save | Original native implementation, 1.85 |
 
+| 330 | Actual temporary wrap renewal in last 25 game minutes costs one cloth and five elapsed minutes, handles expiry during work, exact wound state and stale quote | `src/game-core.js` fieldRewrapReady, fieldRewrapQuote | Native actual blood/wound/time conservation; mobile care action | Original native implementation, 1.86 |
+| 331 | Actual care menu 15/30/60-minute existing fictional blood-loss projection with rest/activity comparison and next actual wrap expiry, no clock or supply mutation | `src/game-core.js` fieldTriageForecast, bloodForecast | Native actual forecast and zero mutation; phone view | Original native implementation, 1.86 |
+| 332 | Actual explicit priority dressing targets untreated bleeding then earliest temporary wrap, keeps original manual options and rechecks before spending real dressing | `src/game-core.js` fieldPriorityWound, firstAid | Native accurate specific wound and cost; actual mobile care and save | Original native implementation, 1.86 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

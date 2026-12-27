@@ -1184,3 +1184,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual county walking pace choices with original normal travel retained.
 - [x] Actual derived arrival forecast, stamina/exhaustion and revalidated route state before departure.
 - [x] Actual route preparation from carried food/water, allowing recalculated conditions before committing.
+
+### 1.86 Field Triage
+- [x] Actual finite temporary wrap renewal near expiry, real elapsed work and stale-wound rejection.
+- [x] Actual existing game blood-loss forecast and wrap expiry for multiple durations/activity choices.
+- [x] Explicit actual highest-priority dressing action preserves manual treatment and exact resource ownership.
