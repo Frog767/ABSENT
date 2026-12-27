@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2370-1'
+const ABSENT_BUILD_ID='2380-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1282,6 +1282,20 @@ function sceneReadability(){return brighterScene?.22:0}
 function sceneGrain(){return gentlerGrain?.25:1}
 function stillFoliageActive(){return stillFoliage??!!foliageMotionMedia?.matches}
 function foliageWind(amount){return quality===1&&!stillFoliageActive()&&!g?.free?.cellarSession?(.026+.074*Math.max(0,Math.min(1,amount))):0}
+ 
+ 
+function countyWindAt(minutes){
+const t=Number.isFinite(minutes)?Math.max(0,minutes):0
+const angle=.80+t*.00043+1.15*Math.sin(t*.0017)+.42*Math.sin(t*.0059)
+const strength=clamp01(.16+.62*seasonalRain(t)+.14*(1+Math.sin(t*.011))/2)
+return {x:Math.sin(angle),z:-Math.cos(angle),strength}
+}
+function countyWindText(b=g?.free){
+if(!isCountySandbox()||!b)return ''
+const wind=countyWindAt(b.minutes),dir=['N','NE','E','SE','S','SW','W','NW'][Math.round(Math.atan2(wind.x,-wind.z)*4/Math.PI+8)%8]
+return 'Wind toward '+dir+' · '+(wind.strength>.66?'Strong':wind.strength>.36?'Moderate':'Light')
+}
+
 function visibleRain(amount){return gentlerRain?amount*.42:amount}
 function setVisualPreference(key,value){
 if(typeof value!=='boolean')return false
@@ -1464,7 +1478,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.37 · FIELD GRIME<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.38 · DOWNWIND<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -2821,7 +2835,7 @@ let night=g?.free?fieldDusk(g.free.minutes):g?.night?1:home?.64:0
 if(g?.free?.cellarSession)night=.88
 else if(g?.free&&night>.58){const moon=moonField(dayNumber());night*=1-.085*moon.fraction}
 const shower=home?.53:g.free?.cellarSession?0:g.free?seasonalRain(g.free.minutes):g.night?.23:g.rest?.12:g.stage>=1&&g.stage<3?1:.35
-gl.uniform1f(loc('shower'),shower);gl.uniform1f(loc('countyDaylight'),countyDaylight(shower));gl.uniform1f(loc('foliageWind'),foliageWind(shower));gl.uniform1f(loc('groundMoisture'),isCountySandbox()?(g.free.cellarSession?0:groundMoisture(g.free.minutes)):-1);gl.uniform1f(loc('atmosphereQuality'),quality===1?1:0);gl.uniform1f(loc('polyAtlasReady'),polyAtlasReady?1:0);gl.uniform1f(loc('fourthAtlasReady'),fourthAtlasReady?1:0);gl.uniform1f(loc('fifthAtlasReady'),fifthAtlasReady?1:0);gl.uniform1f(loc('fenceMaskReady'),fenceMaskReady?1:0)
+gl.uniform1f(loc('shower'),shower);gl.uniform1f(loc('countyDaylight'),countyDaylight(shower));gl.uniform1f(loc('foliageWind'),foliageWind(shower));const countyWind= isCountySandbox()&&!g.free.cellarSession?countyWindAt(g.free.minutes):null;gl.uniform2f(loc('foliageDirection'),countyWind?.x||0,countyWind?.z||0);gl.uniform1f(loc('groundMoisture'),isCountySandbox()?(g.free.cellarSession?0:groundMoisture(g.free.minutes)):-1);gl.uniform1f(loc('atmosphereQuality'),quality===1?1:0);gl.uniform1f(loc('polyAtlasReady'),polyAtlasReady?1:0);gl.uniform1f(loc('fourthAtlasReady'),fourthAtlasReady?1:0);gl.uniform1f(loc('fifthAtlasReady'),fifthAtlasReady?1:0);gl.uniform1f(loc('fenceMaskReady'),fenceMaskReady?1:0)
 gl.uniform1f(loc('dusk'),night);gl.uniform2f(loc('visualAid'),sceneReadability(),sceneGrain());gl.uniform1f(loc('compactSolidCutaway'),solidCutawayValue());gl.uniform1f(loc('countyGroundTransition'),countyGroundTransition());gl.uniform1f(loc('countyEarthworks'),countyEarthworks());gl.uniform1f(loc('countyRainAA'),countyRainAA());gl.uniform1f(loc('countyTreeCutaway'),countyTreeCutaway());gl.uniform1f(loc('countyCanopyReveal'),countyCanopyReveal())
 const season=g?.free?countyLight(seasonForDay(dayNumber()),g.free.minutes,shower,night):ABSENTRenderPolish.palette.autumn
 gl.uniform3f(loc('seasonMist'),...season.mist);gl.uniform3f(loc('seasonSky'),...season.sky);gl.uniform1f(loc('seasonAmount'),g?.free?1:0)
@@ -2930,7 +2944,8 @@ if(isCountySandbox())wind.gain.value+=(target-wind.gain.value)*Math.min(1,dt*7);
 }
 if(!home&&g?.free&&walking&&running()&&rain<.25&&particleReady()&&quality===1){const [px,py,r]=project(...g.p,.10);if(r>0){c.save();c.globalAlpha=.18;c.drawImage(particleAtlas,64,0,64,64,px-13,py-8,26,16);c.restore()}}
 if(rain){
-const lean=-(.175+.079*Math.sin(clock*.77)+.045*Math.sin(clock*1.8))*(co-.45*si)
+const windLean=countyWind?(countyWind.x*co-countyWind.z*si)*(.14+.20*countyWind.strength):null
+const lean=windLean==null?-(.175+.079*Math.sin(clock*.77)+.045*Math.sin(clock*1.8))*(co-.45*si):windLean*(.86+.14*Math.sin(clock*.77))
 rainLayer(visibleRain(rain),lean,false);rainLayer(visibleRain(rain),lean,true)
 }
 requestAnimationFrame(frame)}
@@ -5373,13 +5388,25 @@ function countyMuffledFootstep(f,range,d,sees,hears){
 if(!isCountySandbox()||!hears||sees||sight(f.p,g.p))return null
 const radius=Math.max(1.25,range*.62)
 if(d>=radius)return {heard:false,radius}
-const size=1.25,base=g.p.map(n=>(Math.floor(n/size)+.5)*size)
+return {heard:true,radius,estimate:countyCoarseObservation(g.p)}
+}
+function countyCoarseObservation(origin){
+const size=1.25,base=origin.map(n=>(Math.floor(n/size)+.5)*size)
 const options=[[0,0],[.55,0],[-.55,0],[0,.55],[0,-.55]]
 for(const [x,z] of options){
 const p=[base[0]+x,base[1]+z]
-if(clear(...p))return {heard:true,radius,estimate:p}
+if(clear(...p))return p
 }
-return {heard:true,radius,estimate:base}
+return base
+}
+ 
+ 
+ 
+function countyScentObservation(f){
+if(!isCountySandbox()||g.free.cellarSession||!openBleeding(g.free)||rainCoveredPoint(g.p)||rainCoveredPoint(f.p))return null
+const w=countyWindAt(g.free.minutes),dx=f.p[0]-g.p[0],dz=f.p[1]-g.p[1],d=Math.hypot(dx,dz),range=2.4+3.8*w.strength
+if(d<.1||d>=range||(dx*w.x+dz*w.z)/d<.72||!sight(f.p,g.p))return null
+return {estimate:countyCoarseObservation(g.p),range}
 }
 function infected(f,dt){
 f.paceBlend??=0
@@ -5404,6 +5431,7 @@ let hears=walking&&d<hearingRange
 const muffled=countyMuffledFootstep(f,hearingRange,d,sees,hears)
 if(muffled&&!muffled.heard)hears=false
 const sound=f.sound||(!sees&&!hears&&investigatePorch(f))
+const scent=!sees&&!hears&&!sound&&(!f.alert||f.alert<2.2||f.scentTracking)?countyScentObservation(f):null
 f.sound=null
 if(g.infiltrate&&sees)g.spotted=true
 if(!sees)f.flankSide=0
@@ -5416,7 +5444,7 @@ other.seen=f.p.slice();other.alert=3.6;other.react=.48
 }
 }
 if(f.checking)f.way=null
-f.checking=false;f.seen=g.p.slice();f.alert=5.5;f.search=null;f.searchSecond=null;f.approxFootstep=false
+f.checking=false;f.seen=g.p.slice();f.alert=5.5;f.search=null;f.searchSecond=null;f.approxFootstep=false;f.scentTracking=false
 }
 else if(hears&&muffled?.heard){
  
@@ -5425,20 +5453,23 @@ else if(hears&&muffled?.heard){
 if(!f.approxFootstep||!f.seen||dist(f.seen,muffled.estimate)>.5){
 f.seen=muffled.estimate;f.search=f.searchSecond=f.way=null
 }
-f.approxFootstep=true;f.checking=true;f.alert=Math.max(f.alert,4.6)
+f.approxFootstep=true;f.scentTracking=false;f.checking=true;f.alert=Math.max(f.alert,4.6)
 }
 else if(sound){
-f.seen=sound;f.alert=7;f.search=f.searchSecond=f.way=null;f.checking=true;f.approxFootstep=false
+f.seen=sound;f.alert=7;f.search=f.searchSecond=f.way=null;f.checking=true;f.approxFootstep=false;f.scentTracking=false
 f.react=.18+f.id*.04
 }
-else if(g.noise>0&&g.lure&&dist(f.p,g.lure)<(g.swing?12:18)){f.seen=g.lure.slice();f.alert=6;f.search=f.searchSecond=null;f.checking=false;f.approxFootstep=false}
-else f.alert=Math.max(0,f.alert-dt)
+else if(g.noise>0&&g.lure&&dist(f.p,g.lure)<(g.swing?12:18)){f.seen=g.lure.slice();f.alert=6;f.search=f.searchSecond=null;f.checking=false;f.approxFootstep=false;f.scentTracking=false}
+else if(scent){
+if(!f.scentTracking||!f.seen||dist(f.seen,scent.estimate)>.5){f.seen=scent.estimate;f.search=f.searchSecond=f.way=null}
+f.scentTracking=true;f.approxFootstep=false;f.checking=true;f.alert=Math.max(f.alert,3.2)
+}else f.alert=Math.max(0,f.alert-dt)
 if(!prior&&f.alert){fx('snarl',f);f.react=.25}
 if(!f.alert){
  
  
 if(prior&&(dist(f.p,f.home)>3.2||!sight(f.p,f.home))){f.returning=true;f.way=null}
-f.checking=false;f.search=f.searchSecond=null;f.approxFootstep=false
+f.checking=false;f.search=f.searchSecond=null;f.approxFootstep=false;f.scentTracking=false
 }else f.returning=false
 if(f.react>0){
 if(f.checking){
@@ -7611,7 +7642,7 @@ n.kcal+=p.per100g.kcal*ratio;n.protein+=p.per100g.proteinG*ratio;n.water+=p.per1
 function nutritionMenu(){
 const b=g.free,n=b.nutrition?.day===dayNumber()?b.nutrition:{kcal:0,protein:0,water:0,untracked:0}
 const weather=climateProfile(b.minutes),comfort=exposedComfort(b.minutes,clothingWetness(),worn('Head')?.type==='hat',!!worn('Torso')?.left)
-show('pack','<small>Blackwater · Day '+dayNumber()+'</small><h2>Field nutrition and weather</h2><p>Recorded modelled provisions today · '+Math.round(n.kcal)+' kcal · '+Math.round(n.protein*10)/10+' g protein · '+Math.round(n.water)+' g water in food/drinks'+(n.untracked?' · '+n.untracked+' untracked servings':'')+'.</p><p>Fictional fixed generic food portions from public USDA data; hunger and thirst bars remain the gameplay authority. This is not personal nutrition advice.</p><p>Clothing wetness '+Math.round(clothingWetness())+'% · Oilskin reduces wetting; shelter dries clothing. Seasonal estimate '+Math.round(weather.temperature)+' °C · '+(weatherSheltered()?'Sheltered':comfort.cold?'Cold exposure':'Comfortable for now')+' · Month '+weather.month+' · '+(weather.wet?'Wet pattern':'Drier pattern')+'</p>'+(isCountySandbox()?'<p>Cold strain '+Math.round(strainLevel(b.coldStrain))+'% · Shelter, dry clothes and warmth help recover.'+(shelterHeatMinutes(b)>0?' · Warm sealed shelter '+Math.ceil(shelterHeatMinutes(b))+' min left.':'')+' Fictional exposure model.</p><p>Outdoor surfaces · '+roadMoistureLabel(b.minutes)+' · '+Math.round(groundMoisture(b.minutes)*100)+'% fictional surface moisture. Roads can remain damp after rain stops. Exposed soft ground is slower when wet; roads, paths and covered floors keep their normal pace. Intact rubber work boots reduce the soft-ground penalty.'+(rainMaskAt(b.minutes)>.3?' Heavy rain can mask some outdoor movement sounds; nearby infected and direct sightings remain dangerous.':'')+'</p>':''),[['Back to pack',fieldPack],...(isCountySandbox()?[['Weather window · Next 3 hours',weatherOutlookMenu]]:[])])
+show('pack','<small>Blackwater · Day '+dayNumber()+'</small><h2>Field nutrition and weather</h2><p>Recorded modelled provisions today · '+Math.round(n.kcal)+' kcal · '+Math.round(n.protein*10)/10+' g protein · '+Math.round(n.water)+' g water in food/drinks'+(n.untracked?' · '+n.untracked+' untracked servings':'')+'.</p><p>Fictional fixed generic food portions from public USDA data; hunger and thirst bars remain the gameplay authority. This is not personal nutrition advice.</p><p>Clothing wetness '+Math.round(clothingWetness())+'% · Oilskin reduces wetting; shelter dries clothing. Seasonal estimate '+Math.round(weather.temperature)+' °C · '+(weatherSheltered()?'Sheltered':comfort.cold?'Cold exposure':'Comfortable for now')+' · Month '+weather.month+' · '+(weather.wet?'Wet pattern':'Drier pattern')+'</p>'+(isCountySandbox()?'<p>Cold strain '+Math.round(strainLevel(b.coldStrain))+'% · Shelter, dry clothes and warmth help recover.'+(shelterHeatMinutes(b)>0?' · Warm sealed shelter '+Math.ceil(shelterHeatMinutes(b))+' min left.':'')+' Fictional exposure model.</p><p>'+safe(countyWindText(b))+'. '+(openBleeding(b)?'Active bleeding may be noticed by nearby downwind infected in open air. ':'')+'Outdoor surfaces · '+roadMoistureLabel(b.minutes)+' · '+Math.round(groundMoisture(b.minutes)*100)+'% fictional surface moisture. Roads can remain damp after rain stops. Exposed soft ground is slower when wet; roads, paths and covered floors keep their normal pace. Intact rubber work boots reduce the soft-ground penalty.'+(rainMaskAt(b.minutes)>.3?' Heavy rain can mask some outdoor movement sounds; nearby infected and direct sightings remain dangerous.':'')+'</p>':''),[['Back to pack',fieldPack],...(isCountySandbox()?[['Weather window · Next 3 hours',weatherOutlookMenu]]:[])])
 }
  
  

@@ -1,4 +1,4 @@
-# ABSENT 2.37 · Field Grime
+# ABSENT 2.38 · Downwind
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1286,3 +1286,8 @@ The existing three specialist residents now have independent selectable work pri
 - Actual county survivor grime accumulates gradually from wet natural-ground walking and successful physical body search/drag, never from dry pavement or reading a menu. It is saved per survivor and resets on succession. No illness or medical claim.
 - Pack → Condition → Personal care offers an explicit local wash using one carried clean bottle and ten real game minutes; it removes up to 40 grime with exact needs preview and stale/danger/remote checks.
 - Actual visible clothing and boots gain bounded dirt tint tiers from the saved grime state, preserving the selected palette and original pose geometry.
+
+## 2.38 · Downwind
+
+- County outdoor wind is reconstructed from the real world clock and weather, with a directional readout and matching foliage and rain direction. It persists naturally through reload and travel; reduced/legacy and underground coverage retain their previous behavior.
+- Nearby infected can investigate a weak fictional active-bleeding scent only within an open outdoor downwind cone. They receive a coarse location, never exact concealed position, and direct sight, hearing and explicit sounds retain priority. Covered or wrapped wounds, walls, upwind and older modes do not trigger this fictional sense.

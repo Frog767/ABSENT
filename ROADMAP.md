@@ -1407,3 +1407,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual persistent county grime from physical wet ground and body handling.
 - [x] Actual finite local clothing wash with real time/needs.
 - [x] Actual grime tint tiers on current survivor clothing, independent of equipment geometry.
+
+### 2.38 Downwind
+- [x] Actual clock-derived county wind direction, weather readout and matching visual foliage/rain.
+- [x] Actual bounded open-air downwind bleeding scent investigation from coarse observation, other cues prioritized.

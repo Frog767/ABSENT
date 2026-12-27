@@ -1,6 +1,6 @@
 {
-  "version": "2.37.0",
-  "cache": "2370",
+  "version": "2.38.0",
+  "cache": "2380",
   "images": [
     {
       "file": "app-180.png",
@@ -323,10 +323,10 @@
     "vendor/fifth-interiors-v1.js": 369077,
     "vendor/motion-math-v1.js": 2475,
     "vendor/nearest-pile-v1.js": 2435,
-    "vendor/world-shaders-v1.js": 21112,
+    "vendor/world-shaders-v1.js": 21203,
     "vendor/actor-render-v1.js": 23260,
     "vendor/survival-clock-v1.js": 16819,
-    "vendor/game-core-v1.js": 766222,
+    "vendor/game-core-v1.js": 768165,
     "vendor/recovery-v1.js": 10141,
     "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,
