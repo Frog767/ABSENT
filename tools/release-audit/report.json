@@ -1,6 +1,6 @@
 {
-  "version": "0.55.0",
-  "cache": "0550",
+  "version": "0.56.0",
+  "cache": "0560",
   "images": [
     {
       "file": "app-180.png",
@@ -36,6 +36,13 @@
       "height": 256,
       "bytes": 32166,
       "sha256": "460b36aa033bdd674c2499484738fe99c4b0ca75f2fca2ee74d201001bbab342"
+    },
+    {
+      "file": "vendor/fourth-surfaces-v1.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 16283,
+      "sha256": "3c828f3c84663c102ce5865ba8ab1043c59c92cb732e3bcbb367e5ec562d2c9d"
     },
     {
       "file": "vendor/fence-wire-mask.png",
@@ -95,7 +102,7 @@
     "vendor/map-overlays-v1.js": 13470,
     "vendor/field-salvage-v1.js": 2215,
     "vendor/garden-tray-v1.js": 1588,
-    "vendor/game-core-v1.js": 381366,
+    "vendor/game-core-v1.js": 388463,
     "vendor/recovery-v1.js": 10141,
     "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,

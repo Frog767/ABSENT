@@ -1,0 +1,23 @@
+const dep=n=>require(require.resolve(n,{paths:[process.env.ABSENT_BROWSER_DEPS||__dirname]}))
+const chromium=dep('@sparticuz/chromium').default,{chromium:pw}=dep('playwright-core')
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),root=path.resolve(process.argv[2]||__dirname)
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2','.webmanifest':'application/manifest+json'}
+const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req.url,'http://localhost').pathname.replace(/^\/ABSENT\//,'')||'index.html');if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)})
+;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
+ b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
+ const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log('PAGE ERROR',e.message)})
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=n=>p.getByRole('button',{name:n,exact:true}).tap({timeout:20000})
+ await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New survival');await tap('Move in')
+ await p.waitForFunction(()=>fourthAtlasReady&&gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)>=7)
+ await p.evaluate(()=>{window.fourthDrawn=new Set();const old=fourthFitted;fourthFitted=(...a)=>{const r=old(...a);if(r)fourthDrawn.add(a[1]);return r}})
+ const view=async(pos,name,label)=>{await p.evaluate(pos=>{g.p=pos;g.foes.forEach(f=>f.hp=0);play()},pos);await p.waitForFunction(name=>fourthDrawn.has(name),name,{timeout:30000});assert.equal(await p.evaluate(()=>gl.getError()),0);if(process.env.ABSENT_SCREENSHOTS)await p.screenshot({path:path.join(process.env.ABSENT_SCREENSHOTS,label+'.png')})}
+ await p.evaluate(()=>{g.free.bed={crop:'lettuce',stage:4,portions:1,due:g.free.minutes+360};g.free.cookPower=true;g.free.porch=true;g.free.gardenWater={hose:true};g.free.security={condition:3,fence:{condition:2}}})
+ await view([-8,-8],'flood_lights','base')
+ await view([-8,8],'drill_press_01','workshop')
+ await view([8,-8],'industrial_microscope','clinic')
+ await p.evaluate(()=>{g.p=[-22,8];g.foes=[];play()});await p.waitForTimeout(500);if(process.env.ABSENT_SCREENSHOTS)await p.screenshot({path:path.join(process.env.ABSENT_SCREENSHOTS,'floor.png')})
+ await p.evaluate(()=>{g.p=districts[1].slice(0,2);stream();g.p=crate(here());g.foes=[];play()});await p.waitForFunction(()=>fourthDrawn.has('food_apple_01')&&fourthDrawn.has('bananas'));await p.evaluate(()=>orchardMenu(here()))
+ await tap('Inspect mixed fruit hamper · 10 min');assert.equal(await p.evaluate(()=>kitIds('pack').filter(id=>['apple','banana'].includes(g.free.kit.items[id].type)).length),2);assert.equal(await p.getByRole('button',{name:'Inspect mixed fruit hamper · 10 min'}).count(),0)
+ await p.evaluate(()=>{save();menu()});await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:60000});await ctx.setOffline(true);await p.reload({waitUntil:'domcontentloaded',timeout:60000});await p.getByRole('button',{name:/Continue survival/}).tap();await p.waitForFunction(()=>fourthAtlasReady);assert(await p.evaluate(()=>g.free.mixedFruitFound&&kitIds('pack').filter(id=>['apple','banana'].includes(g.free.kit.items[id].type)).length===2));assert.equal(await p.evaluate(()=>gl.getError()),0);assert.deepEqual(errors,[])
+ console.log('Actual mobile render uses new atlas and local supplies/workshop/town models; finite hamper pickup, offline persistence, no GL/page errors.')
+ }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1})

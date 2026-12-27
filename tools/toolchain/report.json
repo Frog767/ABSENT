@@ -1,42 +1,42 @@
 {
-  "canonicalBytes": 381217,
-  "emittedBytes": 381366,
+  "canonicalBytes": 388314,
+  "emittedBytes": 388463,
   "indexBytes": 21672,
-  "topLevelStatements": 756,
+  "topLevelStatements": 774,
   "verifiedMappings": [
     {
       "name": "start",
-      "line": 1169,
+      "line": 1184,
       "column": 0
     },
     {
       "name": "save",
-      "line": 795,
+      "line": 810,
       "column": 0
     },
     {
       "name": "play",
-      "line": 1331,
+      "line": 1346,
       "column": 0
     },
     {
       "name": "frame",
-      "line": 2433,
+      "line": 2502,
       "column": 0
     },
     {
       "name": "clear",
-      "line": 1428,
+      "line": 1443,
       "column": 0
     },
     {
       "name": "fieldSlice",
-      "line": 4183,
+      "line": 4255,
       "column": 0
     },
     {
       "name": "fieldNotes",
-      "line": 2928,
+      "line": 2997,
       "column": 0
     }
   ],

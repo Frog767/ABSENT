@@ -1,0 +1,677 @@
+{
+  "long_life_food": {
+    "asset": "long_life_food",
+    "title": "Long Life Food",
+    "authors": {
+      "Mia Pecina Zorko": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/long_life_food",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/long_life_food/long_life_food_1k.gltf",
+      "md5": "fbdae30e5d57523abf1582a9c794ee79",
+      "size": 7394
+    },
+    "files": {
+      "textures/long_life_food_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/long_life_food/long_life_food_diff_1k.jpg",
+        "md5": "572a480d7cf1b01e99c7b98dd21969dd",
+        "size": 715844
+      },
+      "long_life_food.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/long_life_food/long_life_food.bin",
+        "md5": "c2920566fe14cea54121ba23450af26b",
+        "size": 158640
+      }
+    }
+  },
+  "modified_thermos": {
+    "asset": "modified_thermos",
+    "title": "Modified Thermos",
+    "authors": {
+      "Alex Weber": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/modified_thermos",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modified_thermos/modified_thermos_1k.gltf",
+      "md5": "cc5db1dadb04f002ee383bd9c93cbd8d",
+      "size": 2810
+    },
+    "files": {
+      "textures/modified_thermos_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modified_thermos/modified_thermos_diff_1k.jpg",
+        "md5": "aac59f0fde251a9c866e0db10bc88d44",
+        "size": 672156
+      },
+      "modified_thermos.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modified_thermos/modified_thermos.bin",
+        "md5": "f3c8a57cd3c65f1510e107e2b7968afe",
+        "size": 370512
+      }
+    }
+  },
+  "food_apple_01": {
+    "asset": "food_apple_01",
+    "title": "Food Apple 01",
+    "authors": {
+      "Oliver Harries": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/food_apple_01",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/food_apple_01/food_apple_01_1k.gltf",
+      "md5": "222a8e136b40f36c1acb87a6036c1106",
+      "size": 2705
+    },
+    "files": {
+      "food_apple_01.bin": {
+        "size": 170680,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/food_apple_01/food_apple_01.bin",
+        "md5": "26b23e40de43097b0185a0d93cd72d3b"
+      },
+      "textures/food_apple_01_diff_1k.jpg": {
+        "size": 183791,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_apple_01/food_apple_01_diff_1k.jpg",
+        "md5": "3ddf2b8313f20c95f3e04fb057b32d7b"
+      }
+    }
+  },
+  "food_ginger_01": {
+    "asset": "food_ginger_01",
+    "title": "Food Ginger 01",
+    "authors": {
+      "Oliver Harries": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/food_ginger_01",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/food_ginger_01/food_ginger_01_1k.gltf",
+      "md5": "fcd801cc9d49fe6e757d44b037fd92a8",
+      "size": 2715
+    },
+    "files": {
+      "textures/food_ginger_01_diff_1k.jpg": {
+        "size": 201419,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_ginger_01/food_ginger_01_diff_1k.jpg",
+        "md5": "a52194196f9ed0e196ad81edcbccfe24"
+      },
+      "food_ginger_01.bin": {
+        "size": 175232,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/food_ginger_01/food_ginger_01.bin",
+        "md5": "527a57b696cb4d40c8b3f286b587006a"
+      }
+    }
+  },
+  "bananas": {
+    "asset": "bananas",
+    "title": "Bananas",
+    "authors": {
+      "Alexander Shulha": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/bananas",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/bananas/bananas_1k.gltf",
+      "md5": "b710301bd65174db1d3a6dccccb299e0",
+      "size": 8796
+    },
+    "files": {
+      "textures/bananas_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/bananas/bananas_diff_1k.jpg",
+        "md5": "e874066e400c0c04220723288505506c",
+        "size": 497595
+      },
+      "bananas.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/bananas/bananas.bin",
+        "md5": "1e1c9dfb934eb50a8edbd6ab848dc11a",
+        "size": 1088376
+      }
+    }
+  },
+  "garden_sprinkler_01": {
+    "asset": "garden_sprinkler_01",
+    "title": "Garden Sprinkler 01",
+    "authors": {
+      "Amal Kumar": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/garden_sprinkler_01",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/garden_sprinkler_01/garden_sprinkler_01_1k.gltf",
+      "md5": "d5318fe37a6ab4ec19e551411f7bdc71",
+      "size": 9574
+    },
+    "files": {
+      "garden_sprinkler_01.bin": {
+        "size": 307520,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/garden_sprinkler_01/garden_sprinkler_01.bin",
+        "md5": "8e42e466e2c0dc00146c2e066477e130"
+      },
+      "textures/garden_sprinkler_01_diff_1k.jpg": {
+        "size": 743201,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/garden_sprinkler_01/garden_sprinkler_01_diff_1k.jpg",
+        "md5": "d039be3d1dc799ea5ddbd120fce6cf11"
+      }
+    }
+  },
+  "gate_latch_01": {
+    "asset": "gate_latch_01",
+    "title": "Gate Latch 01",
+    "authors": {
+      "Desktoy": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/gate_latch_01",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/gate_latch_01/gate_latch_01_1k.gltf",
+      "md5": "1d19f6449fa8e12f09a633c5340cf34a",
+      "size": 5885
+    },
+    "files": {
+      "textures/gate_latch_01_diff_1k.jpg": {
+        "size": 664394,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/gate_latch_01/gate_latch_01_diff_1k.jpg",
+        "md5": "dadd57b4894f23716034de2c21c0defb"
+      },
+      "gate_latch_01.bin": {
+        "size": 154608,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/gate_latch_01/gate_latch_01.bin",
+        "md5": "44351d7254f3941b4b32c5d4fe085d37"
+      }
+    }
+  },
+  "ladder_sectioned_01": {
+    "asset": "ladder_sectioned_01",
+    "title": "Ladder Sectioned 01",
+    "authors": {
+      "MP": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/ladder_sectioned_01",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/ladder_sectioned_01/ladder_sectioned_01_1k.gltf",
+      "md5": "32b611a28cddb9bc4e4d1081a93e3f64",
+      "size": 7585
+    },
+    "files": {
+      "textures/ladder_sectioned_01_diff_1k.jpg": {
+        "size": 509874,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ladder_sectioned_01/ladder_sectioned_01_diff_1k.jpg",
+        "md5": "998b6a0f9d956f962df3ff404155eac2"
+      },
+      "ladder_sectioned_01.bin": {
+        "size": 914488,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/ladder_sectioned_01/ladder_sectioned_01.bin",
+        "md5": "9e60e756a893539f19495ea497ad825c"
+      }
+    }
+  },
+  "measuring_tape_01": {
+    "asset": "measuring_tape_01",
+    "title": "Measuring Tape 01",
+    "authors": {
+      "Kuutti Siitonen": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/measuring_tape_01",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/measuring_tape_01/measuring_tape_01_1k.gltf",
+      "md5": "5b7914e5a48cdd9bbf7f16a4d0e8477a",
+      "size": 2720
+    },
+    "files": {
+      "textures/measuring_tape_01_diff_1k.jpg": {
+        "size": 83801,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/measuring_tape_01/measuring_tape_01_diff_1k.jpg",
+        "md5": "51485fa43d7c92abd6c7e2d1ee8361f5"
+      },
+      "measuring_tape_01.bin": {
+        "size": 94680,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/measuring_tape_01/measuring_tape_01.bin",
+        "md5": "b1e09002fb178a078489b2964c853c4e"
+      }
+    }
+  },
+  "flathead_screwdriver": {
+    "asset": "flathead_screwdriver",
+    "title": "Flathead Screwdriver",
+    "authors": {
+      "Dylan Detwiller": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/flathead_screwdriver",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/flathead_screwdriver/flathead_screwdriver_1k.gltf",
+      "md5": "779dda3407d12f626d6b4c328fee1074",
+      "size": 2848
+    },
+    "files": {
+      "flathead_screwdriver.bin": {
+        "size": 63656,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/flathead_screwdriver/flathead_screwdriver.bin",
+        "md5": "69b4ed86011a6b42627a3ee947dd55e1"
+      },
+      "textures/flathead_screwdriver_diff_1k.jpg": {
+        "size": 547614,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flathead_screwdriver/flathead_screwdriver_diff_1k.jpg",
+        "md5": "b03ae253194e804f3f974e6fe1fbf65c"
+      }
+    }
+  },
+  "combination_wrench": {
+    "asset": "combination_wrench",
+    "title": "Combination Wrench",
+    "authors": {
+      "BKS": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/combination_wrench",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/combination_wrench/combination_wrench_1k.gltf",
+      "md5": "0db7a2ced7322780480923a532c860fa",
+      "size": 2828
+    },
+    "files": {
+      "combination_wrench.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/combination_wrench/combination_wrench.bin",
+        "md5": "3091a90fc9d13c3faf92abfa6a815070",
+        "size": 65676
+      },
+      "textures/combination_wrench_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/combination_wrench/combination_wrench_diff_1k.jpg",
+        "md5": "6566783fa1e6904fce6862988a1a8db3",
+        "size": 463822
+      }
+    }
+  },
+  "hand_plane_no4": {
+    "asset": "hand_plane_no4",
+    "title": "Hand Plane No4",
+    "authors": {
+      "Satyaki Mandal": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/hand_plane_no4",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/hand_plane_no4/hand_plane_no4_1k.gltf",
+      "md5": "b55927f3de30b83c6dd1761f92a1206d",
+      "size": 2917
+    },
+    "files": {
+      "textures/hand_plane_no4_diff_1k.jpg": {
+        "size": 733120,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hand_plane_no4/hand_plane_no4_diff_1k.jpg",
+        "md5": "fb9fa732a71e8fd39daedb78e0d551a1"
+      },
+      "hand_plane_no4.bin": {
+        "size": 229256,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/hand_plane_no4/hand_plane_no4.bin",
+        "md5": "100169419da665726938e1a5bcc24121"
+      }
+    }
+  },
+  "handsaw_wood": {
+    "asset": "handsaw_wood",
+    "title": "Handsaw Wood",
+    "authors": {
+      "Konrad Sza\u0142ankiewicz": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/handsaw_wood",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/handsaw_wood/handsaw_wood_1k.gltf",
+      "md5": "2b685f9c8f55c9d7b6c1268be3357eae",
+      "size": 2762
+    },
+    "files": {
+      "handsaw_wood.bin": {
+        "size": 89624,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/handsaw_wood/handsaw_wood.bin",
+        "md5": "a6c9236ed8f9201bbd13f1ef984b21ca"
+      },
+      "textures/handsaw_wood_diff_1k.jpg": {
+        "size": 737874,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/handsaw_wood/handsaw_wood_diff_1k.jpg",
+        "md5": "87f284a7b1b1ef73a72acbd67082accb"
+      }
+    }
+  },
+  "drill_press_01": {
+    "asset": "drill_press_01",
+    "title": "Drill Press 01",
+    "authors": {
+      "Viktor": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/drill_press_01",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/drill_press_01/drill_press_01_1k.gltf",
+      "md5": "d0c8a1129283a4554983dcff450d8ccc",
+      "size": 21382
+    },
+    "files": {
+      "drill_press_01.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/drill_press_01/drill_press_01.bin",
+        "md5": "6f4a830570aa92b2089f16c9f0e1a663",
+        "size": 1911136
+      },
+      "textures/drill_press_01_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/drill_press_01/drill_press_01_diff_1k.jpg",
+        "md5": "46c429f55302b33a65decda70a7bdce6",
+        "size": 610938
+      }
+    }
+  },
+  "drain_cleaner": {
+    "asset": "drain_cleaner",
+    "title": "Drain Cleaner",
+    "authors": {
+      "James Ray Cock": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/drain_cleaner",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/drain_cleaner/drain_cleaner_1k.gltf",
+      "md5": "b34bc8c8995bb6c4ac7cead16ae1fca6",
+      "size": 2793
+    },
+    "files": {
+      "textures/drain_cleaner_diff_1k.jpg": {
+        "size": 559803,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/drain_cleaner/drain_cleaner_diff_1k.jpg",
+        "md5": "afe6ff714d1a3fe7eb1b0ea1008c680b"
+      },
+      "drain_cleaner.bin": {
+        "size": 121708,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/drain_cleaner/drain_cleaner.bin",
+        "md5": "c9725920c8e16ff1c896ed6f5c3f2b8d"
+      }
+    }
+  },
+  "dustpan": {
+    "asset": "dustpan",
+    "title": "Dustpan",
+    "authors": {
+      "Balen": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/dustpan",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/dustpan/dustpan_1k.gltf",
+      "md5": "735ae3d79b90ac4468632f47fa5f3d02",
+      "size": 2711
+    },
+    "files": {
+      "dustpan.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/dustpan/dustpan.bin",
+        "md5": "c2aa7bac8e36c6dddfb5ccb292f1dcba",
+        "size": 108296
+      },
+      "textures/dustpan_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dustpan/dustpan_diff_1k.jpg",
+        "md5": "6acc557516cfd6f890e4d710b17f0bd5",
+        "size": 636302
+      }
+    }
+  },
+  "cleaner_tin_01": {
+    "asset": "cleaner_tin_01",
+    "title": "Cleaner Tin 01",
+    "authors": {
+      "Tom Phillips": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/cleaner_tin_01",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/cleaner_tin_01/cleaner_tin_01_1k.gltf",
+      "md5": "3f49a75444779efc1b344837c61114bd",
+      "size": 3154
+    },
+    "files": {
+      "cleaner_tin_01.bin": {
+        "size": 81968,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/cleaner_tin_01/cleaner_tin_01.bin",
+        "md5": "ba56546f91b4dbd31928cc7a13eebec6"
+      },
+      "textures/cleaner_tin_01_diff_1k.jpg": {
+        "size": 758954,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/cleaner_tin_01/cleaner_tin_01_diff_1k.jpg",
+        "md5": "1b76e7d312989d592fbdbd6774efe268"
+      }
+    }
+  },
+  "lubricant_spray": {
+    "asset": "lubricant_spray",
+    "title": "Lubricant Spray",
+    "authors": {
+      "James Ray Cock": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/lubricant_spray",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/lubricant_spray/lubricant_spray_1k.gltf",
+      "md5": "2a91bab36c2f44e94eca9b8a89783d55",
+      "size": 5622
+    },
+    "files": {
+      "textures/lubricant_spray_diff_1k.jpg": {
+        "size": 651836,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/lubricant_spray/lubricant_spray_diff_1k.jpg",
+        "md5": "dcd7151b00972c721aa61e49b7225fc6"
+      },
+      "lubricant_spray.bin": {
+        "size": 151640,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/lubricant_spray/lubricant_spray.bin",
+        "md5": "e44064240ce499758724566ff1b5bb12"
+      }
+    }
+  },
+  "fire_alarm": {
+    "asset": "fire_alarm",
+    "title": "Fire Alarm",
+    "authors": {
+      "Slinc": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/fire_alarm",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/fire_alarm/fire_alarm_1k.gltf",
+      "md5": "d4a586d6eaeb2f3aa74f4914a70153ee",
+      "size": 4264
+    },
+    "files": {
+      "textures/fire_alarm_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fire_alarm/fire_alarm_diff_1k.jpg",
+        "md5": "43ddc895bc8eadfc583f0ded6ed4567f",
+        "size": 540983
+      },
+      "fire_alarm.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/fire_alarm/fire_alarm.bin",
+        "md5": "517104e2e304785ae0425efb479bca80",
+        "size": 112072
+      }
+    }
+  },
+  "fire_hydrant": {
+    "asset": "fire_hydrant",
+    "title": "Fire Hydrant",
+    "authors": {
+      "Gon\u00e7alo Fel\u00edcio": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/fire_hydrant",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/fire_hydrant/fire_hydrant_1k.gltf",
+      "md5": "85c3205fe0cdb2b23390ee1205d035c3",
+      "size": 20926
+    },
+    "files": {
+      "textures/fire_hydrant_diff_1k.jpg": {
+        "size": 570746,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fire_hydrant/fire_hydrant_diff_1k.jpg",
+        "md5": "ecd42c8726c77692c8ff2d5a236896b2"
+      },
+      "textures/fire_hydrant_aged_diff_1k.jpg": {
+        "size": 629331,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fire_hydrant/fire_hydrant_aged_diff_1k.jpg",
+        "md5": "7a01bfe1ec2235c3ae280544b258d16c"
+      },
+      "fire_hydrant.bin": {
+        "size": 1928772,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/fire_hydrant/fire_hydrant.bin",
+        "md5": "636cd237cd1c9a793e3fc3edbf7f6a15"
+      }
+    }
+  },
+  "concrete_road_barrier": {
+    "asset": "concrete_road_barrier",
+    "title": "Concrete Road Barrier",
+    "authors": {
+      "Amal Kumar": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/concrete_road_barrier",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/concrete_road_barrier/concrete_road_barrier_1k.gltf",
+      "md5": "6d6feaf068f434e8dc163a1a9d983f4a",
+      "size": 2868
+    },
+    "files": {
+      "concrete_road_barrier.bin": {
+        "size": 1374016,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/concrete_road_barrier/concrete_road_barrier.bin",
+        "md5": "f256cb4d2bd9e5623b062502605dfcf2"
+      },
+      "textures/concrete_road_barrier_diff_1k.jpg": {
+        "size": 792641,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/concrete_road_barrier/concrete_road_barrier_diff_1k.jpg",
+        "md5": "0fc11541996e1ddbdb1875dff35bc1c9"
+      }
+    }
+  },
+  "exterior_aircon_unit": {
+    "asset": "exterior_aircon_unit",
+    "title": "Exterior Aircon Unit",
+    "authors": {
+      "Monsta3D": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/exterior_aircon_unit",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/exterior_aircon_unit/exterior_aircon_unit_1k.gltf",
+      "md5": "10beccfb1bf0c973a0729be8970532a9",
+      "size": 9634
+    },
+    "files": {
+      "textures/exterior_aircon_unit_rusted_01_diff_1k.jpg": {
+        "size": 606076,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/exterior_aircon_unit/exterior_aircon_unit_rusted_01_diff_1k.jpg",
+        "md5": "7b9fba8819918dc388c49f05b5522575"
+      },
+      "textures/exterior_aircon_unit_rusted_02_opacity_1k.jpg": {
+        "size": 357558,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/exterior_aircon_unit/exterior_aircon_unit_rusted_02_opacity_1k.jpg",
+        "md5": "0540ff18330b76e4e55053d5bd21f59e"
+      },
+      "exterior_aircon_unit.bin": {
+        "size": 494784,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/exterior_aircon_unit/exterior_aircon_unit.bin",
+        "md5": "971c2cfcbc29256d7872eafe74352279"
+      },
+      "textures/exterior_aircon_unit_01_opacity_1k.jpg": {
+        "size": 333675,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/exterior_aircon_unit/exterior_aircon_unit_01_opacity_1k.jpg",
+        "md5": "f253dbcb057612371dd1b6d37095c6ba"
+      },
+      "textures/exterior_aircon_unit_01_diff_1k.jpg": {
+        "size": 506664,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/exterior_aircon_unit/exterior_aircon_unit_01_diff_1k.jpg",
+        "md5": "81003ea4afe59ed4dac090791e41f562"
+      }
+    }
+  },
+  "covered_car": {
+    "asset": "covered_car",
+    "title": "Covered Car",
+    "authors": {
+      "MP": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/covered_car",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/covered_car/covered_car_1k.gltf",
+      "md5": "c38cd2ddf3fe2abe7ed8df2fd6020b84",
+      "size": 9687
+    },
+    "files": {
+      "textures/covered_car_diff_1k.jpg": {
+        "size": 558004,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/covered_car/covered_car_diff_1k.jpg",
+        "md5": "61c107225ca1cbd523d6d6e9c1775f22"
+      },
+      "covered_car.bin": {
+        "size": 394464,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/covered_car/covered_car.bin",
+        "md5": "38f16c2c092dff1191ac5383acaf2ca0"
+      }
+    }
+  },
+  "flood_lights": {
+    "asset": "flood_lights",
+    "title": "Flood Lights",
+    "authors": {
+      "James Ray Cock": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/flood_lights",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/flood_lights/flood_lights_1k.gltf",
+      "md5": "376e53168b4b87c3e99e03148ee70b98",
+      "size": 110737
+    },
+    "files": {
+      "textures/flood_lights_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flood_lights/flood_lights_diff_1k.jpg",
+        "md5": "e7bc2e7b3918823c8330a79f83f4e3c5",
+        "size": 779142
+      },
+      "textures/flood_lights_glass_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flood_lights/flood_lights_glass_diff_1k.jpg",
+        "md5": "3d4c9675af9d51f15d3d7753d9d0c8ec",
+        "size": 416800
+      },
+      "flood_lights.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/flood_lights/flood_lights.bin",
+        "md5": "bf505feb54130cc9b49ae7f2e3009e09",
+        "size": 2743872
+      }
+    }
+  },
+  "industrial_microscope": {
+    "asset": "industrial_microscope",
+    "title": "Industrial Microscope",
+    "authors": {
+      "Lukas Walzer": "All"
+    },
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/industrial_microscope",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/industrial_microscope/industrial_microscope_1k.gltf",
+      "md5": "472c893cc84e3f7e9f76454aba612e42",
+      "size": 4270
+    },
+    "files": {
+      "textures/industrial_microscope_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_microscope/industrial_microscope_diff_1k.jpg",
+        "md5": "d98e729ea074d94a3a3e34050bc68a94",
+        "size": 508322
+      },
+      "industrial_microscope.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/industrial_microscope/industrial_microscope.bin",
+        "md5": "be2a9782f02eabcc9a02f67dd7c6fd33",
+        "size": 602404
+      }
+    }
+  }
+}

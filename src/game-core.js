@@ -16,9 +16,9 @@ void main(){
 shader(gl.FRAGMENT_SHADER,`precision highp float;
 varying vec3 color,world;varying float depth,surfaceKind;
 uniform vec4 eye,cam;uniform vec2 pixels,hero,tilt;uniform float phase,scenery,dusk,mirror,wet,shower;
-uniform sampler2D reflection,groundTexture,surfaceAtlas,atmosphereTexture,polySurfaceTexture,fenceWireMask;
+uniform sampler2D reflection,groundTexture,surfaceAtlas,atmosphereTexture,polySurfaceTexture,fenceWireMask,fourthSurfaceTexture;
 uniform float fenceMaskReady;
-uniform float polyAtlasReady;
+uniform float polyAtlasReady,fourthAtlasReady;
 uniform float atmosphereQuality;
 uniform vec2 feet[4];
 uniform vec4 sightline;
@@ -98,6 +98,14 @@ void main(){
   if(surfaceKind==24.)uv2*=5.;
   vec2 local=tile+vec2(2.5)+fract(uv2)*43.;
   float detail=texture2D(polySurfaceTexture,local/256.).r;
+  base*=1.+(detail-.5)*mix(.36,.66,atmosphereQuality);
+ }else if(surfaceKind>25.5&&surfaceKind<35.5&&fourthAtlasReady>.5){
+  float slot=floor(surfaceKind+.5)-26.;
+  vec2 tile=vec2(mod(slot,4.),floor(slot/4.))*48.;
+  bool upright=surfaceKind==26.||surfaceKind==27.||surfaceKind>=31.;
+  vec2 uv2=upright?vec2(p.x+p.y,h)*.82:p*.65;
+  vec2 local=tile+vec2(2.5)+fract(uv2)*43.;
+  float detail=texture2D(fourthSurfaceTexture,local/256.).r;
   base*=1.+(detail-.5)*mix(.36,.66,atmosphereQuality);
  }
  vec2 b=abs(p)-8.;
@@ -260,7 +268,7 @@ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,atmosphereSize,atmosphereSize,0,gl.RGBA,gl
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)
 gl.uniform1i(loc('atmosphereTexture'),3);gl.activeTexture(gl.TEXTURE0)
-const MAT=Object.freeze({asphalt:5,pavement:6,moss:7,roadDamage:8,gravel:9,forest:10,leaves:11,mud:12,soil:13,path:14,burned:15,plaster:16,boards:17,corrugated:18,grate:19,rust:20,roof:21,clinic:22,carpet:23,denim:24})
+const MAT=Object.freeze({asphalt:5,pavement:6,moss:7,roadDamage:8,gravel:9,forest:10,leaves:11,mud:12,soil:13,path:14,burned:15,plaster:16,boards:17,corrugated:18,grate:19,rust:20,roof:21,clinic:22,carpet:23,denim:24,plywood:26,peelingWood:27,wornWood:28,wornConcrete:29,wornTile:30,rustShutter:31,weatherSiding:32,peelingWall:33,brickPatch:34,garageWood:35})
 const polySurfaceTexture=gl.createTexture();let polyAtlasReady=false
 gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,polySurfaceTexture)
 gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([128,128,128,255]))
@@ -275,6 +283,13 @@ if(typeof Image==='function'){
   polyAtlasReady=gl.getError()===gl.NO_ERROR;gl.activeTexture(gl.TEXTURE0)
  };img.src='vendor/poly-surfaces-v1.png'
 }
+const fourthSurfaceTexture=gl.createTexture();let fourthAtlasReady=false
+gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,fourthSurfaceTexture)
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([128,128,128,255]))
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+gl.uniform1i(loc('fourthSurfaceTexture'),6);gl.activeTexture(gl.TEXTURE0)
+if(typeof Image==='function'){const img=new Image();img.onload=()=>{if(img.naturalWidth!==256||img.naturalHeight!==256)return;gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,fourthSurfaceTexture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);fourthAtlasReady=gl.getError()===gl.NO_ERROR;gl.activeTexture(gl.TEXTURE0)};img.src='vendor/fourth-surfaces-v1.png'}
 const fenceWireMask=gl.createTexture();let fenceMaskReady=false
 gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,fenceWireMask)
 gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]))
@@ -463,7 +478,7 @@ function streetProp(name,x,z,y,size,angle=0,paint=null){
 function car(x,z,k){if(Math.abs(x)<5&&Math.abs(z)<16){streetProp('sedan',x,z,.12,3.9,0,k);return}box(x,z,.22,1.85,3.9,.65,k);box(x,z-.18,.85,1.62,2.27,.62,0x23343b);box(x,z-.18,1.46,1.73,2.35,.11,k);for(let i of [-1,1]){for(let j of [-1,1]){box(x+.84*i,z+j*1.25,.12,.3,.62,.56,0x1c2425);box(x+i*.79,z-.18+j*1.09,.86,.1,.1,.65,k)}box(x+i*.63,z+1.96,.6,.37,.05,.2,0xf1c985)}box(x,z+1.97,.3,1.8,.09,.11,0x889090)}
 car(-1.55,-12,0x914d38);car(1.65,12,0x748b8a)
 streetProp('noParking',-3.45,-10.2,.12,2.1,Math.PI/2)
-for(let [x,z,n] of sites){box(x,z,.1,8.6,8.6,.08,0x686f69,2);box(x,z,.18,6,6,.03,0x9a8b76,n==='CLINIC'?MAT.clinic:0);for(let i=-2;i<3;i++){box(x+i,z,.214,.02,6,0,0x60594c);box(x,z+i,.214,6,.02,0,0x60594c)}
+for(let [x,z,n] of sites){box(x,z,.1,8.6,8.6,.08,0x686f69,2);box(x,z,.18,6,6,.03,0x9a8b76,n==='CLINIC'?MAT.clinic:n==='GARAGE'?MAT.wornConcrete:0);if(n==='CLINIC')box(x,z+.10,.212,2.36,2.8,.008,0x9baaa0,MAT.wornTile);for(let i=-2;i<3;i++){box(x+i,z,.214,.02,6,0,0x60594c);box(x,z+i,.214,6,.02,0,0x60594c)}
 box(x,z-2.8,.2,6,.22,2.3,0x8c988b);box(x-2.8,z,.2,.22,6,2.3,0x70827a);box(x,z-2,.2,4,.7,.91,0x5f4536);box(x,z-2,1.1,4.2,.85,.12,0xd2b891);box(x+1,z-2,1.22,.65,.4,.5,0x243536);box(x+1,z-1.78,1.4,.36,.04,.15,0xffbc66)}
 for(let j of [-1,1]){box(8+j*.87,5,0,.13,.14,10,0x485959);for(let i=3;i<10;i+=2)beam([8+j*.87,5,i],[8-j*.87,5,i+2],.06,0x83483d)}
 box(8,5,10,.12,.14,2,0xd9c6ac);box(8,5,12,.2,.2,.22,0xff3827)
@@ -484,7 +499,7 @@ if(n==='DINER'){
  importedProp('dinerPot',x-1.35,z-2,1.22+.62*.159,.42,.35)
 }else if(n==='GARAGE'){
  for(let i=0;i<4;i++){B(-2.15,.32,.24+i*.27,.92,.93,.23,0x212930);B(-2.15,.32,.48+i*.27,.49,.52,.03,0x55606a)}
- B(2,1,.25,1.1,1.6,1.1,0x9f3c34);for(let j=0;j<3;j++)B(2,1.82,.48+j*.32,.79,.04,.06,0xc2bfa1)
+ B(2,1,.25,1.1,1.6,1.1,0x9f3c34,MAT.rustShutter);for(let j=0;j<3;j++)B(2,1.82,.48+j*.32,.79,.04,.06,0xc2bfa1)
  for(let i=0;i<7;i++)B(-1.7+i*.52,-2.48,1.32,.2,.22,.34,i%2?0xd39137:0x495659)
  importedProp('benchWrench',x-.55,z-2,1.22,.32,.4)
 }else if(n==='CLINIC'){
@@ -656,7 +671,7 @@ let land=(()=>{
 })()
 v=firTrees;const oldGrove=mesh()
 const buildings=sites.map(([x,z,name,k],idx)=>{
-box(x,z,.21,6.1,6.1,3.3,0x899185)
+box(x,z,.21,6.1,6.1,3.3,0x899185,idx===2?MAT.brickPatch:0)
 for(let i=-2;i<=2;i++){for(let t=0;t<2;t++){let part=(a,b,y,w,d,h,col)=>t?box(x+b,z+a,y,d,w,h,col):box(x+a,z+b,y,w,d,h,col)
 part(i,3.07,.9,.95,.12,1.88,0x354544);part(i,3.15,1.04,.83,.06,1.59,idx==0||i%2?0xf7b56d:0x53808a);part(i,3.2,2.22,.92,.02,.07,0x46433a);part(i,3.2,.5,.99,.06,.22,k)
 }}
@@ -716,7 +731,7 @@ if(idx===1){
  for(let j of [-1,1]){box(x+3.34,z+j*1.5,1.65,.14,1.18,.305,0xfe603d);box(x+3.34,z+j*1.5,1.21,.14,.305,1.18,0xfe603d)}
 }
 if(idx===2){
- for(let j=0;j<11;j++)box(x+3.31,z, .25+.225*j,.07,4.77,.194,j%2?0x636762:0x757770)
+ for(let j=0;j<11;j++)box(x+3.31,z, .25+.225*j,.07,4.77,.194,j%2?0x636762:0x757770,j<6?MAT.rustShutter:MAT.garageWood)
  for(let j of [-1,0,1])box(x+3.36,z+j,1.846,.08,.78,.3,0x2a3b41)
 }
 if(idx===3){
@@ -1148,7 +1163,7 @@ function ensureNotebook(back){
  show('journal','<small>Field notebook</small><h2>Local field notes</h2><p id="nbLoading">Opening local notebook…</p>',[['Back',fieldNotes]])
  return false
 }
-function show(m,html,buttons=[],after=''){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.55 · MAINTENANCE SHIFT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.56 · SETTLEMENT TEXTURES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2107,6 +2122,60 @@ const thirdScene=[
  ['town','signal_flashlight',7.56,5.96,1.245,.08,.08,.21,.2],
  ['town','portable_cassette_player',-8.0,-6.88,1.05,.29,.19,.15,.2],
 ]
+// Fourth expansion: actual local settlement objects; lazy, location-capped.
+const fourthRequests={},fourthRetry={},fourthBounds=new Map(),fourthFitCache=new Map()
+const fourthLibrary=group=>group==='supplies'?(typeof ABSENTFourthSupplies==='object'?ABSENTFourthSupplies:null):group==='workshop'?(typeof ABSENTFourthWorkshop==='object'?ABSENTFourthWorkshop:null):(typeof ABSENTFourthTown==='object'?ABSENTFourthTown:null)
+function ensureFourth(group){
+ const data=fourthLibrary(group);if(data)return data
+ if(!fourthRequests[group]&&typeof document.createElement==='function'&&clock>=(fourthRetry[group]||0)){
+  const script=document.createElement('script');script.src='vendor/fourth-'+group+'-v1.js';fourthRequests[group]=script
+  script.onload=()=>{delete fourthRequests[group]};script.onerror=()=>{delete fourthRequests[group];fourthRetry[group]=clock+5;script.remove()};document.head.appendChild(script)
+ }
+ return null
+}
+function fourthFitted(group,name,x,z,y,w,d,h,angle=0){
+ const model=ensureFourth(group)?.[name];if(!model)return false
+ let a=fourthBounds.get(name);if(!a){a=[0,1,2].map(i=>{let lo=Infinity,hi=-Infinity;for(const v of model.v){lo=Math.min(lo,v[i]);hi=Math.max(hi,v[i])}return [lo,hi]});fourthBounds.set(name,a)}
+ const key=[name,x,z,y,w,d,h,angle].join(':');let pts=fourthFitCache.get(key)
+ if(!pts){const c=Math.cos(angle),s=Math.sin(angle),span=i=>Math.max(.0001,a[i][1]-a[i][0]);pts=model.v.map(v=>{const u=(v[0]-(a[0][0]+a[0][1])/2)*w/span(0),t=(v[1]-(a[1][0]+a[1][1])/2)*d/span(1);return [x+u*c-t*s,z+u*s+t*c,y+(v[2]-a[2][0])*h/span(2)]});if(fourthFitCache.size>=80)fourthFitCache.delete(fourthFitCache.keys().next().value);fourthFitCache.set(key,pts)}
+ for(const [i,j,k,col] of model.f)tri(pts[i],pts[j],pts[k],col,.9)
+ return true
+}
+const fourthScene=[
+ // The original garage counter, shelves and existing tool/work area.
+ ['workshop','measuring_tape_01',-9.48,5.97,1.245,.19,.15,.08,.2],
+ ['workshop','flathead_screwdriver',-9.13,5.96,1.245,.23,.05,.045,.1],
+ ['workshop','combination_wrench',-8.66,5.96,1.245,.22,.08,.035,-.35],
+ ['workshop','hand_plane_no4',-7.86,5.98,1.245,.25,.10,.13,.3],
+ ['workshop','handsaw_wood',-8.17,5.77,1.245,.35,.11,.045,.1],
+ ['workshop','drill_press_01',-7.30,5.93,1.22,.29,.24,.57,0],
+ ['workshop','lubricant_spray',-6.82,5.87,1.245,.07,.07,.21,.1],
+ ['workshop','drain_cleaner',-9.25,-10.18,1.245,.11,.11,.23,0],
+ ['workshop','dustpan',-9.78,-10.04,1.245,.24,.16,.05,0],
+ ['workshop','cleaner_tin_01',-9.56,-10.1,1.245,.12,.12,.12,.3],
+ ['town','fire_alarm',5.55,-9.55,1.55,.19,.085,.21,Math.PI/2],
+ ['town','fire_hydrant',11.35,-11.63,.18,.34,.34,.68,.15],
+ ['town','exterior_aircon_unit',-5.17,6.92,1.45,.61,.32,.47,Math.PI/2],
+ ['town','industrial_microscope',8.73,-9.97,1.245,.23,.22,.37,0],
+ ['town','concrete_road_barrier',26,5.87,.14,1.75,.82,.68,0],
+ ['town','covered_car',1.65,12,.12,2.02,4.02,1.57,0]
+]
+function fourthSceneDetails(){
+ if(!g?.free)return
+ const b=g.free
+ if(b.cellarSession){
+  if(!b.cellarSession.annex&&dist(g.p,[cellarOrigin[0],cellarOrigin[1]+2.65])<10)fourthFitted('supplies','ladder_sectioned_01',cellarOrigin[0],cellarOrigin[1]+3.13,.14,.73,.18,2.51,0)
+  return
+ }
+ for(const [group,name,x,z,y,w,d,h,angle] of fourthScene)if(dist(g.p,[x,z])<14&&visible(x,z,2))fourthFitted(group,name,x,z,y,w,d,h,angle)
+ if(dist(g.p,[-8,-8])<16){
+  if(b.cookPower)fourthFitted('supplies','food_ginger_01',-6.34,-9.83,1.245,.16,.13,.09,.25)
+  if(b.bed&&b.gardenWater?.hose)fourthFitted('supplies','garden_sprinkler_01',-5.92,-4.75,.93,.25,.14,.22,0)
+  if(b.security?.fence)fourthFitted('supplies','gate_latch_01',-9.24,-4.45,.94,.15,.07,.05,0)
+  if(b.security&&b.porch!=null&&dist(g.p,[-10,-4.4])<12)fourthFitted('town','flood_lights',-10.38,-4.7,.23,.45,.31,.90,.25)
+ }
+ if(here().site===1&&!b.mixedFruitFound){const [x,z]=crate(here());if(dist(g.p,[x,z])<14&&visible(x,z,2)){fourthFitted('supplies','food_apple_01',x-.38,z-.12,.80,.13,.13,.14,0);fourthFitted('supplies','bananas',x+.04,z-.16,.80,.22,.15,.12,.25)}}
+}
 function thirdSceneDetails(){
  if(!g?.free||g.free.cellarSession)return
  for(const [group,name,x,z,y,w,d,h,angle] of thirdScene){
@@ -2470,7 +2539,7 @@ let night=g?.free?fieldDusk(g.free.minutes):g?.night?1:home?.64:0
 if(g?.free?.cellarSession)night=.88
 else if(g?.free&&night>.58){const moon=moonField(dayNumber());night*=1-.085*moon.fraction}
 const shower=home?.53:g.free?.cellarSession?0:g.free?seasonalRain(g.free.minutes):g.night?.23:g.rest?.12:g.stage>=1&&g.stage<3?1:.35
-gl.uniform1f(loc('shower'),shower);gl.uniform1f(loc('atmosphereQuality'),quality===1?1:0);gl.uniform1f(loc('polyAtlasReady'),polyAtlasReady?1:0);gl.uniform1f(loc('fenceMaskReady'),fenceMaskReady?1:0)
+gl.uniform1f(loc('shower'),shower);gl.uniform1f(loc('atmosphereQuality'),quality===1?1:0);gl.uniform1f(loc('polyAtlasReady'),polyAtlasReady?1:0);gl.uniform1f(loc('fourthAtlasReady'),fourthAtlasReady?1:0);gl.uniform1f(loc('fenceMaskReady'),fenceMaskReady?1:0)
 gl.uniform1f(loc('dusk'),night)
  const season=g?.free?countyLight(seasonForDay(dayNumber()),g.free.minutes,shower,night):ABSENTRenderPolish.palette.autumn
  gl.uniform3f(loc('seasonMist'),...season.mist);gl.uniform3f(loc('seasonSky'),...season.sky);gl.uniform1f(loc('seasonAmount'),g?.free?1:0)
@@ -3615,6 +3684,7 @@ function actors(){
  let t=g.t*.67,phase=Math.sin(t)
  if(g.free&&dist(g.p,[-8,-8])<24)dinerProps()
  thirdSceneDetails()
+ fourthSceneDetails()
  if(g.free&&!g.free.cellarSession&&dist(g.p,vehiclePoint)<22&&!g.free.vehicle?.rimFound)garageProp('rusted_wheel_rim_01',-2.92,-11.6,.12,.48,.3)
  if(g.free&&!g.free.cellarSession&&g.free.garageShutter?.installed&&dist(g.p,[8,11.19])<24)garageFitted('rollershutter_door',8,11.19,g.free.garageShutter.closed?.18:2.24,1.88,.10,g.free.garageShutter.closed?2.15:.17,0)
  if(g.free&&!g.free.cellarSession&&here().site===5){const a=crate(here());if(dist(g.p,a)<18)garageProp('industrial_storage_cart',a[0]+1.92,a[1]+.65,.14,.94,Math.PI/2)}
@@ -3722,6 +3792,8 @@ const patterns={
  rubberBoots:['Rubber work boots','Feet',1,2,0,'A finite waterproof footwear variant. Intact boots ease fatigue during rain while travelling outdoors.'],
  boots:['Work boots','Feet',1,2,0,'Protects your legs while sneaking.'],
  pear:['Ripe pear','Food',1,0,480,'Restores 24 hunger and 24 thirst.'],
+ apple:['Fresh apple','Food',1,0,480,'One finite fruit portion. Restores 20 hunger and 16 thirst; two small fruits make a resident meal.'],
+ banana:['Fresh banana','Food',1,0,480,'One finite fruit portion. Restores 26 hunger and 8 thirst; two small fruits make a resident meal.'],
  roll:['Bread roll','Food',1,0,960,'Restores 42 hunger.'],
  fishRaw:['Fresh fish','Food',1,0,240,'Cook before eating at Red Pine. Spoils after four hours.'],
  stew:['Hot pot meal','Food',1,0,480,'A cooked meal from the optional powered kitchen. Restores 42 hunger. Share it at breakfast or eat it fresh.'],
@@ -3824,10 +3896,10 @@ function kitUse(id){
  const a=o.type
  if(o.until){
   if(o.type==='fishRaw')return false
-  if(o.until<=g.free.minutes||!(g.hunger>=1||['pear','produce'].includes(a)&&g.thirst>=1))return false
+  if(o.until<=g.free.minutes||!(g.hunger>=1||['pear','apple','banana','produce'].includes(a)&&g.thirst>=1))return false
   if(a==='produce'){
    const crop=Object.hasOwn(seeds,o.crop)?o.crop:'lettuce';trackIntake(crop);g.hunger=Math.max(0,g.hunger-seeds[crop].meal);g.thirst=Math.max(0,g.thirst-12)
-  }else{trackIntake(a);g.hunger=Math.max(0,g.hunger-(a==='pear'?24:42));if(a==='pear')g.thirst=Math.max(0,g.thirst-24)}
+  }else{trackIntake(a);const fruit={pear:[24,24],apple:[20,16],banana:[26,8]}[a];g.hunger=Math.max(0,g.hunger-(fruit?fruit[0]:42));if(fruit)g.thirst=Math.max(0,g.thirst-fruit[1])}
  }else if(a==='wash'&&k.risk!=null&&!fever())delete k.risk
  else if(a==='meds'&&fever())delete k.risk
  else if(a==='tabs'&&g.hp<3&&!(k.ease>g.free.minutes))k.ease=g.free.minutes+90
@@ -4069,7 +4141,7 @@ function itemMenu(id,group){
 function expired(o){return o.until&&o.until<=g.free.minutes}
 function useReason(o){
  const k=g.free.kit
- if(o.until)return expired(o)?'Spoiled':o.type==='fishRaw'?'Cook at Red Pine first':g.hunger>=1||['pear','produce'].includes(o.type)&&g.thirst>=1?'':'Already full'
+ if(o.until)return expired(o)?'Spoiled':o.type==='fishRaw'?'Cook at Red Pine first':g.hunger>=1||['pear','apple','banana','produce'].includes(o.type)&&g.thirst>=1?'':'Already full'
  if(o.type==='tabs')return g.hp===3?'No injuries':k.ease>g.free.minutes?'Already active':''
  if(o.type==='meds')return fever()?'':'No fever'
  return k.risk==null?'No exposed wound':fever()?'Fever has set in':''
@@ -4699,16 +4771,16 @@ function firModel(h,s,cut){
  const B=(x,z,y,w,d,l,k,material=0)=>box(x-22,h.z+z*h.dir,y,w,d,l,k,material)
  const wall=h.paint,trim=h.trim,wood=0x77503a,dark=0x29292a,wallMaterial=h.id===1?3:MAT.plaster
  B(0,0,.01,8.18,7.18,.14,0x524d43)
- for(let j=0;j<14;j++)for(const a of [-1,1])B(a*2,j*.49-3.18,.15,3.97,.481,.019,a<0?(j%2?0x978f77:0x8d886c):(j%2?0x825c42:0x906b4a),a>0?4:0)
+ for(let j=0;j<14;j++)for(const a of [-1,1])B(a*2,j*.49-3.18,.15,3.97,.481,.019,a<0?(j%2?0x978f77:0x8d886c):(j%2?0x825c42:0x906b4a),a>0?MAT.wornWood:0)
  B(2,3.96,.095,2.7,1.32,.09,wood)
  for(let j=0;j<6;j++)B(2,3.43+j*.21,.19,2.72,.199,.036,0xae8660)
  B(2,3.8,.23,1.28,.59,.016,0x483731)
  for(let a of [-1,1]){
-  B(4*a,0,.16,.18,7.13,cut?.43:2.7,wall,wallMaterial)
+  B(4*a,0,.16,.18,7.13,cut?.43:2.7,wall,a===1?MAT.weatherSiding:wallMaterial)
   B(0,2.33*a,.16,.13,2.38,cut?.69:2.7,0xb3926b)
   B(0,1.17*a,.16,.18,.15,cut?.81:2.7,wood)
  }
- B(0,-3.5,.16,8,.17,cut?.65:2.7,wall,wallMaterial)
+ B(0,-3.5,.16,8,.17,cut?.65:2.7,wall,MAT.peelingWall)
  for(const [x,w] of [[-3.51,1.03],[0,2],[3.51,1.03]])B(x,3.5,.16,w,.16,cut?.46:2.7,wall,wallMaterial)
  for(const slot of ['door','window']){
   const x=slot==='door'?2:-2
@@ -4733,7 +4805,7 @@ function firModel(h,s,cut){
    for(let i=0;i<9;i++)B(x-.84+i*.21,3.32+.44*Math.sin(i*8),.18,.11,.09,.023,0xafe0db)
   }else if(slot==='door'&&!s.doorBroken)B(2.98,2.56,.18,.1,1.8,cut?.55:2.12,wood)
   if(s[slot+'Board']){
-   for(let k=0;k<3;k++)B(x,3.7,.42+k*(cut?.28:.67),2.22,.14,.2,0xbb8150,MAT.boards)
+   for(let k=0;k<3;k++)B(x,3.7,.42+k*(cut?.28:.67),2.22,.14,.2,0xbb8150,k===1?MAT.plywood:MAT.boards)
    if(s[slot+'Brace'])for(const a of [-1,1])B(x+a*.66,3.83,.28,.14,.13,cut?.97:2.06,0x806040)
   }
  }
@@ -4741,7 +4813,7 @@ function firModel(h,s,cut){
  houseItem('fridge',-24.92,h.z-2.81*h.dir,.17,1.44,.84,cut?1.19:2,h.dir===1?0:Math.PI)
  const kitchenCabinet=thirdFitted('interior','vintage_cabinet_01',-23.25,h.z-2.81*h.dir,.17,1.52,.84,.86,h.dir===1?0:Math.PI)
  if(!kitchenCabinet)B(-1.25,-2.81,.17,1.52,.84,.86,wood)
- B(-1.25,-2.81,1.03,1.62,.92,.07,0xd6c7a1)
+ B(-1.25,-2.81,1.03,1.62,.92,.07,0xd6c7a1,MAT.peelingWood)
  B(-1.4,-2.81,1.1,.79,.53,.025,0x4e6566)
  if(!kitchenCabinet)for(let a of [-1,1]){
   B(-1.25+a*.4,-2.36,.29,.72,.05,.64,0x986948)
@@ -5175,7 +5247,7 @@ function orchardMenu(o){
    advanceField(10)
    k.items['pear'+ ++k.serial]={type:'pear',place:'pack',left:0,until:b.minutes+patterns.pear[4]}
    recalcKit();fieldLog('Picked a ripe pear at the Orchard.');save();orchardMenu(o)
-  }:null],['Leave',play],...(!g.free.gardenKitFound?[['Inspect garden gear · 15 min',safe?()=>{
+  }:null],...(!g.free.mixedFruitFound?[['Inspect mixed fruit hamper · 10 min',safe?()=>{const b=g.free;if(b.mixedFruitFound||!atOrchard()||!shelterQuiet())return orchardMenu(o);b.mixedFruitFound=true;advanceField(10);const k=b.kit;for(const type of ['apple','banana'])k.items['mixed'+ ++k.serial]={type,place:'pack',left:0,until:b.minutes+patterns[type][4]};recalcKit();fieldLog('Recovered one apple and one banana from an abandoned hamper.');save();orchardMenu(o)}:null]]:[]),['Leave',play],...(!g.free.gardenKitFound?[['Inspect garden gear · 15 min',safe?()=>{
    const b=g.free;if(!atOrchard()||!shelterQuiet()||b.gardenKitFound)return orchardMenu(o)
    advanceField(15);b.gardenKitFound=true;b.kit.items.gardenGloves={type:'gloves',place:'pack',left:6};b.kit.items.gardenCan={type:'wateringCan',place:'pack',left:0,water:0};recalcKit();fieldLog('Recovered a watering can and gardening gloves.');save();orchardMenu(o)
   }:null]]:[])])
@@ -5275,14 +5347,14 @@ function sharedFresh(at=g.free.minutes){
 }
 function freshMeals(at=g.free.minutes){
  const ids=sharedFresh(at),k=g.free.kit
- return ids.filter(id=>['roll','fishCooked','stew'].includes(k.items[id].type)).length+Math.floor(ids.filter(id=>k.items[id].type==='pear').length/2)
+ return ids.filter(id=>['roll','fishCooked','stew'].includes(k.items[id].type)).length+Math.floor(ids.filter(id=>['pear','apple','banana'].includes(k.items[id].type)).length/2)
 }
 function nextBreakfast(){
  const b=g.free
  return (Math.floor((b.minutes-480)/1440)+1)*1440+480
 }
 function breakfastFood(){
- const b=g.free,k=b.kit,ids=sharedFresh(),roll=ids.find(id=>['roll','fishCooked','stew'].includes(k.items[id].type)),pears=ids.filter(id=>k.items[id].type==='pear').slice(0,2)
+ const b=g.free,k=b.kit,ids=sharedFresh(),roll=ids.find(id=>['roll','fishCooked','stew'].includes(k.items[id].type)),pears=ids.filter(id=>['pear','apple','banana'].includes(k.items[id].type)).slice(0,2)
  const meal=roll&&(pears.length<2||k.items[roll].until<=k.items[pears[0]].until)?[roll]:pears.length===2?pears:[]
  if(meal.length){
   for(const id of meal)delete k.items[id]
@@ -5303,14 +5375,14 @@ function freshShelfMenu(){
    freshShelfMenu()
   }:null])
  }
- for(const id of kitIds('pack').filter(id=>['pear','roll','fishCooked','stew'].includes(k.items[id].type)&&!expired(k.items[id]))){
+ for(const id of kitIds('pack').filter(id=>['pear','apple','banana','roll','fishCooked','stew'].includes(k.items[id].type)&&!expired(k.items[id]))){
   const o=k.items[id]
   rows.push(['Share '+patterns[o.type][0].toLowerCase()+' · '+kitHint(o),safe()?()=>{
    if(still(id,'pack')&&!expired(o))kitMove(id,freshShelf)
    freshShelfMenu()
   }:null])
  }
- show('locker','<small>Red Pine · Shared food</small><h2>Fresh shelf</h2><p>Share two fresh pears, one bread roll, a cooked fish or a hot pot meal for a resident breakfast. They use fresh food before tins, oldest available meal first. The food keeps its original expiry. A lone pear is not a meal. Water is still needed.</p><p>Fresh meals now · '+freshMeals()+'<br>Still fresh at next 08:00 · '+freshMeals(nextBreakfast())+'</p>',rows)
+ show('locker','<small>Red Pine · Shared food</small><h2>Fresh shelf</h2><p>Share two fresh small fruits, one bread roll, a cooked fish or a hot pot meal for a resident breakfast. They use fresh food before tins, oldest available meal first. The food keeps its original expiry. A lone pear is not a meal. Water is still needed.</p><p>Fresh meals now · '+freshMeals()+'<br>Still fresh at next 08:00 · '+freshMeals(nextBreakfast())+'</p>',rows)
 }
 function locker(){
  const s=g.free.store,buttons=[]
@@ -5861,13 +5933,15 @@ function counterItems(i,x,z){
  }
  for(let j=0;j<stock.food;j++){
   const px=a-.57+j*.2
-  cylinder(px,b,1.245,.083,.22,0x9f4834,7)
-  cylinder(px,b,1.327,.084,.064,0xd8c595,7)
-  cylinder(px,b,1.464,.082,.014,0x999c93,7)
+  if(j!==0||!fourthFitted('supplies','long_life_food',px,b,1.245,.165,.165,.23,0)){
+   cylinder(px,b,1.245,.083,.22,0x9f4834,7)
+   cylinder(px,b,1.327,.084,.064,0xd8c595,7)
+   cylinder(px,b,1.464,.082,.014,0x999c93,7)
+  }
  }
  for(let j=0;j<stock.water;j++){
   const px=a+.55-j*.21
-  if(i!==0||j!==0||!thirdFitted('interior','plastic_bottle_gallon',px,b-.09,1.245,.138,.138,.345,0))houseItem('water',px,b-.09,1.245,.138,.138,.345)
+  if(i===0&&j===0){if(!thirdFitted('interior','plastic_bottle_gallon',px,b-.09,1.245,.138,.138,.345,0))houseItem('water',px,b-.09,1.245,.138,.138,.345)}else if(i!==1||j!==0||!fourthFitted('supplies','modified_thermos',px,b-.09,1.245,.138,.138,.345,0))houseItem('water',px,b-.09,1.245,.138,.138,.345)
  }
  for(let j=0;j<stock.kits;j++){
   const px=a-.48+j*.265

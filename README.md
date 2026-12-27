@@ -469,3 +469,9 @@ The native mobile stick is retained after actual touch comparison against Nipple
 ## 0.55 · Maintenance Shift
 
 Assign Len to a maintenance shift at Red Pine after he arrives. At his normal 08:00 breakfast, a fully fed and hydrated resident can do exactly one upkeep job: clean a nearly clogged installed rain filter, repair one level of installed reinforced fence using one spare locker scrap (never the last one), or clear an installed refuse station once sufficiently full. If there is no eligible job, he checks the site and rests. An incomplete breakfast still prevents work and retains the original departure rules. Maintenance does not also provide a guard job, garden action or extra water, and can be ended or replaced by another manual role. Existing saves and self-directed work behavior remain unchanged unless the role is explicitly selected.
+
+## 0.56 · Settlement Textures
+
+Twenty-five additional original Poly Haven CC0 low-polygon food, workshop, town and maintenance props appear in existing native scene paths. Real pantry stock can show a long-life ration and the clinic's remaining water can show a thermos. At the Orchard, one abandoned mixed-fruit hamper contains one apple and one banana. It is a single finite find with actual carried-item ownership, eight-hour spoilage and native hunger/thirst effects; two small fresh fruits can be shared as a resident breakfast. The original daily pear harvest and prior crates remain unchanged. The ginger root, tools, fixtures, and other static props do not confer free stock or new interactive equipment.
+
+Ten extra MD5-verified source-derived surface materials are sampled locally with a separate compact 256×256 atlas: more varied weathered wooden floors, plywood barricades, workshop concrete, clinic tiles, rusted shutters and worn walls. Existing material atlas, collision, camera, touch controls, optional story and old saves remain intact.

@@ -1,0 +1,242 @@
+{
+  "measuring_tape_01": {
+    "sourceMD5": "5b7914e5a48cdd9bbf7f16a4d0e8477a",
+    "trianglesBefore": 2868,
+    "trianglesAfter": 240,
+    "vertices": 240,
+    "maxRelativeError": 0.014822528697550297,
+    "beforeVertices": 2421,
+    "afterVertices": 2421,
+    "bounds": [
+      [
+        -0.1197,
+        0.1197
+      ],
+      [
+        -0.4997,
+        0.4923
+      ],
+      [
+        0,
+        0.4254
+      ]
+    ],
+    "colors": 40
+  },
+  "flathead_screwdriver": {
+    "sourceMD5": "779dda3407d12f626d6b4c328fee1074",
+    "trianglesBefore": 2300,
+    "trianglesAfter": 239,
+    "vertices": 211,
+    "maxRelativeError": 0.008246803656220436,
+    "beforeVertices": 1558,
+    "afterVertices": 1558,
+    "bounds": [
+      [
+        -0.0575,
+        0.0575
+      ],
+      [
+        -0.0575,
+        0.0575
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "colors": 66
+  },
+  "combination_wrench": {
+    "sourceMD5": "0db7a2ced7322780480923a532c860fa",
+    "trianglesBefore": 1986,
+    "trianglesAfter": 240,
+    "vertices": 241,
+    "maxRelativeError": 0.004701811354607344,
+    "beforeVertices": 1680,
+    "afterVertices": 1680,
+    "bounds": [
+      [
+        -0.0825,
+        0.0836
+      ],
+      [
+        -0.4996,
+        0.4995
+      ],
+      [
+        0,
+        0.0633
+      ]
+    ],
+    "colors": 37
+  },
+  "hand_plane_no4": {
+    "sourceMD5": "b55927f3de30b83c6dd1761f92a1206d",
+    "trianglesBefore": 8220,
+    "trianglesAfter": 239,
+    "vertices": 300,
+    "maxRelativeError": 0.023196885362267494,
+    "beforeVertices": 5623,
+    "afterVertices": 5623,
+    "bounds": [
+      [
+        -0.4985,
+        0.4817
+      ],
+      [
+        -0.1266,
+        0.1266
+      ],
+      [
+        0,
+        0.5901
+      ]
+    ],
+    "colors": 99
+  },
+  "handsaw_wood": {
+    "sourceMD5": "2b685f9c8f55c9d7b6c1268be3357eae",
+    "trianglesBefore": 2548,
+    "trianglesAfter": 239,
+    "vertices": 216,
+    "maxRelativeError": 0.006261153146624565,
+    "beforeVertices": 2323,
+    "afterVertices": 2323,
+    "bounds": [
+      [
+        -0.0317,
+        0.0276
+      ],
+      [
+        -0.4996,
+        0.4973
+      ],
+      [
+        0,
+        0.2594
+      ]
+    ],
+    "colors": 101
+  },
+  "drill_press_01": {
+    "sourceMD5": "d0c8a1129283a4554983dcff450d8ccc",
+    "trianglesBefore": 58526,
+    "trianglesAfter": 2023,
+    "vertices": 2123,
+    "maxRelativeError": 0.03997096046805382,
+    "beforeVertices": 48755,
+    "afterVertices": 48755,
+    "bounds": [
+      [
+        -0.1958,
+        0.1949
+      ],
+      [
+        -0.3304,
+        0.3321
+      ],
+      [
+        0,
+        0.9949
+      ]
+    ],
+    "colors": 202
+  },
+  "drain_cleaner": {
+    "sourceMD5": "b34bc8c8995bb6c4ac7cead16ae1fca6",
+    "trianglesBefore": 4338,
+    "trianglesAfter": 240,
+    "vertices": 235,
+    "maxRelativeError": 0.022090129554271698,
+    "beforeVertices": 2990,
+    "afterVertices": 2990,
+    "bounds": [
+      [
+        -0.4632,
+        0.4527
+      ],
+      [
+        -0.1578,
+        0.1547
+      ],
+      [
+        0,
+        0.9915
+      ]
+    ],
+    "colors": 112
+  },
+  "dustpan": {
+    "sourceMD5": "735ae3d79b90ac4468632f47fa5f3d02",
+    "trianglesBefore": 4332,
+    "trianglesAfter": 240,
+    "vertices": 171,
+    "maxRelativeError": 0.010516365990042686,
+    "beforeVertices": 2572,
+    "afterVertices": 2572,
+    "bounds": [
+      [
+        -0.4482,
+        0.4509
+      ],
+      [
+        -0.5,
+        0.4999
+      ],
+      [
+        0,
+        0.2671
+      ]
+    ],
+    "colors": 94
+  },
+  "cleaner_tin_01": {
+    "sourceMD5": "3f49a75444779efc1b344837c61114bd",
+    "trianglesBefore": 3560,
+    "trianglesAfter": 240,
+    "vertices": 169,
+    "maxRelativeError": 0.013579144142568111,
+    "beforeVertices": 1894,
+    "afterVertices": 1894,
+    "bounds": [
+      [
+        -0.3333,
+        0.3351
+      ],
+      [
+        -0.3314,
+        0.332
+      ],
+      [
+        0,
+        0.9982
+      ]
+    ],
+    "colors": 111
+  },
+  "lubricant_spray": {
+    "sourceMD5": "2a91bab36c2f44e94eca9b8a89783d55",
+    "trianglesBefore": 5476,
+    "trianglesAfter": 248,
+    "vertices": 243,
+    "maxRelativeError": 0.02996871992945671,
+    "beforeVertices": 3712,
+    "afterVertices": 3712,
+    "bounds": [
+      [
+        -0.2031,
+        0.2028
+      ],
+      [
+        -0.1959,
+        0.1959
+      ],
+      [
+        0,
+        0.9986
+      ]
+    ],
+    "colors": 78
+  }
+}

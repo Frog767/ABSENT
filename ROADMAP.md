@@ -503,3 +503,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.55 Maintenance Shift
 - Optional resident upkeep role with real filter/fence/refuse state, ordered breakfast and one-job-per-day accounting.
 - Preserve last scrap and manual/self-directed assignment choices; no new free resources or surprise automatic maintenance on older saves.
+
+### 0.56 Settlement Textures
+- 25 fourth-batch source-derived CC0 models located in original scenes and existing installed-item states; no free stock.
+- Ten distinct authentic source materials in a second compact local atlas; actual native mesh tag checks.
+- One finite mixed-fruit hamper, original decay and pair breakfast semantics.

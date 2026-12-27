@@ -1,0 +1,18 @@
+{
+  "mode": "play",
+  "glError": 0,
+  "lintCount": 0,
+  "distinctDiagnostics": [],
+  "redundantCalls": {
+    "useProgram": 0,
+    "bindBuffer": 3992,
+    "bindFramebuffer": 0,
+    "bindRenderbuffer": 0,
+    "bindSampler": 0,
+    "bindTexture": 9,
+    "bindVertexArray": 0,
+    "enableDisable": 0,
+    "vertexAttribPointer": 0
+  },
+  "negativeControl": true
+}

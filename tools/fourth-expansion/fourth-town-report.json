@@ -1,0 +1,170 @@
+{
+  "fire_alarm": {
+    "sourceMD5": "d4a586d6eaeb2f3aa74f4914a70153ee",
+    "trianglesBefore": 2705,
+    "trianglesAfter": 247,
+    "vertices": 336,
+    "maxRelativeError": 0.03342040628194809,
+    "beforeVertices": 2995,
+    "afterVertices": 2995,
+    "bounds": [
+      [
+        -0.3462,
+        0.3462
+      ],
+      [
+        -0.0918,
+        0.0918
+      ],
+      [
+        0,
+        0.9949
+      ]
+    ],
+    "colors": 93
+  },
+  "fire_hydrant": {
+    "sourceMD5": "85c3205fe0cdb2b23390ee1205d035c3",
+    "trianglesBefore": 86316,
+    "trianglesAfter": 832,
+    "vertices": 730,
+    "maxRelativeError": 0.03999318554997444,
+    "beforeVertices": 52182,
+    "afterVertices": 52182,
+    "bounds": [
+      [
+        -0.4996,
+        0.4999
+      ],
+      [
+        -0.1813,
+        0.1813
+      ],
+      [
+        0,
+        0.8315
+      ]
+    ],
+    "colors": 233
+  },
+  "concrete_road_barrier": {
+    "sourceMD5": "6d6feaf068f434e8dc163a1a9d983f4a",
+    "trianglesBefore": 60928,
+    "trianglesAfter": 240,
+    "vertices": 179,
+    "maxRelativeError": 0.012948181480169296,
+    "beforeVertices": 31514,
+    "afterVertices": 31514,
+    "bounds": [
+      [
+        -0.4976,
+        0.4981
+      ],
+      [
+        -0.2035,
+        0.2042
+      ],
+      [
+        0,
+        0.5194
+      ]
+    ],
+    "colors": 70
+  },
+  "exterior_aircon_unit": {
+    "sourceMD5": "10beccfb1bf0c973a0729be8970532a9",
+    "trianglesBefore": 18986,
+    "trianglesAfter": 637,
+    "vertices": 654,
+    "maxRelativeError": 0.021834000945091248,
+    "beforeVertices": 13682,
+    "afterVertices": 13682,
+    "bounds": [
+      [
+        -0.4952,
+        0.4902
+      ],
+      [
+        -0.1039,
+        0.1039
+      ],
+      [
+        0,
+        0.3349
+      ]
+    ],
+    "colors": 141
+  },
+  "covered_car": {
+    "sourceMD5": "c38cd2ddf3fe2abe7ed8df2fd6020b84",
+    "trianglesBefore": 12592,
+    "trianglesAfter": 852,
+    "vertices": 843,
+    "maxRelativeError": 0.03933100402355194,
+    "beforeVertices": 10722,
+    "afterVertices": 10722,
+    "bounds": [
+      [
+        -0.1963,
+        0.2021
+      ],
+      [
+        -0.4946,
+        0.4959
+      ],
+      [
+        0,
+        0.3087
+      ]
+    ],
+    "colors": 95
+  },
+  "flood_lights": {
+    "sourceMD5": "376e53168b4b87c3e99e03148ee70b98",
+    "trianglesBefore": 76868,
+    "trianglesAfter": 4106,
+    "vertices": 5148,
+    "maxRelativeError": 0.03999393805861473,
+    "beforeVertices": 78450,
+    "afterVertices": 42126,
+    "bounds": [
+      [
+        -0.4954,
+        0.4995
+      ],
+      [
+        -0.2294,
+        0.2148
+      ],
+      [
+        0,
+        0.392
+      ]
+    ],
+    "colors": 204
+  },
+  "industrial_microscope": {
+    "sourceMD5": "472c893cc84e3f7e9f76454aba612e42",
+    "trianglesBefore": 16598,
+    "trianglesAfter": 654,
+    "vertices": 804,
+    "maxRelativeError": 0.03969476744532585,
+    "beforeVertices": 15713,
+    "afterVertices": 15713,
+    "bounds": [
+      [
+        -0.2154,
+        0.2134
+      ],
+      [
+        -0.4891,
+        0.498
+      ],
+      [
+        0,
+        0.9261
+      ]
+    ],
+    "colors": 96
+  }
+}

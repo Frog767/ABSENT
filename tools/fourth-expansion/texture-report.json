@@ -1,0 +1,131 @@
+{
+  "atlasSHA256": "3c828f3c84663c102ce5865ba8ab1043c59c92cb732e3bcbb367e5ec562d2c9d",
+  "size": [
+    256,
+    256
+  ],
+  "tile": 48,
+  "interior": 44,
+  "textures": [
+    {
+      "tag": 26,
+      "name": "plywood",
+      "cell": [
+        0,
+        0
+      ],
+      "sourceMD5": "8032b768029adffbbfb223dd890102de",
+      "pixelHash": "8a014a3630d346af35277763ce166a9733bbeb02aee59754c7d3771a92b1656a",
+      "median": 102.0,
+      "contrast": 24
+    },
+    {
+      "tag": 27,
+      "name": "wood_peeling_paint_weathered",
+      "cell": [
+        48,
+        0
+      ],
+      "sourceMD5": "aefb69e623845126ade66707a6893fc2",
+      "pixelHash": "2d187a43f05483439e04cf5b520f82dae80ecf04613d35db12bcb0a546e78b60",
+      "median": 65.0,
+      "contrast": 26.0
+    },
+    {
+      "tag": 28,
+      "name": "wood_floor_worn",
+      "cell": [
+        96,
+        0
+      ],
+      "sourceMD5": "160b2c683907f592dee214a23d8dfa1e",
+      "pixelHash": "2e398f0664f5c37f934cd665b64b3c2c8726039a4dd739e52aad9304b43e8263",
+      "median": 98.0,
+      "contrast": 24
+    },
+    {
+      "tag": 29,
+      "name": "worn_concrete_floor",
+      "cell": [
+        144,
+        0
+      ],
+      "sourceMD5": "6b241d60554ece1c6977c4730d156164",
+      "pixelHash": "2fe17a6a776d1a8fe9a2b16708d4bd1bc8538b7bfc73df323dfc1d26b1ead021",
+      "median": 89.0,
+      "contrast": 52.3
+    },
+    {
+      "tag": 30,
+      "name": "worn_tile_floor",
+      "cell": [
+        0,
+        48
+      ],
+      "sourceMD5": "ebde65c2e23e9c2d4fb718392b4f4f6a",
+      "pixelHash": "aa59d5889bbc063de711d1299588e9732c748000264d282969f8b01dd5029197",
+      "median": 68.5,
+      "contrast": 27.299999999999997
+    },
+    {
+      "tag": 31,
+      "name": "rusty_metal_shutter",
+      "cell": [
+        48,
+        48
+      ],
+      "sourceMD5": "e9f21eeb17dd5123eca04c413d989920",
+      "pixelHash": "4304ce3d77f5db9a4f2bd37b9905d510f171ba3061f5fe2ee4dd020ee2e1d47a",
+      "median": 123.0,
+      "contrast": 24
+    },
+    {
+      "tag": 32,
+      "name": "weathered_plank_siding",
+      "cell": [
+        96,
+        48
+      ],
+      "sourceMD5": "90f818fd61602ac7268ee89857e77396",
+      "pixelHash": "8d78c5b981c1fcf31e1cbbdc0492a64c02589e0eacaa9fec9011d9f187787e9f",
+      "median": 63.0,
+      "contrast": 24
+    },
+    {
+      "tag": 33,
+      "name": "peeling_painted_wall",
+      "cell": [
+        144,
+        48
+      ],
+      "sourceMD5": "333a66d4fd60e0febd593f8e0d2d8978",
+      "pixelHash": "bbcf16f025779fbc6235fa7d6ef665651534632b87bffd2e3c0428e303795869",
+      "median": 119.0,
+      "contrast": 24
+    },
+    {
+      "tag": 34,
+      "name": "red_brick_plaster_patch_02",
+      "cell": [
+        0,
+        96
+      ],
+      "sourceMD5": "68ad5bee28b5cc11ee03b150d59bb8f3",
+      "pixelHash": "da1d48387a6a34d698d2de9217ec8ab51571448f4ea0226da946970dab5ef0c9",
+      "median": 100.0,
+      "contrast": 53.3
+    },
+    {
+      "tag": 35,
+      "name": "wooden_garage_door",
+      "cell": [
+        48,
+        96
+      ],
+      "sourceMD5": "64682a3d56d94d5f6162ed7ac07be820",
+      "pixelHash": "3430f72d7cd1dc3380b1dbd0c55b577d4f9a33f6a1aaa29ebb31f06570ea7962",
+      "median": 58.0,
+      "contrast": 24
+    }
+  ]
+}

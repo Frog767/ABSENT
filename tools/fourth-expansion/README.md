@@ -1,0 +1,8 @@
+# Fourth expansion: genuine CC0 scene models and building materials
+All 25 original Poly Haven model entries and 10 texture entries are recorded in model-sources.json and texture-sources.json with source URLs, author attribution, official CC0 license, exact file URLs, MD5 and sizes. Download only those original free source assets, retaining original files outside the game repository. No original high-resolution asset or non-Free source is embedded in the game. No new runtime networks.
+
+The same previously pinned glTF Transform/Meshoptimizer/sharp pipeline is used; to regenerate, install tools/third-expansion's exact package lock, copy convert-fourth.mjs into the installed tools/third-expansion folder, and run it with original model directory, output directory, then group supplies/workshop/town. Each file has genuine derived vertices, triangle faces and sampled colors from the MD5-verified original. Bounds, before/after triangle counts and color diversity appear in the reports. Small ornaments have tiny budgets; the complex conditional security floodlight is detailed and only renders near the installed base project.
+```
+python tools/fourth-expansion/build-atlas.py /path/to/verified-diffuse-jpgs vendor/fourth-surfaces-v1.png
+```
+Each new material preserves a 44-pixel original spatial signal in a wrap-gutter 48-pixel tile, normalized to preserve the existing surface colors. The original first atlas is unchanged; a second 256×256 local texture uses existing WebGL material tags 26–35. Actual native mesh buffer tags are tested; the shader falls back to original tint before the atlas loads.
