@@ -352,3 +352,8 @@ A persistent recruited resident has a visible home routine derived from the exis
 ## 0.23 · Hold the Line
 
 Existing Fir Street barriers gain visible condition, repairs, a reinforced barricade tier and restoration of broken frames. Maintenance costs time and scarce materials, requires safe access from inside and creates noise. Infected breach thresholds and house rendering use the same persistent barrier state; existing ordinary boards and saved damage remain compatible.
+
+
+## 0.24 · Workbench
+
+A shared crafting interface on two accessible benches provides basic material recipes and a cloth-based repair alternative. New unique material finds are added once across old and new saves. Access, time costs, carried inventory, output ownership and damaged equipment are tested; recipes stay original to the game.

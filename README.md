@@ -1,4 +1,4 @@
-# ABSENT 0.23 · Hold the Line
+# ABSENT 0.24 · Workbench
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -26,6 +26,10 @@ Start at Red Pine Diner. You can stay with June or go straight out into the coun
 - Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
 - One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
 - Robin can inherit the pack once. You can continue for as many days as you survive. Needs slow stamina recovery, reduce maximum stamina and walking/running speed at severe levels, and prevent sleep when supplies are too low. Hunger alone cannot end a run.
+
+## Workbench
+
+Use **Diner → Workbench** or the searched garage parts bench. Clean cloth is a new finite scavenged material, found in the pantry, furniture at Fir Street and the Ash Freight cache. At a quiet bench, craft one field dressing from one cloth and one clean water in 20 game minutes, or a replacement canvas pack from two cloth and one scrap in 35 minutes. Patch damaged carried packs or an oilskin coat for one cloth and ten minutes. Materials and outputs use the existing inventory; nothing is cloned or refilled. Existing saves receive the new finds once, even in previously searched locations.
 
 ## Hold the Line
 

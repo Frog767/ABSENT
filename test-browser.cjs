@@ -82,6 +82,13 @@ const server=http.createServer((req,res)=>{
   assert.equal(await p.evaluate(()=>barrierRemaining(firState(firHomes[1]),'window')),9);
   assert.equal(await p.evaluate(()=>g.scrap),1);
   if(process.env.ABSENT_SCREENSHOTS)await p.screenshot({path:path.join(process.env.ABSENT_SCREENSHOTS,'absent-barrier.png'),timeout:30000});
+  await p.evaluate(()=>{g.p=[-8,-7.1];g.water=2;g.foes.forEach(f=>f.hp=0);play()});
+  const beforeCraft=await p.evaluate(()=>({kits:g.kits,water:g.water}));
+  await tap(/Diner/);await tap('Search pantry');await tap(/Take clean cloth/);
+  await tap('Back to diner');await tap('Workbench');await tap(/Craft field dressing/);
+  assert.equal(await p.evaluate(()=>g.kits),beforeCraft.kits+1);
+  assert.equal(await p.evaluate(()=>g.water),beforeCraft.water-1);
+  if(process.env.ABSENT_SCREENSHOTS)await p.screenshot({path:path.join(process.env.ABSENT_SCREENSHOTS,'absent-workbench.png'),timeout:30000});
   assert.equal(errors.length,0,errors.join('; '));
   console.log('PASS actual WebGL, mobile touch, simultaneous stance, pack, orientation, view, save/reload and offline Continue',await state());
  }finally{if(b)await b.close();server.close()}

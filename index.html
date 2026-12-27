@@ -879,7 +879,7 @@ function linesFor(t,s){
  }
 }
 let paintAfter=0
-function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.23 · HOLD THE LINE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.24 · WORKBENCH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2216,7 +2216,7 @@ function resetMotion(){
  g.queue=g.lock=g.focusId=null
 }
 function prepare(){
- if(g.free){g.free.kit??=makeKit();g.free.fatigue??=0;recalcKit();wounds();settleFir()}
+ if(g.free){g.free.kit??=makeKit();ensureCraftMaterials();g.free.fatigue??=0;recalcKit();wounds();settleFir()}
  if(g.free&&!g.free.rounds){
   // Preserve the person beside the player when upgrading an older save.
   const i=here().site
@@ -2823,6 +2823,7 @@ function hurtPart(key){return g.free?.injuries?.includes(key)&&!(g.free.kit?.eas
 // Each find has one owner. Slots point at a carried item, never a copy.
 // The five shared resources keep their old counters for June and legacy saves.
 const patterns={
+ cloth:['Clean cloth','Materials',1,0,0,'A salvaged fabric roll for workbench recipes.'],
  raw:['Untreated water','Water',1,0,0,'Do not drink. Bring this bottle to the installed rain filter at Red Pine.'],
  satchel:['Canvas pack','Back',0,40,9,'Soft canvas. Straps wear when sprinting overloaded.'],
  daypack:['Trail pack','Back',0,60,13,'Waxed canvas. Carries four more than the canvas pack.'],
@@ -2853,6 +2854,14 @@ function makeKit(){
  // A second expedition is worth the walk. Find the metal frame in the orchard cache.
  kit.items.frame={type:'frame',place:'c1',left:80}
  return kit
+}
+// Add new finite finds once, even to a previously searched container.
+function ensureCraftMaterials(){
+ const k=g.free.kit
+ if(k.craftV>=1)return
+ k.craftV=1
+ const places=['t0','f04','f12','f12','c5']
+ places.forEach((place,i)=>{k.items['cloth-find-'+i]={type:'cloth',place,left:0}})
 }
 function worn(slot){
  const kit=g?.free?.kit
@@ -2940,6 +2949,7 @@ function kitUse(id){
 function kitHint(o){
  const p=patterns[o.type]
  if(o.type==='raw')return 'Untreated'
+ if(o.type==='cloth')return 'Workbench material'
  if(o.until){
   const t=Math.ceil(o.until-g.free.minutes)
   return t<=0?'Spoiled':t>=60?Math.floor(t/60)+'h '+t%60+'m left':t+'m left'
@@ -3026,6 +3036,7 @@ const kitIcons={
  Feet:'M5 4h8v8l7 4v4H4v-4l1-4zM9 7h4m-4 3h4M5 17h14',
  Care:'M3 7h18v14H3ZM8 7V4h8v3M12 10v8m-4-4h8',
  Water:'M9 3h6v4l3 4v9H6v-9l3-4ZM9 7h6m-9 8h12',
+ Materials:'M5 4h14v16H5ZM8 4v16m4-16v16m4-16v16',
  pear:'M12 6q0-4 5-4M8 11q0-8 8-4l1 4q9 10-5 10T8 11Z',
  roll:'M3 13Q13-4 21 9q3 9-13 11Q0 20 3 13M7 9l4 4m1-8 4 4'
 }
@@ -3043,7 +3054,7 @@ function kitSummary(){
 }
 function gearMenu(group='Worn'){
  const k=g.free.kit,all=kitIds('pack'),pinned=Object.values(k.slots)
- const groups=['Worn','Tools','Clothes','Care','Food','Water']
+ const groups=['Worn','Tools','Clothes','Care','Food','Water','Materials']
  const matches=(o,g)=>g==='Tools'?['Weapon','Back'].includes(o):g==='Clothes'?['Torso','Head','Feet'].includes(o):g===o
  const list=group==='Worn'?pinned:all.filter(id=>matches(patterns[k.items[id].type][1],group))
  const rows=[['Back to pack',fieldPack],['Resume',play]]
@@ -3069,7 +3080,7 @@ function itemMenu(id,group){
   rows.push([use||'Use now',use?null:()=>{kitUse(id);fieldPack()}])
   if(!slot&&!expired(o))fit('Clip to belt','Belt')
   if(expired(o))rows.push(['Discard spoiled food',()=>{unclip(id);delete k.items[id];recalcKit();save();gearMenu(group)}])
- }else if(p[1]!=='Water'&&!slot)fit('Wear',''+p[1])
+ }else if(!['Water','Materials'].includes(p[1])&&!slot)fit('Wear',''+p[1])
  if(o.left<p[3]&&p[1]!=='Care')rows.push(['Repair · 1 scrap',g.scrap&&!g.impact?()=>{
   if(g.scrap>0&&o.left<p[3]){g.scrap--;o.left=Math.min(p[3],o.left+Math.ceil(p[3]/2));fieldLog('Repaired '+p[0].toLowerCase()+'.');save()}
   itemMenu(id,group)
@@ -3710,7 +3721,40 @@ function transfer(from,to,key,back){
 function rummage(i){
  const [name,line,initial]=cupboards[i],box=g.free.stock[i]??={...initial}
  const take=Object.keys(box).filter(k=>box[k]).map(k=>['Take '+goods[k].toLowerCase()+' · '+box[k],()=>transfer(box,g,k,()=>rummage(i))])
- show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>',[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,()=>rummage(i))])
+ show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>',[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,()=>rummage(i)),...(i===0||i===2?[['Workbench',()=>workbench(i)]]:[])])
+}
+// Each recipe uses actual carried inputs. The clock advances once per
+// craft and output has one owner. Existing item repairs remain available.
+function clothIds(){return kitIds('pack').filter(id=>g.free.kit.items[id].type==='cloth')}
+const benchRecipes=[
+ {name:'Field dressing',cloth:1,water:1,minutes:20,out:'kits'},
+ {name:'Canvas pack',cloth:2,scrap:1,minutes:35,out:'satchel'}
+]
+function benchAccess(i){return (i===0||i===2)&&nearby()===i&&shelterQuiet()}
+function workbench(i){
+ const b=g.free,k=b.kit,rows=[['Back',i===0?diner:()=>rummage(2)]]
+ const enough=r=>clothIds().length>=r.cloth&&g.water>=(r.water||0)&&g.scrap>=(r.scrap||0)
+ const spend=(n)=>{for(const id of clothIds().slice(0,n))delete k.items[id];recalcKit()}
+ for(const r of benchRecipes){
+  const label='Craft '+r.name.toLowerCase()+' · '+r.cloth+' cloth'+(r.water?' + 1 water':'')+(r.scrap?' + 1 scrap':'')+' · '+r.minutes+' min'
+  rows.push([label,benchAccess(i)&&enough(r)?()=>{
+   if(!benchAccess(i)||!enough(r))return workbench(i)
+   spend(r.cloth);g.water-=r.water||0;g.scrap-=r.scrap||0
+   advanceField(r.minutes)
+   if(r.out==='kits')g.kits++
+   else k.items['crafted'+ ++k.serial]={type:r.out,place:'pack',left:patterns[r.out][3]}
+   recalcKit();fieldLog('Workbench · Crafted '+r.name.toLowerCase()+'.');save();workbench(i)
+  }:null])
+ }
+ for(const id of kitIds('pack')){
+  const o=k.items[id],p=patterns[o.type]
+  if(!['satchel','daypack','frame','coat'].includes(o.type)||o.left>=p[3])continue
+  rows.push(['Patch '+p[0].toLowerCase()+' · 1 cloth · 10 min',benchAccess(i)&&clothIds().length?()=>{
+   if(!benchAccess(i)||!clothIds().length||k.items[id]?.place!=='pack'||o.left>=p[3])return workbench(i)
+   spend(1);advanceField(10);o.left=Math.min(p[3],o.left+Math.ceil(p[3]/2));fieldLog('Workbench · Patched '+p[0].toLowerCase()+'.');save();workbench(i)
+  }:null])
+ }
+ show('gear','<small>'+points[i][2]+' · '+loadText()+'</small><h2>Workbench</h2><p>Cloth '+clothIds().length+' · Scrap '+g.scrap+' · Water '+g.water+'</p><p>'+(benchAccess(i)?'Craft from carried resources. Patch damaged packs and coats. The world clock advances while you work.':'Reach the bench and clear nearby danger first.')+'</p>',rows)
 }
 // The hidden compartment belongs to the player. Only an explicit gift
 // travels outside it. Resolve the reply on inspection, never on the map.
@@ -4232,7 +4276,7 @@ function diner(){
  }:null]]:[]),
  [canRest?'Sleep 8 h · +37 hunger / +50 thirst':safeRest?'Eat and drink before sleeping':'Too dangerous to sleep',canRest?()=>takeRest(480):null],['Open pack',fieldPack],
  ['Porch light · '+(b.porch==null?'Unwired':b.porch?porchOn(b)?'On':'Auto':'Off'),()=>porchMenu(b)],
- ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],['Shared table · '+rationStatus(b),rationPlan],['Water station · '+(b.filter&&!filterLeft(b)?'Clogged':rawBottles().length+' untreated'),waterStation],['Community · '+(b.len?.arrives?'Len en route':b.len?'2 residents':'1 resident'),communityMenu]])
+ ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],['Shared table · '+rationStatus(b),rationPlan],['Water station · '+(b.filter&&!filterLeft(b)?'Clogged':rawBottles().length+' untreated'),waterStation],['Community · '+(b.len?.arrives?'Len en route':b.len?'2 residents':'1 resident'),communityMenu],['Workbench',()=>workbench(0)]])
 }
 // Low-cost geometry on the existing lid. No additional draw calls or icons.
 function cacheDetails(x,z,a){

@@ -743,7 +743,7 @@ run(`{
   }
   actions[0]()
   interact()
-  if(actions.length!==1||kitIds('t'+i).length)throw Error('refill '+i)
+  if(actions.length!==(i===2?2:1)||kitIds('t'+i).length)throw Error('refill '+i)
  }
  if(!heavy())throw Error('pack weight')
  g.p=[-8,-7.1];spawn();diner();actions[3]()
@@ -2319,3 +2319,37 @@ run(`{
  menu()
 }`)
 console.log('Hold the Line: repaired damage, reinforcement, breach, safe restoration, costs, time and reload passed')
+
+run(`{
+ const story=JSON.stringify(read())
+ const press=(prefix)=>{
+  const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(prefix))
+  if(!row||!actions[row[1]])throw Error(prefix+' unavailable '+mode)
+  actions[row[1]]()
+ }
+ create(true);start(true);g.foes.forEach(f=>f.hp=0);g.p=[-8,-7.1]
+ diner();press('Search pantry');press('Take clean cloth')
+ if(clothIds().length!==1||kitIds('t0').includes('cloth-find-0'))throw Error('unique cloth')
+ press('Back to diner');press('Workbench');const clock=g.free.minutes,kits=g.kits,water=g.water
+ press('Craft field dressing')
+ if(g.kits!==kits+1||g.water!==water-1||clothIds().length||g.free.minutes!==clock+20)throw Error('craft accounting')
+ save();menu();actions[0]();g.foes.forEach(f=>f.hp=0)
+ if(kitIds('t0').includes('cloth-find-0')||clothIds().length)throw Error('restock')
+ // Scavenge two cloth rolls from the same dresser.
+ g.p=[-24,8];firSearch({h:firHomes[1],i:2})
+ press('Take clean cloth');press('Take clean cloth')
+ g.p=[-8,9];g.scrap=1;workbench(2);press('Craft canvas pack')
+ const newPack=kitIds('pack').find(id=>id.startsWith('crafted'))
+ if(!newPack||g.free.kit.items[newPack].type!=='satchel'||g.scrap||clothIds().length)throw Error('pack output')
+ kitMove('cloth-find-1','pack');worn('Back').left=0
+ g.p=[0,0];workbench(2);if(actions[1]||actions[2]||actions[3])throw Error('remote work')
+ g.p=[-8,9];g.foes[0].hp=2;g.foes[0].p=g.p.slice();workbench(2)
+ if(actions[3])throw Error('unsafe work')
+ g.foes.forEach(f=>f.hp=0);workbench(2);press('Patch canvas pack')
+ if(worn('Back').left!==20||clothIds().length)throw Error('patch')
+ save();menu();actions[0]()
+ if(!kitIds('pack').includes(newPack)||kitIds('f04').includes('cloth-find-1')||worn('Back').left!==20)throw Error('persistence')
+ if(JSON.stringify(read())!==story)throw Error('story slot')
+ menu()
+}`)
+console.log('Workbench: unique material migration, crafting, repair, time, resource cost, proximity and reload passed')
