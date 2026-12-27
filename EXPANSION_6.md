@@ -441,6 +441,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 310 | Actual finite independent 120-minute spare battery lamp charge switches on/off, preserves charge while off and drains by actual clock while away | `src/game-core.js` countyLampLeft, countyLampOn, countyLampMenu | Native exact elapsed power and stale access; actual mobile and save | Original native implementation, 1.79 |
 | 311 | Actual locally bounded WebGL interior illumination from working installed lamps and existing finite road stove with visible warm burner, without lighting adjacent world | `src/game-core.js` refugeGlow shader, countyRefugeLightInfo | Native source bounds and power; actual mobile screenshot and WebGL | Original native implementation, 1.79 |
 
+| 312 | Actual known refuge directory displays repaired roof, independent finite stove/lamp state, remaining charge, saved sleep time and original recorded project supplies | `src/game-core.js` knownRegionalShelters, regionalShelterDetail | Native actual saved state and local timer; mobile register detail | Original native implementation, 1.80 |
+| 313 | Actual accessible known-refuge facility filter distinguishes fitted cot/collector/stove/lamp and currently available heat or charge; no undiscovered site revealed | `src/game-core.js` regionalRefugeMatches, shelterRegisterMenu | Native independent real project matches; actual phone filter and empty results | Original native implementation, 1.80 |
+| 314 | Actual one-tap entrance marker to nearest matching known refuge, using true saved map positions and current facility state, revalidates before route without automatic travel | `src/game-core.js` nearestRegionalRefuge, markCountyRoom | Native actual nearest/stale guard and real saved waypoint; mobile map flow | Original native implementation, 1.80 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

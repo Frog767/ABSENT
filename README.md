@@ -1,4 +1,4 @@
-# ABSENT 1.79 · Refuge Light
+# ABSENT 1.80 · Refuge Directory
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1007,3 +1007,8 @@ The existing three specialist residents now have independent selectable work pri
 - Fit an original wall lamp at a secured roofed regional refuge, with finite real game materials and elapsed fitting time.
 - Use an actual spare lamp battery for a 120-minute charge; switch off to save the remaining charge, and a running lamp drains while away.
 - True shader-level local lighting from working wall lamps and existing road stoves illuminates the actual interior, clipped to the room so it does not light neighbouring structures.
+
+## 1.80 · Refuge Directory
+- Known regional refuges now report actual repaired roof, stove heat, lamp charge and last road sleep alongside door, stored supplies, cot, collector and filter.
+- Filter the regional register by actual installed or currently available facility, without revealing unexplored locations.
+- Mark the nearest matching known refuge with one action; selection is rechecked against actual records before setting the existing optional entrance waypoint. No automatic travel or remote operations.

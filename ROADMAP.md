@@ -1154,3 +1154,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual secured local lamp installation with finite materials and saved wall-mounted model.
 - [x] Actual independent spare battery charge, switching and elapsed drain while away.
 - [x] Actual local bounded WebGL illumination from installed lamps and existing active road stoves.
+
+### 1.80 Refuge Directory
+- [x] Actual regional project and last sleep records available in the existing register.
+- [x] Accessible facility/available heat and light filters restrict to actual explored refuges.
+- [x] Actual nearest matching known-refuge entrance marker with revalidated local records.

@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1790-1'
+const ABSENT_BUILD_ID='1800-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1529,7 +1529,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.79 · REFUGE LIGHT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.80 · REFUGE DIRECTORY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -7025,20 +7025,41 @@ function knownRegionalShelters(b=g.free){
   if(!r?.roofed||!countyRoomKnown(site))continue
   const d=countyDoorState(r),w=b.countyWater?.[site],cot=!!b.countyCots?.[site],stocks=b.countyInteriors?.[site]||{}
   const searched=r.fixtures.map((_,i)=>i).filter(i=>Object.hasOwn(stocks,i)),load=searched.reduce((n,i)=>n+lootSnapshot(stocks[i]).weight,0)
-  rows.push({site,name:r.name,door:d.broken?'Broken':d.closed?'Shut · '+(3-d.wear)+'/3':'Open',hatch:countyHatchPoint(r)?countyHatchState(r).open?'Open/Broken':'Shut':null,cot,reserve:w?countyWaterCount(w):null,filter:w?.filter?countyFilterLeft(w):null,load,searched:searched.length,fixtures:r.fixtures.length,p:countyRoomEntrance(site).slice(0,2)})
+  const stove=b.countyStoves?.[site],lamp=b.countyLamps?.[site],rest=b.countySleepLog?.[site]
+  const sleep=Number.isFinite(rest?.start)&&Number.isFinite(rest?.end)&&rest.end>=rest.start?{start:rest.start,end:rest.end}:null
+  rows.push({site,name:r.name,roof:r.patched?'Patched':'Intact',stove:stove?Math.ceil(countyStoveLeft(r,b)):null,lamp:lamp?Math.ceil(countyLampLeft(lamp,b)):null,lampOn:countyLampOn(lamp,b),sleep,door:d.broken?'Broken':d.closed?'Shut · '+(3-d.wear)+'/3':'Open',hatch:countyHatchPoint(r)?countyHatchState(r).open?'Open/Broken':'Shut':null,cot,reserve:w?countyWaterCount(w):null,filter:w?.filter?countyFilterLeft(w):null,load,searched:searched.length,fixtures:r.fixtures.length,p:countyRoomEntrance(site).slice(0,2)})
  }
- return rows.sort((a,c)=>Number(!!c.cot||c.reserve!=null)-Number(!!a.cot||a.reserve!=null)||dist(g.p,a.p)-dist(g.p,c.p)||a.site-c.site)
+ return rows.sort((a,c)=>Number(!!c.cot||c.reserve!=null||c.stove!=null||c.lamp!=null)-Number(!!a.cot||a.reserve!=null||a.stove!=null||a.lamp!=null)||dist(g.p,a.p)-dist(g.p,c.p)||a.site-c.site)
 }
 function regionalShelterDetail(site,back){
  const row=knownRegionalShelters().find(r=>r.site===site)
  if(!row)return shelterRegisterMenu(back)
- const cards='<div class="base-summary"><div><small>Door</small><strong>'+row.door+'</strong></div><div><small>Known load</small><strong>'+row.load+'</strong></div><div><small>Rain collector</small><strong>'+(row.reserve==null?'—':row.reserve+'/3')+'</strong></div><div><small>Filter</small><strong>'+(row.filter==null?'—':row.filter+'/3')+'</strong></div></div>'
- show('pack','<small>County · Known regional refuge</small><h2>'+safe(row.name)+'</h2>'+cards+'<p>Road cot · '+(row.cot?'Fitted':'Not fitted')+(row.hatch?'<br>Side hatch · '+row.hatch:'')+'<br>Fixtures '+row.searched+'/'+row.fixtures+' searched</p><p>Actual recorded refuge and project state only, not a live safety guarantee. A regional refuge is not a private claim. Supplies, rest, fitting and operation still require actual physical access.</p>',[['Back to shelter register',()=>shelterRegisterMenu(back)],['Mark regional entrance',g.free.cellarSession?null:()=>{if(!knownRegionalShelters().some(r=>r.site===site))return shelterRegisterMenu(back);markCountyRoom(site);save()}]])
+ const cards='<div class="base-summary"><div><small>Roof</small><strong>'+row.roof+'</strong></div><div><small>Door</small><strong>'+row.door+'</strong></div><div><small>Known load</small><strong>'+row.load+'</strong></div><div><small>Rain collector</small><strong>'+(row.reserve==null?'—':row.reserve+'/3')+'</strong></div><div><small>Filter</small><strong>'+(row.filter==null?'—':row.filter+'/3')+'</strong></div><div><small>Stove heat</small><strong>'+(row.stove==null?'—':row.stove+' min')+'</strong></div><div><small>Lamp charge</small><strong>'+(row.lamp==null?'—':row.lamp+' min · '+(row.lampOn?'On':'Off'))+'</strong></div></div>'
+ const recent=row.sleep?'Last road sleep · Day '+(1+Math.floor(row.sleep.end/1440))+' '+clockLabel(row.sleep.end%1440)+' · '+Math.round(row.sleep.end-row.sleep.start)+' min':'No recorded long sleep'
+ show('pack','<small>County · Known regional refuge</small><h2>'+safe(row.name)+'</h2>'+cards+'<p>Road cot · '+(row.cot?'Fitted':'Not fitted')+(row.hatch?'<br>Side hatch · '+row.hatch:'')+'<br>Fixtures '+row.searched+'/'+row.fixtures+' searched<br>'+recent+'</p><p>Actual recorded refuge and project state only, not a live safety guarantee. A regional refuge is not a private claim. Supplies, rest, fitting and operation still require actual physical access.</p>',[['Back to shelter register',()=>shelterRegisterMenu(back)],['Mark regional entrance',g.free.cellarSession?null:()=>{if(!knownRegionalShelters().some(r=>r.site===site))return shelterRegisterMenu(back);markCountyRoom(site);save()}]])
 }
+const regionalFilterOptions=[['all','All explored'],['cot','Fitted cot'],['water','Rain collector'],['stove','Fitted stove'],['lamp','Fitted lamp'],['heat','Active stove heat'],['charge','Charged lamp']]
+let refugeFilterOwner=null,refugeFilter='all'
+function regionalFilterSession(){if(refugeFilterOwner!==g){refugeFilterOwner=g;refugeFilter='all'}}
+function regionalRefugeMatches(r,filter){
+ return filter==='cot'?r.cot:filter==='water'?r.reserve!=null:filter==='stove'?r.stove!=null:filter==='lamp'?r.lamp!=null:filter==='heat'?r.stove>0:filter==='charge'?r.lamp>0:true
+}
+function matchingRegionalRefuges(filter=refugeFilter){return knownRegionalShelters().filter(r=>regionalRefugeMatches(r,filter))}
+function nearestRegionalRefuge(filter=refugeFilter){return matchingRegionalRefuges(filter).slice().sort((a,b)=>dist(g.p,a.p)-dist(g.p,b.p)||a.site-b.site)[0]||null}
 function shelterRegisterMenu(back=map){
  if(!isCountySandbox())return back()
- const rows=knownShelterRows(),regional=knownRegionalShelters()
- show('pack','<small>County · Known addresses</small><h2>Shelter register</h2><p>Red Pine remains the shared community base. Only actually known private houses and explored roofed regional refuges are shown.</p>',[['Back',back],...rows.map(r=>[r.name+(r.home?' · Current shelter':' · Known shelter')+'<small>'+r.load+' stored load · '+Math.round(dist(g.p,r.p))+' m</small>',()=>shelterRegisterDetail(r.id,back)]),...regional.map(r=>['Refuge · '+r.name+'<small>'+(r.cot?'Cot · ':'')+(r.reserve==null?'No collector':r.reserve+'/3 untreated')+' · '+(dist(g.p,r.p)/1000).toFixed(2)+' km</small>',()=>regionalShelterDetail(r.site,back)])],'',{shell:'refuge-register-shell',tabs:true,groups:[{title:'Private',kind:'house-shelter-tab',match:s=>!s.startsWith('Refuge ·')&&s!=='Back',intro:rows.length?'':'<p>No recorded Fir Street shelters yet. Search furniture or claim a house.</p>'},{title:'Regional',kind:'house-projects-tab',match:s=>s.startsWith('Refuge ·'),intro:regional.length?'':'<p>No explored roofed regional refuges yet.</p>'},{dock:true,match:()=>true}]})
+ regionalFilterSession()
+ const owner=g,rows=knownShelterRows(),all=knownRegionalShelters(),regional=matchingRegionalRefuges(),nearest=nearestRegionalRefuge(),filter=refugeFilter
+ const controls='<label>Find refuge facility<select id="refugeFilter" aria-label="Find refuge facility">'+regionalFilterOptions.map(([key,label])=>'<option value="'+key+'"'+(key===filter?' selected':'')+'>'+label+'</option>').join('')+'</select></label><p>'+regional.length+' of '+all.length+' explored roofed refuges'+(regional.length?'':' · No matching recorded site')+'</p>'
+ const label=r=>['Refuge · '+r.name+'<small>'+[r.roof==='Patched'?'Patched roof':null,r.cot?'Cot':null,r.reserve==null?'No collector':r.reserve+'/3 untreated',r.stove==null?null:r.stove+'m heat',r.lamp==null?null:r.lamp+'m lamp',(dist(g.p,r.p)/1000).toFixed(2)+' km'].filter(Boolean).join(' · ')+'</small>',()=>regionalShelterDetail(r.site,back)]
+ const mark=nearest?['Mark nearest matching refuge · '+safe(nearest.name),g.free.cellarSession?null:()=>{
+  if(g!==owner||g.free.cellarSession)return shelterRegisterMenu(back)
+  const live=nearestRegionalRefuge(filter)
+  if(!live||live.site!==nearest.site)return shelterRegisterMenu(back)
+  markCountyRoom(live.site);save()
+ }]:null
+ show('pack','<small>County · Known addresses</small><h2>Shelter register</h2><p>Red Pine remains the shared community base. Only actually known private houses and explored roofed regional refuges are shown.</p>',[['Back',back],...rows.map(r=>[r.name+(r.home?' · Current shelter':' · Known shelter')+'<small>'+r.load+' stored load · '+Math.round(dist(g.p,r.p))+' m</small>',()=>shelterRegisterDetail(r.id,back)]),...(mark?[mark]:[]),...regional.map(label)],'',{shell:'refuge-register-shell',tabs:true,groups:[{title:'Private',kind:'house-shelter-tab',match:s=>!s.startsWith('Refuge ·')&&!s.startsWith('Mark nearest')&&s!=='Back',intro:rows.length?'':'<p>No recorded Fir Street shelters yet. Search furniture or claim a house.</p>'},{title:'Regional',kind:'house-projects-tab',match:s=>s.startsWith('Refuge ·')||s.startsWith('Mark nearest'),intro:controls},{dock:true,match:()=>true}]})
+ const input=$('refugeFilter');if(input)input.onchange=()=>{if(g!==owner||$('refugeFilter')!==input)return;refugeFilter=regionalFilterOptions.some(([key])=>key===input.value)?input.value:'all';panelTabs['refuge-register-shell']=1;shelterRegisterMenu(back)}
 }
 function firTransfer(h,i,from,to,k,back){
  if(i===2||i===4){
