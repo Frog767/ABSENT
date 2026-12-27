@@ -783,3 +783,10 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Fed maintenance resident can schedule one real body clearance using safe approach and haul route.
 - [x] Timed physical movement, safe cancellation, travel/offline continuation, exact skip partition.
 - [x] Visible resident route and actual Grounds task status/result.
+
+
+### 1.10 Street Detail
+- [x] Directionally shaded sedan body/glass/tire materials with subtle original details.
+- [x] Condition-tinted actual roadworthy sedan at all existing saved parking positions.
+- [x] Named county stopped cars use shaped credited mesh, without changed obstacles.
+- [x] Original detailed street bins replace decorative rectangles.

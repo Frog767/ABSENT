@@ -117,6 +117,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 85 | Resident body clearance advances along actual checked segments after a timed approach, persists through district travel and reload, avoids duplicate or obstructed movement, and aborts if player moves the body | `src/game-core.js` groundDutyStep, fieldSlice, advanceField | Native partial position, long-step parity, interruption and offline state; actual mobile partial/away completion | Original native implementation, 1.09 |
 | 86 | Grounds status lists the real active worker, remaining time, result and a visible route-following resident near the base | `src/game-core.js` groundDutyActor, redPineGrounds, lenAtHome, deeAtHome | Native actual shift ledger, actual mobile task status/worker scene, broad regression | Original native implementation, 1.09 |
 
+| 87 | Existing credited sedan geometry gains per-face lighting, weathered paint, distinct glass/tire material and fine original trim | `src/game-core.js` sedanProfile, sedanArt, fragment shader | Native exact source triangles and distinct material tags, actual WebGL portrait visual | Original native adaptation of already credited Quaternius CC0 sedan, 1.10 |
+| 88 | Roadworthy sedan renders the actual saved condition tint at its physical parking point, including Four Corners, with unchanged collision | `src/game-core.js` sedanTint, backdrop, actors | Native all nine parking points and condition test; actual mobile road trip and offline position | Original native implementation, 1.10 |
+| 89 | Named sandbox district cars use the detailed credited sedan in place of rectangular placeholders, preserving every sampled obstacle and incidental geometry budget | `src/game-core.js` buildCell | Native all nine exact obstacle comparison; actual mobile district scene | Original native fitting, existing CC0 art, 1.10 |
+| 90 | Original tapered street bins with lids, wheels and texture replace the plain decorative boxes at the same town positions | `src/game-core.js` streetBin | Native valid geometry and same downstream RNG, actual mobile town and landscape visual | Original native implementation using previously credited surface art, 1.10 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

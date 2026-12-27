@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1090-1'
+const ABSENT_BUILD_ID='1100-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -143,6 +143,23 @@ void main(){
   vec4 leaf=texture2D(fifthSurfaceTexture,(origin+vec2(.5)+uvSprite*vec2(255.,127.))/vec2(1024.,512.));
   if(leaf.a<.34)discard;
   base=leaf.rgb*mix(vec3(.83,.90,.96),vec3(.52,.55,.68),dusk)*(.94+.07*grain);
+
+ }else if(surfaceKind>59.5&&surfaceKind<60.5){
+  // Biased, weathered car paint on the actual body material only.
+  // Keep every existing sampler and the credited source geometry.
+  float grime=1.-smoothstep(.35,.95,h);
+  float detail=.50+.20*cloud+.07*grain;
+  if(fifthAtlasReady>.5&&atmosphereQuality>.5){
+   vec2 local=vec2(288.,288.)+vec2(2.5)+fract(vec2(p.x+p.y,h)*.90)*91.;
+   detail=texture2D(fifthSurfaceTexture,local/vec2(1024.,512.)).r;
+  }
+  base*=.90+.17*detail-.13*grime*(.4+.6*cloud);
+  base+=vec3(.035,.044,.050)*shower*smoothstep(.72,1.45,h);
+ }else if(surfaceKind>60.5&&surfaceKind<61.5){
+  float glint=smoothstep(.27,.77,cloud)*(.23+.42*shower);
+  base=base*.90+vec3(.035,.055,.070)*(1.+glint)*smoothstep(.72,1.45,h);
+ }else if(surfaceKind>61.5&&surfaceKind<62.5){
+  base*=.90+.12*grain+.06*cloud;
  }
  vec2 b=abs(p)-8.;
  float wall=max(abs(b.x),abs(b.y));
@@ -552,11 +569,48 @@ for(let i=0;i<435;i++){
 for(let [x,z] of [[-3.5,-4],[3.5,4],[-3.5,12],[3.5,-12]]){
 box(x,z,.1,.11,.11,4.4,0x233538);box(x-Math.sign(x)*.6,z,4.44,1.3,.1,.12,0x384447);let a=x-Math.sign(x)*1.18;box(a,z,4.35,.48,.35,.12,0xffcf80);lights.push([a,z,4.34])}
 for(let x=-24;x<=24;x+=12){box(x,-13,0,.18,.18,6,0x463c31);box(x,-13,5.6,.16,2.2,.13,0x40332e);for(let z of [-13.9,-12.1])for(let j=0;j<12;j++){let p=j=>[x+j,z,5.7-.62*Math.sin(j*Math.PI/12)];beam(p(j),p(j+1),.026,0x202929)}}
+let sedanFaceCache=null
+function sedanProfile(){
+ if(sedanFaceCache)return sedanFaceCache
+ const data=ABSENTStreetArt.sedan
+ sedanFaceCache=data.f.map(([i,j,k,c])=>{
+  const a=data.v[i],b=data.v[j],d=data.v[k],u=b.map((n,q)=>n-a[q]),v=d.map((n,q)=>n-a[q])
+  let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],len=Math.hypot(...n)||1
+  n=n.map(x=>x/len);const mid=a.map((x,q)=>(x+b[q]+d[q])/3)
+  if(n[0]*mid[0]+n[1]*mid[1]+n[2]*(mid[2]-.17)<0)n=n.map(x=>-x)
+  return {i,j,k,c,n,material:c===data.paint?60:c===0x2f2f2f?61:c===0x1b1b1b?62:0}
+ })
+ return sedanFaceCache
+}
+function sedanTint(color,condition){
+ const fade=(100-Math.max(0,Math.min(100,Number(condition)||0)))*.002
+ const rgb=[color>>16&255,color>>8&255,color&255].map((v,i)=>Math.round(v*(1-fade)+[104,90,76][i]*fade))
+ return rgb[0]<<16|rgb[1]<<8|rgb[2]
+}
+function sedanArt(x,z,paint,condition=50){
+ const data=ABSENTStreetArt.sedan,pts=ABSENTLib.modelVertices(data.v,x,z,.12,3.9,0),tone=sedanTint(paint??data.paint,condition)
+ for(const f of sedanProfile()){
+  const light=.79+.28*Math.max(0,f.n[0]*.40-f.n[1]*.30+f.n[2]*.86)
+  const k=f.material===60?tone:f.material===61?0x344951:f.c
+  tri(pts[f.i],pts[f.j],pts[f.k],k,f.material?light:f.c===0xd14d45||f.c===0xd1955a?1.05:light,f.material)
+ }
+ // Fine door handles, panel seams and unmarked number plate inserts
+ // follow the same source sedan footprint. They never enlarge collision.
+ for(const side of [-1,1]){
+  const a=x+side*.80
+  beam([a,z-.18,.57],[a,z-.18,1.01],.009,0x392f2d)
+  for(const az of [-.48,.24])box(a,z+az,.94,.035,.12,.035,0x777a71)
+ }
+ for(const side of [-1,1]){
+  box(x,z+side*1.945,.39,.35,.032,.115,0x272d2b)
+  box(x,z+side*1.962,.408,.29,.015,.075,0xb4b7a4)
+ }
+}
 function streetProp(name,x,z,y,size,angle=0,paint=null){
  const data=ABSENTStreetArt[name],pts=ABSENTLib.modelVertices(data.v,x,z,y,size,angle)
  for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],paint!==null&&c===data.paint?paint:c)
 }
-function car(x,z,k){if(Math.abs(x)<5&&Math.abs(z)<16){streetProp('sedan',x,z,.12,3.9,0,k);return}box(x,z,.22,1.85,3.9,.65,k);box(x,z-.18,.85,1.62,2.27,.62,0x23343b);box(x,z-.18,1.46,1.73,2.35,.11,k);for(let i of [-1,1]){for(let j of [-1,1]){box(x+.84*i,z+j*1.25,.12,.3,.62,.56,0x1c2425);box(x+i*.79,z-.18+j*1.09,.86,.1,.1,.65,k)}box(x+i*.63,z+1.96,.6,.37,.05,.2,0xf1c985)}box(x,z+1.97,.3,1.8,.09,.11,0x889090)}
+function car(x,z,k){if(Math.abs(x)<5&&Math.abs(z)<16){sedanArt(x,z,k);return}box(x,z,.22,1.85,3.9,.65,k);box(x,z-.18,.85,1.62,2.27,.62,0x23343b);box(x,z-.18,1.46,1.73,2.35,.11,k);for(let i of [-1,1]){for(let j of [-1,1]){box(x+.84*i,z+j*1.25,.12,.3,.62,.56,0x1c2425);box(x+i*.79,z-.18+j*1.09,.86,.1,.1,.65,k)}box(x+i*.63,z+1.96,.6,.37,.05,.2,0xf1c985)}box(x,z+1.97,.3,1.8,.09,.11,0x889090)}
 const sedanStart=v.length;car(-1.55,-12,0x914d38);const titleSedanData=new Float32Array(v.splice(sedanStart)),titleSedan={b:ABSENTTWGL.createBufferFromTypedArray(gl,titleSedanData,gl.ARRAY_BUFFER,gl.STATIC_DRAW),n:titleSedanData.length/6};car(1.65,12,0x748b8a)
 streetProp('noParking',-3.45,-10.2,.12,2.1,Math.PI/2)
 for(let [x,z,n] of sites){box(x,z,.1,8.6,8.6,.08,0x686f69,2);box(x,z,.18,6,6,.03,0x9a8b76,n==='CLINIC'?MAT.clinic:n==='GARAGE'?MAT.damagedFloor:0);if(n==='CLINIC')box(x,z+.10,.212,2.36,2.8,.008,0x9baaa0,MAT.wornTile);for(let i=-2;i<3;i++){box(x+i,z,.214,.02,6,0,0x60594c);box(x,z+i,.214,6,.02,0,0x60594c)}
@@ -722,10 +776,21 @@ for(let a of [-1,1])for(let b of [-1,1]){
 cylinder(19,-14,8,.73,2,0x764839,20,3);cylinder(19,-14,10,3,3.8,0xb3a389,20)
 for(let h of [10,11.2,12.6,13.8])cylinder(19,-14,h,3.05,.13,0x483d35,20)
 cone(19,-14,13.9,3.4,1.34,0x6f4637,20)
+function streetBin(x,z,y,color=0x39564b){
+ const w=.49,d=.60,h=.66,lo=.43,ld=.51
+ const a=[x-lo/2,z-ld/2,y+.10],b=[x+lo/2,z-ld/2,y+.10],c=[x+lo/2,z+ld/2,y+.10],e=[x-lo/2,z+ld/2,y+.10]
+ const A=[x-w/2,z-d/2,y+h],B=[x+w/2,z-d/2,y+h],C=[x+w/2,z+d/2,y+h],D=[x-w/2,z+d/2,y+h]
+ quad(a,b,B,A,color,.84,MAT.paintedRust);quad(b,c,C,B,color,.69,MAT.paintedRust);quad(c,e,D,C,color,.94,MAT.paintedRust);quad(e,a,A,D,color,.80,MAT.paintedRust)
+ box(x,z,y+h,.52,.64,.07,0x263a32);box(x,z-.24,y+h+.07,.32,.06,.035,0x58675a)
+ for(const side of [-1,1]){
+  const xx=x+side*.23,zz=z+.22
+  for(let i=0;i<10;i++){const t=i*Math.PI/5,u=(i+1)*Math.PI/5;tri([xx,zz,y+.09],[xx,zz+Math.cos(t)*.085,y+.09+Math.sin(t)*.085],[xx,zz+Math.cos(u)*.085,y+.09+Math.sin(u)*.085],0x252a28)}
+ }
+}
 for(let x of [-10,-5,8,14,22])for(let z of [14,-14]){
  if(x>13&&z>0)continue
  if(x===8&&z===-14)importedProp('cityDumpster',x+.64,z,.23,1.02,0)
- else for(let j=0;j<3;j++){if(x===-5&&z===14&&j===0)importedProp('cityHydrant',x,z,.23,.68,.35);else box(x+j*.64,z,.23,.5,.64,.79,0x314b42)}
+ else for(let j=0;j<3;j++){if(x===-5&&z===14&&j===0)importedProp('cityHydrant',x,z,.23,.68,.35);else streetBin(x+j*.64,z,.23,[0x39564b,0x4b5950,0x46584e][j])}
 }
 // Glass, awnings and room fixtures.
 for(let [x,z,n,k] of sites){
@@ -1362,7 +1427,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.09 · GROUNDS DUTY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.10 · STREET DETAIL<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2807,7 +2872,7 @@ function backdrop(m){
  // The southern tree line projects over Fir Street in isometric view.
  // Give it the same foreground cutaway as the surrounding county canopy.
  gl.uniform1f(loc('scenery'),g?.free&&cx< -15&&cz>1?2:1)
- if(Math.abs(cx)<90&&Math.abs(cz)<90){drawLand(m);if(home||vehicleSite()===0)draw(titleSedan);gl.uniform1f(loc('scenery'),2);draw(townGrove);if(!g?.free)draw(oldGrove)}
+ if(Math.abs(cx)<90&&Math.abs(cz)<90){drawLand(m);if(home||!isCountySandbox()||!g.free.vehicle?.roadReady)draw(titleSedan);gl.uniform1f(loc('scenery'),2);draw(townGrove);if(!g?.free)draw(oldGrove)}
  gl.uniform1f(loc('scenery'),2)
  for(let tile of cells.values())if(Math.abs(tile.i*64-cx)<82&&Math.abs(tile.j*64-cz)<82&&visible(tile.i*64,tile.j*64,51))draw(tile.model)
  gl.uniform1f(loc('scenery'),0)
@@ -3490,7 +3555,7 @@ function buildCell(i,j){
   }
  }
  if(site>0||hash(i-5,j)>.6){
- car(X+side*1.7,Z+9,[0x764033,0x555f52,0x817c67,0x454853][kind]);hard(X+side*1.7,Z+9,1.91,4)
+ const paint=[0x764033,0x555f52,0x817c67,0x454853][kind];if(isCountySandbox()&&site>0)sedanArt(X+side*1.7,Z+9,paint,20);else car(X+side*1.7,Z+9,paint);hard(X+side*1.7,Z+9,1.91,4)
  for(let n=0;n<4;n++){
  let a=X+side*(4.6+n*.4),b=Z+5.5-n*.36
  cone(a,b,.12,.23,.67,0xb64c24);cone(a,b,.4,.14,.21,0xcccac4);box(a,b,.11,.54,.54,.05,0x272827)
@@ -4526,7 +4591,7 @@ function actors(){
  fourthSceneDetails()
  fifthStreetDetails()
  fifthItemDetails()
- const sedan=vehiclePosition();if(vehicleSite()>0&&!g.free?.cellarSession&&dist(g.p,sedan)<35)streetProp('sedan',...sedan,.12,3.9,0,0x914d38)
+ const sedan=vehiclePosition();if(isCountySandbox()&&g.free.vehicle?.roadReady&&!g.free?.cellarSession&&dist(g.p,sedan)<35)sedanArt(...sedan,0x914d38,vehicleWear())
  if(g.free&&!g.free.cellarSession&&dist(g.p,vehiclePoint)<22&&!g.free.vehicle?.rimFound&&!g.free.vehicle?.roadReady)garageProp('rusted_wheel_rim_01',-2.92,-11.6,.12,.48,.3)
  if(g.free&&!g.free.cellarSession&&g.free.garageShutter?.installed&&dist(g.p,[8,11.19])<24)garageFitted('rollershutter_door',8,11.19,g.free.garageShutter.closed?.18:2.24,1.88,.10,g.free.garageShutter.closed?2.15:.17,0)
  if(g.free&&!g.free.cellarSession&&here().site===5){const a=crate(here());if(dist(g.p,a)<18)garageProp('industrial_storage_cart',a[0]+1.92,a[1]+.65,.14,.94,Math.PI/2)}
