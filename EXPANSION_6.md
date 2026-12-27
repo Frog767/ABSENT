@@ -79,6 +79,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 56 | Individually tracked equipment shares trunk capacity, moves ownership without duplication, retains age and durability, and cannot silently remove equipped items | `src/game-core.js` sedanCargoMenu, kitMove | Native actual equipment identity and capacity; actual mobile storage and retrieval | Original native implementation, 1.00 |
 | 57 | Trunk cargo physically follows the only parked sedan, increases actual fuel/condition costs with a current load-sensitive preview, rejects stale quotes and survives offline reload | `src/game-core.js` vehicleQuote, vehicleDrive, sedanCargoAccess | Native loaded cost, stale quote and remote rejection; actual mobile road trip and offline cargo persistence | Original native implementation, 1.00 |
 
+| 58 | County forest and district conifer groves replace angular placeholders with the already credited alpha-cutout foliage; preserved seed and obstacle footprints, lower sampled mesh vertex count | `src/game-core.js` buildCell, pineSprite | Native seven-cell identical collision comparison, 112,599 → 100,215 vertices; actual mobile scene and atlas | Original native arrangement using previously credited free foliage art, 1.01 |
+| 59 | Textured gravel and leaf/grass roadside verges alongside county roads soften unbroken ground transitions while keeping crossings open | `src/game-core.js` buildCell | Native same obstacle lists and all nine parking points, actual mobile district scene | Original native geometry using previously credited surfaces, 1.01 |
+| 60 | Shared resource-stack capacity numbers remain single-line on narrow touch views, with room for adjacent explanatory labels | `index.html` resource-stack styles | Actual mobile trunk capacity visual and bounds | Original native UI, 1.01 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

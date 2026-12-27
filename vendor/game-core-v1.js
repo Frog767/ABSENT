@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1000-1'
+const ABSENT_BUILD_ID='1010-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1347,7 +1347,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.00 · CARGO RUN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.01 · FOREST VERGE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -3425,6 +3425,11 @@ function buildCell(i,j){
  let main=(t?j:i)%4===0
  let slab=(a,b,y,w,h,k,material=0)=>t?box(X+b,Z+a,y,h,w,0,k,material):box(X+a,Z+b,y,w,h,0,k,material)
  slab(0,0,main?.119:.074,main?6:2.9,64,main?0x343737:0x645340,main?(site===3||site===5?MAT.roadDamage:(i+j+t)%2?MAT.countyAsphalt:1):(i+j+t)%3===0?MAT.ruralPath:(i+j+t)%3===1?MAT.gravelVerge:MAT.gravel)
+ if(isCountySandbox())for(const side of [-1,1])for(const segment of [-1,1]){
+  const crossing=(t?i:j)%4===0?3.55:1.95,span=32-crossing,center=segment*(crossing+span/2),edge=(main?3:1.45)
+  slab(side*(edge+.34),center,.024,.68,span,main?0x646356:0x655c49,MAT.gravelVerge)
+  slab(side*(edge+.92),center,.021,.48,span,0x55604b,(i+j)%2?MAT.leaves:MAT.grassGround)
+ }
  if(main)for(let d=-31;d<32;d+=4){slab(0,d,.123,.09,2,0xb09651);for(let a of [-1,1])slab(a*2.8,d,.124,.068,4,0x827f6e)}
  for(let q=0;q<45;q++)slab(rand()*2-1,rand()*64-32,main?.125:.078,.14,.35,main?0x484642:0x443936)
  }
@@ -3434,7 +3439,7 @@ function buildCell(i,j){
  let h=3+rand()*11
  if(room&&countyRoomZone(site,a,b,1.2))continue
  hard(a,b,.39,.39)
- if(n%3!==0)pineSprite(a,b,h,n*2.39996,n%2);else if(n%9===0&&h>=6.5)importedTree('pineFar',a,b,h,n*2.39996)
+ if(isCountySandbox()||n%3!==0)pineSprite(a,b,h,n*2.39996,n%2);else if(n%9===0&&h>=6.5)importedTree('pineFar',a,b,h,n*2.39996)
  else{cylinder(a,b,0,.23,h*.72,0x463931,5,.09);for(let m=0;m<3;m++)cone(a,b,h*(.19+m*.2),h*(.27-m*.05),h*.48,[0x152521,0x223027,0x354033][m],7)}
  }
  for(let n=0;n<340;n++){
@@ -3472,7 +3477,7 @@ function buildCell(i,j){
  for(let n=0;n<18;n++){
  let a=x+side*(6+rand()*7),b=z-5+rand()*18,h=6+rand()*11
  hard(a,b,.3,.3)
- if(n%3!==0)pineSprite(a,b,h,n*2.39996,n%2);else if(n%6===0)importedTree(n%2?'pineA':'pineB',a,b,h,n*2.39996)
+ if(isCountySandbox()||n%3!==0)pineSprite(a,b,h,n*2.39996,n%2);else if(n%6===0)importedTree(n%2?'pineA':'pineB',a,b,h,n*2.39996)
  else{cylinder(a,b,0,.18,h*.8,0x4f4030,6,.07);for(let k=0;k<5;k++)cone(a,b,h*(.16+k*.135),h*(.24-k*.026),h*.42,0x172b24+k*0x060606,8)}
  }
  for(let n=-3;n<4;n++){

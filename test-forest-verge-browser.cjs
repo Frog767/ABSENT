@@ -1,0 +1,17 @@
+const dep=n=>require(require.resolve(n,{paths:[process.env.ABSENT_BROWSER_DEPS||__dirname]}))
+const chromium=dep('@sparticuz/chromium').default,{chromium:pw}=dep('playwright-core')
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),root=path.resolve(process.argv[2]||__dirname)
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2','.webmanifest':'application/manifest+json'}
+const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req.url,'http://localhost').pathname.replace(/^\/ABSENT\//,'')||'index.html');if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)})
+;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
+ b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
+ const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message))
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=n=>p.getByRole('button',{name:n,exact:typeof n==='string'}).tap({timeout:20000})
+ await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New county sandbox');await tap('Move in')
+ await p.waitForFunction(()=>fifthAtlasReady===true,{},{timeout:60000})
+ await p.evaluate(()=>{g.p=[-3,-12];cx=g.p[0];cz=g.p[1];g.foes=[];g.grace=80;g.scrap=20;g.free.vehicle={checked:true,tireReady:true,roadReady:true,condition:100,fuel:6000,site:0,cargo:{scrap:6}};stream();hud()})
+ await tap(/^Vehicle/);await tap(/Trunk cargo/);const stat=p.locator('.resource-stack strong');assert.equal(await stat.evaluate(e=>getComputedStyle(e).whiteSpace),'nowrap');const box=await stat.boundingBox();assert.ok(box.height<36&&box.width>70);await p.screenshot({path:'/tmp/absent-101-single-line-cargo.png'});await tap('Back to sedan');await tap('Choose road destination');await tap(/^Orchard/);await tap('Drive to Orchard')
+ assert.deepEqual(await p.evaluate(()=>[vehicleSite(),vehicleNear(),clear(...g.p),clear(...vehiclePosition()),fifthAtlasReady]),[1,true,true,false,true]);await p.screenshot({path:'/tmp/absent-101-orchard-verge.png'});await p.evaluate(()=>{g.foes=[];g.cool=0;g.evade=0;travel(7)});await tap('Travel now');await p.screenshot({path:'/tmp/absent-101-red-hollow-verge.png'});assert.equal(await p.evaluate(()=>here().site),7)
+ await p.evaluate(()=>{save();menu()});await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:60000});await ctx.setOffline(true);await p.reload({waitUntil:'domcontentloaded',timeout:60000});await tap(/Continue sandbox/);assert.equal(await p.evaluate(()=>here().site),7);assert.deepEqual(errors,[])
+ console.log('Actual mobile foliage atlas, county arrival scenes, single-line cargo capacity, collision and offline checkpoint passed.')
+ }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1})

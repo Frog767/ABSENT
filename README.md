@@ -664,3 +664,8 @@ The existing stranded red sedan can be restored in the county sandbox. Inspect i
 ## 1.00 · Cargo Run
 
 The restored county sedan now carries its own 24-load-unit trunk. Open it at the actual parked vehicle when the area is quiet. Take and Store tabs allow quantity transfers of ordinary food, water, dressings, fuses and scrap or single transfers of real individually tracked equipment. Scrap occupies two units; equipment has its original weight. Equipped items must be removed before storing, and food remains subject to its saved spoilage clock. Every item and quantity leaves its previous owner; the trunk persists when the vehicle is left behind, and arrives with the car after a road trip. Greater cargo load consumes additional fuel and engine condition, with both exact costs shown before committing; a changed cargo invalidates an old quote. This is still abstract road travel, not steering.
+
+
+## 1.01 · Forest Verge
+
+The county sandbox no longer alternates its conifer cutouts with large plain angular cones and low-detail pine meshes in streamed forests. All those existing forest and district groves now use the previously credited, two-variant alpha-cutout foliage and grounded trunks. Tree placement, seeded generation, collision and legacy modes are unchanged. Existing roads receive narrow textured gravel and leaf/grass verges with open crossings, reducing abrupt rectangular terrain edges without introducing collision. The shared resource-count display keeps load totals on one line on narrow phone screens. The seven sampled comparable cells use 112,599 → 100,215 mesh vertices, around 11% fewer, with identical obstacle lists. This measures geometry rather than claiming a specific FPS improvement.

@@ -727,3 +727,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Finite mobile trunk with shared capacity and ordinary weighted quantity transfers.
 - [x] Separate equipment ownership, no transfer of equipped items, real durability and expiry.
 - [x] Cargo-sensitive fuel and wear, actual mobile storage and retrieval, saved physical location.
+
+
+### 1.01 Forest Verge
+- [x] Replace angular county conifer canopies with textured existing cutouts, preserving physical obstacles.
+- [x] Two textured verge transitions alongside county roads; leave crossings open.
+- [x] Responsive single-line resource capacity count.
