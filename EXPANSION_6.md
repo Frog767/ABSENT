@@ -341,6 +341,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 244 | Actual Mercy Field aid station and Coldwater boathouse add distinct shallow emergency/boathouse wall lockers with real finite dressing and clean water, actual visible depletion | `src/game-core.js` countyRooms, countyWallLocker, countySurfaceItems | Native actual independent reach and saved depletion; actual mobile physical search | Original native geometry and implementation, 1.57 |
 | 245 | Extra fixtures use stable noncolliding search IDs, four-load ordinary storage and known-only room/supply records, preserving existing original fixture IDs, collision and legacy | `src/game-core.js` countyFixtureCapacity, countyRoomRecord, countyRoomFocus | Native exact identity/known stock and legacy; actual mobile offline | Original native implementation, 1.57 |
 
+
+| 246 | Actual quiet roofed county refuge can fit a roadside cot from two real carried cloth, one scrap and twenty-five game minutes near the left wall, preserving original local door/needs checks | `src/game-core.js` countyCotFitReady, countyCotFit | Native exact actual materials/time; actual mobile regional fitting | Original native implementation, 1.58 |
+| 247 | Fitted roadside cot adds actual local cot geometry/collision only after construction, independent regional ownership and known building record, no permanent claim | `src/game-core.js` drawCountyRoom, countyRoomRecord | Native physical collision/known state and save; actual mobile WebGL | Original native geometry, 1.58 |
+| 248 | Original county rest near an actual fitted cot recovers fatigue 25% faster at same elapsed time/needs, with exact quote, actual local/roof/danger guards and offline legacy isolation | `src/game-core.js` countyCotRate, countyRoomMenu | Native actual rest rate and remote/ruined roof guard; actual mobile rest/offline | Original native implementation, 1.58 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

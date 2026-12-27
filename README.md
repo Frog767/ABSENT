@@ -1,4 +1,4 @@
-# ABSENT 1.57 · Wall Lockers
+# ABSENT 1.58 · Road Cots
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -909,3 +909,7 @@ The existing actual local Fir Street stove can now speed cold-strain recovery wh
 ## 1.57 · Wall Lockers
 
 Three actual existing county interiors have additional distinct shallow wall-mounted supply fixtures: Signal Hill's relay wall locker, Mercy Field's emergency cabinet and Coldwater's boathouse wall locker. Each occupies the existing wall's blocked strip rather than introducing a new obstacle or moving old saved positions. Each holds only one actual initial ordinary supply relevant to its site, respectively a fuse, dressing and clean water. The new fixtures have their own stable search IDs, finite four-load ordinary capacity, actual visible contents and exact saved stock; original two fixtures keep their identities and resources. Known room records and the supply ledger only include newly searched lockers, and existing local storage and June collection can use these real recorded supplies. No legacy rooms change.
+
+## 1.58 · Road Cots
+
+Existing roofed county interiors can gain a simple actual roadside cot fitted near the left wall for two carried cloth, one scrap and twenty-five game minutes. The quiet room must have its actual door closed, enough food/water needs for the time, and the player must leave the physical cot footprint free. Once fitted the actual cot has local collision and independent saved ownership at that address. Resting within reach recovers fatigue 25% faster than ordinary regional rest, while consuming the same game time and needs; resting elsewhere, a ruined roof or unsafe room has no such benefit. This is a temporary refuge, not a permanent safehouse or a claim. The known building record shows the fitted cot.

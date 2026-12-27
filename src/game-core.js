@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1570-1'
+const ABSENT_BUILD_ID='1580-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1514,7 +1514,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.57 · WALL LOCKERS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.58 · ROAD COTS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3296,22 +3296,36 @@ function countyRestReason(r,minutes){
  if(!canAffordRest(minutes))return 'Eat or drink first'
  return ''
 }
+function countyCotPoint(r){return [r.x-1.83,r.z-1.75]}
+function countyCotNear(r){return countyRoomInterior()?.site===r.site&&dist(g.p,countyCotPoint(r))<1.65}
+function countyCotRate(r,b=g.free){return isCountySandbox()&&b.countyCots?.[r.site]&&countyCotNear(r)?1.25:1}
+function countyCotFitReady(r,b){
+ if(!isCountySandbox()||g.free!==b||!r.roofed||b.countyCots?.[r.site]||!countyCotNear(r)||countyRestReason(r,25)||g.scrap<1||clothIds().length<2)return false
+ const [x,z]=countyCotPoint(r)
+ return Math.abs(g.p[0]-x)>.58||Math.abs(g.p[1]-z)>1.04
+}
+function countyCotFit(r,b){
+ if(!countyCotFitReady(r,b))return countyRoomMenu(r)
+ const ids=clothIds().slice(0,2);g.scrap--;for(const id of ids)delete b.kit.items[id];recalcKit();advanceField(25)
+ ;(b.countyCots??={})[r.site]=true;refreshCountyRoom(r.site);fieldLog(r.name+' · Fitted a temporary roadside cot.');save();countyRoomMenu(r)
+}
 function countyRoomMenu(r){
  if(!r||countyRoomInterior()?.site!==r.site)return play()
- const owner=g,state=countyDoorState(r),status=r.roofed?'Intact roof · sheltered from rain':'Damaged roof · exposed to rain'
+ const owner=g,b=g.free,state=countyDoorState(r),status=r.roofed?'Intact roof · sheltered from rain':'Damaged roof · exposed to rain'
  const reason=countyRestReason(r,30)
  const rows=[['Leave',play]]
+ if(r.roofed&&!b.countyCots?.[r.site])rows.push(['Fit roadside cot · 2 cloth + 1 scrap · 25 min',countyCotFitReady(r,b)?()=>countyCotFit(r,b):null])
  if(r.roofed)for(const minutes of [15,30,60]){
-  rows.push(['Rest '+minutes+' min',()=>{const blocked=countyRestReason(r,minutes)
-   show('alarm','<small>'+r.name+' · '+minutes+' min</small><h2>Take shelter</h2><p>'+timePreview(minutes,true)+'</p>',[
+  rows.push(['Rest '+minutes+' min',()=>{const blocked=countyRestReason(r,minutes),rate=countyCotRate(r)
+   show('alarm','<small>'+r.name+' · '+minutes+' min</small><h2>Take shelter</h2><p>'+timePreview(minutes,true,false,1,false,rate)+'</p>',[
     ['Back',()=>countyRoomMenu(r)],[blocked||'Rest here',blocked?null:()=>{
-     if(g!==owner||countyRestReason(r,minutes))return countyRoomMenu(r)
-     resetMotion();advanceField(minutes,1,true);g.stam=Math.min(needLimits().cap,g.stam+minutes*.8);g.tired=0;g.grace=3
+     if(g!==owner||countyRestReason(r,minutes)||countyCotRate(r)!==rate)return countyRoomMenu(r)
+     resetMotion();advanceField(minutes,1,true,false,rate);g.stam=Math.min(needLimits().cap,g.stam+minutes*.8);g.tired=0;g.grace=3
      patrolRefresh();fieldLog('You rested for '+minutes+' min at '+r.name+'.');save();countyRoomMenu(r)
     }],['Leave',play]])
   }])
  }
- show('house','<small>'+r.name+'</small><h2>County shelter</h2><p>'+status+'<br>Door: '+(state.broken?'splintered':state.closed?'shut · '+(3-state.wear)+'/3 impacts remaining':'open')+'</p><p>'+(reason?reason:'Quiet room · short rest available')+'</p><p>Rest spends actual time, food and water needs continue, and local threats may return. This is a temporary refuge, not a permanent safehouse.</p>',rows)
+ show('house','<small>'+r.name+'</small><h2>County shelter</h2><p>'+status+'<br>Door: '+(state.broken?'splintered':state.closed?'shut · '+(3-state.wear)+'/3 impacts remaining':'open')+'</p><p>'+(reason?reason:'Quiet room · short rest available')+'</p>'+(r.roofed?'<p>Road cot · '+(b.countyCots?.[r.site]?(countyCotNear(r)?'Fitted · 25% faster fatigue recovery nearby':'Fitted · approach the left-wall cot'):'Not fitted · stand near the left wall to fit')+'</p>':'')+'<p>Rest spends actual time, food and water needs continue, and local threats may return. This is a temporary refuge, not a permanent safehouse.</p>',rows)
 }
 // Record only physical discoveries. Older saves with searched fixtures
 // already know that particular building; a map preview reveals no loot.
@@ -3328,7 +3342,7 @@ function countyRoomRecord(site){
  const stocks=g.free.countyInteriors?.[site]||{},searched=r.fixtures.map((_,i)=>i).filter(i=>Object.hasOwn(stocks,i))
  const remaining=searched.reduce((n,i)=>n+lootSnapshot(stocks[i]).total,0)
  const d=countyDoorState(r),door=d.broken?'door splintered':d.closed?'door shut':'door open'
- return (r.roofed?'Intact roof':'Damaged roof')+' · '+door+' · '+searched.length+'/'+r.fixtures.length+' searched'+(searched.length?' · '+remaining+' known supplies':'')+(searched.some(n=>kitIds(countyGearPlace(site,n)).length)?' · '+searched.reduce((sum,n)=>sum+kitIds(countyGearPlace(site,n)).length,0)+' equipment finds':'')+countyRadioSummary(site)
+ return (r.roofed?'Intact roof':'Damaged roof')+' · '+door+' · '+searched.length+'/'+r.fixtures.length+' searched'+(searched.length?' · '+remaining+' known supplies':'')+(searched.some(n=>kitIds(countyGearPlace(site,n)).length)?' · '+searched.reduce((sum,n)=>sum+kitIds(countyGearPlace(site,n)).length,0)+' equipment finds':'')+(g.free.countyCots?.[site]?' · Road cot fitted':'')+countyRadioSummary(site)
 }
 function countyRoomEntrance(site){
  const r=countyRoomAt(site);return r?[r.x,r.front-1.2,'ENTRANCE']:null
@@ -3640,6 +3654,14 @@ function drawCountyRoom(r,hard){
   }
   hard(a,b,1.14,.84)
   countySurface(r,n,a,b,.24+h+(fitted?.004:.044))
+ }
+ if(g.free.countyCots?.[site]){
+  const [a,b]=countyCotPoint(r)
+  for(const u of [-.26,.26])for(const v of [-.71,.71])box(a+u,b+v,.24,.065,.065,.42,0x626963)
+  box(a,b,.61,.60,1.55,.075,0x6f7660,MAT.wornWood)
+  box(a,b-.42,.69,.54,.55,.085,0x7d867d,MAT.wornWood)
+  box(a,b+.51,.69,.49,.32,.08,0xb8b69d)
+  hard(a,b,.64,1.60)
  }
  // A weathered threshold and cracked plaster/paint are static details, not loot.
  for(let q=-2;q<=2;q++){box(x+q*.7,z-3.65,.245,.18,.6,.012,0x6d6458,MAT.wornConcrete);box(x+q*.7,z+4.26,1.58,.15,.03,.44,0x57584e)}

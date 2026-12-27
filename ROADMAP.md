@@ -1044,3 +1044,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Distinct actual reachable Signal Hill relay wall locker with finite fuse and physical shallow original geometry.
 - [x] Distinct actual Mercy Field emergency cabinet and Coldwater boathouse locker with finite site-specific medicine/water and visible contents.
 - [x] Stable extra search IDs, actual separate capacity/known stock and room records, original positions and old fixture identities preserved.
+
+### 1.58 Road Cots
+- [x] Actual optional county roofed refuge cot fitted with finite carried materials, time, physical local access and secure room checks.
+- [x] Actual fitted cot adds local geometry/collision and independent regional saved ownership, not a new home claim.
+- [x] Nearby cot enhances original rest fatigue recovery by 25%, with exact time/needs, known record and no remote/legacy benefit.
