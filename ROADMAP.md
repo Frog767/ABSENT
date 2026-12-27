@@ -1149,3 +1149,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual longer regional sleep at fitted cot under real local safety and needs restrictions.
 - [x] Actual time-based dawn/dusk alarm options with confirmation and stale clock checks.
 - [x] Actual saved local before/after sleep vitals and elapsed clock summary.
+
+### 1.79 Refuge Light
+- [x] Actual secured local lamp installation with finite materials and saved wall-mounted model.
+- [x] Actual independent spare battery charge, switching and elapsed drain while away.
+- [x] Actual local bounded WebGL illumination from installed lamps and existing active road stoves.

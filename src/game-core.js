@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1780-1'
+const ABSENT_BUILD_ID='1790-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -38,6 +38,7 @@ uniform float seasonAmount;
 uniform float porch;
 uniform vec4 carriedLamp;uniform vec2 carriedLampRight;
 uniform vec4 shelterHeat0,shelterHeat1;
+uniform vec4 refugeLamp,refugeHeat;uniform vec2 refugeRoom;
 ${ABSENTAtmosphere.math}
 float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
 float noise(vec2 p){
@@ -49,6 +50,11 @@ float shelterGlow(vec4 source,vec2 p,float h){
  float d=length((p-source.xy)*vec2(1.,.90));
  float glow=1.-smoothstep(.25,4.6,d);
  return glow*glow*source.w*(.49+.23*(1.-smoothstep(.2,2.3,abs(h-1.15))));
+}
+float refugeGlow(vec4 source,vec2 p,float h){
+ if(source.w<=.001||abs(p.x-refugeRoom.x)>2.34||abs(p.y-refugeRoom.y)>4.34||h>2.20)return 0.;
+ float d=length(vec3((p-source.xy)*vec2(1.,.94),(h-source.z)*.85));
+ float g=1.-smoothstep(.15,4.0,d);return g*g*source.w;
 }
 void main(){
  vec2 p=world.xy;float h=world.z;
@@ -260,6 +266,8 @@ void main(){
   base+=vec3(.94,.89,.67)*cone*falloff*carriedLampRight.y*(.28+.11*(1.-smoothstep(1.,3.3,h)));
  }
  base+=vec3(.98,.61,.32)*(shelterGlow(shelterHeat0,p,h)+shelterGlow(shelterHeat1,p,h))*(.17+.33*dusk);
+ base+=vec3(.92,.85,.66)*refugeGlow(refugeLamp,p,h)*(.27+.53*dusk);
+ base+=vec3(.98,.62,.34)*refugeGlow(refugeHeat,p,h)*(.15+.25*dusk);
  float fogRange=eye.w>0.?50.-14.*shower:30.;
  float fog=atmosphereQuality>.5?absentFog(depth,fogRange):smoothstep(2.,fogRange,depth);
  vec3 grade=mix(base,mist,fog*.97);
@@ -1520,7 +1528,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.78 · LONG ROAD REST<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.79 · REFUGE LIGHT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3115,6 +3123,7 @@ gl.uniform1f(loc('dusk'),night)
 gl.uniform1f(loc('porch'),g?.free&&porchOn(g.free)?1:0)
  const lamp=flashlightVisual(night);gl.uniform4f(loc('carriedLamp'),lamp.x,lamp.z,lamp.ranges[0],lamp.ranges[1]);gl.uniform2f(loc('carriedLampRight'),lamp.ranges[2],lamp.strength)
 gl.uniform4f(loc('shelterHeat0'),...homeHeatInfo(firHomes[0]));gl.uniform4f(loc('shelterHeat1'),...homeHeatInfo(firHomes[1]))
+const refugeLighting=countyRefugeLightInfo();gl.uniform4f(loc('refugeLamp'),...refugeLighting.lamp);gl.uniform4f(loc('refugeHeat'),...refugeLighting.heat);gl.uniform2f(loc('refugeRoom'),...refugeLighting.room)
 const underground=isCountySandbox()&&!!g.free.cellarSession
 if(underground)gl.clearColor(.047,.060,.065,1);else gl.clearColor(.44-night*.17,.54-night*.25,.555-night*.165,1)
 let reflect=reflectOK&&quality===1&&offset>0
@@ -3545,6 +3554,48 @@ function countySleepMenu(r){
  })
  show('alarm','<small>'+r.name+' · Fitted road cot</small><h2>Set an alarm</h2><p>Longer sleep requires the fitted cot, a secure roof and closed openings, a quiet room and sufficient food and water needs. Wake at the actual clock time you choose.</p>',[['Back to shelter',()=>countyRoomMenu(r)],...rows,['Resume',play]])
 }
+const countyLampCapacity=120
+function countyLampPoint(r){return [r.x-2.22,r.z-2.82]}
+function countyLampLeft(state,b=g.free){
+ if(!state)return 0
+ const charge=Math.max(0,Math.min(countyLampCapacity,Number(state.charge)||0))
+ return Math.max(0,charge-(Number.isFinite(state.onAt)?Math.max(0,b.minutes-state.onAt):0))
+}
+function countyLampOn(state,b=g.free){return Number.isFinite(state?.onAt)&&countyLampLeft(state,b)>1e-7}
+function countyLampAccess(r,b){
+ return isCountySandbox()&&g.free===b&&countyRoomInterior()?.site===r.site&&dist(g.p,countyLampPoint(r))<1.72&&shelterQuiet()
+}
+function countyRefugeLightInfo(){
+ const dark={lamp:[0,0,0,0],heat:[0,0,0,0],room:[0,0]}
+ if(!isCountySandbox()||g.free.cellarSession)return dark
+ const r=countyRoomAt(here().site)
+ if(!r?.roofed)return dark
+ const b=g.free,state=b.countyLamps?.[r.site],left=countyLampLeft(state,b),warm=countyStoveLeft(r,b)
+ return {room:[r.x,r.z],lamp:[...countyLampPoint(r),1.62,countyLampOn(state,b)?Math.min(1,left/10):0],heat:[...countyStovePoint(r),1.12,warm>0?Math.min(1,warm/10):0]}
+}
+function countyLampMenu(r){
+ if(!isCountySandbox()||!r?.roofed||countyRoomInterior()?.site!==r.site)return play()
+ const b=g.free,state=b.countyLamps?.[r.site],back=()=>countyLampMenu(countyRoomAt(r.site)),at=()=>g.free===b&&countyLampAccess(r,b),rows=[['Back to shelter',()=>countyRoomMenu(r)],['Resume',play]]
+ const fit=()=>at()&&countyStoveSecure(r,b)&&!b.countyLamps?.[r.site]&&g.scrap>0&&g.parts>0&&canAffordRest(15)
+ if(!state)rows.push(['Fit wall lamp · 1 scrap + 1 fuse · 15 min',fit()?()=>{
+  if(!fit())return back();g.scrap--;g.parts--;advanceField(15);(b.countyLamps??={})[r.site]={charge:0,onAt:null};refreshCountyRoom(r.site);fieldLog(r.name+' · Fitted a fictional battery-powered wall lamp.');save();back()
+ }:null])
+ else{
+  const valid=()=>at()&&b.countyLamps?.[r.site]===state
+  const left=countyLampLeft(state,b),on=countyLampOn(state,b)
+  if(left>1e-7)rows.push([on?'Switch lamp off · keep remaining charge':'Switch lamp on',valid()?()=>{
+   if(!valid()||countyLampLeft(state,b)<=1e-7)return back()
+   if(countyLampOn(state,b)){state.charge=countyLampLeft(state,b);state.onAt=null}else state.onAt=b.minutes
+   fieldLog(r.name+' · Switched '+(state.onAt==null?'off':'on')+' the road lamp.');save();back()
+  }:null])
+  else rows.push(['Fit spare lamp battery · 5 min',valid()&&lampBatteryIds().length&&canAffordRest(5)?()=>{
+   const id=lampBatteryIds()[0];if(!valid()||countyLampLeft(state,b)>1e-7||!id||!canAffordRest(5))return back()
+   delete b.kit.items[id];recalcKit();advanceField(5);state.charge=countyLampCapacity;state.onAt=null;fieldLog(r.name+' · Installed one actual spare lamp battery.');save();back()
+  }:null])
+ }
+ const charge=countyLampLeft(state,b)
+ show('gear','<small>'+r.name+' · Local lighting</small><h2>Refuge wall lamp</h2><div class="base-summary"><div><small>Charge</small><strong>'+Math.ceil(charge)+'/'+countyLampCapacity+' min</strong></div><div><small>Switch</small><strong>'+(countyLampOn(state,b)?'On':'Off')+'</strong></div><div><small>Spare batteries</small><strong>'+lampBatteryIds().length+'</strong></div></div><p>'+(at()?'At the actual wall lamp':'Approach the left-front wall')+'</p><p>The lamp illuminates the actual room. While on, charge drains with the game clock even while away. Switching off preserves remaining charge. It creates no free electricity or extra equipment.</p>',rows)
+}
 function countyRoomMenu(r){
  if(!r||countyRoomInterior()?.site!==r.site)return play()
  r=countyRoomAt(r.site)
@@ -3552,7 +3603,7 @@ function countyRoomMenu(r){
  const reason=countyRestReason(r,30)
  const rows=[['Leave',play]]
  if(!r.roofed){const repair=countyRoofRepairReason(r.site,b);rows.push(['Mend roof · 3 scrap + 1 fuse + 2 cloth · 60 min'+(repair?' · '+repair:''),repair?null:()=>countyRoofRepairQuote(r,b)])}
- if(r.roofed)rows.push(['Road rain collector · '+(b.countyWater?.[r.site]?countyWaterCount(b.countyWater[r.site])+'/3':'Not fitted'),()=>countyWaterMenu(r)],['Road kitchen · '+(b.countyStoves?.[r.site]?Math.ceil(countyStoveLeft(r,b))+' min heat':'Not fitted'),()=>countyStoveMenu(r)])
+ if(r.roofed)rows.push(['Road rain collector · '+(b.countyWater?.[r.site]?countyWaterCount(b.countyWater[r.site])+'/3':'Not fitted'),()=>countyWaterMenu(r)],['Road kitchen · '+(b.countyStoves?.[r.site]?Math.ceil(countyStoveLeft(r,b))+' min heat':'Not fitted'),()=>countyStoveMenu(r)],['Refuge lamp · '+(b.countyLamps?.[r.site]?Math.ceil(countyLampLeft(b.countyLamps[r.site],b))+' min charge':'Not fitted'),()=>countyLampMenu(r)])
  if(r.roofed&&!b.countyCots?.[r.site])rows.push(['Fit roadside cot · 2 cloth + 1 scrap · 25 min',countyCotFitReady(r,b)?()=>countyCotFit(r,b):null])
  if(r.roofed&&b.countyCots?.[r.site])rows.push(['Long sleep · road cot',()=>countySleepMenu(r)])
  if(b.countySleepLog?.[r.site])rows.push(['Last road sleep summary',()=>countySleepSummary(r,b.countySleepLog[r.site])])
@@ -4134,6 +4185,12 @@ function drawCountyRoom(r,hard){
   box(a,b-.42,.69,.54,.55,.085,0x7d867d,MAT.wornWood)
   box(a,b+.51,.69,.49,.32,.08,0xb8b69d)
   hard(a,b,.64,1.60)
+ }
+ if(g.free.countyLamps?.[site]){
+  const [a,b]=countyLampPoint(r)
+  box(a-.055,b,1.38,.11,.29,.40,0x4a5853,MAT.paintedRust)
+  box(a+.038,b,1.43,.13,.24,.29,0x8d9383,MAT.corrugated)
+  box(a+.12,b,1.48,.025,.18,.19,0xc6bc9b)
  }
  if(g.free.countyStoves?.[site]){
   const [a,b]=countyStovePoint(r)
@@ -6787,6 +6844,7 @@ function homeHeatInfo(h,b=g?.free){
 function homeHeatModels(){
  if(!isCountySandbox()||g.free.cellarSession)return
  const r=countyRoomAt(here().site)
+ if(r&&countyLampOn(g.free.countyLamps?.[r.site])){const [x,z]=countyLampPoint(r);if(dist(g.p,[x,z])<15&&visible(x,z,1.6))box(x+.141,z,1.50,.018,.155,.15,0xf1d894)}
  if(r&&countyStoveLeft(r)>1e-7){
   const [x,z]=countyStovePoint(r)
   if(dist(g.p,[x,z])<15&&visible(x,z,1.5)){cylinder(x,z,1.111,.15,.014,0xd78b45,10,.115);cylinder(x,z,1.126,.08,.008,0xf3b96e,8)}

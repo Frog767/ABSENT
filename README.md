@@ -1,4 +1,4 @@
-# ABSENT 1.78 · Long Road Rest
+# ABSENT 1.79 · Refuge Light
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1002,3 +1002,8 @@ The existing three specialist residents now have independent selectable work pri
 - A fitted cot at a secured regional refuge supports two, four or six hours of actual sleep, using real time and simulated needs.
 - Dawn/dusk wake-up choices appear only if they fall within the next six hours and beyond the short-rest period; confirmation checks the actual clock and location.
 - The saved local sleep summary compares actual fatigue, cold strain, clothing wetness, hunger and thirst before and after the rest.
+
+## 1.79 · Refuge Light
+- Fit an original wall lamp at a secured roofed regional refuge, with finite real game materials and elapsed fitting time.
+- Use an actual spare lamp battery for a 120-minute charge; switch off to save the remaining charge, and a running lamp drains while away.
+- True shader-level local lighting from working wall lamps and existing road stoves illuminates the actual interior, clipped to the room so it does not light neighbouring structures.

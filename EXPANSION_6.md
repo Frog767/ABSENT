@@ -437,6 +437,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 307 | Actual dawn/dusk alarm options derive from the local simulation clock only when within eligible sleep horizon, with stale clock/locality confirmation checks | `src/game-core.js` countySleepOptions, countySleepQuote | Native exact alarm target and stale no-op; actual mobile local alarm | Original native implementation, 1.78 |
 | 308 | Actual saved per-refuge before/after sleep summary shows real fatigue, cold, wetness, hunger and thirst and exact elapsed time, no speculative benefit | `src/game-core.js` countySleepSummary, countySleepVitals | Native exact vitals and independent record; mobile offline resume | Original native implementation, 1.78 |
 
+| 309 | Actual local secured roofed-refuge wall lamp fitting uses finite scrap, fuse and time, with a wall-mounted original model inside existing collision | `src/game-core.js` countyLampMenu, drawCountyRoom | Native cost/locality/saved mesh; actual mobile fitting | Original native implementation, 1.79 |
+| 310 | Actual finite independent 120-minute spare battery lamp charge switches on/off, preserves charge while off and drains by actual clock while away | `src/game-core.js` countyLampLeft, countyLampOn, countyLampMenu | Native exact elapsed power and stale access; actual mobile and save | Original native implementation, 1.79 |
+| 311 | Actual locally bounded WebGL interior illumination from working installed lamps and existing finite road stove with visible warm burner, without lighting adjacent world | `src/game-core.js` refugeGlow shader, countyRefugeLightInfo | Native source bounds and power; actual mobile screenshot and WebGL | Original native implementation, 1.79 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
