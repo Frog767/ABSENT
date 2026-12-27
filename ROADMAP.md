@@ -790,3 +790,10 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Condition-tinted actual roadworthy sedan at all existing saved parking positions.
 - [x] Named county stopped cars use shaped credited mesh, without changed obstacles.
 - [x] Original detailed street bins replace decorative rectangles.
+
+
+### 1.11 Rain Reserve
+- [x] Optional finite untreated overflow reservoir with actual existing rain conservation.
+- [x] Stored portions use finite filter capacity/time and transfer only to clean shared stock.
+- [x] Fed resident can process one real reserve portion when locker water is scarce.
+- [x] Compact Filter/Reserve/Upgrades tabs, actual gauge and conditional next-rain summary.

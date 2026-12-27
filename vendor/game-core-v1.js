@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1100-1'
+const ABSENT_BUILD_ID='1110-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1427,7 +1427,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.10 · STREET DETAIL<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.11 · RAIN RESERVE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -5261,8 +5261,10 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
   if(b.bed?.crop&&!b.bed.due)wetBed(true)
   b.nextRain+=1440
   if(b.filter){
-   const n=Math.min(rainCatchRate(b),filterLeft(b));b.filterUsed=(b.filterUsed||0)+n;s.water+=n
-   fieldLog(n===3?'Rain filled three bottles at the expanded catchment.':n===2?'Rain filled two bottles at the diner.':n===1?'Rain filled one bottle before the filter clogged.':'Rain ran off the clogged filter. No clean water collected.')
+   const total=rainCatchRate(b),n=Math.min(total,filterLeft(b));b.filterUsed=(b.filterUsed||0)+n;s.water+=n
+   const saved=isCountySandbox()&&b.rainReserve?Math.min(total-n,rainReserveCap-rainReserveCount(b)):0
+   if(saved){b.rainReserve.count=rainReserveCount(b)+saved;fieldLog('Rain reserve captured '+saved+' untreated portion'+(saved===1?'':'s')+' that could not pass the filter.')}
+   fieldLog(n===3?'Rain filled three bottles at the expanded catchment.':n===2?'Rain filled two bottles at the diner.':n===1?'Rain filled one bottle before the filter clogged.':saved?'The clogged filter produced no clean water.':'Rain ran off the clogged filter. No clean water collected.')
   }
  }
  if(b.trip?.kind==='county-cache'&&!b.trip.picked&&b.minutes>=b.trip.pickup){
@@ -6509,12 +6511,30 @@ const filterCapacity=12
 function rainCatchRate(b){return b.rainCatchment?3:2}
 function filterLeft(b){return Math.max(0,filterCapacity-(b.filterUsed||0))}
 function filterStatus(b){return b.filter?(filterLeft(b)?filterLeft(b)+' / '+filterCapacity+' bottles before cleaning':'Clogged · Clean filter'):'Unbuilt'}
+const rainReserveCap=6
+function rainReserveCount(b=g?.free){return Math.max(0,Math.min(rainReserveCap,Math.floor(Number(b?.rainReserve?.count)||0)))}
+function rainReserveQuote(b=g?.free){
+ const clean=b.filter?Math.min(rainCatchRate(b),filterLeft(b)):0
+ const raw=b.filter&&b.rainReserve?Math.max(0,Math.min(rainCatchRate(b)-clean,rainReserveCap-rainReserveCount(b))):0
+ return {clean,raw,lost:b.filter?rainCatchRate(b)-clean-raw:rainCatchRate(b)}
+}
+function treatReservePortion(b){
+ if(!isCountySandbox()||!b.filter||!b.rainReserve||rainReserveCount(b)<1||!filterLeft(b))return false
+ b.rainReserve.count=rainReserveCount(b)-1;b.filterUsed=(b.filterUsed||0)+1;b.store.water++;return true
+}
+const waterLayout={shell:'water-shell',tabs:true,groups:[
+ {title:'Filter',kind:'water-filter',match:s=>/^(Treat one bottle|Return to Red Pine|Fit rain filter first|Too dangerous to work|Filter clogged|No untreated bottles|Clean filter|Shared locker)/.test(s)},
+ {title:'Reserve',kind:'water-reserve',match:s=>s.startsWith('Treat stored')},
+ {title:'Upgrades',kind:'water-upgrades',match:s=>/^(Expand rain catchment|Fit covered reserve)/.test(s)},
+ {dock:true,match:()=>true}
+]}
 function waterStation(){
  const b=g.free,n=rawBottles().length,atDiner=()=>nearby()===0
  const canClean=()=>atDiner()&&b.filter&&shelterQuiet()&&filterLeft(b)<filterCapacity
  const canExpand=()=>atDiner()&&b.filter&&!b.rainCatchment&&shelterQuiet()&&g.scrap>=3&&g.parts>=1
  const reason=!atDiner()?'Return to Red Pine':!b.filter?'Fit rain filter first':!shelterQuiet()?'Too dangerous to work':!filterLeft(b)?'Filter clogged — clean first':!n?'No untreated bottles':''
- show('rounds','<small>Red Pine · Water supply</small><h2>Water station</h2><p>The installed filter can treat one carried bottle in fifteen game minutes. Take the clean bottle with you or store it in the shared locker. Rain collection at 18:00 uses the same filter capacity. Clean it for 30 game minutes without spending materials. Rain during cleaning uses the old capacity. The expanded catchment increases the 18:00 collection from two to three bottles; the filter still has only twelve uses between cleans.</p><p>'+filterStatus(b)+'<br>Catchment · '+rainCatchRate(b)+' bottles maximum per rain'+(b.rainCatchment?' · Expanded':' · Original')+'<br>At current capacity, next rain can collect '+(b.filter?Math.min(rainCatchRate(b),filterLeft(b)):0)+' clean bottles (before any intervening treatment or cleaning).</p><p>Untreated in pack · '+n+'<br>Clean water · '+g.water+'</p>',[
+ const legacyIntro='<small>Red Pine · Water supply</small><h2>Water station</h2><p>The installed filter can treat one carried bottle in fifteen game minutes. Take the clean bottle with you or store it in the shared locker. Rain collection at 18:00 uses the same filter capacity. Clean it for 30 game minutes without spending materials. Rain during cleaning uses the old capacity. The expanded catchment increases the 18:00 collection from two to three bottles; the filter still has only twelve uses between cleans.</p><p>'+filterStatus(b)+'<br>Catchment · '+rainCatchRate(b)+' bottles maximum per rain'+(b.rainCatchment?' · Expanded':' · Original')+'<br>At current capacity, next rain can collect '+(b.filter?Math.min(rainCatchRate(b),filterLeft(b)):0)+' clean bottles (before any intervening treatment or cleaning).</p><p>Untreated in pack · '+n+'<br>Clean water · '+g.water+'</p>'
+ const rows=[
  ['Back to diner',diner],
  [reason||'Treat one bottle · 15 min',reason?null:()=>{
   if(!atDiner()||!b.filter||!shelterQuiet()||!filterLeft(b))return waterStation()
@@ -6529,7 +6549,20 @@ function waterStation(){
   }:null],['Shared locker',locker],...(!b.rainCatchment?[['Expand rain catchment · 3 scrap + 1 fuse · 45 min',canExpand()?()=>{
    if(!canExpand())return waterStation()
    show('rounds','<small>Red Pine · Water station</small><h2>Expand the catchment?</h2><p>Use three pack scrap and one fuse, and work for 45 minutes. Rain that falls during construction still uses the old catchment. The finished collector raises each future rain to three possible clean bottles but retains the existing filter wear.</p>',[['Back to water station',waterStation],['Fit expanded catchment',()=>{if(!canExpand())return waterStation();g.scrap-=3;g.parts--;advanceField(45);b.rainCatchment=true;fieldLog('You fitted extra gutters and a second rain collector at Red Pine.');save();waterStation()}]])
-  }:null]]:[])])
+  }:null]]:[])]
+ if(!isCountySandbox())return show('rounds',legacyIntro,rows)
+ if(!b.rainReserve)rows.push(['Fit covered reserve · 3 scrap · 30 min',atDiner()&&b.filter&&shelterQuiet()&&g.scrap>=3?()=>{
+  if(!atDiner()||!b.filter||b.rainReserve||!shelterQuiet()||g.scrap<3)return waterStation()
+  g.scrap-=3;advanceField(30);b.rainReserve={count:0};fieldLog('Fitted a covered untreated rain reserve.');save();panelTabs['water-shell']=1;waterStation()
+ }:null])
+ else for(const count of [1,2,3])rows.push(['Treat stored '+count+' · '+(count*15)+' min → locker',atDiner()&&shelterQuiet()&&b.filter&&rainReserveCount(b)>=count&&filterLeft(b)>=count?()=>{
+  if(!atDiner()||!shelterQuiet()||!b.filter||rainReserveCount(b)<count||filterLeft(b)<count)return waterStation()
+  let done=0;for(let i=0;i<count;i++){if(!treatReservePortion(b))break;done++;advanceField(15)}
+  fieldLog('Treated '+done+' stored rain portion'+(done===1?'':'s')+' into the shared locker.');save();waterStation()
+ }:null])
+ const q=rainReserveQuote(b)
+ const cards='<div class="base-summary"><div><small>Locker</small><strong>'+b.store.water+'</strong></div><div><small>Filter</small><strong>'+(b.filter?filterLeft(b)+'/12':'—')+'</strong></div><div><small>Reserve</small><strong>'+(b.rainReserve?rainReserveCount(b)+'/6':'—')+'</strong></div><div><small>Pack clean</small><strong>'+g.water+'</strong></div></div>'
+ show('rounds','<small>Red Pine · Water supply</small><h2>Water station</h2>'+cards+'<details class="base-context"><summary>Next rain · '+q.clean+' clean · '+q.raw+' stored untreated</summary><p>At 18:00 the existing catchment produces at most '+rainCatchRate(b)+' portions. '+q.lost+' would be lost at current capacity. A fitted reserve holds overflow only; no extra water is created. Untreated portions cannot be drunk until processed. Cleaning takes 30 minutes; construction and cleaning do not retroactively change an earlier rain.</p><p>Untreated in pack · '+n+'</p></details>',rows,'',waterLayout)
 }
 // Keep individual expiry and ownership in the existing inventory. The
 // shared food shelf is not interchangeable with the non-perishable tins.
@@ -7585,6 +7618,15 @@ function dinerProps(){
    beam([-10.62,-5.19,1.05],[-10.15,-4.87,1.14],.07,0x86563d)
    beam([-10.65,-5.3,2.1],[-10.15,-4.87,2.83],.08,0x797c70)
   }
+  if(isCountySandbox()&&b.rainReserve){
+   const x=-10.66,z=-6.39,y=.18,h=.96
+   cylinder(x,z,y,.32,h,0x4c6461,12,.30);cylinder(x,z,y+h,.34,.07,0x303d39,12)
+   for(const at of [.20,.66])cylinder(x,z,y+at,.335,.055,0x2b3734,12)
+   box(x+.31,z,y+.20,.045,.10,.57,0x172726)
+   const fill=rainReserveCount(b)/rainReserveCap
+   if(fill>0)box(x+.34,z,y+.20,.025,.068,.57*fill,0x5b979f)
+   beam([x,z,y+h],[x+.04,z+.19,1.62],.045,0x8b684f)
+  }
   box(-10.15,-4.59,0,.72,.66,.94,0x375a5c)
   box(-10.15,-4.59,.94,.78,.7,.08,0x1c2a2a)
   box(-10.15,-4.87,1,.09,.09,1.88,0x86563d)
@@ -7878,6 +7920,7 @@ function deeWork(){
  if(d.food&&d.water&&d.maintenance){const job=maintenancePlan(b,'Dee').kind
   if(job==='filter'){b.filterUsed=0;d.done='Cleaned rain filter'}
   else if(job==='door'){d.done=repairResidentDoor(b)||'Maintenance checked · no eligible job'}
+  else if(job==='reserveWater'){d.done=treatReservePortion(b)?'Treated stored rain water':'Maintenance checked · no eligible job'}
   else if(job==='grounds'){d.done=beginGroundDuty(b,'Dee')?'Started grounds duty':'Maintenance checked · no eligible job'}
   else if(job==='fence'){s.scrap--;b.security.fence.condition++;d.done='Repaired reinforced fence'}
   else if(job==='refuse'){b.hygiene.refuse=0;b.hygiene.cleanedDay=dayNumber();d.done='Cleared refuse station'}
@@ -7891,7 +7934,7 @@ function deeMenu(){
  if(!b.deeCot)rows.push(['Fit a spare cot · 2 pack scrap',at()&&g.scrap>=2?()=>{if(!at()||b.deeCot||g.scrap<2)return deeMenu();g.scrap-=2;b.deeCot=true;fieldLog('You fitted a spare cot at Red Pine.');save();deeMenu()}:null])
  if(d&&!d.arrives)rows.push([d.maintenance?'Let Dee rest':'Assign Dee to maintenance',at()?()=>{if(!at()||b.dee!==d||d.arrives)return deeMenu();d.maintenance=!d.maintenance;fieldLog(d.maintenance?'Dee agreed to one morning maintenance job.':'You gave Dee time off.');save();deeMenu()}:null])
  if(d)rows.push(['Ask Dee to leave',at()?()=>{if(!at()||b.dee!==d)return deeMenu();show('rounds','<small>Red Pine · Dee</small><h2>Say goodbye?</h2><p>Dee will return to Red Hollow. She will no longer take a breakfast. The fitted cot stays.</p>',[['Let Dee stay',deeMenu],['Say goodbye',()=>{if(!at()||b.dee!==d)return deeMenu();deeDeparture(b,false);save();deeMenu()}]])}:null])
- show('rounds','<small>Red Pine · Second resident</small><h2>Spare cot</h2><p>'+deeStatus(b)+'</p><p>Fit the cot with two pack scrap. Dee is a rotating visitor at Red Hollow; complete her original trade before inviting her. She takes one meal and bottle each morning; June’s enabled breakfast is first, and the resident order is configurable once both join. Optional work follows resident breakfasts. A full breakfast lets Dee clean the filter, repair the diner entrance, clear one recorded body along a safe path, repair the reinforced fence using surplus scrap, or clear refuse. Four incomplete breakfasts in a row cause her to leave. Rest stops her work, not her meals.</p><p>Locker · '+inventory(b.store)+'</p>',rows)
+ show('rounds','<small>Red Pine · Second resident</small><h2>Spare cot</h2><p>'+deeStatus(b)+'</p><p>Fit the cot with two pack scrap. Dee is a rotating visitor at Red Hollow; complete her original trade before inviting her. She takes one meal and bottle each morning; June’s enabled breakfast is first, and the resident order is configurable once both join. Optional work follows resident breakfasts. A full breakfast lets Dee clean the filter, repair the diner entrance, treat stored rain water, clear one recorded body along a safe path, repair the reinforced fence using surplus scrap, or clear refuse. Four incomplete breakfasts in a row cause her to leave. Rest stops her work, not her meals.</p><p>Locker · '+inventory(b.store)+'</p>',rows)
 }
 function residentStatus(b){
  const l=b.len
@@ -7929,6 +7972,7 @@ function maintenancePlan(b,worker='Len'){
  // next real job, before the old reinforced fence and sanitation jobs.
  if(b.filter&&filterLeft(b)<=rainCatchRate(b))return {kind:'filter',label:'Clean rain filter'}
  const doorJob=redPineDoorMaintenancePlan(b);if(doorJob)return doorJob
+ if(isCountySandbox()&&b.filter&&b.rainReserve&&rainReserveCount(b)>0&&filterLeft(b)>0&&b.store.water<3)return {kind:'reserveWater',label:'Treat one stored rain portion · 1 filter use'}
  const groundsJob=groundDutyPlan(b,worker);if(groundsJob)return groundsJob
  if(typeof ABSENTShiftTools==='object')return ABSENTShiftTools.maintenance({filter:!!b.filter,remaining:filterLeft(b),threshold:rainCatchRate(b),fence:!!b.security?.fence,condition:b.security?.fence?.condition??2,scrap:b.store.scrap,scrapReserve:optionalWorkReserve(b,'scrap'),bin:!!b.hygiene?.bin,refuse:b.hygiene?.refuse||0})
  if(b.filter&&filterLeft(b)<=rainCatchRate(b))return {kind:'filter',label:'Clean rain filter'}
@@ -7985,6 +8029,7 @@ function residentMorning(){
   const job=maintenancePlan(b).kind
   if(job==='filter'){b.filterUsed=0;l.done='Cleaned rain filter'}
   else if(job==='door'){l.done=repairResidentDoor(b)||'Maintenance checked · no eligible job'}
+  else if(job==='reserveWater'){l.done=treatReservePortion(b)?'Treated stored rain water':'Maintenance checked · no eligible job'}
   else if(job==='grounds'){l.done=beginGroundDuty(b,'Len')?'Started grounds duty':'Maintenance checked · no eligible job'}
   else if(job==='fence'){s.scrap--;b.security.fence.condition++;l.done='Repaired reinforced fence'}
   else if(job==='refuse'){b.hygiene.refuse=0;b.hygiene.cleanedDay=dayNumber();l.done='Cleared refuse station'}
@@ -8101,7 +8146,7 @@ function communityMenu(){
  }
  if(isCountySandbox())rows.push(['Medical support',medicalSupport])
  rows.push(['Breakfast forecast',tableForecastMenu],['Spare cot · '+(b.dee?.arrives?'Dee en route':b.dee?'Dee at home':b.deeCot?'Ready':'Not fitted'),deeMenu],[mapText('history'),resourceHistoryMenu],['Resident shift notes',shiftNotesMenu],['Optional work reserves',workReserveMenu])
- show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2><div class="resident-overview"><p>'+runStatus(b)+'<br>'+rationStatus(b)+'</p><p>'+residentStatus(b)+(l?'<br>Assignment · '+(l.auto?'Self-directed':l.maintenance?'Maintenance':l.guard?'Perimeter watch':l.work?'Garden':'Rest')+(l.restRota?'<br>Rest rota · '+residentWorkStreak(l)+'/2 completed shifts'+(residentWorkStreak(l)>=2?' · Next full breakfast is followed by scheduled rest':''):'')+(l.maintenance&&!l.auto&&!(l.restRota&&residentWorkStreak(l)>=2)?'<br>Next maintenance, if breakfast is complete: '+safe(maintenancePlan(b).label):''):'<br>Help Len at Coldwater, then offer him a spare bed.')+'</p><p>'+deeStatus(b)+'</p>'+(isCountySandbox()?'<p>'+rheaStatus(b)+'</p>':'')+'<p>Locker · '+inventory(b.store)+'<br>Fresh meals at next 08:00 · '+freshMeals(nextBreakfast())+'</p></div><details class="resident-guide"><summary>How community routines work</summary><p>'+('One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using one captured irrigation portion (or a spare clean bottle), or seal two ripe portions using spare scrap. One job per day; respects the optional work reserve floors. The optional rest rota schedules one rest day after two completed work shifts; breakfast is still owed and no other job occurs that morning. Incomplete breakfast or an idle day resets the streak. Maintenance is optional: clean a nearly clogged filter, repair a damaged diner entrance, carry out a safe grounds task, repair the reinforced fence using spare locker scrap, or clear a sufficiently full refuse station, in that order. It never also grants a watch or garden job. Self-directed work is optional: Len chooses among watch, garden and rest, prioritising a damaged perimeter or ripe food. It spends no extra breakfast; disabling it restores his manual assignment. Four incomplete breakfasts in a row cause him to leave, with a warning after the third.')+'</p></details>',rows,'',residentLayout)
+ show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2><div class="resident-overview"><p>'+runStatus(b)+'<br>'+rationStatus(b)+'</p><p>'+residentStatus(b)+(l?'<br>Assignment · '+(l.auto?'Self-directed':l.maintenance?'Maintenance':l.guard?'Perimeter watch':l.work?'Garden':'Rest')+(l.restRota?'<br>Rest rota · '+residentWorkStreak(l)+'/2 completed shifts'+(residentWorkStreak(l)>=2?' · Next full breakfast is followed by scheduled rest':''):'')+(l.maintenance&&!l.auto&&!(l.restRota&&residentWorkStreak(l)>=2)?'<br>Next maintenance, if breakfast is complete: '+safe(maintenancePlan(b).label):''):'<br>Help Len at Coldwater, then offer him a spare bed.')+'</p><p>'+deeStatus(b)+'</p>'+(isCountySandbox()?'<p>'+rheaStatus(b)+'</p>':'')+'<p>Locker · '+inventory(b.store)+'<br>Fresh meals at next 08:00 · '+freshMeals(nextBreakfast())+'</p></div><details class="resident-guide"><summary>How community routines work</summary><p>'+('One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using one captured irrigation portion (or a spare clean bottle), or seal two ripe portions using spare scrap. One job per day; respects the optional work reserve floors. The optional rest rota schedules one rest day after two completed work shifts; breakfast is still owed and no other job occurs that morning. Incomplete breakfast or an idle day resets the streak. Maintenance is optional: clean a nearly clogged filter, repair a damaged diner entrance, treat stored rain water, carry out a safe grounds task, repair the reinforced fence using spare locker scrap, or clear a sufficiently full refuse station, in that order. It never also grants a watch or garden job. Self-directed work is optional: Len chooses among watch, garden and rest, prioritising a damaged perimeter or ripe food. It spends no extra breakfast; disabling it restores his manual assignment. Four incomplete breakfasts in a row cause him to leave, with a warning after the third.')+'</p></details>',rows,'',residentLayout)
 }
 function disperse(x,z){
  let f=g.foes.find(o=>o.hp)

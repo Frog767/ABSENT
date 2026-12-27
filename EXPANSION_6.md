@@ -122,6 +122,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 89 | Named sandbox district cars use the detailed credited sedan in place of rectangular placeholders, preserving every sampled obstacle and incidental geometry budget | `src/game-core.js` buildCell | Native all nine exact obstacle comparison; actual mobile district scene | Original native fitting, existing CC0 art, 1.10 |
 | 90 | Original tapered street bins with lids, wheels and texture replace the plain decorative boxes at the same town positions | `src/game-core.js` streetBin | Native valid geometry and same downstream RNG, actual mobile town and landscape visual | Original native implementation using previously credited surface art, 1.10 |
 
+| 91 | Optional six-portion untreated rain reserve captures only overflow from the existing catchment when filter capacity is exhausted, with real build material/time and bounded storage | `src/game-core.js` rainReserveCount, fieldSlice, waterStation | Native exact conservation, cap and legacy check; actual mobile fit and rain event | Original native implementation, 1.11 |
+| 92 | Batch treatment of one to three existing stored portions uses actual filter capacity and elapsed game time, transferring only clean outputs to the shared locker | `src/game-core.js` treatReservePortion, waterStation | Native one-to-one stock, time, filter wear; actual mobile two-portion treatment and saved state | Original native implementation, 1.11 |
+| 93 | A fed maintenance resident can treat one real stored portion when shared water is scarce, honoring existing maintenance priorities and finite stock | `src/game-core.js` maintenancePlan, deeWork, residentMorning | Native one-job and water/filter accounting; actual mobile morning work and offline save | Original native implementation, 1.11 |
+| 94 | Compact water-station Filter/Reserve/Upgrades tabs, actual project capacity/status and physical gauge, conditional next-rain clean/raw/lost forecast | `src/game-core.js` waterLayout, rainReserveQuote, dinerProps | Native forecast, actual mobile navigation and visible station status | Original native implementation, 1.11 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
