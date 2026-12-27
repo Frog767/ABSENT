@@ -570,6 +570,8 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 | 406 | Actual compact five-category settings workspace with a fixed Back dock, retained category through edits/subpanels, responsive and keyboard accessible existing actions | `src/game-core.js`, `index.html` | Actual mobile portrait/landscape, tab navigation, original controls, graphics, audio, help and offline | Original native implementation, 2.13 |
 
+| 407 | Actual persistent survivor conversation record: last spoken time, stated stay and witnessed condition/trust with optional last-known entrance compass; excludes passive unseen contacts, legacy without invented timestamps | `src/game-core.js` | Native observed-only and legacy, actual mobile meeting, waypoint, offline save | Original native implementation, 2.14 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

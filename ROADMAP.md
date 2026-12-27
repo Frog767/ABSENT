@@ -1317,3 +1317,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.13 Field Preferences
 - [x] Actual five-category mobile settings workspace with fixed Back and retained navigation context.
+
+### 2.14 Last Seen
+- [x] Actual persistent observed-only contact meeting history with last-known entrance compass and legacy records without fabricated dates.

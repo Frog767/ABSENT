@@ -1,4 +1,4 @@
-# ABSENT 2.13 · Field Preferences
+# ABSENT 2.14 · Last Seen
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1173,3 +1173,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.13 · Field Preferences
 
 - Controls & settings now uses five compact tabs: Controls, Camera, Graphics, Audio and Help. Back stays fixed and the selected category stays open while adjusting settings or returning from a subpanel. All previous options retain their original behaviour.
+
+## 2.14 · Last Seen
+
+- Field notes now keeps real local survivor conversations: last spoken time, stated stay, observed condition and trust, with an optional last-known meeting entrance compass. Previously confirmed legacy interactions remain readable without invented dates. This is not live tracking, and unseen survivors are never revealed.

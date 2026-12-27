@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2130-1'
+const ABSENT_BUILD_ID='2140-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1430,7 +1430,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.13 · FIELD PREFERENCES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.14 · LAST SEEN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3840,10 +3840,36 @@ function countyContactCareJournal(){
  for(const {site,rec,def} of entries)rows.push([def.name+' · '+(rec.injured?'Last seen injured':'Dressing given'),()=>show('journal','<small>'+countyRooms[site].name+' · Actual witnessed condition</small><h2>'+def.name+'</h2><p>'+(rec.injured?'Last seen injured':'Last seen after you provided a dressing')+' · '+(rec.departed?'Moved on':'Location only from last encounter')+'</p><p>No live health tracking or remote care. Meet them physically if they are still in the county.</p>',[['Back to care records',countyContactCareJournal]])])
  show('journal','<small>Field notes · Witnessed survivor encounters</small><h2>Survivor care records</h2><p>Only actual witnessed injuries or aid are recorded. Passing survivors are not tracked after moving on.</p>',rows)
 }
+// Record the actual local conversation, never a contact's unseen schedule.
+function recordCountyMeeting(site,rec,b){
+ const meeting={at:Math.floor(b.minutes),until:Math.max(countyContactWindow(site).last,rec.waitUntil||0),trust:Number(rec.trust)||0,injured:!!rec.injured}
+ if(JSON.stringify(rec.meeting)!==JSON.stringify(meeting)){rec.meeting=meeting;save()}
+}
+function countyMeetings(b=g?.free){
+ if(!isCountySandbox()||g.free!==b)return []
+ return Object.entries(b.countyContacts||{}).flatMap(([raw,rec])=>{
+  const site=Number(raw),def=countyContactDefs[site],m=rec?.meeting
+  if(!def||!rec)return []
+  // Legacy records only if an earlier actual interaction is provable.
+  const observed=Number.isFinite(m?.at)&&m.at>=0&&m.at<=b.minutes&&Number.isInteger(m.until)&&m.until>=1
+  if(!observed&&!rec.dealt&&!rec.helped&&!rec.rumor&&!rec.promise&&!rec.invited&&!rec.aided&&!rec.reassured)return []
+  return [{site,def,rec,meeting:observed?m:null}]
+ }).sort((a,c)=>(c.meeting?.at??-1)-(a.meeting?.at??-1))
+}
+function countyMeetingTime(m){return m?'Day '+(1+Math.floor(m.at/1440))+' · '+clockLabel(m.at):'Earlier encounter · time not recorded'}
+function countyMeetingBrief(site){
+ const entry=countyMeetings().find(q=>q.site===site);if(!entry)return countyMeetingsMenu()
+ const {rec,def,meeting:m}=entry,b=g.free,room=countyRoomAt(site)
+ const details=m?'<p>Last spoken · '+countyMeetingTime(m)+'<br>Stated stay through day '+m.until+'<br>Last condition · '+(m.injured?'Injured':'No observed injury')+'<br>Last trust · '+(m.trust>=2?'Trusting':m.trust>0?'Receptive':m.trust<0?'Wary':'Uncertain')+'</p>':'<p>Earlier confirmed interaction. This save did not record the meeting time or stated stay.</p>'
+ show('journal','<small>'+safe(room.name)+' · Recorded meeting</small><h2>'+safe(def.name)+'</h2>'+details+'<p>'+(rec.recruited?'Joined or left community. ':rec.departed?'Recorded departure. ':'')+'This is a last-known meeting place, not a current position or promise of safety.</p>',[['Back to meetings',countyMeetingsMenu],['Mark last meeting entrance',!b.cellarSession?()=>{if(g.free!==b||!countyMeetings(b).some(q=>q.site===site))return countyMeetingsMenu();markCountyRoom(site);save()}:null]])
+}
+function countyMeetingsMenu(){
+ const rows=countyMeetings();show('journal','<small>Field notes · Actual conversations</small><h2>Survivor meetings</h2><p>'+rows.length+' recorded · Only people you actually spoke with or helped. No live tracking or unknown contacts.</p>',[['Back to field notes',fieldNotes],...rows.map(q=>[q.def.name+' · '+countyMeetingTime(q.meeting),()=>countyMeetingBrief(q.site)])])
+}
 function countyContactTalk(){
  const a=countyContactNear();if(!a)return play()
  const owner=g,b=g.free,site=a.r.site,def=a.def,rec=countyContactRecord(site,true),d=def.want,reward=def.reward
- countyPromiseTick(b)
+ countyPromiseTick(b);recordCountyMeeting(site,rec,b)
  const current=()=>g===owner&&countyContactNear()?.r.site===site&&countyContactRecord(site)===rec
  const rows=[['Leave',play]]
  if(contactReassuranceReady(site,rec,b))rows.push(['Wait together after the danger · 5 min',()=>reassureCountyContact(site,rec,b)])
@@ -4924,7 +4950,7 @@ function fieldNotes(){
  if(g.free.bearing!=null||g.pin!=null||g.free.roomBearing!=null||g.free.supplyBearing)buttons.push(['Clear compass',()=>{delete g.free.bearing;clearCountyBearing();clearSupplyBearing();g.pin=null;save();fieldNotes()}])
  for(const t of leads)buttons.push([t.title+' · '+Math.round(dist(g.p,t.target))+' m',()=>show('journal','<small>'+districts[t.i][2]+'</small><h2>'+t.title+'</h2><p>'+t.hint+' The red bag is strapped to a roadside crate.</p>',[
   ['Mark bag on compass',()=>{g.pin=null;clearCountyBearing();clearSupplyBearing();g.free.bearing=t.i;play()}],['Back',fieldNotes]])])
- buttons.push(['Field notebook · '+notebookNotes().length+' notes',()=>notebookMenu()]);if(isCountySandbox())buttons.push(['Shelter register',()=>shelterRegisterMenu(fieldNotes)],['Recovered notices · '+knownCountyNotices().length,countyNoticesMenu],['Supply promises · '+countyPromiseRows().filter(q=>countyPromisePending(q.rec,g.free)).length+' active',countyPromisesMenu],['Survivor care records · '+countyContactCareRows().length,countyContactCareJournal],['Road hazards · '+countyHazardRows().length,countyHazardJournal])
+ buttons.push(['Field notebook · '+notebookNotes().length+' notes',()=>notebookMenu()]);if(isCountySandbox())buttons.push(['Shelter register',()=>shelterRegisterMenu(fieldNotes)],['Recovered notices · '+knownCountyNotices().length,countyNoticesMenu],['Supply promises · '+countyPromiseRows().filter(q=>countyPromisePending(q.rec,g.free)).length+' active',countyPromisesMenu],['Survivor meetings · '+countyMeetings().length,countyMeetingsMenu],['Survivor care records · '+countyContactCareRows().length,countyContactCareJournal],['Road hazards · '+countyHazardRows().length,countyHazardJournal])
  // Keep navigation above the history even after a long campaign.
  show('journal','<small>Last 100 entries</small><h2>Field notes</h2>'+(leads.length?'<p>Red bags · Select a route for directions.</p>':'')+cacheNotes(),buttons,'<p>'+(g.events.slice().reverse().join('<br><br>')||'No entries yet.')+'</p>')
 }

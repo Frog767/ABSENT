@@ -1,0 +1,16 @@
+const dep=n=>require(require.resolve(n,{paths:[process.env.ABSENT_BROWSER_DEPS||__dirname]}))
+const chromium=dep('@sparticuz/chromium').default,{chromium:pw}=dep('playwright-core')
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),root=path.resolve(process.argv[2]||__dirname)
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2','.webmanifest':'application/manifest+json'}
+const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req.url,'http://localhost').pathname.replace(/^\/ABSENT\//,'')||'index.html');if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)})
+;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
+ b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
+ const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message))
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=n=>p.getByRole('button',{name:n,exact:typeof n==='string'}).tap({timeout:20000})
+ await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New county sandbox');await tap('Move in');await p.evaluate(()=>{g.water=7;g.food=7;g.foes=[];travel(2)});await tap('Travel now')
+ const at=await p.evaluate(()=>{const r=countyRoomAt(2),dates=countyContactWindow(2);g.free.minutes=(dates.first-1)*1440+600;g.p=[r.x+.82,r.z-2.14];g.foes=[];g.grace=60;g.cool=0;g.evade=0;cx=g.p[0];cz=g.p[1];stream();hud();return countyMeetings().length})
+ assert.equal(at,0);await tap(/Talk to Rhea/);await tap(/Share 1 clean water without a trade/);const recorded=await p.evaluate(()=>countyContactRecord(2).meeting);assert.equal(recorded.trust,1);await tap('Leave')
+ await p.evaluate(()=>fieldNotes());await tap('Survivor meetings · 1');await tap(/^Rhea · Day/);await p.getByText(/Last spoken/).waitFor();await p.screenshot({path:'/tmp/absent-214-meeting.png'});await tap('Mark last meeting entrance');assert.equal(await p.evaluate(()=>g.free.roomBearing),2)
+ await p.evaluate(()=>{save();menu()});await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:60000});await ctx.setOffline(true);await p.reload({waitUntil:'domcontentloaded',timeout:60000});await tap(/Continue sandbox/);assert.deepEqual(await p.evaluate(()=>countyContactRecord(2).meeting),recorded);assert.equal(await p.evaluate(()=>countyMeetings().length),1);assert.deepEqual(errors,[])
+ console.log('Actual mobile physical survivor meeting, finite aid, recorded last-known entrance and offline history passed.')
+ }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1})
