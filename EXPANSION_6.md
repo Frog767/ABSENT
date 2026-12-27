@@ -425,6 +425,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 298 | Actual optional appearance and help controls collapse without losing choices, and all draft fields persist when returning from confirmation | `src/game-core.js` captureSetup, create | Native saved draft and actual mobile interaction | Original native implementation, 1.75 |
 | 299 | Explicit same-mode save replacement confirmation names actual existing survivor and rechecks if saved data changed, protects other modes and allows cancellation without mutation | `src/game-core.js` beginSetup, start | Native exact checkpoint preservation, actual mobile cancellation and explicit overwrite, offline | Original native implementation, 1.75 |
 
+| 300 | Actual county center and edge markings terminate at the real crossing road width, correcting overlapping lines without changing legacy road geometry | `src/game-core.js` countyJunctionMarkings, drawCountyJunction | Native exact clipped geometry; actual mobile visible crossing | Original native implementation, 1.76 |
+| 301 | Original painted stop markers fit only inbound lane halves where approaches meet actual main roads, independent of departing lanes | `src/game-core.js` countyJunctionMarkings | Native road type and lane rules; actual mobile road rendering | Original native implementation, 1.76 |
+| 302 | Original low-vertex weathered three-dimensional octagonal crossing signs with readable face and reverse, outside existing lane footprint, without new collisions or generated items | `src/game-core.js` countyStopSign | Native finite mesh and preserved RNG; actual mobile streamed render | Original native implementation, 1.76 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

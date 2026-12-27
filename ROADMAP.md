@@ -1134,3 +1134,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Compact responsive setup with essential inputs and fixed visible actions.
 - [x] Optional appearance and guide sections expand on request; draft choices survive confirmation back-navigation.
 - [x] Explicit same-mode save replacement confirmation, changed-save check, all other saves unchanged.
+
+### 1.76 County Crossings
+- [x] Actual main road centre and edge lines clip to the road intersection.
+- [x] Weathered stopping marks fit only approaching road halves at relevant junctions.
+- [x] Original three-dimensional roadside signs, preserving saved collision and legacy roads.

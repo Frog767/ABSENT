@@ -1,4 +1,4 @@
-# ABSENT 1.75 · New Beginning
+# ABSENT 1.76 · County Crossings
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -987,3 +987,8 @@ The existing three specialist residents now have independent selectable work pri
 - Phone-first new-run form separates essential choices from optional appearance and survival guide, with both actions always visible even on smaller displays.
 - Saved mode replacement requires an explicit second confirmation, without affecting other modes; changing the existing save during confirmation forces a fresh check.
 - Returning to the setup screen retains all selected character and start options.
+
+## 1.76 · County Crossings
+- Real county main-road center and edge marks now leave the crossing itself clear instead of drawing over intersecting lanes.
+- Weathered approach-only stopping marks reflect actual road junction types.
+- Original three-dimensional roadside signs identify crossings, without adding collision, changing patrols or real traffic rules. Existing legacy streets remain unchanged.

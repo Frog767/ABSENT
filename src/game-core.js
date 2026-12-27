@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1750-1'
+const ABSENT_BUILD_ID='1760-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1520,7 +1520,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.75 · NEW BEGINNING<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.76 · COUNTY CROSSINGS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -4214,6 +4214,50 @@ function drawCountyFoundationGrowth(r){
   grassClump(o.x,o.z,.023,o.wide,o.height,0x5f6847,o.angle)
  }
 }
+// County lane markings are clipped to actual cross-road dimensions. No
+// collider, gameplay traffic rule or random world draw is added by signage.
+function countyJunctionMarkings(i,j,t){
+ const main=(t?j:i)%4===0,otherMain=(t?i:j)%4===0,edge=main?3:1.45,otherEdge=otherMain?3:1.45,gap=otherEdge+.40,out=[]
+ if(main){
+  for(let d=-31;d<32;d+=4){
+   for(const side of [-1,1]){
+    const lo=Math.max(d-1,side<0?-32:gap),hi=Math.min(d+1,side<0?-gap:32)
+    if(hi-lo>.18)out.push({kind:'centre',across:0,along:(lo+hi)/2,w:.09,l:hi-lo,y:.123,k:0xb09651})
+   }
+  }
+  for(const side of [-1,1])for(const arm of [-1,1])out.push({kind:'edge',across:side*2.8,along:arm*(gap+32)/2,w:.068,l:32-gap,y:.124,k:0x827f6e})
+ }
+ if(otherMain)for(const arm of [-1,1]){
+  // Only the approach half of this road, never the opposite departing lane.
+  const side=t?-arm:arm
+  out.push({kind:'stop',across:side*edge/2,along:arm*(gap+.27),w:edge-.25,l:.12,y:main?.129:.084,k:0xbab6a5})
+  out.push({kind:'sign',across:side*(edge+.86),along:arm*(gap+1.20),face:arm})
+ }
+ return out
+}
+function countyStopSign(i,j,t,o){
+ const X=i*64,Z=j*64,point=(a,b,y)=>t?[X+b,Z+a,y]:[X+a,Z+b,y],P=(a,h,depth=0)=>point(o.across+a,o.along+o.face*depth,h)
+ const base=point(o.across,o.along,0),top=point(o.across,o.along,1.62)
+ beam(base,top,.025,0x6e7268)
+ const oct=[[-.115,-.278],[.115,-.278],[.278,-.115],[.278,.115],[.115,.278],[-.115,.278],[-.278,.115],[-.278,-.115]]
+ for(let n=0;n<8;n++){
+  const [a,h]=oct[n],[b,k]=oct[(n+1)%8]
+  tri(P(0,1.73,-.026),P(a,1.73+h,-.026),P(b,1.73+k,-.026),0x5a625e,.9)
+  tri(P(0,1.73,.026),P(a,1.73+h,.026),P(b,1.73+k,.026),0xc5bba5,.94)
+  tri(P(0,1.73,.029),P(a*.87,1.73+h*.87,.029),P(b*.87,1.73+k*.87,.029),0x8d4a3a,.96)
+ }
+ const glyphs=['111100111001111','111010010010010','111101101101111','110101110100100']
+ for(let q=0;q<4;q++)for(let row=0;row<5;row++)for(let col=0;col<3;col++)if(glyphs[q][row*3+col]==='1'){
+  const a=(q*4+col-7.5)*.025*(t?-o.face:o.face),h=1.79-row*.026
+  quad(P(a-.012,h,.036),P(a+.012,h,.036),P(a+.012,h+.023,.036),P(a-.012,h+.023,.036),0xe2d6b9)
+ }
+}
+function drawCountyJunction(i,j,t,slab){
+ for(const o of countyJunctionMarkings(i,j,t)){
+  if(o.kind==='sign')countyStopSign(i,j,t,o)
+  else slab(o.across,o.along,o.y,o.w,o.l,o.k)
+ }
+}
 function buildCell(i,j){
  if(g?.free?.cellarSession?.annex&&i===-37&&j===38)return annexCell(i,j)
  if(g?.free?.cellarSession&&i===-38&&j===38)return cellarCell(i,j)
@@ -4246,7 +4290,8 @@ function buildCell(i,j){
   slab(side*(edge+.92),center,.021,.48,span,0x55604b,(i+j)%2?MAT.leaves:MAT.grassGround)
  }
  if(isCountySandbox())drawCountyRoadDetails(i,j,t)
- if(main)for(let d=-31;d<32;d+=4){slab(0,d,.123,.09,2,0xb09651);for(let a of [-1,1])slab(a*2.8,d,.124,.068,4,0x827f6e)}
+ if(isCountySandbox())drawCountyJunction(i,j,t,slab)
+ else if(main)for(let d=-31;d<32;d+=4){slab(0,d,.123,.09,2,0xb09651);for(let a of [-1,1])slab(a*2.8,d,.124,.068,4,0x827f6e)}
  for(let q=0;q<45;q++)slab(rand()*2-1,rand()*64-32,main?.125:.078,.14,.35,main?0x484642:0x443936)
  }
  for(let n=0;n< (i<0?87:47);n++){
