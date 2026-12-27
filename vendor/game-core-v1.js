@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1120-1'
+const ABSENT_BUILD_ID='1130-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1427,7 +1427,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.12 · COLD SHELF<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.13 · INDEPENDENT SHELTER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -5258,6 +5258,7 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
  g.stam=Math.min(g.stam,needLimits().cap)
  if(b.bed?.due&&b.minutes>=b.bed.due)growBed()
  if(b.minutes>=b.nextRain){
+  if(isCountySandbox())for(const h of firHomes){const s=firState(h);if(s?.water&&houseWaterCount(s)<houseWaterCap){s.water.count=houseWaterCount(s)+1;houseWaterChanged(h,s);fieldLog(h.name+' · One untreated rain portion collected.')}}
   if(b.gardenWater?.bucket)b.gardenWater.caught=Math.min(2,(b.gardenWater.caught||0)+1)
   if(b.bed?.crop&&!b.bed.due)wetBed(true)
   b.nextRain+=1440
@@ -5520,6 +5521,46 @@ function annexMenu(){
  rows.push(['Return to cellar',dist(g.p,entry)<2?leaveAnnex:null],['Open pack',fieldPack])
  show('pack','<small>Fir Street · Service Annex</small><h2>'+safe(zone?.name||'Maintenance Annex')+'</h2>'+annexMap(b,at)+'<p>Explored '+seen.size+' / 75 tiles · '+Object.keys(b.annexFound||{}).length+' / 4 caches. Amber marks known supply caches; the guide only draws explored portions. Return to the western corridor entrance.</p>',rows)
 }
+const houseWaterCap=4,houseFilterCap=4
+function houseWaterCount(s){return Math.max(0,Math.min(houseWaterCap,Math.floor(Number(s?.water?.count)||0)))}
+function houseFilterLeft(s){return s?.water?.filter?Math.max(0,houseFilterCap-Math.max(0,Math.floor(Number(s.water.used)||0))):0}
+function houseWaterChanged(h,s){s.revision=(s.revision||0)+1;h.key=null}
+const houseWaterLayout={shell:'house-water-shell',tabs:true,groups:[
+ {title:'Collect',kind:'house-water-collect',match:s=>/^(Draw untreated|Treat stored)/.test(s)},
+ {title:'Projects',kind:'house-water-projects',match:s=>/^(Fit rain collector|Fit local game filter|Service local filter)/.test(s)},
+ {dock:true,match:()=>true}
+]}
+function houseWaterMenu(h){
+ if(!isCountySandbox()||firInside(g.p)!==h)return play()
+ const owner=g,s=firState(h),w=s.water,at=()=>g===owner&&firInside(g.p)===h&&shelterQuiet(),build=()=>at()&&claimed(h)&&!firRisk(h)
+ const rows=[['Back to house',()=>houseMenu(h)],['Resume',play]]
+ const back=()=>houseWaterMenu(h),available=()=>at()&&s.water===w&&houseWaterCount(s)>0
+ if(!w)rows.push(['Fit rain collector · 2 scrap + 1 cloth · 25 min',build()&&g.scrap>=2&&clothIds().length?()=>{
+  if(!build()||s.water||g.scrap<2||!clothIds().length)return back()
+  g.scrap-=2;delete g.free.kit.items[clothIds()[0]];recalcKit();advanceField(25);s.water={count:0,filter:false,used:0};houseWaterChanged(h,s);fieldLog(h.name+' · Fitted a covered rain collector.');save();panelTabs['house-water-shell']=0;back()
+ }:null])
+ else{
+  rows.push(['Draw untreated portion · 5 min',available()?()=>{
+   if(!available())return back()
+   const k=g.free.kit;w.count=houseWaterCount(s)-1;k.items['house-raw'+ ++k.serial]={type:'raw',place:'pack',left:0};recalcKit();houseWaterChanged(h,s);advanceField(5);fieldLog(h.name+' · Drew one untreated portion.');save();back()
+  }:null])
+  rows.push(['Treat stored portion · 15 min',available()&&houseFilterLeft(s)>0?()=>{
+   if(!available()||!houseFilterLeft(s))return back()
+   w.count=houseWaterCount(s)-1;w.used=(w.used||0)+1;g.water++;houseWaterChanged(h,s);advanceField(15);fieldLog(h.name+' · Treated one game water portion.');save();back()
+  }:null])
+  if(!w.filter)rows.push(['Fit local game filter · 1 scrap + 1 cloth · 25 min',build()&&g.scrap>0&&clothIds().length?()=>{
+   if(!build()||s.water!==w||w.filter||!g.scrap||!clothIds().length)return back()
+   g.scrap--;delete g.free.kit.items[clothIds()[0]];recalcKit();advanceField(25);w.filter=true;w.used=0;houseWaterChanged(h,s);fieldLog(h.name+' · Fitted the local game filter.');save();back()
+  }:null])
+  else rows.push(['Service local filter · 1 cloth · 20 min',at()&&houseFilterLeft(s)<houseFilterCap&&clothIds().length?()=>{
+   if(!at()||s.water!==w||houseFilterLeft(s)>=houseFilterCap||!clothIds().length)return back()
+   delete g.free.kit.items[clothIds()[0]];recalcKit();advanceField(20);w.used=0;houseWaterChanged(h,s);fieldLog(h.name+' · Serviced the local game filter.');save();back()
+  }:null])
+ }
+ const cards='<div class="base-summary"><div><small>Untreated</small><strong>'+houseWaterCount(s)+'/4</strong></div><div><small>Filter</small><strong>'+(w?.filter?houseFilterLeft(s)+'/4':'—')+'</strong></div><div><small>Pack clean</small><strong>'+g.water+'</strong></div></div>'
+ if(!w)panelTabs['house-water-shell']=1
+ show('pack','<small>'+h.name+' · Local provisions</small><h2>Rain collector</h2>'+cards+'<details class="base-context"><summary>'+(w?'Next rain · '+(houseWaterCount(s)<houseWaterCap?'1 untreated portion':'Collector full'):'Collector not fitted')+'</summary><p>Fit the collector at your claimed, quiet, closed shelter. It captures one untreated game portion at the existing 18:00 rain, up to four. Each house remains independent if you move camp. Draw a raw bottle for Red Pine or fit an optional local game filter using finite materials. A service restores four fictional filter uses. No real-world water treatment instructions.</p></details>',rows,'',houseWaterLayout)
+}
 function houseMenu(h){
  if(firInside(g.p)!==h)return play()
  const s=firState(h),home=claimed(h),old=firHomes[g.free.safehouse],risk=firRisk(h)
@@ -5534,6 +5575,7 @@ function houseMenu(h){
     houseMenu(h)
    }]])
  }])
+ if(isCountySandbox()&&(home||s.water))buttons.push(['Rain collector · '+(s.water?houseWaterCount(s)+'/4 untreated':'Not fitted'),()=>houseWaterMenu(h)])
  if(h.id===1)buttons.push(['Inspect cellar hatch',!underPressure()&&shelterQuiet()?()=>enterCellar(h):null])
  buttons.push(['Open pack',()=>{panelTabs['pack-shell']=0;resetPackFilter();fieldPack()}],['Journal',fieldNotes]);if(home)buttons.push(['Bedside clock · '+time(),risk?null:()=>alarm(h)])
  show('pack','<small>'+(home?'Safehouse':'Fir Street')+' · '+time()+'</small><h2>'+h.name+'</h2>'+firPlan(h)+'<p>Door '+state('door')+' · Window '+state('window')+'</p><p>Search furniture to store supplies. You can shift the table and dresser. Moving them makes noise.</p>',buttons)
@@ -5855,6 +5897,13 @@ function firModel(h,s,cut){
  }}
  // Existing table and cupboard surface objects remain physical scenery.
  thirdFitted('interior','book_encyclopedia_set_01',tx-.42-22,h.z+(tz+.1)*h.dir,.98,.26,.18,.17,h.dir===1?0:Math.PI)
+ if(isCountySandbox()&&s.water){
+  const x=-3.86,z=-1.56,y=.19
+  B(x,z,y,.36,.59,.80,0x546967,MAT.paintedRust);B(x,z,y+.80,.41,.63,.06,0x2f4038)
+  B(x+.20,z,y+.14,.035,.10,.55,0x233332)
+  const fill=houseWaterCount(s)/houseWaterCap;if(fill>0)B(x+.22,z,y+.14,.025,.075,.55*fill,0x6ea9ad)
+  if(s.water.filter)B(x+.05,z+.20,y+.83,.26,.19,.20,0x7e7361,MAT.paintedRust)
+ }
  if(claimed(h)){
   B(3.12,1.01,.94,1.35,.44,.12,0xc29a61)
   B(3.12,1.01,1.06,1.3,.16,.016,0x65452e)

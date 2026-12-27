@@ -804,3 +804,10 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Exact power-dependent expiry and no resurrection of expired food.
 - [x] Explicit private/shared breakfast choice and real conditional forecast.
 - [x] Compact cabinet controls and visible fitted model; existing generator integration.
+
+
+### 1.13 Independent Shelter
+- [x] Actual per-house rain collector with finite build and four-unit capacity.
+- [x] Finite local filter using real cloth/scrap/time and four uses.
+- [x] Unique untreated pack bottle, clean treatment and service tied to actual house.
+- [x] Local status tabs and physical gauge persist after switching claimed shelter.

@@ -132,6 +132,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 97 | Explicit private/shared cold food policy integrates actual edible items with the existing breakfast chooser and conditional expiry forecast, excluding raw fish | `src/game-core.js` sharedFresh, coldStorageMenu, tableForecast | Native actual meal consumption, no private leakage, exact forecast and mobile offline choice | Original native implementation, 1.12 |
 | 98 | Compact Take/Store/Settings cabinet, power/ownership overview, generator and locker links and actual fitted fridge geometry at Red Pine | `src/game-core.js` coldLayout, coldStorageMenu, mechMenu, dinerProps | Native real ownership link, actual mobile navigation and visual state | Original native implementation with previously credited Quaternius CC0 fridge, 1.12 |
 
+| 99 | Optional independent rain collectors at actual claimed Fir Street houses, finite construction and capped daily untreated portions that remain at each address | `src/game-core.js` houseWaterMenu, houseWaterCount, fieldSlice | Native exact construction, two-house cap and claim switch; actual mobile fitting | Original native implementation, 1.13 |
+| 100 | Local four-use game filter fitted and serviced with actual materials and elapsed time, independent of the Red Pine station | `src/game-core.js` houseFilterLeft, houseWaterMenu | Native finite setup/service cost, actual mobile filter fit and treatment | Original native implementation, 1.13 |
+| 101 | Drawing a portion produces one actual untreated pack item; local treatment consumes exactly one stored portion and filter use for clean pack water, even when visiting a former claim | `src/game-core.js` houseWaterMenu, rawBottles | Native conservation and off-claim access, actual mobile draw and treat | Original native implementation, 1.13 |
+| 102 | Responsive house water Collect/Projects status with real gauge, separate physical address, persistent water/filter state and original collision | `src/game-core.js` houseWaterLayout, firModel, houseWaterChanged | Native exact two-address save, actual mobile interface and offline claim switch | Original native implementation, 1.13 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
