@@ -1,4 +1,4 @@
-# ABSENT 1.31 · Field Wear
+# ABSENT 1.32 · Supply Ledger
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -805,3 +805,7 @@ The four existing infected variants now read as distinct former inhabitants: a w
 ## 1.31 · Field Wear
 
 The county player's clothing now visibly darkens in three actual saved wetness bands (dry, damp, soaked), and worn backpacks and footwear show muted colors and small worn-details based on their real durability. Drying at the existing powered shelter or kitchen changes the apparel appearance as the actual wetness falls. These are discrete state-derived visual details, not additional health penalties or artificial equipment changes. The original skeleton and dry silhouette stay intact. The hero mesh cache retains at most 36 appearance variants, avoiding per-frame regeneration or unbounded growth. Legacy survival retains its original visual rules.
+
+## 1.32 · Supply Ledger
+
+Map and Pack now offer a read-only Supply ledger for actual saved supplies: the shared locker, fresh/cold shelves, searched town cupboards, searched county building fixtures, searched Fir Street furniture, real hidden compartments and opened red bags, the actual sedan trunk and placed bundles/containers. Filter by meals, clean water, dressings, scrap, fuses or individually stored items. Each location lists only its recorded current contents, distance and total matching quantities, excluding your carried pack, unsearched stock and gifts not owned by you. Choose a location to inspect actual stock and mark its storage or building entrance on the compass and local walking route. The marked sedan follows its saved parking location, and an underground bundle has no surface waypoint. The waypoint survives travel and offline saves and can be cleared from Map or Journal. Nothing can be collected remotely; a recorded location is not proof of safety. Legacy survival remains unchanged.

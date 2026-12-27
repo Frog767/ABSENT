@@ -910,3 +910,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual saved wetness bands drive jacket appearance with unchanged silhouette.
 - [x] Real worn backpack and footwear durability drive restrained visual details without changing gear rules.
 - [x] Bounded appearance mesh cache, actual drying and saved offline visuals, legacy unchanged.
+
+### 1.32 Supply Ledger
+- [x] Exact read-only actual known stock and individually stored items across existing storage ownership systems.
+- [x] Resource filters, aggregate matching quantities, nearest recorded locations and scoped details.
+- [x] Actual persistent location waypoint, existing safe local path, moving sedan and explicit clear.
+- [x] Map/Pack integration, no unsearched reveal or remote transfer, legacy unchanged.

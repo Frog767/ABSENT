@@ -216,6 +216,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 162 | Real backpack and footwear condition tiers add restrained original detail and shade reflecting saved durability without changing gear or load rules | `src/game-core.js` gearWearTier, costume | Native actual worn condition; actual WebGL outfit and offline state | Original native implementation, 1.31 |
 | 163 | Hero mesh appearance cache uses discrete saved state keys and bounded 36-variant retention, preventing per-frame generation and unbounded growth; legacy visuals unchanged | `src/game-core.js` person, heroBodyKeys | Native bounded cache stress test and legacy isolation; actual WebGL and offline | Original native implementation, 1.31 |
 
+| 164 | Read-only ledger aggregates exactly recorded actual resources and individually owned items across shared, local, county, house, hidden compartment, sedan and player-placed storage; no unsearched contents revealed | `src/game-core.js` supplyLedgerRows | Native actual multi-source exact counts and non-mutation; actual mobile recorded water | Original native implementation, 1.32 |
+| 165 | Compact filters and location results show actual matching quantities, distance and item/spoilage records, with a separate bounded detail screen | `src/game-core.js` supplyLedgerMatch, supplyLedgerMenu, supplyLocationMenu | Native exact aggregate and item ownership; mobile filter and location UI | Original native implementation, 1.32 |
+| 166 | Actual saved storage/building entrance waypoint with checked short walking route, live sedan parking location and explicit clearing, persists through travel and offline | `src/game-core.js` markSupplyLocation, supplyWaypoint, clearSupplyBearing | Native actual entrance, moving car and persistence; mobile travel and offline waypoint | Original native implementation, 1.32 |
+| 167 | Direct Map and Pack ledger links and real local record scope preserve existing transfers, travel and legacy modes; never remotely create or collect stock | `src/game-core.js` map, county, fieldPack, supplyLedgerMenu | Native no remote transfer and legacy isolation; actual mobile map navigation | Original native implementation, 1.32 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
