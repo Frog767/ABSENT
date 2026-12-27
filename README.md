@@ -1,4 +1,4 @@
-# ABSENT 1.52 · Rain Cover
+# ABSENT 1.53 · Cold Strain
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -889,3 +889,7 @@ County roads now retain a bounded fictional surface moisture value derived from 
 ## 1.52 · Rain Cover
 
 Actual heavy ongoing game rain now masks some outdoor movement sound for infected when both the survivor and the listener are outside. The bounded effect increases with the real current rain, never removes immediate close detection, and does not change direct vision, discrete calls, combat impacts, thrown-stone sounds, generators, searching or existing patrol behavior. Dry conditions and actual roofed rooms/cellars retain the original movement-hearing range. The weather report explains when heavy rain provides partial acoustic cover. This is an optional consequence of the existing county weather simulation, not a guarantee of safety or a new movement rule. Legacy modes retain their original perception.
+
+## 1.53 · Cold Strain
+
+The county sandbox now tracks bounded fictional cold exposure strain from actual ambient game temperature, clothing wetness, wool cap and oilskin condition. Existing quarter-hour weather boundaries and the actual clothing comfort threshold govern the elapsed exposure, including exact partial slots. Cold strain builds slowly outdoors, recovers gradually in warmer conditions or shelter, and recovers faster when resting or using an existing warm drying station; it does not instantly disappear when clothing dries. Severe accumulated exposure can temporarily reduce stamina and movement, combining with existing hunger, thirst and injury limits without changing the other systems. The existing condition/weather readout and time quotes show actual predicted cold strain and stamina cap. The state saves, clears on character succession, and never applies to legacy modes. This is fictional survival-game balancing rather than medical guidance.

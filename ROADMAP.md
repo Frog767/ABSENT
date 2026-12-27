@@ -1019,3 +1019,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Existing county infected movement hearing uses bounded actual current heavy rain masking only when both positions are outdoors.
 - [x] Original direct vision, immediate crouch proximity, discrete noises, dry/roofed hearing, and legacy perception preserved.
 - [x] Existing mobile weather report explains partial outdoor cover from actual current rain and remains consistent after reload.
+
+### 1.53 Cold Strain
+- [x] Persistent bounded fictional cold exposure follows real game weather, actual clothing wetness and protection, exact partial weather intervals.
+- [x] Existing shelter, rest and warm drying recover accumulated strain at finite rates; actual stamina and movement caps combine with other needs.
+- [x] Actual condition and time preview report cold strain and cap, offline state and succession/legacy isolation.

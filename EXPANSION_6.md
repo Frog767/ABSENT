@@ -316,6 +316,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 229 | Dry and roofed movement hearing, direct sight, immediate crouch proximity and original discrete noise events remain unchanged despite rain masking | `src/game-core.js` rainCoveredPoint, infected | Native actual dry and direct sight and indoor guards; actual mobile browser | Original native implementation, 1.52 |
 | 230 | Existing weather report explains actual current heavy-rain acoustic cover without adding HUD clutter, tied to existing clock and reload | `src/game-core.js` nutritionMenu | Native actual conditional hint and legacy; actual mobile weather display/offline | Original native implementation, 1.52 |
 
+
+| 231 | Persistent sandbox cold exposure uses actual game ambient temperature, clothing wetness and protection with exact fixed weather-slot threshold crossing integration | `src/game-core.js` thermalAfter, outdoorWetRate, fieldSlice | Native exact split clock and wool cap impact; actual mobile elapsed cold | Original native implementation, 1.53 |
+| 232 | Accumulated cold strain recovers gradually in shelter, at rest or actual warm drying, with bounded movement/stamina penalties combined with existing need limits | `src/game-core.js` needLimits, thermalAfter | Native exact rates and caps; actual mobile recovery | Original native implementation, 1.53 |
+| 233 | Existing time quote and actual condition/weather readouts display predicted cold strain and stamina limitation, saved independently and cleared at succession, legacy unaffected | `src/game-core.js` timePreview, coldStrainHint, nutritionMenu | Native actual forecast/legacy and saved state; actual mobile offline | Original native implementation, 1.53 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
