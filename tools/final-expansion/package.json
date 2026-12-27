@@ -1,0 +1,1 @@
+{"name":"absent-recovery-dev","version":"1.0.0","private":true,"type":"module","dependencies":{"@noble/hashes":"2.5.1","crc-32":"1.2.2","diff":"10.0.1","draco3d":"1.5.9","esbuild":"0.28.2","jimp":"2.4.0","meyda":"5.6.3","msgpackr":"2.1.6","wavefile":"11.0.0","webgl-lint":"1.11.4"}}

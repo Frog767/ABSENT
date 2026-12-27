@@ -5,6 +5,11 @@
  */
 import { createServer } from 'node:http';
 import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+import {resolve} from 'node:path';
+const snapshotDeps=createRequire(resolve(process.env.ABSENT_FINAL_DEPS||fileURLToPath(new URL('../final-expansion/',import.meta.url)),'package.json'));
+const {pack,unpack}=snapshotDeps('msgpackr');
 import { performance } from 'node:perf_hooks';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { Server,Room } from '@colyseus/core';
@@ -127,6 +132,11 @@ try{
  assert.ok(near(rejoined.state.survivors.get(aid).x,oldX));assert.equal(rejoined.state.survivors.get(aid).seq,3);
  assert.equal((await move(rejoined,{dx:.1,dz:0,seq:4})).ok,true);
  await until(()=>b.state.survivors.get(aid)?.seq===4,'post-reconnect movement sync');
+ const snapshot=state=>Array.from(state.survivors.values(),v=>({label:v.label,x:v.x,z:v.z,hp:v.hp,connected:v.connected,seq:v.seq})).sort((x,y)=>x.label.localeCompare(y.label));
+ const canonical=snapshot(rejoined.state),peer=snapshot(b.state);assert.deepEqual(canonical,peer);
+ const binary=pack(canonical);assert.deepEqual(unpack(binary),canonical);assert(binary.byteLength<Buffer.byteLength(JSON.stringify(canonical)));
+ assert.throws(()=>unpack(binary.subarray(0,binary.length-1)));
+ console.log('Msgpackr actual two-client snapshot:',binary.byteLength,'bytes;',Buffer.byteLength(JSON.stringify(canonical)),'JSON bytes. No new network protocol.');
  await rejoined.leave();rejoined=null;
  await until(()=>b.state.survivors.size===1&&!b.state.survivors.has(aid),'consented player removed');
  console.log('PASS local-only Colyseus: same-room two clients, bidirectional positions, server-authoritative HP/spawn, step/finite/seq/spoof/rate validation, disconnected reservation, manual reconnect identity+movement sequence, post-reconnect movement, leave removal');

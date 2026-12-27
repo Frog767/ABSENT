@@ -1,0 +1,27 @@
+{
+  "format": "original periodic filtered noise; no music or sourced recording",
+  "rate": 16000,
+  "duration": 6,
+  "boundary": 0.015716552734375,
+  "meanStep": 0.009747564445556562,
+  "stats": {
+    "frames": 187,
+    "rms": 0.01081843625686714,
+    "centroidBins": 94.51681108568434,
+    "zeroCrossings": 118.0427807486631
+  },
+  "existing": {
+    "craft-select": {
+      "frames": 10,
+      "rms": 0.03437083459704669,
+      "centroidBins": 39.478854990668694,
+      "zeroCrossings": 32.2
+    },
+    "radio-static": {
+      "frames": 24,
+      "rms": 0.08419930583334713,
+      "centroidBins": 66.49206713818941,
+      "zeroCrossings": 32.5
+    }
+  }
+}

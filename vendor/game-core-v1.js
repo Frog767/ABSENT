@@ -807,7 +807,7 @@ function backupMenu(){
  const stillHere=()=>mode==='pack'&&actions[0]===token
  ;(async()=>{
   await backupQueue
-  const rows=[['Back',menu]],lines=[]
+  const rows=[['Back',menu],['Portable recovery file',portableRecoveryMenu]],lines=[]
   for(const [key,name] of [[wildSlot,'Survival'],[slot,'Story']]){
    try{
     let primary=null
@@ -825,6 +825,31 @@ function backupMenu(){
   }
   if(stillHere())show('pack','<small>Local recovery</small><h2>Save backups</h2><p>'+lines.join('<br>')+'</p><p>Backups remain on this browser or installed app. They are not cloud saves; clearing all site data may erase both copies.'+(backupFailure?' The latest backup could not be written.':'')+'</p>',rows)
  })()
+}
+let recoveryScript=null
+function ensureRecovery(){
+ if(typeof ABSENTRecovery==='object')return Promise.resolve(ABSENTRecovery)
+ if(!recoveryScript)recoveryScript=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='vendor/recovery-v1.js';script.onload=()=>resolve(ABSENTRecovery);script.onerror=()=>{recoveryScript=null;script.remove();reject(Error('Recovery tools unavailable'))};document.head.appendChild(script)})
+ return recoveryScript
+}
+async function finalCheckpointRecorded(key){
+ if(validBackup(localStorage.getItem(key),key)?.dead)return true
+ if(backupEnabled()){try{await backupQueue;const r=await ABSENTLib.backupRead(key);return !!validBackup(r?.current,key)?.dead}catch{}}
+ return false
+}
+function portableRecoveryMenu(){
+ const rows=[['Back to backups',backupMenu]]
+ for(const [key,kind] of [[wildSlot,'survival'],[slot,'story']]){
+  let payload=null;try{payload=localStorage.getItem(key)}catch{}
+  if(validBackup(payload,key))rows.push(['Export '+kind+' checkpoint',()=>exportRecovery(kind,payload)])
+ }
+ show('pack','<small>Local recovery</small><h2>Portable recovery file</h2><p>Save a private copy to your device. Checksums detect accidental corruption, not authenticity. A file cannot overwrite an intact checkpoint or restore a recorded final loss.</p><label for="recoveryFile">Choose a recovery file (JSON)</label><input type="file" id="recoveryFile" accept=".json,application/json" style="display:block;max-width:100%"><p id="recoveryStatus" role="status"></p>',rows)
+ const file=$('recoveryFile')
+ if(file)file.onchange=async()=>{const source=file.files?.[0];if(!source)return;const status=$('recoveryStatus');try{if(source.size>8000000)throw Error('Recovery file too large');const lib=await ensureRecovery(),record=await lib.verifyEnvelope(await source.text());if($('recoveryFile')!==file)return;const key=record.mode==='survival'?wildSlot:slot,checkpoint=validBackup(record.payload,key);if(!checkpoint||checkpoint.dead)throw Error('Missing, invalid or final-loss checkpoint');if(await finalCheckpointRecorded(key))throw Error('A final loss is recorded for this mode.');if($('recoveryFile')!==file)return;if(validBackup(localStorage.getItem(key),key))throw Error('An intact checkpoint already exists. No overwrite permitted.');show('pack','<small>Local recovery</small><h2>Restore '+safe(record.mode)+'?</h2><p>'+safe(checkpoint.name)+' · Checksum verified. Only the missing checkpoint will be written.</p>',[['Cancel',portableRecoveryMenu],['Restore checked file',async()=>{try{if(await finalCheckpointRecorded(key))throw Error('A final loss is recorded.');if(validBackup(localStorage.getItem(key),key))throw Error('An intact checkpoint now exists.');localStorage.setItem(key,record.payload);queueBackup(key,record.payload,null);menu();notice('Portable checkpoint restored')}catch{portableRecoveryMenu();$('recoveryStatus').textContent='Could not restore. Existing saves remain unchanged.'}}]])}catch(e){if($('recoveryFile')===file)status.textContent=e?.message||'Cannot read recovery file.'}}
+}
+async function exportRecovery(kind,payload){
+ const status=$('recoveryStatus')
+ try{const lib=await ensureRecovery(),raw=await lib.createEnvelope(kind,payload);if($('recoveryStatus')!==status)return;const url=URL.createObjectURL(new Blob([raw],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='absent-'+kind+'-checkpoint.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);status.textContent='Checkpoint prepared for download.'}catch(e){if($('recoveryStatus')===status)status.textContent=e?.message||'Export unavailable.'}
 }
 let toastTween=null,toastVisual={opacity:1}
 function notice(s){msg=s;until=clock+3.6;toastVisual={opacity:1};toastTween=ABSENTLib.toastFade(toastVisual,(clock+3)*1000)}
@@ -902,14 +927,16 @@ function fx(kind,f){
   }
  }
 }
-function audio(){try{if(!ac){ac=new AudioContext();let n=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;let source=ac.createBufferSource(),filter=ac.createBiquadFilter();filter.frequency.value=900;wind=ac.createGain();wind.gain.value=.04;textureNoise=n;source.buffer=n;source.loop=true;source.connect(filter).connect(wind).connect(ac.destination);source.start()}if(sound)ac.resume();else{ac.suspend();for(const clip of uiClips.values())clip.pause();if(porchRain)porchRain.pause()}}catch{}}
+function audio(){try{if(!ac){ac=new AudioContext();let n=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;let source=ac.createBufferSource(),filter=ac.createBiquadFilter();filter.frequency.value=900;wind=ac.createGain();wind.gain.value=.04;textureNoise=n;source.buffer=n;source.loop=true;source.connect(filter).connect(wind).connect(ac.destination);source.start()}if(sound)ac.resume();else{ac.suspend();for(const clip of uiClips.values())clip.pause();if(porchRain)porchRain.pause();if(annexDraft)annexDraft.pause()}}catch{}}
 const uiClips=new Map()
 function uiClip(name,extension='wav'){
  if(!sound||typeof Audio!=='function')return
  try{let clip=uiClips.get(name);if(!clip){clip=new Audio('vendor/'+name+'.'+extension);clip.volume=.24;uiClips.set(name,clip)}clip.currentTime=0;clip.play().catch(()=>{})}catch{}
 }
-let porchRain=null,rainNext=0
+let porchRain=null,rainNext=0,annexDraft=null,draftNext=0
+function updateAnnexAmbience(){if(typeof Audio!=='function')return;const open=sound&&mode==='play'&&!!g?.free?.cellarSession?.annex;if(!open){if(annexDraft&&!annexDraft.paused)annexDraft.pause();return}if(clock<draftNext)return;draftNext=clock+.4;try{if(!annexDraft){annexDraft=new Audio('vendor/annex-draft-loop.wav');annexDraft.loop=true;annexDraft.volume=.12}if(annexDraft.paused&&!annexDraft._pending){annexDraft._pending=true;annexDraft.play().then(()=>{if(!sound||mode!=='play'||!g?.free?.cellarSession?.annex)annexDraft.pause()}).catch(()=>{draftNext=clock+1}).finally(()=>{annexDraft._pending=false})}}catch{}}
 function updateRainAudio(){
+ updateAnnexAmbience()
  if(typeof Audio!=='function')return
  const level=sound&&mode==='play'&&g?.free&&!g.free.cellarSession?Math.max(0,seasonalRain(g.free.minutes)-.36):0
  if(!level){if(porchRain&&!porchRain.paused)porchRain.pause();return}
@@ -1001,6 +1028,7 @@ function loadVoices(){voices=(synth?.getVoices()||[]).filter(v=>/^en/i.test(v.la
 if(synth){loadVoices();synth.onvoiceschanged=loadVoices}
 function silence(){
  if(porchRain&&!porchRain.paused)porchRain.pause()
+ if(annexDraft&&!annexDraft.paused)annexDraft.pause()
  for(const track of audible)track.volume.disconnect()
  audible.clear()
  session++
@@ -1094,7 +1122,7 @@ function ensureNotebook(back){
  show('journal','<small>Field notebook</small><h2>Local field notes</h2><p id="nbLoading">Opening local notebook…</p>',[['Back',fieldNotes]])
  return false
 }
-function show(m,html,buttons=[],after=''){closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.48 · MAP ROOM<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.49 · FIELD RESILIENCE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2331,7 +2359,7 @@ if(home){
  if(followDistance>0&&offset>followDistance)offset=followDistance+(offset-followDistance)*(1-Math.exp(-dt*8))
  followDistance=offset
 }
-stream();gl.uniform4f(loc('eye'),co,si,eyeY,offset);gl.uniform1f(loc('phase'),clock)
+stream();gl.uniform1f(loc('wet'),0);gl.uniform4f(loc('sightline'),0,0,1,0);gl.uniform4f(loc('eye'),co,si,eyeY,offset);gl.uniform1f(loc('phase'),clock)
 gl.uniform4f(cam,cx,cz,2*scale/cw,2*scale/ch);gl.uniform2f(tilt,ca,sa);gl.uniform2f(loc('pixels'),W.width,W.height);gl.uniform2f(loc('hero'),...(g?g.p:[99,99]))
 for(let j=0;j<4;j++){
  const f=g?.foes?.[j]

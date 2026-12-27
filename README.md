@@ -431,3 +431,11 @@ New optional Red Pine community objectives record actual accomplishments such as
 The county map has optional local pinch/drag and reset, with normal route buttons and the existing movement controls unchanged. Known-contact diagrams are derived from the existing community relationships, not generated NPCs. Annex labels use the actual walkable region cells and appear only after their placement cell is explored.
 
 Red Pine's Resource history shows up to 14 actual 08:00 locker snapshots after scheduled community work, with no invented past values or free supplies. The Map Room has an independent optional Spanish interface pilot (not a translation of the story or the entire game). The original English default remains. Developer-only uPlot uses the existing seven-day fixture data on a local server, and is not cached or loaded by the game.
+
+## 0.49 · Field Resilience
+
+Portable local recovery files detect accidental corruption using CRC-32 and SHA-256 (including a local fallback) and restore only a missing or unreadable checkpoint. Existing intact saves and recorded final losses are protected. Files stay on the player's device; no cloud account or new multiplayer service. Checksums do not prove authenticity.
+
+The maintenance annex adds a six-second original seamless filtered-noise draft, audible only in the annex during play and paused by menus/mute. The game now explicitly initializes the reflection and sightline shader inputs before rendering, fixing the two missing-uniform diagnostics found by real WebGL Lint playtesting.
+
+Developer-only tools review all 20 actual atlas tiles, verify alternative compression for the original Annex route geometry (not a runtime replacement), compare native save migrations with exact patch replay, check file hashes with a forced offline SHA-256 fallback, chart original sound characteristics and serialize an actual two-client loopback snapshot. The main game still uses its original geometry, single-player rules and existing storage.

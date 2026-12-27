@@ -1,0 +1,208 @@
+{
+  "atlas": {
+    "source": "vendor/poly-surfaces-v1.png",
+    "thumbSize": 32,
+    "count": 20,
+    "hashes": [
+      {
+        "tag": 5,
+        "name": "asphalt_02",
+        "sourceCell": [
+          0,
+          0
+        ],
+        "hash": "b9c4660e726ec4cf77037fef6791cb5d27db785ad6fb1b6bfb3ebcae25c4faba"
+      },
+      {
+        "tag": 6,
+        "name": "concrete_pavement_02",
+        "sourceCell": [
+          48,
+          0
+        ],
+        "hash": "d099f5d851e30ca4a20e6323c76153daf839ece5998acbdda7239858318e5fc5"
+      },
+      {
+        "tag": 7,
+        "name": "concrete_moss",
+        "sourceCell": [
+          96,
+          0
+        ],
+        "hash": "eb7444b39e68e8e877fd48cbfd2e723dfb505abfbc5332f2e4107e09fbd13122"
+      },
+      {
+        "tag": 8,
+        "name": "road_damaged",
+        "sourceCell": [
+          144,
+          0
+        ],
+        "hash": "c235b32870417beadaf7237c88e774b0ed23e784da9e5535518b18b4ec551091"
+      },
+      {
+        "tag": 9,
+        "name": "gravel_road",
+        "sourceCell": [
+          0,
+          48
+        ],
+        "hash": "a42ef7f7a620b4ec86e72b009760e8c63d7b34f9c5de08a34157ab747a347ccc"
+      },
+      {
+        "tag": 10,
+        "name": "forest_floor",
+        "sourceCell": [
+          48,
+          48
+        ],
+        "hash": "b91d030ee5fa56f5f86f0dbde0535c7a38f0935458807054db3f87737b8c0875"
+      },
+      {
+        "tag": 11,
+        "name": "forest_leaves_04",
+        "sourceCell": [
+          96,
+          48
+        ],
+        "hash": "a42ab85128af854d49ff9778233c81f529eab9ff0e733a2e0732629a710c3b7e"
+      },
+      {
+        "tag": 12,
+        "name": "brown_mud_leaves_01",
+        "sourceCell": [
+          144,
+          48
+        ],
+        "hash": "597560d3e90a641f3250c99320dab2543b8250b90e5edec972f2d8eb978f9b31"
+      },
+      {
+        "tag": 13,
+        "name": "farm_soil",
+        "sourceCell": [
+          0,
+          96
+        ],
+        "hash": "3cdb5a0c3bd567368f533d6cf5e7c34b1b048e424d957a041e2c495bac6e4e0d"
+      },
+      {
+        "tag": 14,
+        "name": "grass_path_2",
+        "sourceCell": [
+          48,
+          96
+        ],
+        "hash": "718a9121585f41d0028ce32ed5972e03225c0c4b8918da642cb5789b7f12fcf5"
+      },
+      {
+        "tag": 15,
+        "name": "burned_ground_01",
+        "sourceCell": [
+          96,
+          96
+        ],
+        "hash": "b2e265f2402b880d766a49869ead8a68a9f975951b8612cf2aaf9856cd45b33e"
+      },
+      {
+        "tag": 16,
+        "name": "damaged_plaster",
+        "sourceCell": [
+          144,
+          96
+        ],
+        "hash": "8a85d0ea4cc9a64a74742692a9c3043db30810163e6dd0197e99e2b119f81ad1"
+      },
+      {
+        "tag": 17,
+        "name": "distressed_painted_planks",
+        "sourceCell": [
+          0,
+          144
+        ],
+        "hash": "f4faefafb8483a8dee0012538003a9a49e79ff12fcb39d21038ce5424c3f99bd"
+      },
+      {
+        "tag": 18,
+        "name": "rusty_corrugated_iron",
+        "sourceCell": [
+          48,
+          144
+        ],
+        "hash": "6c125e7577bbafa5cc19eeb2bbfe9db95f03d5e8366bdb7e5234d40f509b71fc"
+      },
+      {
+        "tag": 19,
+        "name": "metal_grate_rusty",
+        "sourceCell": [
+          96,
+          144
+        ],
+        "hash": "8b956d32d5b9050d8fa1f482de83e63f14d49e7f182fd5a55dd36464a7575164"
+      },
+      {
+        "tag": 20,
+        "name": "green_metal_rust",
+        "sourceCell": [
+          144,
+          144
+        ],
+        "hash": "81431d3ff168bf945fe23b6cb902190e67deddc3ff44c1c047167289a7eb4810"
+      },
+      {
+        "tag": 21,
+        "name": "grey_roof_tiles",
+        "sourceCell": [
+          0,
+          192
+        ],
+        "hash": "875f7587dfa1712a3945e3957ed850306e3b51c9ef7a423a3fbc62d38e70aacc"
+      },
+      {
+        "tag": 22,
+        "name": "anti_skid_tiles",
+        "sourceCell": [
+          48,
+          192
+        ],
+        "hash": "2e7c4799f9f8a0a0a7c02761bc96669433e4c2c2823a0b712dd2e90272070efc"
+      },
+      {
+        "tag": 23,
+        "name": "dirty_carpet",
+        "sourceCell": [
+          96,
+          192
+        ],
+        "hash": "7f506d486e871d8c797d725e59c1269167ed5215a94c53c5a23f730abb45be66"
+      },
+      {
+        "tag": 24,
+        "name": "denim_fabric",
+        "sourceCell": [
+          144,
+          192
+        ],
+        "hash": "683236021fdd3e0ccd51b1864a34153d63a8602559c5ca37114f9b86f418f189"
+      }
+    ]
+  },
+  "draco": {
+    "asset": "original Annex service line mesh, positions/triangles only; face colours preserved in original runtime asset, not replaced",
+    "vertices": 96,
+    "faces": 94,
+    "rawBytes": 2280,
+    "encodedBytes": 775,
+    "maxError": 0.00005125999450683594
+  },
+  "integrity": {
+    "method": "native and forced Noble fallback, exact SHA-256 of actual release files; deliberate corruption rejected",
+    "files": {
+      "index.html": "65ea9bbeb309f1da46af90820e0ce9b3b9c38d912c34897b469f34c107654346",
+      "sw.js": "bcc5be3da9a11b77a63ae3b1657fd1d924e8362cc31efdb12002e9b4b07d2a32",
+      "vendor/game-core-v1.js": "5b46a990d9fea26e259a3c4183ee802a848a09aff7808a6986a91c72a4adc6f6",
+      "vendor/recovery-v1.js": "2e7fcfa6bab1f10877fbb199d3ac02eec335bbed764745280e1340425a239ea3",
+      "vendor/annex-draft-loop.wav": "f0817e6f5e37fc1233d58de175d028b75d447039995d722b3b054f75bb21954c",
+      "vendor/poly-surfaces-v1.png": "460b36aa033bdd674c2499484738fe99c4b0ca75f2fca2ee74d201001bbab342"
+    }
+  }
+}

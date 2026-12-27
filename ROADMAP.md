@@ -469,3 +469,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - Spoiler-safe annex labels and confirmed-contact graph; optional county map pinch, zoom reset and drag.
 - Bounded real morning locker history and partial opt-in Spanish Map Room UI.
 - Local developer balance charts consume actual test observations, not simulated telemetry.
+
+### 0.49 Field Resilience
+- Local portable recovery: checksums, mode validation, explicit restore and no overwrite/final-loss bypass.
+- Original nonmusical Annex ambience, developer spectral analysis and shader initialization fix.
+- Offline asset/migration/snapshot tooling: native geometry and save behavior retained; future performance review should measure in real devices.
