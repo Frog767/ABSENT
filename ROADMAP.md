@@ -1438,3 +1438,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.46 Underfoot
 - [x] Actual outdoor natural-ground moisture and gradual verge affect infected movement hearing without changing roads, glass or sheltered behavior.
+
+### 2.47 Field Plan
+- [x] Actual state-aware optional early-game plan, local navigation and persistent journal access.

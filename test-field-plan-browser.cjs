@@ -1,0 +1,32 @@
+const dep=n=>require(require.resolve(n,{paths:[process.env.ABSENT_BROWSER_DEPS||__dirname]}))
+const chromium=dep('@sparticuz/chromium').default,{chromium:pw}=dep('playwright-core')
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),root=path.resolve(process.argv[2]||__dirname)
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2','.webmanifest':'application/manifest+json'}
+const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req.url,'http://localhost').pathname.replace(/^\/ABSENT\//,'')||'index.html');if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)})
+;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
+ b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
+ const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message))
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=async n=>{const opts={name:n,exact:typeof n==='string'},button=p.getByRole('button',opts);if(!await button.count()){const hidden=p.getByRole('button',{...opts,includeHidden:true});if(await hidden.count()){const i=await hidden.first().evaluate(e=>e.closest('[data-tab-panel]')?.dataset.tabPanel);if(i!=null)await p.locator('[data-tab="'+i+'"]').tap({timeout:45000})}}await button.tap({timeout:45000})}
+ await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New county sandbox');await tap('Move in')
+ // A real new sandbox, with no fixture state writes at all. All changes
+ // below happen through the same touch actions available to the player.
+ const state=()=>p.evaluate(()=>({minute:g.free.minutes,food:g.food,water:g.water,hunger:g.hunger,thirst:g.thirst,stock:g.free.stock[0]||null,position:g.p.slice(),world:g.free.worldSeed,rest:g.free.homeSleepLog?.diner||null}))
+ const initial=await state();assert.equal(initial.stock,null);assert.equal(initial.food,1);assert.equal(initial.water,1)
+ await tap('Pack');await tap('First day plan');await p.getByText('Check the diner pantry',{exact:true}).waitFor();await p.getByText('Not checked',{exact:true}).waitFor()
+ const atPlan=await state();assert.equal(atPlan.stock,null);assert.equal(atPlan.food,initial.food);assert.equal(atPlan.water,initial.water)
+ await p.screenshot({path:'/tmp/absent-247-plan-portrait.png'})
+ await tap('Open local diner');await tap('Search pantry');await tap('Take tinned meal · 3');await tap('Take clean water · 2')
+ const loot=await state();assert.equal(loot.food,2);assert.equal(loot.water,2);assert.deepEqual(loot.stock,{food:2,water:1})
+ await tap('Back to diner');await tap('Open pack');await tap('First day plan');await p.getByText('Choose a short outing',{exact:true}).waitFor();await p.getByText('2 meals · 1 bottles recorded',{exact:true}).waitFor()
+ const planTime=await state();await p.setViewportSize({width:844,height:390})
+ const rects=await p.locator('.field-report-actions button').evaluateAll(bs=>bs.map(b=>{const r=b.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,height:r.height}}))
+ assert.ok(rects.length===4&&rects.every(r=>r.left>=0&&r.right<=845&&r.top>=0&&r.bottom<=391&&r.height>=44),JSON.stringify(rects))
+ await p.screenshot({path:'/tmp/absent-247-plan-landscape.png'})
+ await tap('Open local diner');const beforeNap=await state();await tap('Set alarm');await tap(/^Short nap/);await tap(/^Sleep until/)
+ const rested=await state();assert.equal(Math.round(rested.minute-beforeNap.minute),60);assert.ok(rested.hunger>0&&rested.thirst>0&&rested.rest)
+ await tap('Open pack');await tap('Drink');const drank=await state();assert.equal(drank.water,1);assert.ok(drank.thirst<rested.thirst);await tap('Eat');const ate=await state();assert.equal(ate.food,1);assert.ok(ate.hunger<rested.hunger)
+ await tap('Journal');await tap('Field plan');await p.getByText('Take local provisions',{exact:true}).waitFor();const final=await state();assert.equal(final.minute,ate.minute);assert.deepEqual(final.stock,loot.stock)
+ await tap('Back to journal');await tap('Back');await tap('Save and exit');await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:60000});await ctx.setOffline(true);await p.reload({waitUntil:'domcontentloaded',timeout:60000});await tap(/Continue sandbox/);await tap('Pack');await tap('First day plan');await p.getByText('Take local provisions',{exact:true}).waitFor()
+ const resumed=await state();assert.equal(resumed.world,initial.world);assert.equal(resumed.food,final.food);assert.equal(resumed.water,final.water);assert.deepEqual(resumed.stock,final.stock);assert.ok(Math.abs(resumed.minute-final.minute)<1);assert.deepEqual(errors,[])
+ console.log('Actual fresh mobile sandbox journey: optional state-aware plan, finite pantry take, sixty-minute rest, actual consumption, journal, save and offline reload passed.',{initial,loot,rested,ate,resumed})
+ }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1})

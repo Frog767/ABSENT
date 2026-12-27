@@ -668,3 +668,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 460 | Actual weather exposure, wind, wetness and footing declarations consolidated in survival module with retained AST and source-map proof | `src/survival-clock.js`, `tools/toolchain/exposure-extraction-proof.json` | Native and actual mobile exposure/footing parity | Original native architecture, 2.45 |
 
 | 461 | Actual dry/wet natural-ground footstep hearing uses existing gradual road/verge profile, rain and wall masks, and a real local field-report cue | `src/survival-clock.js`, `src/infected-ai.js` | Actual infected hearing with live surface fixtures | Original native implementation, 2.46 |
+
+| 462 | Actual optional current-state first-day plan gives one relevant priority, real local facts and guarded local navigation | `src/game-core.js` | Fresh mobile journey via actual UI and read-only legacy parity | Original native implementation, 2.47 |

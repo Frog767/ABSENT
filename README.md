@@ -1,4 +1,4 @@
-# ABSENT 2.46 · Underfoot
+# ABSENT 2.47 · Field Plan
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1326,3 +1326,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.46 · Underfoot
 
 - Real county natural-ground movement now carries slightly quieter footfalls when dry and slightly louder footfalls on saturated terrain, using the same original gradual verge profile as actual footing. Visible glass still uses its own cue, road/covered/legacy hearing and the existing close-detection floor remain unchanged, and heavy rain can still mask outdoor noise. The field report explains the actual local surface cue.
+
+## 2.47 · Field Plan
+
+- Optional first-day guidance in the early pack and ongoing journal reads the actual local position, threat state, carried provisions, known pantry and needs to suggest one practical next action. No forced tutorial, time cost, invented stock or remote interaction. Local diner/house actions are rechecked and route into their existing menus.
