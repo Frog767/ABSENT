@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1930-1'
+const ABSENT_BUILD_ID='1940-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1630,7 +1630,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.93 · LIGHT THROUGH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.94 · LOW VISIBILITY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -5200,18 +5200,19 @@ function fatigueRecovery(){
 // In-game quarter-hour conditions for a proposed exposed journey. These
  // use the same deterministic clock and wetting thresholds as actual travel.
 function routeWeatherWindow(start,duration){
- const end=start+Math.max(0,duration);let wetMinutes=0,heavyMinutes=0
+ const end=start+Math.max(0,duration);let wetMinutes=0,heavyMinutes=0,lowVisibilityMinutes=0
  for(let t=start;t<end;){
   const slot=Math.floor(t/15),cut=Math.min(end,(slot+1)*15),mid=slot*15+7.5,dt=cut-t
   if(rainfall(mid)>.47)wetMinutes+=dt
   if(rainMaskAt(mid)>.3)heavyMinutes+=dt
+  if(isCountySandbox()&&outdoorVisibilityAt(mid)<.82)lowVisibilityMinutes+=dt
   t=cut
  }
- return {wetMinutes,heavyMinutes}
+ return {wetMinutes,heavyMinutes,lowVisibilityMinutes}
 }
 function routeWeatherLine(start,duration){
  const w=routeWeatherWindow(start,duration)
- return '<br>Outdoor route · '+Math.round(w.wetMinutes)+' min wetting rain · '+Math.round(w.heavyMinutes)+' min heavier rain'
+ return '<br>Outdoor route · '+Math.round(w.wetMinutes)+' min wetting rain · '+Math.round(w.heavyMinutes)+' min heavier rain · '+Math.round(w.lowVisibilityMinutes)+' min lower visibility'
 }
 function weatherWindowRows(b=g.free){
  const cap=worn('Head')?.type==='hat',oilskin=!!worn('Torso')?.left
@@ -5222,7 +5223,7 @@ function weatherWindowRows(b=g.free){
 }
 function weatherOutlookMenu(){
  if(!isCountySandbox())return nutritionMenu()
- const rows=weatherWindowRows(),body=rows.map(r=>'<p><strong>'+r.delta+' min · '+clockLabel(r.end)+'</strong><br>Wetting rain '+Math.round(r.wetMinutes)+' min · heavier rain '+Math.round(r.heavyMinutes)+' min<br>Outside · clothes '+Math.round(r.wet)+'% wet · cold strain '+Math.round(r.cold)+'%<br>Sheltered · clothes '+Math.round(r.insideWet)+'% wet · cold strain '+Math.round(r.insideCold)+'%</p>').join('')
+ const rows=weatherWindowRows(),body=rows.map(r=>'<p><strong>'+r.delta+' min · '+clockLabel(r.end)+'</strong><br>Wetting rain '+Math.round(r.wetMinutes)+' min · heavier rain '+Math.round(r.heavyMinutes)+' min<br>Lower outdoor visibility '+Math.round(r.lowVisibilityMinutes)+' min<br>Outside · clothes '+Math.round(r.wet)+'% wet · cold strain '+Math.round(r.cold)+'%<br>Sheltered · clothes '+Math.round(r.insideWet)+'% wet · cold strain '+Math.round(r.insideCold)+'%</p>').join('')
  show('pack','<small>Blackwater · Next three hours</small><h2>Weather window</h2><p>Current layers: '+(worn('Head')?.type==='hat'?'Wool cap':'No wool cap')+' · '+(worn('Torso')?.left?'Working oilskin':'No working oilskin')+'.</p>'+body+'<p>Fictional in-game conditions at existing quarter-hour intervals. Outdoor estimates assume continuous exposure; sheltered estimates assume normal shelter without extra heat. No time or supplies move when reading this. Actual future movement and changed clothing affect conditions.</p>',[['Back to weather',nutritionMenu],['Resume',play]])
 }
 function timePreview(delta,resting=false,exposedRoute=false,effort=1,roadSheltered=false,restRate=1,dryRate=.45){
@@ -5699,7 +5700,7 @@ function infected(f,dt){
  if(f.wait)return
  let d=dist(f.p,g.p),dx=g.p[0]-f.p[0],dz=g.p[1]-f.p[1]
  let front=-(dx*Math.sin(f.angle)+dz*Math.cos(f.angle))>d*(f.alert?-.08:.32)
- let sees=d<infectedSightRange()&&(front||d<1.5)&&sight(f.p,g.p)
+ let sees=d<infectedSightRange(f)&&(front||d<1.5)&&sight(f.p,g.p)
  let hears=walking&&d<movementHearingRange(f)
  const sound=f.sound||(!sees&&!hears&&investigatePorch(f))
  f.sound=null
@@ -8319,9 +8320,19 @@ function flashlightStep(b,minutes){
  o.charge=Math.max(0,flashlightCharge(o)-minutes)
  if(o.charge<=1e-7){o.charge=0;delete b.flashlightOn;fieldLog('The field flashlight battery ran out.')}
 }
-function infectedSightRange(){
+// Same weather and dusk as the actual county sky. Only outdoor visual
+// detection changes; hearing, collision, calls and immediate contact remain.
+function outdoorVisibilityAt(minutes,lit=false){
+ if(!Number.isFinite(minutes))return 1
+ const dusk=fieldDusk(minutes),storm=rainMaskAt(minutes)
+ return (lit?1:1-.28*dusk)*(1-.20*storm)
+}
+function infectedSightRange(f){
  const base=g.quiet?5.3:12.8
- return isCountySandbox()&&activeFlashlight()&&(g.night||g.free.cellarSession)?(g.quiet?8.4:15.2):base
+ const lamp=isCountySandbox()&&activeFlashlight()&&(g.night||g.free.cellarSession)
+ const range=lamp?(g.quiet?8.4:15.2):base
+ if(!isCountySandbox()||!f?.p||g.free.cellarSession||rainCoveredPoint(g.p)||rainCoveredPoint(f.p))return range
+ return Math.max(1.5,range*outdoorVisibilityAt(g.free.minutes,!!lamp))
 }
 let flashlightBeamCache=null
 function flashlightRayRange(angle,origin=g.p){

@@ -1224,3 +1224,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual roofed interior daylight shade with real roof/weather/day gating.
 - [x] Actual independent front door and side hatch directional daylight.
 - [x] Original actual window-location diffuse daylight with shutter/weather/night distinction.
+
+### 1.94 Low Visibility
+- [x] Actual gradual outdoor dusk visibility affects infected detection without changing interior or legacy ranges.
+- [x] Actual heavy rain attenuates outdoor visual detection independently of hearing and obstruction.
+- [x] Actual lower-visibility duration in weather outlook and exposed route preview.

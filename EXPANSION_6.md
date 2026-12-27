@@ -497,6 +497,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 352 | Actual open/broken front door and independent side hatch produce directional local daylight through their real opening locations, closing removes that contribution | `src/game-core.js` refugeDay shader, countyDoorState, countyHatchState | Native true independent state and actual mobile visual transition | Original native implementation, 1.93 |
 | 353 | Real existing regional window positions transmit restrained diffuse daylight with lower shuttered-facade transmission and actual weather/night gating, independent of working lamps and stoves | `src/game-core.js` refugeDay shader, countyRefugeLightInfo | Native exact variant inputs and actual mobile visual shader | Original native implementation, 1.93 |
 
+| 354 | Actual infected outdoor visual range gradually follows the existing dusk clock, retaining lit flashlight exposure and unchanged interior/legacy detection | `src/game-core.js` outdoorVisibilityAt, infectedSightRange, infected | Native exact bounds and actual mobile infected AI | Original native implementation, 1.94 |
+| 355 | Actual heavy rain independently attenuates distant outdoor visual detection, while geometry, near contact, calls and hearing retain their existing rules | `src/game-core.js` outdoorVisibilityAt, infectedSightRange | Native deterministic weather/detection and mobile AI | Original native implementation, 1.94 |
+| 356 | Actual weather outlook and real exposed route preview display predicted lower-visibility minutes from the same simulation clock; no resources or time advance | `src/game-core.js` routeWeatherWindow, routeWeatherLine, weatherOutlookMenu | Native precise interval and mobile forecast | Original native implementation, 1.94 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

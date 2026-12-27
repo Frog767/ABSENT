@@ -1,4 +1,4 @@
-# ABSENT 1.93 · Light Through
+# ABSENT 1.94 · Low Visibility
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1077,3 +1077,8 @@ The existing three specialist residents now have independent selectable work pri
 - Roofed regional interiors now receive genuine restrained interior daylight shade, based on the actual roof, dusk and weather rather than the same outdoor lighting everywhere.
 - The actual open or broken front door and actual side hatch independently cast directional soft daylight into the room; closing the opening removes its light.
 - Existing regional window panels provide localized diffuse light, with reduced transmission at their shuttered utility/freight facades. Actual rain and night reduce the effect; lamps/stoves still work independently.
+
+## 1.94 · Low Visibility
+- Actual infected outdoor visual detection fades gradually with the existing dusk/light cycle; a lit field flashlight still exposes the carrier. Interior and legacy ranges stay unchanged.
+- Heavy outdoor rain independently reduces distant visual detection while existing near contact, hearing and obstruction rules remain.
+- Weather window and exposed route previews report actual lower-visibility minutes derived from the same sky and rain clock. These estimates do not move time or reveal enemies.
