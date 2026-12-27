@@ -1,0 +1,50 @@
+{
+  "plastic_crate_01": {
+    "source": "https://polyhaven.com/a/plastic_crate_01",
+    "authors": {
+      "PierreB3D": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_crate_01/plastic_crate_01_1k.gltf",
+      "md5": "af44f97630da80a640c5e6d70e72c56b",
+      "size": 2793
+    },
+    "files": {
+      "textures/plastic_crate_01_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_crate_01/plastic_crate_01_diff_1k.jpg",
+        "md5": "0250b2750da634e95ef44b6ffb11681e",
+        "size": 518288
+      },
+      "plastic_crate_01.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/plastic_crate_01/plastic_crate_01.bin",
+        "md5": "68c6e126a29ad4b72c21aa85f89a48c1",
+        "size": 789920
+      }
+    }
+  },
+  "cardboard_box_01": {
+    "source": "https://polyhaven.com/a/cardboard_box_01",
+    "authors": {
+      "Rahul Chaudhary": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "size": 2903,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/cardboard_box_01/cardboard_box_01_1k.gltf",
+      "md5": "84572b118cc3640acdd9e978869bb3ee"
+    },
+    "files": {
+      "cardboard_box_01.bin": {
+        "size": 381936,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/cardboard_box_01/cardboard_box_01.bin",
+        "md5": "64bea3a77434981017b8a06da4ccb0df"
+      },
+      "textures/cardboard_box_01_diff_1k.jpg": {
+        "size": 567741,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/cardboard_box_01/cardboard_box_01_diff_1k.jpg",
+        "md5": "a306e586325d1759ba3225d2b6ad5121"
+      }
+    }
+  }
+}

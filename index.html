@@ -165,6 +165,7 @@
 <script src="vendor/annex-layout-v1.js"></script>
 <script src="vendor/workshop-rules-v1.js"></script>
 <script src="vendor/hdri-samples-v1.js"></script>
+<script src="vendor/pile-index-v1.js"></script>
 <script src="vendor/annex-geometry-v1.js"></script>
 <script src="vendor/annex-nav-v1.js"></script>
 <script src="vendor/lab-nature-v1.js"></script>
@@ -1241,7 +1242,7 @@ function linesFor(t,s){
 }
 let paintAfter=0
 let packSorter=null
-function show(m,html,buttons=[],after=''){if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.42 · RAIN GARDEN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.43 · STORAGE ROOTS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2140,6 +2141,20 @@ function countyLight(palette,minutes,shower,night){
  if(daybreak){mist=lightBlend(mist,ABSENTLightSamples.dawn,.32*daybreak);sky=lightBlend(sky,ABSENTLightSamples.dawn,.35*daybreak)}
  if(shower){mist=lightBlend(mist,ABSENTLightSamples.storm,.32*shower);sky=lightBlend(sky,ABSENTLightSamples.storm,.30*shower)}
  return {mist,sky}
+}
+let storageRequest=null,storageRetryAt=0
+function ensureStorageModels(){
+ if(typeof ABSENTStorageModels!=='undefined')return true
+ if(!storageRequest&&typeof document.createElement==='function'&&clock>=storageRetryAt){
+  const script=document.createElement('script');script.src='vendor/storage-models-v1.js';storageRequest=script
+  script.onload=()=>{storageRequest=null};script.onerror=()=>{storageRequest=null;storageRetryAt=clock+5;script.remove()};document.head.appendChild(script)
+ }
+ return false
+}
+function storageProp(kind,x,z,y,size){
+ if(!ensureStorageModels()){box(x,z,y,size*.7,size*.58,size*.28,kind==='storageCrate'?0x57685f:0x9e7853);return}
+ const model=ABSENTStorageModels[kind==='storageCrate'?'plastic_crate_01':'cardboard_box_01'],pts=ABSENTLib.modelVertices(model.v,x,z,y,size,0)
+ for(const [i,j,k,c] of model.f)tri(pts[i],pts[j],pts[k],c,.9)
 }
 let gardenRequest=null,gardenRetryAt=0
 function ensureGardenProps(){
@@ -3597,6 +3612,8 @@ function hurtPart(key){return g.free?.injuries?.includes(key)&&!(g.free.kit?.eas
 // The five shared resources keep their old counters for June and legacy saves.
 const patterns={
  cloth:['Clean cloth','Materials',1,0,0,'A salvaged fabric roll for workbench recipes.'],
+ storageCrate:['Plastic storage crate','Materials',2,0,0,'A reusable freestanding crate. Place it as a persistent 12-load storage point.'],
+ storageBox:['Cardboard storage box','Materials',1,0,0,'A portable carton. Place it as a persistent 6-load storage point.'],
  gloves:['Garden gloves','Materials',1,6,0,'Durable gardening gloves. Each assisted harvest uses one wear unit and takes fewer minutes.'],
  wateringCan:['Watering can','Materials',2,0,0,'Reusable container for up to two captured irrigation portions. Not drinking water.'],
  produce:['Fresh garden greens','Food',1,0,720,'Carried produce spoils on the original crop deadline or after twelve hours, whichever comes first.'],
@@ -3744,10 +3761,19 @@ function kitIds(place){
  return Object.keys(list).filter(id=>list[id].place===place)
 }
 function kitLoad(place){return kitIds(place).reduce((n,id)=>n+patterns[g.free.kit.items[id].type][2],0)}
+// Transient packed KDBush point index. Original pile positions, layer,
+ // sight and nearest strict-boundary checks remain authoritative and saved.
+let spatialPileOwner=null,spatialPileCache=null,spatialPileDirty=true
+function pileIdsNear(x,z,range){
+ const piles=g.free.kit.piles
+ if(typeof ABSENTPileSpatial==='undefined')return Object.keys(piles)
+ if(spatialPileOwner!==piles||spatialPileDirty){spatialPileOwner=piles;spatialPileCache=ABSENTPileSpatial.buildPileIndex(piles);spatialPileDirty=false}
+ return ABSENTPileSpatial.nearbyPileIds(spatialPileCache,x,z,range)
+}
 function pileNear(){
  const piles=g.free.kit.piles
  let best,range=1.55
- for(const id in piles){
+ for(const id of pileIdsNear(...g.p,range)){
   if(!!piles[id].cellar!==!!g.free.cellarSession)continue
   const p=piles[id].p
   if(Math.abs(p[0]-g.p[0])>=range||Math.abs(p[1]-g.p[1])>=range)continue
@@ -3762,15 +3788,34 @@ function groundPile(){
  if(near)return near
  const id='p'+ ++k.serial
  k.piles[id]={p:g.p.slice(),stock:{},...(g.free.cellarSession?{cellar:true}:{})}
+ spatialPileDirty=true
  bundleDrops.set(id,{owner:g,start:g.t,samples:ABSENTLib.bundleDrop()})
  return id
 }
 function cleanPile(place){
  const k=g.free.kit
- if(k.piles[place]&&!packed(k.piles[place].stock)&&!kitIds(place).length){delete k.piles[place];bundleDrops.delete(place)}
+ if(k.piles[place]&&!k.piles[place].kind&&!packed(k.piles[place].stock)&&!kitIds(place).length){delete k.piles[place];bundleDrops.delete(place);spatialPileDirty=true}
+}
+function storageCap(kind){return kind==='storageCrate'?12:kind==='storageBox'?6:Infinity}
+function storageLoad(id){
+ const p=g.free.kit.piles[id]
+ if(!p)return 0
+ return Object.keys(goods).reduce((sum,key)=>sum+(p.stock[key]||0)*(key==='scrap'?2:1),kitLoad(id))
+}
+function canStore(id,weight){const p=g.free.kit.piles[id];return !p?.kind||storageLoad(id)+weight<=storageCap(p.kind)}
+function putContainer(id){
+ const k=g.free.kit,item=k.items[id],near=pileNear(),p=k.piles[near]
+ if(!item||item.place!=='pack'||!['storageCrate','storageBox'].includes(item.type)||!shelterQuiet()||p?.kind||storageLoad(near)>storageCap(item.type))return groundView()
+ const target=groundPile(),pile=k.piles[target];pile.kind=item.type;pile.containerId=id;delete k.items[id];bundleDrops.delete(target);recalcKit();fieldLog('Placed a '+patterns[item.type][0].toLowerCase()+'.');save();groundView()
+}
+function takeContainer(id){
+ const k=g.free.kit,p=k.piles[id]
+ if(!p?.kind||pileNear()!==id||storageLoad(id)||!shelterQuiet()||!p.containerId||k.items[p.containerId])return groundView()
+ k.items[p.containerId]={type:p.kind,place:'pack',left:0};delete k.piles[id];spatialPileDirty=true;bundleDrops.delete(id);recalcKit();save();groundView()
 }
 function kitMove(id,place){
  const k=g.free.kit,item=k.items[id],old=item.place
+ if(old!==place&&k.piles[place]&&!canStore(place,patterns[item.type][2]))return false
  if(old==='pack'&&g.impact&&k.slots.Main===id)return false
  unclip(id);item.place=place;cleanPile(old);recalcKit();save()
  return true
@@ -3783,11 +3828,15 @@ function groundView(){
   }])
   rows.push(...findRows(id,groundView))
  }
- for(const key of Object.keys(goods))if(g[key])rows.push(['Drop '+goods[key].toLowerCase()+' · '+g[key],()=>{
-  transfer(g,g.free.kit.piles[groundPile()].stock,key,groundView)
- }])
+ for(const key of Object.keys(goods))if(g[key])rows.push(['Drop '+goods[key].toLowerCase()+' · '+g[key],canStore(id,key==='scrap'?2:1)?()=>{
+  const target=groundPile();if(!canStore(target,key==='scrap'?2:1))return groundView();transfer(g,g.free.kit.piles[target].stock,key,groundView)
+ }:null])
  rows.push(['Drop equipment',()=>gearMenu()])
- show('gear','<small>'+loadText()+'</small><h2>On the ground</h2><p>'+(p?'Within reach. Pick up one item at a time.':'Leave a bundle at your feet. Come back to the same spot to collect it.')+'</p>',rows)
+ for(const kid of kitIds('pack'))if(['storageCrate','storageBox'].includes(g.free.kit.items[kid].type)){
+  const o=g.free.kit.items[kid];rows.push(['Place '+patterns[o.type][0].toLowerCase(),!p?.kind&&shelterQuiet()&&storageLoad(id)<=storageCap(o.type)?()=>putContainer(kid):null])
+ }
+ if(p?.kind)rows.push(['Pack up empty '+patterns[p.kind][0].toLowerCase(),storageLoad(id)===0&&shelterQuiet()?()=>takeContainer(id):null])
+ show('gear','<small>'+loadText()+'</small><h2>'+(p?.kind?patterns[p.kind][0]:'On the ground')+'</h2><p>'+(p?.kind?'Stored '+storageLoad(id)+'/'+storageCap(p.kind)+' load. Empty containers remain placed.':p?'Within reach. Pick up one item at a time.':'Leave a bundle at your feet. Come back to the same spot to collect it.')+'</p>',rows)
 }
 function findRows(place,back){
  const k=g.free.kit
@@ -3802,7 +3851,7 @@ function findRows(place,back){
 function groundModels(){
  const k=g.free?.kit
  if(!k)return
- for(const id in k.piles){
+ for(const id of pileIdsNear(...g.p,20)){
   if(!!k.piles[id].cellar!==!!g.free.cellarSession)continue
   const [x,z]=k.piles[id].p
   if(Math.abs(x-g.p[0])>20||Math.abs(z-g.p[1])>20||!visible(x,z,1))continue
@@ -3810,6 +3859,7 @@ function groundModels(){
   let height=0
   if(drop&&drop.owner===g&&frame>=0&&frame<drop.samples.length)height=drop.samples[frame]
   else if(drop)bundleDrops.delete(id)
+  if(k.piles[id].kind){storageProp(k.piles[id].kind,x,z,.13,.62);continue}
   if(kitIds(id).some(kid=>k.items[kid].type==='fuel')){mechanicProp('metal_jerrycan',x,z,.205+height,.37,0);continue}
   if(kitIds(id).some(kid=>k.items[kid].type==='wateringCan')){gardenProp('watering_can_metal_01',x,z,.205+height,.47,0);continue}
   box(x,z,.205+height,.46,.33,.2,0x955931)
@@ -4717,7 +4767,7 @@ function transfer(from,to,key,back){
 function rummage(i){
  const [name,line,initial]=cupboards[i],box=g.free.stock[i]??={...initial}
  const take=Object.keys(box).filter(k=>box[k]).map(k=>['Take '+goods[k].toLowerCase()+' · '+box[k],()=>transfer(box,g,k,()=>rummage(i))])
- show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>',[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,()=>rummage(i)),...fuelSearchRows(i),...(i===0||i===2?[['Workbench',()=>workbench(i)]]:[])])
+ show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>',[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,()=>rummage(i)),...fuelSearchRows(i),...storageFindRows(i),...(i===0||i===2?[['Workbench',()=>workbench(i)]]:[])])
 }
 // Each recipe uses actual carried inputs. The clock advances once per
 // craft and output has one owner. Existing item repairs remain available.
@@ -4727,6 +4777,14 @@ function serviceCoverNear(){return !g.free.cellarSession&&dist(g.p,serviceCover)
 function serviceCoverMenu(){
  const b=g.free,ready=serviceCoverNear()&&shelterQuiet()&&!b.serviceCoverFound
  show('loot','<small>Blackwater · Road services</small><h2>Service cover</h2><p>'+(b.serviceCoverFound?'The small maintenance recess has been searched.':'A loose surface access cover. Check the dry recess for salvage. No new travel route.')+'</p>',[['Resume',play],['Inspect service recess · '+workshopRules.cover.searchMinutes+' min',ready?()=>{if(!serviceCoverNear()||!shelterQuiet()||b.serviceCoverFound)return serviceCoverMenu();advanceField(workshopRules.cover.searchMinutes);b.serviceCoverFound=true;g.scrap+=workshopRules.cover.scrap;g.parts+=workshopRules.cover.parts;fieldLog('Recovered one scrap and one fuse from the service recess.');save();serviceCoverMenu()}:null]])
+}
+function storageFindRows(i){
+ const types={2:'storageCrate',7:'storageBox'},type=types[i],b=g.free
+ if(!type||b.storageFinds?.[i])return []
+ return [['Take '+patterns[type][0].toLowerCase()+' · 8 min',nearby()===i&&shelterQuiet()?()=>{
+  if(nearby()!==i||!shelterQuiet()||b.storageFinds?.[i])return rummage(i)
+  advanceField(8);(b.storageFinds??={})[i]=true;b.kit.items['storage-find-'+i]={type,place:'pack',left:0};recalcKit();save();rummage(i)
+ }:null]]
 }
 function fuelSearchRows(i){
  if(!workshopRules.fuel.sites.includes(i))return []
@@ -5527,6 +5585,7 @@ function counterItems(i,x,z){
  if(i===2){
   mechanicProp('metal_toolbox',x+.55,z-1.98,1.245,.36,.2)
   if(!g.free.mech?.fuelFound?.[2])mechanicProp('metal_jerrycan',x+.95,z-1.98,1.245,.345,0)
+  if(!g.free.storageFinds?.[2])storageProp('storageCrate',x+2.13,z-.7,.19,.53)
  }
  if(stock.scrap)importedProp('scrapCog',a-.38,b,1.245,.16,.32)
  for(let j=1;j<stock.scrap;j++)box(a-.38,b,1.245+.064*j,.57,.23,.058,j%2?0x746252:0x635042)

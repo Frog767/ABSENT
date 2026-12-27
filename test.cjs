@@ -15,6 +15,8 @@ vm.runInContext(fs.readFileSync('vendor/mechanics-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/workshop-rules-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/garden-props-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/hdri-samples-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/storage-models-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/pile-index-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/annex-geometry-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/annex-nav-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/community-ai-v1.js','utf8'),ctx)
@@ -787,7 +789,7 @@ run(`{
   }
   actions[0]()
   interact()
-  if(actions.length!==(i===2?3:i===6?2:1)||kitIds('t'+i).length)throw Error('refill '+i)
+  if(actions.length!==(i===2?4:i===6||i===7?2:1)||kitIds('t'+i).length)throw Error('refill '+i)
  }
  if(!heavy())throw Error('pack weight')
  g.p=[-8,-7.1];spawn();diner();actions[3]()
@@ -2756,3 +2758,27 @@ run(`{
  menu()
 }`)
 console.log('Rain Garden: finite gear, rain cap, can/hose conservation, protected last water, gloves, crop expiry/ownership and five actual lighting sample uses passed')
+
+run(`{
+ const press=prefix=>{const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(prefix));if(!row||!actions[row[1]])throw Error('missing active '+prefix);actions[row[1]]()}
+ const fixtures={};for(let i=0;i<1800;i++)fixtures['p'+i]={p:[(i*131%700)-350,(i*113%703)-351]}
+ const ix=ABSENTPileSpatial.buildPileIndex(fixtures)
+ for(let i=0;i<120;i++){const x=i*29%600-300,z=i*71%600-300,r=i%9+1,a=ABSENTPileSpatial.nearbyPileIds(ix,x,z,r),b=Object.keys(fixtures).filter(id=>{const p=fixtures[id].p;return Math.abs(p[0]-x)<=r&&Math.abs(p[1]-z)<=r});if(JSON.stringify(a)!==JSON.stringify(b))throw Error('KDBush parity')}
+ create(true);start(true);g.foes=[];g.p=sites[2].slice(0,2);rummage(2);press('Take plastic storage crate')
+ const k=g.free.kit,crateId='storage-find-2';if(k.items[crateId].type!=='storageCrate'||!g.free.storageFinds[2]||ui.innerHTML.includes('Take plastic storage crate'))throw Error('finite crate')
+ g.p=[-8,-7.1];groundView();press('Place plastic storage crate');const id=pileNear(),p=k.piles[id]
+ if(p.kind!=='storageCrate'||k.items[crateId]||storageLoad(id)!==0||p.containerId!==crateId)throw Error('container ownership')
+ g.scrap=10;groundView();for(let i=0;i<6;i++)press('Drop scrap')
+ if(storageLoad(id)!==12||g.scrap!==4||p.stock.scrap!==6||canStore(id,1))throw Error('capacity/load accounting')
+ k.items.testDrop={type:'cloth',place:'pack',left:0};recalcKit();if(kitMove('testDrop',id)||k.items.testDrop.place!=='pack')throw Error('equipment capacity')
+ save();menu();actions[0]();if(pileNear()!==id||storageLoad(id)!==12||g.free.kit.piles[id].kind!=='storageCrate')throw Error('container save')
+ groundView();for(let i=0;i<6;i++)press('Pick up scrap')
+ if(storageLoad(id)!==0||!g.free.kit.piles[id]||g.scrap!==10)throw Error('empty anchored crate')
+ press('Pack up empty plastic storage crate');if(pileNear()||g.free.kit.items[crateId]?.place!=='pack'||g.free.kit.piles[id])throw Error('pack up ownership/index invalidation')
+ g.p=points[7].slice(0,2);g.foes=[];rummage(7);press('Take cardboard storage box')
+ if(!g.free.storageFinds[7]||g.free.kit.items['storage-find-7'].type!=='storageBox')throw Error('finite carton')
+ g.p=[-8,-7.1];groundView();press('Place cardboard storage box');const box=pileNear();g.water=8;groundView();for(let i=0;i<6;i++)press('Drop clean water')
+ if(storageLoad(box)!==6||g.water!==2||canStore(box,1))throw Error('carton capacity')
+ menu()
+}`)
+console.log('Storage Roots: 120 exact KDBush point-query comparisons, finite containers, capacity, gear, saved empty persistence and pack-up ownership passed')

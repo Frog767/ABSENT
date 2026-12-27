@@ -8,7 +8,7 @@ The list contains 45 pinned software/typography sources and 55 distinct individu
 |---:|---|---|---|---|
 | 1 | [tinybench](https://www.npmjs.com/package/tinybench/v/6.2.6) | Repeatable local geometry and spatial search benchmark. Replaces RBush, already used in original collision. | 6.2.6; MIT | Shortlisted |
 | 2 | [flatbush](https://www.npmjs.com/package/flatbush/v/4.10.0) | Static county landmark and obstacle search index. | 4.10.0; ISC | Shortlisted |
-| 3 | [kdbush](https://www.npmjs.com/package/kdbush/v/4.1.0) | Offline nearest-point queries for generated foliage LOD placement. | 4.1.0; ISC | Shortlisted |
+| 3 | [kdbush](https://www.npmjs.com/package/kdbush/v/4.1.0) | Transient nearby point search for persistent dropped bundles and storage, exact native distances and line of sight. | 4.1.0; ISC | 0.43: actual local KDBush pickup/render index and 120 exact comparison fixtures |
 | 4 | [pathfinding](https://www.npmjs.com/package/pathfinding/v/0.4.18) | Offline route regression oracle against native obstacle grid. | 0.4.18; MIT (legacy package licences field) | Shortlisted |
 | 5 | [simplify-js](https://www.npmjs.com/package/simplify-js/v/1.2.4) | Simplify authored county/annex route polylines with measured error. Replaces EasyStar, already used in native navigation. | 1.2.4; BSD-2-Clause | Shortlisted |
 | 6 | [sat](https://www.npmjs.com/package/sat/v/0.9.0) | Independent rotated prop/obstacle intersection regression oracle. Replaces XState, already used in resident state. | 0.9.0; MIT | Shortlisted |
@@ -91,8 +91,8 @@ The list contains 45 pinned software/typography sources and 55 distinct individu
 | 83 | [Wooden Bucket 01](https://polyhaven.com/a/wooden_bucket_01) by James Ray Cock | Rain catch/storage prop. | CC0, model | 0.42: actual fitted irrigation-only bucket, bounded rain catch |
 | 84 | [Metal Trash Can](https://polyhaven.com/a/metal_trash_can) by GurJas Studios | Refuse container and finite scavenging interaction. | CC0, model | Shortlisted |
 | 85 | [Trashbag](https://polyhaven.com/a/trashbag) by Benny Weimer | Visible refuse marker tied to housekeeping. | CC0, model | Shortlisted |
-| 86 | [Plastic Crate 01](https://polyhaven.com/a/plastic_crate_01) by PierreB3D | Base storage type, not extra free supplies. | CC0, model | Shortlisted |
-| 87 | [Cardboard Box 01](https://polyhaven.com/a/cardboard_box_01) by Rahul Chaudhary | Abandoned house finite moving/storage carton. | CC0, model | Shortlisted |
+| 86 | [Plastic Crate 01](https://polyhaven.com/a/plastic_crate_01) by PierreB3D | Base storage type, not extra free supplies. | CC0, model | 0.43: actual finite reusable plastic crate, 12-load placed storage and saved ownership |
+| 87 | [Cardboard Box 01](https://polyhaven.com/a/cardboard_box_01) by Rahul Chaudhary | Abandoned house finite moving/storage carton. | CC0, model | 0.43: actual finite cardboard carton, 6-load placed storage and saved ownership |
 | 88 | [Alarm Clock 01](https://polyhaven.com/a/alarm_clock_01) by Yann Kervran, James Ray Cock | Bedside watch schedule and time display prop. | CC0, model | Shortlisted |
 | 89 | [Old Bed Frame](https://polyhaven.com/a/old_bed_frame) by Luca B | Sleep spot visual fitted to original collision. | CC0, model | Shortlisted |
 | 90 | [Electric Stove](https://polyhaven.com/a/electric_stove) by Kuutti Siitonen | House stove model linked to powered cooking later. | CC0, model | Shortlisted |
@@ -107,4 +107,4 @@ The list contains 45 pinned software/typography sources and 55 distinct individu
 | 99 | [Abandoned workshop](https://polyhaven.com/a/abandoned_workshop) by Sergej Majboroda | Offline sampled industrial interior lighting reference. | CC0, hdri | 0.42: actual source interior lighting tint on powered workshop vice/radio |
 | 100 | [Abandoned Greenhouse](https://polyhaven.com/a/abandoned_greenhouse) by Andreas Mischok | Offline sampled bright filtered daylight reference for greenhouse. | CC0, hdri | 0.42: actual source filtered daylight tint on growing tray and lettuce models |
 
-**0.42 release: 40/100 implemented.** 60 remain shortlisted. First three release-audit tools and seven workshop sources have working uses and licence evidence. No money spent.
+**0.43 release: 43/100 implemented.** 57 remain shortlisted. First three release-audit tools and seven workshop sources have working uses and licence evidence. No money spent.

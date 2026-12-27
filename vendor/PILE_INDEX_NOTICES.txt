@@ -1,0 +1,2 @@
+KDBush 4.1.0 — Vladimir Agafonkin, ISC. https://github.com/mourner/kdbush
+Pinned npm integrity and source entry in tools/pile-index/. Full original licence tools/pile-index/KDBUSH-LICENSE.txt. Native ABSENT game keeps saved coordinates and original distance/sight rules. Only transient point-query index is rebuilt on world or pile changes. No external requests.

@@ -1,0 +1,10 @@
+{
+  "name": "absent-spatial",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "kdbush": "4.1.0"
+  }
+}

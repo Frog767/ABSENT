@@ -444,3 +444,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.42 agricultural foundation
 - Finite garden equipment, optional irrigation-only rain capture, shared-water hose protecting last reserve, carried gloves with work wear, and carryable harvested produce with original deadline.
 - Four actual garden props and five source-derived lighting tints, native offline render and original season preserved.
+
+### 0.43 base storage foundation
+- Finite reusable containers with explicit per-container capacity, native ownership and saved contents, recoverable when empty.
+- Actual KDBush point-index acceleration preserves original layer, sight and strict distance rules.

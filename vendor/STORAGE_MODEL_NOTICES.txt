@@ -1,0 +1,3 @@
+Two original Poly Haven CC0 storage models, exact original author/file metadata and hashes in tools/storage/source-metadata.json. https://polyhaven.com/license
+plastic_crate_01 by PierreB3D — https://polyhaven.com/a/plastic_crate_01
+cardboard_box_01 by Rahul Chaudhary — https://polyhaven.com/a/cardboard_box_01

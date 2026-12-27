@@ -1,6 +1,6 @@
 {
-  "version": "0.42.0",
-  "cache": "0420",
+  "version": "0.43.0",
+  "cache": "0430",
   "images": [
     {
       "file": "app-180.png",
@@ -49,6 +49,7 @@
     "vendor/annex-layout-v1.js": 6537,
     "vendor/workshop-rules-v1.js": 438,
     "vendor/hdri-samples-v1.js": 267,
+    "vendor/pile-index-v1.js": 4236,
     "vendor/annex-geometry-v1.js": 5731,
     "vendor/annex-nav-v1.js": 17898,
     "vendor/lab-nature-v1.js": 36747,
@@ -80,6 +81,7 @@
     "vendor/render-polish-v1.js": 6263,
     "vendor/atmosphere-v1.js": 34926,
     "vendor/map-overlays-v1.js": 13470,
+    "vendor/storage-models-v1.js": 39036,
     "vendor/garden-props-v1.js": 102031,
     "vendor/mechanics-v1.js": 300678,
     "vendor/wildlife-v1.js": 154351,

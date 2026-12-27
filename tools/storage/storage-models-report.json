@@ -1,0 +1,46 @@
+{
+  "plastic_crate_01": {
+    "sourceMD5": "af44f97630da80a640c5e6d70e72c56b",
+    "trianglesBefore": 18320,
+    "trianglesAfter": 500,
+    "vertices": 449,
+    "maxRelativeError": 0.02807716280221939,
+    "bounds": [
+      [
+        -0.3652,
+        0.3652
+      ],
+      [
+        -0.5,
+        0.5
+      ],
+      [
+        0,
+        0.6475
+      ]
+    ],
+    "colors": 29
+  },
+  "cardboard_box_01": {
+    "sourceMD5": "84572b118cc3640acdd9e978869bb3ee",
+    "trianglesBefore": 16952,
+    "trianglesAfter": 500,
+    "vertices": 308,
+    "maxRelativeError": 0.01258073840290308,
+    "bounds": [
+      [
+        -0.3749,
+        0.3747
+      ],
+      [
+        -0.5,
+        0.5
+      ],
+      [
+        0.0061,
+        0.6601
+      ]
+    ],
+    "colors": 110
+  }
+}
