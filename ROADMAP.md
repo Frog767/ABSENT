@@ -846,3 +846,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Shallow clinic hipped roof and fascia.
 - [x] Industrial garage sawtooth roof and clerestory.
 - [x] Relay service roof, rounded exhaust and rails with existing cutaway and collision.
+
+### 1.20 Restful Home
+- [x] Physical optional bedding fit, consumed materials and actual saved bedroom.
+- [x] Exact locality-dependent fatigue recovery, projected against the same elapsed time and needs.
+- [x] Prepared-bed thirty-minute nap with finite time and unchanged provisions cost.
+- [x] Actual Rhea and Noel arrival and morning-check alarm slots.

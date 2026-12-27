@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1190-1'
+const ABSENT_BUILD_ID='1200-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1472,7 +1472,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.19 · ROOFLINES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.20 · RESTFUL HOME<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -3854,8 +3854,8 @@ function underPressure(){
 }
 const hungerRate=.078,thirstRate=.105
 // Fatigue is a slow, persistent need, separate from a short burst of exertion.
-function fatigueAfter(value,minutes,effort=1,resting=false){
- return Math.max(0,Math.min(100,(value||0)+minutes*(resting?-100/480:100/1440*effort)))
+function fatigueAfter(value,minutes,effort=1,resting=false,restRate=1){
+ return Math.max(0,Math.min(100,(value||0)+minutes*(resting?-100/480*restRate:100/1440*effort)))
 }
 // Sandbox-only persistent strain. These are fictional bounded game values,
 // not medical measures. Integrate exact time below/above each threshold.
@@ -3907,7 +3907,7 @@ function fatigueRecovery(){
  const value=g?.free?.fatigue||0
  return value>=90?.55:value>=70?.75:1
 }
-function timePreview(delta,resting=false,exposedRoute=false,effort=1,roadSheltered=false){
+function timePreview(delta,resting=false,exposedRoute=false,effort=1,roadSheltered=false,restRate=1){
  const b=g.free,end=b.minutes+delta,h=end%1440
  const hunger=Math.min(100,Math.floor(g.hunger+delta*hungerRate*effort+1e-8))
  const thirst=Math.min(100,Math.floor(g.thirst+delta*thirstRate*effort+1e-8))
@@ -3916,7 +3916,7 @@ function timePreview(delta,resting=false,exposedRoute=false,effort=1,roadShelter
  const watchDue=b.security&&Math.floor((b.minutes-1320)/1440)<Math.floor((end-1320)/1440)
  const sheltered=roadSheltered||!exposedRoute&&weatherSheltered(),oilskin=!!worn('Torso')?.left,cap=worn('Head')?.type==='hat',wetness=wetnessAfter(b.wetness,b.minutes,end,sheltered,oilskin)
  const comfort=exposedComfort(end,wetness,cap,oilskin),strain=isCountySandbox()?previewNeedStrain(b,delta,effort,resting):null,blood=isCountySandbox()?bloodPressureAfter(b.bloodLoss,openBleeding(b),delta,effort,resting):0,limits=needLimits(hunger,thirst,strain,blood)
- return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,effort,resting))+'% · Clothing wetness '+Math.round(wetness)+'%'+(!sheltered?' · Air '+Math.round(comfort.temperature)+'°C'+(comfort.cold?' · Cold exposure':''):'')+(limits.name?' · '+limits.name+' · Max stamina '+limits.cap:'')+(isCountySandbox()&&(openBleeding(b)||blood>0)?'<br>Blood-loss strain '+Math.round(blood)+'%'+(openBleeding(b)?' · Untreated bleeding continues':' · Recovering'):'')+risk+(watchDue?' · Perimeter night check due':'')
+ return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,effort,resting,restRate))+'% · Clothing wetness '+Math.round(wetness)+'%'+(!sheltered?' · Air '+Math.round(comfort.temperature)+'°C'+(comfort.cold?' · Cold exposure':''):'')+(limits.name?' · '+limits.name+' · Max stamina '+limits.cap:'')+(isCountySandbox()&&(openBleeding(b)||blood>0)?'<br>Blood-loss strain '+Math.round(blood)+'%'+(openBleeding(b)?' · Untreated bleeding continues':' · Recovering'):'')+risk+(watchDue?' · Perimeter night check due':'')
 }
 function travel(i,room=false){
  if(g.free?.cellarSession)return cellarMenu()
@@ -5262,7 +5262,7 @@ function fieldLog(line){
  g.events.push('Day '+dayNumber()+' · '+time()+' — '+line)
  if(g.events.length>100)g.events.shift()
 }
-function advanceField(minutes,effort=1,resting=false,exposedRoute=false){
+function advanceField(minutes,effort=1,resting=false,exposedRoute=false,restRate=1){
  const b=g.free,end=b.minutes+minutes
  // Resolve the same events at the same times when asleep or travelling.
  // The midnight visitor hold still depends on the original step size.
@@ -5272,7 +5272,7 @@ function advanceField(minutes,effort=1,resting=false,exposedRoute=false){
   const nextNight=b.security?(Math.floor((b.minutes-1320)/1440)+1)*1440+1320:Infinity
   const cuts=[end,nextCheck,nextNight,b.bed?.due>b.minutes?b.bed.due:Infinity,b.trip?.back>b.minutes?b.trip.back:Infinity,b.trip?.kind==='county-cache'&&!b.trip.picked&&b.trip.pickup>b.minutes?b.trip.pickup:Infinity,b.len?.arrives>b.minutes?b.len.arrives:Infinity,b.dee?.arrives>b.minutes?b.dee.arrives:Infinity,b.rhea?.arrives>b.minutes?b.rhea.arrives:Infinity,b.noel?.arrives>b.minutes?b.noel.arrives:Infinity,b.groundsTask?.finish>b.minutes?b.groundsTask.finish:Infinity,b.nextRain>b.minutes?b.nextRain:Infinity]
   const cut=minutes>=1?ABSENTLib.fieldCut(cuts):Math.min(...cuts)
-  fieldSlice(cut-b.minutes,effort,minutes<1,cut,resting,exposedRoute)
+  fieldSlice(cut-b.minutes,effort,minutes<1,cut,resting,exposedRoute,restRate)
   if(cut===nextCheck){
    if(!b.gardenTable&&b.bed?.tend&&b.helped&&!b.trip&&spareWorkStock(b,'scrap')&&b.bed.portions>=2)preserveCrop(true)
    shareBreakfast()
@@ -5286,9 +5286,9 @@ function advanceField(minutes,effort=1,resting=false,exposedRoute=false){
   }
   if(cut===nextNight)securityNight(exposedRoute||vehicleTransit||dist(g.p,[-8,-8])>38)
  }
- if(!minutes)fieldSlice(0,effort,false,end,resting,exposedRoute)
+ if(!minutes)fieldSlice(0,effort,false,end,resting,exposedRoute,restRate)
 }
-function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=false){
+function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=false,restRate=1){
  const b=g.free,s=b.store
  // A visible encounter stays put through midnight. Walking out of the
  // district, sleeping or taking a county route releases the old shift.
@@ -5301,7 +5301,7 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
  if(minutes>0&&b.coldReserve)coldStorageStep(b,b.minutes,end)
  b.minutes=end;kitTime(minutes);if(minutes>0&&b.groundsTask)groundDutyStep(b,end)
  const boots=worn('Feet'),weatherEffort=!resting&&!b.cellarSession&&!firInside(g.p)&&!countyWeatherCovered()&&nearby()<0&&boots?.type==='rubberBoots'&&boots.left>0&&rainfall(b.minutes)>.6?effort*.84:effort
- b.fatigue=fatigueAfter(b.fatigue,minutes,weatherEffort,resting)
+ b.fatigue=fatigueAfter(b.fatigue,minutes,weatherEffort,resting,restRate)
  if(b.len?.arrives&&b.minutes>=b.len.arrives){
   delete b.len.arrives
   fieldLog('Len reached Red Pine and took the spare bed.')
@@ -5678,10 +5678,29 @@ function houseStoveMenu(h){
  }
  show('gear','<small>'+h.name+' · Cookery</small><h2>Shelter cooking station</h2><div class="base-summary"><div><small>Heat</small><strong>'+(stove?houseStoveLeft(h)+'m':'—')+'</strong></div><div><small>Fuel</small><strong>'+fuelIds().length+'</strong></div><div><small>Water</small><strong>'+g.water+'</strong></div></div><details class="base-context"><summary>'+(houseCookNear(h)?'At the kitchen counter':'Approach the actual kitchen counter')+'</summary><p>Build only in a claimed secure house. The optional local station uses a real sealed game fuel can per ninety-minute run. The original fish and hot-meal recipes keep their actual material costs, spoilage limits and time. Cooking cannot finish beyond the remaining heat. The station belongs to this address. These are fictional game abstractions, not real cooking procedures.</p></details>',rows,'',houseCookLayout)
 }
+function houseBedNear(h){
+ if(!isCountySandbox()||firInside(g.p)!==h)return false
+ const [x,z]=firPiece(firState(h),3)
+ return dist(g.p,[x-22,h.z+z*h.dir])<1.92
+}
+function houseRestRate(h){
+ return h&&isCountySandbox()&&claimed(h)&&firState(h)?.bedding&&houseBedNear(h)&&!firRisk(h)?1.3:1
+}
+function houseBeddingMenu(h){
+ if(!isCountySandbox()||firInside(g.p)!==h)return play()
+ const s=firState(h),b=g.free,at=()=>g.free===b&&houseBedNear(h)&&claimed(h)&&!firRisk(h)
+ show('gear','<small>'+h.name+' · Bedding</small><h2>Prepared bed</h2><p>'+(s.bedding?'Dry bedding is fitted. Rest near this bed to recover fatigue 30% faster.':'Fit dry bedding to the actual existing bed or sleeper sofa. It improves fatigue recovery while using the same game time, hunger and thirst.')+'</p><p>'+(houseBedNear(h)?'At the bed':'Approach the actual bed')+' · Cloth '+clothIds().length+' · Scrap '+g.scrap+'</p><p>Belongs to this address. It never creates food, water or instant healing; sleep still requires a claimed, secure shelter and enough provisions.</p>',[
+  ['Back to house',()=>houseMenu(h)],
+  ['Fit dry bedding · 2 cloth + 1 scrap · 20 min',!s.bedding&&at()&&clothIds().length>=2&&g.scrap>=1?()=>{
+   if(!at()||s.bedding||clothIds().length<2||g.scrap<1)return houseBeddingMenu(h)
+   for(const id of clothIds().slice(0,2))delete b.kit.items[id]
+   g.scrap--;recalcKit();advanceField(20);s.bedding=true;houseWaterChanged(h,s);fieldLog(h.name+' · Prepared dry bedding at the existing bed.');save();houseBeddingMenu(h)
+  }:null],['Set bedside alarm',at()&&s.bedding?()=>alarm(h):null],['Resume',play]])
+}
 let houseMenuOwner=null
 const houseLayout={shell:'house-shell',tabs:true,groups:[
  {title:'Shelter',kind:'house-shelter-tab',match:(s,i)=>i===1||s.startsWith('Bedside clock')},
- {title:'Projects',kind:'house-projects-tab',match:s=>/^(Rain collector|Work table|Cooking station)/.test(s)},
+ {title:'Projects',kind:'house-projects-tab',match:s=>/^(Rain collector|Work table|Cooking station|Prepared bed)/.test(s)},
  {title:'Plan',kind:'house-plan-tab',match:s=>s.startsWith('Inspect cellar hatch')},
  {dock:true,match:()=>true}
 ]}
@@ -5699,6 +5718,7 @@ function houseMenu(h){
     houseMenu(h)
    }]])
  }])
+ if(isCountySandbox()&&(home||s.bedding))buttons.push(['Prepared bed · '+(s.bedding?'Ready':'Not fitted'),()=>houseBeddingMenu(h)])
  if(isCountySandbox()&&(home||s.worktable))buttons.push(['Work table · '+(s.worktable?'Ready':'Not fitted'),()=>houseWorkbenchMenu(h)])
  if(isCountySandbox()&&(home||s.stove))buttons.push(['Cooking station · '+(s.stove?houseStoveLeft(h)+' min':'Not fitted'),()=>houseStoveMenu(h)])
  if(isCountySandbox()&&(home||s.water))buttons.push(['Rain collector · '+(s.water?houseWaterCount(s)+'/4 untreated':'Not fitted'),()=>houseWaterMenu(h)])
@@ -5709,7 +5729,7 @@ function houseMenu(h){
   const doorLabel=slot=>s[slot]?'Open':barrierRemaining(s,slot)+'/'+barrierLimit(s,slot)
   const cards='<div class="base-summary"><div><small>Door</small><strong>'+doorLabel('door')+'</strong></div><div><small>Window</small><strong>'+doorLabel('window')+'</strong></div><div><small>Rain</small><strong>'+(s.water?houseWaterCount(s)+'/4':'—')+'</strong></div><div><small>Work table</small><strong>'+(s.worktable?'Ready':'—')+'</strong></div></div>'
   const layout={...houseLayout,groups:houseLayout.groups.map(group=>group.kind==='house-plan-tab'?{...group,intro:firPlan(h)+'<p>Search furniture to store real supplies. The table and dresser can move; moving them makes noise.</p>'}:group)}
-  show('pack','<small>'+(home?'Claimed safehouse':'Fir Street')+' · '+time()+'</small><h2>'+h.name+'</h2>'+cards+'<details class="base-context"><summary>'+(risk?safe(risk):home?'Shelter secure':'Available to claim')+'</summary><p>Door '+state('door')+' · Window '+state('window')+'</p><p>'+(home?'Your current sleeping spot.':'Stored supplies and built projects stay at this address if you move.')+' The shared Red Pine locker remains separate.</p></details>',buttons,'',layout)
+  show('pack','<small>'+(home?'Claimed safehouse':'Fir Street')+' · '+time()+'</small><h2>'+h.name+'</h2>'+cards+'<details class="base-context"><summary>'+(risk?safe(risk):home?'Shelter secure':'Available to claim')+'</summary><p>Door '+state('door')+' · Window '+state('window')+'</p><p>'+(home?'Your current sleeping spot.':'Stored supplies and built projects stay at this address if you move.')+' The shared Red Pine locker remains separate.</p>'+(s.bedding?'<p>Prepared bed · '+(houseRestRate(h)>1?'Ready for improved rest':'Approach the actual bed to improve rest')+'</p>':'')+'</details>',buttons,'',layout)
  }else show('pack','<small>'+(home?'Safehouse':'Fir Street')+' · '+time()+'</small><h2>'+h.name+'</h2>'+firPlan(h)+'<p>Door '+state('door')+' · Window '+state('window')+'</p><p>Search furniture to store supplies. You can shift the table and dresser. Moving them makes noise.</p>',buttons)
 }
 function firTransfer(h,i,from,to,k,back){
@@ -5904,6 +5924,7 @@ function firSearch({h,i}){
  ...findRows('f'+h.id+i,()=>firSearch({h,i})),
  ['Store supplies',()=>firStorage(h,i,stock)],
  ...(isCountySandbox()&&i===4&&(claimed(h)||s.worktable)?[['Work table · '+(s.worktable?'Ready':'Not fitted'),()=>houseWorkbenchMenu(h)]]:[]),
+ ...(isCountySandbox()&&i===3&&(claimed(h)||s.bedding)?[['Prepared bed · '+(s.bedding?'Ready':'Not fitted'),()=>houseBeddingMenu(h)]]:[]),
  ...(isCountySandbox()&&i===1&&(claimed(h)||s.stove)?[['Cooking station · '+(s.stove?houseStoveLeft(h)+' min':'Not fitted'),()=>houseStoveMenu(h)]]:[]),
  ...([2,4].includes(i)?[['Move '+firFurniture[i][4].toLowerCase(),()=>movePiece(h,i)]]:[]),
  [claimed(h)?'Safehouse':'House',()=>houseMenu(h)],...(lootSnapshot(stock).total?[['Take all supplies',sameFirSearch(8+h.id*5+i)&&shelterQuiet()?()=>quickLoot(stock,firFurniture[i][4],()=>sameFirSearch(8+h.id*5+i)&&firState(h)?.stock?.[i]===stock,()=>firSearch({h,i}),()=>{if(i===2||i===4){s.revision=(s.revision||0)+1;h.key=null}}):null]]:[])],'',lootLayout)
@@ -6063,6 +6084,7 @@ function firModel(h,s,cut){
   B(3.12,.53,.83,1.32,1.56,.11,h.id?0x597285:0x963d32)
   B(3.12,-.65,.83,.94,.47,.15,0xe7dabb)
  }
+ if(isCountySandbox()&&s.bedding){B(3.12,.22,.95,1.22,1.48,.065,0x768776,MAT.carpet);for(const zz of [-.38,.14,.66])B(3.12,zz,1.015,1.18,.036,.018,0xa3ad90);B(3.12,-.64,1.0,.91,.40,.085,0xb5b4a0,MAT.carpet)}
  B(1.54,-.19,.176,1.27,3,.01,h.id?0x953f2e:0x496462,MAT.carpet)
  for(let j of [-1,1])B(1.54,-.19+j*1.32,.19,1.15,.065,.009,trim)
  if(!cut){
@@ -7360,7 +7382,8 @@ function takeRest(delta,h){
  if(h&&(!claimed(h)||firRisk(h)||!canAffordRest(delta)))return houseMenu(h)
  if(!h&&(!shelterQuiet()||!canAffordRest(delta)))return diner()
  resetMotion()
- advanceField(delta,1,true)
+ const rate=houseRestRate(h)
+ advanceField(delta,1,true,false,rate)
  g.stam=needLimits().cap;g.tired=0;g.grace=5
  patrolRefresh()
  fieldLog(h?'You woke at '+h.name+'.':'You woke to fresh tracks outside.')
@@ -7368,7 +7391,7 @@ function takeRest(delta,h){
 }
 function alarm(h){
  const back=h?()=>houseMenu(h):diner,backLabel=h?'Back to safehouse':'Back to diner',name=h?h.name:'Red Pine'
- const b=g.free,now=b.minutes,r=b.bed
+ const b=g.free,now=b.minutes,r=b.bed,rate=houseRestRate(h)
  const slots=[]
  function add(title,at){
   const delta=at-now
@@ -7380,19 +7403,22 @@ function alarm(h){
  const next=t=>Math.floor((now-t)/1440+1)*1440+t
  add('Daybreak',next(360))
  add('Evening rain',b.nextRain)
- if(b.roundsOn||b.rations?.enabled||b.len||b.dee)add('Morning check',next(480))
+ if(b.roundsOn||b.rations?.enabled||b.len||b.dee||b.rhea||b.noel)add('Morning check',next(480))
  if(b.len?.arrives)add('Len arrives',b.len.arrives)
  if(b.dee?.arrives)add('Dee arrives',b.dee.arrives)
+ if(b.rhea?.arrives)add('Rhea arrives',b.rhea.arrives)
+ if(b.noel?.arrives)add('Noel arrives',b.noel.arrives)
  if(b.security)add('Perimeter night check',next(1320))
  if(b.trip)add('June home',b.trip.back)
  if(r?.due&&!r.portions)add(r.stage+1===seeds[r.crop].stages?'Greens ready':'Check soil',r.due)
  if(r?.portions)add('Before spoilage',r.due-30)
+ if(rate>1)add('Prepared-bed power nap',now+30)
  add('Short nap',now+60);add('Four hours',now+240);add('Eight hours',now+480)
  slots.sort((a,b)=>a.delta-b.delta)
- show('alarm','<small>'+name+' · '+time()+'</small><h2>Set an alarm</h2><p>Rest up to eight hours. Patrols change while you sleep. Check the cost before you settle in.</p>',[
+ show('alarm','<small>'+name+' · '+time()+'</small><h2>Set an alarm</h2><p>Rest up to eight hours. Patrols change while you sleep. Check the cost before you settle in.</p>'+(rate>1?'<p>Prepared bed · 30% faster fatigue recovery; food and water costs unchanged.</p>':''),[
   [backLabel,back],...slots.map(({title,delta})=>[title+' · '+clockLabel(now+delta),()=>{
    const safe=h?claimed(h)&&!firRisk(h):shelterQuiet(),ok=canAffordRest(delta)
-   show('alarm','<small>'+name+' · '+Math.ceil(delta)+' min</small><h2>'+title+'</h2><p>'+timePreview(delta,true)+'</p>',[
+   show('alarm','<small>'+name+' · '+Math.ceil(delta)+' min</small><h2>'+title+'</h2><p>'+timePreview(delta,true,false,1,false,houseRestRate(h))+'</p>',[
     ['Change time',()=>alarm(h)],[!safe?'Too dangerous to sleep':!ok?'Eat or drink first':'Sleep until '+clockLabel(now+delta),safe&&ok?()=>takeRest(delta,h):null],[backLabel,back]])
   }])])
 }

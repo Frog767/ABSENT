@@ -1,6 +1,6 @@
 {
-  "version": "1.19.0",
-  "cache": "1190",
+  "version": "1.20.0",
+  "cache": "1200",
   "images": [
     {
       "file": "app-180.png",
@@ -321,7 +321,7 @@
     "vendor/garden-tray-v1.js": 1588,
     "vendor/shift-tools-v1.js": 27623,
     "vendor/fifth-interiors-v1.js": 369077,
-    "vendor/game-core-v1.js": 586026,
+    "vendor/game-core-v1.js": 588715,
     "vendor/recovery-v1.js": 10141,
     "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,

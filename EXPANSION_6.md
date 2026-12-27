@@ -164,6 +164,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 122 | Garage's two corrugated industrial sawtooth bays add real pitched silhouette, clerestory divisions and visible seams | `src/game-core.js` townRoofline | Native distinct bounded profile; actual mobile portrait/landscape scene | Original native geometry, 1.19 |
 | 123 | Relay's raised textured platform, rounded exhaust housings, rails and cable trunk provide a fourth distinctive roof profile; all profiles remain in existing static cutaway mesh with exact old collision | `src/game-core.js` townRoofline, buildings | Native 4,356 matching collision samples and unchanged RNG; actual mobile interior cutaway and offline restart | Original native geometry, 1.19 |
 
+| 124 | Optional dry bedding fits the actual bed or sleeper sofa of a secure claimed house using two cloth, one scrap and twenty game minutes; visible fitted bedding remains local | `src/game-core.js` houseBeddingMenu, houseBedNear, firModel | Native finite fit, physical access and separate address; actual mobile fit and offline save | Original native implementation, 1.20 |
+| 125 | Prepared bed grants exactly 30% faster fatigue recovery only during safe actual rest nearby, preserving hunger, thirst, time and the existing event integrator and legacy rest | `src/game-core.js` houseRestRate, fatigueAfter, advanceField | Native exact modeled fatigue/needs and nonlocal rejection; actual mobile fatigue outcome | Original native implementation, 1.20 |
+| 126 | Thirty-minute prepared-bed power nap and exact conditional fatigue quote; original alarm, safety and resource requirements still apply | `src/game-core.js` alarm, timePreview, takeRest | Native quote and exact elapsed outcome, actual mobile interaction | Original native implementation, 1.20 |
+| 127 | Alarm slots track actual Rhea and Noel arrivals and morning check even without older residents, using the same time-event cuts | `src/game-core.js` alarm | Native actual due slots; actual mobile alarm navigation | Original native implementation, 1.20 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
