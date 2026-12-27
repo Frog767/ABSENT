@@ -949,3 +949,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Direct carried-only Lamp switch and keyboard L, preserving original actions and real game state.
 - [x] Actual visible remaining charge and finite disabled/drop behavior, no extra consumption.
 - [x] Stable 44px narrow/landscape controls, existing HUD positions and offline state.
+
+### 1.39 Charge Bench
+- [x] Finite actual workshop charging bench fitting and visible installed detail.
+- [x] Shared existing generator power for exact forty-five-minute recharge of actual discharged carried lamp.
+- [x] Conditional quote, no spare/fuel creation, real local access and saved legacy-isolated state.

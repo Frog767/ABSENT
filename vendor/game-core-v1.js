@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1380-1'
+const ABSENT_BUILD_ID='1390-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1487,7 +1487,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.38 · QUICK LIGHT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.39 · CHARGE BENCH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -6846,6 +6846,35 @@ function flashlightFindRows(i){
  }:null])
  return rows
 }
+const lampChargeMinutes=45
+function lampChargerAccess(b=g.free){return isCountySandbox()&&g.free===b&&mechAccess()&&!!b.mech?.installed}
+function lampRechargeReady(id,b=g.free){
+ const o=b.kit?.items[id]
+ return lampChargerAccess(b)&&!!b.mech?.lampCharger&&o?.type==='flashlight'&&o.place==='pack'&&flashlightCharge(o)===0&&powerAvailable(lampChargeMinutes)
+}
+function lampRechargeQuote(id){
+ const b=g.free,owner=g,o=b.kit.items[id]
+ if(!lampRechargeReady(id,b))return lampChargerMenu()
+ const ready=()=>g===owner&&g.free===b&&b.kit.items[id]===o&&lampRechargeReady(id,b)
+ show('gear','<small>Red Pine · Lamp charging bench</small><h2>Charge field flashlight</h2><div class="resource-stack"><strong>0 → '+flashlightCapacity+' min</strong><span>Actual carried light charge</span></div><p>Workshop power '+powerLeft(b)+' → '+(powerLeft(b)-lampChargeMinutes)+' min.</p><p>'+timePreview(lampChargeMinutes)+'</p><p>This fictional recharge uses the real elapsed interval of the existing generator. The flashlight stays off, no spare battery or fuel is created, and no real electrical procedure is described.</p>',[
+  ['Back',lampChargerMenu],['Charge field flashlight · 45 min',()=>{
+   if(!ready())return lampChargerMenu()
+   advanceField(lampChargeMinutes);o.charge=flashlightCapacity;delete b.flashlightOn;fieldLog('Used actual workshop power to recharge the discharged flashlight.');save();lampChargerMenu()
+  }]])
+}
+function lampChargerMenu(){
+ if(!isCountySandbox())return mechMenu()
+ const b=g.free,m=b.mech||{},access=()=>lampChargerAccess(b),rows=[['Back to workshop',mechMenu]]
+ if(!m.lampCharger)rows.push(['Fit lamp charging bench · 2 scrap + 1 fuse · 25 min',access()&&g.scrap>=2&&g.parts>=1?()=>{
+  if(!access()||b.mech.lampCharger||g.scrap<2||g.parts<1)return lampChargerMenu()
+  g.scrap-=2;g.parts--;advanceField(25);b.mech.lampCharger=true;fieldLog('Fitted the fictional lamp charging bench at Red Pine.');save();lampChargerMenu()
+ }:null])
+ else for(const id of kitIds('pack').filter(id=>b.kit.items[id].type==='flashlight')){
+  const o=b.kit.items[id]
+  rows.push(['Charge field flashlight · '+Math.ceil(flashlightCharge(o))+' / '+flashlightCapacity+' min',lampRechargeReady(id,b)?()=>lampRechargeQuote(id):null])
+ }
+ show('gear','<small>Red Pine · Workshop charging</small><h2>Lamp charging bench</h2><div class="base-summary"><div><small>Bench</small><strong>'+(m.lampCharger?'Fitted':'Not fitted')+'</strong></div><div><small>Power</small><strong>'+powerLeft(b)+' min</strong></div></div><p>Fit the bench in the actual powered workshop. A discharged, carried field flashlight can be restored using 45 minutes of an existing generator run. Spare batteries remain useful away from home. No stock is created and existing cooking, repair and cold storage use the same time.</p>',rows)
+}
 function toolInPack(type){return kitIds('pack').map(id=>g.free.kit.items[id]).find(o=>o.type===type&&o.left>0)}
 function garageFindRows(i){
  const b=g.free,rows=[],safe=nearby()===i&&shelterQuiet()
@@ -6900,7 +6929,7 @@ function mechMenu(){
   delete b.kit.items[id];recalcKit();advanceField(gen.startupMinutes);own().until=b.minutes+gen.runMinutes;pulse();g.noise=own().quietReady?2:gen.startupNoise;delete own().quietReady;fieldLog('The portable generator started loudly. Workshop power lasts '+gen.runMinutes+' minutes.');save();mechMenu()
  }:null])
  if(m.installed){
-  if(isCountySandbox())rows.push(['County radio',countyRadioMenu])
+  if(isCountySandbox())rows.push(['County radio',countyRadioMenu],['Lamp charging bench',lampChargerMenu])
   if(isCountySandbox())rows.push(['Cold cabinet · '+(b.coldReserve?kitLoad(coldShelf)+'/8':'Not fitted'),coldStorageMenu])
   const canister=kitIds('pack').find(id=>b.kit.items[id].type==='safetyCanister')
   if(!m.safetyCanister)rows.push(['Fit workshop safety canister',safeHere&&canister?()=>{
@@ -8409,6 +8438,7 @@ function dinerProps(){
  if(b.mech?.installed){
   // Fixed decorative footprints against the existing west counter/wall.
   mechanicProp('portable_generator',-10.35,-4.02,.12,.78,Math.PI/2)
+  if(isCountySandbox()&&b.mech.lampCharger){box(-8.12,-9.93,1.25,.29,.22,.095,0x555e58,MAT.paintedRust);box(-8.04,-9.81,1.29,.037,.018,.027,powerLeft(b)?0x85c1a1:0x4d574c)}
   mechanicProp('bench_vice_01',-7.55,-9.94,1.25,.34,Math.PI/2,powerLeft(b)?ABSENTLightSamples.workshop:null)
   mechanicProp('vintage_radio_transceiver',-7.03,-9.94,1.25,.45,Math.PI/2,powerLeft(b)?ABSENTLightSamples.workshop:null)
  }

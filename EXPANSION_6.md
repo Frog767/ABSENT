@@ -248,6 +248,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 187 | Direct light control displays true remaining charge and on-state; disabled when empty and absent when dropped, sharing the actual saved light owner | `src/game-core.js` hud, flashlightPackId, activeFlashlight | Native exact finite empty/dropped state; mobile actual depletion and offline | Original native implementation, 1.38 |
 | 188 | Small accessible conditional switch preserves existing combat layout and 44px targets in narrow portrait/landscape; legacy interface and survivors without lamp unchanged | `index.html` quickLamp styling, `src/game-core.js` hud | Native stable action IDs and legacy isolation; actual mobile responsive bounds | Original native implementation, 1.38 |
 
+| 189 | Optional fictional lamp charging bench fits at actual Red Pine workshop using two scrap, one fuse and twenty-five minutes, with visible installed detail | `src/game-core.js` lampChargerMenu, dinerProps | Native finite materials/time; actual mobile fit | Original native implementation, 1.39 |
+| 190 | Actual fully discharged carried flashlight can be recharged to its existing 120-minute capacity using exactly forty-five game minutes of existing generator power, leaving lamp off | `src/game-core.js` lampRechargeReady, lampRechargeQuote | Native exact time/charge/power and insufficient rejection; mobile actual recharge | Original native implementation, 1.39 |
+| 191 | Local charger quote, saved bench and actual spare battery ownership preserve existing workshop/cold storage clocks and legacy behavior, no created fuel or batteries | `src/game-core.js` lampChargerMenu, timePreview | Native physical/remote guard, saved ownership; actual mobile offline | Original native implementation, 1.39 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

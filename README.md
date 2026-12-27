@@ -1,4 +1,4 @@
-# ABSENT 1.38 · Quick Light
+# ABSENT 1.39 · Charge Bench
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -833,3 +833,7 @@ The actual old relay has one finite portable flashlight, and the clinic and gara
 ## 1.38 · Quick Light
 
 When an actual flashlight is carried, a small direct Lamp switch appears beside the existing View/Map controls. Tap it or press L on a keyboard without opening the pack. The on-state shows actual remaining charge and a subtle selected surface; the empty state is disabled rather than pretending to work. The control disappears when the flashlight is no longer carried, uses the existing finite on/off switch, and does not spend extra game minutes or charge by itself. It preserves original combat and movement button positions, has at least a 44-pixel touch target in portrait and landscape, and respects saved battery state. Legacy modes and survivors without a lamp retain their original interface.
+
+## 1.39 · Charge Bench
+
+The existing powered Red Pine workshop can fit a fictional lamp charging bench with two actual scrap, one fuse and twenty-five game minutes. A fully discharged carried flashlight can then be recharged for forty-five actual minutes of remaining generator power, restoring its 120-minute game charge while keeping the lamp switched off. The quote shows actual power and charge before committing. No fuel or spare batteries are created; the existing cold cabinet, powered kitchen and other workshop activities progress on the same clock. Spare batteries remain useful in the field. The visible bench interface and saved fitting stay at the actual Red Pine workshop, not remotely accessible. This is a fictional resource abstraction, not real electrical or battery safety guidance.
