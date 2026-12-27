@@ -356,6 +356,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 253 | Actual local treatment converts one existing stored or carried untreated portion to one clean water counter, spending one real charge and fifteen minutes | `src/game-core.js` countyWaterMenu | Native exact stored/carried conservation; actual mobile treatment | Original native implementation, 1.60 |
 | 254 | Exhausted filter cannot treat, actual cloth and time service restores charges only, local Collect/Treat/Projects tabs and ready/exhausted visual state save independently | `src/game-core.js` countyWaterMenu, countyRoomRecord, drawCountyRoom | Native finite charge/service and reload; actual mobile offline | Original native implementation, 1.60 |
 
+
+| 255 | Existing shelter register separates known private homes and actually explored roofed regional refuges into touch tabs, developed refuges first | `src/game-core.js` knownRegionalShelters, shelterRegisterMenu | Native known-only regional sorting; actual mobile tabs | Original native implementation, 1.61 |
+| 256 | Actual regional details expose recorded door, searched fixture load, fitted cot, finite rain reserve and filter charges without unsearched stock or assumed safety | `src/game-core.js` knownRegionalShelters, regionalShelterDetail | Native exact actual project/stock record; actual mobile detail | Original native implementation, 1.61 |
+| 257 | Known regional refuge detail marks existing real building entrance and saves actual waypoint, leaves private claim and all physical operation restrictions unchanged | `src/game-core.js` regionalShelterDetail, markCountyRoom | Native actual marker/claim and reload; actual mobile offline | Original native implementation, 1.61 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

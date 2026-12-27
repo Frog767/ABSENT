@@ -1,4 +1,4 @@
-# ABSENT 1.60 · Road Filter
+# ABSENT 1.61 · Refuge Register
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -921,3 +921,7 @@ A quiet secured roofed regional room can now gain its own small right-wall rain 
 ## 1.60 · Road Filter
 
 A fitted actual regional rain collector may gain an optional fictional local filter for one carried scrap, one cloth and twenty-five game minutes. It has three finite treatment charges. A fifteen-minute treatment action consumes one actual untreated stored portion or one actual carried untreated bottle and one filter charge, yielding exactly one normal clean-water resource. The exhausted filter cannot produce anything; servicing costs one real cloth and twenty minutes and restores only filter capacity, not water. The actual right-wall filter prop reflects ready or exhausted state, and the Collect/Treat/Projects tabs keep each local action distinct. Every regional filter retains its independent saved state. These are fictional game rules, not water-treatment or health guidance.
+
+## 1.61 · Refuge Register
+
+The same shelter register opened from the actual map or field notes now separates private Fir Street houses and explored regional roofed refuges into two short touch tabs. Regional records appear only after actual discovery or searched stock, developed refuges first and otherwise by distance. Each detail shows recorded door condition, actually searched fixture load, fitted cot, independent three-portion rain reserve and actual filter charges, without exposing unsearched stock or assuming safety. The real building entrance compass can be marked and saved from the record, without remotely claiming, resting or transferring supplies.

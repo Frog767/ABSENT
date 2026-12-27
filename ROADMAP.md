@@ -1059,3 +1059,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Optional independent regional filter fitting uses actual carried material/time and finite three-charge capacity, visibly attached local prop.
 - [x] Actual local stored or carried untreated water treatment consumes exactly one portion and one charge over fifteen game minutes, no extra water.
 - [x] Exhausted filter disabled, finite material/time servicing, actual local tabs, known record and offline ownership.
+
+### 1.61 Refuge Register
+- [x] Split private and actual known roofed regional shelter records into separate touch tabs, developed refuges first.
+- [x] Actual recorded local door, searched stock, cot, finite collector and filter state without unknown item reveal.
+- [x] Direct saved actual regional entrance marker, unchanged private claim and no remote operation.
