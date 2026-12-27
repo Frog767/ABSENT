@@ -1314,3 +1314,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 2.12 Work in Batches
 - [x] Actual bounded dressing batch with quantity, exact skill-adjusted cost and per-unit checks.
 - [x] Actual full patch action for severely worn carried equipment with the two original repair costs.
+
+### 2.13 Field Preferences
+- [x] Actual five-category mobile settings workspace with fixed Back and retained navigation context.

@@ -1,4 +1,4 @@
-# ABSENT 2.12 · Work in Batches
+# ABSENT 2.13 · Field Preferences
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1169,3 +1169,7 @@ The existing three specialist residents now have independent selectable work pri
 
 - At existing workbenches and aid stations, explicitly choose two to five field dressings with exact carried materials and skill-adjusted time. Each unit follows the original recipe and practice rules; unsafe or stale access stops work.
 - Severely worn packs and coats can now be fully patched in one action, consuming two cloth and the time and practice of two individual repairs. Existing individual and tool-assisted repairs remain.
+
+## 2.13 · Field Preferences
+
+- Controls & settings now uses five compact tabs: Controls, Camera, Graphics, Audio and Help. Back stays fixed and the selected category stays open while adjusting settings or returning from a subpanel. All previous options retain their original behaviour.

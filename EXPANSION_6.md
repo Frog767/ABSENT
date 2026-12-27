@@ -568,6 +568,8 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 404 | Actual field dressing batch of two to five at existing workbenches and medical aid stations, exact skill-adjusted time and owned materials with per-unit safety checks | `src/game-core.js` | Native conservation, stale access and actual mobile batch with offline reload | Original native implementation, 2.12 |
 | 405 | Actual full patch for severely worn carried packs and coats consuming two original repair costs, with exact preview and per-unit ownership/safety | `src/game-core.js` | Native finite repair and actual mobile condition and offline reload | Original native implementation, 2.12 |
 
+| 406 | Actual compact five-category settings workspace with a fixed Back dock, retained category through edits/subpanels, responsive and keyboard accessible existing actions | `src/game-core.js`, `index.html` | Actual mobile portrait/landscape, tab navigation, original controls, graphics, audio, help and offline | Original native implementation, 2.13 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

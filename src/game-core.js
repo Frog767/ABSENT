@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2120-1'
+const ABSENT_BUILD_ID='2130-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1430,7 +1430,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.12 · WORK IN BATCHES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.13 · FIELD PREFERENCES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1496,13 +1496,13 @@ function talk(k,t,s,b,custom){
  actions.push(()=>{if(!voiceOn)voiceSetting();$('voiceToggle').textContent='Mute';$('voiceStatus').textContent=status();playCast(lines)},()=>{voiceSetting();$('voiceToggle').textContent=voiceOn?'Mute':'Unmute';$('voiceStatus').textContent=status();playCast(lines)})
  playCast(lines)
 }
-const settingsLayout={shell:'settings-shell',groups:[
- {title:'',kind:'settings-start',match:s=>s==='Back'||s==='Quick field guide'},
- {title:'Survival controls',kind:'settings-play',match:s=>/^(Survival HUD|Touch controls|Map Room language|Idioma de Map Room)/.test(s)},
- {title:'Camera and graphics',kind:'settings-display',match:s=>/^(Shoulder|Camera|View|Graphics|Adaptive graphics|FXAA edges)/.test(s)},
- {title:'Sound and accessibility',kind:'settings-audio',match:s=>/^(Sound|Voice dialogue|Readable text)/.test(s)},
- {title:'Device',kind:'settings-device',match:s=>s==='Device checks'},
- {title:'',kind:'secondary',match:()=>true}
+const settingsLayout={shell:'settings-shell',tabs:true,groups:[
+ {title:'Controls',kind:'settings-play',match:s=>/^(Survival HUD|Touch controls|Map Room language|Idioma de Map Room)/.test(s),note:'Survival HUD, touch input and map text.'},
+ {title:'Camera',kind:'settings-camera',match:s=>/^(Shoulder|Camera|View)/.test(s),note:'Set your field of view and indoor camera behaviour.'},
+ {title:'Graphics',kind:'settings-display',match:s=>/^(Graphics|Adaptive graphics|FXAA edges|Readable text)/.test(s),note:'Performance, scene comfort and text readability.'},
+ {title:'Audio',kind:'settings-audio',match:s=>/^(Sound|Voice dialogue)/.test(s),note:'Master sound, dialogue and individual volume.'},
+ {title:'Help',kind:'settings-device',match:s=>s==='Device checks'||s==='Quick field guide',note:'Device checks and the full quick field guide.'},
+ {dock:true,match:()=>true}
 ]}
 function quickFieldGuide(){
  const sections=[
@@ -1516,7 +1516,7 @@ function quickFieldGuide(){
 }
 function settings(){
  const rows=[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Sound balance',soundMixMenu],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+(third?boom.toFixed(1)+' m':Math.round(isoScale*100)+'%'),()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Camera indoor focus · '+(indoorFocusOn?'on':'off'),()=>{indoorFocusToggle();settings()}],['Camera cutaway · '+(wideCountyCutaway?'Wide':'Balanced'),toggleCountyCutaway],['Graphics · '+(quality==1?'full':'reduced'),()=>{selectManualGraphics();settings()}],['Adaptive graphics · '+(adaptiveGraphics?'on':'off'),()=>{toggleAdaptiveGraphics();settings()}],['Graphics · Visual comfort',visualComfortMenu],[fxaaLabel(),()=>{toggleFXAA();settings()}],['Readable text · '+(readableUI?'on':'off'),()=>{toggleReadableUI();settings()}],[mapUiLanguage==='es'?'Idioma de Map Room · Español':'Map Room language · English',toggleMapLocale],['Survival HUD · '+(compactHudActive()?'Compact':'Standard'),toggleCompactHUD],['Survival HUD · Action costs '+(showStaminaCosts?'On':'Off'),toggleStaminaCosts],['Touch controls · '+(lowProfileActive()?'Low profile':'Standard'),toggleLowProfile],['Touch controls · Layout and response',touchPreferencesMenu],['Device checks',deviceChecks],['Quick field guide',quickFieldGuide],['Back',()=>g?pack():menu()]]
- show('settings','<small>Blackwater County · Preferences</small><h2>Controls &amp; settings</h2><p class="settings-lead">Adjust the field interface, graphics, audio and readability. The quick guide is separate.</p>',rows,'',settingsLayout)
+ show('settings','<small>Blackwater County · Preferences</small><h2>Controls &amp; settings</h2><p class="settings-lead">Choose a category. Your current section stays selected when you return from a setting.</p>',rows,'',settingsLayout)
 }
 window.addEventListener('pagehide',()=>{if(g&&!g.free&&!g.dead)save()});
 function scene(title,body,ids,buttons){

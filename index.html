@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="absent-build" content="2120-1"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ABSENT · Blackwater County</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="absent-build" content="2130-1"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ABSENT · Blackwater County</title>
 <meta name="description" content="ABSENT, an original phone-first survival game in Blackwater County."><meta name="theme-color" content="#09171b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -383,6 +383,13 @@ body.readable .panel p,body.readable .panel small{color:#f2eee2}
 /* Compact preferences: actual settings remain directly accessible; the
    long controls guide is now a separate, expandable reading surface. */
 #ui.settings{align-items:center;background:#07141766}
+#ui.settings:has(.tabbed-shell){justify-content:center}
+.settings-shell.tabbed-shell .section-tabs{gap:3px;padding:3px}
+.settings-shell.tabbed-shell .section-tabs button{font-size:clamp(10px,3.1vw,13px);padding:6px 2px}
+.settings-shell.tabbed-shell .tab-note{margin:1px 0 8px}
+.settings-shell.tabbed-shell .choice-grid button{min-height:50px}
+@media(max-width:360px){.settings-shell.tabbed-shell .section-tabs button{font-size:10px}}
+@media(max-height:450px) and (min-width:620px){.settings-shell.tabbed-shell .choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #ui .settings-shell{width:min(620px,100%);padding:13px!important;max-height:100%;border-radius:10px}
 .settings-shell h2{margin:4px 0 7px;font-size:29px}
 .settings-shell .settings-lead{max-width:none;font-size:13px;margin:0 0 8px}
