@@ -315,3 +315,8 @@ Validate long campaigns before opening creation tools and cooperative sessions. 
 ## 0.16 · A Second Bed
 
 Len can become a persistent second resident at Red Pine after his original Coldwater deal. One journey, one daily meal and water, one optional garden job, and a voluntary release back to the existing visitor rotation. Time-skips and saving use the same clock, so no doubled visitor, rations or work. Len works offscreen for now. More resident identities, interpersonal decisions, evacuation and physical routines are future work.
+
+
+## 0.17 · Orchard Harvest
+
+A bounded, renewable daily food source complements the spring and Red Pine garden. Picking fruit takes time and requires a quiet approach; fresh items occupy individual inventory slots with independent expiry. Existing finite loot and visitor deals do not reset. The store and stash systems use the same existing item records.

@@ -879,7 +879,7 @@ function linesFor(t,s){
  }
 }
 let paintAfter=0
-function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.16 · A SECOND BED<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.17 · ORCHARD HARVEST<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -3749,9 +3749,31 @@ function trailCache(o){
  }
  buttons.push(...findRows('c'+i,again))
  if(i===8)buttons.push(['Spring bottles · '+springLeft()+' available',()=>springMenu(o)])
+ if(i===1)buttons.push(['Orchard harvest · '+orchardLeft()+' ripe',()=>orchardMenu(o)])
  const scroll=mode==='trail'?ui.firstElementChild?.scrollTop:0
  show('trail','<small>'+title+' · Pack '+loadUnits()+'/'+kitCapacity()+''+(heavy()?' · Heavy':'')+'</small><h2>False bottom</h2><p>'+line+'</p><p>Stored · '+inventory(c.bag)+'</p>',buttons)
  if(scroll)ui.firstElementChild.scrollTop=scroll
+}
+// Limited daily ripe fruit adds a repeatable food source without
+// refreshing the original finite crate or altering its visitor.
+function orchardLeft(){
+ const h=g.free.harvest
+ return Math.max(0,3-(h?.day===dayNumber()?h.taken:0))
+}
+function orchardMenu(o){
+ const atOrchard=()=>here().site===1&&dist(g.p,crate(here()))<2.35
+ const n=orchardLeft(),safe=atOrchard()&&shelterQuiet()
+ show('loot','<small>Orchard · '+loadText()+'</small><h2>Orchard harvest</h2><p>Three ripe pears can be gathered from the nearby trees each game day. Picking one takes ten minutes. Each fruit stays fresh for eight hours; eat it on the road or carry it home. The original crate does not refill.</p><p>'+n+' ripe today</p>',[
+  ['Back to crate',()=>trailCache(o)],
+  [!atOrchard()?'Approach the crate':!safe?'Too dangerous to pick':n?'Pick one pear · 10 min':'Picked today',safe&&n?()=>{
+   if(!atOrchard()||!shelterQuiet()||!orchardLeft())return orchardMenu(o)
+   const b=g.free,k=b.kit
+   if(b.harvest?.day!==dayNumber())b.harvest={day:dayNumber(),taken:0}
+   b.harvest.taken++
+   advanceField(10)
+   k.items['pear'+ ++k.serial]={type:'pear',place:'pack',left:0,until:b.minutes+patterns.pear[4]}
+   recalcKit();fieldLog('Picked a ripe pear at the Orchard.');save();orchardMenu(o)
+  }:null],['Leave',play]])
 }
 // Three sealed but untreated bottles at the spring per game day.
 function springLeft(){
@@ -4116,7 +4138,7 @@ function diner(){
  }:null]]:[]),
  [canRest?'Sleep 8 h · +37 hunger / +50 thirst':safeRest?'Eat and drink before sleeping':'Too dangerous to sleep',canRest?()=>takeRest(480):null],['Open pack',fieldPack],
  ['Porch light · '+(b.porch==null?'Unwired':b.porch?porchOn(b)?'On':'Auto':'Off'),()=>porchMenu(b)],
- ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],['Shared table · '+rationStatus(b),rationPlan],['Water station · '+rawBottles().length+' untreated',waterStation],['Community · '+(b.len?'2 residents':'1 resident'),communityMenu]])
+ ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],['Shared table · '+rationStatus(b),rationPlan],['Water station · '+rawBottles().length+' untreated',waterStation],['Community · '+(b.len?.arrives?'Len en route':b.len?'2 residents':'1 resident'),communityMenu]])
 }
 // Low-cost geometry on the existing lid. No additional draw calls or icons.
 function cacheDetails(x,z,a){

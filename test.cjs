@@ -2017,3 +2017,36 @@ run(`{
  menu()
 }`)
 console.log('A Second Bed: safe recruitment, visitor isolation, timed arrival, daily resource ledger, tasks, shortage, persistence, voluntary release and original story passed')
+
+run(`{
+ const story=JSON.stringify(read())
+ const press=(prefix)=>{
+  const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(prefix))
+  if(!row||!actions[row[1]])throw Error(prefix+' unavailable in '+mode)
+  actions[row[1]]()
+ }
+ create(true);start(true);g.foes=[]
+ g.p=crate(here(districts[1]));g.found[here().key]=true
+ const o=here(),pos=g.p.slice()
+ trailCache(o);press('Orchard harvest')
+ g.foes=[{hp:1,p:pos.slice()}];orchardMenu(o)
+ if(actions[1])throw Error('unsafe harvest')
+ g.foes=[];g.p=[0,0];orchardMenu(o)
+ if(actions[1])throw Error('remote harvest')
+ g.p=pos;orchardMenu(o)
+ const before=g.free.minutes,load=loadUnits(),old=kitIds('pack').slice(),f=g.food,w=g.water
+ for(let i=0;i<3;i++)press('Pick one pear')
+ const newIds=kitIds('pack').filter(id=>!old.includes(id))
+ if(newIds.length!==3||orchardLeft()||actions[1]||g.free.minutes!==before+30||loadUnits()!==load+3||g.food!==f||g.water!==w)throw Error('harvest account')
+ if(newIds.some((id,i)=>g.free.kit.items[id].until!==before+(i+1)*10+480))throw Error('individual expiry')
+ kitMove(newIds[0],'c1');save();menu();actions[0]();g.foes=[]
+ if(orchardLeft()||!kitIds('c1').includes(newIds[0])||!g.found[o.key])throw Error('harvest reload')
+ g.hunger=g.thirst=50
+ if(!kitUse(newIds[1])||g.hunger!==26||g.thirst!==26)throw Error('fruit consumption')
+ advanceField(480)
+ if(!expired(g.free.kit.items[newIds[2]])||kitUse(newIds[2]))throw Error('fruit spoiled')
+ advanceField(1440)
+ if(orchardLeft()!==3||!g.found[o.key]||JSON.stringify(read())!==story)throw Error('daily harvest or story')
+ menu()
+}`)
+console.log('Orchard Harvest: daily quota, safe access, time cost, individual expiry, consumption, stash, reload and finite crate passed')
