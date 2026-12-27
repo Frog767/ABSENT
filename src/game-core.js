@@ -394,6 +394,17 @@ function box(x,z,y,w,l,h,k,material=0){
 let A=[x-w/2,z-l/2,y],B=[x+w/2,z-l/2,y],D=[x+w/2,z+l/2,y],E=[x-w/2,z+l/2,y],up=p=>[p[0],p[1],p[2]+h],a=up(A),b=up(B),d=up(D),e=up(E)
 quad(a,b,d,e,k,1,material);if(h){quad(A,B,b,a,k,.67,material);quad(A,E,e,a,k,.72,material);quad(A,B,D,E,k,.4,material);quad(E,D,d,e,k,.81,material);quad(B,D,d,b,k,.61,material)}
 }
+// Lightweight tapered ground cover instead of little rectangular blocks.
+ // Deterministic angles do not alter the original world RNG or collision.
+function grassClump(x,z,y,w,h,k,phase=0){
+ if(h<.035)return
+ const width=Math.max(.035,w*.22),height=Math.max(.07,h*1.8)
+ for(let j=0;j<3;j++){
+  const a=phase+j*2.399963,dx=Math.cos(a),dz=Math.sin(a),b=width*(.6+.24*j),ox=x+dx*w*.19,oz=z+dz*w*.19,lean=.10+.19*j,top=height*(.68+.16*j)
+  const l=[ox-dz*b,oz+dx*b,y],r=[ox+dz*b,oz-dx*b,y],m=[ox+dx*lean*top,oz+dz*lean*top,y+top*.56],tip=[ox+dx*lean*top*2.8,oz+dz*lean*top*2.8,y+top]
+  tri(l,r,m,k,.76+j*.09);tri(l,m,tip,k,.90+j*.045)
+ }
+}
 function cone(x,z,y,r,h,k,n=8){let at=i=>[x+r*Math.cos(i*6.283185/n),z+r*Math.sin(i*6.283185/n),y];for(let i=0;i<n;i++)tri(at(i),at(i+1),[x,z,y+h],k,.72+.21*Math.sin((i+.5)*6.28/n))}
 function beam(a,b,w,k){for(let i=0;i<3;i++){let f=(p,s)=>p.map((q,j)=>q+(i==j?s*w:0));quad(f(a,-1),f(b,-1),f(b,1),f(a,1),k)}}
 function mesh(){
@@ -469,7 +480,7 @@ const meadowStart=v.length
 for(let i=0;i<4200;i++){
  let x=rand()*62-31,z=rand()*62-31,w=rand()*.55,l=rand()*.3,h=rand()*.09,c=rand()<.5?0x49594a:0x243f38
  if(i%89===0&&Math.max(Math.abs(x),Math.abs(z))>16&&Math.min(Math.abs(x),Math.abs(z))>4)importedProp(i%178?'grassTuft':'bushRound',x,z,0,.4+w,i*2.39996)
- else box(x,z,0,w,l,h,c)
+ else grassClump(x,z,0,Math.max(w,l),h,c,i*2.39996)
 }
 const meadowEnd=v.length
 for(let t=0;t<2;t++){
@@ -1244,7 +1255,7 @@ function gearLayout(groupCount){return {shell:'gear-shell',groups:[
  {title:'Inventory items',kind:'gear-items',match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+'">'+html+'<div class="choices'+(layout?' grouped':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.75 · CLEAR HUD<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+'">'+html+'<div class="choices'+(layout?' grouped':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.76 · NATURAL GROUND<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2920,7 +2931,7 @@ function buildCell(i,j){
  const r=rand()*.75,h=.1+rand()*.55,k=rand()<.5?0x47513c:0x272f24
  if(n%47===0)importedProp(n%94?'bushThicket':'bushRound',a,b,-.04,.45+r,n*2.39996)
  else if(n%19===0)importedProp(n%38?'grassTuft':'grassCluster',a,b,-.04,h,n*2.39996)
- else cone(a,b,-.04,r,h,k,4)
+ else grassClump(a,b,-.01,r,h*.62,k,n*2.39996)
  }
  let side=Math.sign(x-X)
  for(let n=-2;n<=2;n++){

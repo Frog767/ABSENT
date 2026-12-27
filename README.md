@@ -555,3 +555,7 @@ Twenty additional item thumbnails are rendered from the game's existing credited
 ## 0.75 · Clear HUD
 
 The survival HUD, action buttons and movement pad now match the new interface styling with quieter translucent surfaces, consistent shapes, preserved large mobile touch targets and visible condition warnings. Empty survival objective lines are suppressed; actual soaked-clothing and exhaustion warnings appear only when relevant. Action indices, raw combat, movement, accessibility and existing compact/standard HUD setting remain unchanged.
+
+## 0.76 · Natural Ground
+
+The original deterministic meadow and rural ground-cover placements now render as tapered irregular grass blades instead of tiny cuboids or spikes. Existing CC0 imported grass and bush variants remain; static terrain seeds, collisions and route boundaries are unchanged. The lighter meshes preserve the existing contiguous meadow visibility culling and reduce block-shaped foreground clutter without adding another source asset or runtime request. Exact native comparison: meadow vertices 152,832 → 48,396 (68.3% reduction), whole base land 318,927 → 214,491; identical final RNG seed. These are geometry reductions, not measured physical iPhone FPS.

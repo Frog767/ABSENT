@@ -589,3 +589,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.75 Clear HUD
 - Refine existing mobile HUD visual hierarchy and touch surfaces, no changed combat controls or floating markers.
 - Show only actual survival warnings and preserve standard/compact preference.
+
+### 0.76 Natural Ground
+- Replace tiny blocky ground vegetation with lighter deterministic blades.
+- Preserve original seed, original imported vegetation and collision/route tests.
