@@ -1,4 +1,4 @@
-# ABSENT 2.43 · Worn Soles
+# ABSENT 2.44 · Wind Exposure
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1314,3 +1314,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.43 · Worn Soles
 
 - The near county survivor’s actual equipped work boots and rubber boots now have distinct curved shafts, cuff, leather lace details and consistent rounded sole geometry on the original animated bones. Real wear and grime tint the worn footwear; unequipped, far, resident and legacy geometry remain unchanged. No gear ownership, hitbox or movement effects change.
+
+## 2.44 · Wind Exposure
+
+- Wind now contributes a small bounded fictional cooling modifier to actual outdoor comfort and cold-strain accounting at the existing weather slots. Intact oilskin reduces the extra modifier, sheltered and legacy exposure are unchanged, and the field report and time preview reflect the real game calculation. Actual movement, sleep and forecasts share the same piecewise accounting.

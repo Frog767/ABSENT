@@ -662,3 +662,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 457 | Actual initial infected group call respects solid walls and gives only an observed caller location; direct cues still supersede | `src/infected-ai.js` | Actual mobile group encounter, wall reach and previous alert parity | Original native implementation, 2.42 |
 
 | 458 | Actual equipped near-player footwear has distinct shaped leather and rubber shaft profiles with real wear/grime colours on the original rig | `src/actor-render.js` | Actual mobile posed geometry, ownership, bounded render and legacy parity | Original native implementation, 2.43 |
+
+| 459 | Actual outdoor wind alters fictional comfort and cold-strain accounting with oilskin reduction and shelter/legacy parity | `src/game-core.js`, `src/survival-clock.js` | Exact split-time forecast, actual elapsed exposure and mobile report | Original native implementation, 2.44 |

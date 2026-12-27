@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2430-1'
+const ABSENT_BUILD_ID='2440-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1477,7 +1477,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.43 · WORN SOLES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.44 · WIND EXPOSURE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -5692,10 +5692,15 @@ function wetnessAfter(value,start,end,sheltered,oilskin,dryRate=.45){
  return wet
 }
 // Fictional comfort calculation, distinct from medical body temperature.
+// Bounded fictional outdoor wind cooling uses the same deterministic
+// weather-slot sample as exposure. Oilskin reduces the extra cooling.
+function countyWindCooling(at,oilskin=false){
+ return isCountySandbox()?Math.min(1.8,Math.max(0,(countyWindAt(at).strength-.45)/.35)*1.8)*(oilskin?.45:1):0
+}
 function exposedComfort(at,wetness,cap,oilskin){
- const temperature=climateProfile(at).temperature
- const feel=temperature-Math.max(0,Math.min(100,wetness||0))*.045+(cap?3:0)+(oilskin?1:0)
- return {temperature,feel,cold:feel<6}
+ const temperature=climateProfile(at).temperature,wind=countyWindCooling(Math.floor(at/15)*15+7.5,oilskin)
+ const feel=temperature-Math.max(0,Math.min(100,wetness||0))*.045+(cap?3:0)+(oilskin?1:0)-wind
+ return {temperature,feel,cold:feel<6,wind}
 }
 // Bounded fictional exposure strain, not a medical hypothermia model.
  // Within each existing weather slot, find the precise clothing-wetness
@@ -5706,7 +5711,7 @@ function thermalAfter(value,wet,start,end,sheltered,cap,oilskin,resting=false,dr
  const change=(minutes,cold)=>{if(minutes>0)strain=strainLevel(strain+minutes*(cold?.12:-.10))}
  for(let t=start;t<end;){
   const slot=Math.floor(t/15),cut=Math.min(end,(slot+1)*15),dt=cut-t,mid=slot*15+7.5,rate=outdoorWetRate(mid,oilskin)
-  const threshold=(climateProfile(mid).temperature+(cap?3:0)+(oilskin?1:0)-6)/.045
+  const threshold=(climateProfile(mid).temperature+(cap?3:0)+(oilskin?1:0)-countyWindCooling(mid,oilskin)-6)/.045
   if(threshold<0)change(dt,true)
   else if(threshold>=100)change(dt,false)
   else if(rate>0){const warm=Math.max(0,Math.min(dt,(threshold-w)/rate));change(warm,false);change(dt-warm,true)}
@@ -7357,7 +7362,8 @@ function nutritionMenu(){
  const environmental=fieldReportMetric('Seasonal estimate',Math.round(weather.temperature),'°C',!sheltered&&comfort.cold)+fieldReportMetric('Clothing wetness',wet,'%',wet>=50)
  const coldRow=county?'<div class="field-report-row'+(cold>=50?' caution':'')+'"><strong>Cold strain '+cold+'%</strong><span>'+(cold>=50?'Find warmth and dry clothes':cold?'Dry off and warm up':'No current cold strain')+'</span></div>':''
  const heat=county&&shelterHeatMinutes(b)>0?'<p class="field-report-hint">Warm sealed shelter '+Math.ceil(shelterHeatMinutes(b))+' min left.</p>':''
- const ground=county?'<section class="field-report-card"><h3>Outside conditions</h3><div class="field-report-row"><strong>'+safe(countyWindText(b))+'</strong></div><div class="field-report-row"><strong>'+safe(roadMoistureLabel(b.minutes))+'</strong><span>'+Math.round(groundMoisture(b.minutes)*100)+'% surface moisture</span></div>'+(openBleeding(b)?'<p class="field-report-hint caution">Active bleeding may be noticed by nearby downwind infected in open air.</p>':'')+(rainMaskAt(b.minutes)>.3?'<p class="field-report-hint">Heavy rain may mask some outdoor movement sounds. Nearby infected and direct sightings remain dangerous.</p>':'')+'<details><summary>Ground and footwear</summary><p>Roads can stay damp after rain; exposed soft ground is slower when wet. Roads, paths and covered floors keep normal pace. Intact rubber work boots reduce the soft-ground penalty.</p></details></section>':''
+ const windCooling=county&&comfort.wind>.05?'<p class="field-report-hint">Exposed wind cooling · '+comfort.wind.toFixed(1)+'° fictional comfort'+(worn('Torso')?.left?' · Oilskin reduces it':'')+'</p>':''
+ const ground=county?'<section class="field-report-card"><h3>Outside conditions</h3><div class="field-report-row"><strong>'+safe(countyWindText(b))+'</strong></div>'+windCooling+'<div class="field-report-row"><strong>'+safe(roadMoistureLabel(b.minutes))+'</strong><span>'+Math.round(groundMoisture(b.minutes)*100)+'% surface moisture</span></div>'+(openBleeding(b)?'<p class="field-report-hint caution">Active bleeding may be noticed by nearby downwind infected in open air.</p>':'')+(rainMaskAt(b.minutes)>.3?'<p class="field-report-hint">Heavy rain may mask some outdoor movement sounds. Nearby infected and direct sightings remain dangerous.</p>':'')+'<details><summary>Ground and footwear</summary><p>Roads can stay damp after rain; exposed soft ground is slower when wet. Roads, paths and covered floors keep normal pace. Intact rubber work boots reduce the soft-ground penalty.</p></details></section>':''
  const body='<div class="field-report-body"><section class="field-report-card"><h3>Current exposure</h3><div class="field-report-grid">'+environmental+'</div><div class="field-report-row'+(!sheltered&&comfort.cold?' caution':'')+'"><strong>'+weatherStatus+'</strong><span>Month '+weather.month+' · '+(weather.wet?'Wet pattern':'Drier pattern')+'</span></div>'+coldRow+heat+'<details><summary>Clothing and shelter</summary><p>Oilskin reduces wetting; shelter dries clothing.'+(county?' Shelter, dry clothes and warmth help recover from fictional cold strain.':'')+'</p></details></section><section class="field-report-card"><h3>Recorded provisions today</h3><div class="field-report-grid three">'+metrics+'</div>'+(n.untracked?'<p class="field-report-hint">'+n.untracked+' untracked servings</p>':'')+'<details><summary>About these figures</summary><p>Modelled fixed generic food portions from public USDA data. Hunger and thirst bars remain the gameplay authority. This is not personal nutrition advice.</p></details></section>'+ground+'</div>'
  show('pack',fieldReportHead('Blackwater · Day '+dayNumber(),'Field nutrition and weather',clockLabel(b.minutes)+' · '+weatherStatus)+body,[['Back to pack',fieldPack],...(county?[['Weather window · Next 3 hours',weatherOutlookMenu]]:[]),['Resume',play]],'',fieldReportLayout)
 }

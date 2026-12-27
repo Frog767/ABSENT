@@ -122,7 +122,7 @@ function timePreview(delta,resting=false,exposedRoute=false,effort=1,roadShelter
  const watchDue=b.security&&Math.floor((b.minutes-1320)/1440)<Math.floor((end-1320)/1440)
  const sheltered=roadSheltered||!exposedRoute&&weatherSheltered(),oilskin=!!worn('Torso')?.left,cap=worn('Head')?.type==='hat',wetness=wetnessAfter(b.wetness,b.minutes,end,sheltered,oilskin,dryRate)
  const comfort=exposedComfort(end,wetness,cap,oilskin),strain=isCountySandbox()?previewNeedStrain(b,delta,effort,resting):null,blood=isCountySandbox()?bloodForecast(b,delta,effort,resting):0,cold=isCountySandbox()?thermalAfter(b.coldStrain,b.wetness,b.minutes,end,sheltered,cap,oilskin,resting,dryRate,sheltered&&!roadSheltered&&!exposedRoute?shelterHeatUntil(b):0):0,limits=needLimits(hunger,thirst,strain,blood,cold)
- return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,effort,resting,restRate))+'% · Clothing wetness '+Math.round(wetness)+'%'+(!sheltered?' · Air '+Math.round(comfort.temperature)+'°C'+(comfort.cold?' · Cold exposure':''):'')+(isCountySandbox()&&(b.coldStrain>0||cold>0)?'<br>Cold strain '+Math.round(cold)+'%':'')+(limits.name?' · '+limits.name+' · Max stamina '+limits.cap:'')+(isCountySandbox()&&(openBleeding(b)||wrappedBleeding(b)||blood>0)?'<br>Blood-loss strain '+Math.round(blood)+'%'+(openBleeding(b,end)?' · Untreated bleeding continues or resumes':' · Recovering'):'')+risk+(watchDue?' · Perimeter night check due':'')+(isCountySandbox()&&exposedRoute&&!roadSheltered&&delta>=15?routeWeatherLine(b.minutes,delta):'')
+ return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,effort,resting,restRate))+'% · Clothing wetness '+Math.round(wetness)+'%'+(!sheltered?' · Air '+Math.round(comfort.temperature)+'°C'+(comfort.wind>.05?' · Wind cooling '+comfort.wind.toFixed(1)+'°':'')+(comfort.cold?' · Cold exposure':''):'')+(isCountySandbox()&&(b.coldStrain>0||cold>0)?'<br>Cold strain '+Math.round(cold)+'%':'')+(limits.name?' · '+limits.name+' · Max stamina '+limits.cap:'')+(isCountySandbox()&&(openBleeding(b)||wrappedBleeding(b)||blood>0)?'<br>Blood-loss strain '+Math.round(blood)+'%'+(openBleeding(b,end)?' · Untreated bleeding continues or resumes':' · Recovering'):'')+risk+(watchDue?' · Perimeter night check due':'')+(isCountySandbox()&&exposedRoute&&!roadSheltered&&delta>=15?routeWeatherLine(b.minutes,delta):'')
 }
 
 function advanceField(minutes,effort=1,resting=false,exposedRoute=false,restRate=1,dryRate=.45){
@@ -222,5 +222,5 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
  }
 }
 
-const ABSENT_SURVIVAL_BUILD="2430-1"
+const ABSENT_SURVIVAL_BUILD="2440-1"
 //# sourceMappingURL=../tools/toolchain/survival-clock-v1.js.map

@@ -1429,3 +1429,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.43 Worn Soles
 - [x] Actual equipped near-hero work and rubber boots use distinct rounded silhouettes and saved wear/grime on the original rig.
+
+### 2.44 Wind Exposure
+- [x] Actual bounded outdoor wind cooling, protected oilskin, sheltered/legacy parity and exact forecast integration.
