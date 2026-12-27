@@ -405,6 +405,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 283 | Five actual playable face complexions across close and distant mesh, with wardrobe caches keyed on the chosen tone and old defaults | `src/game-core.js` heroAppearance, costume, person | Native actual face geometry palettes; mobile choice and save | Original native implementation, 1.70 |
 | 284 | Selectable actual casual cap, no cap or olive cap, preserving equipped wool cap priority and no stat advantage | `src/game-core.js` heroAppearance, costume, create | Native actual face mesh geometry and colour; mobile selection and save | Original native implementation, 1.70 |
 
+| 285 | Original irregular textured gravel and leaf verge patch meshes replace perfectly uniform roadside edges, using only already credited materials | `src/game-core.js` countyWornPatch, countyRoadDetails | Native bounded deterministic geometry and actual mobile WebGL | Original native implementation, 1.71 |
+| 286 | Original clustered roadside grasses and seed heads follow county margins rather than uniform scattering, keep crossroads clear and retain native streamed vertex budget | `src/game-core.js` countyRoadDetails, drawCountyRoadDetails | Native actual bounds, RNG and collision invariants; actual mobile WebGL | Original native implementation, 1.71 |
+| 287 | Original worn asphalt repair patches and regional foundation growth visibly age actual locations while preserving entrance and hatch clearance | `src/game-core.js` countyFoundationGrowth, drawCountyFoundationGrowth, countyWornPatch | Native deterministic paths and true geometry; actual mobile outdoor render | Original native implementation, 1.71 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

@@ -1,4 +1,4 @@
-# ABSENT 1.70 · Personal Effects
+# ABSENT 1.71 · Weathered County
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -962,3 +962,8 @@ The existing three specialist residents now have independent selectable work pri
 - Four original muted field jacket colours join the three existing options.
 - Five complexion choices use the actual near and distant character mesh, with old saves retaining their original appearance.
 - Choose a charcoal cap, olive cap or no casual cap; actual equipped headwear overrides the cosmetic selection. No survival advantage or inventory change.
+
+## 1.71 · Weathered County
+- Natural irregular gravel and leaf patches soften the straight county road verges.
+- Seeded clusters of grasses and individual seed heads reclaim roadside margins, while junctions and roads stay clear.
+- Weathered asphalt repairs and low foundation growth identify abandoned roads and buildings without changing movement collision or supplies.

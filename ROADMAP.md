@@ -1109,3 +1109,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Four additional actual jacket palettes with original indices preserved.
 - [x] Five actual face complexions at both mesh distances.
 - [x] Three selectable casual headwear appearances, with equipment taking priority and old saves retaining default.
+
+### 1.71 Weathered County
+- [x] Irregular natural gravel and leaf patches along county verges.
+- [x] Deterministically clustered roadside grasses and seed heads outside walkable junctions.
+- [x] Old surface repairs on asphalt and building-side growth with service openings clear.
