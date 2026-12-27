@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1610-1'
+const ABSENT_BUILD_ID='1620-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1514,7 +1514,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.61 · REFUGE REGISTER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.62 · CLEAR INTERIORS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3211,7 +3211,7 @@ const countyRooms={
  8:{roofed:true,name:'Coldwater boathouse',wall:0x48636c,material:MAT.boards,floor:MAT.wornWood,fixtures:[['Fishing locker',{scrap:1,parts:1}],['Dry cabinet',{water:2,food:1}],['Boathouse wall locker',{water:1}]],wallLocker:0x647b78}
 }
 const cells=new Map()
-let countyGeometryMode=null,countyGeometryOwner=null,countyRoofCutSite=null
+let countyGeometryMode=null,countyGeometryOwner=null,countyRoofCutSite=null,countyRevealSite=null
 function countyRoomAt(site){
  const d=districts[site],r=countyRooms[site]
  if(!d||!r)return null
@@ -3668,14 +3668,15 @@ function countyWallLocker(r,n,a,b){
  }
 }
 function drawCountyRoom(r,hard){
- const {x,z,front,wall,material,floor,site}=r,cut=!r.roofed||countyRoofCutSite===site
+ const {x,z,front,wall,material,floor,site}=r,cut=!r.roofed||countyRoofCutSite===site,reveal=countyRevealSite===site
  box(x,z,.11,5,9,.13,0x736c5a,floor)
  const barrier=(a,b,w,d,h)=>{box(a,b,.24,w,d,h,wall,material);hard(a,b,w,d)}
  // Damaged roof and low cutaway frontage expose a genuine traversable interior.
- barrier(x-2.4,z,.2,9,cut?1.65:2.2);barrier(x+2.4,z,.2,9,cut?1.65:2.2);barrier(x,z+4.4,5,.2,2.2)
+ barrier(x-2.4,z,.2,9,cut?1.65:2.2);barrier(x+2.4,z,.2,9,reveal?.54:cut?1.65:2.2);barrier(x,z+4.4,5,.2,reveal?.72:2.2)
  barrier(x-1.68,front,1.64,.2,cut?1.3:2.2);barrier(x+1.68,front,1.64,.2,cut?1.3:2.2)
- for(const a of [-2.33,2.33]){box(x+a,z,1.91,.42,9,.18,0x353f3d,MAT.roof);box(x+a,front,.22,.28,.26,1.95,0x514938)}
- if(cut)box(x,z+3.95,2.44,5,1.08,.19,0x353f3d,MAT.roof)
+ for(const a of [-2.33,2.33]){box(x+a,z,reveal&&a>0?.78:1.91,.42,9,reveal&&a>0?.12:.18,0x353f3d,MAT.roof);box(x+a,front,.22,.28,.26,1.95,0x514938)}
+ if(reveal)box(x,z+4.4,.96,5,.26,.10,0x353f3d,MAT.roof)
+ else if(cut)box(x,z+3.95,2.44,5,1.08,.19,0x353f3d,MAT.roof)
  else box(x,z,2.44,5.38,9.38,.19,0x353f3d,MAT.roof)
  box(x,front,.24,1.55,.32,.08,0x655747,MAT.wornConcrete)
  const d=countyDoorState(r),wood=0x66503a
@@ -3724,7 +3725,7 @@ function drawCountyRoom(r,hard){
   hard(a,b,.64,1.60)
  }
  // A weathered threshold and cracked plaster/paint are static details, not loot.
- for(let q=-2;q<=2;q++){box(x+q*.7,z-3.65,.245,.18,.6,.012,0x6d6458,MAT.wornConcrete);box(x+q*.7,z+4.26,1.58,.15,.03,.44,0x57584e)}
+ for(let q=-2;q<=2;q++){box(x+q*.7,z-3.65,.245,.18,.6,.012,0x6d6458,MAT.wornConcrete);if(!reveal)box(x+q*.7,z+4.26,1.58,.15,.03,.44,0x57584e)}
 }
 
 function hash(i,j){let a=Math.imul(i,73856093)^Math.imul(j,19349663);a=Math.imul(a^(a>>>16),2246822519);return ((a^(a>>>13))>>>0)/4294967296}
@@ -3970,7 +3971,7 @@ function buildCell(i,j){
  seed=old;return {blocks,model:mesh(),info}
 }
 function stream(){
- const layoutMode=isCountySandbox()?'county-interiors':'legacy';if(layoutMode!==countyGeometryMode||(layoutMode==='county-interiors'&&countyGeometryOwner!==g)){for(const o of cells.values())gl.deleteBuffer(o.model.b);cells.clear();countyGeometryMode=layoutMode;countyGeometryOwner=layoutMode==='county-interiors'?g:null;countyRoofCutSite=null}
+ const layoutMode=isCountySandbox()?'county-interiors':'legacy';if(layoutMode!==countyGeometryMode||(layoutMode==='county-interiors'&&countyGeometryOwner!==g)){for(const o of cells.values())gl.deleteBuffer(o.model.b);cells.clear();countyGeometryMode=layoutMode;countyGeometryOwner=layoutMode==='county-interiors'?g:null;countyRoofCutSite=null;countyRevealSite=null}
  if(g?.free?.cellarSession){
   const annex=!!g.free.cellarSession.annex,a=annex?-37:-38,b=38,key=a+','+b
   for(const [k,o] of cells)if(k!==key){gl.deleteBuffer(o.model.b);cells.delete(k)}
@@ -3979,8 +3980,11 @@ function stream(){
  }
 
  if(isCountySandbox()&&g?.p){
-  const near=countyRoomAt(here().site),cut=near?.roofed&&countyRoomZone(near.site,...g.p,2.5)?near.site:null
-  if(cut!==countyRoofCutSite){const previous=countyRoofCutSite;countyRoofCutSite=cut;if(previous)refreshCountyRoom(previous);if(cut)refreshCountyRoom(cut)}
+  const near=countyRoomAt(here().site),close=near&&countyRoomZone(near.site,...g.p,2.5),cut=close&&near.roofed?near.site:null,reveal=close&&!third?near.site:null
+  if(cut!==countyRoofCutSite||reveal!==countyRevealSite){
+   const affected=new Set([countyRoofCutSite,countyRevealSite,cut,reveal]);countyRoofCutSite=cut;countyRevealSite=reveal
+   for(const site of affected)if(site!=null)refreshCountyRoom(site)
+  }
  }
  const i=Math.round(cx/64),j=Math.round(cz/64)
  for(let [k,o] of cells)if(Math.abs(o.i-i)>1||Math.abs(o.j-j)>1){gl.deleteBuffer(o.model.b);cells.delete(k)}

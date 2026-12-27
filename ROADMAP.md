@@ -1064,3 +1064,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Split private and actual known roofed regional shelter records into separate touch tabs, developed refuges first.
 - [x] Actual recorded local door, searched stock, cot, finite collector and filter state without unknown item reveal.
 - [x] Direct saved actual regional entrance marker, unchanged private claim and no remote operation.
+
+### 1.62 Clear Interiors
+- [x] Nearby actual county isometric interiors gain foreground-specific cutaway walls to expose real furniture and fitted projects.
+- [x] Matching visible trim and original third-person geometry, both intact and ruined rooms, no extra frame rebuild.
+- [x] Identical actual collision, movement and local scene across camera selection, offline and legacy isolation.

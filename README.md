@@ -1,4 +1,4 @@
-# ABSENT 1.61 · Refuge Register
+# ABSENT 1.62 · Clear Interiors
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -925,3 +925,7 @@ A fitted actual regional rain collector may gain an optional fictional local fil
 ## 1.61 · Refuge Register
 
 The same shelter register opened from the actual map or field notes now separates private Fir Street houses and explored regional roofed refuges into two short touch tabs. Regional records appear only after actual discovery or searched stock, developed refuges first and otherwise by distance. Each detail shows recorded door condition, actually searched fixture load, fitted cot, independent three-portion rain reserve and actual filter charges, without exposing unsearched stock or assuming safety. The real building entrance compass can be marked and saved from the record, without remotely claiming, resting or transferring supplies.
+
+## 1.62 · Clear Interiors
+
+Nearby county room interiors now lower only their foreground east and south-facing walls in isometric view, exposing actual fitted furniture, wall lockers, cots and collectors without making their physical barriers passable. The visible low cutaway trim stays at the matching height; the distant walls and original roof behavior remain. Switching to the original third-person view restores the normal geometry. This applies to nearby intact and ruined county rooms, uses the existing streamed-cell mesh rebuild only when the selected view or room changes, and leaves the actual collision blocks, pathing and legacy scenes unchanged.

@@ -361,6 +361,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 256 | Actual regional details expose recorded door, searched fixture load, fitted cot, finite rain reserve and filter charges without unsearched stock or assumed safety | `src/game-core.js` knownRegionalShelters, regionalShelterDetail | Native exact actual project/stock record; actual mobile detail | Original native implementation, 1.61 |
 | 257 | Known regional refuge detail marks existing real building entrance and saves actual waypoint, leaves private claim and all physical operation restrictions unchanged | `src/game-core.js` regionalShelterDetail, markCountyRoom | Native actual marker/claim and reload; actual mobile offline | Original native implementation, 1.61 |
 
+
+| 258 | Nearby actual isometric county interiors cut down only foreground walls to reveal actual furniture, new wall lockers and regional projects | `src/game-core.js` drawCountyRoom, stream | Native physical visual state selection; actual mobile WebGL screenshot | Original native rendering, 1.62 |
+| 259 | Matching cutaway trim and normal third-person geometry restore when switching view or district, both intact and ruined rooms using existing bounded streamed rebuild | `src/game-core.js` countyRevealSite, stream | Native exact camera/district rebuild; actual mobile view switch | Original native implementation, 1.62 |
+| 260 | Actual collision blocks and local pathing remain identical across visual cutaway, original distant and legacy scenes unchanged, camera preference persists offline | `src/game-core.js` drawCountyRoom, stream | Native identical block comparison; actual mobile offline and visual state | Original native implementation, 1.62 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
