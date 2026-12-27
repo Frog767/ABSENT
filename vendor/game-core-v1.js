@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2180-1'
+const ABSENT_BUILD_ID='2190-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1433,7 +1433,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.18 · THROUGH THE TREES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.19 · WATER FOR THE WALK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -6842,7 +6842,7 @@ function houseWaterCount(s){return Math.max(0,Math.min(houseWaterCap,Math.floor(
 function houseFilterLeft(s){return s?.water?.filter?Math.max(0,houseFilterCap-Math.max(0,Math.floor(Number(s.water.used)||0))):0}
 function houseWaterChanged(h,s){s.revision=(s.revision||0)+1;h.key=null}
 const houseWaterLayout={shell:'house-water-shell',tabs:true,groups:[
-{title:'Collect',kind:'house-water-collect',match:s=>/^(Draw untreated|Treat stored)/.test(s)},
+{title:'Collect',kind:'house-water-collect',match:s=>/^(Draw untreated|Treat stored|Treat carried)/.test(s)},
 {title:'Projects',kind:'house-water-projects',match:s=>/^(Fit rain collector|Fit local game filter|Service local filter)/.test(s)},
 {dock:true,match:()=>true}
 ]}
@@ -6864,6 +6864,11 @@ rows.push(['Treat stored portion · 15 min',available()&&houseFilterLeft(s)>0?()
 if(!available()||!houseFilterLeft(s))return back()
 w.count=houseWaterCount(s)-1;w.used=(w.used||0)+1;g.water++;houseWaterChanged(h,s);advanceField(15);fieldLog(h.name+' · Treated one game water portion.');save();back()
 }:null])
+if(w.filter)rows.push(['Treat carried portion · 15 min',at()&&s.water===w&&houseFilterLeft(s)>0&&rawBottles().length?()=>{
+const id=rawBottles()[0]
+if(!at()||s.water!==w||!houseFilterLeft(s)||!id)return back()
+delete g.free.kit.items[id];recalcKit();w.used=(w.used||0)+1;g.water++;houseWaterChanged(h,s);advanceField(15);fieldLog(h.name+' · Treated one carried game water portion.');save();back()
+}:null])
 if(!w.filter)rows.push(['Fit local game filter · 1 scrap + 1 cloth · 25 min',build()&&g.scrap>0&&clothIds().length?()=>{
 if(!build()||s.water!==w||w.filter||!g.scrap||!clothIds().length)return back()
 g.scrap--;delete g.free.kit.items[clothIds()[0]];recalcKit();advanceField(25);w.filter=true;w.used=0;houseWaterChanged(h,s);fieldLog(h.name+' · Fitted the local game filter.');save();back()
@@ -6873,9 +6878,9 @@ if(!at()||s.water!==w||houseFilterLeft(s)>=houseFilterCap||!clothIds().length)re
 delete g.free.kit.items[clothIds()[0]];recalcKit();advanceField(20);w.used=0;houseWaterChanged(h,s);fieldLog(h.name+' · Serviced the local game filter.');save();back()
 }:null])
 }
-const cards='<div class="base-summary"><div><small>Untreated</small><strong>'+houseWaterCount(s)+'/4</strong></div><div><small>Filter</small><strong>'+(w?.filter?houseFilterLeft(s)+'/4':'—')+'</strong></div><div><small>Pack clean</small><strong>'+g.water+'</strong></div></div>'
+const cards='<div class="base-summary"><div><small>Untreated</small><strong>'+houseWaterCount(s)+'/4</strong></div><div><small>Filter</small><strong>'+(w?.filter?houseFilterLeft(s)+'/4':'—')+'</strong></div><div><small>Pack untreated</small><strong>'+rawBottles().length+'</strong></div><div><small>Pack clean</small><strong>'+g.water+'</strong></div></div>'
 if(!w)panelTabs['house-water-shell']=1
-show('pack','<small>'+h.name+' · Local provisions</small><h2>Rain collector</h2>'+cards+'<details class="base-context"><summary>'+(w?'Next rain · '+(houseWaterCount(s)<houseWaterCap?'1 untreated portion':'Collector full'):'Collector not fitted')+'</summary><p>Fit the collector at your claimed, quiet, closed shelter. It captures one untreated game portion at the existing 18:00 rain, up to four. Each house remains independent if you move camp. Draw a raw bottle for Red Pine or fit an optional local game filter using finite materials. A service restores four fictional filter uses. No real-world water treatment instructions.</p></details>',rows,'',houseWaterLayout)
+show('pack','<small>'+h.name+' · Local provisions</small><h2>Rain collector</h2>'+cards+'<details class="base-context"><summary>'+(w?'Next rain · '+(houseWaterCount(s)<houseWaterCap?'1 untreated portion':'Collector full'):'Collector not fitted')+'</summary><p>Fit the collector at your claimed, quiet, closed shelter. It captures one untreated game portion at the existing 18:00 rain, up to four. Each house remains independent if you move camp. Draw an untreated portion or fit an optional local game filter using finite materials. The local filter can treat stored or carried portions, each using one charge. A service restores four fictional filter uses. No real-world water treatment instructions.</p></details>',rows,'',houseWaterLayout)
 }
 function houseTableNear(h){
 if(!isCountySandbox()||firInside(g.p)!==h)return false
@@ -8707,13 +8712,13 @@ if(!isCountySandbox()||!b.filter||!b.rainReserve||rainReserveCount(b)<1||!filter
 b.rainReserve.count=rainReserveCount(b)-1;b.filterUsed=(b.filterUsed||0)+1;b.store.water++;return true
 }
 const waterLayout={shell:'water-shell',tabs:true,groups:[
-{title:'Filter',kind:'water-filter',match:s=>/^(Treat one bottle|Return to Red Pine|Fit rain filter first|Too dangerous to work|Filter clogged|No untreated bottles|Clean filter|Shared locker)/.test(s)},
+{title:'Filter',kind:'water-filter',match:s=>/^(Treat one bottle|Treat carried batch|Return to Red Pine|Fit rain filter first|Too dangerous to work|Filter clogged|No untreated bottles|Clean filter|Shared locker)/.test(s)},
 {title:'Reserve',kind:'water-reserve',match:s=>s.startsWith('Treat stored')},
 {title:'Upgrades',kind:'water-upgrades',match:s=>/^(Expand rain catchment|Fit covered reserve)/.test(s)},
 {dock:true,match:()=>true}
 ]}
 function waterStation(){
-const b=g.free,n=rawBottles().length,atDiner=()=>nearby()===0
+const b=g.free,n=rawBottles().length,atDiner=()=>g.free===b&&nearby()===0
 const canClean=()=>atDiner()&&b.filter&&shelterQuiet()&&filterLeft(b)<filterCapacity
 const canExpand=()=>atDiner()&&b.filter&&!b.rainCatchment&&shelterQuiet()&&g.scrap>=3&&g.parts>=1
 const reason=!atDiner()?'Return to Red Pine':!b.filter?'Fit rain filter first':!shelterQuiet()?'Too dangerous to work':!filterLeft(b)?'Filter clogged — clean first':!n?'No untreated bottles':''
@@ -8735,6 +8740,22 @@ if(!canExpand())return waterStation()
 show('rounds','<small>Red Pine · Water station</small><h2>Expand the catchment?</h2><p>Use three pack scrap and one fuse, and work for 45 minutes. Rain that falls during construction still uses the old catchment. The finished collector raises each future rain to three possible clean bottles but retains the existing filter wear.</p>',[['Back to water station',waterStation],['Fit expanded catchment',()=>{if(!canExpand())return waterStation();g.scrap-=3;g.parts--;advanceField(45);b.rainCatchment=true;fieldLog('You fitted extra gutters and a second rain collector at Red Pine.');save();waterStation()}]])
 }:null]]:[])]
 if(!isCountySandbox())return show('rounds',legacyIntro,rows)
+const carriedCount=()=>Math.min(5,rawBottles().length,filterLeft(b)),ready=()=>atDiner()&&shelterQuiet()&&b.filter
+const carriedBatch=()=>{
+if(!ready())return waterStation()
+const count=carriedCount(),choices=[['Back to water station',waterStation]]
+for(let n=2;n<=Math.max(2,count);n++)choices.push(['Treat '+n+' carried portions · '+(n*15)+' min → pack',count>=n?()=>{
+if(!ready()||carriedCount()<n)return waterStation()
+let done=0
+for(let j=0;j<n&&ready()&&carriedCount()>0;j++){
+const id=rawBottles()[0];if(!id)break
+delete b.kit.items[id];recalcKit();b.filterUsed=(b.filterUsed||0)+1;g.water++;done++;advanceField(15)
+}
+if(done){fieldLog('Treated '+done+' of '+n+' carried game water portions at Red Pine.');save()}waterStation()
+}:null])
+show('rounds','<small>Red Pine · Finite game filter</small><h2>Treat carried portions</h2><p>Untreated in pack '+rawBottles().length+' · Filter uses '+filterLeft(b)+' · Clean in pack '+g.water+'</p><p>Each selected portion takes 15 game minutes and one filter use. The 18:00 rain also uses the filter; the batch stops if it becomes clogged or unsafe. No materials are spent until you select a quantity.</p>',choices)
+}
+rows.push(['Treat carried batch · '+carriedCount()+' possible',ready()&&carriedCount()>=2?carriedBatch:null])
 if(!b.rainReserve)rows.push(['Fit covered reserve · 3 scrap · 30 min',atDiner()&&b.filter&&shelterQuiet()&&g.scrap>=3?()=>{
 if(!atDiner()||!b.filter||b.rainReserve||!shelterQuiet()||g.scrap<3)return waterStation()
 g.scrap-=3;advanceField(30);b.rainReserve={count:0};fieldLog('Fitted a covered untreated rain reserve.');save();panelTabs['water-shell']=1;waterStation()

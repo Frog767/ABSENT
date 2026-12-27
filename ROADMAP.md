@@ -1334,3 +1334,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.18 Through the Trees
 - [x] Actual isometric whole-trunk reveal with separate balanced/wide ranges and unchanged root geometry/collision.
+
+### 2.19 Water for the Walk
+- [x] Actual carried untreated portions processed at fitted independent home filters with finite charge and time.
+- [x] Actual Red Pine carried water batch with per-portion time, capacity and rain interruption.

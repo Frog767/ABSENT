@@ -582,6 +582,9 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 | 413 | Actual rooted foreground tree-trunk fade across the isometric survivor reveal, not a sliced stump; original geometry/collision and other cameras preserved | `src/world-shaders.js`, `src/game-core.js` | Native vertex geometry and actual mobile old/new raster and scene | Original native implementation, 2.18 |
 
+| 414 | Actual independent home game filter can treat owned carried untreated portions without depleting collector stock, with exact finite charge/time and visible pack counts | `src/game-core.js` | Native conservation, safe/remote access and actual mobile local treatment | Original native implementation, 2.19 |
+| 415 | Actual Red Pine carried untreated-water batch of two to five with exact per-portion time, charge and interruption by real rain or danger | `src/game-core.js` | Native crossing-rain accounting and actual mobile batch/offline | Original native implementation, 2.19 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
