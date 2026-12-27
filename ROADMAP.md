@@ -1344,3 +1344,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.21 Canopy Veil
 - [x] Actual bounded foreground foliage veil retains the real tree silhouettes while revealing the survivor, separate from wall and other camera cuts.
+
+### 2.22 Soft Ground
+- [x] Actual retained-moisture footing penalty on exposed natural ground with smooth road/path verges and actual sprint drain.
+- [x] Actual intact rubber boot mitigation with broken boot fallback and truthful current Condition readout.

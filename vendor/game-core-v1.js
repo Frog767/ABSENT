@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2210-1'
+const ABSENT_BUILD_ID='2220-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1435,7 +1435,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.21 · CANOPY VEIL<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.22 · SOFT GROUND<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -2682,6 +2682,22 @@ const mask=rainMaskAt(minutes);if(!mask||rainCoveredPoint(g.p)||rainCoveredPoint
  
 return Math.max(1.25,base*(1-.32*mask))
 }
+ 
+ 
+ 
+function softGroundFooting(p=g?.p,minutes=g?.free?.minutes){
+if(!isCountySandbox()||!p||!Number.isFinite(minutes)||g.free.cellarSession)return 0
+const i=Math.round(p[0]/64),j=Math.round(p[1]/64),town=i===0&&j===0,edgeX=town?3.8:i%4===0?3:1.45,edgeZ=town?3.8:j%4===0?3:1.45
+const exposed=clamp01(Math.min(Math.abs(p[0]-i*64)-edgeX,Math.abs(p[1]-j*64)-edgeZ)/.9)
+if(!exposed)return 0
+const wet=clamp01((groundMoisture(minutes)-.35)/.65)
+if(!wet||rainCoveredPoint(p))return 0
+const boots=worn('Feet'),protectedFooting=boots?.type==='rubberBoots'&&boots.left>0
+return exposed*wet*(protectedFooting?.45:1)
+}
+function footingPaceFactor(sprint=running()){return 1-softGroundFooting()*(sprint?.14:.075)}
+function sprintDrainRate(){return (g.free&&heavy()?25:15)*(1+.20*softGroundFooting())}
+function footingText(){const n=softGroundFooting();return n>.03?'Soft wet ground · walking '+Math.round(n*7.5)+'% slower · sprint '+Math.round(n*14)+'% slower, +'+Math.round(n*20)+'% stamina'+(worn('Feet')?.type==='rubberBoots'&&worn('Feet').left>0?' · Intact boots help':''):''}
 function wetSurfaceStep(p,minutes){
 if(!isCountySandbox())return rainfall(minutes)>.35&&!sites.some(([x,z])=>Math.abs(p[0]-x)<2.84&&Math.abs(p[1]-z)<2.84)
 if(rainCoveredPoint(p))return false
@@ -5316,7 +5332,7 @@ g.focusId=f.id;g.guardUntil=g.t+.36;closest=d
 }
 }
 function running(){return !bodyDrag&&!g.quiet&&(g.run||keys.shift)&&g.stam>1&&!g.tired}
-function pace(){return (bodyDrag?1.25:g.quiet?1.9:running()?6.6:3.45)*(hurtPart('leg')?.8:1)*(g.free&&heavy()?.84:1)*needLimits().pace}
+function pace(){return (bodyDrag?1.25:g.quiet?1.9:running()?6.6:3.45)*(hurtPart('leg')?.8:1)*(g.free&&heavy()?.84:1)*needLimits().pace*footingPaceFactor()}
  
 function detour(a,b){
 const open=[{p:a,n:0}],used=new Set()
@@ -5564,7 +5580,7 @@ g.queue=null;action(g.queuedAim??null)
 if(g.free){kitTick(dt);advanceField(dt,walking&&bodyDrag?1.35:walking&&running()?1.6:1);lookout(dt);watchVisitor(dt);countyContactStep(dt);wildlifeStep(dt);annexStep()}
 else{g.thirst=Math.min(100,g.thirst+dt*.16);g.hunger=Math.min(100,g.hunger+dt*.095)}
 if(walking&&bodyDrag){g.stam=Math.max(0,g.stam-8*dt);if(g.stam<=5)releaseBodyDrag(true)}
-else if(walking&&running()){g.stam=Math.max(0,g.stam-(g.free&&heavy()?25:15)*dt);if(g.stam<=2){g.tired=2;g.run=false;notice('Out of breath')}}
+else if(walking&&running()){g.stam=Math.max(0,g.stam-sprintDrainRate()*dt);if(g.stam<=2){g.tired=2;g.run=false;notice('Out of breath')}}
 else if(!g.cool)g.stam=Math.min(needLimits().cap,g.stam+dt*staminaRecoveryRate())
 if(g.stam<25&&clock>breath){note(89,.25,.024);breath=clock+.73}
 if(!g.drill&&isCountySandbox()){if(!g.free.cellarSession&&g.free.patrolKey!==patrolKey()&&!underPressure()){rememberPatrol();persistentSpawn()}}else if(!g.drill&&g.foes[0]?.home&&dist(g.p,g.foes[0].home)>54)spawn()
@@ -5835,7 +5851,7 @@ axe:['Wood axe','Weapon',3,10,.55,'Drops a walker in one clean hit. Costs 24 sta
 club:['Chair leg','Weapon',1,5,.36,'Makeshift club. Costs 10 stamina.'],
 coat:['Oilskin coat','Torso',1,3,0,'Keeps out rain and absorbs one hit per intact layer.'],
 hat:['Wool cap','Head',1,0,0,'Reduces cold exposure in the simulated outdoor weather.'],
-rubberBoots:['Rubber work boots','Feet',1,2,0,'A finite waterproof footwear variant. Intact boots ease fatigue during rain while travelling outdoors.'],
+rubberBoots:['Rubber work boots','Feet',1,2,0,'A finite waterproof footwear variant. Intact boots ease fatigue during rain and reduce the soft-ground movement penalty.'],
 boots:['Work boots','Feet',1,2,0,'Protects your legs while sneaking.'],
 pear:['Ripe pear','Food',1,0,480,'Restores 24 hunger and 24 thirst.'],
 apple:['Fresh apple','Food',1,0,480,'One finite fruit portion. Restores 20 hunger and 16 thirst; two small fruits make a resident meal.'],
@@ -7621,7 +7637,7 @@ n.kcal+=p.per100g.kcal*ratio;n.protein+=p.per100g.proteinG*ratio;n.water+=p.per1
 function nutritionMenu(){
 const b=g.free,n=b.nutrition?.day===dayNumber()?b.nutrition:{kcal:0,protein:0,water:0,untracked:0}
 const weather=climateProfile(b.minutes),comfort=exposedComfort(b.minutes,clothingWetness(),worn('Head')?.type==='hat',!!worn('Torso')?.left)
-show('pack','<small>Blackwater · Day '+dayNumber()+'</small><h2>Field nutrition and weather</h2><p>Recorded modelled provisions today · '+Math.round(n.kcal)+' kcal · '+Math.round(n.protein*10)/10+' g protein · '+Math.round(n.water)+' g water in food/drinks'+(n.untracked?' · '+n.untracked+' untracked servings':'')+'.</p><p>Fictional fixed generic food portions from public USDA data; hunger and thirst bars remain the gameplay authority. This is not personal nutrition advice.</p><p>Clothing wetness '+Math.round(clothingWetness())+'% · Oilskin reduces wetting; shelter dries clothing. Seasonal estimate '+Math.round(weather.temperature)+' °C · '+(weatherSheltered()?'Sheltered':comfort.cold?'Cold exposure':'Comfortable for now')+' · Month '+weather.month+' · '+(weather.wet?'Wet pattern':'Drier pattern')+'</p>'+(isCountySandbox()?'<p>Cold strain '+Math.round(strainLevel(b.coldStrain))+'% · Shelter, dry clothes and warmth help recover.'+(shelterHeatMinutes(b)>0?' · Warm sealed shelter '+Math.ceil(shelterHeatMinutes(b))+' min left.':'')+' Fictional exposure model.</p><p>Outdoor surfaces · '+roadMoistureLabel(b.minutes)+' · '+Math.round(groundMoisture(b.minutes)*100)+'% fictional surface moisture. Roads can remain damp after rain stops. This is a visual and sound condition, not a new movement penalty.'+(rainMaskAt(b.minutes)>.3?' Heavy rain can mask some outdoor movement sounds; nearby infected and direct sightings remain dangerous.':'')+'</p>':''),[['Back to pack',fieldPack],...(isCountySandbox()?[['Weather window · Next 3 hours',weatherOutlookMenu]]:[])])
+show('pack','<small>Blackwater · Day '+dayNumber()+'</small><h2>Field nutrition and weather</h2><p>Recorded modelled provisions today · '+Math.round(n.kcal)+' kcal · '+Math.round(n.protein*10)/10+' g protein · '+Math.round(n.water)+' g water in food/drinks'+(n.untracked?' · '+n.untracked+' untracked servings':'')+'.</p><p>Fictional fixed generic food portions from public USDA data; hunger and thirst bars remain the gameplay authority. This is not personal nutrition advice.</p><p>Clothing wetness '+Math.round(clothingWetness())+'% · Oilskin reduces wetting; shelter dries clothing. Seasonal estimate '+Math.round(weather.temperature)+' °C · '+(weatherSheltered()?'Sheltered':comfort.cold?'Cold exposure':'Comfortable for now')+' · Month '+weather.month+' · '+(weather.wet?'Wet pattern':'Drier pattern')+'</p>'+(isCountySandbox()?'<p>Cold strain '+Math.round(strainLevel(b.coldStrain))+'% · Shelter, dry clothes and warmth help recover.'+(shelterHeatMinutes(b)>0?' · Warm sealed shelter '+Math.ceil(shelterHeatMinutes(b))+' min left.':'')+' Fictional exposure model.</p><p>Outdoor surfaces · '+roadMoistureLabel(b.minutes)+' · '+Math.round(groundMoisture(b.minutes)*100)+'% fictional surface moisture. Roads can remain damp after rain stops. Exposed soft ground is slower when wet; roads, paths and covered floors keep their normal pace. Intact rubber work boots reduce the soft-ground penalty.'+(rainMaskAt(b.minutes)>.3?' Heavy rain can mask some outdoor movement sounds; nearby infected and direct sightings remain dangerous.':'')+'</p>':''),[['Back to pack',fieldPack],...(isCountySandbox()?[['Weather window · Next 3 hours',weatherOutlookMenu]]:[])])
 }
  
  
@@ -7813,7 +7829,7 @@ show('gear','<small>Pack · Perishable food</small><h2>Food clock</h2>'+cards+'<
 function fieldPack(){
 packScrollSession();if(packFilterOwner!==g)resetPackFilter()
 const b=g.free,h=firInside(g.p),loc=pileNear(),state=kitStatus()
-const condition='<div class="field-condition"><h3>Survivor status</h3>'+(isCountySandbox()?'<p>'+staminaReviewText()+'</p>':'')+'<p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+(conditionName()?'<br>'+conditionName()+' · Slower movement · Maximum stamina '+needLimits().cap+' / 100. '+(isCountySandbox()&&(openBleeding()||strainLevel(b.bloodLoss)>=20)?'Treat bleeding and allow recovery time; address other needs as well.':/cold/i.test(conditionName())?'Rest in shelter and warm up to recover.':'Eat and drink to recover.'):'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(rawBottles().length?'<br>Untreated water · '+rawBottles().length:'')+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.len||b.lenLeft?'<br>'+residentStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p></div>'
+const condition='<div class="field-condition"><h3>Survivor status</h3>'+(isCountySandbox()?'<p>'+staminaReviewText()+'</p>':'')+'<p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+(conditionName()?'<br>'+conditionName()+' · Slower movement · Maximum stamina '+needLimits().cap+' / 100. '+(isCountySandbox()&&(openBleeding()||strainLevel(b.bloodLoss)>=20)?'Treat bleeding and allow recovery time; address other needs as well.':/cold/i.test(conditionName())?'Rest in shelter and warm up to recover.':'Eat and drink to recover.'):'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(footingText()?'<br>'+footingText():'')+(rawBottles().length?'<br>Untreated water · '+rawBottles().length:'')+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.len||b.lenLeft?'<br>'+residentStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p></div>'
 const layout={...packLayout,groups:packLayout.groups.map(group=>group.kind==='items-tab'?{...group,intro:packFilterMarkup()}:group.kind==='condition-tab'?{...group,intro:condition}:group)}
 show('pack','<div class="pack-heading"><small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>Survivor pack</h2><span>'+kitLabel('Back')+'</span></div>'+fieldSummary(false),[
 ['Resume',play],...(b.cellarSession?[['Cellar ladder',cellarMenu]]:[]),['Detailed inventory',openGear],...(isCountySandbox()&&foodClockRows(b).length?[['Food clock · '+foodClockRows(b).length+' portions',()=>{panelTabs['food-clock-shell']=0;foodClockMenu()}]]:[]),[loc?'Ground · Pick up':'Ground · Drop',groundView],...(isCountySandbox()&&flashlightPackId()?[['Flashlight · '+(activeFlashlight()?'On':'Off')+' · '+Math.ceil(flashlightCharge(b.kit.items[flashlightPackId()]))+' min',()=>{toggleFlashlight(flashlightPackId());fieldPack()}]]:[]),...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>{g.food--;trackIntake('tin');g.hunger=Math.max(0,g.hunger-65);play()}:null],

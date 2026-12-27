@@ -589,6 +589,9 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 | 417 | Actual faint stable foreground alpha-cutout canopy veil in isometric county reveal, keeping tree silhouettes while the survivor remains visible; wall and other camera cuts unchanged | `src/world-shaders.js`, `src/game-core.js` | Native scope and actual mobile raster/scene with real alpha foliage, bounded coverage | Original native implementation, 2.21 |
 
+| 418 | Actual exposed wet natural-ground walking/sprint pace and sprint stamina adjustment based on retained moisture, smoothly bounded near visible road/path verges | `src/game-core.js` | Native real pace/drain and actual mobile wet/dry/road fixture | Original native implementation, 2.22 |
+| 419 | Actual intact rubber boot mitigation of soft footing, broken boot fallback, exact current Condition status with no HUD clutter | `src/game-core.js` | Native equipment and actual mobile worn-condition/pace fixture | Original native implementation, 2.22 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

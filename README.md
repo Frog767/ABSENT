@@ -1,4 +1,4 @@
-# ABSENT 2.21 · Canopy Veil
+# ABSENT 2.22 · Soft Ground
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1207,3 +1207,8 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.21 · Canopy Veil
 
 - In the county isometric reveal, foreground leaves retain a faint, stable alpha-cutout veil rather than disappearing entirely. The survivor remains visible through the canopy; normal walls, chase camera, reflections, original story and tree collision are unchanged.
+
+## 2.22 · Soft Ground
+
+- Exposed wet natural ground now modestly slows walking and sprinting and adds sprint stamina cost based on retained actual game moisture. Roads, packed paths, sheltered floors, dry ground, dodge/combat and the older game modes keep their prior rules. The effect blends smoothly at verges.
+- Intact rubber work boots reduce this footing penalty; broken boots do not. The Condition view reports the current actual slowdown and sprint surcharge without adding a HUD marker.
