@@ -125,6 +125,19 @@ const server=http.createServer((req,res)=>{
   await p.getByText(/Moon illumination tonight/).waitFor();
   await tap('Back to diner');await tap('Step away');
   console.log('Night Watch project, rule inspection, branching assignment and bulletin passed');
+  await p.waitForFunction(()=>particleReady());
+  // Isolated fishing and cooking fixture, using actual touch menus and world renderer.
+  await p.evaluate(()=>{g.p=districts[8].slice(0,2);stream();g.p=crate(here());g.foes=[];g.scrap=2;g.water=2;g.found[here().key]=true;trailCache(here())});
+  await tap(/Fishing pool/);await tap(/Prepare fishing tackle/);await tap('Fish · 25 min');
+  assert.equal(await p.evaluate(()=>kitIds('pack').filter(id=>g.free.kit.items[id].type==='fishRaw').length),1);
+  assert.equal(await p.evaluate(()=>fishingLeft()),1);
+  await p.evaluate(()=>{g.p=[-8,-7.1];stream();g.foes=[];play()});
+  await tap(/Diner/);await tap(/Kitchen garden/);await tap('Prepare fish');await tap(/Cook fish ·/);
+  assert.equal(await p.evaluate(()=>kitIds('pack').filter(id=>g.free.kit.items[id].type==='fishCooked').length),1);
+  assert.equal(await p.evaluate(()=>g.water),1);
+  await tap('Back to kitchen');await tap('Back to diner');await tap('Step away');
+  console.log('Living County fishing, local particle atlas and cooking passed');
+
 
   // Real offline story dialogue path, including Howler and stop-on-skip.
   await p.evaluate(()=>menu());await tap('New story');await tap('Start the morning');await tap('Pick up');

@@ -157,6 +157,11 @@
 <script src="vendor/game-libs-v7.js"></script>
 <script src="vendor/field-assets-v1.js"></script>
 <script src="vendor/props-v2.js"></script>
+<script src="vendor/food-ships-v1.js"></script>
+<script src="vendor/farm-art-v1.js"></script>
+<script src="vendor/urban-v1.js"></script>
+<script src="vendor/wildlife-v1.js"></script>
+<script src="vendor/interior-survival-v1.js"></script>
 <script src="vendor/len-duty-v1.js"></script>
 <script src="vendor/bulletin-v1.js"></script>
 <script src="vendor/street-art-v1.js"></script>
@@ -399,13 +404,26 @@ function tri(a,b,d,k,f=1,material=0){
 }
 function quad(a,b,d,e,k,f,material=0){tri(a,b,d,k,f,material);tri(a,d,e,k,f,material)}
 function importedProp(name,x,z,y,size,angle=0){
- const data=ABSENTProps[name]||ABSENTScans[name]||ABSENTForest[name]||ABSENTKayTools[name]||ABSENTKayDinerCity[name]
+ const data=ABSENTProps[name]||ABSENTScans[name]||ABSENTForest[name]||ABSENTKayTools[name]||ABSENTKayDinerCity[name]||ABSENTFarmArt[name]||ABSENTUrban[name]
  const pts=ABSENTLib.modelVertices(data.v,x,z,y,size,angle)
  for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],c,.88)
 }
 function importedTree(name,x,z,h,angle=0){
  const model=ABSENTTrees[name],pts=ABSENTLib.modelVertices(model.v,x,z,0,h,angle)
  for(const [i,j,k,c] of model.f)tri(pts[i],pts[j],pts[k],c)
+}
+// CC0 fitted interior and survival props; each normalized asset occupies
+// exactly the old displayed dimensions. Inventory and collision stay native.
+function houseItem(name,x,z,y,w,d,h,angle=0){
+ const data=ABSENTHouseItems[name],a=Math.cos(angle),b=Math.sin(angle)
+ const pts=data.v.map(([u,v,t])=>[x+u*w*a-v*d*b,z+u*w*b+v*d*a,y+t*h])
+ for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],c)
+}
+// Real food/paddle-boat geometry fitted to native coordinates and colors.
+function foodShipItem(name,x,z,y,w,d,h,angle=0){
+ const data=ABSENTFoodShips[name],a=Math.cos(angle),b=Math.sin(angle)
+ const points=data.v.map(([u,v,t])=>[x+u*w*a-v*d*b,z+u*w*b+v*d*a,y+t*h])
+ for(const [i,j,k,c] of data.f)tri(points[i],points[j],points[k],c)
 }
 function box(x,z,y,w,l,h,k,material=0){
 let A=[x-w/2,z-l/2,y],B=[x+w/2,z-l/2,y],D=[x+w/2,z+l/2,y],E=[x-w/2,z+l/2,y],up=p=>[p[0],p[1],p[2]+h],a=up(A),b=up(B),d=up(D),e=up(E)
@@ -738,6 +756,15 @@ if(idx===2){
 if(idx===3){
  for(let i=-2;i<3;i++)for(let j=0;j<3;j++)box(x+i,z+3.245,1+j*.47,.83,.08,.065,0x3a4341)
 }
+if(idx===2||idx===3){
+ importedProp('facadeBrickwork',x+2.15,z-3.18,.62,.62,0)
+ importedProp('roofConduit',x-.40,z-1.47,3.82,1.2,.25)
+}
+if(idx===1||idx===2){
+ importedProp('downtownWindowFrame',x-.86,z-3.22,.93,1.58,0)
+ importedProp('downtownWindowFrame',x+.86,z-3.22,.93,1.58,0)
+ importedProp('downtownCornice',x,z-3.25,2.86,1.55,0)
+}
 return mesh()})
 let g=null,mode='menu',cw,ch,scale,ca,sa,cx,cz,ratio,quality=1,sound=true,ac,wind,keys={},path=[],msg='',until=0,actions=[],clock=0,autosave=0,walking=false,blocked=false
 const slot='absent-day-zero-01',paint=[0xf4a24b,0x83cacc,0xc96b68],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),copy=o=>JSON.parse(JSON.stringify(o)),safe=s=>String(s).replace(/[<>&"']/g,'')
@@ -1056,7 +1083,7 @@ function linesFor(t,s){
  }
 }
 let paintAfter=0
-function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.33 · NIGHT WATCH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.34 · LIVING COUNTY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1847,6 +1874,42 @@ function visible(x,z,r){
  const depth=offset-(dx*si+dz*co)*ca+eyeY*sa
  return depth+r>.1&&depth-r<61&&horiz<r+(depth+r)*cw*.5/scale
 }
+const wildlifeFrames={}
+function wildlifePose(name,t){
+ const data=ABSENTWildlife[name],m=data.motion
+ if(typeof atob!=='function')return data.model.v
+ if(!wildlifeFrames[name]){
+  const bytes=Uint8Array.from(atob(m.framesB64),c=>c.charCodeAt(0)),view=new DataView(bytes.buffer)
+  wildlifeFrames[name]=Int16Array.from({length:bytes.length/2},(_,i)=>view.getInt16(i*2,true))
+ }
+ const f=wildlifeFrames[name],step=m.vertices*3,u=((t/m.period)%1+1)%1*m.count,i=Math.floor(u),j=(i+1)%m.count,w=u-i
+ return data.model.v.map((_,v)=>[0,1,2].map(k=>(f[i*step+3*v+k]*(1-w)+f[j*step+3*v+k]*w)*m.scale))
+}
+function wildlifeModel(name,x,z,y,size,angle,t){
+ const data=ABSENTWildlife[name].model,p=ABSENTLib.modelVertices(wildlifePose(name,t),x,z,y,size,angle)
+ for(const [i,j,k,c] of data.f)tri(p[i],p[j],p[k],c)
+}
+function deerPosition(o=here()){
+ const u=g.t*.22
+ return [o.x+5.6+Math.sin(u)*1.15,o.z+3.6+Math.cos(u)*1.15]
+}
+function wildlifeModels(){
+ if(!g?.free)return
+ const o=here()
+ if(o.site===1&&g.free.deerFled!==dayNumber()){
+  const p=deerPosition(o)
+  if(dist(g.p,p)<16&&clear(...p)&&visible(...p,2))wildlifeModel('deer',p[0],p[1],.05,1.75,g.t*.22+Math.PI/2,g.t*.6)
+ }
+ if(o.site===8&&fishingLeft()>0){
+  const x=o.x+3.8+Math.sin(g.t*.65)*.8,z=o.z+3.15+Math.cos(g.t*.65)*.35
+  if(dist(g.p,[x,z])<12&&visible(x,z,1))wildlifeModel('fish',x,z,.095,.38,g.t*.65+Math.PI/2,g.t)
+ }
+}
+function wildlifeStep(){
+ if(!g?.free||here().site!==1||g.free.deerFled===dayNumber())return
+ const p=deerPosition()
+ if(dist(g.p,p)<8&&(g.noise>0||walking&&running())){g.free.deerFled=dayNumber();fieldLog('The deer heard you and fled from the orchard.');save()}
+}
 function person([x,z],k,m,walker=false,angle=0,hero=false,stun=0,foe=null,localStride,animation){
  let distTo=dist([x,z],g.p)
  if(!hero&&(distTo>24||!visible(x,z,2.5)))return
@@ -1948,6 +2011,9 @@ function rainfall(minutes){
  const overcast=.5+.5*Math.sin(minutes*.017+1.6*Math.sin(minutes*.006))
  return .065+.49*overcast*overcast+.42*evening
 }
+const particleAtlas=typeof Image==='function'?new Image():null
+if(particleAtlas)particleAtlas.src='vendor/particle-atlas.png'
+function particleReady(){return !!(particleAtlas?.complete&&particleAtlas.naturalWidth===128)}
 function rainLayer(amount,lean,near){
  const n=Math.ceil(Math.min(cw,1500)*amount*(near?.16:.56)*quality)
  const len=near?18:9,span=ch+len*2
@@ -1956,7 +2022,7 @@ function rainLayer(amount,lean,near){
  for(let i=0;i<n;i++){
   const y=(i*347.94+clock*((near?530:334)+i%9*17))%span-len
   const x=(i*143.7+y*lean+cw*2+(near?187:0))%cw
-  c.moveTo(x,y);c.lineTo(x+lean*len,y+len)
+  if(near&&particleReady()&&quality===1&&i%7===0){c.save();c.globalAlpha=.26;c.drawImage(particleAtlas,0,64,64,64,x-4,y,8,len);c.restore()}else{c.moveTo(x,y);c.lineTo(x+lean*len,y+len)}
  }
  c.stroke()
 }
@@ -2020,7 +2086,7 @@ function backdrop(m){
 let roof=sites.map(([x,z],i)=>{
  let hide=!home&&(follow?Math.max(Math.abs(x-cx),Math.abs(z-cz))<3.63||Math.max(Math.abs(x-cx-si*offset*ca),Math.abs(z-cz-co*offset*ca))<3.6:(Math.abs(x-cx)<4.7&&Math.abs(z-cz)<4.7||Math.abs((x-cx)-(z-cz))<6.3&&x+z-cx-cz>0&&x+z-cx-cz<8.7))
  return !hide})
-let count=0,heroCount=0;if(!home){person(g.p,paint[g.coat],walking&&mode=='play',false,gaitAngle,true);heroCount=v.length/6;actors();groundModels();if(g.camp)box(-8,-9.94,1.42,.65,.44,.4,g.camp=='Clinic'?0xe55949:0x77a49b);if(g.power)box(-8,-10,2.1,3,.1,.18,0xffc16e)
+let count=0,heroCount=0;if(!home){person(g.p,paint[g.coat],walking&&mode=='play',false,gaitAngle,true);heroCount=v.length/6;actors();groundModels();wildlifeModels();if(g.camp)box(-8,-9.94,1.42,.65,.44,.4,g.camp=='Clinic'?0xe55949:0x77a49b);if(g.power)box(-8,-10,2.1,3,.1,.18,0xffc16e)
 if(g.dog){let d=g.dog;penny(...d,Math.atan2(d[0]-g.p[0],d[1]-g.p[1]),dist(g.p,d)>1.45)}
 else penny(18,4.98,.25,false)
 if(g.result&&g.result!=='line')for(let j=0;j<6;j++)box(15+j*2.4,3.27,.16,.51,.23,.12,0xffdf85)
@@ -2092,6 +2158,7 @@ if(g.wound>0){c.strokeStyle='rgba(192,39,22,'+g.wound+')';c.lineWidth=38;c.strok
 let indoors=g&&(firInside(g.p)||sites.some(s=>Math.abs(s[0]-g.p[0])<2.84&&Math.abs(s[1]-g.p[1])<2.84))
 const rain=indoors?0:shower
 if(wind)wind.gain.value=(voiceHowl?.playing()||linePlayer&&!linePlayer.paused)?.012:.025+rain*.05
+if(!home&&g?.free&&walking&&running()&&rain<.25&&particleReady()&&quality===1){const [px,py,r]=project(...g.p,.10);if(r>0){c.save();c.globalAlpha=.18;c.drawImage(particleAtlas,64,0,64,64,px-13,py-8,26,16);c.restore()}}
 if(rain){
  const lean=-(.175+.079*Math.sin(clock*.77)+.045*Math.sin(clock*1.8))*(co-.45*si)
  rainLayer(rain,lean,false);rainLayer(rain,lean,true)
@@ -2182,7 +2249,8 @@ function waypointPaint(x,z,site){
   for(let j=0;j<12;j++){
    const u=x-1.62+.76*hash(j,42),v=z-1+2*hash(19,j)
    if(j===0)importedProp('pear',u,v,.105,.18,j*.7)
-   else if(j>=3){cylinder(u,v,.105,.075,.12,j%3?0x9c3924:0xbe8137,6,.055);box(u,v,.224,.015,.015,.04,0x472e22)}
+   else if(j===3)foodShipItem('apple',u,v,.105,.15,.15,.16,j*.7)
+   else if(j>=4){cylinder(u,v,.105,.075,.12,j%3?0x9c3924:0xbe8137,6,.055);box(u,v,.224,.015,.015,.04,0x472e22)}
   }
  }else if(site===3){
   for(let j=0;j<54;j++)floor(-.95+hash(j,41)*2.25,.31+hash(31,j)*3,.07,.055,j%3?0xaf8345:0xb29a76)
@@ -2262,6 +2330,7 @@ function buildCell(i,j){
  cone(a,b,.12,.23,.67,0xb64c24);cone(a,b,.4,.14,.21,0xcccac4);box(a,b,.11,.54,.54,.05,0x272827)
  }
  }
+ if(site===8){box(x+3.8,z+3.15,.105,2.8,1.65,.018,0x456b66);box(x+3.8,z+3.15,.124,2.35,1.24,0,0x527f7a)}
  if(site>0){
  waypointPaint(x,z,site)
  box(x,z,.015,10,8,.085,0x544e41)
@@ -2303,7 +2372,11 @@ function buildCell(i,j){
  }
  if(site>0){
  for(let n=-2;n<=2;n++){let a=x+n*3;box(a,z-3,0,.16,.16,3.9,0x574635);box(a,z-3,3.7,.37,.37,.4,0xffc16b)}
- for(let n=0;n<3;n++){let a=X-Math.sign(x-X)*(10+6*n);box(a,Z+13,0,5,9,2.7+n*.7,0x504740);hard(a,Z+13,5,9);box(a,Z+13,2.7+n*.7,5.5,9.5,.2,0x2a3031);box(a,Z+8.45,1,3,.1,.8,0x956541)}
+ for(let n=0;n<3;n++){let a=X-Math.sign(x-X)*(10+6*n)
+ if(site===1&&n===0)importedProp('smallBarn',a,Z+13,0,9,0)
+ else{box(a,Z+13,0,5,9,2.7+n*.7,0x504740);box(a,Z+13,2.7+n*.7,5.5,9.5,.2,0x2a3031);box(a,Z+8.45,1,3,.1,.8,0x956541)}
+ hard(a,Z+13,5,9)
+}
  }
  }
  for(let n of [-1,1])if(Math.abs(i)===39||Math.abs(j)===39){
@@ -2315,6 +2388,9 @@ function buildCell(i,j){
  if(inner&&Math.min(Math.abs(a),Math.abs(b))>3)continue
  for(let k=0;k<7;k++)box(a+rand()*.8,b+rand()*.9,.144,rand()*.22,.08,0,k%2?0x482b26:0x332726)
  }
+ // An abandoned small boat next to the existing shallow Coldwater pool.
+ // A low scenic footprint keeps prior save positions and collision unchanged.
+ if(site===8)foodShipItem('boat',x+4.55,z+4.1,.09,.9,1.75,.29,Math.PI/2)
  seed=old;return {blocks,model:mesh(),info}
 }
 function stream(){
@@ -2624,7 +2700,7 @@ function repel(){
   if(Math.abs(angleGap(a,g.attackDir))>1.19)continue
   f.checking=false;f.search=null;f.exposed=f.slip=0;f.push=[-Math.sin(a),-Math.cos(a)];f.force=55;f.recoil=.22;f.wind=f.charge=f.react=0
   f.wait=.87;f.alert=5;f.seen=g.p.slice()
-  fx('impact',f)
+  fx('impact',f);uiClip('impact-soft','mp3')
  }
 }
 function canSlip(f){
@@ -2910,12 +2986,12 @@ function live(dt){
    }
   }
  }
- if(g.free){kitTick(dt);advanceField(dt,walking&&running()?1.6:1);lookout(dt);watchVisitor(dt)}
+ if(g.free){kitTick(dt);advanceField(dt,walking&&running()?1.6:1);lookout(dt);watchVisitor(dt);wildlifeStep()}
  else{g.thirst=Math.min(100,g.thirst+dt*.16);g.hunger=Math.min(100,g.hunger+dt*.095)}
  if(walking&&running()){g.stam=Math.max(0,g.stam-(g.free&&heavy()?25:15)*dt);if(g.stam<=2){g.tired=2;g.run=false;notice('Out of breath')}}
  else if(!g.cool)g.stam=Math.min(needLimits().cap,g.stam+dt*(Math.max(g.hunger,g.thirst)>75?5:15)*(hurtPart('ribs')?.6:1)*(fever()?.5:1)*(kitWeather()?.83:1)*fatigueRecovery())
  if(g.stam<25&&clock>breath){note(89,.25,.024);breath=clock+.73}
- if(!g.drill&&dist(g.p,g.foes[0].home)>54)spawn()
+ if(!g.drill&&g.foes[0]?.home&&dist(g.p,g.foes[0].home)>54)spawn()
  for(let f of g.foes){
   infected(f,dt)
   if(mode!=='play')return
@@ -3120,6 +3196,8 @@ const patterns={
  boots:['Work boots','Feet',1,2,0,'Protects your legs while sneaking.'],
  pear:['Ripe pear','Food',1,0,480,'Restores 24 hunger and 24 thirst.'],
  roll:['Bread roll','Food',1,0,960,'Restores 42 hunger.'],
+ fishRaw:['Fresh fish','Food',1,0,240,'Cook before eating at Red Pine. Spoils after four hours.'],
+ fishCooked:['Cooked fish','Food',1,0,480,'One cooked meal. Restores 42 hunger. Can be shared at breakfast.'],
  wash:['Disinfectant','Care',1,3,0,'Clean a recent wound before fever starts.'],
  tabs:['Painkillers','Care',1,3,0,'Suppress wound penalties for 90 minutes.'],
  meds:['Antibiotics','Care',1,2,0,'Treat fever from a neglected wound.'],
@@ -3217,6 +3295,7 @@ function kitUse(id){
  if(!o||o.place!=='pack')return false
  const a=o.type
  if(o.until){
+  if(o.type==='fishRaw')return false
   if(o.until<=g.free.minutes||!(g.hunger>=1||a==='pear'&&g.thirst>=1))return false
   g.hunger=Math.max(0,g.hunger-(a==='pear'?24:42))
   if(a==='pear')g.thirst=Math.max(0,g.thirst-24)
@@ -3326,7 +3405,8 @@ const kitIcons={
  Water:'M9 3h6v4l3 4v9H6v-9l3-4ZM9 7h6m-9 8h12',
  Materials:'M5 4h14v16H5ZM8 4v16m4-16v16m4-16v16',
  pear:'M12 6q0-4 5-4M8 11q0-8 8-4l1 4q9 10-5 10T8 11Z',
- roll:'M3 13Q13-4 21 9q3 9-13 11Q0 20 3 13M7 9l4 4m1-8 4 4'
+ roll:'M3 13Q13-4 21 9q3 9-13 11Q0 20 3 13M7 9l4 4m1-8 4 4',
+ Food:'M5 12Q10 4 17 12Q10 20 5 12L2 6v12zM14 11h.5'
 }
 function itemIcon(type){
  const key=kitIcons[type]?type:patterns[type][1],line=kitIcons[key],markup=ABSENTUI.icons[key]||'<path d="'+line+'"/>'
@@ -3381,7 +3461,7 @@ function itemMenu(id,group){
 function expired(o){return o.until&&o.until<=g.free.minutes}
 function useReason(o){
  const k=g.free.kit
- if(o.until)return expired(o)?'Spoiled':g.hunger>=1||o.type==='pear'&&g.thirst>=1?'':'Already full'
+ if(o.until)return expired(o)?'Spoiled':o.type==='fishRaw'?'Cook at Red Pine first':g.hunger>=1||o.type==='pear'&&g.thirst>=1?'':'Already full'
  if(o.type==='tabs')return g.hp===3?'No injuries':k.ease>g.free.minutes?'Already active':''
  if(o.type==='meds')return fever()?'':'No fever'
  return k.risk==null?'No exposed wound':fever()?'Fever has set in':''
@@ -3670,7 +3750,7 @@ function movePiece(h,i){
   if(blockedBy()||firInside(g.p)!==h)return play()
   ;(s.moved??={})[i]=!reset
   fieldLog(h.name+' · You shifted the '+name.toLowerCase()+'.')
-  play();firNoise(h,'floor',13,[x-22,h.z+h.dir*z]);save()
+  play();firNoise(h,'floor',13,[x-22,h.z+h.dir*z]);uiClip('impact-wood','mp3');save()
  }]])
 }
 function firState(h){return g.free?.fir?.[h.id]}
@@ -3845,13 +3925,9 @@ function firSurface(h,s,i){
    cylinder(x,z,top+.07,.098,.072,0xddc69e,7)
    cylinder(x,z,top+.21,.095,.012,0xb1aaa0,7)
   }else if(key==='water'){
-   cylinder(x,z,top,.077,.255,0x719fa6,7)
-   cylinder(x,z,top+.255,.077,.054,0x9bbcc0,7,.03)
-   cylinder(x,z,top+.309,.034,.042,0x28384d,6)
+   houseItem('water',x,z,top,.154,.154,.351)
   }else if(key==='kits'){
-   box(x,z,top,.21,.26,.11,0xdacfb1)
-   box(x,z,top+.11,.14,.04,.01,0xa33a2a)
-   box(x,z,top+.11,.04,.14,.01,0xa33a2a)
+   houseItem('aid',x,z,top,.21,.26,.12)
   }else if(key==='parts'){
    box(x,z,top,.105,.2,.09,0xc7a675)
    for(let side of [-1,1])box(x,z+side*.08,top,.111,.045,.096,0x86928e)
@@ -3902,9 +3978,7 @@ function firModel(h,s,cut){
   }
  }
  // Enamel fridge, handles, cabinets and sink.
- B(-2.92,-2.81,.17,1.44,.84,cut?1.19:2,0xb4c4ae)
- B(-2.92,-2.37,1.01,1.44,.04,.038,dark)
- B(-3.47,-2.32,.59,.05,.08,.32,dark)
+ houseItem('fridge',-24.92,h.z-2.81*h.dir,.17,1.44,.84,cut?1.19:2,h.dir===1?0:Math.PI)
  B(-1.25,-2.81,.17,1.52,.84,.86,wood)
  B(-1.25,-2.81,1.03,1.62,.92,.07,0xd6c7a1)
  B(-1.4,-2.81,1.1,.79,.53,.025,0x4e6566)
@@ -3919,7 +3993,7 @@ function firModel(h,s,cut){
  B(tx-.19,tz,.98,.34,.29,.042,0xe1d4b1)
  firSurface(h,s,4);firSurface(h,s,2)
  B(tx+.37,tz+.15,.98,.19,.2,.19,0xa95232)
- B(tx+.06,tz+(s.moved?.[4] ? .34 : 1.04),.17,.72,.58,.38,0x523c2a)
+ houseItem('stool',tx+.06-22,h.z+(tz+(s.moved?.[4] ? .34 : 1.04))*h.dir,.17,.72,.58,.38)
  const [dx,dz,dw,dd]=firPiece(s,2)
  B(dx,dz,.17,dw,dd,.93,wood)
  for(let i=0;i<3;i++){
@@ -4126,7 +4200,9 @@ function trailCache(o){
  }
  buttons.push(...findRows('c'+i,again))
  if(i===8)buttons.push(['Spring bottles · '+springLeft()+' available',()=>springMenu(o)])
+ if(i===8)buttons.push(['Fishing pool · '+fishingLeft()+' fish',()=>fishingMenu(o)])
  if(i===1)buttons.push(['Orchard harvest · '+orchardLeft()+' ripe',()=>orchardMenu(o)])
+ if(i===1)buttons.push(['Wildlife tracks',()=>wildlifeMenu(o)])
  const scroll=mode==='trail'?ui.firstElementChild?.scrollTop:0
  show('trail','<small>'+title+' · Pack '+loadUnits()+'/'+kitCapacity()+''+(heavy()?' · Heavy':'')+'</small><h2>False bottom</h2><p>'+line+'</p><p>Stored · '+inventory(c.bag)+'</p>',buttons)
  if(scroll)ui.firstElementChild.scrollTop=scroll
@@ -4174,6 +4250,46 @@ function springMenu(o){
   recalcKit();fieldLog('Collected untreated water at Coldwater.');save();springMenu(o)
  }:null],['Leave',play]])
 }
+// A renewable fishing source independent of finite crates and spring bottles.
+// Tackle is an abstract game item; this does not give real-world technique.
+function fishingLeft(){
+ const f=g.free.fishing
+ return Math.max(0,2-(f?.day===dayNumber()?f.taken:0))
+}
+function fishingMenu(o){
+ const b=g.free,k=b.kit,at=()=>here().site===8&&dist(g.p,crate(here()))<2.35&&shelterQuiet()
+ const rows=[['Back to crate',()=>trailCache(o)]]
+ if(!b.fishing?.gear)rows.push(['Prepare fishing tackle · 1 scrap · 15 min',at()&&g.scrap?()=>{
+  if(!at()||!g.scrap||b.fishing?.gear)return fishingMenu(o)
+  g.scrap--;advanceField(15);b.fishing={gear:true};fieldLog('Prepared reusable fishing tackle at Coldwater.');save();fishingMenu(o)
+ }:null])
+ else rows.push(['Fish · 25 min',at()&&fishingLeft()?()=>{
+  if(!at()||!fishingLeft())return fishingMenu(o)
+  const f=b.fishing;if(f.day!==dayNumber()){f.day=dayNumber();f.taken=0}f.taken++
+  advanceField(25);k.items['fish'+ ++k.serial]={type:'fishRaw',place:'pack',left:0,until:b.minutes+patterns.fishRaw[4]}
+  recalcKit();fieldLog('Caught a fresh fish at Coldwater.');save();fishingMenu(o)
+ }:null])
+ show('loot','<small>Coldwater · Fishing</small><h2>Spring pool</h2><p>'+fishingLeft()+' catch opportunities today. One tackle preparation is reusable. Fish spoil after four hours; cook them at Red Pine before eating.</p>',[...rows,['Leave',play]])
+}
+function wildlifeMenu(o){
+ const b=g.free,at=()=>here().site===1&&dist(g.p,crate(here()))<2.35&&shelterQuiet()
+ const present=b.deerFled!==dayNumber(),seen=b.deerSeen===dayNumber()
+ show('loot','<small>Orchard · Wildlife</small><h2>Tracks in the grass</h2><p>'+(present?'A deer passes through the orchard during the day. Stay quiet or it will flee.':'Fresh tracks lead away from the orchard; the deer has gone for today.')+'</p>',[
+ ['Back to crate',()=>trailCache(o)],
+ ['Observe wildlife · 10 min',at()&&g.quiet&&present&&!seen?()=>{if(!at()||!g.quiet||b.deerFled===dayNumber()||b.deerSeen===dayNumber())return wildlifeMenu(o);b.deerSeen=dayNumber();advanceField(10);fieldLog('You observed a deer at the orchard. Noise scares it away; it returns on another day.');save();wildlifeMenu(o)}:null],['Leave',play]])
+}
+function cookFish(){
+ const b=g.free,k=b.kit,at=()=>nearby()===0&&shelterQuiet()
+ const rows=[['Back to kitchen',kitchen]]
+ for(const id of kitIds('pack').filter(id=>k.items[id].type==='fishRaw')){
+  const o=k.items[id],ok=at()&&g.water>0&&o.until>b.minutes+20
+  rows.push(['Cook fish · 1 water · 20 min'+(o.until<=b.minutes+20?' · Not fresh enough':''),ok?()=>{
+   if(!at()||k.items[id]!==o||o.place!=='pack'||g.water<1||o.until<=b.minutes+20)return cookFish()
+   g.water--;advanceField(20);o.type='fishCooked';o.until=b.minutes+patterns.fishCooked[4];fieldLog('Cooked the fish at Red Pine.');save();cookFish()
+  }:null])
+ }
+ show('kitchen','<small>Red Pine · Cookery</small><h2>Prepare fish</h2><p>Use one clean bottle for preparation and 20 minutes. A cooked fish is one meal, keeps for eight hours and can be shared with a resident. Never use spoiled raw fish.</p><p>Clean water '+g.water+'</p>',rows)
+}
 const filterCapacity=12
 function filterLeft(b){return Math.max(0,filterCapacity-(b.filterUsed||0))}
 function filterStatus(b){return b.filter?(filterLeft(b)?filterLeft(b)+' / '+filterCapacity+' bottles before cleaning':'Clogged · Clean filter'):'Unbuilt'}
@@ -4204,14 +4320,14 @@ function sharedFresh(at=g.free.minutes){
 }
 function freshMeals(at=g.free.minutes){
  const ids=sharedFresh(at),k=g.free.kit
- return ids.filter(id=>k.items[id].type==='roll').length+Math.floor(ids.filter(id=>k.items[id].type==='pear').length/2)
+ return ids.filter(id=>['roll','fishCooked'].includes(k.items[id].type)).length+Math.floor(ids.filter(id=>k.items[id].type==='pear').length/2)
 }
 function nextBreakfast(){
  const b=g.free
  return (Math.floor((b.minutes-480)/1440)+1)*1440+480
 }
 function breakfastFood(){
- const b=g.free,k=b.kit,ids=sharedFresh(),roll=ids.find(id=>k.items[id].type==='roll'),pears=ids.filter(id=>k.items[id].type==='pear').slice(0,2)
+ const b=g.free,k=b.kit,ids=sharedFresh(),roll=ids.find(id=>['roll','fishCooked'].includes(k.items[id].type)),pears=ids.filter(id=>k.items[id].type==='pear').slice(0,2)
  const meal=roll&&(pears.length<2||k.items[roll].until<=k.items[pears[0]].until)?[roll]:pears.length===2?pears:[]
  if(meal.length){
   for(const id of meal)delete k.items[id]
@@ -4232,14 +4348,14 @@ function freshShelfMenu(){
    freshShelfMenu()
   }:null])
  }
- for(const id of kitIds('pack').filter(id=>['pear','roll'].includes(k.items[id].type)&&!expired(k.items[id]))){
+ for(const id of kitIds('pack').filter(id=>['pear','roll','fishCooked'].includes(k.items[id].type)&&!expired(k.items[id]))){
   const o=k.items[id]
   rows.push(['Share '+patterns[o.type][0].toLowerCase()+' · '+kitHint(o),safe()?()=>{
    if(still(id,'pack')&&!expired(o))kitMove(id,freshShelf)
    freshShelfMenu()
   }:null])
  }
- show('locker','<small>Red Pine · Shared food</small><h2>Fresh shelf</h2><p>Share two fresh pears or one bread roll for a resident breakfast. They use fresh food before tins, oldest available meal first. The food keeps its original expiry. A lone pear is not a meal. Water is still needed.</p><p>Fresh meals now · '+freshMeals()+'<br>Still fresh at next 08:00 · '+freshMeals(nextBreakfast())+'</p>',rows)
+ show('locker','<small>Red Pine · Shared food</small><h2>Fresh shelf</h2><p>Share two fresh pears, one bread roll or a cooked fish for a resident breakfast. They use fresh food before tins, oldest available meal first. The food keeps its original expiry. A lone pear is not a meal. Water is still needed.</p><p>Fresh meals now · '+freshMeals()+'<br>Still fresh at next 08:00 · '+freshMeals(nextBreakfast())+'</p>',rows)
 }
 function locker(){
  const s=g.free.store,buttons=[]
@@ -4436,7 +4552,8 @@ function investigatePorch(f){
 // keeps the same expiry even when the player eats a single portion.
 const seeds={
  cress:{name:'Cress',interval:480,stages:2,yield:2,meal:40},
- pea:{name:'Pea shoots',interval:720,stages:3,yield:4,meal:55}
+ pea:{name:'Pea shoots',interval:720,stages:3,yield:4,meal:55},
+ lettuce:{name:'Lettuce',interval:600,stages:3,yield:4,meal:45}
 }
 function bedState(){
  const b=g.free,r=b.bed
@@ -4509,6 +4626,7 @@ function kitchen(){
    r.tend=!r.tend;fieldLog(r.tend?'June may preserve greens at 08:00.':'You took over preserving greens.')
   })
  }
+ if(kitIds('pack').some(id=>b.kit.items[id].type==='fishRaw'))buttons.push(['Prepare fish',cookFish])
  show('kitchen','<small>Red Pine · '+time()+'</small><h2>Kitchen garden</h2><p><strong>'+bedState()+'</strong></p><p>'+tip+'</p><p>Pack · '+g.water+' water · '+g.scrap+' scrap<br>Locker · Meals '+b.store.food+' · '+b.store.scrap+' scrap<br>Hunger '+Math.floor(g.hunger)+'% · Thirst '+Math.floor(g.thirst)+'%</p>',buttons)
 }
 function shelterQuiet(){
@@ -4661,6 +4779,8 @@ function cacheDetails(x,z,a){
 function counterItems(i,x,z){
  const stock=g.free.stock[i]||cupboards[i][2]
  const a=x-.78,b=z-1.97
+ // The existing fresh pantry bread is a visible, counted-down physical find.
+ if(i===0&&kitIds('t0').some(id=>g.free.kit.items[id]?.type==='roll'&&!expired(g.free.kit.items[id])))foodShipItem('bread',x+.30,z-2.22,1.222,.21,.29,.15,.3)
  box(a,b,1.222,1.61,.62,.022,0x413f36)
  box(a,b-.26,1.244,1.6,.055,.127,0x625444)
  if(g.free.stock[i]){
@@ -4675,15 +4795,11 @@ function counterItems(i,x,z){
  }
  for(let j=0;j<stock.water;j++){
   const px=a+.55-j*.21
-  cylinder(px,b-.09,1.245,.069,.24,0x6e999d,7)
-  cylinder(px,b-.09,1.485,.069,.063,0x83acac,7,.033)
-  cylinder(px,b-.09,1.548,.034,.042,0x29394a,6)
+  houseItem('water',px,b-.09,1.245,.138,.138,.345)
  }
  for(let j=0;j<stock.kits;j++){
   const px=a-.48+j*.265
-  box(px,b,1.244,.22,.32,.113,0xb9b19b)
-  box(px,b,1.358,.04,.16,.006,0x943f35)
-  box(px,b,1.359,.14,.04,.006,0x943f35)
+  houseItem('aid',px,b,1.244,.22,.32,.121)
  }
  if(stock.scrap)importedProp('scrapCog',a-.38,b,1.245,.16,.32)
  for(let j=1;j<stock.scrap;j++)box(a-.38,b,1.245+.064*j,.57,.23,.058,j%2?0x746252:0x635042)
@@ -4697,6 +4813,10 @@ function counterItems(i,x,z){
 }
 function dinerProps(){
  const b=g.free
+ // Display up to three actual shared bread portions on the existing booth
+ // table; extra meals stay in the shelf ledger, not duplicated in the world.
+ const rolls=kitIds('shared-food').filter(id=>b.kit.items[id]?.type==='roll'&&!expired(b.kit.items[id]))
+ for(let n=0;n<Math.min(3,rolls.length);n++)foodShipItem('bread',-9.78,-7.38+n*.34,1.04,.18,.25,.13,.22*n)
  if(b.security){
   for(const side of [-.48,.48])box(-9.7+side,-4.68,.19,.09,.09,1.05,0x625240)
   for(let i=0;i<b.security.condition;i++)box(-9.7,-4.68,.35+i*.20,1.08,.12,.135,0x705744)
@@ -4718,7 +4838,8 @@ function dinerProps(){
   box(x,z,.15,1.27,.42,.54,0x564539)
   box(x,z,.69,1.38,.52,.22,0x78847d)
   box(x,z,.91,1.3,.46,.02,r.due?0x34281e:0x775338)
-  if(r.stage)for(let j=0;j<7;j++){
+  if(r.crop==='lettuce'){for(let j=0;j<3;j++)importedProp('lettuce'+Math.min(4,r.stage+1),x-.42+j*.42,z,.93,.39,j*.75)}
+  else if(r.stage)for(let j=0;j<7;j++){
    const px=x-.51+j*.17,h=.07+.07*r.stage+(j%3)*.021
    box(px,z,.93,.035,.032,h,0x9ba45b)
    for(const side of [-1,1])box(px+.047*side,z+side*.054,.88+h+.037*side,.107,.132,.065,r.portions?0x8fa947:0x507340)

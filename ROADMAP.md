@@ -404,3 +404,8 @@ Eight more source integrations: central sedan and sign, stock-linked resource/to
 ## 0.33 · Night Watch
 
 Core base security and resident roles at Red Pine: optional watch post with persistent condition, precisely scheduled 22:00 wear, food/water-gated guard assignments and spare-material repairs; guarded fresh arrivals begin farther from the diner without reducing combat or cancelling existing pursuit. Rule-driven inspection, original branching dialogue, daily fictional message board and visual-only moon phase, with compatible older saves. Materialize upstream source adaptation generates enhanced brick relief offline; original GUI not used.
+
+
+## 0.34 · Living County
+
+Optional renewable fishing and cooking integrate the existing load, expiry, safe access, travel and resident breakfast mechanics. New lettuce uses the same proven garden clock and shows actual growth meshes. Skittish moving wildlife reacts to player noise; observation and fleeing persist on the current day. Further CC0 house, barn, urban, consumable, boat and particle details plus two original licensed impact sounds. Original procedural placement and saved collision geometry remain intact.

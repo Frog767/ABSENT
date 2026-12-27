@@ -1,0 +1,28 @@
+Quaternius wildlife — CC0 1.0 Universal. Copyright waived / public domain dedication: https://creativecommons.org/publicdomain/zero/1.0/
+
+Deer (Ultimate Animated Animal Pack, July 2021)
+Official creator pack: https://quaternius.com/packs/ultimateanimatedanimals.html
+Creator-uploaded alternate pack: https://poly.pizza/bundle/Animated-Animal-Pack-ILAPXeUYiS
+Individual deer publication (Quaternius; individually marked Public Domain CC0, animated): https://poly.pizza/m/T6Cs7tmMHJ
+Public GLB URL explicitly linked by that source model's page: https://static.poly.pizza/4b6c2a41-43c7-404c-ae37-e8c4645ff93b.glb
+Source 1,007,564 bytes; SHA256 fabf360b22eaccccd056ee99d698a9562d15aa245821f96e4fbad6db3751604e
+Derived deer-prop.json: 1051 vertices, 2096 triangles, idle frame, 72,251 bytes, SHA256 ab95c90e456871ab54ef5d57e5da881ae56f4bae35163bc018533d3185b05d65.
+Derived deer-motion.json: six samples from original Walk clip, 1.16667s period, 50,522 bytes, SHA256 67ab43f499de60aba8ece1ce5cd237bbbf155dc008237ae2cf5249017954a722.
+
+Fish (Animated Fish Pack, April 2018)
+Official creator pack: https://quaternius.com/packs/animatedfish.html
+Creator-uploaded alternate seven-model pack: https://poly.pizza/bundle/Animated-Fish-Bundle-ZkGbjS8m8g
+Individual Fish publication included in same seven-model pack (Quaternius, individually marked Public Domain CC0): https://poly.pizza/m/XWl86YFtpF
+Public GLB URL explicitly linked by that model's page: https://static.poly.pizza/311a79f6-ba3e-47aa-80ce-04185fc76b2a.glb
+Source 70,268 bytes; SHA256 bfea34878b92eb05d9b2c584c3a9e97abe2b402141b9c7b4b3f1ecb55a29df02
+Derived fish-prop.json: 274 vertices, 544 triangles, 18,273 bytes, SHA256 f8d74d4efb815442fe9d9d4ca16f7b6e4e01ef27efbc3224e90b09abb72f5a58.
+Derived fish-motion.json: six samples from original Swim clip, 1.29167s period, 13,225 bytes, SHA256 921b1a271dc2a5b6ef84af7235fc63f92b094a7aeffbcb0741a17555e65cd18f.
+
+The creator's canonical pack links to Google Drive returned "Quota exceeded" for both selected original file downloads. Instead, both legally free models were sourced from the creator's own separately public Poly Pizza pack and model listings. Both exact listings and bundle declare CC0, with matches to their respective original pack composition. No other developer's game or code was imported.
+
+Conversion: Blender 4.3.2, baked each original armature pose into native [x,z,height] axes. Normalized longest idle span to 1, horizontal centering and min height 0. Converted source material base colors to display-style RGB; deduplicated vertices only when coincident in every sampled pose. Used one rest frame and 6 evenly spaced samples of actual source Walk/Swim clips. The resulting static props have native {v,f} data; optional animation JSON stores little-endian signed int16 frame coordinates encoded as base64, 1e-4 scale, count, vertex count and period, without external runtime dependencies. The prop is valid as standalone static mesh. No additional images or textures are required.
+
+Reproduction:
+blender -b -t 1 --python bake.py -- deer-source.glb deer
+blender -b -t 1 --python bake.py -- fish-source.glb fish
+python validate.py

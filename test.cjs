@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm')
 const src=fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]
 const noop=()=>true, fake=new Proxy({createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]||noop})
 const elements={},data={}
-const ctx={setTimeout,clearTimeout,setImmediate,clearImmediate,window:{addEventListener:noop},document:{getElementById:id=>elements[id]??={style:{},setPointerCapture:noop,getBoundingClientRect:()=>({left:0,top:0,width:100,height:100}),getContext:()=>fake,value:'Lee',selectedIndex:0}},console,performance,innerWidth:1000,innerHeight:650,devicePixelRatio:1,onblur:null,onkeydown:null,onkeyup:null,onresize:null,requestAnimationFrame:noop,localStorage:{setItem:(k,v)=>data[k]=v,getItem:k=>data[k]}}
+const ctx={atob,setTimeout,clearTimeout,setImmediate,clearImmediate,window:{addEventListener:noop},document:{getElementById:id=>elements[id]??={style:{},setPointerCapture:noop,getBoundingClientRect:()=>({left:0,top:0,width:100,height:100}),getContext:()=>fake,value:'Lee',selectedIndex:0}},console,performance,innerWidth:1000,innerHeight:650,devicePixelRatio:1,onblur:null,onkeydown:null,onkeyup:null,onresize:null,requestAnimationFrame:noop,localStorage:{setItem:(k,v)=>data[k]=v,getItem:k=>data[k]}}
 const spoken=[]
 ctx.SpeechSynthesisUtterance=class{constructor(text){if(!text)throw Error('empty speech');this.text=text}}
 ctx.window.speechSynthesis={getVoices:()=>[{name:'Samantha',lang:'en-US'},{name:'Daniel',lang:'en-US'}],speak:u=>spoken.push(u),cancel:noop}
@@ -10,6 +10,11 @@ vm.createContext(ctx)
 vm.runInContext(fs.readFileSync('vendor/game-libs-v7.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/field-assets-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/props-v2.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/food-ships-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/farm-art-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/interior-survival-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/urban-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/wildlife-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/len-duty-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/bulletin-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/street-art-v1.js','utf8'),ctx)
@@ -2518,3 +2523,37 @@ run(`{
  menu()
 }`)
 console.log('Night Watch: opt-in project, costs, fed guard, mutually exclusive jobs, nightly wear, spawn boundary and reload passed')
+
+run(`{
+ const press=prefix=>{
+  const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(prefix))
+  if(!row||!actions[row[1]])throw Error(prefix+' unavailable in '+mode);actions[row[1]]()
+ }
+ create(true);start(true);g.foes=[];g.scrap=2;g.water=3
+ const b=g.free,k=b.kit
+ g.p=districts[8].slice(0,2);stream();g.p=crate(here());g.foes=[]
+ fishingMenu(here());press('Prepare fishing tackle');press('Fish ·');press('Fish ·')
+ const raw=kitIds('pack').filter(id=>k.items[id].type==='fishRaw')
+ if(raw.length!==2||fishingLeft()||g.scrap!==1||kitUse(raw[0]))throw Error('fishing quota, tackle or raw food')
+ g.p=[-8,-7.1];stream();g.foes=[];cookFish();const t=b.minutes;press('Cook fish')
+ if(k.items[raw[0]].type!=='fishCooked'||g.water!==2||b.minutes!==t+20||k.items[raw[0]].until!==b.minutes+480)throw Error('cook conversion or expiry')
+ kitMove(raw[0],freshShelf)
+ if(freshMeals()!==1||breakfastFood()!=='fresh food'||k.items[raw[0]])throw Error('cooked community meal')
+ save();menu();actions[0]()
+ if(fishingLeft()||!g.free.fishing.gear)throw Error('fishing reload')
+ const bb=g.free;g.foes=[];g.scrap=2;g.water=4;bb.nextRain=99999
+ kitchen();press('Build tray');press('Plant lettuce')
+ for(let stage=0;stage<3;stage++){kitchen();press('Water tray');advanceField(600)}
+ if(bb.bed.crop!=='lettuce'||bb.bed.portions!==4)throw Error('lettuce clocks/yield')
+ g.p=districts[1].slice(0,2);stream();g.p=crate(here());g.foes=[];g.quiet=true
+ wildlifeMenu(here());press('Observe wildlife')
+ if(bb.deerSeen!==dayNumber())throw Error('wildlife observation')
+ g.p=deerPosition();g.noise=4;wildlifeStep()
+ if(bb.deerFled!==dayNumber())throw Error('deer flight')
+ for(const name of ['deer','fish']){
+  const a=wildlifePose(name,0),b=wildlifePose(name,.2)
+  if(a.flat().some(v=>!Number.isFinite(v))||b.flat().some(v=>!Number.isFinite(v))||JSON.stringify(a)===JSON.stringify(b))throw Error(name+' animation')
+ }
+ menu()
+}`)
+console.log('Living County: fishing quota, raw/cooked expiry, shared fish, lettuce growth, deer flight and animation passed')

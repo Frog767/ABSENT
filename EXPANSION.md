@@ -37,10 +37,10 @@ First 70 approved 27 December 2026 at 15:10; 30 more approved at 15:36. All 100 
 | 31 | axe-core | Actual accessibility audit/regression | Queued |
 | 32 | Vitest | Repeatable development-only tests | 0.29: four test cases in shipped-bundle property suite, MIT |
 | 33 | Quaternius Cars | Vehicles | 0.32: selected detailed sedan replaces two central cars, CC0 |
-| 34 | Quaternius Animated Animals | Wildlife | Queued |
-| 35 | Quaternius Animated Fish | Fishing | Queued |
-| 36 | Quaternius Ultimate Buildings | New exterior variety | Queued |
-| 37 | Quaternius Downtown City MegaKit | Urban district objects | Queued |
+| 34 | Quaternius Animated Animals | Wildlife | 0.34: actual deer walk samples and rare skittish wildlife, CC0 |
+| 35 | Quaternius Animated Fish | Fishing | 0.34: fish swim samples and renewable spring fishing/cooking loop, CC0 |
+| 36 | Quaternius Ultimate Buildings | New exterior variety | 0.34: masonry and roof conduits on existing exterior, CC0 |
+| 37 | Quaternius Downtown City MegaKit | Urban district objects | 0.34: window frames and cornice on original clinic/garage, free CC0 |
 | 38 | Quaternius Modular Men | Survivor mesh variety | 0.31: fitted near hero hoodie and local worker vest, CC0 |
 | 39 | KayKit Restaurant Bits | Diner props | 0.32: fixed Red Pine stove and cooking pot, free CC0 |
 | 40 | KayKit City Builder Bits | Street clutter | 0.32: selected dumpster and fire hydrant in existing scenery, free CC0 |
@@ -62,13 +62,13 @@ First 70 approved 27 December 2026 at 15:10; 30 more approved at 15:36. All 100 
 | 56 | Poisson Disk Sampling | Natural scatter | Queued |
 | 57 | Bezier.js | Curved world paths | Queued |
 | 58 | Earcut | Irregular planar geometry | Queued |
-| 59 | Quaternius Survival Pack | Physical survival props | Queued |
+| 59 | Quaternius Survival Pack | Physical survival props | 0.34: actual stock-linked water bottle and aid case, CC0 |
 | 60 | Quaternius Animated Zombie Pack | Infected mesh/animation variations | 0.32: calm stationary idle pose samples, original rig retained, CC0 |
-| 61 | Quaternius Ultimate Crops | Visible growth stages | Queued |
-| 62 | Quaternius Farm Buildings | Farm sites | Queued |
-| 63 | Quaternius Ultimate House Interior | Furnished enterable rooms | Queued |
+| 61 | Quaternius Ultimate Crops | Visible growth stages | 0.34: actual lettuce growth stages on optional third crop, CC0 |
+| 62 | Quaternius Farm Buildings | Farm sites | 0.34: existing Orchard shed replaced by footprint-fitted Small Barn, CC0 |
+| 63 | Quaternius Ultimate House Interior | Furnished enterable rooms | 0.34: fitted existing fridge and stool, CC0 |
 | 64 | Quaternius Modular Streets | Street/building approach variety | 0.32: real roadside parking sign, CC0 |
-| 65 | Kenney Particle Pack | Visible environmental particles | Queued |
+| 65 | Kenney Particle Pack | Visible environmental particles | 0.34: original near rain sprite and subtle running dust, CC0 |
 | 66 | ZzFX | Original nonmusical sound effects | 0.30: actual generated original nonmusical radio static, MIT dev-only |
 | 67 | Kenney Interface Sounds | Inventory/crafting sound feedback | 0.30: selection clip on successful crafting, CC0 |
 | 68 | SortableJS | Touch inventory interaction | Queued |
@@ -94,15 +94,15 @@ First 70 approved 27 December 2026 at 15:10; 30 more approved at 15:36. All 100 
 | 88 | KayKit Dungeon | Basements and tunnels | Queued |
 | 89 | Quaternius Modular Ruins | Broken/abandoned structures | Queued |
 | 90 | Quaternius Modular Sci-Fi | Grounded labs/bunkers free subset | Queued |
-| 91 | Quaternius Ships | Harbour or waterways | Queued |
-| 92 | Quaternius Ultimate Food | Food model variety | Queued |
+| 91 | Quaternius Ships | Harbour or waterways | 0.34: small abandoned decorative Coldwater rowboat, CC0 |
+| 92 | Quaternius Ultimate Food | Food model variety | 0.34: stock-linked bread and decorative orchard apple, CC0 |
 | 93 | Quaternius Ultimate Nature | Terrain and foliage details | Queued |
 | 94 | Kenney City Kit Industrial | Warehouse/factory scenery | Queued |
 | 95 | Kenney Train Kit | Rail scenery | Queued |
-| 96 | Kenney Impact Sounds | Original nonmusical foley | Queued |
+| 96 | Kenney Impact Sounds | Original nonmusical foley | 0.34: actual confirmed shove and furniture movement foley, CC0 |
 | 97 | Web Vitals | Local-only measurements, no telemetry | Queued |
 | 98 | Lighthouse | Developer mobile PWA analysis | Queued |
 | 99 | Pixelmatch | Visual regression assertions | Queued |
 | 100 | Fake IndexedDB | Offline recovery tests | 0.33: legacy record migration, separate slots, corrupt-current fallback tests, Apache-2 dev-only |
 
-0.33: 41/100 integrated; 59 queued. Dev dependencies are not served or cached as runtime resources. Runtime licence notices in vendor/THIRD_PARTY_NOTICES.txt.
+0.34: 53/100 integrated; 47 queued. Dev dependencies are not served or cached as runtime resources. Runtime licence notices in vendor/THIRD_PARTY_NOTICES.txt.

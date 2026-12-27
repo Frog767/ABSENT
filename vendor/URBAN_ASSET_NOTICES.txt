@@ -1,0 +1,80 @@
+ABSENT urban building detail — Quaternius CC0 source provenance
+
+Ultimate Buildings Pack (December 2019), Quaternius
+Original author: https://quaternius.com
+Creator's pack page and official CC0 declaration:
+https://quaternius.com/packs/ultimatetexturedbuildings.html
+The original creator links Google Drive:
+https://drive.google.com/drive/folders/1RE3qXhbE5yGS3t-xGFJ8GmOtTgCUF3LQ?usp=sharing
+Official Textured Models -> Base Modular Parts -> OBJ folder:
+https://drive.google.com/drive/folders/1oJwH99bOQ12kjQcpstBuLPODYqB7PAnA?usp=sharing
+The folder explicitly lists Bricks_Small.obj (file id 1KtJNoX_Yur4gk0WbIY7xt3p41fUnOih6)
+and Pipe_L.obj (file id 1xYca7fUiwYXil5v7Th9DEH4Y7xw8uu-w).
+Original file downloads returned Drive quota exceeded. We used a free
+public CC0 GLB conversion of those exact named models, preserving their
+geometry. Each actual GLB embeds "CC0 1.0 (public domain). By Quaternius
+(quaternius.com)." and extras.license CC0-1.0.
+Mirror collection https://models.codelove.in/models/collection/q-buildings/
+Bricks Small: https://models.codelove.in/models/q-buildings-bricks-small/
+https://models.codelove.in/library/q-buildings/bricks-small.glb
+SHA-256 bfce787646a1beb9aa711e3c18a15a606c37d8aed30fefd91e046964b016e4c0
+Pipe L: https://models.codelove.in/models/q-buildings-pipe-l/
+https://models.codelove.in/library/q-buildings/pipe-l.glb
+SHA-256 4493d667e486406aed0641cb55c4bda9fe9d6b09dd1b8d12cafa1dacfb6149ea
+The mirror GLBs have one neutral material each (baseColorFactor .8 linear,
+no atlas). ABSENT retains their material factor and original geometry and
+applies weathered brick and metal tints to match its own environment. These
+are NOT claims of recovering the unavailable original atlas.
+
+Downtown City MegaKit (May 2026) Standard FREE tier, Quaternius
+Creator's official pack page: https://quaternius.com/packs/downtowncitymegakit.html
+Official free Standard archive: https://quaternius.itch.io/downtown-city-megakit
+Downloaded only the advertised $0 Standard zip, free upload id 17615373.
+Archive: Downtown City MegaKit[Standard].zip, 234,753,092 bytes.
+Archive SHA-256:
+5b1a945576d54cdbb4ccc9c3d52711e6d530da74c74c586407ecc28b165335da
+Embedded License_Standard.txt confirms Standard FREE and CC0 1.0 Universal.
+Used actual source GLTF exports:
+Exports/glTF (Godot)/Brick_Window_Trim_Single.gltf -> downtownWindowFrame;
+trim & glass primitives only, omit brick wall, fake interior and interior
+wall to preserve existing solid buildings and avoid covering entrances.
+SHA-256 cd30951c3d67ba2e811367ed09d0714d4fecc62625ca8fb72642e86355447523
+Exports/glTF (Godot)/Cornice_Trim_Center.gltf -> downtownCornice
+SHA-256 fe4c40e61284b264da4b366ae738d8e573afc2a536658bb4dedf2f1bdcc3d9b7
+Source atlas RGBs per triangle baked from T_Trim_BaseColor.PNG and source
+material factors; exact buffer and texture hashes in convert-urban.mjs.
+Glass material rendered opaque dark in the original engine, decorative
+only, not a new enterable window. No source version purchases, textures,
+GLTF decoders or external network dependencies in the phone runtime.
+
+CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
+Development tools to regenerate only:
+glTF Transform core/extensions 4.5.1 (MIT), Meshoptimizer 1.3.0 (MIT),
+PNGJS 7.0.0 (MIT). Original source assets not distributed in runtime.
+
+Reproducibility:
+  python extract-downtown.py downtown-standard.zip downtown-source
+  # obtain two verified mirror GLBs exactly as linked above, in same dir
+  npm install --save-exact --ignore-scripts --no-audit --no-fund @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 meshoptimizer@1.3.0 pngjs@7.0.0
+  node convert-urban.mjs . urban-v1.js
+
+Official Downtown Standard licence text:
+This is the standard FREE version of the Downtown City MegaKit, which only contains
+a portion of the models . You can buy the SOURCE version which has all the models and also includes Unity(URP), Unreal Engine and Godot projects
+with collisions and custom shaders for fake interior windows, wear and more already set up.
+
+You can get the other versions from the website https://quaternius.com
+
+-------------------------------------------------------
+License:
+CC0 1.0 Universal (CC0 1.0)
+Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+
+------------------------------------------------------
+Models by @Quaternius
+Consider supporting me on Patreon!
+
+https://www.patreon.com/quaternius
+
+-------------------------------------------------------

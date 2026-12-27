@@ -1,0 +1,46 @@
+Particle Pack (1.1) — Kenney Vleugels (Kenney.nl), CC0 1.0 Universal.
+Official creator page: https://kenney.nl/assets/particle-pack
+License: https://creativecommons.org/publicdomain/zero/1.0/
+Additional filter template credit: Indigo Ray, Craig Nisbet, Zoltan Erdokovy, Heliagon, ThreeDee, Killst4r and Tim2501.
+
+The creator's original public ZIP endpoint returned HTTP 403 in this development environment. The already-selected Godot Asset Library mirror (https://godotengine.org/asset-library/asset/783) was retrieved instead:
+https://github.com/Calinou/kenney-particle-pack
+Pinned source commit: ab7086639ee73be31abd87feb21bf1402d4e8144
+Original package LICENSE.txt confirms CC0 and identifies original creator; exact license below. Only original PNG sprites were used, not any Godot code.
+Source files from addons/kenney_particle_pack:
+- smoke_04.png (smoke; SHA256 be2579db131de274567e0e1b5a2e81f9790205f0e68a3c1a038d130a7b24e092)
+- dirt_01.png (dust; SHA256 5dc794d1cde78d48b92b538f3fb4eedc47edefb636724df00d9815c15b4dc987)
+- trace_01.png (rain streak; SHA256 83744f00d8f1983703f1ab8f22bb6f8d59300ea699a0f42f4beb329ca6bcb378)
+- circle_05.png (soft glow; SHA256 616c989de83cd805c80ed78f692c5a4cb754151edbb1d3550f20cc3a2857b706)
+
+Derived texture: four alpha masks downsampled with Lanczos filter from 512×512 to 60×60 and packed into a 128×128 POT atlas, with 2px transparent gutters. No normal maps or engine-specific files shipped. The two equivalent encodings are:
+particle-atlas.png 7,014 bytes; RGBA white RGB, alpha shapes; SHA256 b82bc22c41064299ab054b636cd4b20bb998008bd6ac0b0a9044b5886d952ab9
+particle-atlas-v1.js 22,251 bytes; base64 of raw 16,384 bytes alpha; SHA256 6d636dabcc250b514790a21c73cb49ac132beb708ad6ab104cb2f8f28b5b29dd
+Only one encoding needs shipping; JavaScript permits synchronous offline upload in a browser or VM test without asynchronous image loading. Upload bytes to WebGL1 gl.ALPHA, sample .a; use linear filtering and clamp-to-edge, no mipmapping required. Tile order row-major (smoke, dust, rain, glow); raw row zero maps to WebGL v=0; JS tiles object has half-texel UV insets. Tint and transparency are supplied separately in shader. Renders can be batched, with depth testing but depth writes disabled, and standard alpha blending.
+
+Reproduction: git clone https://github.com/Calinou/kenney-particle-pack.git source; git -C source checkout ab7086639ee73be31abd87feb21bf1402d4e8144; python prepare.py (Pillow, NumPy). Validated each sprite nonempty, transparent tile separation, atlas PNG equality and JS base64 dimensions.
+
+Original package notice:
+
+
+	Particle Pack (1.1)
+
+	by Kenney Vleugels (Kenney.nl)
+
+	Additional credit for creating filter templates:
+	Indigo Ray, Craig Nisbet, Zoltan Erdokovy, Heliagon, ThreeDee, Killst4r and Tim2501
+
+			------------------------------
+
+	License (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	You may use these assets in personal and commercial projects.
+	Credit (Kenney or www.kenney.nl) would be nice but is not mandatory.
+
+			------------------------------
+
+	Donate:   http://support.kenney.nl
+	Request:  http://request.kenney.nl
+
+	Follow on Twitter for updates: @KenneyNL (www.twitter.com/kenneynl)

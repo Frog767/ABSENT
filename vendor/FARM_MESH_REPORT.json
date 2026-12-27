@@ -1,0 +1,342 @@
+{
+  "sourceLicense": "CC0-1.0 Universal",
+  "creator": "Quaternius",
+  "tools": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "gltfValidator": "2.0.0-dev.3.10"
+  },
+  "models": {
+    "lettuce1": {
+      "pack": "Ultimate Crops Pack",
+      "licensePage": "https://quaternius.com/packs/ultimatecrops.html",
+      "sourceURL": "https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/crops_pack/Lettuce_1.glb",
+      "sourceSHA256": "4824db356663f415cf1c09067ca56985fe049338d966825a055968722302c07f",
+      "sourceValidation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1,
+        "issues": [
+          "UNUSED_OBJECT"
+        ]
+      },
+      "sourceBounds": [
+        [
+          -0.1470027258619666,
+          0.1291437540203333
+        ],
+        [
+          -0.041459607410226834,
+          0.0695019993793403
+        ],
+        [
+          0.001654327854422669,
+          0.2957238741001333
+        ]
+      ],
+      "weldedVertices": 48,
+      "vertices": 27,
+      "sourceTriangles": 88,
+      "triangles": 46,
+      "groups": [
+        {
+          "material": "DarkGreen",
+          "color": 6317901,
+          "trianglesBefore": 88,
+          "trianglesAfter": 46,
+          "relativeError": 0.019384237006306648
+        }
+      ],
+      "shippedBounds": [
+        [
+          -0.1272,
+          0.1272
+        ],
+        [
+          -0.0532,
+          0.0532
+        ],
+        [
+          0,
+          0.2817
+        ]
+      ],
+      "derivedValidation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "issues": []
+      },
+      "derivedGLBSHA256": "5efa4609c01288f31794002707ff09792479c9df4f7ac8e48c980704b5704c05"
+    },
+    "lettuce2": {
+      "pack": "Ultimate Crops Pack",
+      "licensePage": "https://quaternius.com/packs/ultimatecrops.html",
+      "sourceURL": "https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/crops_pack/Lettuce_2.glb",
+      "sourceSHA256": "62ab2e3ba5acdc130a3db76dfd459dabec52e5200af036430b57aac5a524bf85",
+      "sourceValidation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1,
+        "issues": [
+          "UNUSED_OBJECT"
+        ]
+      },
+      "sourceBounds": [
+        [
+          -0.17997452523559332,
+          0.18896908732131124
+        ],
+        [
+          -0.1894550912343562,
+          0.177836559266863
+        ],
+        [
+          -0.044052612383713545,
+          0.3099704919861299
+        ]
+      ],
+      "weldedVertices": 204,
+      "vertices": 64,
+      "sourceTriangles": 400,
+      "triangles": 120,
+      "groups": [
+        {
+          "material": "DarkGreen",
+          "color": 6317901,
+          "trianglesBefore": 400,
+          "trianglesAfter": 120,
+          "relativeError": 0.044048700481653214
+        }
+      ],
+      "shippedBounds": [
+        [
+          -0.1767,
+          0.1767
+        ],
+        [
+          -0.1716,
+          0.1716
+        ],
+        [
+          0,
+          0.3391
+        ]
+      ],
+      "derivedValidation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "issues": []
+      },
+      "derivedGLBSHA256": "a231ff7826ceb5a6991282b5c45888c6b74ba0d80d49f10f75632ba220501a7f"
+    },
+    "lettuce3": {
+      "pack": "Ultimate Crops Pack",
+      "licensePage": "https://quaternius.com/packs/ultimatecrops.html",
+      "sourceURL": "https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/crops_pack/Lettuce_3.glb",
+      "sourceSHA256": "a9ab0ab3f7fb8c70d1f746cf3bfcd357509195c51d2a41abc45feb6407a4916a",
+      "sourceValidation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1,
+        "issues": [
+          "UNUSED_OBJECT"
+        ]
+      },
+      "sourceBounds": [
+        [
+          -0.3326077479869127,
+          0.2905543427914381
+        ],
+        [
+          -0.3271993967901816,
+          0.34919839777744816
+        ],
+        [
+          -0.06932445505916829,
+          0.31227447376540557
+        ]
+      ],
+      "weldedVertices": 316,
+      "vertices": 62,
+      "sourceTriangles": 612,
+      "triangles": 104,
+      "groups": [
+        {
+          "material": "DarkGreen",
+          "color": 6317901,
+          "trianglesBefore": 612,
+          "trianglesAfter": 104,
+          "relativeError": 0.04358930140733719
+        }
+      ],
+      "shippedBounds": [
+        [
+          -0.2984,
+          0.2984
+        ],
+        [
+          -0.3239,
+          0.3239
+        ],
+        [
+          0,
+          0.3506
+        ]
+      ],
+      "derivedValidation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "issues": []
+      },
+      "derivedGLBSHA256": "a5d41b62eb41e4d32d098ad91ecede43d61cd6c82cf944e60651c9333bd3b73e"
+    },
+    "lettuce4": {
+      "pack": "Ultimate Crops Pack",
+      "licensePage": "https://quaternius.com/packs/ultimatecrops.html",
+      "sourceURL": "https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/crops_pack/Lettuce_4.glb",
+      "sourceSHA256": "e1b4d9f5be1d94b82b10ea21f7438d069d9f2a789fc83ab96d4c65ebb4821ea1",
+      "sourceValidation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1,
+        "issues": [
+          "UNUSED_OBJECT"
+        ]
+      },
+      "sourceBounds": [
+        [
+          -0.5220009014010429,
+          0.522000202909112
+        ],
+        [
+          -0.5220004814730674,
+          0.5220005871024448
+        ],
+        [
+          -0.06694990052415768,
+          0.40725172414045635
+        ]
+      ],
+      "weldedVertices": 714,
+      "vertices": 102,
+      "sourceTriangles": 1392,
+      "triangles": 168,
+      "groups": [
+        {
+          "material": "DarkGreen",
+          "color": 6317901,
+          "trianglesBefore": 1392,
+          "trianglesAfter": 168,
+          "relativeError": 0.036387477070093155
+        }
+      ],
+      "shippedBounds": [
+        [
+          -0.4965,
+          0.4965
+        ],
+        [
+          -0.4965,
+          0.4965
+        ],
+        [
+          0,
+          0.4206
+        ]
+      ],
+      "derivedValidation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "issues": []
+      },
+      "derivedGLBSHA256": "a592ac878f94692e98649a7e45f51101a984e3af200d61f034345f3c4df4d687"
+    },
+    "smallBarn": {
+      "pack": "Farm Buildings Pack (2018), Small Barn",
+      "licensePage": "https://poly.pizza/m/aTcDP7UERC",
+      "sourceURL": "https://static.poly.pizza/f8d23d79-6dfd-4667-a961-5b4dad5a32d6.glb",
+      "sourceSHA256": "6a3a2a3e8d735e240ec73bdaa365f46826e63a73745a113f02774aa012b386eb",
+      "sourceValidation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "issues": []
+      },
+      "sourceBounds": [
+        [
+          -3.0909900665283203,
+          2.987729072570801
+        ],
+        [
+          -3.112062931060791,
+          3.161823034286499
+        ],
+        [
+          0.00016199999663513154,
+          4.961273193359375
+        ]
+      ],
+      "weldedVertices": 1431,
+      "vertices": 837,
+      "sourceTriangles": 2176,
+      "triangles": 988,
+      "groups": [
+        {
+          "material": "DarkRed",
+          "color": 8141362,
+          "trianglesBefore": 320,
+          "trianglesAfter": 182,
+          "relativeError": 0.02389407530426979
+        },
+        {
+          "material": "White",
+          "color": 13750737,
+          "trianglesBefore": 998,
+          "trianglesAfter": 288,
+          "relativeError": 0.022837618365883827
+        },
+        {
+          "material": "LightRed",
+          "color": 9388858,
+          "trianglesBefore": 710,
+          "trianglesAfter": 472,
+          "relativeError": 0.016882536932826042
+        },
+        {
+          "material": "RoofBlack",
+          "color": 5197647,
+          "trianglesBefore": 148,
+          "trianglesAfter": 46,
+          "relativeError": 0.024715382605791092
+        }
+      ],
+      "shippedBounds": [
+        [
+          -0.2778,
+          0.2778
+        ],
+        [
+          -0.5,
+          0.5
+        ],
+        [
+          0,
+          0.3889
+        ]
+      ],
+      "derivedValidation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "issues": []
+      },
+      "derivedGLBSHA256": "d4262be441b74e2b85f66342ce56d7862035888ac7a69dc73f2de0a733610696"
+    }
+  },
+  "shippedJSBytes": 55071,
+  "shippedJSSHA256": "98aa9918aab00e844559d3e45b39b9d38ef5ff61dc1178a3d9aa8c1603f7a407"
+}

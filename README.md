@@ -1,4 +1,4 @@
-# ABSENT 0.33 · Night Watch
+# ABSENT 0.34 · Living County
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -335,3 +335,12 @@ Red Pine can establish a perimeter watch post using two scrap and 30 minutes. It
 The new community noticeboard shows varied original unconfirmed messages with fictional names (offline Tracery and Faker authoring), and a SunCalc-derived moon phase provides subtle visual-only night variation, keeping the original game clock. TinyQueue schedules discrete events during travel, rest and crafting; no per-frame allocation of the queue. The brick atlas uses an actual faithful offline Materialize shader adaptation, not the original GUI. Source and GPL license remain standalone under tools/materialize; only generated CC0-derived bitmap/notice shipped.
 
 The expanded [100-resource ledger](EXPANSION.md) now includes the 30 additional sources approved on 27 December. 41/100 integrated after this batch, including the actual isolated fake IndexedDB migration/fallback regression.
+
+
+## 0.34 · Living County
+
+Coldwater now offers an optional renewable fishing pool with reusable tackle, two catch opportunities per day and individually timed fresh fish. Red Pine can cook fresh fish using one clean bottle and 20 game minutes. Cooked fish is a full fresh shelf meal; raw and spoiled fish cannot be eaten. Original finite crates, water, other food, and breakfast accounting stay separate. A new optional lettuce crop grows through four actual visual stages using the existing garden clock. A skittish animated deer can be observed at the Orchard and flees when the player runs or makes nearby noise; it returns on another game day. The Coldwater pool includes a locally animated fish.
+
+Selected CC0 barn, ruined-weathered exterior details, original house furniture, stock-based bread/water/first-aid models and a small Coldwater rowboat use existing scene geometry and native collision; no new boat travel. Actual Kenney particle atlas supplies subtle near rain and running dust, and two licensed impact samples play on successful shoves and furniture shifts. [Expansion ledger](EXPANSION.md): 53/100 after this release. Local source-specific licence notices and build scripts are included.
+
+A browser playtest also uncovered an empty-patrol-list edge case during county travel; the update now guards the missing entry rather than dereferencing it.

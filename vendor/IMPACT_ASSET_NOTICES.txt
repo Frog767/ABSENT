@@ -1,0 +1,26 @@
+Kenney Impact Sounds 1.0 — Kenney Vleugels, CC0 1.0 Universal.
+Official pack: https://kenney.nl/assets/impact-sounds (130 physical impact effects)
+Official archive: https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip
+License: https://creativecommons.org/publicdomain/zero/1.0/
+
+The creator's ZIP endpoint returned HTTP 403 from this environment. We retrieved only two unmodified original Kenney impact-sound OGGs from independent public CC0 source archive mirror:
+https://github.com/Mcamento8/open-game-sfx-index
+Pinned commit: 34bbe8b525b5ceff3804915ea745532af11f6055
+Source and per-pack CC0 evidence:
+https://github.com/Mcamento8/open-game-sfx-index/blob/34bbe8b525b5ceff3804915ea745532af11f6055/SOURCES.md
+https://github.com/Mcamento8/open-game-sfx-index/blob/34bbe8b525b5ceff3804915ea745532af11f6055/ATTRIBUTION.md
+The mirror states the Kenney OGG files are verified file-by-file against upstream ZIPs; the exact archived records include source URL, CC0 item license, sizes and SHA256. Both source files independently matched the index's declared hash. No music or other pack audio was accessed.
+
+1. Original: impactSoft_medium_001.ogg
+https://raw.githubusercontent.com/Mcamento8/open-game-sfx-index/34bbe8b525b5ceff3804915ea745532af11f6055/audio/impact-sounds/impactSoft_medium_001.ogg
+Original SHA256 7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf, 5,506 bytes.
+Derived: impact-soft.mp3 — 2,156 bytes, decoded 0.1804s, mono 24kHz @64kbps, peak -8.45 dBFS. Intended short soft contact/shove sound for actual in-game impact, not the start of a missed attack.
+Derived SHA256 714d89539ca386594b5ec5b75b8d794e05a4df13ad4f483c5f6f84ab8a34143f
+
+2. Original: impactWood_medium_003.ogg
+https://raw.githubusercontent.com/Mcamento8/open-game-sfx-index/34bbe8b525b5ceff3804915ea745532af11f6055/audio/impact-sounds/impactWood_medium_003.ogg
+Original SHA256 635c37cfcd854b187d643d450ff0397798dcc29ae94da32192b814fae6bd854c, 6,598 bytes.
+Derived: impact-wood.mp3 — 3,308 bytes, decoded 0.3298s, mono 24kHz @64kbps, peak -10.44 dBFS. Intended wooden crate/board contact.
+Derived SHA256 6b1c528bbbbd6cb1a5e2e5c017987361e769a52ade3f01fac05fab5b3c49192a
+
+Reproduction with the two original OGGs: python prepare.py (NumPy, ffmpeg), short anti-click fades and peak normalization. Derived files verified decode, duration, finite samples and no clipping. Ship only the two MP3s plus this notice. For runtime, honor sound toggle and browser audio unlock, use current audio mixer/cache, no new dependency is needed.
