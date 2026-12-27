@@ -1049,3 +1049,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual optional county roofed refuge cot fitted with finite carried materials, time, physical local access and secure room checks.
 - [x] Actual fitted cot adds local geometry/collision and independent regional saved ownership, not a new home claim.
 - [x] Nearby cot enhances original rest fatigue recovery by 25%, with exact time/needs, known record and no remote/legacy benefit.
+
+### 1.59 Road Water
+- [x] Actual regional roofed-room right-wall collector fitting uses finite real materials, time and local secure conditions.
+- [x] Independent three-portion untreated reserve follows the original scheduled rain event when present or away, real visible fill and known room record.
+- [x] Physical draw of one actual untreated item costs five game minutes, no invented clean water and saved regional ownership.

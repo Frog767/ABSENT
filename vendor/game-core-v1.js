@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1580-1'
+const ABSENT_BUILD_ID='1590-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1515,7 +1515,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.58 · ROAD COTS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.59 · ROAD WATER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3310,11 +3310,36 @@ function countyCotFit(r,b){
  const ids=clothIds().slice(0,2);g.scrap--;for(const id of ids)delete b.kit.items[id];recalcKit();advanceField(25)
  ;(b.countyCots??={})[r.site]=true;refreshCountyRoom(r.site);fieldLog(r.name+' · Fitted a temporary roadside cot.');save();countyRoomMenu(r)
 }
+const countyWaterCapacity=3
+function countyWaterCount(w){return Math.max(0,Math.min(countyWaterCapacity,Math.floor(Number(w?.count)||0)))}
+function countyWaterPoint(r){return [r.x+2.16,r.z-2.72]}
+function countyWaterAccess(r,b){return isCountySandbox()&&g.free===b&&r.roofed&&countyRoomInterior()?.site===r.site&&dist(g.p,countyWaterPoint(r))<1.75&&shelterQuiet()}
+function countyWaterMenu(r){
+ if(!isCountySandbox()||countyRoomInterior()?.site!==r.site||!r.roofed)return play()
+ const b=g.free,w=b.countyWater?.[r.site],at=()=>countyWaterAccess(r,b),build=()=>at()&&!countyRestReason(r,25),back=()=>countyWaterMenu(r),rows=[['Back to shelter',()=>countyRoomMenu(r)],['Resume',play]]
+ if(!w)rows.push(['Fit road collector · 2 scrap + 1 cloth · 25 min',build()&&g.scrap>=2&&clothIds().length?()=>{
+  if(!build()||b.countyWater?.[r.site]||g.scrap<2||!clothIds().length)return back()
+  g.scrap-=2;delete b.kit.items[clothIds()[0]];recalcKit();advanceField(25);(b.countyWater??={})[r.site]={count:0};refreshCountyRoom(r.site);fieldLog(r.name+' · Fitted a small roadside rain collector.');save();back()
+ }:null])
+ else rows.push(['Draw untreated portion · 5 min',at()&&countyWaterCount(w)>0?()=>{
+  if(!at()||b.countyWater?.[r.site]!==w||!countyWaterCount(w))return back()
+  w.count=countyWaterCount(w)-1;b.kit.items['road-raw'+ ++b.kit.serial]={type:'raw',place:'pack',left:0};recalcKit();refreshCountyRoom(r.site);advanceField(5);fieldLog(r.name+' · Drew one untreated roadside portion.');save();back()
+ }:null])
+ show('pack','<small>'+r.name+' · Local provisions</small><h2>Road rain collector</h2><div class="resource-stack"><strong>'+countyWaterCount(w)+' / '+countyWaterCapacity+'</strong><span>Untreated only · '+(at()?'At the right-wall collection point':'Approach the right wall')+'</span></div><p>'+(w?'Next scheduled rain · '+(countyWaterCount(w)<countyWaterCapacity?'one untreated portion':'full'):'Fit a collector from inside this actual secured roofed room.')+'</p><p>Each fitted collector catches one portion at the existing game rain event, even while you are away, up to three. Draw a real untreated item and take it to an existing game treatment station. It never gives clean drinking water automatically.</p>',rows)
+}
+function collectCountyRain(b){
+ for(const [raw,w] of Object.entries(b.countyWater||{})){
+  const site=Number(raw),r=countyRoomAt(site)
+  if(!r?.roofed||!w||countyWaterCount(w)>=countyWaterCapacity)continue
+  w.count=countyWaterCount(w)+1;refreshCountyRoom(site);fieldLog(r.name+' · One untreated roadside rain portion collected.')
+ }
+}
 function countyRoomMenu(r){
  if(!r||countyRoomInterior()?.site!==r.site)return play()
  const owner=g,b=g.free,state=countyDoorState(r),status=r.roofed?'Intact roof · sheltered from rain':'Damaged roof · exposed to rain'
  const reason=countyRestReason(r,30)
  const rows=[['Leave',play]]
+ if(r.roofed)rows.push(['Road rain collector · '+(b.countyWater?.[r.site]?countyWaterCount(b.countyWater[r.site])+'/3':'Not fitted'),()=>countyWaterMenu(r)])
  if(r.roofed&&!b.countyCots?.[r.site])rows.push(['Fit roadside cot · 2 cloth + 1 scrap · 25 min',countyCotFitReady(r,b)?()=>countyCotFit(r,b):null])
  if(r.roofed)for(const minutes of [15,30,60]){
   rows.push(['Rest '+minutes+' min',()=>{const blocked=countyRestReason(r,minutes),rate=countyCotRate(r)
@@ -3343,7 +3368,7 @@ function countyRoomRecord(site){
  const stocks=g.free.countyInteriors?.[site]||{},searched=r.fixtures.map((_,i)=>i).filter(i=>Object.hasOwn(stocks,i))
  const remaining=searched.reduce((n,i)=>n+lootSnapshot(stocks[i]).total,0)
  const d=countyDoorState(r),door=d.broken?'door splintered':d.closed?'door shut':'door open'
- return (r.roofed?'Intact roof':'Damaged roof')+' · '+door+' · '+searched.length+'/'+r.fixtures.length+' searched'+(searched.length?' · '+remaining+' known supplies':'')+(searched.some(n=>kitIds(countyGearPlace(site,n)).length)?' · '+searched.reduce((sum,n)=>sum+kitIds(countyGearPlace(site,n)).length,0)+' equipment finds':'')+(g.free.countyCots?.[site]?' · Road cot fitted':'')+countyRadioSummary(site)
+ return (r.roofed?'Intact roof':'Damaged roof')+' · '+door+' · '+searched.length+'/'+r.fixtures.length+' searched'+(searched.length?' · '+remaining+' known supplies':'')+(searched.some(n=>kitIds(countyGearPlace(site,n)).length)?' · '+searched.reduce((sum,n)=>sum+kitIds(countyGearPlace(site,n)).length,0)+' equipment finds':'')+(g.free.countyCots?.[site]?' · Road cot fitted':'')+(g.free.countyWater?.[site]?' · Road collector '+countyWaterCount(g.free.countyWater[site])+'/3':'')+countyRadioSummary(site)
 }
 function countyRoomEntrance(site){
  const r=countyRoomAt(site);return r?[r.x,r.front-1.2,'ENTRANCE']:null
@@ -3655,6 +3680,15 @@ function drawCountyRoom(r,hard){
   }
   hard(a,b,1.14,.84)
   countySurface(r,n,a,b,.24+h+(fitted?.004:.044))
+ }
+ const water=g.free.countyWater?.[site]
+ if(water){
+  const [a,b]=countyWaterPoint(r)
+  box(a+.12,b,.24,.30,.72,1.03,0x596e70,MAT.corrugated)
+  box(a+.14,b,1.27,.36,.78,.10,0x59615c)
+  box(a+.12,b+.20,1.37,.09,.10,.80,0x807c69)
+  box(a-.012,b,.40,.08,.13,.10,0x9d8d60)
+  const fill=countyWaterCount(water)/countyWaterCapacity;if(fill)box(a-.005,b+.17,.31,.022,.05,.79*fill,0x6ea9ad)
  }
  if(g.free.countyCots?.[site]){
   const [a,b]=countyCotPoint(r)
@@ -5810,6 +5844,7 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
  if(b.bed?.due&&b.minutes>=b.bed.due)growBed()
  if(b.minutes>=b.nextRain){
   if(isCountySandbox())for(const h of firHomes){const s=firState(h);if(s?.water&&houseWaterCount(s)<houseWaterCap){s.water.count=houseWaterCount(s)+1;houseWaterChanged(h,s);fieldLog(h.name+' · One untreated rain portion collected.')}}
+  if(isCountySandbox())collectCountyRain(b)
   if(b.gardenWater?.bucket)b.gardenWater.caught=Math.min(2,(b.gardenWater.caught||0)+1)
   if(b.bed?.crop&&!b.bed.due)wetBed(true)
   b.nextRain+=1440

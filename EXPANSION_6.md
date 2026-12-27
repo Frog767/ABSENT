@@ -346,6 +346,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 247 | Fitted roadside cot adds actual local cot geometry/collision only after construction, independent regional ownership and known building record, no permanent claim | `src/game-core.js` drawCountyRoom, countyRoomRecord | Native physical collision/known state and save; actual mobile WebGL | Original native geometry, 1.58 |
 | 248 | Original county rest near an actual fitted cot recovers fatigue 25% faster at same elapsed time/needs, with exact quote, actual local/roof/danger guards and offline legacy isolation | `src/game-core.js` countyCotRate, countyRoomMenu | Native actual rest rate and remote/ruined roof guard; actual mobile rest/offline | Original native implementation, 1.58 |
 
+
+| 249 | Actual secured roofed county room can fit a shallow right-wall roadside collector with two scrap, one cloth and twenty-five game minutes, preserving existing collision | `src/game-core.js` countyWaterMenu, countyWaterAccess | Native actual local finite fitting; actual mobile regional construction | Original native implementation, 1.59 |
+| 250 | Each actual fitted collector catches one untreated portion per existing rain event up to three, independent regional reserve, actual visible fill and known county record | `src/game-core.js` collectCountyRain, drawCountyRoom, countyRoomRecord | Native exact independent event/capacity; actual mobile rain state | Original native implementation, 1.59 |
+| 251 | Local five-minute draw moves one real reserve portion into an actual carried untreated item, never automatically clean water; saved stock and original legacy preserved | `src/game-core.js` countyWaterMenu, countyWaterCount | Native actual ownership and reload; actual mobile draw and offline | Original native implementation, 1.59 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

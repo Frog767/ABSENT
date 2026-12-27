@@ -1,4 +1,4 @@
-# ABSENT 1.58 · Road Cots
+# ABSENT 1.59 · Road Water
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -913,3 +913,7 @@ Three actual existing county interiors have additional distinct shallow wall-mou
 ## 1.58 · Road Cots
 
 Existing roofed county interiors can gain a simple actual roadside cot fitted near the left wall for two carried cloth, one scrap and twenty-five game minutes. The quiet room must have its actual door closed, enough food/water needs for the time, and the player must leave the physical cot footprint free. Once fitted the actual cot has local collision and independent saved ownership at that address. Resting within reach recovers fatigue 25% faster than ordinary regional rest, while consuming the same game time and needs; resting elsewhere, a ruined roof or unsafe room has no such benefit. This is a temporary refuge, not a permanent safehouse or a claim. The known building record shows the fitted cot.
+
+## 1.59 · Road Water
+
+A quiet secured roofed regional room can now gain its own small right-wall rain collector for two actual scrap, one cloth and twenty-five game minutes. The fitting occupies the existing blocked wall strip and has actual visible fill. Each independently fitted collector receives one untreated portion at the existing scheduled game rain event, up to three, whether the survivor is there or away. Draw one real untreated portion in five minutes by approaching the actual collector; the clean-water counter does not increase. Bring the untreated item to an existing game water-treatment station. Existing Red Pine and Fir Street water sources remain separate, and known county records show only fitted collectors.
