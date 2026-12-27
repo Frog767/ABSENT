@@ -1,4 +1,4 @@
-# ABSENT 1.35 · Abandoned Trunks
+# ABSENT 1.36 · Road Notebook
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -821,3 +821,7 @@ Placed crates and cardboard boxes can be given short personal names and optional
 ## 1.35 · Abandoned Trunks
 
 The existing abandoned sedans at all eight named county districts now have individual searchable trunks tied to their actual parking coordinates and original collision. A safe first inspection takes twelve game minutes and reveals a small finite saved supply. Two particular trunks contain a single sealed game fuel can; each has a unique carried identity and never refills. Ordinary resources can also be stored and retrieved from each trunk, using the actual eight-load capacity (scrap weighs two). The supply ledger only includes a trunk after inspection, with real remaining contents, and can mark its physical location. An inspected trunk's remaining sealed can is visible on the car. These vehicles remain abandoned props, not additional drivable cars; resource extraction is a fictional search, not real-world fuel handling. Earlier crates, sedan and legacy modes retain their existing rules.
+
+## 1.36 · Road Notebook
+
+Before driving, the actual existing route quote now includes a conditional same-route return estimate for the current unchanged cargo: total fuel range and engine condition required for both directions, with a clear warning when additional fuel or service would be needed. A one-way trip remains available when the existing safety, fuel and condition rules permit it. Each completed real drive records its actual origin, destination, time, distance, fuel-range use, condition wear and cargo. The sedan's cumulative recorded distance persists, with the last sixteen completed trips available under Road notebook. Earlier saves start recording at their next actual drive; no past mileage is guessed. Walking, repair, refuelling, original vehicle geometry and legacy survival remain unchanged.

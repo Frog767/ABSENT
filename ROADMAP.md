@@ -933,3 +933,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Individually owned finite sealed fuel can at two named real cars; no respawn.
 - [x] Eight-load independent actual trunk storage with finite transfers and exact capacity.
 - [x] Known-only supply ledger, physical waypoint and visible remaining fuel, saved depletion and legacy unchanged.
+
+### 1.36 Road Notebook
+- [x] Same-route conditional return estimate from the actual existing departure quote, without blocking otherwise valid one-way trips.
+- [x] Actual completed-drive record of fuel, wear, time, route, cargo and cumulative recorded distance.
+- [x] Bounded saved Road notebook and existing legacy/vehicle behavior preserved.

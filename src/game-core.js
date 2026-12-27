@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1350-1'
+const ABSENT_BUILD_ID='1360-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1475,7 +1475,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.35 · ABANDONED TRUNKS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.36 · ROAD NOTEBOOK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -6623,19 +6623,42 @@ function sedanCargoMenu(){
  }
  show('loot','<small>County sedan · '+districts[vehicleSite()][2]+'</small><h2>Trunk cargo</h2><div class="resource-stack"><strong>'+weight+' / '+sedanCargoCap+'</strong><span>Load units · carried gear stays separate</span></div><p>Stored cargo moves only with the sedan. Equipped items must be removed first; food can still expire.</p>',rows,'',sedanCargoLayout)
 }
+// Recorded distance starts with the first actual drive after this update;
+// do not infer earlier mileage from old condition or fuel.
+function vehicleRecordedDistance(m=g.free.vehicle){
+ return Number.isSafeInteger(m?.recordedDistance)&&m.recordedDistance>=0?m.recordedDistance:0
+}
+function vehicleTripRows(m=g.free.vehicle){
+ const rows=Array.isArray(m?.tripLog)?m.tripLog:[]
+ return rows.filter(q=>q&&Number.isInteger(q.from)&&Number.isInteger(q.to)&&districts[q.from]&&districts[q.to]&&['at','distance','fuel','wear','load','minutes'].every(k=>Number.isFinite(q[k])&&q[k]>=0)).slice(-16)
+}
+function vehicleReturnQuote(q,m=g.free.vehicle){
+ return q?{fuel:q.fuel*2,wear:q.wear*2,possible:vehicleFuel(m)>=q.fuel*2&&vehicleWear(m)>=q.wear*2}:null
+}
+function recordVehicleTrip(m,q,at){
+ m.recordedDistance=Math.min(Number.MAX_SAFE_INTEGER,vehicleRecordedDistance(m)+q.distance)
+ m.tripLog=[...vehicleTripRows(m),{from:q.from,to:q.i,at,distance:q.distance,fuel:q.fuel,wear:q.wear,load:q.load,minutes:q.minutes}].slice(-16)
+}
+function vehicleLogMenu(){
+ const m=g.free.vehicle
+ if(!isCountySandbox()||!m?.roadReady)return vehicleMenu()
+ const rows=vehicleTripRows(m),distance=vehicleRecordedDistance(m),fuel=rows.reduce((n,q)=>n+q.fuel,0),wear=rows.reduce((n,q)=>n+q.wear,0),minutes=rows.reduce((n,q)=>n+q.minutes,0)
+ const list=rows.slice().reverse().map(q=>'<p><strong>'+safe(districts[q.from][2])+' → '+safe(districts[q.to][2])+'</strong><br>Day '+(1+Math.floor(q.at/1440))+' '+clockLabel(q.at)+' · '+(q.distance/1000).toFixed(2)+' km · '+q.minutes+' min · '+q.fuel+' range used · '+q.wear+' condition wear · Cargo '+q.load+'</p>').join('')
+ show('gear','<small>County road · Actual recorded trips</small><h2>Road notebook</h2><div class="base-summary"><div><small>Recorded distance</small><strong>'+(distance/1000).toFixed(2)+' km</strong></div><div><small>Trips in log</small><strong>'+rows.length+'/16</strong></div></div><p>Recent actual trips: '+fuel+' range used · '+wear+' condition wear · '+minutes+' minutes. Recorded since this feature was added; no invented past mileage.</p>'+(list||'<p>No recorded drives yet.</p>'),[['Back to sedan',vehicleMenu]])
+}
 function vehicleRoadMenu(){
  const m=g.free.vehicle,rows=[['Back',vehicleMenu]]
  if(!isCountySandbox()||!m?.roadReady||!vehicleNear())return vehicleMenu()
  for(let i=0;i<districts.length;i++){
   const q=vehicleQuote(i);if(!q)continue
-  rows.push([districts[i][2]+' · '+(q.distance/1000).toFixed(2)+' km · '+q.minutes+' min'+(!q.ready?' · unavailable':''),()=>vehicleRoadConfirm(i)])
+  rows.push([districts[i][2]+' · '+(q.distance/1000).toFixed(2)+' km · '+q.minutes+' min'+(!q.ready?' · unavailable':!vehicleReturnQuote(q).possible?' · return needs refuel/service':''),()=>vehicleRoadConfirm(i)])
  }
  show('gear','<small>County road · Parked at '+districts[vehicleSite()][2]+'</small><h2>Road travel</h2><p>Fuel range '+(vehicleFuel(m)/1000).toFixed(2)+' km · Condition '+vehicleWear(m)+'%. Select a destination to preview fuel and wear. The sedan stays parked if you walk away.</p>',rows)
 }
 function vehicleRoadConfirm(i){
  const q=vehicleQuote(i);if(!q||!vehicleNear())return vehicleMenu()
- const m=g.free.vehicle
- show('gear','<small>County road · Travel simulation</small><h2>'+districts[i][2]+'</h2><p>'+q.distance+' m by road · '+q.minutes+' min · Cargo '+q.load+'/'+sedanCargoCap+'<br>Nominal fuel range '+vehicleFuel(m)+' → '+Math.max(0,vehicleFuel(m)-q.fuel)+' m<br>Condition '+vehicleWear(m)+' → '+Math.max(0,vehicleWear(m)-q.wear)+'%</p><p>'+timePreview(q.minutes,false,false,.65,true)+'</p><p>Cargo adds fuel use and engine wear. Engine noise can draw nearby infected when you arrive. '+(q.ready?'':'Too little fuel, condition, or safety to depart.')+'</p>',[['Back',vehicleRoadMenu],['Drive to '+districts[i][2],q.ready?()=>vehicleDrive(q):null]])
+ const m=g.free.vehicle,round=vehicleReturnQuote(q,m)
+ show('gear','<small>County road · Travel simulation</small><h2>'+districts[i][2]+'</h2><p>'+q.distance+' m by road · '+q.minutes+' min · Cargo '+q.load+'/'+sedanCargoCap+'<br>Nominal fuel range '+vehicleFuel(m)+' → '+Math.max(0,vehicleFuel(m)-q.fuel)+' m<br>Condition '+vehicleWear(m)+' → '+Math.max(0,vehicleWear(m)-q.wear)+'%</p><p>'+timePreview(q.minutes,false,false,.65,true)+'</p><p><strong>Same-route return estimate</strong> · '+round.fuel+' range and '+round.wear+' condition total, with current cargo unchanged. '+(round.possible?'Current resources cover an out-and-back drive.':'A return would need more fuel or service.')+'</p><p>Cargo adds fuel use and engine wear. Engine noise can draw nearby infected when you arrive. '+(q.ready?'':'Too little fuel, condition, or safety to depart.')+'</p>',[['Back',vehicleRoadMenu],['Drive to '+districts[i][2],q.ready?()=>vehicleDrive(q):null]])
 }
 function vehicleDrive(quoted){
  const q=vehicleQuote(quoted.i),m=g.free.vehicle
@@ -6649,6 +6672,7 @@ function vehicleDrive(quoted){
  g.pin=null;delete g.free.bearing;clearCountyBearing();g.grace=2;g.foes=null;g.noise=5;g.lure=g.p.slice()
  if(g.dog)g.dog=[g.p[0]+1,g.p[1]]
  yaw=gaitAngle=facing=Math.PI
+ recordVehicleTrip(m,q,g.free.minutes)
  fieldLog('Drove to '+districts[q.i][2]+'; the sedan is parked there.');play();notice('Parked · '+districts[q.i][2])
 }
 function vehicleMenu(){
@@ -6678,7 +6702,7 @@ function vehicleMenu(){
   }:null],['Service engine · 1 scrap · 20 min',safe&&g.scrap>0&&vehicleWear(m)<100?()=>{
    if(!vehicleNear()||!shelterQuiet()||g.scrap<1||vehicleWear(m)>=100)return vehicleMenu()
    g.scrap--;advanceField(20);m.condition=Math.min(100,vehicleWear(m)+25);fieldLog('Serviced the sedan engine.');save();vehicleMenu()
-  }:null],['Trunk cargo · '+sedanCargoWeight()+'/'+sedanCargoCap,safe?sedanCargoMenu:null],['Choose road destination',safe?vehicleRoadMenu:null])
+  }:null],['Trunk cargo · '+sedanCargoWeight()+'/'+sedanCargoCap,safe?sedanCargoMenu:null],['Choose road destination',safe?vehicleRoadMenu:null],['Road notebook · '+(vehicleRecordedDistance(m)/1000).toFixed(2)+' km',vehicleLogMenu])
  }
  const status=isCountySandbox()?(m.roadReady?'Roadworthy · Fuel range '+(vehicleFuel(m)/1000).toFixed(2)+' km · Condition '+vehicleWear(m)+'% · Parked at '+districts[vehicleSite()][2]:'Inspect, service the tire and restore the engine with real materials. Fuel is separate.'): 'This is the maintenance foundation. Vehicles are not drivable yet; existing travel is unchanged.'
  show('gear','<small>Blackwater · Sedan</small><h2>Vehicle inspection</h2><p>'+(m.checked?'Checked · tire '+(m.tireReady?'serviced':'needs work'):'Not checked')+' · Rim '+(m.rimFound?'salvaged':m.roadReady?'left behind':'present')+'</p><p>'+status+'</p>',rows)
