@@ -1,4 +1,4 @@
-# ABSENT 1.97 · From Pack to Pan
+# ABSENT 1.98 · Watch Your Step
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1097,3 +1097,8 @@ The existing three specialist residents now have independent selectable work pri
 - Raw food details and the Food Clock now recognize the actual nearby regional road stove, private-house counter, or Red Pine kitchen, with clear local readiness reasons. No remote food transfers.
 - Cook the specific carried fish directly from its pack detail or Food Clock, with real freshwater, heat, needs, freshness and time checks before the actual existing cooking transaction.
 - Open the local batch cooking menu straight from the pack and return directly to the originating detail or Food Clock after cooking. Older survival and story behavior remains unchanged.
+
+## 1.98 · Watch Your Step
+- Road glass is now recorded only when you genuinely approach within sight or interact with the patch. Actual clearing remains the existing physical glove-and-time action.
+- The county map, recorded building and travel preview show known glass or personal clearing, and the field journal keeps a local observed hazard list. Unknown districts remain unmarked; no remote tracking.
+- Actual local dotted walking guidance avoids recorded uncleared glass with additional clearance, while allowing you to step out of a patch, walk manually or revisit it after cleaning. No new collision, automatic travel penalty or injury.

@@ -513,6 +513,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 364 | Actual direct individual fish cooking from pack item or Food Clock with exact ownership, real water/heat/needs/freshness guard and original finite cooking outcome | `src/game-core.js` fishPackDetail, fishCookingStep, itemMenu | Native exact resources, stale guard and actual mobile direct cook | Original native implementation, 1.97 |
 | 365 | Actual pack-to-local batch cooking shortcut returns to source detail or Food Clock and preserves both original kitchen navigation and legacy modes | `src/game-core.js` fishPackDetail, cookFish | Native contextual navigation and actual mobile offline interaction | Original native implementation, 1.97 |
 
+| 366 | Actual roadside glass is recorded when physically approached with visible sight or personally interacted, including existing cleared-patch state and save persistence | `src/game-core.js` observeCountyDebris, countyHazardStatus | Native exact local discovery and actual mobile/offline | Original native implementation, 1.98 |
+| 367 | Actual known-only county map, recorded shelter/travel quote and separate hazard journal reflect witnessed glass or personally cleared state, no unseen disclosure | `src/game-core.js` countyHazardRows, countyHazardJournal, countyWalkMenu | Native no unknown reveal and actual mobile map/journal | Original native implementation, 1.98 |
+| 368 | Actual bounded local walking guide avoids the recorded noisy glass ellipse with clearance, allows escape and manual movement, no new collision or travel cost | `src/game-core.js` countyLocalPath | Native exact real route geometry and actual mobile guide | Original native implementation, 1.98 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

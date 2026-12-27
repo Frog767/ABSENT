@@ -1244,3 +1244,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual local road, home and diner cooking station readiness from raw pack/food clock.
 - [x] Actual direct selected fish cooking using current ownership, resources and time.
 - [x] Actual contextual local batch access and direct return to source detail.
+
+### 1.98 Watch Your Step
+- [x] Actual local observed roadside glass discovery and persistent personal clearing.
+- [x] Actual known-only map, travel and road hazard journal.
+- [x] Actual local walking guide avoids recorded noisy patch and leaves free manual movement.
