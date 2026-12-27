@@ -1,4 +1,4 @@
-# ABSENT 2.30 · Rain Ripples
+# ABSENT 2.31 · Groundwork
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1248,3 +1248,9 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.30 · Rain Ripples
 
 - Existing actual wet-road splash crests use [glsl-aastep](https://github.com/glslify/glsl-aastep) 1.0.1 (MIT) to adjust edge coverage to the projected fragment size, keeping ripple edges readable at different zoom levels. It blends with the previous art-direction width and only activates in full-quality county mode on WebGL drivers supporting standard derivatives; original fallback and dry geometry remain unchanged.
+
+## 2.31 · Groundwork
+
+- The county ground/portable storage panel now separates Pick up, Drop and Storage actions into accessible mobile tabs, with actual nearby stock and persistent Back/Resume controls. Individual actions remain available.
+- When several ordinary supplies are available, a local pickup quote can move a selected quantity with exact projected pack weight and stale/remote/danger checks.
+- A local drop/storage quote can place several owned ordinary supplies at once, respecting exact remaining container capacity, weighted scrap, and current position. No free stock, unintended time advance or legacy changes.

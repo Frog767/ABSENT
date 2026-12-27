@@ -1,6 +1,6 @@
 {
-  "version": "2.30.0",
-  "cache": "2300",
+  "version": "2.31.0",
+  "cache": "2310",
   "images": [
     {
       "file": "app-180.png",
@@ -325,7 +325,7 @@
     "vendor/nearest-pile-v1.js": 2435,
     "vendor/world-shaders-v1.js": 21112,
     "vendor/actor-render-v1.js": 19874,
-    "vendor/game-core-v1.js": 773171,
+    "vendor/game-core-v1.js": 775891,
     "vendor/recovery-v1.js": 10141,
     "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,

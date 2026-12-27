@@ -1,0 +1,22 @@
+const dep=n=>require(require.resolve(n,{paths:[process.env.ABSENT_BROWSER_DEPS||__dirname]}))
+const chromium=dep('@sparticuz/chromium').default,{chromium:pw}=dep('playwright-core')
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),root=path.resolve(process.argv[2]||__dirname)
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2','.webmanifest':'application/manifest+json'}
+const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req.url,'http://localhost').pathname.replace(/^\/ABSENT\//,'')||'index.html');if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)})
+;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
+ b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
+ const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message))
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=async n=>{const opts={name:n,exact:typeof n==='string'},target=p.getByRole('button',opts);if(!await target.count()){const hidden=p.getByRole('button',{...opts,includeHidden:true});if(await hidden.count()){const i=await hidden.first().evaluate(e=>e.closest('[data-tab-panel]')?.dataset.tabPanel);if(i!=null)await p.locator('[data-tab="'+i+'"]').tap({timeout:20000})}}await target.tap({timeout:20000})}
+ await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New county sandbox');await tap('Move in')
+ await p.evaluate(()=>{g.foes=[];g.grace=90;g.p=[-8,-7.1];g.scrap=10;g.water=8;g.free.kit.items.testCrate={type:'storageCrate',place:'pack',left:0};recalcKit();play()})
+ await tap('Pack');await tap(/Ground · Drop/);await p.getByRole('tab',{name:'Storage',exact:true}).tap();await tap('Place plastic storage crate')
+ const id=await p.evaluate(()=>pileNear()),time=await p.evaluate(()=>g.free.minutes)
+ await p.getByRole('tab',{name:'Drop',exact:true}).tap();await tap(/Store batch · Scrap metal/);await p.screenshot({path:'/tmp/absent-231-quote.png'});await tap(/Store 5 · Pack load/)
+ assert.deepEqual(await p.evaluate(()=>[g.scrap,g.free.kit.piles[pileNear()].stock.scrap,storageLoad(pileNear()),g.free.minutes]),[5,5,10,time])
+ await p.getByRole('tab',{name:'Pick up',exact:true}).tap();await p.screenshot({path:'/tmp/absent-231-ground-tabs.png'});await tap(/Take batch · Scrap metal/);await tap(/Take 3 · Pack load/)
+ assert.deepEqual(await p.evaluate(()=>[g.scrap,g.free.kit.piles[pileNear()].stock.scrap,storageLoad(pileNear()),g.free.minutes]),[8,2,4,time])
+ await p.getByRole('tab',{name:'Drop',exact:true}).tap();await tap(/Store batch · Clean water/);await tap(/Store 5 · Pack load/)
+ assert.deepEqual(await p.evaluate(()=>[g.water,g.free.kit.piles[pileNear()].stock.water,storageLoad(pileNear())]),[3,5,9])
+ await p.evaluate(()=>{save();menu()});await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:60000});await ctx.setOffline(true);await p.reload({waitUntil:'domcontentloaded',timeout:60000});await tap(/Continue sandbox/);assert.equal(await p.evaluate(()=>pileNear()),id);assert.deepEqual(await p.evaluate(()=>[g.scrap,g.water,g.free.kit.piles[pileNear()].stock.scrap,g.free.kit.piles[pileNear()].stock.water]),[8,3,2,5]);assert.deepEqual(errors,[])
+ console.log('Actual mobile ground tabs, weighted batch deposit/pickup, exact conserved counters/clock and offline storage passed.')
+ }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1})

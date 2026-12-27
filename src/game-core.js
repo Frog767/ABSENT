@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2300-1'
+const ABSENT_BUILD_ID='2310-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1463,7 +1463,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.30 · RAIN RIPPLES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.31 · GROUNDWORK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -6176,24 +6176,64 @@ function kitMove(id,place){
  if(place!=='pack'&&g.free.flashlightOn===id)delete g.free.flashlightOn;if(isCountySandbox()&&place===coldShelf)delete item.warmUntil;unclip(id);item.place=place;cleanPile(old);recalcKit();save()
  return true
 }
+const groundLayout={shell:'ground-shell',tabs:true,groups:[
+ {title:'Pick up',kind:'ground-take',match:s=>/^(Pick up |Take batch |Take )/.test(s)},
+ {title:'Drop',kind:'ground-drop',match:s=>/^(Drop |Store batch )/.test(s)},
+ {title:'Storage',kind:'ground-storage',match:s=>/^(Place |Pack up |Mark container)/.test(s)},
+ {dock:true,match:()=>true}
+]}
+function groundBatchInfo(id,key,put){
+ const p=g.free.kit.piles[id],unit=key==='scrap'?2:1
+ const count=Math.max(0,Math.floor(Number(put?g[key]:p?.stock?.[key])||0))
+ const stored=p?storageLoad(id):0,cap=p?.kind?storageCap(p.kind):Infinity
+ const max=put&&p?.kind?Math.min(count,Math.max(0,Math.floor((cap-stored)/unit))):count
+ return {count,max,unit,stored,cap,pack:loadUnits(),target:Math.max(0,Math.floor(Number(put?p?.stock?.[key]:g[key])||0))}
+}
+function groundBatchQuote(id,key,put){
+ if(!isCountySandbox()||!Object.hasOwn(goods,key))return groundView()
+ const owner=g,b=g.free,k=b.kit,p=k.piles[id],origin=g.p.slice(),q=groundBatchInfo(id,key,put)
+ const valid=()=>g===owner&&g.free===b&&b.kit===k&&pileNear()===id&&k.piles[id]===p&&dist(g.p,origin)<.01&&shelterQuiet()
+ if(!valid()||q.max<2)return groundView()
+ const label=put?'Store':'Take',amounts=[...new Set([2,3,5,q.max])].filter(n=>n>=2&&n<=q.max)
+ const rows=amounts.map(n=>[label+' '+n+' · Pack load '+(q.pack+(put?-1:1)*n*q.unit)+' / '+kitCapacity()+(Number.isFinite(q.cap)?' · Storage '+(q.stored+(put?1:-1)*n*q.unit)+' / '+q.cap:''),()=>{
+  if(!valid())return groundView()
+  const live=groundBatchInfo(id,key,put)
+  if(Object.keys(q).some(field=>q[field]!==live[field])||n>live.max)return groundView()
+  const actualId=put?(id||groundPile()):id,stock=k.piles[actualId]?.stock
+  if(!stock)return groundView()
+  const from=put?g:stock,to=put?stock:g
+  if(from[key]<n)return groundView()
+  from[key]-=n;to[key]=(to[key]||0)+n
+  if(!put)cleanPile(actualId)
+  save();groundView()
+ }])
+ show('gear','<small>Ground transfer · '+safe(goods[key])+'</small><h2>'+label+' several?</h2><p>'+q.count+' available · '+q.max+' transferable · '+q.unit+' load each.<br>Moving several items uses only the real existing counters. Container capacity and pack weight are recalculated before any transfer.</p>',[['Back to ground',groundView],...rows,['Resume',play]])
+}
 function groundView(){
  const id=pileNear(),p=g.free.kit.piles[id],rows=[['Back to pack',fieldPack],['Resume',play]]
+ if(isCountySandbox()&&mode!=='gear')panelTabs['ground-shell']=p?0:1
  if(p){
-  for(const key of Object.keys(goods))if(p.stock[key])rows.push(['Pick up '+goods[key].toLowerCase()+' · '+p.stock[key],()=>{
-   transfer(p.stock,g,key,()=>{cleanPile(id);save();groundView()})
-  }])
+  for(const key of Object.keys(goods))if(p.stock[key]){
+   rows.push(['Pick up '+goods[key].toLowerCase()+' · '+p.stock[key],()=>{
+    transfer(p.stock,g,key,()=>{cleanPile(id);save();groundView()})
+   }])
+   if(isCountySandbox()&&p.stock[key]>1)rows.push(['Take batch · '+goods[key],shelterQuiet()?()=>groundBatchQuote(id,key,false):null])
+  }
   rows.push(...findRows(id,groundView))
  }
- for(const key of Object.keys(goods))if(g[key])rows.push(['Drop '+goods[key].toLowerCase()+' · '+g[key],canStore(id,key==='scrap'?2:1)?()=>{
-  const target=groundPile();if(!canStore(target,key==='scrap'?2:1))return groundView();transfer(g,g.free.kit.piles[target].stock,key,groundView)
- }:null])
+ for(const key of Object.keys(goods))if(g[key]){
+  rows.push(['Drop '+goods[key].toLowerCase()+' · '+g[key],canStore(id,key==='scrap'?2:1)?()=>{
+   const target=groundPile();if(!canStore(target,key==='scrap'?2:1))return groundView();transfer(g,g.free.kit.piles[target].stock,key,groundView)
+  }:null])
+  if(isCountySandbox()&&groundBatchInfo(id,key,true).max>1)rows.push(['Store batch · '+goods[key],shelterQuiet()?()=>groundBatchQuote(id,key,true):null])
+ }
  rows.push(['Drop equipment',()=>gearMenu()])
  for(const kid of kitIds('pack'))if(['storageCrate','storageBox'].includes(g.free.kit.items[kid].type)){
   const o=g.free.kit.items[kid];rows.push(['Place '+patterns[o.type][0].toLowerCase(),!p?.kind&&shelterQuiet()&&storageLoad(id)<=storageCap(o.type)?()=>putContainer(kid):null])
  }
  if(p?.kind&&isCountySandbox())rows.push(['Mark container',storageLabelAccess(id,p)?()=>storageLabelMenu(id):null])
  if(p?.kind)rows.push(['Pack up empty '+patterns[p.kind][0].toLowerCase(),storageLoad(id)===0&&shelterQuiet()?()=>takeContainer(id):null])
- show('gear','<small>'+loadText()+'</small><h2>'+(p?.kind?(isCountySandbox()&&storageLabelText(p)?storageLabelText(p)+' · ':'')+patterns[p.kind][0]:'On the ground')+'</h2><p>'+(p?.kind?'Stored '+storageLoad(id)+'/'+storageCap(p.kind)+' load. Empty containers remain placed.':p?'Within reach. Pick up one item at a time.':'Leave a bundle at your feet. Come back to the same spot to collect it.')+'</p>',rows)
+ show('gear','<small>'+loadText()+'</small><h2>'+(p?.kind?(isCountySandbox()&&storageLabelText(p)?storageLabelText(p)+' · ':'')+patterns[p.kind][0]:'On the ground')+'</h2><p>'+(p?.kind?'Stored '+storageLoad(id)+'/'+storageCap(p.kind)+' load. Empty containers remain placed.':p?isCountySandbox()?'Within reach · '+lootSnapshot(p.stock).total+' loose supplies.':'Within reach. Pick up one item at a time.':'Leave a bundle at your feet. Come back to the same spot to collect it.')+'</p>',rows,'',isCountySandbox()?groundLayout:null)
 }
 function findRows(place,back){
  const k=g.free.kit

@@ -1376,3 +1376,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.30 Rain Ripples
 - [x] Actual derivative-aware GLSL-aastep wet roadway splash crests, original low/unsupported/legacy fallback.
+
+### 2.31 Groundwork
+- [x] Actual county ground/storage tab navigation retaining existing actions.
+- [x] Actual finite selected bulk pickup with exact quote and revalidation.
+- [x] Actual finite selected drop/storage transfer with capacity and ownership.

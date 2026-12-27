@@ -613,6 +613,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 | 431 | Actual GLSL-aastep 1.0.1 MIT derivative-aware existing wet-road splash edge coverage, full-quality county only with exact unsupported/legacy/reduced and dry fallback | `src/world-shaders.js`, `src/game-core.js`, `tools/rain-aa` | Actual shader raster at multiple zooms, mobile wet-road scene and fallback | [GLSL Aastep](https://github.com/glslify/glsl-aastep), MIT, 2.30 |
 
+| 432 | Actual county ground and portable storage screen separates Pick up, Drop and Storage into usable mobile tabs, actual nearby stock, persistent navigation and original individual actions | `src/game-core.js` | Native action layout and actual mobile navigation | Original native implementation, 2.31 |
+| 433 | Actual local bulk pickup selected quantities with exact projected pack load, strict stale/danger/remote and real stock conservation, original item actions unchanged | `src/game-core.js` | Native conservation and actual mobile transfer/reload | Original native implementation, 2.31 |
+| 434 | Actual local bulk drop/storage with exact finite weighted capacity, real new ground pile/counter ownership, stale and remote guards | `src/game-core.js` | Native capacity and actual mobile container transfer/reload | Original native implementation, 2.31 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
