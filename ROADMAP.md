@@ -1219,3 +1219,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual local diner shared locker late-care handover above protected reserve.
 - [x] Actual roster board tracks recorded missing breakfast/late care, shortage streak and physical location.
 - [x] Actual reachable priority care navigation and source-aware receipts, no remote gift/second work.
+
+### 1.93 Light Through
+- [x] Actual roofed interior daylight shade with real roof/weather/day gating.
+- [x] Actual independent front door and side hatch directional daylight.
+- [x] Original actual window-location diffuse daylight with shutter/weather/night distinction.

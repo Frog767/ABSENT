@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1920-1'
+const ABSENT_BUILD_ID='1930-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -39,7 +39,7 @@ uniform float seasonAmount;
 uniform float porch;
 uniform vec4 carriedLamp;uniform vec2 carriedLampRight;
 uniform vec4 shelterHeat0,shelterHeat1;
-uniform vec4 refugeLamp,refugeHeat;uniform vec2 refugeRoom;
+uniform vec4 refugeLamp,refugeHeat,refugeDay;uniform vec2 refugeRoom;
 ${ABSENTAtmosphere.math}
 float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
 float noise(vec2 p){
@@ -267,6 +267,18 @@ void main(){
   base+=vec3(.94,.89,.67)*cone*falloff*carriedLampRight.y*(.28+.11*(1.-smoothstep(1.,3.3,h)));
  }
  base+=vec3(.98,.61,.32)*(shelterGlow(shelterHeat0,p,h)+shelterGlow(shelterHeat1,p,h))*(.17+.33*dusk);
+ // Roofed room ambient shade and directional diffuse opening light. The
+ // bounds use the actual interior; adjacent exterior geometry is untouched.
+ if(refugeDay.x>.5&&abs(p.x-refugeRoom.x)<2.34&&abs(p.y-refugeRoom.y)<4.34&&h<2.20){
+  float day=(1.-dusk)*(.60+.40*(1.-shower));
+  base*=1.-.18*day;
+  vec2 room=p-refugeRoom;
+  float front=1.-smoothstep(.0,3.6,room.y+4.5);
+  float door=(1.-smoothstep(.50,1.55,abs(room.x)))*front*refugeDay.y;
+  float side=(1.-smoothstep(.55,1.45,abs(room.y-2.55)))*(1.-smoothstep(.0,2.9,room.x+2.4))*refugeDay.z;
+  float windows=(1.-smoothstep(.30,1.18,abs(abs(room.x)-1.68)))*front*refugeDay.w;
+  base+=vec3(.80,.84,.71)*day*(door*.32+side*.29+windows*.19)*(.68+.32*(1.-smoothstep(.25,2.1,h)));
+ }
  base+=vec3(.92,.85,.66)*refugeGlow(refugeLamp,p,h)*(.27+.53*dusk);
  base+=vec3(.98,.62,.34)*refugeGlow(refugeHeat,p,h)*(.15+.25*dusk);
  float fogRange=eye.w>0.?50.-14.*shower:30.;
@@ -1619,7 +1631,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.92 · CARE ROSTER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.93 · LIGHT THROUGH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3240,7 +3252,7 @@ gl.uniform1f(loc('dusk'),night)
 gl.uniform1f(loc('porch'),g?.free&&porchOn(g.free)?1:0)
  const lamp=flashlightVisual(night);gl.uniform4f(loc('carriedLamp'),lamp.x,lamp.z,lamp.ranges[0],lamp.ranges[1]);gl.uniform2f(loc('carriedLampRight'),lamp.ranges[2],lamp.strength)
 gl.uniform4f(loc('shelterHeat0'),...homeHeatInfo(firHomes[0]));gl.uniform4f(loc('shelterHeat1'),...homeHeatInfo(firHomes[1]))
-const refugeLighting=countyRefugeLightInfo();gl.uniform4f(loc('refugeLamp'),...refugeLighting.lamp);gl.uniform4f(loc('refugeHeat'),...refugeLighting.heat);gl.uniform2f(loc('refugeRoom'),...refugeLighting.room)
+const refugeLighting=countyRefugeLightInfo();gl.uniform4f(loc('refugeLamp'),...refugeLighting.lamp);gl.uniform4f(loc('refugeHeat'),...refugeLighting.heat);gl.uniform4f(loc('refugeDay'),...refugeLighting.day);gl.uniform2f(loc('refugeRoom'),...refugeLighting.room)
 const underground=isCountySandbox()&&!!g.free.cellarSession
 if(underground)gl.clearColor(.047,.060,.065,1);else gl.clearColor(.44-night*.17,.54-night*.25,.555-night*.165,1)
 let reflect=reflectOK&&quality===1&&offset>0
@@ -3703,12 +3715,12 @@ function countyLampAccess(r,b){
  return isCountySandbox()&&g.free===b&&countyRoomInterior()?.site===r.site&&dist(g.p,countyLampPoint(r))<1.72&&shelterQuiet()
 }
 function countyRefugeLightInfo(){
- const dark={lamp:[0,0,0,0],heat:[0,0,0,0],room:[0,0]}
+ const dark={lamp:[0,0,0,0],heat:[0,0,0,0],day:[0,0,0,0],room:[0,0]}
  if(!isCountySandbox()||g.free.cellarSession)return dark
  const r=countyRoomAt(here().site)
  if(!r?.roofed)return dark
  const b=g.free,state=b.countyLamps?.[r.site],left=countyLampLeft(state,b),warm=countyStoveLeft(r,b)
- return {room:[r.x,r.z],lamp:[...countyLampPoint(r),1.62,countyLampOn(state,b)?Math.min(1,left/10):0],heat:[...countyStovePoint(r),1.12,warm>0?Math.min(1,warm/10):0]}
+ return {room:[r.x,r.z],lamp:[...countyLampPoint(r),1.62,countyLampOn(state,b)?Math.min(1,left/10):0],heat:[...countyStovePoint(r),1.12,warm>0?Math.min(1,warm/10):0],day:[1,countyDoorState(r).closed?0:1,countyHatchPoint(r)&&countyHatchState(r).open?1:0,[2,5].includes(r.site)?.22:.48]}
 }
 function countyLampMenu(r){
  if(!isCountySandbox()||!r?.roofed||countyRoomInterior()?.site!==r.site)return play()

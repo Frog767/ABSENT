@@ -1,4 +1,4 @@
-# ABSENT 1.92 · Care Roster
+# ABSENT 1.93 · Light Through
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1072,3 +1072,8 @@ The existing three specialist residents now have independent selectable work pri
 - Diner residents can receive an actual missing meal or bottle directly from the shared locker when you meet them there and stock exceeds its protected reserve. Clinic and garage care remains carried-only.
 - The actual resident care board lists recorded daily needs, shortage streak, resident location and real local accessibility. It only shows the existing roster.
 - Open the highest-priority reachable missing-care resident with one tap and return directly to the board; actual source-aware receipts preserve pack/shared ownership and no remote gift or second work shift occurs.
+
+## 1.93 · Light Through
+- Roofed regional interiors now receive genuine restrained interior daylight shade, based on the actual roof, dusk and weather rather than the same outdoor lighting everywhere.
+- The actual open or broken front door and actual side hatch independently cast directional soft daylight into the room; closing the opening removes its light.
+- Existing regional window panels provide localized diffuse light, with reduced transmission at their shuttered utility/freight facades. Actual rain and night reduce the effect; lamps/stoves still work independently.

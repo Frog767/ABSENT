@@ -493,6 +493,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 349 | Actual resident care board shows only existing roster, daily missing portions, shortage streak and true physical reach/location | `src/game-core.js` residentCareBoardRows, residentCareBoard | Native actual recorded states and sorted urgency; mobile roster | Original native implementation, 1.92 |
 | 350 | Actual one-tap highest-priority physically reachable resident care, returns directly to board, source-aware actual late-care receipts and no remote transfers or duplicate shifts | `src/game-core.js` residentCarePriority, residentCareMenu | Native priority, source and saved receipt; mobile actual handover/offline | Original native implementation, 1.92 |
 
+| 351 | Actual roofed county interior gets restrained shader-level daylight shade gated by true cover, time and weather, clipped away from adjacent world | `src/game-core.js` refugeDay, countyRefugeLightInfo | Native actual roof flags and real mobile WebGL | Original native implementation, 1.93 |
+| 352 | Actual open/broken front door and independent side hatch produce directional local daylight through their real opening locations, closing removes that contribution | `src/game-core.js` refugeDay shader, countyDoorState, countyHatchState | Native true independent state and actual mobile visual transition | Original native implementation, 1.93 |
+| 353 | Real existing regional window positions transmit restrained diffuse daylight with lower shuttered-facade transmission and actual weather/night gating, independent of working lamps and stoves | `src/game-core.js` refugeDay shader, countyRefugeLightInfo | Native exact variant inputs and actual mobile visual shader | Original native implementation, 1.93 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
