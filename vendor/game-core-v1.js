@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='0990-1'
+const ABSENT_BUILD_ID='1000-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1347,7 +1347,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.99 · ROADWORTHY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.00 · CARGO RUN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -5888,8 +5888,47 @@ function vehicleWear(m=g.free.vehicle){return Math.max(0,Math.min(100,Math.floor
 function vehicleQuote(i){
  if(!isCountySandbox()||!Number.isInteger(i)||i<0||i>=districts.length||i===vehicleSite())return null
  const m=g.free.vehicle,a=vehiclePosition(),b=vehicleParking(i),distance=Math.ceil(Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]))
- const wear=Math.max(4,Math.ceil(distance/1000)*8),minutes=Math.ceil(distance/420)+4
- return {i,from:vehicleSite(),distance,wear,minutes,ready:!!m?.roadReady&&vehicleNear()&&shelterQuiet()&&vehicleFuel(m)>=distance&&vehicleWear(m)>=wear}
+ const load=sedanCargoWeight(),fuel=Math.ceil(distance*(1+Math.max(0,Math.min(sedanCargoCap,load))*.008)),wear=Math.max(4,Math.ceil(distance/1000)*8+Math.floor(load/8)),minutes=Math.ceil(distance/420)+4
+ return {i,from:vehicleSite(),distance,fuel,wear,minutes,load,ready:!!m?.roadReady&&vehicleNear()&&shelterQuiet()&&vehicleFuel(m)>=fuel&&vehicleWear(m)>=wear}
+}
+// The trunk has one persistent owner and one independent finite capacity.
+// Ordinary resources and individually tracked equipment share the load budget.
+const sedanCargoPlace='county-sedan-trunk',sedanCargoCap=24
+const sedanCargoLayout={shell:'county-cache-shell',tabs:true,groups:[
+ {title:'Take',kind:'county-cache-take',match:s=>s.startsWith('Take ')},
+ {title:'Store',kind:'county-cache-store',match:s=>s.startsWith('Store ')},
+ {dock:true,match:()=>true}
+]}
+function sedanCargoAccess(){return isCountySandbox()&&!!g.free.vehicle?.roadReady&&vehicleNear()&&shelterQuiet()}
+function sedanCargoStock(){return g.free.vehicle.cargo??={}}
+function sedanCargoWeight(stock=g.free.vehicle?.cargo||{}){return lootSnapshot(stock).weight+kitLoad(sedanCargoPlace)}
+function sedanCargoLimit(key,stock){
+ if(!Object.hasOwn(goods,key))return 0
+ return Math.max(0,Math.min(Math.floor(Number(g[key])||0),Math.floor((sedanCargoCap-sedanCargoWeight(stock))/(key==='scrap'?2:1))))
+}
+function sedanCargoQuote(key,put){
+ if(!sedanCargoAccess()||!Object.hasOwn(goods,key))return vehicleMenu()
+ const owner=g,m=g.free.vehicle,stock=sedanCargoStock(),source=put?g:stock,target=put?stock:g,quantity=Math.floor(Number(source[key])||0),weight=sedanCargoWeight(stock)
+ const limit=put?sedanCargoLimit(key,stock):quantity,unit=key==='scrap'?2:1,action=put?'Store':'Take',amounts=[...new Set([1,3,5,limit])].filter(n=>n>0&&n<=limit)
+ show('loot','<small>Sedan trunk · '+districts[vehicleSite()][2]+'</small><h2>'+action+' '+goods[key].toLowerCase()+'</h2><p>Carried '+(g[key]||0)+' · trunk '+(stock[key]||0)+'</p><div class="resource-stack"><strong>'+weight+' / '+sedanCargoCap+'</strong><span>Trunk load · '+limit+' available</span></div>',[
+  ['Back to trunk',sedanCargoMenu],...amounts.map(n=>[action+' '+n+' '+goods[key].toLowerCase()+' · '+(weight+(put?1:-1)*unit*n)+'/'+sedanCargoCap+' load',()=>{
+   if(g!==owner||!sedanCargoAccess()||g.free.vehicle!==m||m.cargo!==stock||sedanCargoWeight(stock)!==weight||Math.floor(Number(source[key])||0)!==quantity||n>source[key]||put&&sedanCargoLimit(key,stock)<n)return sedanCargoMenu()
+   source[key]-=n;target[key]=(target[key]||0)+n;fieldLog((put?'Stored':'Took')+' '+n+' '+goods[key].toLowerCase()+' '+(put?'in':'from')+' the sedan trunk.');save();sedanCargoMenu()
+  }])])
+}
+function sedanCargoMenu(){
+ if(!sedanCargoAccess())return vehicleMenu()
+ const owner=g,m=g.free.vehicle,stock=sedanCargoStock(),k=g.free.kit,weight=sedanCargoWeight(stock),rows=[['Back to sedan',vehicleMenu],['Resume',play]]
+ for(const [key,name] of Object.entries(goods)){
+  if(stock[key]>0)rows.push(['Take '+name.toLowerCase()+' · '+stock[key],()=>sedanCargoQuote(key,false)])
+  if(g[key]>0)rows.push(['Store '+name.toLowerCase()+' · '+g[key],sedanCargoLimit(key,stock)>0?()=>sedanCargoQuote(key,true):null])
+ }
+ const valid=()=>g===owner&&sedanCargoAccess()&&g.free.vehicle===m&&m.cargo===stock
+ for(const id of kitIds(sedanCargoPlace)){const o=k.items[id],p=patterns[o.type];rows.push(['Take '+p[0].toLowerCase()+itemIcon(o.type)+'<small>'+p[2]+' load · '+kitHint(o)+'</small>',()=>{if(valid()&&k.items[id]===o&&o.place===sedanCargoPlace)kitMove(id,'pack');sedanCargoMenu()}])}
+ for(const id of kitIds('pack')){const o=k.items[id],p=patterns[o.type];if(Object.values(k.slots).includes(id))continue
+  rows.push(['Store '+p[0].toLowerCase()+itemIcon(o.type)+'<small>'+p[2]+' load · '+kitHint(o)+'</small>',weight+p[2]<=sedanCargoCap?()=>{if(valid()&&k.items[id]===o&&o.place==='pack'&&!Object.values(k.slots).includes(id)&&sedanCargoWeight(stock)+p[2]<=sedanCargoCap)kitMove(id,sedanCargoPlace);sedanCargoMenu()}:null])
+ }
+ show('loot','<small>County sedan · '+districts[vehicleSite()][2]+'</small><h2>Trunk cargo</h2><div class="resource-stack"><strong>'+weight+' / '+sedanCargoCap+'</strong><span>Load units · carried gear stays separate</span></div><p>Stored cargo moves only with the sedan. Equipped items must be removed first; food can still expire.</p>',rows,'',sedanCargoLayout)
 }
 function vehicleRoadMenu(){
  const m=g.free.vehicle,rows=[['Back',vehicleMenu]]
@@ -5903,13 +5942,13 @@ function vehicleRoadMenu(){
 function vehicleRoadConfirm(i){
  const q=vehicleQuote(i);if(!q||!vehicleNear())return vehicleMenu()
  const m=g.free.vehicle
- show('gear','<small>County road · Travel simulation</small><h2>'+districts[i][2]+'</h2><p>'+q.distance+' m by road · '+q.minutes+' min<br>Fuel range '+vehicleFuel(m)+' → '+Math.max(0,vehicleFuel(m)-q.distance)+' m<br>Condition '+vehicleWear(m)+' → '+Math.max(0,vehicleWear(m)-q.wear)+'%</p><p>'+timePreview(q.minutes,false,false,.65,true)+'</p><p>Engine noise can draw nearby infected when you arrive. '+(q.ready?'':'Too little fuel, condition, or safety to depart.')+'</p>',[['Back',vehicleRoadMenu],['Drive to '+districts[i][2],q.ready?()=>vehicleDrive(q):null]])
+ show('gear','<small>County road · Travel simulation</small><h2>'+districts[i][2]+'</h2><p>'+q.distance+' m by road · '+q.minutes+' min · Cargo '+q.load+'/'+sedanCargoCap+'<br>Nominal fuel range '+vehicleFuel(m)+' → '+Math.max(0,vehicleFuel(m)-q.fuel)+' m<br>Condition '+vehicleWear(m)+' → '+Math.max(0,vehicleWear(m)-q.wear)+'%</p><p>'+timePreview(q.minutes,false,false,.65,true)+'</p><p>Cargo adds fuel use and engine wear. Engine noise can draw nearby infected when you arrive. '+(q.ready?'':'Too little fuel, condition, or safety to depart.')+'</p>',[['Back',vehicleRoadMenu],['Drive to '+districts[i][2],q.ready?()=>vehicleDrive(q):null]])
 }
 function vehicleDrive(quoted){
  const q=vehicleQuote(quoted.i),m=g.free.vehicle
- if(!q?.ready||quoted.from!==q.from||quoted.distance!==q.distance||quoted.wear!==q.wear)return vehicleRoadMenu()
+ if(!q?.ready||quoted.from!==q.from||quoted.distance!==q.distance||quoted.wear!==q.wear||quoted.fuel!==q.fuel||quoted.load!==q.load)return vehicleRoadMenu()
  rememberPatrol();resetMotion();g.free.hold=null
- m.fuel=vehicleFuel(m)-q.distance;m.condition=vehicleWear(m)-q.wear
+ m.fuel=vehicleFuel(m)-q.fuel;m.condition=vehicleWear(m)-q.wear
  vehicleTransit=true;try{advanceField(q.minutes,.65,false,false)}finally{vehicleTransit=false}
  m.site=q.i
  const a=vehiclePosition(),p=[a[0]-1.65,a[1]]
@@ -5946,7 +5985,7 @@ function vehicleMenu(){
   }:null],['Service engine · 1 scrap · 20 min',safe&&g.scrap>0&&vehicleWear(m)<100?()=>{
    if(!vehicleNear()||!shelterQuiet()||g.scrap<1||vehicleWear(m)>=100)return vehicleMenu()
    g.scrap--;advanceField(20);m.condition=Math.min(100,vehicleWear(m)+25);fieldLog('Serviced the sedan engine.');save();vehicleMenu()
-  }:null],['Choose road destination',safe?vehicleRoadMenu:null])
+  }:null],['Trunk cargo · '+sedanCargoWeight()+'/'+sedanCargoCap,safe?sedanCargoMenu:null],['Choose road destination',safe?vehicleRoadMenu:null])
  }
  const status=isCountySandbox()?(m.roadReady?'Roadworthy · Fuel range '+(vehicleFuel(m)/1000).toFixed(2)+' km · Condition '+vehicleWear(m)+'% · Parked at '+districts[vehicleSite()][2]:'Inspect, service the tire and restore the engine with real materials. Fuel is separate.'): 'This is the maintenance foundation. Vehicles are not drivable yet; existing travel is unchanged.'
  show('gear','<small>Blackwater · Sedan</small><h2>Vehicle inspection</h2><p>'+(m.checked?'Checked · tire '+(m.tireReady?'serviced':'needs work'):'Not checked')+' · Rim '+(m.rimFound?'salvaged':m.roadReady?'left behind':'present')+'</p><p>'+status+'</p>',rows)

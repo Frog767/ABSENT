@@ -721,3 +721,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual shared sealed-can fuel economy and finite engine wear servicing.
 - [x] Physical unique sedan, bounded road travel previews and real parking collision at all nine districts.
 - [x] Saved parking, fuel and wear, walking-independent transport and threat-aware departure.
+
+
+### 1.00 Cargo Run
+- [x] Finite mobile trunk with shared capacity and ordinary weighted quantity transfers.
+- [x] Separate equipment ownership, no transfer of equipped items, real durability and expiry.
+- [x] Cargo-sensitive fuel and wear, actual mobile storage and retrieval, saved physical location.

@@ -75,6 +75,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 53 | Abstract county road transportation with exact district-grid distance, time, fuel and wear previews, reduced travel exertion and audible arrival | `src/game-core.js` vehicleRoadConfirm, vehicleDrive, timePreview | Native actual route costs and time; actual mobile road preview and arrival | Original native implementation, 0.99 |
 | 54 | A single persisted physical sedan moves between nine verified collision-safe parking sites, remains behind during foot travel, and rejects remote or threatened departures | `src/game-core.js` vehicleParking, vehiclePosition, clear, vehicleQuote | Native all nine collision points and remote rejection; actual mobile parked vehicle, walking and offline save | Original native implementation using previously credited sedan art, 0.99 |
 
+| 55 | Sedan's independent 24-unit mobile trunk stores actual ordinary resources in weighted batches using a clear Take/Store interface | `src/game-core.js` sedanCargoStock, sedanCargoWeight, sedanCargoQuote, sedanCargoMenu | Native capacity and exact transfer conservation; actual mobile tabs and quantity flows | Original native implementation, 1.00 |
+| 56 | Individually tracked equipment shares trunk capacity, moves ownership without duplication, retains age and durability, and cannot silently remove equipped items | `src/game-core.js` sedanCargoMenu, kitMove | Native actual equipment identity and capacity; actual mobile storage and retrieval | Original native implementation, 1.00 |
+| 57 | Trunk cargo physically follows the only parked sedan, increases actual fuel/condition costs with a current load-sensitive preview, rejects stale quotes and survives offline reload | `src/game-core.js` vehicleQuote, vehicleDrive, sedanCargoAccess | Native loaded cost, stale quote and remote rejection; actual mobile road trip and offline cargo persistence | Original native implementation, 1.00 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

@@ -6,8 +6,9 @@ const root=path.resolve(process.argv[2]||path.join(__dirname,'../..')),out=proce
 const read=f=>fs.readFileSync(path.join(root,f))
 const html=read('index.html').toString(),sw=read('sw.js').toString()
 const releaseSource=html.includes('vendor/game-core-v1.js')?read('vendor/game-core-v1.js').toString():html
-const title=releaseSource.match(/BLACKWATER COUNTY &nbsp; \/ &nbsp; (\d+\.\d+) ·/),worker=sw.match(/prefix\+'(\d{4})-\d+'/),a=title&&semver.valid(semver.coerce(title[1]))
+const title=releaseSource.match(/BLACKWATER COUNTY &nbsp; \/ &nbsp; (\d+\.\d+) ·/),worker=sw.match(/prefix\+'(\d{4})-\d+'/),a=title&&semver.valid(title[1].split('.').map(n=>String(Number(n))).join('.')+'.0')
 assert(a&&worker,'release metadata missing')
+assert.equal(semver.valid('1.0.0'),'1.0.0');assert.equal(semver.valid('1.00.0'),null)
 const ver=semver.parse(a),tag=String(ver.major).padStart(1,'0')+String(ver.minor).padStart(2,'0')+String(ver.patch)
 assert.equal(tag,worker[1],'menu and service worker versions differ')
 const build=sw.match(/version=prefix\+'([^']+)'/)[1]
