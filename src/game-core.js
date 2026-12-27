@@ -1163,7 +1163,7 @@ function ensureNotebook(back){
  show('journal','<small>Field notebook</small><h2>Local field notes</h2><p id="nbLoading">Opening local notebook…</p>',[['Back',fieldNotes]])
  return false
 }
-function show(m,html,buttons=[],after=''){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.58 · PEOPLE AND PROMISES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.59 · REST ROTA<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -6168,7 +6168,7 @@ function lenAtHome(){
  const h=b.minutes%1440
  // Work takes place near the tray for a short period after breakfast.
  // Follow the clear centre doorway, never walk through the wall.
- const watching=guardReady(b),maint=l.maintenance&&!l.auto&&['Cleaned rain filter','Repaired reinforced fence','Cleared refuse station'].includes(l.done),working=l.day===dayNumber()&&l.done&&(watching||(l.work||l.auto)&&b.bed||maint)&&h>=480&&h<570
+ const watching=guardReady(b),maint=l.maintenance&&!l.auto&&['Cleaned rain filter','Repaired reinforced fence','Cleared refuse station'].includes(l.done),working=l.day===dayNumber()&&l.done&&l.done!=='Scheduled rest'&&(watching||(l.work||l.auto)&&b.bed||maint)&&h>=480&&h<570
  const wave=Math.sin(g.t*.35)
  const home=[-7.24,-8.2+wave*.37],garden=watching?[-9,-3.45]:[-5.9,-3.45]
  let p=home,angle=wave>0?0:Math.PI,walk=.2,stride=g.t*.35
@@ -6206,6 +6206,7 @@ function shiftRows(b=g?.free){
  if(typeof ABSENTShiftTools!=='object'||!Array.isArray(b?.shiftNotes))return []
  return b.shiftNotes.filter(ABSENTShiftTools.validRecord).slice(-28)
 }
+function residentWorkStreak(l){return Number.isInteger(l.workStreak)?Math.max(0,Math.min(2,l.workStreak)):0}
 function residentAssignment(l){return l.auto?'Self-directed':l.maintenance?'Maintenance':l.guard?'Perimeter watch':l.work?'Garden':'Rest'}
 function recordResidentShift(b,l,scrapBefore,waterBefore){
  if(typeof ABSENTShiftTools!=='object')return
@@ -6239,6 +6240,7 @@ function residentMorning(){
  }
  l.missed=ABSENTLib.residentBreakfast(l.missed,true)
  fieldLog('Len ate '+meal+' and drank clean water from the locker.')
+ if(l.restRota&&residentWorkStreak(l)>=2){l.done='Scheduled rest';fieldLog('Len · Scheduled rest after two completed shifts. No maintenance, watch or garden job today.');return}
  // Self-directed work is opt-in. Plan against today's actual breakfast,
  // tray and locker after food/water deductions, then use the existing ledger.
  // Explicit maintenance shift: exactly one existing upkeep task after breakfast.
@@ -6278,7 +6280,7 @@ function residentMorning(){
   if(!r.portions)clearBed()
  }
  if(l.done)fieldLog('Len · '+l.done+'.')
- }finally{recordResidentShift(b,l,scrapBefore,waterBefore)}
+ }finally{if(l.restRota){const worked=l.food&&l.water&&l.done&&l.done!=='Scheduled rest'&&l.done!=='Maintenance checked · no eligible job';l.workStreak=worked?Math.min(2,residentWorkStreak(l)+1):0}recordResidentShift(b,l,scrapBefore,waterBefore)}
 }
 function contactFacts(b){return {deals:g.deals,helped:!!b.helped,trip:!!b.trip,len:b.len?(b.len.arrives?'arriving':'home'):null,lenLeft:!!b.lenLeft}}
 function contactLayout(graph){
@@ -6344,6 +6346,12 @@ function communityMenu(){
    if(off)delete l.maintenance;else l.maintenance=true
    fieldLog(off?'Len returned to rest.':'Len agreed to one morning maintenance task after a full breakfast.');save();communityMenu()
   }:null])
+  rows.push([l.restRota?'Disable rest rota':'Enable rest rota',atHome()?()=>{
+   if(!atHome()||b.len!==l||l.arrives)return communityMenu()
+   if(l.restRota){delete l.restRota;delete l.workStreak;fieldLog('Len returned to working whenever breakfast and his assignment permit.')}
+   else{l.restRota=true;l.workStreak=0;fieldLog('Len agreed to a rest day after every two completed work shifts.')}
+   save();communityMenu()
+  }:null])
   rows.push(['Discuss assignments',atHome()?dutyConversation:null])
   rows.push([l.auto?'Disable self-directed work':'Enable self-directed work',atHome()?()=>{
    if(!atHome()||b.len!==l||l.arrives)return communityMenu()
@@ -6353,7 +6361,7 @@ function communityMenu(){
   }:null])
  }
  rows.push([mapText('history'),resourceHistoryMenu],['Resident shift notes',shiftNotesMenu])
- show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2><p>'+runStatus(b)+'<br>'+rationStatus(b)+'</p><p>'+residentStatus(b)+(l?'<br>Assignment · '+(l.auto?'Self-directed':l.maintenance?'Maintenance':l.guard?'Perimeter watch':l.work?'Garden':'Rest')+(l.maintenance&&!l.auto?'<br>Next maintenance, if breakfast is complete: '+safe(maintenancePlan(b).label):'')+'<br>One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using a spare bottle, or seal two ripe portions using spare scrap. One job per day; retains the last water and scrap. Maintenance is optional: clean a nearly clogged filter, repair the reinforced fence using one spare locker scrap, or clear a sufficiently full refuse station, in that order. It never also grants a watch or garden job. Self-directed work is optional: Len chooses among watch, garden and rest, prioritising a damaged perimeter or ripe food. It spends no extra breakfast; disabling it restores his manual assignment. Four incomplete breakfasts in a row cause him to leave, with a warning after the third.':'<br>Help Len at Coldwater, then offer him a spare bed.')+'</p><p>Locker · '+inventory(b.store)+'<br>Fresh meals at next 08:00 · '+freshMeals(nextBreakfast())+'</p>',rows)
+ show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2><p>'+runStatus(b)+'<br>'+rationStatus(b)+'</p><p>'+residentStatus(b)+(l?'<br>Assignment · '+(l.auto?'Self-directed':l.maintenance?'Maintenance':l.guard?'Perimeter watch':l.work?'Garden':'Rest')+(l.restRota?'<br>Rest rota · '+residentWorkStreak(l)+'/2 completed shifts'+(residentWorkStreak(l)>=2?' · Next full breakfast is followed by scheduled rest':''):'')+(l.maintenance&&!l.auto&&!(l.restRota&&residentWorkStreak(l)>=2)?'<br>Next maintenance, if breakfast is complete: '+safe(maintenancePlan(b).label):'')+'<br>One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using a spare bottle, or seal two ripe portions using spare scrap. One job per day; retains the last water and scrap. The optional rest rota schedules one rest day after two completed work shifts; breakfast is still owed and no other job occurs that morning. Incomplete breakfast or an idle day resets the streak. Maintenance is optional: clean a nearly clogged filter, repair the reinforced fence using one spare locker scrap, or clear a sufficiently full refuse station, in that order. It never also grants a watch or garden job. Self-directed work is optional: Len chooses among watch, garden and rest, prioritising a damaged perimeter or ripe food. It spends no extra breakfast; disabling it restores his manual assignment. Four incomplete breakfasts in a row cause him to leave, with a warning after the third.':'<br>Help Len at Coldwater, then offer him a spare bed.')+'</p><p>Locker · '+inventory(b.store)+'<br>Fresh meals at next 08:00 · '+freshMeals(nextBreakfast())+'</p>',rows)
 }
 function disperse(x,z){
  let f=g.foes.find(o=>o.hp)

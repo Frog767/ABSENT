@@ -519,3 +519,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - Authored maintenance-rule selection and exact small-fruit pairing, preserving existing job and ration behavior.
 - Actual checkpoint lossless round-trip and generated validation/malformed-record proofs; no invented gameplay history.
 - Fourth expansion: all 50 source uses complete after deployment verification.
+
+### 0.59 Rest Rota
+- Opt-in two-completed-shifts/one-rest policy: one breakfast, no free work or simultaneous assignments.
+- Persistent streak and recorded rest, explicit disable, no automatic change to existing saves.
