@@ -1,5 +1,5 @@
 // Keep the cache inside ABSENT. Other projects can share this Pages origin.
-const prefix='absent-blackwater-',version=prefix+'0200-1'
+const prefix='absent-blackwater-',version=prefix+'0210-1'
 const local=path=>new URL(path,self.registration.scope).href
 const root=local('./'),shell=local('index.html')
 const clips=Array.from({length:29},(_,i)=>local('voices/'+i+'.mp3'))

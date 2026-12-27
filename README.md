@@ -1,4 +1,4 @@
-# ABSENT 0.20 · Fresh Table
+# ABSENT 0.21 · Fragile Trust
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -26,6 +26,10 @@ Start at Red Pine Diner. You can stay with June or go straight out into the coun
 - Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
 - One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
 - Robin can inherit the pack once. You can continue for as many days as you survive. Needs slow stamina recovery, reduce maximum stamina and walking/running speed at severe levels, and prevent sleep when supplies are too low. Hunger alone cannot end a run.
+
+## Fragile Trust
+
+Len tracks consecutive incomplete breakfasts. He skips work if hungry or thirsty, warns you after the third incomplete day, and leaves for Coldwater after a fourth. A full breakfast resets the streak. Check the community panel, pack, journal and time preview before skipping time. If he leaves, his travel takes 90 minutes and he returns to the normal visitor rotation; he will consider another invitation after two game days. His existing trade and cache remain. No resident is duplicated or permanently deleted.
 
 ## Fresh Table
 

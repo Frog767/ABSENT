@@ -337,3 +337,8 @@ A recurring base maintenance requirement links renewable water from the spring t
 Renewable orchard fruit and the physical food inventory can support daily community meals. The fresh shelf preserves individual expiry and ownership. June and Len select complete, oldest available fresh meals before tins and retain their existing order, water cost and work conditions. Forecasts use actual expiry at the next breakfast. Fix Coldwater's absent-visitor note after Len moves to Red Pine.
 
 The deterministic seven-day established-community simulation starts with finite resources and no further injected items, disables infected combat and places the player near local interaction points while using actual travel, gather, treatment, sharing, eating, sleep and reload actions. Both residents receive every breakfast. The run finishes with 1 meal and 1 water in the pack, 4 tins and 11 bottles in the locker, and 7 filter uses remaining. This establishes a viable survival resource loop, not a proof of physical mobile performance or combat balance.
+
+
+## 0.21 · Fragile Trust
+
+Len has a persistent shortage streak, warning, offscreen departure, recovery after a full meal and water, and a brief re-recruitment cooldown. The departure is a soft consequence, not a permanent loss of the original deal or cache. The original visitor rotation resumes only after he reaches Coldwater. Tests cover reloading, skipped days, re-entry and warning reset.

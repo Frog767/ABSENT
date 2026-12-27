@@ -2221,3 +2221,43 @@ run(`{
  menu()
 }`)
 console.log('Seven-day established-community resource loop: orchard, spring, travel, fresh meals, filter upkeep, sleep, resident work and nightly reloads passed')
+
+run(`{
+ const story=JSON.stringify(read())
+ create(true);start(true);g.foes=[]
+ const b=g.free;b.minutes=479;b.len={work:true};b.bed={};g.deals[8]=true
+ for(let i=0;i<3;i++){
+  advanceField(i?1440:1)
+  if(b.len?.missed!==i+1||b.len.done)throw Error('missed streak '+i)
+ }
+ if(!residentStatus(b).includes('Will leave')||!timePreview(1440).includes('Len may leave'))throw Error('warning')
+ save();menu();actions[0]();g.foes=[]
+ const now=g.free
+ if(now.len.missed!==3)throw Error('warning persistence')
+ now.store.food=1;now.store.water=1
+ advanceField(1440)
+ if(now.len.missed||now.len.done!=='Planted cress')throw Error('full meal reset')
+ advanceField(1440*3)
+ if(now.len.missed!==3)throw Error('multi-day shortfall')
+ advanceField(1440)
+ if(now.len||!now.lenLeft||now.lenLeft.arrives!==now.minutes+90||canInviteLen(now)||!g.deals[8])throw Error('departure')
+ const site=districts[8]
+ g.p=site.slice(0,2)
+ if(visiting(8)||traveler())throw Error('duplicate while travelling')
+ save();menu();actions[0]();g.foes=[]
+ if(!g.free.lenLeft||canInviteLen(g.free))throw Error('departure reload')
+ advanceField(90)
+ if(canInviteLen(g.free))throw Error('cooldown')
+ advanceField(1440*2)
+ if(!canInviteLen(g.free))throw Error('no second chance')
+ if(!visiting(8))advanceField(1440)
+ g.p=traveler();if(!canTalk())throw Error('return visitor')
+ trade()
+ const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith('Offer Len'))
+ if(!row||!actions[row[1]])throw Error('reinvite unavailable')
+ actions[row[1]]();actions[0]()
+ if(!g.free.len||g.free.lenLeft||visiting(8)||!g.deals[8])throw Error('reinvite duplicates')
+ if(JSON.stringify(read())!==story)throw Error('story isolation')
+ menu()
+}`)
+console.log('Fragile Trust: shortages, warning, full breakfast recovery, departure, reload, cooldown and re-invitation passed')
