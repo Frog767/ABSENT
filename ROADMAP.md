@@ -1209,3 +1209,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual roof/opening condition affects local rain and wind playback.
 - [x] Original quiet localized procedural active stove sound with real finite fuel gate.
 - [x] Actual smoothed audio transition and sound-off/pause behavior, no change to simulation hearing.
+
+### 1.91 No One Unhurt
+- [x] Actual sustained immediate visible threat can injure rare individual contact, with slower withdrawal and altered original pose.
+- [x] Actual local finite dressing aid under safety and timing restrictions, first trust reward only.
+- [x] Actual witnessed local care records persist without hidden survivor tracking.

@@ -1,4 +1,4 @@
-# ABSENT 1.90 · Roof and Rain
+# ABSENT 1.91 · No One Unhurt
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1062,3 +1062,8 @@ The existing three specialist residents now have independent selectable work pri
 - Actual closed roofed refuges and houses sound more protected from rain and wind than open or damaged structures, based on their genuine current roof/opening state. Original legacy ambience remains.
 - Existing active finite regional cooking stations emit a quiet original procedural localized stove sound while nearby, naturally ending when the fuel runs out. No music or third-party recording is added.
 - Rain and wind levels transition gradually with physical room state; pause and sound-off continue to stop the actual nearby effect. Enemy movement hearing rules are unchanged.
+
+## 1.91 · No One Unhurt
+- Rare passing survivors can be injured by sustained, immediate visible infected danger at their actual position, not by distant fear. Injured contacts retreat slower and show a subtle original injured pose.
+- Once the actual situation is calm, use a real dressing and five game minutes to help the specific contact. Trust increases only for the first successful aid; no free treatment or supplies.
+- Field notes retain genuine witnessed injury and assistance records, without remote tracking or live hidden survivor status.

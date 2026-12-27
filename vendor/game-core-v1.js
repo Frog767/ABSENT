@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1900-1'
+const ABSENT_BUILD_ID='1910-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1619,7 +1619,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.90 · ROOF AND RAIN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.91 · NO ONE UNHURT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -2557,9 +2557,10 @@ function poseRig(hero,foe,m,x,angle,localStride,animation){
  const shovePose=hero?ease(Math.min((.38-(g.brace||0))/.11,(g.brace||0)/.27)):0
  const gait=hero?angleGap(g.travelAngle??angle,angle):foe?angleGap(foe.stepAngle??angle,angle):0
  const strafe=Math.sin(gait),travel=Math.cos(gait)
- const pend=Math.sin(t)*blend,stagger=hero?g.wound||0:0,limp=hero&&(g.hp===1||hurtPart('leg'))
+ const pend=Math.sin(t)*blend,stagger=hero?g.wound||0:0,limp=hero&&(g.hp===1||hurtPart('leg'))||!hero&&!foe&&animation==='injured-contact'
  let lean=(foe?.id===1?.42:foe?.id===2?.12:foe?.id===3?.34:foe?.hp?.23:.04)+low*.44+roll*.41+run*.28+hit*.24+shovePose*.33-recoil*.5-stagger*.4
  if(foe)lean+=.4*drive-.23*load-.25*run
+ if(!hero&&!foe&&animation==='injured-contact')lean+=.14
  lean+=.26*stumble+.12*heavy+.46*reach+(idle?.[0]||0)
  const lateral=hero&&g.dash?g.dash[0]*Math.cos(angle)-g.dash[1]*Math.sin(angle):0
  const forward=hero&&g.dash?-g.dash[0]*Math.sin(angle)-g.dash[1]*Math.cos(angle):0
@@ -3879,7 +3880,7 @@ function countyContactActor(){
  const base=[r.x+1.48,r.z-2.14],retreat=Math.max(0,Math.min(1,Number(rec?.retreat)||0))
  const p=[base[0],base[1]+(rec?.side||1)*retreat*1.05],point=clear(...p)?p:base
  if(dist(g.p,point)>20||!clear(...point))return null
- return {r,def,rec,p:point,alarmed:(rec?.scaredUntil||0)>g.free.minutes,walk:Math.max(0,Number(rec?.walk)||0)}
+ return {r,def,rec,p:point,alarmed:(rec?.scaredUntil||0)>g.free.minutes,injured:!!rec?.injured,walk:Math.max(0,Number(rec?.walk)||0)}
 }
 function countyContactNear(){
  const a=countyContactActor()
@@ -3896,14 +3897,20 @@ function countyContactStep(dt){
  if(nearest){
   if(!(rec.scaredUntil>now)){fieldLog(a.def.name+' is taking cover from nearby infected.');rec.dangerSince=now;rec.side=nearest.p[1]<a.p[1]?1:-1}
   rec.dangerSince??=now;rec.scaredUntil=now+3.5
+  // Mere distant fear is not an injury. A sustained immediate visible threat
+  // must remain close to the actual actor; breaking contact resets exposure.
+  if(range<1.35&&(nearest.alert||nearest.wind||nearest.charge)){
+   rec.closeThreat=Math.min(2.2,(Number(rec.closeThreat)||0)+dt)
+   if(!rec.injured&&rec.closeThreat>=2.2-1e-7){rec.injured=true;rec.injuryAt=now;rec.closeThreat=0;fieldLog(a.def.name+' was hurt while trapped in immediate infected danger.');save()}
+  }else rec.closeThreat=0
   // A frightened contact withdraws only if they have a clear open escape.
   const lane=[a.r.x,a.p[1]],exit=[a.r.x,a.r.front-.7]
   if(now-(rec.dangerSince??now)>=3&&!countyDoorState(a.r).closed&&clear(...lane)&&clear(...exit)&&sight(a.p,lane)&&sight(lane,exit)){
    rec.departed=true;fieldLog(a.def.name+' abandoned the room while it was unsafe.');save();return
   }
- }else if(rec.dangerSince!=null){delete rec.dangerSince;rec.clearedThreatAt=now;save()}
- const target=rec.scaredUntil>now?1:0
- rec.retreat=Math.max(0,Math.min(1,before+Math.max(-dt*.8,Math.min(dt*.8,target-before))))
+ }else {rec.closeThreat=0;if(rec.dangerSince!=null){delete rec.dangerSince;rec.clearedThreatAt=now;save()}}
+ const target=rec.scaredUntil>now?1:0,rate=rec.injured?.44:.8
+ rec.retreat=Math.max(0,Math.min(1,before+Math.max(-dt*rate,Math.min(dt*rate,target-before))))
  rec.walk=Math.min(1,Math.abs(rec.retreat-before)/Math.max(.0001,dt))
 }
 const contactReassuranceLines={
@@ -3977,6 +3984,26 @@ function countyPromisesMenu(){
  for(const {site,rec,def} of rows)buttons.push([def.name+' · '+countyPromiseText(rec),()=>show('journal','<small>'+countyRooms[site].name+' · Recorded promise</small><h2>'+def.name+'</h2><p>One '+goods[def.want].toLowerCase()+' · '+countyPromiseText(rec)+'</p><p>Only an actual local encounter can fulfill or release the promise. The contact may have moved on.</p>',[['Back to promises',countyPromisesMenu],...(countyPromisePending(rec,b)?[['Mark recorded meeting place',g.free.cellarSession?null:()=>{if(g.free!==b||!countyPromisePending(rec,b))return countyPromisesMenu();markCountyRoom(site);save()}]]:[])] )])
  show('journal','<small>Field notes · Recorded commitments</small><h2>Supply promises</h2><p>'+rows.filter(r=>countyPromisePending(r.rec,b)).length+' active · No supplies are reserved or transferred automatically.</p>',buttons)
 }
+function countyContactAidReady(site,rec,b){
+ const a=countyContactNear()
+ return isCountySandbox()&&g.free===b&&a?.r.site===site&&countyContactRecord(site)===rec&&rec.injured&&!rec.departed&&!rec.recruited&&g.kits>0&&canAffordRest(5)&&b.minutes+5<Math.max(countyContactWindow(site).last,Number(rec.waitUntil)||0)*1440
+}
+function countyContactAid(site,rec,b){
+ if(!countyContactAidReady(site,rec,b))return countyContactTalk()
+ const def=countyContactDefs[site],wasAided=!!rec.aided
+ g.kits--;advanceField(5);rec.injured=false;rec.closeThreat=0;rec.lastAidAt=b.minutes
+ if(!wasAided){rec.aided=true;rec.trust=(Number(rec.trust)||0)+1}
+ fieldLog('Used one actual dressing to help '+def.name+'.');save();countyContactTalk()
+}
+function countyContactCareRows(b=g.free){
+ if(!isCountySandbox()||g.free!==b)return []
+ return Object.entries(b.countyContacts||{}).filter(([raw,rec])=>countyContactDefs[Number(raw)]&&(Number.isFinite(rec.injuryAt)||Number.isFinite(rec.lastAidAt))).map(([raw,rec])=>({site:Number(raw),rec,def:countyContactDefs[Number(raw)]}))
+}
+function countyContactCareJournal(){
+ const entries=countyContactCareRows(),rows=[['Back to field notes',fieldNotes]]
+ for(const {site,rec,def} of entries)rows.push([def.name+' · '+(rec.injured?'Last seen injured':'Dressing given'),()=>show('journal','<small>'+countyRooms[site].name+' · Actual witnessed condition</small><h2>'+def.name+'</h2><p>'+(rec.injured?'Last seen injured':'Last seen after you provided a dressing')+' · '+(rec.departed?'Moved on':'Location only from last encounter')+'</p><p>No live health tracking or remote care. Meet them physically if they are still in the county.</p>',[['Back to care records',countyContactCareJournal]])])
+ show('journal','<small>Field notes · Witnessed survivor encounters</small><h2>Survivor care records</h2><p>Only actual witnessed injuries or aid are recorded. Passing survivors are not tracked after moving on.</p>',rows)
+}
 function countyContactTalk(){
  const a=countyContactNear();if(!a)return play()
  const owner=g,b=g.free,site=a.r.site,def=a.def,rec=countyContactRecord(site,true),d=def.want,reward=def.reward
@@ -3984,6 +4011,7 @@ function countyContactTalk(){
  const current=()=>g===owner&&countyContactNear()?.r.site===site&&countyContactRecord(site)===rec
  const rows=[['Leave',play]]
  if(contactReassuranceReady(site,rec,b))rows.push(['Wait together after the danger · 5 min',()=>reassureCountyContact(site,rec,b)])
+ if(rec.injured)rows.push(['Help injured survivor · 1 dressing · 5 min',countyContactAidReady(site,rec,b)?()=>countyContactAid(site,rec,b):null])
  if(!rec.dealt)rows.push(['Trade 1 '+goods[d].toLowerCase()+' for '+def.amount+' '+goods[reward].toLowerCase(),g[d]>0&&(rec.pack[reward]||0)>=def.amount?()=>{
   if(!current()||rec.dealt||g[d]<1||(rec.pack[reward]||0)<def.amount)return play()
   g[d]--;rec.pack[d]=(rec.pack[d]||0)+1;rec.pack[reward]-=def.amount;g[reward]=(g[reward]||0)+def.amount;rec.dealt=true;rec.trust++;fieldLog('Traded with '+def.name+' at '+a.r.name+'.');save();countyContactTalk()
@@ -4027,7 +4055,7 @@ function countyContactTalk(){
    g.free.inez={arrives:g.free.minutes+120,work:true};rec.recruited=true;rec.departed=true;fieldLog('Inez set out for Red Pine.');save();play()}:null])
  }
  const detail=rec.rumor?'<br><br>“Try '+countyRooms[def.lead].name+'. I cannot promise what is left there.”':''
- show('story','<small>'+a.r.name+' · Passing survivor</small><h2>'+def.name+'</h2><p>'+def.line+(rec.reassured?'<br><br>“'+safe(contactReassuranceLines[site]||'Thank you for waiting.')+'”':'')+detail+'</p><p>Travel pack · '+inventory(rec.pack)+'<br>Trust · '+rec.trust+' · here through day '+Math.max(countyContactWindow(site).last,rec.waitUntil||0)+(rec.promise?'<br>Promise · '+countyPromiseText(rec):'')+'</p>',rows)
+ show('story','<small>'+a.r.name+' · Passing survivor</small><h2>'+def.name+'</h2><p>'+def.line+(rec.reassured?'<br><br>“'+safe(contactReassuranceLines[site]||'Thank you for waiting.')+'”':'')+detail+'</p><p>Travel pack · '+inventory(rec.pack)+'<br>Trust · '+rec.trust+' · here through day '+Math.max(countyContactWindow(site).last,rec.waitUntil||0)+(rec.promise?'<br>Promise · '+countyPromiseText(rec):'')+(rec.injured?'<br>Condition · Injured in witnessed danger':rec.aided?'<br>Condition · You provided help':'')+'</p>',rows)
 }
 function countyRoomFocus(p=g?.p){
  if(!p||!isCountySandbox()||g.free.cellarSession)return null
@@ -4905,7 +4933,7 @@ function fieldNotes(){
  if(g.free.bearing!=null||g.pin!=null||g.free.roomBearing!=null||g.free.supplyBearing)buttons.push(['Clear compass',()=>{delete g.free.bearing;clearCountyBearing();clearSupplyBearing();g.pin=null;save();fieldNotes()}])
  for(const t of leads)buttons.push([t.title+' · '+Math.round(dist(g.p,t.target))+' m',()=>show('journal','<small>'+districts[t.i][2]+'</small><h2>'+t.title+'</h2><p>'+t.hint+' The red bag is strapped to a roadside crate.</p>',[
   ['Mark bag on compass',()=>{g.pin=null;clearCountyBearing();clearSupplyBearing();g.free.bearing=t.i;play()}],['Back',fieldNotes]])])
- buttons.push(['Field notebook · '+notebookNotes().length+' notes',()=>notebookMenu()]);if(isCountySandbox())buttons.push(['Shelter register',()=>shelterRegisterMenu(fieldNotes)],['Recovered notices · '+knownCountyNotices().length,countyNoticesMenu],['Supply promises · '+countyPromiseRows().filter(q=>countyPromisePending(q.rec,g.free)).length+' active',countyPromisesMenu])
+ buttons.push(['Field notebook · '+notebookNotes().length+' notes',()=>notebookMenu()]);if(isCountySandbox())buttons.push(['Shelter register',()=>shelterRegisterMenu(fieldNotes)],['Recovered notices · '+knownCountyNotices().length,countyNoticesMenu],['Supply promises · '+countyPromiseRows().filter(q=>countyPromisePending(q.rec,g.free)).length+' active',countyPromisesMenu],['Survivor care records · '+countyContactCareRows().length,countyContactCareJournal])
  // Keep navigation above the history even after a long campaign.
  show('journal','<small>Last 100 entries</small><h2>Field notes</h2>'+(leads.length?'<p>Red bags · Select a route for directions.</p>':'')+cacheNotes(),buttons,'<p>'+(g.events.slice().reverse().join('<br><br>')||'No entries yet.')+'</p>')
 }
@@ -5999,7 +6027,7 @@ function actors(){
  const len=lenAtHome()
  if(len)person(len.p,0x8a7557,len.walk,false,len.angle,false,0,null,len.stride,len.animation)
  const contact=countyContactActor()
- if(contact){const face=contact.alarmed?(contact.rec?.side>0?Math.PI:0):Math.atan2(contact.p[0]-g.p[0],contact.p[1]-g.p[1]);person(contact.p,contact.def.color,contact.walk,false,face,false,0,null,g.t*.4)}
+ if(contact){const face=contact.alarmed?(contact.rec?.side>0?Math.PI:0):Math.atan2(contact.p[0]-g.p[0],contact.p[1]-g.p[1]);person(contact.p,contact.def.color,contact.walk,false,face,false,0,null,g.t*(contact.injured?.26:.4),contact.injured?'injured-contact':null)}
  let local=here()
  if(local.site>=0){
  let p=traveler(local)
