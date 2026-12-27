@@ -1,4 +1,4 @@
-# ABSENT 2.24 · Rain-soaked
+# ABSENT 2.25 · Stay Packed
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1221,3 +1221,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.24 · Rain-soaked
 
 - Actual natural terrain darkens in irregular moisture-retaining patches after rain, matching the retained wet-ground movement state. Roads, pavement, floors, plants, geometry and older modes keep their previous rendering. No new textures or draw calls.
+
+## 2.25 · Stay Packed
+
+- Eating or drinking a carried basic provision from the county pack now keeps the Items screen open, saves the updated inventory and needs immediately, and shows the actual amount remaining. You can eat and drink without reopening the inventory or unexpectedly resuming the world. Legacy modes retain their existing behavior.

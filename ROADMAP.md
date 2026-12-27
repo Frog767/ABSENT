@@ -1355,3 +1355,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.24 Rain-soaked
 - [x] Actual retained-moisture natural ground color patches, independent of roads and interiors.
+
+### 2.25 Stay Packed
+- [x] Actual county inventory consumption stays in the current pack, with immediate saved need and stock updates.

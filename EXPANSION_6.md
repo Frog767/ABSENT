@@ -597,6 +597,8 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 | 422 | Actual natural terrain shader darkens irregular world-anchored patches based on retained wet-ground moisture, not instantaneous rain; no extra textures/draws or legacy/floor/road changes | `src/world-shaders.js` | Native real material scope and actual WebGL raster/scene | Original native implementation, 2.24 |
 
+| 423 | Actual county pack basic provision use retains the inventory panel, records immediate exact needs and stock change, and saves without resuming world or losing filters | `src/game-core.js` | Native and actual mobile consecutive use, no time advance, offline | Original native implementation, 2.25 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
