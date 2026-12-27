@@ -1,4 +1,4 @@
-# ABSENT 1.46 · Visible State
+# ABSENT 1.47 · Shelter Register
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -865,3 +865,7 @@ At the real Red Pine shared locker, the Resupply pack shortcut can fill the play
 ## 1.46 · Visible State
 
 The survivor's actual temporary wraps now have small cloth details attached to the matching original forearm, lower-leg or torso rig. The game does not simulate left/right injury sides, so the appearance represents a body region rather than additional gameplay data. Active and expired wraps have distinct colours and ordinary dressing removal clears the affected visual state; the character's existing bounded mesh cache includes the actual state. The private cellar shelf also shows individual rounded apples and pears, in actual occupied slots, with spoiled portions visibly duller. Taking or discarding a portion removes its scene prop immediately. These derive solely from real saved items and wound state; no food, materials, injury, new collision or extra render pass is created.
+
+## 1.47 · Shelter Register
+
+The local map, county map and field notes now offer one read-only register of actual known Fir Street shelter addresses, with the current claimed home first. It shows recorded door/window condition, previously searched furniture's known actual stored load, prepared bed, work table, collected untreated rain, actual stove heat and the private fruit shelf. Unsearched furniture and unknown addresses are never revealed. A shelter stays recorded when changing claims; all actual fitting, rest and transfers still require the existing local conditions. The dedicated shelter compass can mark the known entrance approach without claiming or remotely operating it. It replaces the current waypoint, persists in the local save, and clears at arrival.

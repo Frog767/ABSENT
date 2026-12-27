@@ -989,3 +989,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual temporary wraps add original cloth geometry to corresponding rigged body regions.
 - [x] Actual active/expired wrap colour, dressing removal and bounded existing character mesh cache reflect saved state.
 - [x] Actual private cellar fruit items appear as rounded shelf contents with distinct fruit and spoiled appearance, live removal.
+
+### 1.47 Shelter Register
+- [x] Read-only known address register with current home first and retained previous claims.
+- [x] Actual recorded barrier, project, searched furniture load, fruit storage, collector and finite stove status, no unsearched stock reveal.
+- [x] Local/county map and journal access with saved physical shelter approach waypoint, no remote actions.

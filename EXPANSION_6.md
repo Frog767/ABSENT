@@ -286,6 +286,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 211 | Distinct actual active versus expired wrap colour and standard dressing removal update the existing bounded character mesh cache from saved wound state, no extra injury rules | `src/game-core.js` wrapColour, person | Native exact expiry/dressing mask and legacy; actual mobile expiry and dressing | Original native rendering, 1.46 |
 | 212 | Individual actual apples and pears occupy the fitted cellar shelf as rounded scene props, dull spoiled state and immediate removal, no objects from unrelated stock | `src/game-core.js` cellarFruitVisuals, cellarFruitModels | Native exact individual ownership/scene guard; actual mobile mesh and offline | Original native geometry, 1.46 |
 
+
+| 213 | Known private Fir Street addresses stay registered after changing actual claims, current claimed shelter first; unknown homes and unsearched stock are not revealed | `src/game-core.js` knownShelterRows, houseMenu | Native exact known-only history; actual mobile known register | Original native implementation, 1.47 |
+| 214 | Read-only individual shelter record shows real barrier condition, known searched furniture load, actual fitted bed/worktable/stove/collector and independent cellar fruit storage | `src/game-core.js` shelterRegisterDetail, knownShelterRows | Native actual recorded stocks and finite heat; actual mobile details | Original native implementation, 1.47 |
+| 215 | Map, county routes and journal link to shelter register and dedicated saved physical approach compass, existing arrival clearing and original local shelter restrictions | `src/game-core.js` markShelter, supplyWaypoint, frame | Native saved route and unchanged claim; actual mobile map access and offline waypoint | Original native implementation, 1.47 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
