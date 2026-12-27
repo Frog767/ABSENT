@@ -1,0 +1,26 @@
+const dep=n=>require(require.resolve(n,{paths:[process.env.ABSENT_BROWSER_DEPS||__dirname]}))
+const chromium=dep('@sparticuz/chromium').default,{chromium:pw}=dep('playwright-core')
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),root=path.resolve(process.argv[2]||__dirname)
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2','.webmanifest':'application/manifest+json'}
+const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req.url,'http://localhost').pathname.replace(/^\/ABSENT\//,'')||'index.html');if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)})
+;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
+ b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
+ const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message))
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=async n=>{const opts={name:n,exact:typeof n==='string'},button=p.getByRole('button',opts);if(!await button.count()){const hidden=p.getByRole('button',{...opts,includeHidden:true});if(await hidden.count()){const i=await hidden.first().evaluate(e=>e.closest('[data-tab-panel]')?.dataset.tabPanel);if(i!=null)await p.locator('[data-tab="'+i+'"]').tap({timeout:20000})}}await button.tap({timeout:20000})}
+ await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New county sandbox');await tap('Move in')
+ await p.evaluate(()=>{const h=firHomes[1],s=firState(h),b=g.free;g.p=[-22,h.z];cx=g.p[0];cz=g.p[1];g.foes=[];g.grace=80;b.safehouse=1;s.door=s.window=s.locked=false;g.scrap=2;for(let i=0;i<7;i++)b.kit.items['fixtureApple'+i]={type:'apple',place:'pack',left:0,until:b.minutes+190};recalcKit();stream();play();houseMenu(h)})
+ await tap('Inspect cellar hatch');assert.ok(await p.evaluate(()=>!!g.free.cellarSession))
+ await p.evaluate(()=>{g.p=[cellarOrigin[0]-1.7,cellarOrigin[1]+.65];cx=g.p[0];cz=g.p[1];play()});await tap(/Cellar/);await tap(/^Fruit shelf/);await tap(/^Fit fruit shelf/)
+ assert.deepEqual(await p.evaluate(()=>[g.free.cellarShelf,g.scrap,clear(...cellarShelfPoint())]),[true,0,false])
+ await p.getByRole('tab',{name:'Store',exact:true}).tap()
+ for(let i=0;i<6;i++){await p.getByRole('button',{name:/^Store fresh apple/}).first().tap({timeout:20000})}
+ assert.equal(await p.getByRole('button',{name:/^Store fresh apple/}).first().isDisabled(),true)
+ assert.equal(await p.evaluate(()=>kitLoad(cellarShelfPlace)),6)
+ await p.getByRole('tab',{name:'Take',exact:true}).tap();await tap('Resume');await p.waitForTimeout(200);await p.screenshot({path:'/tmp/absent-141-cellar-shelf.png'});assert.equal(await p.evaluate(()=>gl.getError()),0)
+ await p.evaluate(()=>{g.p=[cellarOrigin[0],cellarOrigin[1]+2.3];cx=g.p[0];cz=g.p[1];play()});await tap(/Cellar/);await tap('Climb upstairs')
+ const original=await p.evaluate(()=>{const ids=kitIds(cellarShelfPlace);return [ids[0],g.free.kit.items[ids[0]].until,g.free.minutes]})
+ await p.evaluate(()=>{advanceField(40);save();menu()});await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:60000});await ctx.setOffline(true);await p.reload({waitUntil:'domcontentloaded',timeout:60000});await tap(/Continue sandbox/)
+ assert.deepEqual(await p.evaluate(id=>[g.free.cellarShelf,kitLoad(cellarShelfPlace),g.free.kit.items[id].until],original[0]),[true,6,original[1]+10])
+ assert.equal(await p.evaluate(()=>supplyLedgerRows().find(r=>r.id==='cellar-fruit').items.length),6);assert.deepEqual(errors,[])
+ console.log('Actual mobile cellar descent, physical shelf fitting and collision, six real fruit transfers, capacity rejection, local WebGL, offline passive storage and known ledger passed.')
+ }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1})

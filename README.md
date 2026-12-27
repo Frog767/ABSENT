@@ -1,4 +1,4 @@
-# ABSENT 1.40 · Home Glow
+# ABSENT 1.41 · Cellar Shelf
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -841,3 +841,7 @@ The existing powered Red Pine workshop can fit a fictional lamp charging bench w
 ## 1.40 · Home Glow
 
 The actual fitted and powered Fir Street stoves now cast a restrained local warm glow in their own house and show a small lit burner detail while their finite game heat remains. The light is bounded by the actual house footprint and fades as the last ten minutes of heat run down. Each address uses its own actual saved power interval; it does not illuminate the other house or stay lit after stopping or expiry. The lighting shares the existing WebGL render pass and does not add heat, fuel, recipes, protection, or a new gameplay rule. The original legacy shelter visuals remain unchanged.
+
+## 1.41 · Cellar Shelf
+
+At claimed 17 Fir Street, fit a private shelf along the actual cellar's west wall for two scrap and twenty game minutes. It holds six individual apples or pears from the actual pack, and its fictional passive cool storage slows their freshness loss to 75% of normal while stored, including while the player is away. It is not refrigeration for meat or prepared meals, never revives spoiled food, and uses no generator or shared breakfast resources. The fitted geometry, finite capacity, exact ownership, and spoiled status remain saved at that address, even if you change safehouse. The known supply ledger records only real stored fruit.

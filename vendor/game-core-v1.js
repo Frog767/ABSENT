@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1400-1'
+const ABSENT_BUILD_ID='1410-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1495,7 +1495,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.40 · HOME GLOW<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.41 · CELLAR SHELF<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3981,6 +3981,7 @@ function supplyLedgerRows(b=g.free){
  push('locker','Red Pine · Shared locker',b.store,null,[-8,-6.1])
  push('fresh','Red Pine · Fresh shelf',null,freshShelf,[-8,-6.1])
  if(b.coldReserve)push('cold','Red Pine · '+(b.coldReserve.shared?'Shared':'Private')+' cold cabinet',null,coldShelf,[-8,-6.1])
+ if(b.cellarShelf)push('cellar-fruit','17 Fir St · Private cellar fruit shelf',null,cellarShelfPlace,[-20,3.5])
  for(const [raw,stock] of Object.entries(b.stock||{})){
   const i=Number(raw);if(!Number.isInteger(i)||!cupboards[i]||!stock)continue
   const [x,z]=points[i],p=i<4?[x,z+1]:[x,z]
@@ -5574,6 +5575,7 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
  }
  if(minutes>0)b.wetness=wetnessAfter(b.wetness,b.minutes,end,!exposedRoute&&weatherSheltered(),!!worn('Torso')?.left,dryRate)
  if(minutes>0&&b.coldReserve)coldStorageStep(b,b.minutes,end)
+ if(minutes>0&&b.cellarShelf)cellarShelfStep(b,b.minutes,end)
  b.minutes=end;kitTime(minutes);flashlightStep(b,minutes);if(minutes>0&&b.groundsTask)groundDutyStep(b,end)
  const boots=worn('Feet'),weatherEffort=!resting&&!b.cellarSession&&!firInside(g.p)&&!countyWeatherCovered()&&nearby()<0&&boots?.type==='rubberBoots'&&boots.left>0&&rainfall(b.minutes)>.6?effort*.84:effort
  b.fatigue=fatigueAfter(b.fatigue,minutes,weatherEffort,resting,restRate)
@@ -5708,7 +5710,48 @@ function firPlan(h,preview){
  }
  return plan+'<circle cx="'+X(g.p[0]+22)+'" cy="'+Y((g.p[1]-h.z)*h.dir)+'" r="4" fill="#fff8d9" stroke="#122"/> </svg>'
 }
-const cellarOrigin=[-2432,2432]
+const cellarOrigin=[-2432,2432],cellarShelfPlace='fir-cellar-fruit',cellarShelfCapacity=6
+function cellarShelfPoint(){return [cellarOrigin[0]-2.91,cellarOrigin[1]+.65]}
+function cellarShelfAccess(){return !!(isCountySandbox()&&g.free.cellarSession?.house===1&&!g.free.cellarSession.annex&&dist(g.p,cellarShelfPoint())<1.75&&shelterQuiet())}
+function cellarFruit(o){return !!(o&&['apple','pear'].includes(o.type)&&Number.isFinite(o.until)&&o.until>0)}
+function cellarShelfStep(b,start,end){
+ if(!isCountySandbox()||!b.cellarShelf||!b.kit?.items)return
+ for(const o of Object.values(b.kit.items))if(o.place===cellarShelfPlace&&cellarFruit(o)&&o.until>start){
+  // Fictional passive cooling: freshness runs at 75% speed only until spoilage.
+  o.until+=Math.min(end-start,(o.until-start)/.75)*.25
+ }
+}
+function cellarShelfFitReady(b){
+ return g.free===b&&cellarShelfAccess()&&claimed(firHomes[1])&&!b.cellarShelf&&g.scrap>=2&&Math.abs(g.p[0]-cellarShelfPoint()[0])>.65
+}
+function cellarShelfMenu(){
+ if(!isCountySandbox()||!g.free.cellarSession||g.free.cellarSession.annex)return fieldPack()
+ const b=g.free,k=b.kit,at=()=>g.free===b&&cellarShelfAccess(),rows=[['Back to cellar',cellarMenu],['Resume',play]],place=cellarShelfPlace,used=kitLoad(place)
+ if(!b.cellarShelf)rows.push(['Fit fruit shelf · 2 scrap · 20 min',cellarShelfFitReady(b)?()=>{
+  if(!cellarShelfFitReady(b))return cellarShelfMenu()
+  g.scrap-=2;advanceField(20);b.cellarShelf=true;discardCellarTile();stream();fieldLog('17 Fir St · Fitted the private cellar fruit shelf.');save();cellarShelfMenu()
+ }:null])
+ else{
+  for(const id of kitIds(place).sort((a,c)=>k.items[a].until-k.items[c].until||a.localeCompare(c))){
+   const o=k.items[id],p=patterns[o.type];rows.push([(expired(o)?'Discard spoiled ':'Take ')+p[0].toLowerCase()+' · '+kitHint(o),at()?()=>{
+    if(at()&&b.cellarShelf&&k.items[id]===o&&o.place===place){
+     if(expired(o)){delete k.items[id];recalcKit();save()}else kitMove(id,'pack')
+    }
+    cellarShelfMenu()
+   }:null])
+  }
+  for(const id of kitIds('pack')){
+   const o=k.items[id],p=patterns[o.type];if(!cellarFruit(o)||expired(o)||Object.values(k.slots).includes(id))continue
+   rows.push(['Store '+p[0].toLowerCase()+' · '+kitHint(o),at()&&used+p[2]<=cellarShelfCapacity?()=>{
+    if(at()&&b.cellarShelf&&k.items[id]===o&&o.place==='pack'&&cellarFruit(o)&&!expired(o)&&!Object.values(k.slots).includes(id)&&kitLoad(place)+p[2]<=cellarShelfCapacity)kitMove(id,place)
+    cellarShelfMenu()
+   }:null])
+  }
+ }
+ const note=b.cellarShelf?'Private shelf · fruit freshness runs at 75% speed.':'Claim 17 Fir Street and approach the west wall, leaving space for the shelf.'
+ show('locker','<small>17 Fir Street · Underground</small><h2>Cellar fruit shelf</h2><div class="resource-stack"><strong>'+used+' / '+cellarShelfCapacity+'</strong><span>'+note+'</span></div><details class="base-context"><summary>Fruit storage</summary><p>Only the actual apples and pears in your pack can be stored. They spoil more slowly in this fictional game cellar, not indefinitely. It does not refrigerate other foods, use generator power or share the food at breakfast. Spoiled fruit never recovers. The shelf stays at this address when you move.</p></details>',rows,'',{shell:'cellar-fruit-shell',tabs:true,groups:[{title:'Take',kind:'cold-take',match:s=>/^(Take |Discard spoiled)/.test(s)},{title:'Store',kind:'cold-store',match:s=>/^(Store |Fit fruit shelf)/.test(s)},{dock:true,match:()=>true}]})
+}
+
 function discardCellarTile(){
  const key='-38,38',tile=cells.get(key)
  if(tile){gl.deleteBuffer(tile.model.b);cells.delete(key)}
@@ -5727,6 +5770,12 @@ function cellarCell(i,j){
  importedProp('ruinRubble',x+2.75,z-2.75,.04,.95,.6)
  box(x-1.8,z-1.8,.03,.92,.68,.76,0x74543c)
  blocks.push([x-1.8,z-1.8,.66,.54])
+ if(isCountySandbox()&&g.free.cellarShelf){
+  const [a,c]=cellarShelfPoint()
+  for(const u of [-.21,.21])for(const v of [-.56,.56])box(a+u,c+v,.01,.07,.07,1.34,0x7b664b)
+  for(const y of [.25,.72,1.18])box(a,c,y,.57,1.24,.065,0x8d7856)
+  blocks.push([a,c,.51,.87])
+ }
  for(const a of [-.34,.34])box(x+a,z+3.3,.15,.08,.12,2.0,0x6b5b47)
  for(let h=.36;h<2.1;h+=.25)box(x,z+3.3,h,.74,.12,.07,0x88745c)
  return {blocks,model:mesh(),info:{site:-1,kind:0,x,z,key:i+','+j}}
@@ -5748,7 +5797,7 @@ function cellarMenu(){
  if(b.cellarSession.annex)return annexMenu()
  const [x,z]=cellarOrigin,near=dist(g.p,[x-1.8,z-1.8])<2.0,ladder=dist(g.p,[x,z+2.3])<2
  show('pack','<small>17 Fir Street · Underground</small><h2>Cellar</h2><p>A narrow sealed room beneath the house. Search the crate in the back-left corner, inspect the maintenance passage at the east wall, or return to the ladder at the south wall. Surface patrols will be there when you climb back.</p>',[
- ['Resume',play],['Search cellar crate',near&&!b.cellarFound?()=>{if(!b.cellarSession||b.cellarFound||dist(g.p,[x-1.8,z-1.8])>=2)return cellarMenu();advanceField(12);b.cellarFound=true;g.food++;g.scrap+=2;fieldLog('Found one tin and two scrap in the cellar crate.');save();cellarMenu()}:null],['Enter maintenance annex',dist(g.p,[x+2.5,z-.3])<2?enterAnnex:null],['Climb upstairs',ladder?leaveCellar:null],['Open pack',fieldPack]])
+ ['Resume',play],['Search cellar crate',near&&!b.cellarFound?()=>{if(!b.cellarSession||b.cellarFound||dist(g.p,[x-1.8,z-1.8])>=2)return cellarMenu();advanceField(12);b.cellarFound=true;g.food++;g.scrap+=2;fieldLog('Found one tin and two scrap in the cellar crate.');save();cellarMenu()}:null],...(isCountySandbox()?[['Fruit shelf · '+(b.cellarShelf?kitLoad(cellarShelfPlace)+'/6':'Not fitted'),cellarShelfAccess()?()=>{panelTabs['cellar-fruit-shell']=b.cellarShelf?0:1;cellarShelfMenu()}:null]]:[]),['Enter maintenance annex',dist(g.p,[x+2.5,z-.3])<2?enterAnnex:null],['Climb upstairs',ladder?leaveCellar:null],['Open pack',fieldPack]])
 }
 // Separate authored Maintenance Annex behind the original cellar.
 // Runtime consumes the Tiled/WFC/ROT/Poisson/Delaunay data, not editor libraries.

@@ -256,6 +256,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 193 | Small actual lit burner detail and intensity fade reflect exact remaining finite heat, not a decorative permanent lamp | `src/game-core.js` homeHeatModels, homeHeatInfo | Native exact taper/expiry; actual mobile stove on/off | Original native geometry/rendering, 1.40 |
 | 194 | Warm light remains derived from saved actual local heat, including real expiry/stop and former claims; no new fuel or gameplay changes, legacy unchanged | `src/game-core.js` homeHeatInfo, frame | Native exact separate-address state and reload; actual mobile offline heat/expiry | Original native implementation, 1.40 |
 
+
+| 195 | Actual 17 Fir Street cellar gets a fit-able private shelf for two scrap and twenty minutes, located at west wall with collision and actual local access | `src/game-core.js` cellarShelfMenu, cellarCell | Native actual construction cost/collision; actual mobile cellar descent and fit | Original native implementation and geometry, 1.41 |
+| 196 | Six-load private shelf transfers only actual apples and pears with 75% running freshness clock until actual expiry, no power or breakfast sharing | `src/game-core.js` cellarShelfStep, cellarShelfMenu | Native exact elapsed expiry, exclusion, capacity and stale access; actual mobile transfer | Original native implementation, 1.41 |
+| 197 | Local take/store tabs, actual saved private shelf ownership when moving, no spoofed stock in known supply ledger and no legacy changes | `src/game-core.js` cellarShelfMenu, supplyLedgerRows | Native independent ownership and known ledger; actual mobile offline ownership | Original native implementation, 1.41 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

@@ -959,3 +959,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual local stove power drives separate physical address light sources clipped to the house footprint.
 - [x] Small actual active burner glow and bounded intensity fade through the last ten minutes of heat.
 - [x] Exact real expiry, stop and saved power, original legacy/gameplay and existing render passes preserved.
+
+### 1.41 Cellar Shelf
+- [x] Actual claimed cellar shelf fitting and physical solid storage model.
+- [x] Private six-load real apple/pear transfer, exact passive freshness and no other food or remote transfer.
+- [x] Local touch tabs, saved independent ownership and known supply ledger, original legacy unchanged.
