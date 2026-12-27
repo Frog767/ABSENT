@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1870-1'
+const ABSENT_BUILD_ID='1880-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1551,7 +1551,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.87 · BROKEN GROUND<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.88 · KNOW YOUR LIMITS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1735,10 +1735,29 @@ function verb(){if(g.free)return fieldVerb();if(g.escape)return 'Call out';if(g.
  return ['Diner','First aid','Search','Radio'][i]}
 let lastHUD=''
 const combatKeys=[['strike',11],['dodge',18],['shove',24]]
+function hudUrgentStatus(){
+ if(!isCountySandbox())return null
+ const b=g.free
+ if(openBleeding(b)>0)return {name:'Bleeding · First aid',care:true}
+ if(wounds().some((_,i)=>{const left=wrapLeft(b,i);return left>0&&left<=10}))return {name:'Wrap expiring · First aid',care:true}
+ if(fever())return {name:'Fever · First aid',care:true}
+ if(strainLevel(b.bloodLoss)>=50)return {name:'Blood-loss strain · Condition',care:false}
+ if(g.thirst>=85||g.hunger>=90)return {name:'Needs critical · Condition',care:false}
+ if(strainLevel(b.coldStrain)>=50)return {name:'Cold strain · Condition',care:false}
+ if(b.fatigue>=85)return {name:'Exhausted · Condition',care:false}
+ return null
+}
+function urgentHUDAction(){
+ const warning=hudUrgentStatus();if(!warning)return pack()
+ if(panelOwner!==g){panelOwner=g;for(const key of Object.keys(panelTabs))delete panelTabs[key]}
+ packScrollSession();resetPackFilter();packScrollByTab.clear();panelTabs['pack-shell']=2
+ if(warning.care)return firstAid()
+ return fieldPack()
+}
 function hud(){
  // Keep touch targets mounted while the clock, objective or stamina changes.
  if(!lastHUD)ui.innerHTML=`
-  <div class="hud${g.free&&compactHudActive()?' compact-hud':''}"><small id="watch"></small><br><span id="task" role="status"></span><div id="condition"></div><div class="breath" role="meter" aria-label="Stamina" aria-valuemin="0" aria-valuemax="100"><i id="stamina"></i></div>${isCountySandbox()&&compactHudActive()?'<div class="need-readout"><div><span>Hunger <b id="hudHungerText"></b></span><div class="need-meter" role="meter" aria-label="Hunger" aria-valuemin="0" aria-valuemax="100"><i id="hudHunger"></i></div></div><div><span>Thirst <b id="hudThirstText"></b></span><div class="need-meter" role="meter" aria-label="Thirst" aria-valuemin="0" aria-valuemax="100"><i id="hudThirst"></i></div></div></div>':''}</div>
+  <div class="hud${g.free&&compactHudActive()?' compact-hud':''}"><small id="watch"></small><br><span id="task" role="status"></span><div id="condition"></div><div class="breath" role="meter" aria-label="Stamina" aria-valuemin="0" aria-valuemax="100"><i id="stamina"></i><b id="staminaLimit" hidden aria-hidden="true"></b></div>${isCountySandbox()&&compactHudActive()?'<div class="need-readout"><div><span>Hunger <b id="hudHungerText"></b></span><div class="need-meter" role="meter" aria-label="Hunger" aria-valuemin="0" aria-valuemax="100"><i id="hudHunger"></i></div></div><div><span>Thirst <b id="hudThirstText"></b></span><div class="need-meter" role="meter" aria-label="Thirst" aria-valuemin="0" aria-valuemax="100"><i id="hudThirst"></i></div></div></div>':''}${isCountySandbox()?'<button type="button" id="urgentCondition" class="urgent-condition" data-i="11" hidden aria-live="polite"></button>':''}</div>
   <div class="pause"><button data-i="0">Pack</button><br><button data-i="4">Map</button>${g.free?'<button data-i="9" id="swapView">View</button>':''}${flashlightPackId()?'<button data-i="10" id="quickLamp">Lamp</button>':''}</div>
   <div class="bar${lowProfileActive()&&g.free?' low-profile':''}">
    <button id="toss" data-i="8" hidden>Throw stone</button>
@@ -1766,6 +1785,11 @@ function hud(){
  energy.style.transform='scaleX('+Math.max(0,g.stam/100)+')'
  energy.style.background=g.stam<22?'#ed7353':'#85d2b0'
  const meter=energy.parentNode,energyValue=String(Math.round(g.stam));if(meter?.getAttribute&&meter.getAttribute('aria-valuenow')!==energyValue)meter.setAttribute('aria-valuenow',energyValue)
+ const cap=isCountySandbox()?needLimits().cap:100,limit=$('staminaLimit')
+ if(limit){limit.hidden=cap>=100;limit.style.left=cap+'%';limit.title='Maximum stamina '+cap+'%'}
+ if(meter?.setAttribute&&meter.getAttribute?.('aria-label')!==(cap<100?'Stamina · maximum '+cap+'%':'Stamina'))meter.setAttribute('aria-label',cap<100?'Stamina · maximum '+cap+'%':'Stamina')
+ const urgent=$('urgentCondition'),alertStatus=hudUrgentStatus()
+ if(urgent){urgent.hidden=!alertStatus;if(alertStatus&&urgent.textContent!==alertStatus.name)urgent.textContent=alertStatus.name}
  if(isCountySandbox()&&compact){
   // Needs are displayed as deprivation percentages, exactly like the pack.
   // Only write labels/ARIA when their rounded value changes.
@@ -1796,7 +1820,7 @@ function hud(){
 function time(){let n=g.free?Math.floor(g.free.minutes):g.night?1112+Math.floor((g.t-g.since)/6):432+Math.floor(g.t/6)+(g.rest?120:0);return clockLabel(n)}
 function clockLabel(minutes){let n=Math.floor(minutes);return String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function play(){closeMobileTools();closeMapUI();closeNotebookUI();followDistance=0;prepare();if(g.free?.overhead&&!manualView)third=false
- walking=false;g.speed=0;dropCameraTouches();silence();release();pad.hidden=false;mode='play';ui.className='';lastHUD='';path=[];keys={};actions=[pack,sneak,sprint,interact,map,fight,dodge,shove,toss,touchView,quickLampToggle];save();if(blocked)notice('Local saves unavailable in this browser');hud()}
+ walking=false;g.speed=0;dropCameraTouches();silence();release();pad.hidden=false;mode='play';ui.className='';lastHUD='';path=[];keys={};actions=[pack,sneak,sprint,interact,map,fight,dodge,shove,toss,touchView,quickLampToggle,urgentHUDAction];save();if(blocked)notice('Local saves unavailable in this browser');hud()}
 function sneak(){if(bodyDrag)return notice('Release the body first');g.run=false;g.quiet=!g.quiet}
 // Resolve against the same obstructions as movement. A throw cannot pass
 // through a wall, and a blocked throw spends no cooldown.

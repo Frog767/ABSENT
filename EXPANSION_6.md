@@ -473,6 +473,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 334 | Actual movement over visible patch increases existing enemy hearing by stance and adds contextual crunch sound, preserving rain mask and no extra remote detection | `src/game-core.js` countyDebrisAt, movementHearingRange, update | Native actual local sound range and weather; real mobile movement state | Original native implementation, 1.87 |
 | 335 | Actual quiet local debris clearing spends one existing work-glove use and ten game minutes, removes actual visible patch and noise effect, persists and generates no stock | `src/game-core.js` countyDebrisMenu, countyDebrisCleared | Native exact local material/time and save; actual mobile project | Original native implementation, 1.87 |
 
+| 336 | Actual concise conditional urgent survival HUD warning prioritizes real bleeding/expiry/fever/critical deprivation and strain without adding clutter for healthy runs | `src/game-core.js` hudUrgentStatus, hud | Native real state priorities and mobile hidden/visible warning | Original native implementation, 1.88 |
+| 337 | Actual one-tap contextual HUD care shortcut goes directly to real first-aid or Condition pack tab with useful return state | `src/game-core.js` urgentHUDAction, play | Native real view navigation and actual mobile tap | Original native implementation, 1.88 |
+| 338 | Actual current needs/blood/cold stamina maximum cap appears as a concise bar marker and accessible meter label only when below 100 | `src/game-core.js` hud, needLimits; `index.html` | Native actual cap and mobile rendered marker, unchanged stamina | Original native implementation, 1.88 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

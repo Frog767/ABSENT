@@ -1194,3 +1194,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual visible deterministic glass patches near selected county wrecks, with unchanged collision.
 - [x] Actual local patch increases existing movement hearing by stance and contextual step sound, with original rain behavior.
 - [x] Actual finite local glove/time clearing project, persistent ground and noise state.
+
+### 1.88 Know Your Limits
+- [x] Actual conditional highest-urgency survival HUD warning, hidden when healthy.
+- [x] One-tap actual context-appropriate first-aid/condition navigation.
+- [x] Actual current stamina limit marker and accessible cap indication.

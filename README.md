@@ -1,4 +1,4 @@
-# ABSENT 1.87 · Broken Ground
+# ABSENT 1.88 · Know Your Limits
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1047,3 +1047,8 @@ The existing three specialist residents now have independent selectable work pri
 - Original visible broken-glass patches sit near three abandoned county vehicles, with deterministic actual shard mesh and no collision or hidden injury.
 - Walking over the real patch changes existing enemy hearing range by stance and adds contextual crunch sound; rain still applies the original outdoor sound mask.
 - Clear a patch locally using one actual work-glove use and ten game minutes. No salvage is generated, and the cleared ground remains cleared across travel and reload.
+
+## 1.88 · Know Your Limits
+- The survival HUD reveals one concise urgent condition only when actual bleeding, wrap expiry, fever, severe needs, cold or fatigue warrants attention; healthy survivors have no extra clutter.
+- Tap that actual warning to open the relevant first-aid screen or Condition pack tab and retain a useful return location.
+- The stamina bar displays a small actual maximum-cap marker when current fictional needs or conditions prevent full recovery, with an accessible meter label.
