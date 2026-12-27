@@ -178,6 +178,66 @@ body.readable .panel p,body.readable .panel small{color:#f2eee2}
 }
 .gear h2,.locker h2,.diner h2,.pack h2,.kitchen h2{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:600;letter-spacing:.035em}.pockets svg{width:20px;height:20px;vertical-align:middle;margin-right:3px;color:#e7bd8c}
 .packSort{display:grid;gap:6px;margin-top:14px}.packSortRow{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;gap:6px;align-items:center;background:#172729aa;border:1px solid #78918c44;padding:4px}.packSortRow button{padding:6px;min-height:44px}.packSortRow .sortGrip{touch-action:none;cursor:grab}.packSortRow span{min-width:0;overflow-wrap:anywhere}.sortable-ghost{opacity:.4}
+
+/* Field Interface: thumb-first hierarchy, readable inventory and authored survival title. */
+#ui.menu{align-items:flex-start;justify-content:center;background:linear-gradient(90deg,#071316f7 0%,#0b171bdc 34%,#08121550 66%,#07101426);padding:var(--safe-t) max(5vw,var(--safe-r)) var(--safe-b) max(6vw,var(--safe-l))}
+.menu-shell{width:min(470px,100%);max-height:100%;padding:12px 4px 12px 0;overflow:auto;scrollbar-width:thin}
+.menu-shell .menu-brand h1{font-family:"Barlow Condensed",Arial,sans-serif;font-size:clamp(64px,10vw,125px);font-weight:600;letter-spacing:.12em;line-height:.83;margin:16px 0 12px;color:#e4e6de;text-shadow:0 6px 26px #000a}
+.menu-shell .menu-brand small{color:#c5b08f;font-size:10px;letter-spacing:.21em}
+.menu-shell .menu-brand p{margin:7px 0;font:italic 18px Georgia;color:#b7c5c0}
+.menu-shell .menu-brand span{display:block;color:#9aaea8;font-size:12px;letter-spacing:.035em;margin-top:10px}
+.save-preview{display:grid;grid-template-columns:1fr auto;gap:3px 14px;padding:10px 13px;margin:16px 0 8px;border-left:3px solid #d3ab71;background:linear-gradient(100deg,#203130,#142123aa);border-radius:3px}
+.save-preview small{grid-column:1/-1;font-size:10px}
+.save-preview strong{font-size:17px;color:#f1e6cb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.save-preview span{font-size:12px;color:#b9c9c2;align-self:center}
+.choices.grouped{display:flex!important;flex-direction:column;gap:11px;width:100%;max-width:none!important}
+.choice-block h3{font:600 11px/1.3 Atkinson,Arial,sans-serif;letter-spacing:.11em;text-transform:uppercase;color:#b0bdb6;margin:0 0 5px}
+.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.choice-grid button{min-width:0;min-height:44px;padding:10px 11px;border:1px solid #85988a65;border-radius:5px;background:#17282a;color:#e8e8dc;font:15px/1.25 Atkinson,Arial,sans-serif;text-align:left;overflow-wrap:anywhere}
+.choice-grid button.primary{background:#d5b380;color:#122327;border-color:#ddc39c;font-weight:bold}
+.choice-grid button:disabled{opacity:.42}
+.menu-shell .choice-grid button{font-size:15px;min-height:45px;border:1px solid #85988a65;border-radius:5px;background:#17282ade}
+.menu-shell .choice-grid button.primary{background:#d5b380;color:#122327}
+.menu-shell .continue-block .choice-grid{grid-template-columns:1fr}
+.menu-shell .continue-block .choice-grid button{font-size:17px;min-height:50px}
+.menu-shell .tag{margin:15px 0 0;font-size:10px}
+.pack-shell,.gear-shell{width:min(640px,100%)!important;max-height:98%;padding:15px!important;border:1px solid #6b8077;border-top:2px solid #c7a576;border-radius:9px;background:linear-gradient(145deg,#142225fa,#0b1519fc)!important;box-shadow:0 18px 66px #02090acb}
+.pack-heading{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 12px}.pack-heading small{width:100%;font-size:10px;letter-spacing:.08em}.pack-heading h2{margin:4px 0;font-size:34px}.pack-heading span{color:#adbfba;font-size:14px;padding-bottom:5px}
+.pack-shell .statuses{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:9px 0}
+.pack-shell .statuses span{padding:7px 5px;background:#1b2c2d;border:1px solid #536e615e;border-radius:4px;font-size:11px;white-space:nowrap}
+.pack-shell .statuses b{font:600 18px/1.1 Atkinson,Arial,sans-serif;margin:4px 0}
+.pack-shell .statuses i{height:5px;border-radius:3px}
+.pack-shell .pockets{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:8px 0}
+.pack-shell .pockets div{text-align:center;padding:6px 2px;background:#182729;border:1px solid #536e615e;border-radius:4px;font:11px/1.25 Atkinson,Arial,sans-serif}
+.pack-shell .pockets b{float:none;display:block;font:17px/1.2 Atkinson,Arial,sans-serif}
+.pack-shell .pockets svg{width:14px;height:14px;margin-right:2px}
+.pack-context{border:1px solid #536e615e;border-radius:4px;padding:6px 10px;margin:4px 0 11px;color:#b8c8c1;font-size:13px}
+.pack-context summary{cursor:pointer;min-height:28px;display:list-item;padding:5px 0}.pack-context p{margin:5px 0;max-width:none}
+.pack-shell .quick-block .choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pack-shell .quick-block button{font-size:15px;min-height:46px}
+.gear-shell .gear-top button[data-i="3"]{grid-column:1/-1}
+.gear-shell .gear-tabs .choice-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gear-shell .gear-tabs button{font-size:12px;text-align:center;padding:6px 3px;min-height:44px;border-radius:5px}
+.gear-shell .gear-tabs button:disabled{opacity:1;background:#c9a978;color:#122327;font-weight:600}
+.gear-shell .gear-items button{position:relative;min-height:60px;padding:9px 32px 9px 10px}
+.gear-shell .gear-items button small{display:block;font:12px/1.3 Atkinson,Arial,sans-serif;letter-spacing:0;text-transform:none;color:#afc0b7;margin-top:4px}
+.gear-shell .gear-items button svg{position:absolute;right:8px;top:12px;width:18px;height:18px}
+.gear-shell h2{margin:5px 0;font-size:32px}
+.gear-shell p{margin:5px 0 10px;max-width:none}
+#ui.gear:has(.gear-shell){align-items:center;background:#07141766}
+@media(max-width:650px){#ui.menu{justify-content:flex-end;background:linear-gradient(0deg,#071316fa 0%,#071316e8 45%,#07131612 95%)}.menu-shell{padding:10px 0}.menu-shell .menu-brand h1{font-size:clamp(60px,15vw,96px)}.menu-shell .menu-brand p{font-size:16px}.menu-shell .tag{margin:12px 0 0}.pack-shell .statuses span{font-size:10px}.pack-shell .statuses b{font-size:17px}.pack-shell .pockets div{font-size:10px}}
+@media(max-height:560px) and (min-width:620px){#ui.menu{justify-content:center}.menu-shell{width:min(680px,100%);display:grid;grid-template-columns:1fr 1.1fr;gap:5px 25px;align-items:start}.menu-shell .menu-brand{grid-column:1;grid-row:1}.menu-shell .save-preview{grid-column:1;grid-row:2;margin:0}.menu-shell .choices{grid-column:2;grid-row:1/4}.menu-shell .tag{grid-column:1}.menu-shell .menu-brand h1{font-size:70px}.pack-shell{width:min(780px,100%)!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)!important;gap:3px 18px!important}.pack-shell>*,.pack-shell .pack-context{grid-column:1}.pack-shell>.choices{grid-column:2;grid-row:1/10}.gear-shell{width:min(740px,100%)!important}.gear-shell .gear-items .choice-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+.menu-shell .menu-brand{padding:12px 12px 14px;border-radius:5px;border-left:2px solid #77846b;background:linear-gradient(100deg,#091719d9,#0b181baf),url('vendor/interface-materials/black_painted_planks.png') center/192px}
+.pack-shell .pack-heading{padding:8px 9px;border-radius:5px;background:linear-gradient(120deg,#132426cb,#16272aeb),url('vendor/interface-materials/brown_leather.png') center/192px}
+.gear-shell{background:linear-gradient(145deg,#142225ee,#0b1519f7),url('vendor/interface-materials/metal_plate_02.png') center/192px!important}
+.gear-shell .gear-items button{background:linear-gradient(120deg,#18302ce8,#162729ed),url('vendor/interface-materials/denim_fabric_03.png') center/192px}
+.gear-shell .gear-tabs button:not(:disabled){background:linear-gradient(120deg,#1d2f2be4,#192a2af0),url('vendor/interface-materials/fabric_leather_01.png') center/192px}
+
+
+.resource-stack{display:flex;align-items:center;gap:14px;background:#1a2b2b;border:1px solid #6b8077;border-radius:6px;padding:12px;margin-bottom:12px}
+.resource-stack strong{font:600 32px/1 Atkinson,Arial,sans-serif;color:#ecc58b}.resource-stack span{font:14px/1.3 Atkinson,Arial,sans-serif;color:#c4d3ca}
 </style></head><body><main aria-label="ABSENT game"><canvas id="world" role="img" aria-label="Visual game world"></canvas><canvas id="fx" aria-hidden="true"></canvas><div id="shade" aria-hidden="true"></div><div id="stick" role="group" aria-label="Movement joystick; use W A S D or arrow keys with a keyboard" hidden><div id="nub" aria-hidden="true"></div></div><div id="ui" class="menu"><section class="brand" aria-live="polite"><h1>ABSENT</h1><p>Loading Blackwater County…</p></section></div></main>
 <script src="vendor/game-libs-v8.js" defer></script>
 <script src="vendor/community-ai-v1.js" defer></script>

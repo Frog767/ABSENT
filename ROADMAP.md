@@ -560,3 +560,12 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.68 Wet Clothes
 - Persistent exposure and sheltered drying with bounded existing stamina penalty.
 - Same deterministic integration for travel, walking and rest; oilskin protection, save compatibility and visible previews.
+
+### 0.69 Cold Front
+- Tie existing seasonal weather, persistent clothing wetness and worn gear to outdoor cold exposure.
+- Bounded existing stamina effect, meaningful route preview, no new damage mechanics.
+
+### 0.70 Field Interface
+- Redesign main menu, pack and category-first inventory for mobile with one/two-touch core actions.
+- Preserve all previous item, care, journal, equipment, save and combat behaviors.
+- Fifth visual batch: 50 new verified CC0 assets shortlisted, integrate and verify meaningful world/interface uses.

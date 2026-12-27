@@ -527,3 +527,11 @@ Len's manual garden or optional self-directed watering job now takes one actual 
 ## 0.68 · Wet Clothes
 
 Survivor clothing now accumulates persistent wetness from the existing simulated rain and gradually dries indoors or during dry outdoor weather. Intact oilskin reduces wetting. Wetness uses fixed quarter-hour weather samples so skipped county travel, long shelter rests and frame-by-frame walking use the same integration. County travel is exposed even when starting indoors. The pack displays wetness, route previews estimate it, and soaked clothing continues the existing bounded stamina-recovery penalty until it dries. Existing saves start dry; no new death or permanent penalties were added, and succession starts the next survivor dry.
+
+## 0.69 · Cold Front
+
+Cold exposure now uses the existing fictional county air-temperature model instead of assuming every night is cold. Wet clothing reduces comfort, and a wool cap and intact oilskin improve it. Shelter protects against outdoor exposure. Cold and soaked conditions continue only the original mild stamina-recovery penalty; there is no added disease, lethal threshold, or real-world medical model. Route previews and the weather page show the modeled air temperature and cold exposure so players can choose their gear and timing.
+
+## 0.70 · Field Interface
+
+A new thumb-first main menu, survivor pack and inventory layout use clearly grouped actions, a visible last-survivor and day card, compact condition/resource cards, an all-items default inventory view including real carried resource stacks and their use/drop actions, category tabs, larger icon-backed item rows and lower-priority options separated from vital actions. All existing delegates, encounter and item operations are retained. Portrait and landscape use distinct responsive layouts. The cold-exposure preview also uses the existing fictional temperature and persistent wetness model, with clothing protection and the same bounded recovery penalty. Fifth visual expansion resources are tracked separately in EXPANSION_5.md and only counted when genuinely integrated and tested.

@@ -1,0 +1,6 @@
+ABSENT fifth expansion UI textures. Original Poly Haven materials licensed CC0 1.0 (https://polyhaven.com/license). Derived 192×192 desaturated PNGs.
+Black Painted Planks — Dimitrios Savva — https://polyhaven.com/a/black_painted_planks — source MD5 022e0acf62a86c57186685a9aee16a15
+Brown Leather — Rob Tuytel — https://polyhaven.com/a/brown_leather — source MD5 080b3bf1372766ff2c7ff121ed07b5e8
+Denim Fabric 03 — colormass, Rico Cilliers — https://polyhaven.com/a/denim_fabric_03 — source MD5 47d393fc300542e8694912fd5201dc8c
+Fabric Leather 01 — Rob Tuytel — https://polyhaven.com/a/fabric_leather_01 — source MD5 54ef2a19a00d35a9cd374e419fb75912
+Metal Plate 02 — Rob Tuytel — https://polyhaven.com/a/metal_plate_02 — source MD5 531b7e067dc537e0b3c7962175e04ffd

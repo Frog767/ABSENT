@@ -1,6 +1,6 @@
 {
-  "version": "0.68.0",
-  "cache": "0680",
+  "version": "0.70.0",
+  "cache": "0700",
   "images": [
     {
       "file": "app-180.png",
@@ -50,6 +50,41 @@
       "height": 128,
       "bytes": 13010,
       "sha256": "717f4ed93a4f3dff766df4a0ee63d17ee1661c54c8d0ca1158988e3c5a7ccfc2"
+    },
+    {
+      "file": "vendor/interface-materials/black_painted_planks.png",
+      "width": 192,
+      "height": 192,
+      "bytes": 39431,
+      "sha256": "7697d719b4ed70c164b6ed062c6f8e28b10fece485d8a0ff0e9e3c66f8af9121"
+    },
+    {
+      "file": "vendor/interface-materials/brown_leather.png",
+      "width": 192,
+      "height": 192,
+      "bytes": 48710,
+      "sha256": "660fda25c508cc55c37e14aefd9a201c115fde174d39be510771b3435d562f97"
+    },
+    {
+      "file": "vendor/interface-materials/denim_fabric_03.png",
+      "width": 192,
+      "height": 192,
+      "bytes": 41902,
+      "sha256": "4b9e5dcf5f371a47be386736d2365229c9d0b0d169491658ba301e0ff72fd21b"
+    },
+    {
+      "file": "vendor/interface-materials/fabric_leather_01.png",
+      "width": 192,
+      "height": 192,
+      "bytes": 35985,
+      "sha256": "6705c571c001c61e61ea49c19756a4d5569b62ef44748d79d94d3e31208e123c"
+    },
+    {
+      "file": "vendor/interface-materials/metal_plate_02.png",
+      "width": 192,
+      "height": 192,
+      "bytes": 42969,
+      "sha256": "2f04730a6be8678dfad3cd3365c19b353fba08e418eebf9a83d3c9f5119767e1"
     }
   ],
   "scripts": {
@@ -103,7 +138,7 @@
     "vendor/field-salvage-v1.js": 2215,
     "vendor/garden-tray-v1.js": 1588,
     "vendor/shift-tools-v1.js": 27623,
-    "vendor/game-core-v1.js": 414954,
+    "vendor/game-core-v1.js": 420172,
     "vendor/recovery-v1.js": 10141,
     "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,
