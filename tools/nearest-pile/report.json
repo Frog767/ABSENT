@@ -1,0 +1,9 @@
+{
+  "version": "nearest-v1",
+  "sources": {
+    "rbushKnn": "4.0.0",
+    "tinyqueue": "2.0.3"
+  },
+  "bytes": 2435,
+  "sha256": "2ea8a045148f6e9a9b2cb03dbe49cbb8c50ee10a7d234e1373b543a01ad1e5e0"
+}

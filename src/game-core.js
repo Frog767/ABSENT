@@ -1,9 +1,9 @@
 'use strict'
-const ABSENT_BUILD_ID='2280-1'
+const ABSENT_BUILD_ID='2290-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
-if((pageBuild&&pageBuild!==ABSENT_BUILD_ID)||typeof ABSENT_SHADER_BUILD!=='string'||ABSENT_SHADER_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_ACTOR_BUILD!=='string'||ABSENT_ACTOR_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_MOTION_MATH_VERSION!=='string'||ABSENT_MOTION_MATH_VERSION!=='motion-v1'||typeof ABSENTMotionMath!=='object'){
+if((pageBuild&&pageBuild!==ABSENT_BUILD_ID)||typeof ABSENT_SHADER_BUILD!=='string'||ABSENT_SHADER_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_ACTOR_BUILD!=='string'||ABSENT_ACTOR_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_MOTION_MATH_VERSION!=='string'||ABSENT_MOTION_MATH_VERSION!=='motion-v1'||typeof ABSENTMotionMath!=='object'||typeof ABSENT_NEAREST_PILE_VERSION!=='string'||ABSENT_NEAREST_PILE_VERSION!=='nearest-v1'||typeof ABSENTNearestPile!=='object'){
  const mount=document.getElementById('ui')
  mount.innerHTML='<section class="panel"><small>ABSENT · Game update</small><h2>Update still downloading</h2><p>These files belong to different releases. Your saved game has not changed. Refresh once the download is ready.</p><button id="buildReload">Refresh game</button></section>'
  const reload=document.getElementById('buildReload');if(reload)reload.onclick=()=>location.reload()
@@ -1455,7 +1455,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.28 · FLUID MOTION<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.29 · WITHIN REACH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -6076,16 +6076,32 @@ function kitIds(place){
 function kitLoad(place){return kitIds(place).reduce((n,id)=>n+patterns[g.free.kit.items[id].type][2],0)}
 // Transient packed KDBush point index. Original pile positions, layer,
  // sight and nearest strict-boundary checks remain authoritative and saved.
-let spatialPileOwner=null,spatialPileCache=null,spatialPileDirty=true
+let spatialPileOwner=null,spatialPileCache=null,spatialPileNearest=null,spatialPileDirty=true
+function ensurePileIndex(piles){
+ if(spatialPileOwner!==piles||spatialPileDirty){
+  spatialPileOwner=piles;spatialPileCache=ABSENTPileSpatial.buildPileIndex(piles);spatialPileNearest=null;spatialPileDirty=false
+ }
+}
 function pileIdsNear(x,z,range){
  const piles=g.free.kit.piles
  if(typeof ABSENTPileSpatial==='undefined')return Object.keys(piles)
- if(spatialPileOwner!==piles||spatialPileDirty){spatialPileOwner=piles;spatialPileCache=ABSENTPileSpatial.buildPileIndex(piles);spatialPileDirty=false}
+ ensurePileIndex(piles)
  return ABSENTPileSpatial.nearbyPileIds(spatialPileCache,x,z,range)
 }
 function pileNear(){
  const piles=g.free.kit.piles
  let best,range=1.55
+ // Dense county inventories can grow across days. The actual nearest-neighbor
+ // queue tests visibility only until the nearest usable object is found,
+ // while retaining native strict range and original tie order. Small saves
+ // and the renderer retain the existing KDBush path.
+ if(isCountySandbox()&&typeof ABSENTPileSpatial!=='undefined'&&typeof ABSENTNearestPile!=='undefined'){
+  ensurePileIndex(piles)
+  if(spatialPileCache.ids.length>=64){
+   if(!spatialPileNearest)spatialPileNearest=ABSENTNearestPile.buildIndex(ABSENTLib.makeBlockIndex([]),piles)
+   return ABSENTNearestPile.nearestVisible(spatialPileNearest,...g.p,range,id=>!!piles[id]&&!!piles[id].cellar===!!g.free.cellarSession&&sight(g.p,piles[id].p))
+  }
+ }
  for(const id of pileIdsNear(...g.p,range)){
   if(!!piles[id].cellar!==!!g.free.cellarSession)continue
   const p=piles[id].p

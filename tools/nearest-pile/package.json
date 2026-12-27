@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "dependencies": { "esbuild": "0.28.2", "rbush-knn": "4.0.0" }
+}

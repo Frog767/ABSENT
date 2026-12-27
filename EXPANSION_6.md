@@ -609,6 +609,8 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 428 | Actual Sprung 0.1.2 MIT analytical critically damped county isometric indoor focus transition with continuous velocity on rapid target reversal and original manual zoom bounds | `vendor/motion-math-v1.js`, `src/game-core.js` | Native frame-rate invariance, real mobile focus and offline | [Sprung](https://github.com/heyadam/sprung), MIT, 2.28 |
 | 429 | Actual BezierEasing 3.2.0 MIT distinct reach and withdrawal timing curves on existing real search pose rig, same search duration and original legacy pose | `vendor/motion-math-v1.js`, `src/actor-render.js` | Native curve/pose and actual mobile interaction | [BezierEasing](https://github.com/gre/bezier-easing), MIT, 2.28 |
 
+| 430 | Actual RBush-KNN 4.0.0 ISC nearest visible dense county pile interaction against existing RBush, exact strict radius, layer, sight, insertion-order ties, ownership/rebuild and unchanged small/save/render paths | `vendor/nearest-pile-v1.js`, `src/game-core.js` | Native oracle and actual mobile dense interaction/offline | [RBush-KNN](https://github.com/mourner/rbush-knn), ISC, 2.29 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

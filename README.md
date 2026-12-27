@@ -1,4 +1,4 @@
-# ABSENT 2.28 · Fluid Motion
+# ABSENT 2.29 · Within Reach
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1240,3 +1240,7 @@ The existing three specialist residents now have independent selectable work pri
 
 - Automatic indoor isometric focus now uses the real [Sprung](https://github.com/heyadam/sprung) 0.1.2 analytical critically damped spring (MIT) with continuous velocity at doorway reversals. Existing zoom bounds, manual touch zoom, third-person collision, saved camera settings, and older modes are unchanged.
 - Search reach and withdrawal now use distinct real [BezierEasing](https://github.com/gre/bezier-easing) 3.2.0 curves (MIT) on the original IK rig. Search duration, inventory ownership, movement and danger remain unchanged. Both modules are bundled locally with offline integrity checks.
+
+## 2.29 · Within Reach
+
+- Dense county ground inventory (64+ recorded piles) uses actual [RBush-KNN](https://github.com/mourner/rbush-knn) 4.0.0 (ISC), backed by the existing RBush, to find the nearest visible reachable pile. Original strict reach, sight, surface/cellar layer and exact tie order are preserved. The transient index resets when the real ledger changes. Small saves and world rendering keep the original KDBush path. No saved data or game rates change.

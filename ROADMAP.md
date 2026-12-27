@@ -1370,3 +1370,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 2.28 Fluid Motion
 - [x] Actual Sprung analytical automatic focus camera transition, bounded and velocity-continuous.
 - [x] Actual BezierEasing search reach/withdrawal on original pose rig, same timers.
+
+### 2.29 Within Reach
+- [x] Actual RBush-KNN dense county pile selection, exact original distance/layer/sight and tie semantics.
