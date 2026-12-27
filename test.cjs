@@ -7,6 +7,7 @@ const spoken=[]
 ctx.SpeechSynthesisUtterance=class{constructor(text){if(!text)throw Error('empty speech');this.text=text}}
 ctx.window.speechSynthesis={getVoices:()=>[{name:'Samantha',lang:'en-US'},{name:'Daniel',lang:'en-US'}],speak:u=>spoken.push(u),cancel:noop}
 vm.createContext(ctx)
+vm.runInContext(fs.readFileSync('vendor/game-libs-v1.js','utf8'),ctx)
 vm.runInContext(src,ctx)
 function run(s){return vm.runInContext(s,ctx)}
 run(`create();start();actions[0]();actions[0]();g.p=[0,0];
@@ -2353,3 +2354,29 @@ run(`{
  menu()
 }`)
 console.log('Workbench: unique material migration, crafting, repair, time, resource cost, proximity and reload passed')
+
+run(`{
+ // Library adapters preserve strict edge semantics and state outcomes.
+ const blocks=Array.from({length:40},(_,i)=>[i%8,Math.floor(i/8),.31,.39]),tile={blocks}
+ for(let x=-1;x<9;x+=.1)for(let z=-1;z<6;z+=.1){
+  const prior=blocks.some(([a,b,r,s])=>Math.abs(a-x)<r&&Math.abs(b-z)<s)
+  if(tileBlocked(tile,x,z)!==prior)throw Error('indexed collision mismatch '+x+','+z)
+ }
+ if(!tile.blockIndex)throw Error('no spatial index')
+ for(let i=0;i<=4;i++){
+  if(ABSENTLib.residentBreakfast(i,true)!==0||ABSENTLib.residentBreakfast(i,false)!==Math.min(4,i+1))throw Error('state machine mismatch')
+ }
+ const route=ABSENTLib.gridPath([[0,1,0],[0,0,0],[0,1,0]],[0,0],[2,0])
+ if(!route||route.length!==5)throw Error('grid obstacle route')
+ if(ABSENTLib.gridPath([[0,1,0],[0,1,0]],[0,0],[2,0])!==null)throw Error('grid impossible route')
+ // Exercise the fallback with an original collision layout.
+ create(true);start(true);g.foes.forEach(f=>f.hp=0);g.p=[-24,-3.5]
+ const target=[-24,-5.8],h=firHomes[0]
+ firState(h).window=false;firState(h).door=true
+ const next=boxedDetour(g.p,target)
+ if(next&&(!clear(...next)||!sight(g.p,next)))throw Error('fallback through wall')
+ g.p=[20,-7];const goal=[25,-7],around=boxedDetour(g.p,goal)
+ if(sight(g.p,goal)||!around||dist(g.p,around)<.1||!clear(...around)||!sight(g.p,around))throw Error('fallback around bus')
+ menu()
+}`)
+console.log('Open Foundations: 7000 indexed collision comparisons, state machine, grid path and bounded fallback passed')

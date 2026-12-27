@@ -1,4 +1,4 @@
-# ABSENT 0.24 · Workbench
+# ABSENT 0.25 · Open Foundations
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -26,6 +26,10 @@ Start at Red Pine Diner. You can stay with June or go straight out into the coun
 - Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
 - One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
 - Robin can inherit the pack once. You can continue for as many days as you survive. Needs slow stamina recovery, reduce maximum stamina and walking/running speed at severe levels, and prevent sleep when supplies are too low. Hunger alone cannot end a run.
+
+## Open Foundations
+
+Three open-source libraries are now bundled locally without external runtime requests: EasyStar.js for a bounded alternate infected route if the original pursuit stalls, RBush for dense streamed-cell obstacle lookups, and XState for consistent resident breakfast/shortage transitions. Saved fields and original game systems stay compatible. The bundle is cached for offline play, including its third-party notices. See [vendor notices](vendor/THIRD_PARTY_NOTICES.txt) and [source entry](vendor/game-libs-entry.mjs).
 
 ## Workbench
 
@@ -276,3 +280,7 @@ ROADMAP.md tracks the full 73 selections. The optional story covers two short ch
 ### Optional rendered browser smoke test
 
 Use Node 24+ on Linux. In a separate temporary directory, install dev-only pinned packages `npm install --no-audit --no-fund --ignore-scripts @sparticuz/chromium@158.0.1 playwright-core@1.66.1`. Run `ABSENT_BROWSER_DEPS=/path/to/that/directory node test-browser.cjs` from the repository. Optional `ABSENT_SCREENSHOTS` points to an existing output folder. The test starts an isolated loopback server/context, checks software WebGL, real emulated touch input, orientation, saved settings and offline Continue; it never touches a player's browser saves or requires a paid runner. Chromium emulation does not establish physical iPhone performance.
+
+### Rebuild the optional library bundle
+
+The committed browser bundle is generated from `vendor/game-libs-entry.mjs`. In a temporary directory install the pinned build inputs with `npm install --save-exact --ignore-scripts --no-audit --no-fund easystarjs@0.4.4 heap@0.2.6 rbush@4.0.1 quickselect@3.0.0 xstate@5.33.5 esbuild@0.28.2`, copy the entry file there, and run `node_modules/.bin/esbuild game-libs-entry.mjs --bundle --minify --format=iife --global-name=ABSENTLib --platform=browser --target=es2020 --outfile=game-libs-v1.js`. Copy the result only after checking the notices and regression tests. If changing library versions, use a new bundle filename and update the cache list.

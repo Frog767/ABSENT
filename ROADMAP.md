@@ -357,3 +357,10 @@ Existing Fir Street barriers gain visible condition, repairs, a reinforced barri
 ## 0.24 · Workbench
 
 A shared crafting interface on two accessible benches provides basic material recipes and a cloth-based repair alternative. New unique material finds are added once across old and new saves. Access, time costs, carried inventory, output ownership and damaged equipment are tested; recipes stay original to the game.
+
+
+## 0.25 · Open Foundations
+
+Integrate vetted local open-source algorithms in small, tested seams rather than replace the game engine. EasyStar.js 0.4.4 (heap 0.2.6), RBush 4.0.1 (quickselect 3.0.0) and XState 5.33.5 support fallback pursuit, dense collision queries and resident state transitions respectively. Bundle generated with esbuild 0.28.2, MIT/ISC/PSF notices retained. Exact existing collision boundaries and saved shortage counts are preserved. The worker caches the bundle and notices; no runtime CDN, account, cost or network dependency.
+
+In a synthetic Node 24 comparison of 100,000 point queries across 90 rectangles, the indexed result matched the original linear test (1,270 hits each), with observed repeated trial times of about 12–26 ms indexed versus 141–200 ms linear. This is not an overall game frame-rate benchmark or a hardware-phone result. The browser smoke suite and both Node suites passed.

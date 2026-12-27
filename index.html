@@ -152,6 +152,7 @@
  .gear h2,.loot h2{font-size:28px;margin:5px 0}
 }
 </style></head><body><canvas id="world"></canvas><canvas id="fx"></canvas><div id="shade"></div><div id="stick" aria-label="Movement joystick" hidden><div id="nub"></div></div><main id="ui"></main>
+<script src="vendor/game-libs-v1.js"></script>
 <script>
 'use strict'
 const $=id=>document.getElementById(id),ui=$('ui'),W=$('world'),F=$('fx'),c=F.getContext('2d'),gl=W.getContext('webgl',{antialias:true,alpha:false})
@@ -879,7 +880,7 @@ function linesFor(t,s){
  }
 }
 let paintAfter=0
-function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.24 · WORKBENCH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.25 · OPEN FOUNDATIONS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1141,10 +1142,17 @@ function hurt(attacker){
 if(!g.hard){g.hp=3;g.p=[-8,-6];spawn();g.e=[4,0];save();return talk('Story mode','Try again','Resume at the diner with your choices intact.',[['Retry',play]])}
 if(!g.legacy){if(g.free){g.free.injuries=[];g.free.fatigue=0;g.hunger=0;g.thirst=0}let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.hp=3;g.p=[8,-6];spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
 g.dead=true;save();talk('Survival · Final loss','The line goes quiet',g.free?'You survived into day '+dayNumber()+'. The diner falls silent.':'There is nobody left to carry the message.',[['Return to title',menu]])}
+// Dense immutable streamed cells use a spatial index. Small cells retain
+// the cheaper original linear check. Strict-edge semantics do not change.
+function tileBlocked(tile,x,z){
+ if(tile.blocks.length<20)return tile.blocks.some(([a,b,r,s])=>Math.abs(a-x)<r&&Math.abs(b-z)<s)
+ if(!tile.blockIndex)tile.blockIndex=ABSENTLib.makeBlockIndex(tile.blocks)
+ return ABSENTLib.indexedBlocked(tile.blockIndex,x,z)
+}
 function clear(x,z){if(x< -17&&x> -27&&firSolid(x,z))return false
 if(Math.max(Math.abs(x),Math.abs(z))>2500)return false
  let tile=cells.get(Math.round(x/64)+','+Math.round(z/64))
- if(tile&&tile.blocks.some(([a,b,r,s])=>Math.abs(a-x)<r&&Math.abs(b-z)<s))return false
+ if(tile&&tileBlocked(tile,x,z))return false
 if((x>20.98&&x<24.04&&z> -11.96&&z< -2.9)||(x>15.73&&x<20.3&&z>5.26&&z<6.99)||(Math.abs(x-26)<1&&Math.abs(z-5.87)<.75))return false
 if(Math.abs(x+1.55)<1.17&&Math.abs(z+12)<2.2||Math.abs(x-1.65)<1.17&&Math.abs(z-12)<2.2)return false
 for(let [a,b] of sites){let dx=Math.abs(x-a),dz=z-b;if(dx<3.35&&dz>-3.35&&dz<3.35&&(dx>2.42||dx>1.26&&dz>-.36&&dz<2.46||dz<-1.35||dz>2.46&&dx>.94))return false}return true}
@@ -2427,7 +2435,31 @@ function detour(a,b){
   }
  }
  while(best.prev&&!sight(a,best.p))best=best.prev
+ // Preserve the fast local pursuit and only run a bounded grid search
+ // if it could not find a visible step toward the remembered observation.
+ if(dist(best.p,a)<.12){
+  const alternate=boxedDetour(a,b)
+  if(alternate)return alternate
+ }
  return best.p.slice()
+}
+function boxedDetour(a,b){
+ if(dist(a,b)>10)return null
+ const radius=24,size=radius*2+1,origin=[a[0]-radius*.5,a[1]-radius*.5]
+ const end=[Math.round((b[0]-origin[0])*2),Math.round((b[1]-origin[1])*2)]
+ if(end.some(v=>v<0||v>=size))return null
+ const grid=Array.from({length:size},(_,z)=>Array.from({length:size},(_,x)=>clear(origin[0]+x*.5,origin[1]+z*.5)?0:1))
+ grid[radius][radius]=0
+ if(grid[end[1]][end[0]])return null
+ const path=ABSENTLib.gridPath(grid,[radius,radius],end)
+ if(!path||path.length<2)return null
+ let next=null
+ for(const {x,y} of path.slice(1)){
+  const candidate=[origin[0]+x*.5,origin[1]+y*.5]
+  if(!sight(a,candidate))break
+  next=candidate
+ }
+ return next
 }
 // Slide, pursuit and charge all use the distance actually covered. The
 // planted foot travels 64 cm relative to the hips during ground contact.
@@ -4533,7 +4565,7 @@ function residentMorning(){
  if(!l||l.arrives||l.day===dayNumber())return
  l.day=dayNumber();const meal=breakfastFood();l.food=!!meal;l.water=s.water>0;delete l.done;if(l.water)s.water--
  if(!l.food||!l.water){
-  l.missed=(l.missed||0)+1
+  l.missed=ABSENTLib.residentBreakfast(l.missed,false)
   fieldLog('Len missed part of breakfast and rested instead of working.')
   if(l.missed===3)fieldLog('Len warned that he will leave if another breakfast is incomplete.')
   if(l.missed>=4){
@@ -4544,7 +4576,7 @@ function residentMorning(){
   }
   return
  }
- l.missed=0
+ l.missed=ABSENTLib.residentBreakfast(l.missed,true)
  fieldLog('Len ate '+meal+' and drank clean water from the locker.')
  if(!l.work||!r)return
  if(!r.crop){
