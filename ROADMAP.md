@@ -448,3 +448,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.43 base storage foundation
 - Finite reusable containers with explicit per-container capacity, native ownership and saved contents, recoverable when empty.
 - Actual KDBush point-index acceleration preserves original layer, sight and strict distance rules.
+
+### 0.44 community comfort and household survival
+- Optional waste management, stock-accounted powered cooking/water preparation, practical wet-weather footwear and original safehouse rest.
+- Real source-derived comfort models; local static-index parity/CPU benchmark uses actual generated blocks without replacing existing collision.

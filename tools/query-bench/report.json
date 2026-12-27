@@ -1,0 +1,99 @@
+{
+  "runtime": "v24.24.0",
+  "countyCells": [
+    {
+      "i": 0,
+      "j": 0,
+      "blocks": 0
+    },
+    {
+      "i": -8,
+      "j": 4,
+      "blocks": 85
+    },
+    {
+      "i": 12,
+      "j": -4,
+      "blocks": 59
+    },
+    {
+      "i": 4,
+      "j": 16,
+      "blocks": 54
+    },
+    {
+      "i": -24,
+      "j": -12,
+      "blocks": 97
+    },
+    {
+      "i": 24,
+      "j": 12,
+      "blocks": 61
+    },
+    {
+      "i": 32,
+      "j": -28,
+      "blocks": 56
+    },
+    {
+      "i": -32,
+      "j": 28,
+      "blocks": 78
+    },
+    {
+      "i": -4,
+      "j": -32,
+      "blocks": 89
+    },
+    {
+      "i": -3,
+      "j": 5,
+      "blocks": 68
+    },
+    {
+      "i": 0,
+      "j": 9,
+      "blocks": 33
+    },
+    {
+      "i": 1,
+      "j": 1,
+      "blocks": 40
+    },
+    {
+      "i": -8,
+      "j": 9,
+      "blocks": 55
+    }
+  ],
+  "staticChecks": 5690,
+  "pileChecks": 120,
+  "timings": [
+    {
+      "name": "actual county static linear",
+      "meanBatchMs": 2.93295,
+      "samples": 35,
+      "meanBatchesPerSecond": 353.2
+    },
+    {
+      "name": "actual county static Flatbush",
+      "meanBatchMs": 0.8417,
+      "samples": 119,
+      "meanBatchesPerSecond": 1334.73
+    },
+    {
+      "name": "1800 saved pile fixture linear",
+      "meanBatchMs": 7.88072,
+      "samples": 14,
+      "meanBatchesPerSecond": 127.71
+    },
+    {
+      "name": "1800 saved pile fixture KDBush",
+      "meanBatchMs": 0.02131,
+      "samples": 4693,
+      "meanBatchesPerSecond": 52414.45
+    }
+  ],
+  "limitations": "Local Node CPU query batches only, not phone FPS or device benchmark. Actual original generated blocks paired with deterministic tests; pile points are controlled hypothetical heavy-save fixture. Existing runtime RBush collision unchanged; Flatbush is developer-only."
+}

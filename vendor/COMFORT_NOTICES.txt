@@ -1,0 +1,9 @@
+Eight individually authored original Poly Haven CC0 comfort and maintenance models, https://polyhaven.com/license. Exact source file metadata and creator credits in tools/comfort/source-metadata.json. Native low-poly derived geometry and actual diffuse samples.
+metal_trash_can by GurJas Studios — https://polyhaven.com/a/metal_trash_can
+trashbag by Benny Weimer — https://polyhaven.com/a/trashbag
+rubber_boots by L — https://polyhaven.com/a/rubber_boots
+alarm_clock_01 by Yann Kervran, James Ray Cock — https://polyhaven.com/a/alarm_clock_01
+old_bed_frame by Luca B — https://polyhaven.com/a/old_bed_frame
+electric_stove by Kuutti Siitonen — https://polyhaven.com/a/electric_stove
+pot_enamel_01 by Kuutti Siitonen — https://polyhaven.com/a/pot_enamel_01
+vintage_electric_kettle by SV Garip — https://polyhaven.com/a/vintage_electric_kettle

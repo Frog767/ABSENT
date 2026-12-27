@@ -17,6 +17,7 @@ vm.runInContext(fs.readFileSync('vendor/garden-props-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/hdri-samples-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/storage-models-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/pile-index-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/comfort-props-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/annex-geometry-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/annex-nav-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/community-ai-v1.js','utf8'),ctx)
@@ -2782,3 +2783,34 @@ run(`{
  menu()
 }`)
 console.log('Storage Roots: 120 exact KDBush point-query comparisons, finite containers, capacity, gear, saved empty persistence and pack-up ownership passed')
+
+run(`{
+ const press=prefix=>{const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(prefix));if(!row||!actions[row[1]])throw Error('missing active '+prefix);actions[row[1]]()}
+ create(true);start(true);g.foes=[];g.p=sites[0].slice(0,2);const b=g.free
+ g.scrap=6;b.store.food=2;b.store.water=2;b.rations={enabled:true};b.security={condition:3};hygieneMenu();press('Fit refuse station')
+ if(!b.hygiene?.bin||g.scrap!==5||b.hygiene.refuse)throw Error('bin installation')
+ shareBreakfast();if(b.hygiene.refuse!==1||b.store.food!==1||b.store.water!==1)throw Error('real breakfast refuse')
+ b.kit.items.cleanupGloves={type:'gloves',place:'pack',left:2};recalcKit();hygieneMenu();const t=b.minutes;press('Clear refuse')
+ if(b.hygiene.refuse||b.hygiene.cleanedDay!==dayNumber()||b.kit.items.cleanupGloves.left!==1||b.minutes!==t+5)throw Error('clear refuse transaction')
+ const expected=Math.max(0,1+(rainfall(b.minutes)>.70?1:0)-1);securityNight();if(b.security.condition!==3-expected)throw Error('clean bin pressure')
+ // Original watch logic still works when optional state absent.
+ delete b.hygiene;delete b.security.lastNight;b.security.condition=3;securityNight();if(b.security.condition!==3-(1+(rainfall(b.minutes)>.70?1:0)))throw Error('original pressure')
+ // Power kitchen: real fuel timer, finite materials and raw water, two cooked portions.
+ b.mech={installed:true,until:b.minutes+120};g.parts=3;g.food=2;g.water=2;b.kit.items.rawTest={type:'raw',place:'pack',left:0};b.kit.items.cropTest={type:'produce',crop:'lettuce',place:'pack',left:0,until:b.minutes+500};recalcKit()
+ poweredKitchen();press('Fit electric kitchen station')
+ if(!b.cookPower||g.scrap!==4||g.parts!==2||powerLeft()!==100)throw Error('kitchen setup transaction')
+ press('Heat sealed water portion');if(b.kit.items.rawTest||g.water!==3||powerLeft()!==90)throw Error('powered water transaction')
+ press('Cook hot pot');const stew=kitIds('pack').filter(id=>b.kit.items[id].type==='stew')
+ if(stew.length!==2||b.kit.items.cropTest||g.food!==1||g.water!==2||powerLeft()!==75||stew.some(id=>b.kit.items[id].until!==b.minutes+480))throw Error('hot pot ownership/time')
+ kitMove(stew[0],freshShelf);const shared=breakfastFood();if(!shared||b.kit.items[stew[0]]||!b.kit.items[stew[1]])throw Error('share hot pot')
+ // Actual finite wet-weather boots and optional fatigue benefit.
+ g.p=crate(here(districts[8]));g.foes=[];springMenu(here());press('Take rubber boots')
+ const boot=b.kit.items.springRubberBoots;if(!boot||boot.left!==2||!b.rubberBootsFound||ui.innerHTML.includes('Take rubber boots'))throw Error('finite footwear')
+ fitItem('springRubberBoots','Feet');if(worn('Feet')!==boot)throw Error('footwear slot')
+ let wet=-1;for(let m=b.minutes+20;m<b.minutes+2880;m++){if(rainfall(m)>.6){wet=m;break}}if(wet<0)throw Error('wet weather fixture');{const end=wet;b.minutes=end-10;b.fatigue=0;g.p=[500,500];fieldSlice(10,1,false,end,false);const improved=b.fatigue;if(!(improved<fatigueAfter(0,10,1,false)))throw Error('wet boots fatigue')}
+ // Original safehouse alarm still reachable, clock adds a physical seam.
+ const h=firHomes[0];g.p=[-22,h.z];g.foes=[];b.safehouse=h.id;houseMenu(h);press('Bedside clock');if(mode!=='alarm')throw Error('clock interaction')
+ save();menu();actions[0]();if(!g.free.cookPower||!g.free.rubberBootsFound||g.free.kit.items.springRubberBoots.type!=='rubberBoots')throw Error('comfort reload')
+ menu()
+}`)
+console.log('Home Fires: optional hygiene, original night pressure, finite powered meals/water, shared ownership, footwear and bedside alarm passed')

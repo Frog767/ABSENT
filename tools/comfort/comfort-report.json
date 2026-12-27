@@ -1,0 +1,178 @@
+{
+  "metal_trash_can": {
+    "sourceMD5": "c322802832a61ad7b17711dfbbc52e6b",
+    "trianglesBefore": 13960,
+    "trianglesAfter": 974,
+    "vertices": 857,
+    "maxRelativeError": 0.03980303928256035,
+    "bounds": [
+      [
+        -0.4972,
+        0.4995
+      ],
+      [
+        -0.154,
+        0.1537
+      ],
+      [
+        0,
+        0.5097
+      ]
+    ],
+    "colors": 177
+  },
+  "trashbag": {
+    "sourceMD5": "c29158e170beeeb6bb518fe8d4407fe5",
+    "trianglesBefore": 4482,
+    "trianglesAfter": 500,
+    "vertices": 318,
+    "maxRelativeError": 0.01945611648261547,
+    "bounds": [
+      [
+        -0.4592,
+        0.4515
+      ],
+      [
+        -0.4025,
+        0.4025
+      ],
+      [
+        0,
+        0.9943
+      ]
+    ],
+    "colors": 52
+  },
+  "rubber_boots": {
+    "sourceMD5": "c88bb060db54940d4d83b62ff940773f",
+    "trianglesBefore": 56128,
+    "trianglesAfter": 496,
+    "vertices": 401,
+    "maxRelativeError": 0.03097056970000267,
+    "bounds": [
+      [
+        -0.4968,
+        0.4978
+      ],
+      [
+        -0.148,
+        0.1473
+      ],
+      [
+        0.0005,
+        0.4145
+      ]
+    ],
+    "colors": 46
+  },
+  "alarm_clock_01": {
+    "sourceMD5": "8b21feb17dbc39d8dda7a9cf2b12deea",
+    "trianglesBefore": 8985,
+    "trianglesAfter": 542,
+    "vertices": 556,
+    "maxRelativeError": 0.038048021495342255,
+    "bounds": [
+      [
+        -0.378,
+        0.378
+      ],
+      [
+        -0.1853,
+        0.1907
+      ],
+      [
+        0.0097,
+        0.9883
+      ]
+    ],
+    "colors": 92
+  },
+  "old_bed_frame": {
+    "sourceMD5": "c89bd90f816adc4a0ef7af72d868be51",
+    "trianglesBefore": 49990,
+    "trianglesAfter": 895,
+    "vertices": 842,
+    "maxRelativeError": 0.003648140234872699,
+    "bounds": [
+      [
+        -0.226,
+        0.226
+      ],
+      [
+        -0.498,
+        0.5
+      ],
+      [
+        0,
+        0.5986
+      ]
+    ],
+    "colors": 109
+  },
+  "electric_stove": {
+    "sourceMD5": "1ec96abe416e022f792ace742d33947a",
+    "trianglesBefore": 13914,
+    "trianglesAfter": 1243,
+    "vertices": 1404,
+    "maxRelativeError": 0.03939530625939369,
+    "bounds": [
+      [
+        -0.2911,
+        0.2911
+      ],
+      [
+        -0.3771,
+        0.3771
+      ],
+      [
+        0,
+        0.9989
+      ]
+    ],
+    "colors": 143
+  },
+  "pot_enamel_01": {
+    "sourceMD5": "84ddd8d2e210d11788dbcb1670b0e530",
+    "trianglesBefore": 11416,
+    "trianglesAfter": 500,
+    "vertices": 349,
+    "maxRelativeError": 0.024301650002598763,
+    "bounds": [
+      [
+        -0.4971,
+        0.4971
+      ],
+      [
+        -0.3426,
+        0.3426
+      ],
+      [
+        0,
+        0.6742
+      ]
+    ],
+    "colors": 70
+  },
+  "vintage_electric_kettle": {
+    "sourceMD5": "2b916b831d913ba1785a8b08ab2f0f61",
+    "trianglesBefore": 14838,
+    "trianglesAfter": 525,
+    "vertices": 444,
+    "maxRelativeError": 0.03842785954475403,
+    "bounds": [
+      [
+        -0.4996,
+        0.4974
+      ],
+      [
+        -0.3834,
+        0.3861
+      ],
+      [
+        0,
+        0.9448
+      ]
+    ],
+    "colors": 113
+  }
+}

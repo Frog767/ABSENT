@@ -1242,7 +1242,7 @@ function linesFor(t,s){
 }
 let paintAfter=0
 let packSorter=null
-function show(m,html,buttons=[],after=''){if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.43 · STORAGE ROOTS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.44 · HOME FIRES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1961,7 +1961,7 @@ function costume(k,hero,sick,variant,far){
   }
  }
  if(hero){
-  if(worn('Feet'))for(const leg of [3,6])patch(leg+1,0,0,-.31,.165,.185,.21,0x5a3a27)
+  if(worn('Feet'))for(const leg of [3,6])patch(leg+1,0,0,-.31,.165,.185,.21,worn('Feet').type==='rubberBoots'?0x263b35:0x5a3a27)
   if(!g?.free||worn('Back')){
   // Canvas pack, roll, webbing, straps, carabiners, seams and stitched county cross.
   loft(1,0,[[-.111,0,0,.21],[-.09,.17,.095,.215],[.165,.193,.112,.216],[.272,.156,.095,.217],[.29,0,0,.206]],0x465047)
@@ -2142,6 +2142,25 @@ function countyLight(palette,minutes,shower,night){
  if(shower){mist=lightBlend(mist,ABSENTLightSamples.storm,.32*shower);sky=lightBlend(sky,ABSENTLightSamples.storm,.30*shower)}
  return {mist,sky}
 }
+let comfortRequest=null,comfortRetryAt=0
+function ensureComfort(){
+ if(typeof ABSENTComfort!=='undefined')return true
+ if(!comfortRequest&&typeof document.createElement==='function'&&clock>=comfortRetryAt){
+  const script=document.createElement('script');script.src='vendor/comfort-props-v1.js';comfortRequest=script
+  script.onload=()=>{comfortRequest=null};script.onerror=()=>{comfortRequest=null;comfortRetryAt=clock+5;script.remove()};document.head.appendChild(script)
+ }
+ return false
+}
+function comfortProp(name,x,z,y,size,angle=0){
+ if(!ensureComfort()){box(x,z,y,size*.48,size*.43,size*.34,0x585b55);return}
+ const d=ABSENTComfort[name],pts=ABSENTLib.modelVertices(d.v,x,z,y,size,angle)
+ for(const [i,j,k,c] of d.f)tri(pts[i],pts[j],pts[k],c,.88)
+}
+function comfortBed(x,z,y,dir){
+ const m=ABSENTComfort.old_bed_frame
+ const pts=m.v.map(([a,b,h])=>[x+a*(1.27/.452)*dir,z+b*(2.26/.998)*dir,y+h*(.98/.5986)])
+ for(const [i,j,k,c] of m.f)tri(pts[i],pts[j],pts[k],c,.88)
+}
 let storageRequest=null,storageRetryAt=0
 function ensureStorageModels(){
  if(typeof ABSENTStorageModels!=='undefined')return true
@@ -2280,7 +2299,7 @@ function person([x,z],k,m,walker=false,angle=0,hero=false,stun=0,foe=null,localS
  let distTo=dist([x,z],g.p)
  if(!hero&&(distTo>24||!visible(x,z,2.5)))return
  if(hero&&worn('Torso'))k=0x587674
- const outfit=hero&&g.free?[worn('Back')?.type,!!worn('Head'),!!worn('Feet')].join(':'):''
+ const outfit=hero&&g.free?[worn('Back')?.type,!!worn('Head'),worn('Feet')?.type].join(':'):''
  const far=distTo>8,id=foe?.id||0,key=[k,hero,walker,id,far,outfit].join('/')
  if(!bodies.has(key))bodies.set(key,costume(k,hero,walker,id,far))
  const {points,indices,verts}=bodies.get(key),bones=poseRig(hero,foe,m,x,angle,localStride,animation)
@@ -3534,6 +3553,7 @@ function actors(){
  }
  let t=g.t*.67,phase=Math.sin(t)
  if(g.free&&dist(g.p,[-8,-8])<24)dinerProps()
+ if(g.free&&!g.free.cellarSession&&here().site===8&&!g.free.rubberBootsFound){const a=crate(here());if(dist(g.p,a)<15)comfortProp('rubber_boots',a[0]-.58,a[1]-.15,.12,.36,.7)}
  if(g.free&&!g.free.cellarSession&&here().site===1&&!g.free.gardenKitFound){const a=crate(here());if(dist(g.p,a)<15){gardenProp('garden_gloves_01',a[0]-.35,a[1]+.15,.805,.28,.2);gardenProp('watering_can_metal_01',a[0]+.55,a[1]+.18,.12,.58,.5)}}
  if(g.free&&!g.free.cellarSession&&dist(g.p,serviceCover)<20&&visible(...serviceCover,1))mechanicProp('water_manhole_cover',...serviceCover,.144,.68,.2)
  if(g.free)for(let i=0;i<4;i++){
@@ -3629,10 +3649,12 @@ const patterns={
  club:['Chair leg','Weapon',1,5,.36,'Makeshift club. Costs 10 stamina.'],
  coat:['Oilskin coat','Torso',1,3,0,'Keeps out rain and absorbs one hit per intact layer.'],
  hat:['Wool cap','Head',1,0,0,'Keeps you warm at night.'],
+ rubberBoots:['Rubber work boots','Feet',1,2,0,'A finite waterproof footwear variant. Intact boots ease fatigue during rain while travelling outdoors.'],
  boots:['Work boots','Feet',1,2,0,'Protects your legs while sneaking.'],
  pear:['Ripe pear','Food',1,0,480,'Restores 24 hunger and 24 thirst.'],
  roll:['Bread roll','Food',1,0,960,'Restores 42 hunger.'],
  fishRaw:['Fresh fish','Food',1,0,240,'Cook before eating at Red Pine. Spoils after four hours.'],
+ stew:['Hot pot meal','Food',1,0,480,'A cooked meal from the optional powered kitchen. Restores 42 hunger. Share it at breakfast or eat it fresh.'],
  fishCooked:['Cooked fish','Food',1,0,480,'One cooked meal. Restores 42 hunger. Can be shared at breakfast.'],
  wash:['Disinfectant','Care',1,3,0,'Clean a recent wound before fever starts.'],
  tabs:['Painkillers','Care',1,3,0,'Suppress wound penalties for 90 minutes.'],
@@ -3862,6 +3884,7 @@ function groundModels(){
   if(k.piles[id].kind){storageProp(k.piles[id].kind,x,z,.13,.62);continue}
   if(kitIds(id).some(kid=>k.items[kid].type==='fuel')){mechanicProp('metal_jerrycan',x,z,.205+height,.37,0);continue}
   if(kitIds(id).some(kid=>k.items[kid].type==='wateringCan')){gardenProp('watering_can_metal_01',x,z,.205+height,.47,0);continue}
+  if(kitIds(id).some(kid=>k.items[kid].type==='rubberBoots')){comfortProp('rubber_boots',x,z,.205+height,.34,0);continue}
   box(x,z,.205+height,.46,.33,.2,0x955931)
   for(let side of [-1,1])box(x+side*.137,z,.206+height,.046,.35,.216,0xc49b62)
   box(x,z,.405+height,.19,.055,.055,0x453d34)
@@ -4095,7 +4118,8 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false){
   if(i>=0)b.hold={site:i,present:visiting(i)}
  }
  b.minutes=end;kitTime(minutes)
- b.fatigue=fatigueAfter(b.fatigue,minutes,effort,resting)
+ const boots=worn('Feet'),weatherEffort=!resting&&!b.cellarSession&&!firInside(g.p)&&nearby()<0&&boots?.type==='rubberBoots'&&boots.left>0&&rainfall(b.minutes)>.6?effort*.84:effort
+ b.fatigue=fatigueAfter(b.fatigue,minutes,weatherEffort,resting)
  if(b.len?.arrives&&b.minutes>=b.len.arrives){
   delete b.len.arrives
   fieldLog('Len reached Red Pine and took the spare bed.')
@@ -4368,7 +4392,7 @@ function houseMenu(h){
    }]])
  }])
  if(h.id===1)buttons.push(['Inspect cellar hatch',!underPressure()&&shelterQuiet()?()=>enterCellar(h):null])
- buttons.push(['Open pack',fieldPack],['Journal',fieldNotes])
+ buttons.push(['Open pack',fieldPack],['Journal',fieldNotes]);if(home)buttons.push(['Bedside clock · '+time(),risk?null:()=>alarm(h)])
  show('pack','<small>'+(home?'Safehouse':'Fir Street')+' · '+time()+'</small><h2>'+h.name+'</h2>'+firPlan(h)+'<p>Door '+state('door')+' · Window '+state('window')+'</p><p>Search furniture to store supplies. You can shift the table and dresser. Moving them makes noise.</p>',buttons)
 }
 function firTransfer(h,i,from,to,k,back){
@@ -4666,8 +4690,9 @@ function firModel(h,s,cut){
   B(3.12,1.01,.94,1.35,.44,.12,0xc29a61)
   B(3.12,1.01,1.06,1.3,.16,.016,0x65452e)
   for(let a of [-1,1])B(3.12+a*.42,1.01,1.06,.055,.44,.022,0x65452e)
+  comfortProp('alarm_clock_01',3.12-22,h.z+1.01*h.dir,1.08,.16,h.dir===1?0:Math.PI)
  }
- B(3.12,.15,.16,1.27,2.26,.46,wood)
+ if(ensureComfort())comfortBed(3.12-22,h.z+.15*h.dir,.16,h.dir);else B(3.12,.15,.16,1.27,2.26,.46,wood)
  B(3.12,.15,.62,1.3,2.3,.21,0xd7c8a4)
  B(3.12,.53,.83,1.32,1.56,.11,h.id?0x597285:0x963d32)
  B(3.12,-.65,.83,.94,.47,.15,0xe7dabb)
@@ -4699,7 +4724,7 @@ function drawFir(){
   const near=(x,z)=>Math.abs(x+22)<4.6&&Math.abs(z-h.z)<4.15
   let cut=near(...g.p)
   for(let d=.5;!cut&&d<(offset?offset*ca:6);d+=.5)cut=near(cx+si*d,cz+co*d)
-  const key=[cut,s.door,s.window,s.doorBroken,s.shattered,s.doorBoard,s.windowBoard,s.doorBrace,s.windowBrace,s.moved?.[2],s.moved?.[4],claimed(h),s.revision].join('/')
+  const key=[cut,s.door,s.window,s.doorBroken,s.shattered,s.doorBoard,s.windowBoard,s.doorBrace,s.windowBrace,s.moved?.[2],s.moved?.[4],claimed(h),s.revision,ensureComfort()].join('/')
   if(h.key!==key||h.source!==s){
    h.source=s
    if(h.model)gl.deleteBuffer(h.model.b)
@@ -4990,7 +5015,10 @@ function springMenu(o){
   b.spring.taken++
   k.items['raw'+ ++k.serial]={type:'raw',place:'pack',left:0}
   recalcKit();fieldLog('Collected untreated water at Coldwater.');save();springMenu(o)
- }:null],['Leave',play]])
+ }:null],['Leave',play],...(!g.free.rubberBootsFound?[['Take rubber boots · 8 min',safe?()=>{
+  if(!atSpring()||!shelterQuiet()||g.free.rubberBootsFound)return springMenu(o)
+  const b=g.free;advanceField(8);b.rubberBootsFound=true;b.kit.items.springRubberBoots={type:'rubberBoots',place:'pack',left:2};recalcKit();fieldLog('Found a finite pair of rubber work boots at Coldwater.');save();springMenu(o)
+ }:null]]:[])])
 }
 // A renewable fishing source independent of finite crates and spring bottles.
 // Tackle is an abstract game item; this does not give real-world technique.
@@ -5062,14 +5090,14 @@ function sharedFresh(at=g.free.minutes){
 }
 function freshMeals(at=g.free.minutes){
  const ids=sharedFresh(at),k=g.free.kit
- return ids.filter(id=>['roll','fishCooked'].includes(k.items[id].type)).length+Math.floor(ids.filter(id=>k.items[id].type==='pear').length/2)
+ return ids.filter(id=>['roll','fishCooked','stew'].includes(k.items[id].type)).length+Math.floor(ids.filter(id=>k.items[id].type==='pear').length/2)
 }
 function nextBreakfast(){
  const b=g.free
  return (Math.floor((b.minutes-480)/1440)+1)*1440+480
 }
 function breakfastFood(){
- const b=g.free,k=b.kit,ids=sharedFresh(),roll=ids.find(id=>['roll','fishCooked'].includes(k.items[id].type)),pears=ids.filter(id=>k.items[id].type==='pear').slice(0,2)
+ const b=g.free,k=b.kit,ids=sharedFresh(),roll=ids.find(id=>['roll','fishCooked','stew'].includes(k.items[id].type)),pears=ids.filter(id=>k.items[id].type==='pear').slice(0,2)
  const meal=roll&&(pears.length<2||k.items[roll].until<=k.items[pears[0]].until)?[roll]:pears.length===2?pears:[]
  if(meal.length){
   for(const id of meal)delete k.items[id]
@@ -5090,14 +5118,14 @@ function freshShelfMenu(){
    freshShelfMenu()
   }:null])
  }
- for(const id of kitIds('pack').filter(id=>['pear','roll','fishCooked'].includes(k.items[id].type)&&!expired(k.items[id]))){
+ for(const id of kitIds('pack').filter(id=>['pear','roll','fishCooked','stew'].includes(k.items[id].type)&&!expired(k.items[id]))){
   const o=k.items[id]
   rows.push(['Share '+patterns[o.type][0].toLowerCase()+' · '+kitHint(o),safe()?()=>{
    if(still(id,'pack')&&!expired(o))kitMove(id,freshShelf)
    freshShelfMenu()
   }:null])
  }
- show('locker','<small>Red Pine · Shared food</small><h2>Fresh shelf</h2><p>Share two fresh pears, one bread roll or a cooked fish for a resident breakfast. They use fresh food before tins, oldest available meal first. The food keeps its original expiry. A lone pear is not a meal. Water is still needed.</p><p>Fresh meals now · '+freshMeals()+'<br>Still fresh at next 08:00 · '+freshMeals(nextBreakfast())+'</p>',rows)
+ show('locker','<small>Red Pine · Shared food</small><h2>Fresh shelf</h2><p>Share two fresh pears, one bread roll, a cooked fish or a hot pot meal for a resident breakfast. They use fresh food before tins, oldest available meal first. The food keeps its original expiry. A lone pear is not a meal. Water is still needed.</p><p>Fresh meals now · '+freshMeals()+'<br>Still fresh at next 08:00 · '+freshMeals(nextBreakfast())+'</p>',rows)
 }
 function locker(){
  const s=g.free.store,buttons=[]
@@ -5145,6 +5173,7 @@ function shareBreakfast(){
  r.day=dayNumber()
  const meal=breakfastFood()
  r.food=!!meal;r.water=s.water>0
+ if(r.food)refuseAfterMeal(b)
  if(r.water)s.water--
  r.missed=r.food&&r.water?0:(r.missed||0)+1
  fieldLog(r.food&&r.water?'June ate '+meal+' and drank clean water from the locker.':'Red Pine breakfast was short of '+(!r.food&&!r.water?'food and water':!r.food?'food':'water')+'.')
@@ -5464,7 +5493,7 @@ function securityNight(){
  const b=g.free,sec=b.security,day=dayNumber()
  if(!sec||sec.lastNight===day)return
  sec.lastNight=day
- const loss=Math.max(0,1+(rainfall(b.minutes)>.70?1:0)-(guardReady(b)?1:0))
+ const loss=Math.max(0,1+(rainfall(b.minutes)>.70?1:0)-(guardReady(b)?1:0)-tidyBonus(b,day))
  sec.condition=Math.max(0,sec.condition-loss)
  sec.report=loss?'Night pressure wore the perimeter down to '+sec.condition+'/3.':'The watch held. No perimeter wear tonight.'
  fieldLog(sec.report)
@@ -5514,6 +5543,44 @@ function dutyConversation(){
   show('rounds','<small>Red Pine · Len</small><h2>Assignment agreed</h2><p>'+escapedLine(script.ContinueMaximally())+'</p>',[['Back to community',communityMenu]])
  }:null]),['Back',communityMenu]])
 }
+// Optional sanitation and powered kitchen projects share existing resources.
+function hygieneStatus(b=g.free){return b.hygiene?.bin?'Refuse '+(b.hygiene.refuse||0)+'/3':'Unbuilt'}
+function refuseAfterMeal(b){if(b.hygiene?.bin)b.hygiene.refuse=Math.min(3,(b.hygiene.refuse||0)+1)}
+function tidyBonus(b,day){return b.hygiene?.bin&&!b.hygiene.refuse&&b.hygiene.cleanedDay===day?1:0}
+function hygieneMenu(){
+ const b=g.free,h=b.hygiene||{},gloves=gardenGloves(),safe=mechAccess(),rows=[['Back to diner',diner]]
+ if(!h.bin)rows.push(['Fit refuse station · 1 scrap · 10 min',safe&&g.scrap?()=>{
+  if(!mechAccess()||g.scrap<1||b.hygiene?.bin)return hygieneMenu()
+  g.scrap--;advanceField(10);b.hygiene={bin:true,refuse:0};fieldLog('Set up a covered refuse station for shared meals.');save();hygieneMenu()
+ }:null])
+ else rows.push(['Clear refuse · '+(gloves?5:15)+' min',safe&&h.refuse?()=>{
+  if(!mechAccess()||!b.hygiene?.refuse)return hygieneMenu()
+  const work=gardenGloves();if(work)work.left--;advanceField(work?5:15)
+  b.hygiene.refuse=0;b.hygiene.cleanedDay=dayNumber();fieldLog('Cleared the shared refuse station.');save();hygieneMenu()
+ }:null])
+ show('gear','<small>Red Pine · Community upkeep</small><h2>Refuse station</h2><p>'+hygieneStatus(b)+'</p><p>Shared meals leave refuse in an installed station. Clear it to ease one point of perimeter wear that night, when a watch post exists. Without the project, all earlier rules stay unchanged.</p>',rows)
+}
+function cookedTin(){return kitIds('pack').filter(id=>{const o=g.free.kit.items[id];return o.type==='produce'&&o.until>g.free.minutes+15})}
+function poweredKitchen(){
+ const b=g.free,safe=mechAccess()&&!!b.mech?.installed,left=powerLeft(b),rows=[['Back to diner',diner]]
+ if(!b.cookPower)rows.push(['Fit electric kitchen station · 1 scrap + 1 fuse · 20 min',safe&&g.scrap&&g.parts?()=>{
+  if(!mechAccess()||!b.mech?.installed||b.cookPower||g.scrap<1||g.parts<1)return poweredKitchen()
+  g.scrap--;g.parts--;advanceField(20);b.cookPower=true;fieldLog('Fitted the optional powered kitchen station.');save();poweredKitchen()
+ }:null])
+ else{
+  rows.push(['Heat sealed water portion · 10 min',safe&&powerAvailable(10)&&rawBottles().length?()=>{
+   const id=rawBottles()[0];if(!mechAccess()||!b.cookPower||!powerAvailable(10)||!id)return poweredKitchen()
+   delete b.kit.items[id];recalcKit();advanceField(10);g.water++;fieldLog('The powered kettle prepared one game water portion.');save();poweredKitchen()
+  }:null])
+  rows.push(['Cook hot pot · 1 tin + 1 fresh crop + 1 water · 15 min',safe&&powerAvailable(15)&&g.food&&g.water&&cookedTin().length?()=>{
+   const id=cookedTin()[0];if(!mechAccess()||!b.cookPower||!powerAvailable(15)||!g.food||!g.water||!id)return poweredKitchen()
+   delete b.kit.items[id];g.food--;g.water--;recalcKit();advanceField(15)
+   for(let i=0;i<2;i++)b.kit.items['stew'+ ++b.kit.serial]={type:'stew',place:'pack',left:0,until:b.minutes+480}
+   recalcKit();fieldLog('Cooked two hot pot meals from carried ingredients.');save();poweredKitchen()
+  }:null])
+ }
+ show('gear','<small>Red Pine · Optional powered cooking</small><h2>Electric kitchen station</h2><p>Power: '+left+' min · '+(b.cookPower?'Fitted':'Not fitted')+'</p><p>Uses the existing finite generator run. The manual fish kitchen and rain filter remain available as before. Fictional game recipes, not real-world food or water guidance.</p>',rows)
+}
 function bulletinMenu(){
  const b=g.free,entry=ABSENTBulletin[(dayNumber()*7+(b.rounds?.[0]||0))%ABSENTBulletin.length],moon=moonField(dayNumber())
  show('rounds','<small>Red Pine · Day '+dayNumber()+'</small><h2>Community noticeboard</h2><p>Unverified message · '+safe(entry.alias)+'<br>'+safe(entry.text)+'</p><p>Moon illumination tonight · '+Math.round(moon.fraction*100)+'%. Old voices may be recordings, not proof of a safe route.</p>',[['Back to diner',diner]])
@@ -5532,7 +5599,7 @@ function diner(){
  }:null]]:[]),
  [canRest?'Sleep 8 h · +37 hunger / +50 thirst':safeRest?'Eat and drink before sleeping':'Too dangerous to sleep',canRest?()=>takeRest(480):null],['Open pack',fieldPack],
  ['Porch light · '+(b.porch==null?'Unwired':b.porch?porchOn(b)?'On':'Auto':'Off'),()=>porchMenu(b)],
- ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],['Shared table · '+rationStatus(b),rationPlan],['Water station · '+(b.filter&&!filterLeft(b)?'Clogged':rawBottles().length+' untreated'),waterStation],['Community · '+(b.len?.arrives?'Len en route':b.len?'2 residents':'1 resident'),communityMenu],['Workbench',()=>workbench(0)],['Workshop power · '+(powerLeft(b)?powerLeft(b)+' min':b.mech?.installed?'Off':'Not fitted'),mechMenu],['Perimeter · '+securityStatus(b),securityMenu],['Community noticeboard',bulletinMenu]])
+ ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],['Shared table · '+rationStatus(b),rationPlan],['Water station · '+(b.filter&&!filterLeft(b)?'Clogged':rawBottles().length+' untreated'),waterStation],['Community · '+(b.len?.arrives?'Len en route':b.len?'2 residents':'1 resident'),communityMenu],['Workbench',()=>workbench(0)],['Workshop power · '+(powerLeft(b)?powerLeft(b)+' min':b.mech?.installed?'Off':'Not fitted'),mechMenu],['Perimeter · '+securityStatus(b),securityMenu],['Community noticeboard',bulletinMenu],['Refuse station · '+hygieneStatus(b),hygieneMenu],['Powered kitchen · '+(b.cookPower?'Fitted':'Not fitted'),poweredKitchen]])
 }
 // Low-cost geometry on the existing lid. No additional draw calls or icons.
 function cacheDetails(x,z,a){
@@ -5599,6 +5666,15 @@ function counterItems(i,x,z){
 }
 function dinerProps(){
  const b=g.free
+ if(b.hygiene?.bin){
+  comfortProp('metal_trash_can',-5.03,-7.05,.12,.72,Math.PI/2)
+  for(let j=0;j<Math.min(3,b.hygiene.refuse||0);j++)comfortProp('trashbag',-4.98,-6.45+j*.27,.12,.27,.4+j)
+ }
+ if(b.cookPower){
+  comfortProp('electric_stove',-5.91,-9.24,.20,.90,Math.PI/2)
+  comfortProp('pot_enamel_01',-5.91,-9.24,1.10,.38,.4)
+  comfortProp('vintage_electric_kettle',-6.35,-9.94,1.25,.28,.5)
+ }
  if(b.mech?.installed){
   // Fixed decorative footprints against the existing west counter/wall.
   mechanicProp('portable_generator',-10.35,-4.02,.12,.78,Math.PI/2)

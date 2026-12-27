@@ -1,0 +1,1 @@
+{"name":"absent-query-bench","version":"1.0.0","type":"module","private":true,"dependencies":{"flatbush":"4.10.0","tinybench":"6.2.6"}}

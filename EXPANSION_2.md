@@ -6,8 +6,8 @@ The list contains 45 pinned software/typography sources and 55 distinct individu
 
 | # | Resource and source | Intended distinct use | Candidate version or licence | Status |
 |---:|---|---|---|---|
-| 1 | [tinybench](https://www.npmjs.com/package/tinybench/v/6.2.6) | Repeatable local geometry and spatial search benchmark. Replaces RBush, already used in original collision. | 6.2.6; MIT | Shortlisted |
-| 2 | [flatbush](https://www.npmjs.com/package/flatbush/v/4.10.0) | Static county landmark and obstacle search index. | 4.10.0; ISC | Shortlisted |
+| 1 | [tinybench](https://www.npmjs.com/package/tinybench/v/6.2.6) | Repeatable local geometry and spatial search benchmark. Replaces RBush, already used in original collision. | 6.2.6; MIT | 0.44: actual Tinybench CPU query benchmark on original county blocks and large save pile fixture |
+| 2 | [flatbush](https://www.npmjs.com/package/flatbush/v/4.10.0) | Static county landmark and obstacle search index. | 4.10.0; ISC | 0.44: actual developer Flatbush static block index, 5690 strict native collision parity checks |
 | 3 | [kdbush](https://www.npmjs.com/package/kdbush/v/4.1.0) | Transient nearby point search for persistent dropped bundles and storage, exact native distances and line of sight. | 4.1.0; ISC | 0.43: actual local KDBush pickup/render index and 120 exact comparison fixtures |
 | 4 | [pathfinding](https://www.npmjs.com/package/pathfinding/v/0.4.18) | Offline route regression oracle against native obstacle grid. | 0.4.18; MIT (legacy package licences field) | Shortlisted |
 | 5 | [simplify-js](https://www.npmjs.com/package/simplify-js/v/1.2.4) | Simplify authored county/annex route polylines with measured error. Replaces EasyStar, already used in native navigation. | 1.2.4; BSD-2-Clause | Shortlisted |
@@ -89,17 +89,17 @@ The list contains 45 pinned software/typography sources and 55 distinct individu
 | 81 | [Water Manhole Cover](https://polyhaven.com/a/water_manhole_cover) by Raunox | County water access landmark with safe exploratory interaction. | CC0, model | 0.40: actual road service cover, finite independent salvage and saved exhaustion |
 | 82 | [Watering Can Metal 01](https://polyhaven.com/a/watering_can_metal_01) by Charles Nderitu | Garden watering item with measured container use. | CC0, model | 0.42: actual finite Orchard can, two captured irrigation portions and ownership |
 | 83 | [Wooden Bucket 01](https://polyhaven.com/a/wooden_bucket_01) by James Ray Cock | Rain catch/storage prop. | CC0, model | 0.42: actual fitted irrigation-only bucket, bounded rain catch |
-| 84 | [Metal Trash Can](https://polyhaven.com/a/metal_trash_can) by GurJas Studios | Refuse container and finite scavenging interaction. | CC0, model | Shortlisted |
-| 85 | [Trashbag](https://polyhaven.com/a/trashbag) by Benny Weimer | Visible refuse marker tied to housekeeping. | CC0, model | Shortlisted |
+| 84 | [Metal Trash Can](https://polyhaven.com/a/metal_trash_can) by GurJas Studios | Refuse container and finite scavenging interaction. | CC0, model | 0.44: actual optional covered refuse station with meaningful nightly upkeep benefit |
+| 85 | [Trashbag](https://polyhaven.com/a/trashbag) by Benny Weimer | Visible refuse marker tied to housekeeping. | CC0, model | 0.44: actual visible capped refuse bags linked to shared meal and cleanup ledger |
 | 86 | [Plastic Crate 01](https://polyhaven.com/a/plastic_crate_01) by PierreB3D | Base storage type, not extra free supplies. | CC0, model | 0.43: actual finite reusable plastic crate, 12-load placed storage and saved ownership |
 | 87 | [Cardboard Box 01](https://polyhaven.com/a/cardboard_box_01) by Rahul Chaudhary | Abandoned house finite moving/storage carton. | CC0, model | 0.43: actual finite cardboard carton, 6-load placed storage and saved ownership |
-| 88 | [Alarm Clock 01](https://polyhaven.com/a/alarm_clock_01) by Yann Kervran, James Ray Cock | Bedside watch schedule and time display prop. | CC0, model | Shortlisted |
-| 89 | [Old Bed Frame](https://polyhaven.com/a/old_bed_frame) by Luca B | Sleep spot visual fitted to original collision. | CC0, model | Shortlisted |
-| 90 | [Electric Stove](https://polyhaven.com/a/electric_stove) by Kuutti Siitonen | House stove model linked to powered cooking later. | CC0, model | Shortlisted |
-| 91 | [Pot Enamel 01](https://polyhaven.com/a/pot_enamel_01) by Kuutti Siitonen | Realistic cookware model in kitchen. | CC0, model | Shortlisted |
-| 92 | [Vintage Electric Kettle](https://polyhaven.com/a/vintage_electric_kettle) by SV Garip | Water heating prop connected to safe resource accounting. | CC0, model | Shortlisted |
+| 88 | [Alarm Clock 01](https://polyhaven.com/a/alarm_clock_01) by Yann Kervran, James Ray Cock | Bedside watch schedule and time display prop. | CC0, model | 0.44: actual bedside clock and existing original alarm interaction |
+| 89 | [Old Bed Frame](https://polyhaven.com/a/old_bed_frame) by Luca B | Sleep spot visual fitted to original collision. | CC0, model | 0.44: actual fitted bed frame replaces native wood block while preserving collision/rest |
+| 90 | [Electric Stove](https://polyhaven.com/a/electric_stove) by Kuutti Siitonen | House stove model linked to powered cooking later. | CC0, model | 0.44: actual optional powered kitchen station with finite generator timer |
+| 91 | [Pot Enamel 01](https://polyhaven.com/a/pot_enamel_01) by Kuutti Siitonen | Realistic cookware model in kitchen. | CC0, model | 0.44: actual enamel pot for stock-accounted two-portion cooking |
+| 92 | [Vintage Electric Kettle](https://polyhaven.com/a/vintage_electric_kettle) by SV Garip | Water heating prop connected to safe resource accounting. | CC0, model | 0.44: actual powered kettle prepares one fictional water portion using time and source stock |
 | 93 | [Korean Fire Extinguisher 01](https://polyhaven.com/a/korean_fire_extinguisher_01) by UM JOORIN | Clinic emergency canister scenery. | CC0, model | Shortlisted |
-| 94 | [Rubber Boots](https://polyhaven.com/a/rubber_boots) by L | Stock-linked wet-weather footwear appearance. | CC0, model | Shortlisted |
+| 94 | [Rubber Boots](https://polyhaven.com/a/rubber_boots) by L | Stock-linked wet-weather footwear appearance. | CC0, model | 0.44: actual finite wet-weather boots, new original outfit colour and rain fatigue behavior |
 | 95 | [Garden Gloves 01](https://polyhaven.com/a/garden_gloves_01) by Satyaki Mandal | Stock-linked work gloves and garden injury prevention. | CC0, model | 0.42: actual finite work gloves with wear and faster portable crop harvest |
 | 96 | [Aarfontein Dawn](https://polyhaven.com/a/aarfontein_dawn) by Jarod Guest, Greg Zaal | Offline sampled dawn sky/fog palette. | CC0, hdri | 0.42: actual source RGBE dawn colour data blends into original sky and mist |
 | 97 | [Approaching Storm](https://polyhaven.com/a/approaching_storm) by Greg Zaal | Offline sampled storm lighting palette. | CC0, hdri | 0.42: actual source RGBE storm palette blends by existing rain level |
@@ -107,4 +107,4 @@ The list contains 45 pinned software/typography sources and 55 distinct individu
 | 99 | [Abandoned workshop](https://polyhaven.com/a/abandoned_workshop) by Sergej Majboroda | Offline sampled industrial interior lighting reference. | CC0, hdri | 0.42: actual source interior lighting tint on powered workshop vice/radio |
 | 100 | [Abandoned Greenhouse](https://polyhaven.com/a/abandoned_greenhouse) by Andreas Mischok | Offline sampled bright filtered daylight reference for greenhouse. | CC0, hdri | 0.42: actual source filtered daylight tint on growing tray and lettuce models |
 
-**0.43 release: 43/100 implemented.** 57 remain shortlisted. First three release-audit tools and seven workshop sources have working uses and licence evidence. No money spent.
+**0.44 release: 53/100 implemented.** 47 remain shortlisted. First three release-audit tools and seven workshop sources have working uses and licence evidence. No money spent.

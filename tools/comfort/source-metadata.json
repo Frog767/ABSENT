@@ -1,0 +1,205 @@
+{
+  "metal_trash_can": {
+    "source": "https://polyhaven.com/a/metal_trash_can",
+    "authors": {
+      "GurJas Studios": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "size": 15481,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_trash_can/metal_trash_can_1k.gltf",
+      "md5": "c322802832a61ad7b17711dfbbc52e6b"
+    },
+    "files": {
+      "textures/metal_trash_can_diff_1k.jpg": {
+        "size": 551939,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_diff_1k.jpg",
+        "md5": "55d375d8d51b268b6ed8a4308155959c"
+      },
+      "textures/metal_trash_can_rust_diff_1k.jpg": {
+        "size": 768161,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_rust_diff_1k.jpg",
+        "md5": "8b90447d250cb790ca537748a2b16691"
+      },
+      "metal_trash_can.bin": {
+        "size": 378288,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_trash_can/metal_trash_can.bin",
+        "md5": "fbde1679a66ea644223b97ebc8336a77"
+      }
+    }
+  },
+  "trashbag": {
+    "source": "https://polyhaven.com/a/trashbag",
+    "authors": {
+      "Benny Weimer": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/trashbag/trashbag_1k.gltf",
+      "md5": "c29158e170beeeb6bb518fe8d4407fe5",
+      "size": 2738
+    },
+    "files": {
+      "textures/trashbag_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/trashbag/trashbag_diff_1k.jpg",
+        "md5": "255360a490bf3838f55e7f21c7ab57ab",
+        "size": 332301
+      },
+      "trashbag.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/trashbag/trashbag.bin",
+        "md5": "ad6ebbf5b9aa0179feeea87a4bd289a3",
+        "size": 106316
+      }
+    }
+  },
+  "rubber_boots": {
+    "source": "https://polyhaven.com/a/rubber_boots",
+    "authors": {
+      "L": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rubber_boots/rubber_boots_1k.gltf",
+      "md5": "c88bb060db54940d4d83b62ff940773f",
+      "size": 6106
+    },
+    "files": {
+      "textures/rubber_boots_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rubber_boots/rubber_boots_diff_1k.jpg",
+        "md5": "d6cb4bd5f80fce60395aab9d7c4a7b03",
+        "size": 122413
+      },
+      "textures/rubber_boots_dirty_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rubber_boots/rubber_boots_dirty_diff_1k.jpg",
+        "md5": "cc4184c4749d12ee5e56c6ddfd7a51db",
+        "size": 291900
+      },
+      "rubber_boots.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rubber_boots/rubber_boots.bin",
+        "md5": "7c6d47a128a1703b2875208b9a6c5422",
+        "size": 653312
+      }
+    }
+  },
+  "alarm_clock_01": {
+    "source": "https://polyhaven.com/a/alarm_clock_01",
+    "authors": {
+      "Yann Kervran": "Rigging",
+      "James Ray Cock": "Modeling & Texturing"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "size": 10056,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/alarm_clock_01/alarm_clock_01_1k.gltf",
+      "md5": "8b21feb17dbc39d8dda7a9cf2b12deea"
+    },
+    "files": {
+      "textures/alarm_clock_01_diff_1k.jpg": {
+        "size": 404998,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/alarm_clock_01/alarm_clock_01_diff_1k.jpg",
+        "md5": "27a85fe476bc1c0debe34b37ac824ad8"
+      },
+      "alarm_clock_01.bin": {
+        "size": 284408,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/alarm_clock_01/alarm_clock_01.bin",
+        "md5": "276d0e4b0863c2d5ab976abaa5ea0451"
+      }
+    }
+  },
+  "old_bed_frame": {
+    "source": "https://polyhaven.com/a/old_bed_frame",
+    "authors": {
+      "Luca B": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/old_bed_frame/old_bed_frame_1k.gltf",
+      "md5": "c89bd90f816adc4a0ef7af72d868be51",
+      "size": 3326
+    },
+    "files": {
+      "textures/old_bed_frame_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_bed_frame/old_bed_frame_diff_1k.jpg",
+        "md5": "f8ce1aa5413c1473f3bfa5ba95ea72ee",
+        "size": 699001
+      },
+      "old_bed_frame.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/old_bed_frame/old_bed_frame.bin",
+        "md5": "f385c21ecbcb1da63cfe79cd22124c59",
+        "size": 1864580
+      }
+    }
+  },
+  "electric_stove": {
+    "source": "https://polyhaven.com/a/electric_stove",
+    "authors": {
+      "Kuutti Siitonen": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "size": 31234,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/electric_stove/electric_stove_1k.gltf",
+      "md5": "1ec96abe416e022f792ace742d33947a"
+    },
+    "files": {
+      "electric_stove.bin": {
+        "size": 462956,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/electric_stove/electric_stove.bin",
+        "md5": "9846b43c4af868f79a95635fb9bd354d"
+      },
+      "textures/electric_stove_diff_1k.jpg": {
+        "size": 446916,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/electric_stove/electric_stove_diff_1k.jpg",
+        "md5": "dd6ba5a62587e4172853321ec58388fe"
+      }
+    }
+  },
+  "pot_enamel_01": {
+    "source": "https://polyhaven.com/a/pot_enamel_01",
+    "authors": {
+      "Kuutti Siitonen": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "size": 4018,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/pot_enamel_01/pot_enamel_01_1k.gltf",
+      "md5": "84ddd8d2e210d11788dbcb1670b0e530"
+    },
+    "files": {
+      "textures/pot_enamel_01_diff_1k.jpg": {
+        "size": 538938,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pot_enamel_01/pot_enamel_01_diff_1k.jpg",
+        "md5": "e530e70fc13aef9c595162b293b049a0"
+      },
+      "pot_enamel_01.bin": {
+        "size": 270448,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/pot_enamel_01/pot_enamel_01.bin",
+        "md5": "d8845287663697c274192b8ba35cb7a1"
+      }
+    }
+  },
+  "vintage_electric_kettle": {
+    "source": "https://polyhaven.com/a/vintage_electric_kettle",
+    "authors": {
+      "SV Garip": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/vintage_electric_kettle/vintage_electric_kettle_1k.gltf",
+      "md5": "2b916b831d913ba1785a8b08ab2f0f61",
+      "size": 4801
+    },
+    "files": {
+      "textures/vintage_electric_kettle_diff_1k.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_electric_kettle/vintage_electric_kettle_diff_1k.jpg",
+        "md5": "758b520b36cd419442d06fa5ea2b4924",
+        "size": 584337
+      },
+      "vintage_electric_kettle.bin": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/vintage_electric_kettle/vintage_electric_kettle.bin",
+        "md5": "3e817b9bd20bad65c016e5464ee03bc3",
+        "size": 416612
+      }
+    }
+  }
+}

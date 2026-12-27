@@ -1,6 +1,6 @@
 {
-  "version": "0.43.0",
-  "cache": "0430",
+  "version": "0.44.0",
+  "cache": "0440",
   "images": [
     {
       "file": "app-180.png",
@@ -81,6 +81,7 @@
     "vendor/render-polish-v1.js": 6263,
     "vendor/atmosphere-v1.js": 34926,
     "vendor/map-overlays-v1.js": 13470,
+    "vendor/comfort-props-v1.js": 243290,
     "vendor/storage-models-v1.js": 39036,
     "vendor/garden-props-v1.js": 102031,
     "vendor/mechanics-v1.js": 300678,
