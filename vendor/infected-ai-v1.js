@@ -4,6 +4,7 @@ function movementHearingRange(f,minutes=g.free?.minutes){
  let base=bodyDrag?7:g.quiet?1.25:running()?15:4.5
  if(!isCountySandbox()||!Number.isFinite(minutes)||!f?.p)return base
  if(countyDebrisAt(g.p))base*=g.quiet?1.50:running()?1.30:1.45
+ else base=Math.max(1.25,base*countyMovementSurfaceFactor(g.p,minutes))
  const mask=rainMaskAt(minutes);if(!mask||rainCoveredPoint(g.p)||rainCoveredPoint(f.p))return base
  // Only actual heavy rain masks movement outdoors; do not mask immediate
  // contact, discrete calls, impacts, searching, generators or line of sight.
@@ -359,5 +360,5 @@ function infectedSightRange(f){
  return Math.max(1.5,range*outdoorVisibilityAt(g.free.minutes,!!lamp))
 }
 
-const ABSENT_INFECTED_BUILD="2450-1"
+const ABSENT_INFECTED_BUILD="2460-1"
 //# sourceMappingURL=../tools/toolchain/infected-ai-v1.js.map

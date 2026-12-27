@@ -1,4 +1,4 @@
-# ABSENT 2.45 · Exposure Workshop
+# ABSENT 2.46 · Underfoot
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1322,3 +1322,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.45 · Exposure Workshop
 
 - The actual weather exposure, wetness and footing declarations are consolidated into the existing independently maintained survival source module, with 21 exact original declarations and retained core and survival AST proof. Existing shader inputs, weather schedules, movement, saves and offline cache contract are unchanged.
+
+## 2.46 · Underfoot
+
+- Real county natural-ground movement now carries slightly quieter footfalls when dry and slightly louder footfalls on saturated terrain, using the same original gradual verge profile as actual footing. Visible glass still uses its own cue, road/covered/legacy hearing and the existing close-detection floor remain unchanged, and heavy rain can still mask outdoor noise. The field report explains the actual local surface cue.

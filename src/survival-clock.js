@@ -242,15 +242,32 @@ function rainCoveredPoint(p){
 
 function rainMaskAt(minutes){return isCountySandbox()?Math.max(0,Math.min(1,(seasonalRain(minutes)-.48)/.30)):0}
 
-function softGroundFooting(p=g?.p,minutes=g?.free?.minutes){
- if(!isCountySandbox()||!p||!Number.isFinite(minutes)||g.free.cellarSession)return 0
+// The original natural-ground verge profile is shared by footing and hearing.
+function countyNaturalGround(p=g?.p){
+ if(!isCountySandbox()||!p||g.free.cellarSession)return 0
  const i=Math.round(p[0]/64),j=Math.round(p[1]/64),town=i===0&&j===0,edgeX=town?3.8:i%4===0?3:1.45,edgeZ=town?3.8:j%4===0?3:1.45
  const exposed=clamp01(Math.min(Math.abs(p[0]-i*64)-edgeX,Math.abs(p[1]-j*64)-edgeZ)/.9)
+ return exposed&&!rainCoveredPoint(p)?exposed:0
+}
+function softGroundFooting(p=g?.p,minutes=g?.free?.minutes){
+ if(!Number.isFinite(minutes))return 0
+ const exposed=countyNaturalGround(p)
  if(!exposed)return 0
  const wet=clamp01((groundMoisture(minutes)-.35)/.65)
- if(!wet||rainCoveredPoint(p))return 0
+ if(!wet)return 0
  const boots=worn('Feet'),protectedFooting=boots?.type==='rubberBoots'&&boots.left>0
  return exposed*wet*(protectedFooting?.45:1)
+}
+function countyMovementSurfaceFactor(p=g?.p,minutes=g?.free?.minutes){
+ if(!Number.isFinite(minutes))return 1
+ const exposed=countyNaturalGround(p)
+ if(!exposed||countyDebrisAt(p))return 1
+ const moisture=groundMoisture(minutes),factor=.84+.32*clamp01((moisture-.20)/.65)
+ return 1+exposed*(factor-1)
+}
+function fieldSurfaceSoundHint(){
+ const factor=countyMovementSurfaceFactor()
+ return factor<.94?'Drier natural ground · quieter footfalls':factor>1.06?'Wet natural ground · louder footfalls':''
 }
 
 function footingPaceFactor(sprint=running()){return 1-softGroundFooting()*(sprint?.14:.075)}

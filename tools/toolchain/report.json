@@ -1,13 +1,13 @@
 {
-  "canonicalBytes": 794369,
-  "emittedBytes": 751687,
+  "canonicalBytes": 794482,
+  "emittedBytes": 751799,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21203,
   "identicalShaderTemplates": true,
   "actorBytes": 24437,
   "identicalActorDeclarations": true,
-  "survivalBytes": 23051,
+  "survivalBytes": 23749,
   "identicalSurvivalDeclarations": true,
   "survivalMappings": [
     {
@@ -32,36 +32,36 @@
     },
     {
       "name": "thermalAfter",
-      "line": 297,
+      "line": 314,
       "column": 0
     },
     {
       "name": "softGroundFooting",
-      "line": 245,
+      "line": 252,
       "column": 0
     }
   ],
-  "infectedBytes": 16182,
+  "infectedBytes": 16254,
   "identicalInfectedDeclarations": true,
   "infectedMappings": [
     {
       "name": "infected",
-      "line": 183,
+      "line": 184,
       "column": 0
     },
     {
       "name": "persistentSpawn",
-      "line": 58,
+      "line": 59,
       "column": 0
     },
     {
       "name": "countyScentObservation",
-      "line": 158,
+      "line": 159,
       "column": 0
     },
     {
       "name": "detour",
-      "line": 103,
+      "line": 104,
       "column": 0
     }
   ],

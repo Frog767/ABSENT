@@ -1435,3 +1435,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.45 Exposure Workshop
 - [x] Exact environmental exposure/footing declarations consolidated in existing survival module with reproducible source proof.
+
+### 2.46 Underfoot
+- [x] Actual outdoor natural-ground moisture and gradual verge affect infected movement hearing without changing roads, glass or sheltered behavior.
