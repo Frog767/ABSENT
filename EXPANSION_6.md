@@ -469,6 +469,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 331 | Actual care menu 15/30/60-minute existing fictional blood-loss projection with rest/activity comparison and next actual wrap expiry, no clock or supply mutation | `src/game-core.js` fieldTriageForecast, bloodForecast | Native actual forecast and zero mutation; phone view | Original native implementation, 1.86 |
 | 332 | Actual explicit priority dressing targets untreated bleeding then earliest temporary wrap, keeps original manual options and rechecks before spending real dressing | `src/game-core.js` fieldPriorityWound, firstAid | Native accurate specific wound and cost; actual mobile care and save | Original native implementation, 1.86 |
 
+| 333 | Original deterministic visible broken glass patches adjacent to three actual regional wrecks, geometry bounded and no hidden damage or collision | `src/game-core.js` countyDebrisPoint, countyDebrisMesh | Native true patch geometry and actual mobile WebGL | Original native implementation, 1.87 |
+| 334 | Actual movement over visible patch increases existing enemy hearing by stance and adds contextual crunch sound, preserving rain mask and no extra remote detection | `src/game-core.js` countyDebrisAt, movementHearingRange, update | Native actual local sound range and weather; real mobile movement state | Original native implementation, 1.87 |
+| 335 | Actual quiet local debris clearing spends one existing work-glove use and ten game minutes, removes actual visible patch and noise effect, persists and generates no stock | `src/game-core.js` countyDebrisMenu, countyDebrisCleared | Native exact local material/time and save; actual mobile project | Original native implementation, 1.87 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

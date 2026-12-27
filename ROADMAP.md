@@ -1189,3 +1189,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual finite temporary wrap renewal near expiry, real elapsed work and stale-wound rejection.
 - [x] Actual existing game blood-loss forecast and wrap expiry for multiple durations/activity choices.
 - [x] Explicit actual highest-priority dressing action preserves manual treatment and exact resource ownership.
+
+### 1.87 Broken Ground
+- [x] Actual visible deterministic glass patches near selected county wrecks, with unchanged collision.
+- [x] Actual local patch increases existing movement hearing by stance and contextual step sound, with original rain behavior.
+- [x] Actual finite local glove/time clearing project, persistent ground and noise state.

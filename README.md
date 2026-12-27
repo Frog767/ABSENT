@@ -1,4 +1,4 @@
-# ABSENT 1.86 · Field Triage
+# ABSENT 1.87 · Broken Ground
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1042,3 +1042,8 @@ The existing three specialist residents now have independent selectable work pri
 - Renew an actual temporary wound wrap within its last 25 game minutes using one real cloth and five minutes; if the old wrap expires during work, the existing blood-loss simulation still applies.
 - Read actual 15/30/60-minute game-clock projections for ordinary activity or rest, including next wrap expiry and predicted blood-loss strain, without advancing time.
 - Explicit priority dressing selects the actual open wound (untreated first, then earliest expiring wrap) and rechecks it before spending a real dressing. Manual wound selection remains available. All are fictional game mechanics, not medical instructions.
+
+## 1.87 · Broken Ground
+- Original visible broken-glass patches sit near three abandoned county vehicles, with deterministic actual shard mesh and no collision or hidden injury.
+- Walking over the real patch changes existing enemy hearing range by stance and adds contextual crunch sound; rain still applies the original outdoor sound mask.
+- Clear a patch locally using one actual work-glove use and ten game minutes. No salvage is generated, and the cleared ground remains cleared across travel and reload.

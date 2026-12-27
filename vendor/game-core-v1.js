@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1860-1'
+const ABSENT_BUILD_ID='1870-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1551,7 +1551,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.86 · FIELD TRIAGE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.87 · BROKEN GROUND<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -2031,7 +2031,7 @@ let len=Math.hypot(dx,dz),old=p.slice()
  const strideBefore=g.stride||0
  g.jog=(g.jog||0)+((running()&&walking?clamp01((moved/dt-3)/3):0)-(g.jog||0))*(1-Math.exp(-dt*16))
  g.stride=strideBefore+moved*(4.49-1.7*g.jog)
- if(Math.floor(g.stride/Math.PI)!==Math.floor(strideBefore/Math.PI))fx('step')
+ if(Math.floor(g.stride/Math.PI)!==Math.floor(strideBefore/Math.PI)){fx('step');if(walking&&countyDebrisAt(g.p))fx('rustle')}
  g.guard=(g.guard||0)+((g.swing||g.cool||g.foes.some(f=>f.hp&&f.alert&&dist(f.p,g.p)<3.25)?1:0)-(g.guard||0))*Math.min(1,dt*12)
  g.blend=(g.blend||0)+((walking?Math.min(1,moved/(dt*1.55)):0)-(g.blend||0))*Math.min(1,dt*17)
  g.low=(g.low||0)+((g.quiet?1:0)-(g.low||0))*Math.min(1,dt*13)
@@ -3069,8 +3069,9 @@ function rainCoveredPoint(p){
 }
 function rainMaskAt(minutes){return isCountySandbox()?Math.max(0,Math.min(1,(seasonalRain(minutes)-.48)/.30)):0}
 function movementHearingRange(f,minutes=g.free?.minutes){
- const base=bodyDrag?7:g.quiet?1.25:running()?15:4.5
+ let base=bodyDrag?7:g.quiet?1.25:running()?15:4.5
  if(!isCountySandbox()||!Number.isFinite(minutes)||!f?.p)return base
+ if(countyDebrisAt(g.p))base*=g.quiet?1.50:running()?1.30:1.45
  const mask=rainMaskAt(minutes);if(!mask||rainCoveredPoint(g.p)||rainCoveredPoint(f.p))return base
  // Only actual heavy rain masks movement outdoors; do not mask immediate
  // contact, discrete calls, impacts, searching, generators or line of sight.
@@ -4685,6 +4686,7 @@ function buildCell(i,j){
  // An abandoned small boat next to the existing shallow Coldwater pool.
  // A low scenic footprint keeps prior save positions and collision unchanged.
  if(site===8)foodShipItem('boat',x+4.55,z+4.1,.09,.9,1.75,.29,Math.PI/2)
+ if(isCountySandbox()&&site>0)countyDebrisMesh(site)
  seed=old;return {blocks,model:mesh(),info}
 }
 function stream(){
@@ -7713,6 +7715,7 @@ function fieldVerb(){
  if(countyRoomInterior())return 'Shelter'
  if(g.free.garageShutter?.installed&&garageShutterNear())return 'Shutter'
  if(vehicleNear())return 'Vehicle'
+ if(countyDebrisNear())return 'Glass debris'
  if(wreckNear())return 'Abandoned car'
  if(serviceCoverNear())return 'Cover'
  if(forageNear())return 'Forage'
@@ -7740,6 +7743,7 @@ function fieldAction(){
  const shelter=countyRoomInterior();if(shelter)return countyRoomMenu(shelter)
  if(g.free.garageShutter?.installed&&garageShutterNear())return garageShutterMenu()
  if(vehicleNear())return vehicleMenu()
+ const debris=countyDebrisNear();if(debris)return countyDebrisMenu(debris)
  if(wreckNear())return wreckMenu()
  if(serviceCoverNear())return serviceCoverMenu()
  if(forageNear())return forageMenu()
@@ -8061,6 +8065,42 @@ function garageShutterMenu(){
 // Their optional trunk is a separate finite saved owner, never a new car.
 const wreckDefs={1:{stock:{food:1}},2:{stock:{parts:1}},3:{stock:{scrap:1}},4:{stock:{kits:1}},5:{stock:{scrap:1},fuel:true},6:{stock:{water:1}},7:{stock:{food:1,water:1}},8:{stock:{},fuel:true}}
 const wreckCap=8
+// Original visible roadside glass patches affect existing movement hearing,
+// not hidden damage or collision. Cleaned patches stay cleared in this save.
+function countyDebrisPoint(site){
+ if(![3,5,8].includes(site))return null
+ const p=wreckPoint(site);if(!p)return null
+ const [x]=districts[site],side=Math.sign(p[0]-x)
+ return [p[0]+side*1.38,p[1]-2.73]
+}
+function countyDebrisAt(p=g?.p){
+ if(!isCountySandbox()||!p||g.free.cellarSession)return null
+ const site=here(p).site,at=countyDebrisPoint(site)
+ if(!at||g.free.countyDebrisCleared?.[site]===true)return null
+ return ((p[0]-at[0])/.77)**2+((p[1]-at[1])/.98)**2<=1?{site,at}:null
+}
+function countyDebrisNear(){
+ if(!isCountySandbox()||g.free.cellarSession)return null
+ const site=here().site,at=countyDebrisPoint(site)
+ return at&&!g.free.countyDebrisCleared?.[site]&&dist(g.p,at)<1.28?{site,at}:null
+}
+function countyDebrisMesh(site){
+ const p=countyDebrisPoint(site);if(!p||g.free.countyDebrisCleared?.[site]===true)return
+ for(let n=0;n<26;n++){
+  const a=hash(site*311,n)*Math.PI*2,r=Math.sqrt(hash(n+56,site*19))*.89,x=p[0]+Math.cos(a)*.68*r,z=p[1]+Math.sin(a)*.87*r,spin=hash(n,site+11)*Math.PI*2,s=.045+hash(n+1,site)*.055
+  const centre=districts[site][0],edge=centre/64%4===0?3:1.45,across=Math.abs(x-centre),y=across<=edge?(edge===3?.129:.084):across<=edge+1.16?.031:.005
+  const at=(b,d)=>[x+Math.cos(spin)*b-Math.sin(spin)*d,z+Math.sin(spin)*b+Math.cos(spin)*d,y]
+  tri(at(-s,-s*.34),at(s*.80,-s*.28),at(-s*.10,s),n%3===0?0x9da8a4:n%3===1?0x697b77:0x7e908d,.85+n%4*.05)
+ }
+}
+function countyDebrisMenu(entry){
+ const b=g.free,site=entry.site,near=()=>g.free===b&&countyDebrisNear()?.site===site&&shelterQuiet(),gloveId=kitIds('pack').find(id=>b.kit.items[id].type==='gloves'&&b.kit.items[id].left>0),glove=b.kit.items[gloveId]
+ const ready=()=>near()&&gloveId&&b.kit.items[gloveId]===glove&&glove.place==='pack'&&glove.left>0&&canAffordRest(10)
+ show('house','<small>'+districts[site][2]+' · Roadside glass</small><h2>Glass debris</h2><p>Visible debris makes footsteps carry farther through the existing sound system. You can move around it or clear this patch. No hidden injury or free salvage.</p><p>Clearing requires actual work gloves, one use and ten game minutes in a quiet area. Fictional game abstraction, not a real clean-up instruction.</p>',[['Step away',play],['Clear debris · 1 glove use · 10 min',ready()?()=>{
+  if(!ready())return play()
+  wearDown(glove);advanceField(10);(b.countyDebrisCleared??={})[site]=true;refreshCountyRoom(site);fieldLog(districts[site][2]+' · Cleared the visible glass patch.');save();play()
+ }:null]])
+}
 function wreckPoint(site){
  if(!wreckDefs[site]||!districts[site])return null
  const [x,z]=districts[site],o=cellInfo(x/64,z/64)
