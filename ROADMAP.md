@@ -1338,3 +1338,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 2.19 Water for the Walk
 - [x] Actual carried untreated portions processed at fitted independent home filters with finite charge and time.
 - [x] Actual Red Pine carried water batch with per-portion time, capacity and rain interruption.
+
+### 2.20 Grey Daylight
+- [x] Actual day/weather-driven outdoor exposure, spatially masked to preserve roofed interiors and night.

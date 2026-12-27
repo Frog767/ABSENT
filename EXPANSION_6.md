@@ -585,6 +585,8 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 414 | Actual independent home game filter can treat owned carried untreated portions without depleting collector stock, with exact finite charge/time and visible pack counts | `src/game-core.js` | Native conservation, safe/remote access and actual mobile local treatment | Original native implementation, 2.19 |
 | 415 | Actual Red Pine carried untreated-water batch of two to five with exact per-portion time, charge and interruption by real rain or danger | `src/game-core.js` | Native crossing-rain accounting and actual mobile batch/offline | Original native implementation, 2.19 |
 
+| 416 | Actual county outdoor daylight exposure tied to real dusk and rain, spatially preserving indoor shadow, night, underground and old modes | `src/world-shaders.js`, `src/game-core.js` | Native bounded light/weather invariance and actual mobile raster and scene | Original native implementation, 2.20 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

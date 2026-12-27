@@ -1,4 +1,4 @@
-# ABSENT 2.19 · Water for the Walk
+# ABSENT 2.20 · Grey Daylight
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1199,3 +1199,7 @@ The existing three specialist residents now have independent selectable work pri
 
 - A fitted home game filter now treats carried untreated portions as well as its own stored portions, consuming the same finite charge and 15 minutes without changing the collector stock.
 - Red Pine can treat two to five carried game portions in a selected batch, with exact per-portion time and charge usage. Rain can use the remaining capacity and interrupt a batch; treatment does not create water or take supplies from the shared locker.
+
+## 2.20 · Grey Daylight
+
+- County outdoor terrain and actors receive a restrained daytime exposure lift driven by the real day/night and rain values. Original roofed interiors retain their shadow, heavy weather reduces the lift, and night, underground and story modes are unchanged. Existing visual comfort preferences remain separate.

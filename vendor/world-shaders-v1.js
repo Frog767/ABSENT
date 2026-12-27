@@ -28,7 +28,7 @@ uniform float fenceMaskReady;
 uniform float polyAtlasReady,fourthAtlasReady,fifthAtlasReady;
 uniform float atmosphereQuality;
 uniform vec2 visualAid;
-uniform float compactSolidCutaway,countyGroundTransition,countyTreeCutaway;
+uniform float compactSolidCutaway,countyGroundTransition,countyTreeCutaway,countyDaylight;
 uniform vec2 feet[4];
 uniform vec4 sightline;
 uniform vec3 seasonMist,seasonSky;
@@ -309,6 +309,16 @@ void main(){
  }
  base+=vec3(.92,.85,.66)*refugeGlow(refugeLamp,p,h)*(.27+.53*dusk);
  base+=vec3(.98,.62,.34)*refugeGlow(refugeHeat,p,h)*(.15+.25*dusk);
+ // Restrained outdoor daylight exposure: actual dusk and rain drive
+ // the lift, while the original building interiors keep their shadow.
+ if(countyDaylight>.001){
+  float mainOutside=smoothstep(2.7,3.4,wall);
+  float houseOutside=smoothstep(3.3,4.2,max(abs(p.x+22.),abs(abs(p.y)-8.)));
+  float knownRoomOutside=refugeDay.x>.5?smoothstep(0.,.7,max(abs(p.x-refugeRoom.x)-2.34,abs(p.y-refugeRoom.y)-4.34)):1.;
+  float outside=max(min(mainOutside,min(houseOutside,knownRoomOutside)),smoothstep(2.45,3.05,h));
+  float daylight=countyDaylight*outside;
+  base=base*(1.+.18*daylight)+vec3(.008,.009,.006)*daylight;
+ }
  float fogRange=eye.w>0.?50.-14.*shower:30.;
  float fog=atmosphereQuality>.5?absentFog(depth,fogRange):smoothstep(2.,fogRange,depth);
  vec3 grade=mix(base,mist,fog*.97);
@@ -345,5 +355,5 @@ void main(){
  gl_FragColor=vec4(mirror<.5?readableGrade(grade):grade,opacity);
 }`})
 
-const ABSENT_SHADER_BUILD="2190-1"
+const ABSENT_SHADER_BUILD="2200-1"
 //# sourceMappingURL=../tools/toolchain/world-shaders-v1.js.map
