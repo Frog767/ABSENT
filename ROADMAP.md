@@ -760,3 +760,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] A real new county kill seeds a finite personal-effects record, not a generic reward.
 - [x] Physical, timed, interruptible body search with actual noise and one scavenging credit.
 - [x] Sparse original personal traces can be recorded; finite resource ownership and patrol reload.
+
+
+### 1.06 The Burden
+- [x] Physical contextual drag of recorded bodies, including depleted bodies.
+- [x] Coupled player/body movement with actual slower pace, stamina, audible exertion and collision.
+- [x] Safe explicit/automatic release; actual body position and possessions persist.

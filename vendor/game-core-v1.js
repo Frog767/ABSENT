@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1050-1'
+const ABSENT_BUILD_ID='1060-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1361,7 +1361,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.05 · WHAT REMAINS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.06 · THE BURDEN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1490,7 +1490,7 @@ function advanceDog(dt){
 
 const goals=['Meet June at the diner','Find a fuse at the garage','Restore power at the relay','Take the call at the diner','Explore the crossroads']
 goals.push('Find Penny at the bus stop','Check the bus radio','Reach the road panel','Listen to dispatch','Get home to June','Explore after dark')
-function objective(){if(g.free)return [g.hp<3?'Wounded':'',openBleeding()?'Bleeding':'',g.hunger>=70?'Hungry':'',g.thirst>=70?'Thirsty':'',conditionName(),heavy()?'Heavy pack':'',fever()?'Fever':''].filter(Boolean).join(' · ');if(g.blindside)return 'Slip both rushes';if(g.infiltrate)return g.ready?'Throw a stone · Slip inside':'Reach the clinic unseen';if(g.escape)return g.ready?'Move to start · Reach the diner':'Reach the diner door';if(g.drill)return 'Practice · '+g.foes.filter(f=>f.hp).length+' left';return g.stage===4?(g.camp?'Return to June for Last Stop':'Set up shelter at the diner'):goals[g.stage]}
+function objective(){if(g.free)return [bodyDrag?'Dragging body':'',g.hp<3?'Wounded':'',openBleeding()?'Bleeding':'',g.hunger>=70?'Hungry':'',g.thirst>=70?'Thirsty':'',conditionName(),heavy()?'Heavy pack':'',fever()?'Fever':''].filter(Boolean).join(' · ');if(g.blindside)return 'Slip both rushes';if(g.infiltrate)return g.ready?'Throw a stone · Slip inside':'Reach the clinic unseen';if(g.escape)return g.ready?'Move to start · Reach the diner':'Reach the diner door';if(g.drill)return 'Practice · '+g.foes.filter(f=>f.hp).length+' left';return g.stage===4?(g.camp?'Return to June for Last Stop':'Set up shelter at the diner'):goals[g.stage]}
 function goal(){if(g.free)return -1;return [0,2,3,0,0,4,5,6,6,0,-1][g.stage]}
 function nearby(){
  const i=sites.findIndex(([x,z])=>Math.abs(g.p[0]-x)<2.7&&Math.abs(g.p[1]-z)<3.32)
@@ -1552,7 +1552,7 @@ function time(){let n=g.free?Math.floor(g.free.minutes):g.night?1112+Math.floor(
 function clockLabel(minutes){let n=Math.floor(minutes);return String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function play(){closeMobileTools();closeMapUI();closeNotebookUI();followDistance=0;prepare();if(g.free?.overhead&&!manualView)third=false
  walking=false;g.speed=0;dropCameraTouches();silence();release();pad.hidden=false;mode='play';ui.className='';lastHUD='';path=[];keys={};actions=[pack,sneak,sprint,interact,map,fight,dodge,shove,toss,touchView];save();if(blocked)notice('Local saves unavailable in this browser');hud()}
-function sneak(){g.run=false;g.quiet=!g.quiet}
+function sneak(){if(bodyDrag)return notice('Release the body first');g.run=false;g.quiet=!g.quiet}
 // Resolve against the same obstructions as movement. A throw cannot pass
 // through a wall, and a blocked throw spends no cooldown.
 function throwPoint(){
@@ -1631,7 +1631,7 @@ function ending(){let text=g.open?'Ellis has reached dispatch. His wife plays a 
 talk('07:11 · Recorded message',g.open?'The wrong words':'The porch light',text+(g.legacy?' Robin recognises the voice from the clinic.':'')+' The recording is dated tomorrow.'+(g.tape?' June reads the slip twice. “That’s my handwriting.”':''),[['Share the recording over the radio',()=>finish(true)],['Keep it in the family',()=>finish(false)]])}
 function finish(b){g.broadcast=b;g.stage=4;g.events.push(g.open?'Ellis made contact with dispatch because you let him inside.':'June traced the call while you were away because you stood by her.',b?'You broadcast the message. Other families heard it too.':'The recording stayed inside the diner.');save();note(146,3);note(220,3);talk('Chapter one complete · '+(g.legacy?'Legacy':'Day zero'),b?'An open frequency':'Just us',b?'One by one, voices crackle through the speaker. Six people recognise the voice. Each gives a different name.':'You pull the plug. For a while there’s only rain. Then the disconnected phone rings.',[['Continue exploring',play],['Review the consequences',review],['Return to title',menu]])}
 function hurt(attacker){
- scouting=null
+ releaseBodyDrag(false);scouting=null
  if(attacker&&g.free&&kitHit())return
  g.run=false;g.hp--;g.grace=g.foes.filter(f=>f.hp&&dist(f.p,g.p)<2.75).length>1?.84:1.45;g.noise=0;g.wound=.42;note(57,.47,.11)
  if(g.hp){if(g.free)recordWound(attacker);save();return}
@@ -1780,6 +1780,7 @@ let len=Math.hypot(dx,dz),old=p.slice()
   const mobility=g.brace>.12?.48:g.swing>.13?.38:1
   movePlayer(dx*dt*g.speed*mobility/len,dz*dt*g.speed*mobility/len)
  }else g.speed=0
+ stepBodyDrag(old,p)
  let moved=dist(p,old);walking=moved>.00001
  if(walking)g.travelAngle=Math.atan2(old[0]-p[0],old[1]-p[1])
  const strideBefore=g.stride||0
@@ -3809,7 +3810,7 @@ function zoom(d){
  }
  boom=Math.max(2.8,Math.min(7,Math.round((boom+d)*10)/10));try{localStorage.setItem('absent-boom',boom)}catch{};notice('Camera · '+boom.toFixed(1)+' m')}
 function resetMotion(){
- scouting=null
+ releaseBodyDrag(false);scouting=null
  g.stone=null;g.stoneReady=0;g.noise=0;g.lure=null;g.evade=g.swing=g.cool=g.brace=g.plant=g.buffer=g.guardUntil=0
  g.contact=null;g.wound=g.flash=g.blend=g.jog=g.speed=0
  g.palms=g.impact=g.counter=false
@@ -3882,11 +3883,37 @@ function seedCorpse(f){
  const clue=hash(seed^0x79a3,serial*31+f.id)<.28?Math.floor(hash(seed^0x35d1,serial*37+f.id)*corpseClues.length):null
  f.corpse={id:'body-'+serial,at:b.minutes,searched:false,stock:key?{[key]:1}:{},clue}
 }
-function corpseFocus(p=g?.p){
+function bodyFocus(p=g?.p,searchOnly=false){
  if(!isCountySandbox()||g.free.cellarSession||!p)return null
- const candidates=(g.foes||[]).filter(f=>!f.hp&&f.corpse&&safeCorpseRecord(f.corpse)&&!(f.fall>0)&&!(f.recoil>0)&&(!f.corpse.searched||lootSnapshot(f.corpse.stock).total>0)&&dist(p,f.p)<1.55&&sight(p,f.p))
+ const candidates=(g.foes||[]).filter(f=>!f.hp&&f.corpse&&safeCorpseRecord(f.corpse)&&!(f.fall>0)&&!(f.recoil>0)&&(!searchOnly||!f.corpse.searched||lootSnapshot(f.corpse.stock).total>0)&&dist(p,f.p)<1.55&&sight(p,f.p))
  return candidates.sort((a,b)=>dist(p,a.p)-dist(p,b.p)||a.id-b.id)[0]||null
 }
+function corpseFocus(p=g?.p){return bodyFocus(p,true)}
+function beginBodyDrag(f){
+ const c=f?.corpse
+ if(!corpseHere(f,c)||!shelterQuiet()||g.stam<15)return notice('Too exposed or exhausted to move the body')
+ play();g.run=false;g.quiet=false;bodyDrag={owner:g,f,c,sector:patrolKey(),start:f.p.slice(),distance:0};notice('Dragging body · Move slowly');hud()
+}
+function releaseBodyDrag(tell=true){
+ const drag=bodyDrag;if(!drag)return false
+ bodyDrag=null
+ if(drag.owner===g&&isCountySandbox()&&g.foes?.includes(drag.f)){
+  if(drag.distance>.35){fieldLog('Moved a fallen infected '+Math.round(drag.distance)+' m.');rememberPatrol()}
+  save()
+ }
+ if(tell)notice('Released body')
+ return true
+}
+function stepBodyDrag(old,p){
+ const d=bodyDrag;if(!d)return
+ if(d.owner!==g||!isCountySandbox()||!g.foes?.includes(d.f)||d.f.hp||d.f.corpse!==d.c||patrolKey()!==d.sector||!shelterQuiet()){releaseBodyDrag(true);return}
+ const dx=p[0]-old[0],dz=p[1]-old[1],moved=Math.hypot(dx,dz)
+ if(moved<1e-6)return
+ const next=[d.f.p[0]+dx,d.f.p[1]+dz]
+ if(!clear(...next)||!sight(d.f.p,next)||g.foes.some(f=>f.hp&&dist(f.p,next)<.65)){releaseBodyDrag(true);return}
+ d.f.p=next;d.f.angle=Math.atan2(dx,dz);d.f.bodyAngle=d.f.angle;d.distance+=moved
+}
+
 function corpseHere(f,c){
  return !!(isCountySandbox()&&!g.free.cellarSession&&f&&!f.hp&&c&&safeCorpseRecord(c)&&f.corpse===c&&g.foes?.includes(f)&&!(f.fall>0)&&!(f.recoil>0)&&dist(g.p,f.p)<1.55&&sight(g.p,f.p))
 }
@@ -3901,7 +3928,7 @@ function corpseLootMenu(f){
  if(!corpseHere(f,c)||!shelterQuiet())return play()
  const valid=safeCorpseRecord(c);c.stock=valid.stock;c.clue=valid.clue
  if(!c.searched){c.searched=true;awardSearchPractice('corpse:'+c.id);if(c.clue!=null)fieldLog('Found a personal trace · '+corpseClues[c.clue]);rememberPatrol();save()}
- const owner=g,stock=c.stock,rows=[['Leave',play]]
+ const owner=g,stock=c.stock,rows=[['Leave',play],['Drag body',g.stam>=15?()=>{if(g===owner)beginBodyDrag(f)}:null]]
  for(const [key,label] of Object.entries(goods))if(stock[key]>0)rows.push(['Take '+label.toLowerCase(),()=>{
   if(g!==owner||!corpseHere(f,c)||!shelterQuiet()||f.corpse.stock!==stock||!stock[key])return play()
   stock[key]=0;g[key]=(g[key]||0)+1;rememberPatrol();save();corpseLootMenu(f)
@@ -3967,6 +3994,7 @@ function sight(a,b){
  return true
 }
 function sprint(){
+ if(bodyDrag)return notice('Release the body first')
  g.run=!g.run;g.quiet=false
  if(g.run&&g.stam<8){g.run=false;notice('Catch your breath')}
 }
@@ -4018,7 +4046,7 @@ function closingCounter(){
  })
 }
 function fight(aim=aimInput()){
- if(g.cool>.001)return bufferAction('strike',aim)
+ releaseBodyDrag(false); if(g.cool>.001)return bufferAction('strike',aim)
  const cost=strikeCost()
  if(g.stam<cost)return notice('Catch your breath')
  const opening=counterTarget(aim)
@@ -4049,7 +4077,7 @@ function connect(){
  note(62,.14,.09);fx('impact',f)
 }
 function shove(aim=aimInput()){
- if(g.cool>.001)return bufferAction('shove',aim)
+ releaseBodyDrag(false); if(g.cool>.001)return bufferAction('shove',aim)
  if(g.stam<24)return notice('Catch your breath')
  if(aim!=null)facing=aim
  g.queue=null;g.stam-=24;g.cool=.57;g.brace=.38;g.run=g.quiet=false
@@ -4071,7 +4099,7 @@ function canSlip(f){
  return f.hp>0&&((f.wind>0&&f.wind<=.22)||f.charge>.075)&&dist(g.p,f.p)<1.8&&reachClear(f)
 }
 function dodge(queued=false){
- const {dx,dz}=readDirection()
+ releaseBodyDrag(false); const {dx,dz}=readDirection()
  let a=queued?g.dodgeDir:Math.hypot(dx,dz)>.001?Math.atan2(-dx,-dz):facing+Math.PI
  if(g.evade||g.swing>.245||g.brace>.23){g.dodgeDir=a;return bufferAction('dodge',a)}
  if(g.stam<18)return notice('Catch your breath')
@@ -4104,8 +4132,8 @@ function dodge(queued=false){
   }
  }
 }
-function running(){return !g.quiet&&(g.run||keys.shift)&&g.stam>1&&!g.tired}
-function pace(){return (g.quiet?1.9:running()?6.6:3.45)*(hurtPart('leg')?.8:1)*(g.free&&heavy()?.84:1)*needLimits().pace}
+function running(){return !bodyDrag&&!g.quiet&&(g.run||keys.shift)&&g.stam>1&&!g.tired}
+function pace(){return (bodyDrag?1.25:g.quiet?1.9:running()?6.6:3.45)*(hurtPart('leg')?.8:1)*(g.free&&heavy()?.84:1)*needLimits().pace}
 // Find a detour to the last observation rather than reading a hidden player's position.
 function detour(a,b){
  const open=[{p:a,n:0}],used=new Set()
@@ -4181,7 +4209,7 @@ function infected(f,dt){
  let d=dist(f.p,g.p),dx=g.p[0]-f.p[0],dz=g.p[1]-f.p[1]
  let front=-(dx*Math.sin(f.angle)+dz*Math.cos(f.angle))>d*(f.alert?-.08:.32)
  let sees=d<(g.quiet?5.3:12.8)&&(front||d<1.5)&&sight(f.p,g.p)
- let hears=walking&&d<(g.quiet?1.25:running()?15:4.5)
+ let hears=walking&&d<(bodyDrag?7:g.quiet?1.25:running()?15:4.5)
  const sound=f.sound||(!sees&&!hears&&investigatePorch(f))
  f.sound=null
  if(g.infiltrate&&sees)g.spotted=true
@@ -4350,9 +4378,10 @@ function live(dt){
    }
   }
  }
- if(g.free){kitTick(dt);advanceField(dt,walking&&running()?1.6:1);lookout(dt);watchVisitor(dt);countyContactStep(dt);wildlifeStep(dt);annexStep()}
+ if(g.free){kitTick(dt);advanceField(dt,walking&&bodyDrag?1.35:walking&&running()?1.6:1);lookout(dt);watchVisitor(dt);countyContactStep(dt);wildlifeStep(dt);annexStep()}
  else{g.thirst=Math.min(100,g.thirst+dt*.16);g.hunger=Math.min(100,g.hunger+dt*.095)}
- if(walking&&running()){g.stam=Math.max(0,g.stam-(g.free&&heavy()?25:15)*dt);if(g.stam<=2){g.tired=2;g.run=false;notice('Out of breath')}}
+ if(walking&&bodyDrag){g.stam=Math.max(0,g.stam-8*dt);if(g.stam<=5)releaseBodyDrag(true)}
+ else if(walking&&running()){g.stam=Math.max(0,g.stam-(g.free&&heavy()?25:15)*dt);if(g.stam<=2){g.tired=2;g.run=false;notice('Out of breath')}}
  else if(!g.cool)g.stam=Math.min(needLimits().cap,g.stam+dt*(Math.max(g.hunger,g.thirst)>75?5:15)*(hurtPart('ribs')?.6:1)*(fever()?.5:1)*(kitWeather()?.83:1)*fatigueRecovery())
  if(g.stam<25&&clock>breath){note(89,.25,.024);breath=clock+.73}
  if(!g.drill&&isCountySandbox()){if(!g.free.cellarSession&&g.free.patrolKey!==patrolKey()&&!underPressure()){rememberPatrol();persistentSpawn()}}else if(!g.drill&&g.foes[0]?.home&&dist(g.p,g.foes[0].home)>54)spawn()
@@ -5181,7 +5210,7 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
 }
 // A search is transient like stick input. Saving, pausing or getting hit
 // must never transfer a search to another location or survivor.
-let scouting=null
+let scouting=null,bodyDrag=null
 function startSearch(i){
  if(scouting||g.cool||g.evade||g.stone&&!g.stone.landed)return
  if(i<200&&(i<0?g.found[here().key]&&!redBag(here()):g.free.stock[i]&&!Object.values(g.free.stock[i]).some(Boolean)))
@@ -5800,12 +5829,14 @@ function drawFir(){
 
 function fieldVerb(){
  if(g.free?.cellarSession)return g.free.cellarSession.annex?'Annex':'Cellar'
+ if(bodyDrag)return 'Release body'
  if(scouting)return 'Stop'
  const spot=firFocus();if(spot?.slot)return spot.label
  if(redPineDoorNear())return 'Diner door'
  const contact=countyContactNear();if(contact)return 'Talk to '+contact.def.name
  const door=countyDoorFocus();if(door)return 'Door'
  if(corpseFocus())return 'Search body'
+ if(bodyFocus())return 'Body'
  if(spot)return spot.label
  const h=firInside(g.p);if(h)return claimed(h)?'Safehouse':'House'
  const room=countyRoomFocus();if(room)return 'Search '+room.r.fixtures[room.n][0].toLowerCase()
@@ -5820,6 +5851,7 @@ function fieldVerb(){
 }
 function fieldAction(){
  if(g.free?.cellarSession)return cellarMenu()
+ if(bodyDrag){releaseBodyDrag(true);return}
  if(scouting){scouting=null;return}
  const spot=firFocus()
  if(spot?.slot)return firEntry(spot)
@@ -5827,6 +5859,7 @@ function fieldAction(){
  const contact=countyContactNear();if(contact)return countyContactTalk()
  const door=countyDoorFocus();if(door)return countyDoorMenu(door)
  const body=corpseFocus();if(body)return startCorpseSearch(body)
+ const depleted=bodyFocus();if(depleted)return corpseLootMenu(depleted)
  if(spot)return startSearch(8+spot.h.id*5+spot.i)
  const h=firInside(g.p);if(h)return houseMenu(h)
  const room=countyRoomFocus();if(room)return startSearch(room.id)

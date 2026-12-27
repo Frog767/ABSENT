@@ -102,6 +102,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 74 | Physical corpse rummaging uses existing time, search sound and movement/combat cancellation, with a single scavenging practice credit per actual body | `src/game-core.js` corpseFocus, startCorpseSearch, checkSearch | Native interruption and exactly-once experience, actual mobile timed search | Original native implementation, 1.05 |
 | 75 | Sparse original personal traces, finite salvage choices and actual remaining contents persist with the same patrol body across travel and offline reload; normal refill retires old body | `src/game-core.js` corpseLootMenu, recordFoes, persistentSpawn | Native no duplication on revisit and malformed stock bound, actual mobile transfer, travel and offline reload | Original native implementation, 1.05 |
 
+| 76 | Actual recorded bodies remain contextually interactable and can be dragged after their finite personal effects are exhausted | `src/game-core.js` bodyFocus, beginBodyDrag, corpseLootMenu | Native depleted-body interaction, actual mobile Body → Drag action | Original native implementation, 1.06 |
+| 77 | Dragging moves the actual same body by player joystick displacement with slower pace, stamina cost, audible effort and real collision/sector limits | `src/game-core.js` stepBodyDrag, pace, running, live, infected | Native exact coupled displacement, no sprint and vehicle collision; actual CDP touch movement and stamina | Original native implementation, 1.06 |
+| 78 | Explicit or automatic release on danger, blocked path, exhaustion, combat or menus; actual dropped position is saved without restoring a transient dragging action | `src/game-core.js` releaseBodyDrag, fieldAction, resetMotion, show | Native release, save and combat/menu cancellation, actual mobile release and offline position | Original native implementation, 1.06 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
