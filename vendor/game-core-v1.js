@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2110-1'
+const ABSENT_BUILD_ID='2120-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1431,7 +1431,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.11 · WIND IN THE PINES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.12 · WORK IN BATCHES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -8632,6 +8632,13 @@ const benchRecipes=[
 {name:'Field dressing',cloth:1,water:1,minutes:20,out:'kits'},
 {name:'Canvas pack',cloth:2,scrap:1,minutes:35,out:'satchel'}
 ]
+ 
+function benchBatchMinutes(base,count){
+const experience=skillExperience('workbench'),rank=skillCount('workbench'),bonus=experience-rank
+let total=0
+for(let i=0;i<count;i++){const n=Math.min(20,rank+i)+bonus;total+=Math.max(1,base-(n>=12?Math.floor(base*.2):n>=5?Math.floor(base*.1):0))}
+return total
+}
 function benchAccess(i){return (i===0||i===2)&&nearby()===i&&shelterQuiet()}
 function workbench(i,countyFocus=null,houseFocus=null){
 const b=g.free,k=b.kit,owner=g,kind=houseFocus?'Shelter worktable':countyBenchKind(countyFocus),aid=kind==='Aid station'
@@ -8639,26 +8646,49 @@ const back=houseFocus?()=>houseMenu(houseFocus):countyFocus?()=>countyRoomSearch
 const at=()=>g===owner&&(houseFocus?houseBenchAccess(houseFocus):countyFocus?!!kind&&sameCountySearch(countyFocus.id)&&shelterQuiet():benchAccess(i))
 const again=()=>workbench(i,countyFocus,houseFocus),rows=[['Back',back]]
 
-const enough=r=>clothIds().length>=r.cloth&&g.water>=(r.water||0)&&g.scrap>=(r.scrap||0)
+const available=r=>Math.min(5,Math.floor(clothIds().length/r.cloth),r.water?Math.floor(g.water/r.water):5,r.scrap?Math.floor(g.scrap/r.scrap):5)
+const enough=r=>available(r)>=1
 const spend=(n)=>{for(const id of clothIds().slice(0,n))delete k.items[id];recalcKit()}
-for(const r of aid?benchRecipes.filter(r=>r.out==='kits'):benchRecipes){
-const minutes=skillMinutes('workbench',r.minutes),label='Craft '+r.name.toLowerCase()+' · '+r.cloth+' cloth'+(r.water?' + 1 water':'')+(r.scrap?' + 1 scrap':'')+' · '+minutes+' min'
-rows.push([label,at()&&enough(r)?()=>{
-if(!at()||!enough(r))return again()
+const make=(r,count=1)=>{
+let done=0
+if(!Number.isInteger(count)||count<1||count>5||!at()||available(r)<count)return again()
+for(let n=0;n<count&&at()&&enough(r);n++){
 spend(r.cloth);g.water-=r.water||0;g.scrap-=r.scrap||0
 advanceField(skillMinutes('workbench',r.minutes))
 if(r.out==='kits')g.kits++
 else k.items['crafted'+ ++k.serial]={type:r.out,place:'pack',left:patterns[r.out][3]}
-recalcKit();trainFieldSkill('workbench');fieldLog('Workbench · Crafted '+r.name.toLowerCase()+'.');uiClip('craft-select');save();again()
-}:null])
+recalcKit();trainFieldSkill('workbench');done++
+fieldLog('Workbench · Crafted '+r.name.toLowerCase()+'.')
+}
+if(done){if(done<count)fieldLog('Workbench · Stopped after '+done+' of '+count+' dressings.');uiClip('craft-select');save()}
+again()
+}
+const dressingBatch=r=>{
+if(!at())return again()
+const count=available(r),options=[['Back to workbench',again]]
+for(let n=2;n<=Math.max(2,count);n++)options.push(['Make '+n+' dressings · '+n*r.cloth+' cloth + '+n*r.water+' water · '+benchBatchMinutes(r.minutes,n)+' min',count>=n?()=>make(r,n):null])
+show('gear','<small>Workbench · Finite carried stock</small><h2>Batch field dressings</h2><p>Cloth '+clothIds().length+' · Water '+g.water+' · Dressings '+g.kits+'</p><p>Make up to five at a time. Time and practice apply to each dressing; work stops if the bench becomes unsafe. No materials are spent until you choose a quantity.</p>',options)
+}
+for(const r of aid?benchRecipes.filter(r=>r.out==='kits'):benchRecipes){
+const minutes=skillMinutes('workbench',r.minutes),label='Craft '+r.name.toLowerCase()+' · '+r.cloth+' cloth'+(r.water?' + 1 water':'')+(r.scrap?' + 1 scrap':'')+' · '+minutes+' min'
+rows.push([label,at()&&enough(r)?()=>make(r):null])
+if(r.out==='kits')rows.push(['Craft batch · field dressings · '+available(r)+' possible',at()&&available(r)>=2?()=>dressingBatch(r):null])
 }
 for(const id of aid?[]:kitIds('pack')){
 const o=k.items[id],p=patterns[o.type]
 if(!['satchel','daypack','frame','coat'].includes(o.type)||o.left>=p[3])continue
-rows.push(['Patch '+p[0].toLowerCase()+' · 1 cloth · '+skillMinutes('workbench',10)+' min',at()&&clothIds().length?()=>{
-if(!at()||!clothIds().length||k.items[id]?.place!=='pack'||o.left>=p[3])return again()
-spend(1);advanceField(skillMinutes('workbench',10));o.left=Math.min(p[3],o.left+Math.ceil(p[3]/2));trainFieldSkill('workbench');fieldLog('Workbench · Patched '+p[0].toLowerCase()+'.');save();again()
-}:null])
+const increment=Math.ceil(p[3]/2),remaining=()=>Math.ceil(Math.max(0,p[3]-o.left)/increment)
+const patch=count=>{
+if(!at()||clothIds().length<count||k.items[id]!==o||o.place!=='pack'||remaining()<count)return again()
+let done=0
+for(let n=0;n<count&&at()&&clothIds().length&&k.items[id]===o&&o.place==='pack'&&o.left<p[3];n++){
+spend(1);advanceField(skillMinutes('workbench',10));o.left=Math.min(p[3],o.left+increment);trainFieldSkill('workbench');fieldLog('Workbench · Patched '+p[0].toLowerCase()+'.');done++
+}
+if(done)save();again()
+}
+rows.push(['Patch '+p[0].toLowerCase()+' · 1 cloth · '+skillMinutes('workbench',10)+' min',at()&&clothIds().length?()=>patch(1):null])
+if(remaining()===2)rows.push(['Patch fully · '+p[0].toLowerCase()+' · 2 cloth · '+benchBatchMinutes(10,2)+' min',at()&&clothIds().length>=2?()=>patch(2):null])
+
 }
 for(const id of aid?[]:kitIds('pack')){
 const o=k.items[id],p=patterns[o.type],pliers=toolInPack('toolPliers'),saw=toolInPack('toolSaw')

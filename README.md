@@ -1,4 +1,4 @@
-# ABSENT 2.11 · Wind in the Pines
+# ABSENT 2.12 · Work in Batches
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1164,3 +1164,8 @@ The existing three specialist residents now have independent selectable work pri
 
 - Tagged pine and oak sprites bend gently with actual scene rain in full graphics; roots, tree collision, scenery and the existing clearance remain unchanged.
 - Still foliage under Visual comfort follows the device reduced-motion preference by default; an explicit choice is stored on that device. Reduced graphics and underground scenes remain still.
+
+## 2.12 · Work in Batches
+
+- At existing workbenches and aid stations, explicitly choose two to five field dressings with exact carried materials and skill-adjusted time. Each unit follows the original recipe and practice rules; unsafe or stale access stops work.
+- Severely worn packs and coats can now be fully patched in one action, consuming two cloth and the time and practice of two individual repairs. Existing individual and tool-assisted repairs remain.

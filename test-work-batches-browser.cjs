@@ -1,0 +1,18 @@
+const dep=n=>require(require.resolve(n,{paths:[process.env.ABSENT_BROWSER_DEPS||__dirname]}))
+const chromium=dep('@sparticuz/chromium').default,{chromium:pw}=dep('playwright-core')
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),root=path.resolve(process.argv[2]||__dirname)
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2','.webmanifest':'application/manifest+json'}
+const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req.url,'http://localhost').pathname.replace(/^\/ABSENT\//,'')||'index.html');if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)})
+;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
+ b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
+ const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message))
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=async n=>{const opts={name:n,exact:typeof n==='string'},button=p.getByRole('button',opts);if(!await button.count()){const hidden=p.getByRole('button',{...opts,includeHidden:true});if(await hidden.count()){const i=await hidden.first().evaluate(e=>e.closest('[data-tab-panel]')?.dataset.tabPanel);if(i!=null)await p.locator('[data-tab="'+i+'"]').tap({timeout:20000})}}await button.tap({timeout:20000})}
+ await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New county sandbox');await tap('Move in')
+ await p.evaluate(()=>{g.p=[-8,-7.1];g.foes=[];g.grace=80;g.hunger=g.thirst=0;g.water=6;g.free.career='none';g.free.skills={workbench:4};for(let i=0;i<6;i++)g.free.kit.items['batch-cloth'+i]={type:'cloth',place:'pack',left:0};recalcKit();hud();workbench(0)})
+ const snapshot=()=>p.evaluate(()=>[g.kits,g.water,clothIds().length,g.free.minutes,skillCount('workbench'),g.free.kit.items.satchel.left])
+ const before=await snapshot();await tap(/^Craft batch/);await p.getByRole('heading',{name:'Batch field dressings'}).waitFor();await p.screenshot({path:'/tmp/absent-212-quantity.png'});assert.deepEqual(await snapshot(),before)
+ await tap('Make 3 dressings · 3 cloth + 3 water · 56 min');let after=await snapshot();assert.deepEqual(after,[before[0]+3,before[1]-3,before[2]-3,before[3]+56,before[4]+3,before[5]])
+ await p.evaluate(()=>{g.free.kit.items.satchel.left=1;workbench(0)});await p.getByRole('tab',{name:'Repair',exact:true}).tap();await p.screenshot({path:'/tmp/absent-212-repair.png'});await tap('Patch fully · canvas pack · 2 cloth · 18 min');const final=await snapshot();assert.deepEqual(final,[after[0],after[1],after[2]-2,after[3]+18,after[4]+2,40])
+ await p.evaluate(()=>{save();menu()});await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:60000});await ctx.setOffline(true);await p.reload({waitUntil:'domcontentloaded',timeout:60000});await tap(/Continue sandbox/);assert.deepEqual((await snapshot()).filter((_,i)=>i!==3),final.filter((_,i)=>i!==3));assert.deepEqual(errors,[])
+ console.log('Actual mobile quantity preview, exact carried stock/time/practice, full patch and offline stored equipment passed.')
+ }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1})

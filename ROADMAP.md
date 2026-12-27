@@ -1310,3 +1310,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 2.11 Wind in the Pines
 - [x] Actual bounded wind-driven tree foliage in full graphics, respecting existing clearance and collision.
 - [x] Persistent still-foliage accessibility and automatic reduced-graphics/device-motion fallback.
+
+### 2.12 Work in Batches
+- [x] Actual bounded dressing batch with quantity, exact skill-adjusted cost and per-unit checks.
+- [x] Actual full patch action for severely worn carried equipment with the two original repair costs.

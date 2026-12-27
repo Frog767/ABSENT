@@ -565,6 +565,9 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 402 | Actual weather-driven, root-anchored pine/oak sprite motion in the world vertex shader, bounded within existing scenery clearance and identical collision | `src/world-shaders.js`, `src/game-core.js` | Native bounds/invariance and actual mobile rendered foliage motion | Original native implementation, 2.11 |
 | 403 | Actual still-foliage accessibility preference follows device reduced motion by default, with persisted override and zero wind in reduced graphics | `src/game-core.js` | Actual mobile preference, reduced graphics, and offline reload | Original native implementation, 2.11 |
 
+| 404 | Actual field dressing batch of two to five at existing workbenches and medical aid stations, exact skill-adjusted time and owned materials with per-unit safety checks | `src/game-core.js` | Native conservation, stale access and actual mobile batch with offline reload | Original native implementation, 2.12 |
+| 405 | Actual full patch for severely worn carried packs and coats consuming two original repair costs, with exact preview and per-unit ownership/safety | `src/game-core.js` | Native finite repair and actual mobile condition and offline reload | Original native implementation, 2.12 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
