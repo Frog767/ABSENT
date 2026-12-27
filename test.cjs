@@ -10,6 +10,13 @@ vm.createContext(ctx)
 vm.runInContext(fs.readFileSync('vendor/game-libs-v8.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/field-assets-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/props-v2.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/annex-layout-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/annex-geometry-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/annex-nav-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/community-ai-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/local-ai-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/particle-ecs-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/wildlife-client-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/lab-nature-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/food-data-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/climate-data-v1.js','utf8'),ctx)
@@ -2653,3 +2660,37 @@ run(`{
  menu()
 }`)
 console.log('Steady Hands: pack ordering preserves exact inventory, rejects duplicates and survives reload')
+
+run(`{
+ const press=prefix=>{const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(prefix));if(!row||!actions[row[1]])throw Error('missing active '+prefix);actions[row[1]]()}
+ create(true);start(true);g.foes.forEach(f=>f.hp=0);const h=firHomes[1];g.p=[-22,h.z];const surface=JSON.stringify(g.foes);houseMenu(h);press('Inspect cellar hatch')
+ const returnPoint=[cellarOrigin[0]+2.5,cellarOrigin[1]-.3];g.p=returnPoint.slice();cellarMenu();press('Enter maintenance annex')
+ const d=ABSENTAnnex,u=ABSENTAnnexUtil,entry=u.world(annexOrigin,d.entry.x,d.entry.y)
+ if(!g.free.cellarSession.annex||JSON.stringify(g.p)!==JSON.stringify(entry)||cells.size!==1||g.foes.length)throw Error('annex entry isolation')
+ if(!clear(...entry)||clear(...u.world(annexOrigin,.5,.5))||!g.free.annexSeen.length||g.free.annexSeen.length>=75||g.free.annexSeen.some(i=>!u.floor(i)))throw Error('annex collision/FOV')
+ annexMenu();if(ui.innerHTML.includes('Search salvage cache')||ui.innerHTML.includes('Guide to salvage'))throw Error('unknown cache exposed')
+ const scrap=g.scrap,parts=g.parts
+ for(const c of d.scatter){g.p=u.world(annexOrigin,c.x,c.y);annexStep();annexMenu();press('Guide to '+c.kind);if(!ui.innerHTML.includes('<path d='))throw Error('known route missing '+c.kind);press('Search '+c.kind+' cache');if(!g.free.annexFound[c.id]||ui.innerHTML.includes('Search '+c.kind+' cache'))throw Error('repeat cache '+c.kind)}
+ if(g.scrap!==scrap+2||g.parts!==parts+1||Object.keys(g.free.annexFound).length!==4||g.free.annexSeen.length>75||g.free.annexSeen.some(i=>!u.floor(i)))throw Error('annex stock or explored passable count')
+ save();menu();actions[0]();if(!g.free.cellarSession.annex||Object.keys(g.free.annexFound).length!==4)throw Error('annex save')
+ g.p=entry;annexStep();annexMenu();press('Return to cellar')
+ if(g.free.cellarSession.annex||JSON.stringify(g.p)!==JSON.stringify(returnPoint)||cells.size!==1)throw Error('annex return')
+ g.p=[cellarOrigin[0],cellarOrigin[1]+2.3];cellarMenu();press('Climb upstairs');if(g.free.cellarSession||JSON.stringify(g.foes)!==surface)throw Error('surface patrol restore');menu()
+}`)
+console.log('The Annex: finite loot, known-only FOV and Recast guide, isolated save/reload, original cellar and patrol restore passed')
+
+run(`create(true);start(true);{
+ g.foes=[];g.p=districts[1].slice(0,2);stream();g.p=deerPosition();g.noise=0;walking=false;g.quiet=true
+ const b=g.free,initial=JSON.stringify(b)
+ wildlifeStep(1/60)
+ if(!liveDeerLocal()||liveDeerLocal().state.mode!=='watch'||b.deerFled===dayNumber())throw Error('quiet deer not watching')
+ if(JSON.stringify(b)!==initial)throw Error('transient controller leaked into save')
+ g.noise=4;wildlifeStep(1/60)
+ const d=dayNumber(),count=g.events.filter(v=>v.includes('deer heard')).length
+ if(b.deerFled!==d||count!==1||liveDeerLocal().state.mode!=='flee'||liveDeerLocal().flightUntil<=g.t)throw Error('native flight ledger')
+ for(let i=0;i<85;i++){g.t+=1/60;wildlifeStep(1/60)}
+ if(b.deerFled!==d||g.events.filter(v=>v.includes('deer heard')).length!==count||liveDeerLocal())throw Error('flight repeated or not gone')
+ save();menu();actions[0]();g.foes=[];g.p=districts[1].slice(0,2);stream();wildlifeStep()
+ if(g.free.deerFled!==d||liveDeerLocal())throw Error('fled deer reappeared after reload')
+}`)
+console.log('Wildlife AI: actual quiet watch, immediate exactly-once flight save/log, visible cooldown, reload/day isolation passed')

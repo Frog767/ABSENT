@@ -4,30 +4,30 @@ First 70 approved 27 December 2026 at 15:10; 30 more approved at 15:36. All 100 
 
 | # | Resource | Intended application | Status |
 |---:|---|---|---|
-| 1 | Tiled | Author an explorable map or room layout, export own data | Queued |
+| 1 | Tiled | Author an explorable map or room layout, export own data | 0.38: actual Tiled-authored maintenance annex, exported original layout, GPL editor dev-only |
 | 2 | gl-matrix | Model transformations | 0.29: imported-prop vertex transforms, MIT |
 | 3 | Meshoptimizer | Optimize mesh delivery and vertex/index data | 0.30: actual Kenney mesh simplification 584→432 triangles, MIT dev-only |
 | 4 | Zod | Save candidate validation | 0.29: compatible Zod Mini recovery validation, MIT |
 | 5 | Seedrandom | Persist deterministic world variation | 0.29: new-world visitor seed and permutation, MIT |
-| 6 | Comlink | Off-thread world preparation | Queued |
+| 6 | Comlink | Off-thread world preparation | 0.38: actual local Comlink worker decoding wildlife frames, Apache-2; fallback native |
 | 7 | Fast-check | Property regression tests | 0.29: 1,200 generated cases on shipped bundle, dev-only MIT |
 | 8 | Lucide | Mobile readable UI icons | 0.30: selected equipment category icons, ISC/Feather MIT |
 | 9 | ambientCG | Detailed surface textures | 0.31: Asphalt012 tagged road material, CC0 |
 | 10 | Freesound | Individually verified CC0 nonmusical sound effects | 0.32: CC0 door creak and quiet conditional rain loop |
 | 11 | KayKit Resource Bits | Resource props | 0.32: stock-linked cog and folded cloth, free CC0 |
 | 12 | KayKit RPG Tools | Physical equipment and tools | 0.32: displayed hammer and garage wrench, free CC0 |
-| 13 | Yuka | NPC steering or interaction behavior | Queued |
-| 14 | bitECS | Manage a discrete high-volume entity system | Queued |
+| 13 | Yuka | NPC steering or interaction behavior | 0.38: actual Yuka transient deer steering with native collision, MIT |
+| 14 | bitECS | Manage a discrete high-volume entity system | 0.38: actual bitECS rain particle pool preserving exact positions, MPL-2 |
 | 15 | glTF Validator | Validate imported geometry assets at build time | 0.30: all three derived GLBs validated zero errors/warnings, Apache-2 dev-only |
 | 16 | Basis Universal | Offline compressed texture pipeline | 0.31: validated offline ETC1 texture blocks with ETC2 and fallback, Apache-2 dev-only |
 | 17 | Tween.js | Visual/state-independent transition interpolation | 0.36: actual non-gameplay toast fade, MIT |
 | 18 | fflate | Compressed optional save export | 0.30: compressed IndexedDB recovery copies, legacy text readable, MIT |
 | 19 | Tweakpane | Developer balancing and tuning controls | 0.37: actual editable local survival balance simulator, export and reset, MIT dev-only |
 | 20 | Game-icons.net | Attributed inventory icons | 0.30: food and first aid resource icons by Delapouite, CC BY 3.0 |
-| 21 | Recast Navigation | Offline navigation mesh or new map district | Queued |
-| 22 | ROT.js | Visibility or underground rooms | Queued |
-| 23 | Mistreevous | NPC behavior tree distinct from existing state | Queued |
-| 24 | D3-Delaunay | District distribution or procedural layouts | Queued |
+| 21 | Recast Navigation | Offline navigation mesh or new map district | 0.38: actual Recast Detour precomputed known-cache routes, MIT + Zlib dev-only |
+| 22 | ROT.js | Visibility or underground rooms | 0.38: actual ROT.js cell visibility masks for original annex, BSD-3 dev-only |
+| 23 | Mistreevous | NPC behavior tree distinct from existing state | 0.38: actual Mistreevous deer behavior tree, MIT |
+| 24 | D3-Delaunay | District distribution or procedural layouts | 0.38: actual D3-Delaunay annex district labels, ISC dev-only |
 | 25 | Fuse.js | Inventory search | 0.30: fuzzy carried-equipment search, Apache-2 |
 | 26 | TinyQueue | Prioritised scheduled events | 0.33: priority queue for discrete survival clock advances, ISC |
 | 27 | SunCalc | Sun, dusk, moon calculation | 0.33: fictional world moon phase and subtle night lighting, BSD |
@@ -58,10 +58,10 @@ First 70 approved 27 December 2026 at 15:10; 30 more approved at 15:36. All 100 
 | 52 | Tracery | Varied lore and survivor reports | 0.33: generated original daily bulletin records, dev-only |
 | 53 | JSON Rules Engine | Conditional world events | 0.33: rule-driven base inspection and saved report, ISC |
 | 54 | Faker JS | Offline fictional identity data | 0.33: fictional bulletin identities generated offline, MIT |
-| 55 | Wave Function Collapse | Procedural map/room patterns | Queued |
-| 56 | Poisson Disk Sampling | Natural scatter | Queued |
-| 57 | Bezier.js | Curved world paths | Queued |
-| 58 | Earcut | Irregular planar geometry | Queued |
+| 55 | Wave Function Collapse | Procedural map/room patterns | 0.38: actual WFC floor-state patterns in authored annex, MIT dev-only |
+| 56 | Poisson Disk Sampling | Natural scatter | 0.38: actual Poisson Disk Sampling four finite cache placements, MIT dev-only |
+| 57 | Bezier.js | Curved world paths | 0.38: actual Bezier.js curved service-line geometry, MIT dev-only |
+| 58 | Earcut | Irregular planar geometry | 0.38: actual Earcut triangulated floor overlay around a hole, ISC dev-only |
 | 59 | Quaternius Survival Pack | Physical survival props | 0.34: actual stock-linked water bottle and aid case, CC0 |
 | 60 | Quaternius Animated Zombie Pack | Infected mesh/animation variations | 0.32: calm stationary idle pose samples, original rig retained, CC0 |
 | 61 | Quaternius Ultimate Crops | Visible growth stages | 0.34: actual lettuce growth stages on optional third crop, CC0 |
@@ -74,16 +74,16 @@ First 70 approved 27 December 2026 at 15:10; 30 more approved at 15:36. All 100 
 | 68 | SortableJS | Touch inventory interaction | 0.37: actual touch pack reorder, accessible arrow fallback and persistent display order, MIT |
 | 69 | GLSL FXAA | Mobile-friendly antialiasing | 0.37: optional original FXAA with bounded FBO and native fallback, MIT + BSD-3 |
 | 70 | Barlow Condensed | Readable consistent type | 0.30: local Latin 600 UI headings, OFL 1.1 |
-| 71 | Graphology | Persistent faction network | Queued |
-| 72 | @ankhzet/goap | Autonomous NPC planning | Queued |
-| 73 | Simple Statistics | Survival balance simulation | Queued |
+| 71 | Graphology | Persistent faction network | 0.38: actual Graphology known contact graph from live relationship ledger, MIT |
+| 72 | @ankhzet/goap | Autonomous NPC planning | 0.38: actual optional GOAP self-directed Len duty planning, MIT |
+| 73 | Simple Statistics | Survival balance simulation | 0.38: actual Simple Statistics deterministic seven-day balance analysis, ISC dev-only |
 | 74 | Turf.js | Spatial trade and territory operations | 0.36: actual region membership classifications in county map overlay, MIT dev-only |
 | 75 | Polygon Clipping | Irregular base footprints | 0.36: actual district reach unions and overlap geometry, MIT dev-only |
 | 76 | D3 Contour | Flood and hazard contours | 0.36: actual fictional elevation low/high contour map, ISC dev-only |
 | 77 | USGS 3DEP | Public-domain elevation reference | 0.35: source-spectrum fictional terrain variation in streamed cells, federal PD |
 | 78 | NOAA Climate Data | Seasonal weather reference inputs | 0.35: monthly climate and deterministic seasonal visual/audio rain, federal PD |
 | 79 | USDA FoodData Central | In-game food nutrition reference | 0.35: tracked fictional food consumption ledger using exact generic inputs, CC0 |
-| 80 | Colyseus | Local prototype co-op, no paid hosting | Queued |
+| 80 | Colyseus | Local prototype co-op, no paid hosting | 0.38: actual tested Colyseus two-client localhost co-op prototype; no public hosting, MIT dev-only |
 | 81 | GLSLify | Developer-time shader modules | 0.36: actual dev shader modules compiled to working atlas and math, MIT |
 | 82 | Khronos Tone Mapping | Lighting/exposure reference | 0.36: actual PBR Neutral reference highlight rolloff, Apache-2 |
 | 83 | GLSL Fog | Atmospheric distance fog | 0.36: actual exponential-squared fog in full graphics, MIT |
@@ -105,4 +105,4 @@ First 70 approved 27 December 2026 at 15:10; 30 more approved at 15:36. All 100 
 | 99 | Pixelmatch | Visual regression assertions | 0.35: repeatable controlled rendered fixture comparison and intentional change detection, ISC dev-only |
 | 100 | Fake IndexedDB | Offline recovery tests | 0.33: legacy record migration, separate slots, corrupt-current fallback tests, Apache-2 dev-only |
 
-0.37: 84/100 integrated; 16 queued. Dev dependencies are not served or cached as runtime resources. Runtime licence notices in vendor/THIRD_PARTY_NOTICES.txt.
+0.38: 100/100 integrated in this release, including actual development-only tools and a localhost co-op prototype. Dev dependencies are not served or cached as runtime resources. Runtime licence notices in vendor/THIRD_PARTY_NOTICES.txt.

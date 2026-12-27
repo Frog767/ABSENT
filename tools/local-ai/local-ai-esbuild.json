@@ -1,0 +1,55 @@
+{
+  "inputs": {
+    "node_modules/yuka/build/yuka.module.js": {
+      "bytes": 442887,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/mistreevous/dist/index.js": {
+      "bytes": 108002,
+      "imports": [
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "local-ai-entry.mjs": {
+      "bytes": 3111,
+      "imports": [
+        {
+          "path": "node_modules/yuka/build/yuka.module.js",
+          "kind": "import-statement",
+          "original": "yuka"
+        },
+        {
+          "path": "node_modules/mistreevous/dist/index.js",
+          "kind": "import-statement",
+          "original": "mistreevous"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "local-ai-v1.js": {
+      "imports": [],
+      "exports": [],
+      "entryPoint": "local-ai-entry.mjs",
+      "inputs": {
+        "node_modules/mistreevous/dist/index.js": {
+          "bytesInOutput": 48473
+        },
+        "local-ai-entry.mjs": {
+          "bytesInOutput": 1805
+        },
+        "node_modules/yuka/build/yuka.module.js": {
+          "bytesInOutput": 54051
+        }
+      },
+      "bytes": 105182
+    }
+  }
+}

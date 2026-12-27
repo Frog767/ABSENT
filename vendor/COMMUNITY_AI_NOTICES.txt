@@ -1,0 +1,6 @@
+ABSENT community AI bundle (community-ai-v1.js)
+Graphology 0.26.0 — MIT, https://github.com/graphology/graphology (license in community-ai-licenses/GRAPHology-MIT.txt).
+events 3.3.0 — MIT, graphology dependency (license in community-ai-licenses/events-MIT.txt).
+@ankhzet/goap 1.3.2 — MIT according to versioned package README, author AnkhZet (ankhzet@gmail.com), https://www.npmjs.com/package/@ankhzet/goap/v/1.3.2 (see community-ai-licenses/goap-README.md and goap-MIT.txt). Published package omits separate license file and copyright date; standard MIT terms and package author attribution included.
+Tree-shaken build contains no runtime code from @ankhzet/eventual or @ankhzet/gcl. No telemetry, paid API or remote dependency is used.
+Build: esbuild 0.28.2; exact dependency pins and integrity hashes in tools/community-ai/package-lock.json.

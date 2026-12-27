@@ -424,3 +424,8 @@ Eleven further source integrations: source-derived shader clarity/fog/tone/light
 ## 0.37 · Steady Hands
 
 Ten further source integrations: optional bounded FXAA, native buffer helper, perceptual seasonal palettes, touch pack order with saved IDs and accessibility improvements, local performance diagnostics and balancing tool. Lazy optional wildlife and sorter loading reduces initial script parsing without removing local offline assets. Software renderer measurements are explicitly not physical phone performance.
+
+### Expansion foundation 0.38
+- Original underground annex, fog-of-discovery, finite caches and route guidance built on actual authored/generator inputs; existing save and surface paths preserved.
+- Additional local AI: known contacts, optional resident duty planning, wildlife response, worker-based animation preparation and particle pool.
+- Development-only balance analysis and local two-client networking proof. Public co-op remains future work.

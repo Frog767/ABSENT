@@ -1,0 +1,27 @@
+ABSENT | procedural rain entity pool and local wildlife preparation worker
+
+bitECS 0.3.40 — Nathaniel Martin and contributors. Mozilla Public License 2.0.
+https://github.com/NateTheGreatt/bitECS/tree/57ab9b424ecd18aa2f3b01b415045706d0f702cb
+https://registry.npmjs.org/bitecs/-/bitecs-0.3.40.tgz
+Uses createWorld, defineComponent, Types, addEntity, addComponent. An isolated pool
+contains actual drop index/near/speed/seed/XY component arrays and stable entity IDs.
+No upstream source modifications. Exact upstream source from published source map,
+unminified module, and MPL license in tools/particles-worker/sources/bitecs.
+Source and source changes, if any, remain available under MPL-2.0; original
+ABSENT glue remains separate. Source may also be downloaded at the pinned URL.
+
+Comlink 4.4.2 — Google LLC / Surma and contributors. Apache License 2.0.
+https://github.com/GoogleChromeLabs/comlink/tree/fd4b52666b1ec62784f8b45cb1108c7e40bc481d
+https://registry.npmjs.org/comlink/-/comlink-4.4.2.tgz
+Actual wrap/expose/transfer/releaseProxy API used. Only the existing licensed
+quantized wildlife animation strings are transferred to the local worker,
+which decodes Int16 little-endian frame arrays and transfers their buffers back.
+No remote service, player data, save state, or simulation state. Immediate
+synchronous fallback preserves existing animation on worker failure or slow
+arrival. Exact original source and Apache license:
+tools/particles-worker/sources/comlink. Existing wildlife asset license is
+unchanged (WILDLIFE_ASSET_NOTICES.txt).
+
+Build with cd tools/particles-worker && npm ci --ignore-scripts && npm run build
+esbuild 0.25.11 (MIT) build-only; all npm integrity values pinned in package-lock.
+The three runtime bundles are separate files; no engine or runtime network SDK.

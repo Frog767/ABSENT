@@ -1,0 +1,147 @@
+{
+  "sourceSHA256": "b1ae952bc13bdc63141f6ef932a6c360602c95ec64287c3cb3040a5022bc3f4b",
+  "outputSHA256": "c0b226f4f78db7ddb6d095152d92b1eee05d1347bb176449db83cf0c856b27bb",
+  "outputBytes": 17898,
+  "passableCells": 75,
+  "blockedCells": 68,
+  "inputFloorTriangles": 150,
+  "navmeshTriangles": 162,
+  "navmeshVertices": 486,
+  "config": {
+    "cs": 0.1,
+    "ch": 0.05,
+    "walkableSlopeAngle": 45,
+    "walkableHeight": 36,
+    "walkableClimb": 0,
+    "walkableRadius": 4,
+    "maxEdgeLen": 100,
+    "maxSimplificationError": 0.5,
+    "minRegionArea": 0,
+    "mergeRegionArea": 0,
+    "maxVertsPerPoly": 6,
+    "detailSampleDist": 6,
+    "detailSampleMaxError": 1
+  },
+  "queries": 300,
+  "checkedSegments": 1625,
+  "checkedPoints": 166903,
+  "entryRoutes": [
+    {
+      "cache": "annex-cache-1",
+      "route": [
+        [
+          1.5,
+          5.5
+        ],
+        [
+          3.05,
+          5.25
+        ],
+        [
+          3.1,
+          5.2
+        ],
+        [
+          3.25,
+          5.05
+        ],
+        [
+          3.25,
+          3.95
+        ],
+        [
+          1.947,
+          1.376
+        ]
+      ],
+      "distanceMeters": 11.676
+    },
+    {
+      "cache": "annex-cache-2",
+      "route": [
+        [
+          1.5,
+          5.5
+        ],
+        [
+          7.05,
+          5.25
+        ],
+        [
+          7.25,
+          5.05
+        ],
+        [
+          7.598,
+          3.132
+        ]
+      ],
+      "distanceMeters": 15.576
+    },
+    {
+      "cache": "annex-cache-3",
+      "route": [
+        [
+          1.5,
+          5.5
+        ],
+        [
+          3.05,
+          5.75
+        ],
+        [
+          3.15,
+          5.85
+        ],
+        [
+          3.25,
+          5.95
+        ],
+        [
+          3.81,
+          7.64
+        ]
+      ],
+      "distanceMeters": 7.266
+    },
+    {
+      "cache": "annex-cache-4",
+      "route": [
+        [
+          1.5,
+          5.5
+        ],
+        [
+          7.05,
+          5.75
+        ],
+        [
+          7.15,
+          5.85
+        ],
+        [
+          7.25,
+          5.95
+        ],
+        [
+          7.75,
+          7.05
+        ],
+        [
+          7.85,
+          7.15
+        ],
+        [
+          7.95,
+          7.25
+        ],
+        [
+          9.6,
+          8.534
+        ]
+      ],
+      "distanceMeters": 18.841
+    }
+  ],
+  "analyticalWallCheck": "All rounded segments tested against every solid tile expanded by exact 0.18m body margin + epsilon; sampled actual collision helper every <=0.025m"
+}

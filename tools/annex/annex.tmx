@@ -1,0 +1,80 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="13" height="11" tilewidth="32" tileheight="32" infinite="0" nextlayerid="3" nextobjectid="8">
+  <tileset firstgid="1" name="Annex structure" tilewidth="32" tileheight="32" tilecount="3" columns="3">
+    <image source="annex-swatches.png" width="96" height="32" />
+    <tile id="0" type="Wall">
+      <properties>
+        <property name="walkable" type="bool" value="false" />
+      </properties>
+    </tile>
+    <tile id="1" type="Floor">
+      <properties>
+        <property name="walkable" type="bool" value="true" />
+      </properties>
+    </tile>
+    <tile id="2" type="OpenPassage">
+      <properties>
+        <property name="walkable" type="bool" value="true" />
+      </properties>
+    </tile>
+  </tileset>
+  <layer id="1" name="Structure" width="13" height="11">
+    <data encoding="csv">
+1,1,1,1,1,1,1,1,1,1,1,1,1,
+1,2,2,2,2,1,2,2,2,2,2,2,1,
+1,2,2,2,2,1,2,2,2,2,2,2,1,
+1,2,2,2,2,1,2,2,2,2,2,2,1,
+1,1,1,3,1,1,1,3,1,1,1,1,1,
+1,2,2,2,2,2,2,2,2,2,2,2,1,
+1,1,1,3,1,1,1,3,1,1,1,1,1,
+1,2,2,2,2,1,2,2,2,2,2,2,1,
+1,2,2,2,2,1,2,2,2,2,2,2,1,
+1,2,2,2,2,1,2,2,2,2,2,2,1,
+1,1,1,1,1,1,1,1,1,1,1,1,1
+</data>
+  </layer>
+  <objectgroup id="2" name="Access and district seeds">
+    <object id="1" name="entry" type="Access" x="48.0" y="176.0">
+      <point />
+      <properties>
+        <property name="tag" value="Return to the existing county stop by this marked entry" />
+      </properties>
+    </object>
+    <object id="2" name="service-end" type="Access" x="368.0" y="176.0">
+      <point />
+      <properties>
+        <property name="tag" value="Sealed service corridor end; no one-way exit" />
+      </properties>
+    </object>
+    <object id="3" name="West Stores" type="District" x="80.0" y="80.0">
+      <point />
+      <properties>
+        <property name="tag" value="salvage" />
+      </properties>
+    </object>
+    <object id="4" name="Pump Controls" type="District" x="304.0" y="80.0">
+      <point />
+      <properties>
+        <property name="tag" value="utility" />
+      </properties>
+    </object>
+    <object id="5" name="South Lockers" type="District" x="80.0" y="272.0">
+      <point />
+      <properties>
+        <property name="tag" value="cloth" />
+      </properties>
+    </object>
+    <object id="6" name="Workshop" type="District" x="304.0" y="272.0">
+      <point />
+      <properties>
+        <property name="tag" value="tools" />
+      </properties>
+    </object>
+    <object id="7" name="Service Corridor" type="District" x="208.0" y="176.0">
+      <point />
+      <properties>
+        <property name="tag" value="transit" />
+      </properties>
+    </object>
+  </objectgroup>
+</map>

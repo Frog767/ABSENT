@@ -1,0 +1,181 @@
+ABSENT development-only local simulation and networking tools
+=============================================================
+No runtime dependency or public multiplayer hosting. The browser game,
+solo saves, offline service worker and game rates are unchanged.
+Development inputs (exact versions pinned in package.json and lockfile):
+- simple-statistics 8.0.1, ISC, https://github.com/simple-statistics/simple-statistics
+- @colyseus/core 0.18.31, MIT, https://github.com/colyseus/colyseus
+- @colyseus/schema 5.0.53, MIT, https://github.com/colyseus/schema
+- @colyseus/sdk 0.18.11, MIT, https://github.com/colyseus/colyseus.js
+- @colyseus/ws-transport 0.18.5, MIT, https://github.com/colyseus/colyseus
+Versions and licenses verified in actual installed packages. Dependency
+versions and archive integrities pinned in npm package-lock.json.
+Install once in a temporary development directory using Node 24, then all
+execution is offline/loopback only:
+  npm ci --ignore-scripts --no-audit --no-fund
+
+Simple Statistics: balance-report.cjs
+--------------------------------------
+  node balance-report.cjs /absolute/path/to/current/ABSENT balance-report.json
+The script loads the current repository's original test VM harness and the
+seven-day established-community regression fixture. Only the fixture
+string in memory is instrumented to emit nightly game values before every
+nightly save/reload. No production source is mutated, no duplicated rates
+or fabricated results are used. A fixed RNG seed makes the report
+reproducible. The actual library computes mean, median, min, max,
+population standard deviation, lower/upper quartiles for seven real
+fixture snapshots (hunger, thirst, fatigue, player food/water, base
+food/water, filter capacity). It verifies all seven snapshot boundaries,
+nonfatal outcomes, current scenario thresholds and final reserves.
+The source test/index hashes and daily values are included in output. If
+fixture markers change, the script fails visibly instead of reporting stale data.
+
+Verified on ABSENT 0.37 Steady Hands development snapshot:
+7 nights survived HP 3, hunger mean 67.755%, max 95.488%; thirst mean
+76.963%, max 81.58%; two nights reached stamina cap 70; pack food/water
+minimum each 1; base food minimum 3, water min 8; filter min 2.
+Week-end pack 1 food/1 water; base 4 food/11 water; filter 7.
+The existing fixture isolates combat randomness and puts the player near
+local interaction points; this is ONE seeded, established-base resource
+test, not telemetry, a population inference, general difficulty
+guarantee, or evidence for changing user health behaviors.
+Repeated identical input produced byte-identical report (SHA256
+baffeb6db572b20b40666fda1e3664ec0b3933df128fbe82024c90dc85cef6d0).
+
+Colyseus: coop-poc.mjs
+----------------------
+  node coop-poc.mjs
+Actual ephemeral Colyseus server binds only 127.0.0.1:0, using local
+in-process presence/matchmaking and WebSocket transport; two actual SDK
+clients join one two-seat Blackwater room with synthetic labels and
+transient survivor states. No real user details, accounts, public
+network or persistent game state. No credentials or reconnect tokens
+are logged or saved. Server closes its ephemeral socket on completion.
+Replicated state: server assigned survivor x,z, label, hp, connected,
+movement sequence. Prototype uses the actual solo game's documented
+county size 5 km and maximum sprint pace 6.6 m/s as bounded test rules;
+100 ms fixed step budget and server monotonic clock rate check. Only
+server creates positions/HP; movement inputs require finite numbers,
+strict next sequence, maximum step distance and bounded county.
+Tests cover same-room join, bidirectional movement/state patches,
+server-authoritative spawn/HP, non-finite input, excessive step,
+replayed sequence, spoofed player field, rate limiting, disconnected
+reservation, manual reconnect with same identity and sequence,
+post-reconnect movement, consented leave cleanup and server shutdown.
+Observed repeat PASS with real loopback HTTP/WebSocket, both clients and
+state snapshots, not a mock networking API.
+
+The prototype does NOT include matchmaking across machines, encryption,
+authentication, account persistence, inventory sync, collisions, enemy AI,
+world streaming, lag compensation, mobile UI integration or public
+multiplayer. Do not expose it externally. These must be designed and
+tested before ABSENT can offer online co-op.
+
+=== simple-statistics ===
+ISC License
+
+Copyright (c) 2014, Tom MacWright
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THIS SOFTWARE.
+
+=== @colyseus/core ===
+Copyright (c) 2015-2026 Endel Dreyer
+
+MIT License:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+=== @colyseus/schema ===
+Copyright (c) 2018 Endel Dreyer
+
+MIT License:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+=== @colyseus/sdk ===
+Copyright (c) 2015-2026 Endel Dreyer
+
+MIT License:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+=== @colyseus/ws-transport ===
+Copyright (c) 2015-2026 Endel Dreyer
+
+MIT License:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

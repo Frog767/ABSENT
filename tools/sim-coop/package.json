@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "@colyseus/core": "0.18.31",
+    "@colyseus/schema": "5.0.53",
+    "@colyseus/sdk": "0.18.11",
+    "@colyseus/ws-transport": "0.18.5",
+    "simple-statistics": "8.0.1"
+  }
+}

@@ -144,6 +144,16 @@ const server=http.createServer((req,res)=>{
   await p.evaluate(()=>{g.p=[-2432-.5,2432-1.8];play()});await tap(/Cellar/);await tap('Search cellar crate');
   assert.equal(await p.evaluate(()=>g.free.cellarFound),true);
   assert.equal(await button('Search cellar crate').isDisabled(),true);
+  await p.evaluate(()=>{g.p=[cellarOrigin[0]+2.5,cellarOrigin[1]-.3];play()});await tap(/Cellar/);await tap('Enter maintenance annex');
+  await p.waitForFunction(()=>mode==='play'&&cells.size===1&&!!g.free.cellarSession?.annex);
+  await tap(/Annex/);assert.equal(await button('Search salvage cache').count(),0);
+  const annexBefore=await p.evaluate(()=>{const c=ABSENTAnnex.scatter[0];g.p=ABSENTAnnexUtil.world(annexOrigin,c.x,c.y);annexStep();play();return g.scrap});
+  await tap(/Annex/);await tap('Guide to salvage');await p.locator('svg[aria-label="Explored annex map"] path').waitFor();await tap('Search salvage cache');
+  assert.equal(await p.evaluate(()=>g.scrap),annexBefore+2);assert.equal(await button('Cache searched').isDisabled(),true);
+  await p.evaluate(()=>{save();menu()});await tap(/Continue survival/);assert.equal(await p.evaluate(()=>!!g.free.annexFound['annex-cache-1']),true);
+  await p.evaluate(()=>{g.p=ABSENTAnnexUtil.world(annexOrigin,ABSENTAnnex.entry.x,ABSENTAnnex.entry.y);annexStep();play()});await tap(/Annex/);await tap('Return to cellar');
+  assert.deepEqual(await p.evaluate(()=>g.p),[-2429.5,2431.7]);assert.equal(await p.evaluate(()=>g.free.cellarSession.annex),undefined);
+  console.log('The Annex real WebGL transition, FOV, guide, finite stock and reload passed');
   await p.evaluate(()=>{g.p=[-2432,2432+2.3];save();menu()});await tap(/Continue survival/);
   await tap('Map');await tap('Climb upstairs');assert.equal(await p.evaluate(()=>g.free.cellarSession),undefined);
   await tap('Pack');await tap('Field nutrition and weather');await p.getByText(/Seasonal estimate/).waitFor();

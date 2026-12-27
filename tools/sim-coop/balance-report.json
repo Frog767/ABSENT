@@ -1,0 +1,184 @@
+{
+  "fixture": "ABSENT existing seven-day established-community resource loop",
+  "sampleDefinition": "End of each existing sleep-8h checkpoint, before nightly save/reload. Established fixture has no further injected resources; local combat disabled and approach positions set by the existing test. Not live telemetric play or a forecast.",
+  "seed": 29029,
+  "source": {
+    "testSha256": "ec1e6f8980580e09419faf9c6862dd0f854989f03f5a35c34d15691fcea8a6ec",
+    "indexSha256": "e72844a54f860b096187137a2caac0e63dd50376e4c2d0d0b1ebdfc910e3fad6"
+  },
+  "daily": [
+    {
+      "day": 1,
+      "hunger": 43.88799999999999,
+      "thirst": 81.57999999999998,
+      "fatigue": 0,
+      "hp": 3,
+      "stamina": 100,
+      "packFood": 4,
+      "packWater": 2,
+      "storeFood": 6,
+      "storeWater": 8,
+      "filter": 7
+    },
+    {
+      "day": 2,
+      "hunger": 67.20799999999998,
+      "thirst": 78.77999999999999,
+      "fatigue": 0,
+      "hp": 3,
+      "stamina": 100,
+      "packFood": 3,
+      "packWater": 1,
+      "storeFood": 5,
+      "storeWater": 9,
+      "filter": 2
+    },
+    {
+      "day": 3,
+      "hunger": 90.52799999999999,
+      "thirst": 75.98,
+      "fatigue": 0,
+      "hp": 3,
+      "stamina": 70,
+      "packFood": 2,
+      "packWater": 1,
+      "storeFood": 5,
+      "storeWater": 10,
+      "filter": 7
+    },
+    {
+      "day": 4,
+      "hunger": 48.848,
+      "thirst": 75.6,
+      "fatigue": 0,
+      "hp": 3,
+      "stamina": 100,
+      "packFood": 1,
+      "packWater": 1,
+      "storeFood": 3,
+      "storeWater": 11,
+      "filter": 2
+    },
+    {
+      "day": 5,
+      "hunger": 72.16799999999999,
+      "thirst": 75.6,
+      "fatigue": 0,
+      "hp": 3,
+      "stamina": 100,
+      "packFood": 2,
+      "packWater": 1,
+      "storeFood": 4,
+      "storeWater": 10,
+      "filter": 7
+    },
+    {
+      "day": 6,
+      "hunger": 95.488,
+      "thirst": 75.6,
+      "fatigue": 0,
+      "hp": 3,
+      "stamina": 70,
+      "packFood": 2,
+      "packWater": 1,
+      "storeFood": 6,
+      "storeWater": 10,
+      "filter": 2
+    },
+    {
+      "day": 7,
+      "hunger": 56.16,
+      "thirst": 75.6,
+      "fatigue": 0,
+      "hp": 3,
+      "stamina": 100,
+      "packFood": 1,
+      "packWater": 1,
+      "storeFood": 4,
+      "storeWater": 11,
+      "filter": 7
+    }
+  ],
+  "summary": {
+    "hunger": {
+      "mean": 67.755,
+      "median": 67.208,
+      "min": 43.888,
+      "max": 95.488,
+      "populationSD": 18.397,
+      "q25": 52.504,
+      "q75": 81.348
+    },
+    "thirst": {
+      "mean": 76.963,
+      "median": 75.6,
+      "min": 75.6,
+      "max": 81.58,
+      "populationSD": 2.172,
+      "q25": 75.6,
+      "q75": 77.38
+    },
+    "fatigue": {
+      "mean": 0,
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "populationSD": 0,
+      "q25": 0,
+      "q75": 0
+    },
+    "packFood": {
+      "mean": 2.143,
+      "median": 2,
+      "min": 1,
+      "max": 4,
+      "populationSD": 0.99,
+      "q25": 1.5,
+      "q75": 2.5
+    },
+    "packWater": {
+      "mean": 1.143,
+      "median": 1,
+      "min": 1,
+      "max": 2,
+      "populationSD": 0.35,
+      "q25": 1,
+      "q75": 1
+    },
+    "storeFood": {
+      "mean": 4.714,
+      "median": 5,
+      "min": 3,
+      "max": 6,
+      "populationSD": 1.03,
+      "q25": 4,
+      "q75": 5.5
+    },
+    "storeWater": {
+      "mean": 9.857,
+      "median": 10,
+      "min": 8,
+      "max": 11,
+      "populationSD": 0.99,
+      "q25": 9.5,
+      "q75": 10.5
+    },
+    "filter": {
+      "mean": 4.857,
+      "median": 7,
+      "min": 2,
+      "max": 7,
+      "populationSD": 2.474,
+      "q25": 2,
+      "q75": 7
+    }
+  },
+  "weekEnd": {
+    "packFood": 1,
+    "packWater": 1,
+    "storeFood": 4,
+    "storeWater": 11,
+    "filter": 7
+  },
+  "limitations": "Only one seeded deterministic fixture scenario, not a statistical population or difficulty claim. Report is descriptive; no changes to game rates or balance."
+}

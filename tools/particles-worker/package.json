@@ -1,0 +1,17 @@
+{
+  "name": "particles-worker",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "dependencies": {
+    "bitecs": "0.3.40",
+    "comlink": "4.4.2",
+    "esbuild": "0.25.11"
+  },
+  "private": true
+}

@@ -369,3 +369,11 @@ The original WebGL engine now uses a tiny upstream TWGL buffer helper for static
 Equipment can be reordered with touch drag handles and accessible arrows in Inventory → Organise pack. Display order persists independently of actual item IDs, ownership, weight and equipment slots. The sorter is loaded only on demand from a local cached file. Landmark/joystick labels and browser zoom permission address a verified mobile accessibility audit; automated checks are not a complete accessibility guarantee.
 
 Development-only folder tools/access-tuning includes a locally tested Tweakpane balance simulator and actual axe-core audit. tools/perf contains actual Stats.js, Spector.js, local Web Vitals and Lighthouse harnesses/reports. The measured software-WebGL baseline showed a heavy static mesh and cold-load cost, not physical iPhone performance. No telemetry or external analytics. [Expansion ledger](EXPANSION.md): 84/100 after this release.
+
+## 0.38 · The Annex
+
+The original Fir Street cellar now connects to a separate 75-tile service annex. A Tiled-authored layout, WFC floor states, Poisson disk cache placement, Delaunay district labels, ROT visibility and Recast routes are actual generated inputs. Bezier and Earcut geometry create original maintenance markings and damaged floor details. Explore to reveal the map, optionally request a guide through known space, and search four finite caches. No repeated loot or surface fast travel; the exact original cellar and surface patrol state survive saving and returning.
+
+The Red Pine community offers a known contact graph derived from completed relationships, and an optional self-directed work plan for Len that uses the existing stock, breakfast and watch rules. Deer use native collision with real behavior-tree decisions and steering, and visually flee once per in-game day. A local Comlink worker prepares animation frames with native fallback, and bitECS supplies a stable rain particle pool. No online service or telemetry is required.
+
+The development tools include a deterministic seven-day Simple Statistics balance report and a tested two-client Colyseus localhost prototype. This is a future multiplayer foundation, not live online multiplayer. [Expansion ledger](EXPANSION.md): 100 approved resources in the release, with licences and actual uses documented.
