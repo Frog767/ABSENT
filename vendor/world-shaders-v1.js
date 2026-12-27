@@ -410,5 +410,5 @@ void main(){
  gl_FragColor=vec4(mirror<.5?readableGrade(grade):grade,opacity);
 }`})
 
-const ABSENT_SHADER_BUILD="2400-2"
+const ABSENT_SHADER_BUILD="2410-2"
 //# sourceMappingURL=../tools/toolchain/world-shaders-v1.js.map

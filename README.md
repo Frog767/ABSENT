@@ -1,4 +1,4 @@
-# ABSENT 2.40 · Open Hands
+# ABSENT 2.41 · Field Brief
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1301,3 +1301,8 @@ The existing three specialist residents now have independent selectable work pri
 
 - Modal background paints now leave a real idle interval after the draw completes rather than budgeting from its start. Slow devices get time for taps and scrolling; resizing, panel changes, and resume still redraw immediately.
 - Optional adaptive graphics and measured diagnostics now count sustained slow foreground frames up to one second instead of silently excluding them; saved manual preference and opt-in remain unchanged.
+
+## 2.41 · Field Brief
+
+- Field condition and food/weather report now groups actual exposure, current provisions and outdoor surface/wind risk into concise cards, with context on demand and fixed actions in portrait or landscape.
+- Three-hour weather window now compares real outdoors and sheltered outcomes side by side at each existing interval, preserving the same forecasts and time/stock.

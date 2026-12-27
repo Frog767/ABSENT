@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="absent-build" content="2400-2"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ABSENT · Blackwater County</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="absent-build" content="2410-2"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ABSENT · Blackwater County</title>
 <meta name="description" content="ABSENT, an original phone-first survival game in Blackwater County."><meta name="theme-color" content="#09171b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -427,6 +427,42 @@ body.mirrored-touch #ui .bar{right:auto;left:var(--safe-l)}
 body.small-touch-stick #stick{width:clamp(88px,27vw,124px)}
 body.large-touch-stick #stick{width:clamp(118px,37vw,160px)}
 @media(max-height:450px){body.small-touch-stick #stick{width:90px}body.large-touch-stick #stick{width:125px}}
+
+/* Field Brief: one bounded scroll region, visible essentials, fixed actions. */
+#ui.pack:has(.field-report-shell){align-items:center;justify-content:center}
+.pack .panel.field-report-shell{display:flex!important;flex-direction:column;gap:9px;width:min(600px,100%);max-height:100%;overflow:hidden;padding:12px;border-radius:12px;border:1px solid #5d7770;border-top:2px solid #c9a978;box-shadow:0 18px 50px #020b0cca}
+.field-report-head{flex:0 0 auto;min-width:0}
+.field-report-head h2{font:600 30px/1.1 "Barlow Condensed",Atkinson,Arial,sans-serif;margin:3px 0;color:#f0e3c8}
+.field-report-head p{font-size:12px;margin:3px 0;color:#b4c7be}
+.field-report-body{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:1px 3px 1px 0;scrollbar-width:thin;flex:1 1 auto}
+.field-report-card{min-width:0;padding:9px;border:1px solid #59746b83;background:linear-gradient(140deg,#1a302e,#152524);border-radius:7px}
+.field-report-card h3{font:600 15px/1.25 Atkinson,Arial,sans-serif;letter-spacing:0;text-transform:none;margin:0 0 7px;color:#f1d9ae}
+.field-report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.field-report-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.field-report-metric{min-width:0;background:#10201f;border-radius:5px;padding:6px 7px;border:1px solid #415d566e}
+.field-report-metric>span{display:block;font:11px/1.2 Atkinson,Arial,sans-serif;color:#c5d2c8}
+.field-report-metric>strong{display:block;margin-top:3px;font:600 22px/1.1 "Barlow Condensed",Atkinson,Arial,sans-serif;color:#f0d09b}
+.field-report-metric strong small{font:600 11px/1.2 Atkinson,Arial,sans-serif;color:#c4d1c6;letter-spacing:0;text-transform:none;margin-left:4px}
+.field-report-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;border-bottom:1px solid #526b614f;padding:6px 0;font:12px/1.3 Atkinson,Arial,sans-serif;color:#d6e0d6}
+.field-report-row>strong{font-weight:600;color:#e6ddc7}
+.field-report-row>span{color:#b5c7bd}
+.field-report-card .caution,.field-report-card .caution>strong{color:#ffbe9a}
+.field-report-metric.caution{border-color:#bd795b}
+.field-report-hint,.field-report-card details p{font:12px/1.35 Atkinson,Arial,sans-serif;margin:5px 0;color:#c6d4ca;max-width:none}
+.field-report-card details{margin-top:5px}
+.field-report-card summary{font:600 12px/1.4 Atkinson,Arial,sans-serif;color:#d5c09f;cursor:pointer;touch-action:manipulation;padding:5px 0}
+.field-report-card summary:focus-visible{outline:2px solid #efbe88}
+.field-report-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.field-report-compare>div{padding:6px;background:#101f1e;border-radius:5px;border:1px solid #405a526e;font:12px/1.3 Atkinson,Arial,sans-serif}
+.field-report-compare strong,.field-report-compare span{display:block}
+.field-report-compare strong{color:#e2cfad;font-weight:600}
+.field-report-compare span{color:#c5d3ca}
+.field-report-shell>.choices.grouped{flex:0 0 auto;min-width:0;gap:5px!important;border-top:1px solid #536b625e;padding-top:7px}
+.field-report-shell .field-report-actions .choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.field-report-shell .field-report-actions button{min-height:44px;padding:8px;font:600 13px/1.2 Atkinson,Arial,sans-serif;border-radius:6px;text-align:center}
+.field-report-shell .field-report-actions button:nth-child(3){grid-column:1/-1}
+@media(min-width:620px) and (max-height:560px){.pack .panel.field-report-shell{width:min(820px,100%);padding:10px;gap:6px}.field-report-body{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}.field-report-head h2{font-size:25px}.field-report-shell .field-report-actions .choice-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.field-report-shell .field-report-actions button:nth-child(3){grid-column:auto}.field-report-shell .field-report-actions button:only-child{grid-column:1/-1}}
+
 </style></head><body><main aria-label="ABSENT game"><canvas id="world" role="img" aria-label="Visual game world"></canvas><canvas id="fx" aria-hidden="true"></canvas><div id="shade" aria-hidden="true"></div><div id="stick" role="group" aria-label="Movement joystick; use W A S D or arrow keys with a keyboard" hidden><div id="nub" aria-hidden="true"></div></div><div id="ui" class="menu"><section class="brand" aria-live="polite"><h1>ABSENT</h1><p>Loading Blackwater County…</p></section></div></main>
 <script src="vendor/game-libs-v8.js" defer></script>
 <script src="vendor/community-ai-v1.js" defer></script>

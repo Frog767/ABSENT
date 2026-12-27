@@ -655,3 +655,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 | 453 | Actual paused-world paint cadence leaves an idle gap after each expensive draw, with responsive resize, panels and resume | `src/game-core.js` | Real browser touch and render cadence | Original native implementation, 2.40 |
 | 454 | Actual opt-in adaptive graphics observes sustained foreground stalls up to one second, preserving the user’s manual setting | `src/game-core.js` | Native slow-frame fixture and real browser resolution adjustment | Original native implementation, 2.40 |
+
+| 455 | Actual current survival condition, provisions and outdoor risk shown in grouped cards with a fixed action dock | `src/game-core.js`, `index.html` | Actual mobile readouts and navigation, unchanged clock and inventory | Original native implementation, 2.41 |
+| 456 | Actual three-hour forecast comparisons at each interval, with fixed actions and accessible explanatory details | `src/survival-clock.js`, `index.html` | Actual mobile values and forecast accounting | Original native implementation, 2.41 |

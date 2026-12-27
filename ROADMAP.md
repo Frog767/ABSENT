@@ -1419,3 +1419,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 2.40 Open Hands
 - [x] Actual post-render idle interval for paused-world panels while preserving immediate interaction redraw.
 - [x] Actual opt-in adaptive graphics counts previously discarded slow foreground frames.
+
+### 2.41 Field Brief
+- [x] Actual field report groups present survival data and collapsible explanations, with fixed actions.
+- [x] Actual forecast compares sheltered and outdoor outcomes at each existing interval.
