@@ -1,6 +1,6 @@
 {
-  "version": "0.70.0",
-  "cache": "0700",
+  "version": "0.71.0",
+  "cache": "0710",
   "images": [
     {
       "file": "app-180.png",
@@ -85,6 +85,20 @@
       "height": 192,
       "bytes": 42969,
       "sha256": "2f04730a6be8678dfad3cd3365c19b353fba08e418eebf9a83d3c9f5119767e1"
+    },
+    {
+      "file": "vendor/fifth-world-surfaces-v1.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 428240,
+      "sha256": "8589c20185992d3ffb0bc02221b993249951062648d42bf946937518b94d8f86"
+    },
+    {
+      "file": "vendor/absent-title-art-v1.jpg",
+      "width": 1024,
+      "height": 576,
+      "bytes": 89313,
+      "sha256": "16d37b4e2aaa541295338af32217085273d3ffb47aa799ad3f53fe1b1951254f"
     }
   ],
   "scripts": {
@@ -138,7 +152,7 @@
     "vendor/field-salvage-v1.js": 2215,
     "vendor/garden-tray-v1.js": 1588,
     "vendor/shift-tools-v1.js": 27623,
-    "vendor/game-core-v1.js": 420172,
+    "vendor/game-core-v1.js": 422681,
     "vendor/recovery-v1.js": 10141,
     "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,

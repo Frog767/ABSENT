@@ -1,0 +1,23 @@
+ABSENT fifth expansion world atlas: original Poly Haven CC0 1.0 texture sources (https://polyhaven.com/license), 512px packed RGB derived material atlas.
+Aerial Asphalt 01 — Rob Tuytel — https://polyhaven.com/a/aerial_asphalt_01 — source MD5 b41fc0114556f15fe59b260cf0978b89
+Asphalt 05 — Amal Kumar — https://polyhaven.com/a/asphalt_05 — source MD5 063c41ec9ae12ba3e684d41971bd9476
+Brick Crosswalk — Charlotte Baglioni — https://polyhaven.com/a/brick_crosswalk — source MD5 29836f951deba4c5d7e10556499e39d0
+Brick Moss 001 — Dimitrios Savva, Rico Cilliers — https://polyhaven.com/a/brick_moss_001 — source MD5 c0d01bf4ad31e076a3edf705ec35ad68
+Brick Wall 02 — Dimitrios Savva — https://polyhaven.com/a/brick_wall_02 — source MD5 d4c28c3edba875937e01d635a470b5c1
+Broken Brick Wall — Amal Kumar — https://polyhaven.com/a/broken_brick_wall — source MD5 5f6a252fe6353183ca86f7314cb77cab
+Cracked Concrete Wall — Dimitrios Savva, Rico Cilliers — https://polyhaven.com/a/cracked_concrete_wall — source MD5 46d9751f0dcd35ea8f40962a577b7ece
+Blue Plaster Weathered — Amal Kumar — https://polyhaven.com/a/blue_plaster_weathered — source MD5 ab6b96054e7d17f7b8be6703cc63b404
+Concrete Floor Damaged 01 — Rob Tuytel — https://polyhaven.com/a/concrete_floor_damaged_01 — source MD5 949771369880f4586a8ef8570b1d59f1
+Concrete Debris — Amal Kumar — https://polyhaven.com/a/concrete_debris — source MD5 fcad77ded806a6eda1921457cf7e2abe
+Concrete Block Wall 02 — Charlotte Baglioni — https://polyhaven.com/a/concrete_block_wall_02 — source MD5 d4fc45b40986d820d4d8de1b3f30da15
+Grass Ground — Charlotte Baglioni — https://polyhaven.com/a/grass_ground — source MD5 299047258586c762735b7284d3c662c3
+Grass Path 3 — Rob Tuytel — https://polyhaven.com/a/grass_path_3 — source MD5 c4a7eb198fdc7773e56abd8b640a98c8
+Brown Mud 02 — Rob Tuytel — https://polyhaven.com/a/brown_mud_02 — source MD5 c3842f023e11a08c8cf521c947ce08c8
+Gravel Ground 01 — Rob Tuytel — https://polyhaven.com/a/gravel_ground_01 — source MD5 ee99ef89fb50cfeb198db369bb7151f0
+Old Wood Floor — Guillaume Monsergent — https://polyhaven.com/a/old_wood_floor — source MD5 ffaa68add0544811b30459e58cc9b4fd
+Weathered Brown Planks — Dimitrios Savva, Rico Cilliers — https://polyhaven.com/a/weathered_brown_planks — source MD5 e2fbdf7ed402e272e33e3f7ba707cf69
+Decrepit Wallpaper — Rob Tuytel — https://polyhaven.com/a/decrepit_wallpaper — source MD5 25db62cc09d0350756e60c0127853bbb
+Rusty Painted Metal — Amal Kumar — https://polyhaven.com/a/rusty_painted_metal — source MD5 3846f5567b6e7985b275a6b3867a648f
+Rusted Shutter — Dimitrios Savva — https://polyhaven.com/a/rusted_shutter — source MD5 17ff95fc323959984f0f3445bc195bf2
+
+ABSENT title art: original generated illustration for this project, no external game art; not an external expansion resource.

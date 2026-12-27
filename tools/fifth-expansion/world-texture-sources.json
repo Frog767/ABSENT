@@ -1,0 +1,305 @@
+[
+  {
+    "slug": "aerial_asphalt_01",
+    "name": "Aerial Asphalt 01",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "kind": "texture",
+    "source": "https://polyhaven.com/a/aerial_asphalt_01",
+    "license": "CC0-1.0",
+    "file": {
+      "size": 635143,
+      "md5": "b41fc0114556f15fe59b260cf0978b89",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_asphalt_01/aerial_asphalt_01_diff_1k.jpg"
+    }
+  },
+  {
+    "slug": "asphalt_05",
+    "name": "Asphalt 05",
+    "authors": {
+      "Amal Kumar": "All"
+    },
+    "kind": "texture",
+    "source": "https://polyhaven.com/a/asphalt_05",
+    "license": "CC0-1.0",
+    "file": {
+      "size": 920920,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_05/asphalt_05_diff_1k.jpg",
+      "md5": "063c41ec9ae12ba3e684d41971bd9476"
+    }
+  },
+  {
+    "slug": "brick_crosswalk",
+    "name": "Brick Crosswalk",
+    "authors": {
+      "Charlotte Baglioni": "All"
+    },
+    "kind": "texture",
+    "source": "https://polyhaven.com/a/brick_crosswalk",
+    "license": "CC0-1.0",
+    "file": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brick_crosswalk/brick_crosswalk_diff_1k.jpg",
+      "md5": "29836f951deba4c5d7e10556499e39d0",
+      "size": 817296
+    }
+  },
+  {
+    "slug": "brick_moss_001",
+    "name": "Brick Moss 001",
+    "authors": {
+      "Dimitrios Savva": "Photography",
+      "Rico Cilliers": "Processing"
+    },
+    "kind": "texture",
+    "source": "https://polyhaven.com/a/brick_moss_001",
+    "license": "CC0-1.0",
+    "file": {
+      "size": 248015,
+      "md5": "c0d01bf4ad31e076a3edf705ec35ad68",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brick_moss_001/brick_moss_001_diff_1k.jpg"
+    }
+  },
+  {
+    "slug": "brick_wall_02",
+    "name": "Brick Wall 02",
+    "authors": {
+      "Dimitrios Savva": "All"
+    },
+    "kind": "texture",
+    "source": "https://polyhaven.com/a/brick_wall_02",
+    "license": "CC0-1.0",
+    "file": {
+      "size": 1032279,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brick_wall_02/brick_wall_02_diff_1k.jpg",
+      "md5": "d4c28c3edba875937e01d635a470b5c1"
+    }
+  },
+  {
+    "slug": "broken_brick_wall",
+    "name": "Broken Brick Wall",
+    "authors": {
+      "Amal Kumar": "All"
+    },
+    "kind": "texture",
+    "source": "https://polyhaven.com/a/broken_brick_wall",
+    "license": "CC0-1.0",
+    "file": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/broken_brick_wall/broken_brick_wall_diff_1k.jpg",
+      "md5": "5f6a252fe6353183ca86f7314cb77cab",
+      "size": 740797
+    }
+  },
+  {
+    "slug": "cracked_concrete_wall",
+    "name": "Cracked Concrete Wall",
+    "authors": {
+      "Dimitrios Savva": "Photography, processing",
+      "Rico Cilliers": "Guidance"
+    },
+    "kind": "texture",
+    "source": "https://polyhaven.com/a/cracked_concrete_wall",
+    "license": "CC0-1.0",
+    "file": {
+      "size": 1073985,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cracked_concrete_wall/cracked_concrete_wall_diff_1k.jpg",
+      "md5": "46d9751f0dcd35ea8f40962a577b7ece"
+    }
+  },
+  {
+    "slug": "blue_plaster_weathered",
+    "name": "Blue Plaster Weathered",
+    "authors": {
+      "Amal Kumar": "All"
+    },
+    "kind": "texture",
+    "source": "https://polyhaven.com/a/blue_plaster_weathered",
+    "license": "CC0-1.0",
+    "file": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_plaster_weathered/blue_plaster_weathered_diff_1k.jpg",
+      "md5": "ab6b96054e7d17f7b8be6703cc63b404",
+      "size": 710236
+    }
+  },
+  {
+    "slug": "concrete_floor_damaged_01",
+    "name": "Concrete Floor Damaged 01",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "kind": "texture",
+    "source": "https://polyhaven.com/a/concrete_floor_damaged_01",
+    "license": "CC0-1.0",
+    "file": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_damaged_01/concrete_floor_damaged_01_diff_1k.jpg",
+      "md5": "949771369880f4586a8ef8570b1d59f1",
+      "size": 596910
+    }
+  },
+  {
+    "slug": "concrete_debris",
+    "name": "Concrete Debris",
+    "authors": {
+      "Amal Kumar": "All"
+    },
+    "kind": "texture",
+    "source": "https://polyhaven.com/a/concrete_debris",
+    "license": "CC0-1.0",
+    "file": {
+      "size": 811730,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_debris/concrete_debris_diff_1k.jpg",
+      "md5": "fcad77ded806a6eda1921457cf7e2abe"
+    }
+  },
+  {
+    "slug": "concrete_block_wall_02",
+    "name": "Concrete Block Wall 02",
+    "authors": {
+      "Charlotte Baglioni": "All"
+    },
+    "kind": "texture",
+    "source": "https://polyhaven.com/a/concrete_block_wall_02",
+    "license": "CC0-1.0",
+    "file": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_block_wall_02/concrete_block_wall_02_diff_1k.jpg",
+      "md5": "d4fc45b40986d820d4d8de1b3f30da15",
+      "size": 778873
+    }
+  },
+  {
+    "slug": "grass_ground",
+    "name": "Grass Ground",
+    "authors": {
+      "Charlotte Baglioni": "All"
+    },
+    "kind": "texture",
+    "source": "https://polyhaven.com/a/grass_ground",
+    "license": "CC0-1.0",
+    "file": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_diff_1k.jpg",
+      "md5": "299047258586c762735b7284d3c662c3",
+      "size": 876584
+    }
+  },
+  {
+    "slug": "grass_path_3",
+    "name": "Grass Path 3",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "kind": "texture",
+    "source": "https://polyhaven.com/a/grass_path_3",
+    "license": "CC0-1.0",
+    "file": {
+      "size": 646551,
+      "md5": "c4a7eb198fdc7773e56abd8b640a98c8",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_path_3/grass_path_3_diff_1k.jpg"
+    }
+  },
+  {
+    "slug": "brown_mud_02",
+    "name": "Brown Mud 02",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "kind": "texture",
+    "source": "https://polyhaven.com/a/brown_mud_02",
+    "license": "CC0-1.0",
+    "file": {
+      "size": 527741,
+      "md5": "c3842f023e11a08c8cf521c947ce08c8",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_02/brown_mud_02_diff_1k.jpg"
+    }
+  },
+  {
+    "slug": "gravel_ground_01",
+    "name": "Gravel Ground 01",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "kind": "texture",
+    "source": "https://polyhaven.com/a/gravel_ground_01",
+    "license": "CC0-1.0",
+    "file": {
+      "size": 954257,
+      "md5": "ee99ef89fb50cfeb198db369bb7151f0",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_ground_01/gravel_ground_01_diff_1k.jpg"
+    }
+  },
+  {
+    "slug": "old_wood_floor",
+    "name": "Old Wood Floor",
+    "authors": {
+      "Guillaume Monsergent": "All"
+    },
+    "kind": "texture",
+    "source": "https://polyhaven.com/a/old_wood_floor",
+    "license": "CC0-1.0",
+    "file": {
+      "size": 755937,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_wood_floor/old_wood_floor_diff_1k.jpg",
+      "md5": "ffaa68add0544811b30459e58cc9b4fd"
+    }
+  },
+  {
+    "slug": "weathered_brown_planks",
+    "name": "Weathered Brown Planks",
+    "authors": {
+      "Dimitrios Savva": "Photography",
+      "Rico Cilliers": "Processing"
+    },
+    "kind": "texture",
+    "source": "https://polyhaven.com/a/weathered_brown_planks",
+    "license": "CC0-1.0",
+    "file": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_brown_planks/weathered_brown_planks_diff_1k.jpg",
+      "size": 226049,
+      "md5": "e2fbdf7ed402e272e33e3f7ba707cf69"
+    }
+  },
+  {
+    "slug": "decrepit_wallpaper",
+    "name": "Decrepit Wallpaper",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "kind": "texture",
+    "source": "https://polyhaven.com/a/decrepit_wallpaper",
+    "license": "CC0-1.0",
+    "file": {
+      "size": 814172,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/decrepit_wallpaper/decrepit_wallpaper_diff_1k.jpg",
+      "md5": "25db62cc09d0350756e60c0127853bbb"
+    }
+  },
+  {
+    "slug": "rusty_painted_metal",
+    "name": "Rusty Painted Metal",
+    "authors": {
+      "Amal Kumar": "All"
+    },
+    "kind": "texture",
+    "source": "https://polyhaven.com/a/rusty_painted_metal",
+    "license": "CC0-1.0",
+    "file": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_painted_metal/rusty_painted_metal_diff_1k.jpg",
+      "md5": "3846f5567b6e7985b275a6b3867a648f",
+      "size": 471866
+    }
+  },
+  {
+    "slug": "rusted_shutter",
+    "name": "Rusted Shutter",
+    "authors": {
+      "Dimitrios Savva": "All"
+    },
+    "kind": "texture",
+    "source": "https://polyhaven.com/a/rusted_shutter",
+    "license": "CC0-1.0",
+    "file": {
+      "size": 981770,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusted_shutter/rusted_shutter_diff_1k.jpg",
+      "md5": "17ff95fc323959984f0f3445bc195bf2"
+    }
+  }
+]

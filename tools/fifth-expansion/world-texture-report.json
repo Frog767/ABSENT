@@ -1,0 +1,211 @@
+{
+  "size": [
+    512,
+    512
+  ],
+  "tile": 96,
+  "interior": 92,
+  "sha256": "8589c20185992d3ffb0bc02221b993249951062648d42bf946937518b94d8f86",
+  "textures": [
+    {
+      "tag": 36,
+      "name": "aerial_asphalt_01",
+      "cell": [
+        0,
+        0
+      ],
+      "sourceMD5": "b41fc0114556f15fe59b260cf0978b89",
+      "pixelHash": "cf3c1dd0a65b1ee14209e2a381e4c7d7370c67de9db4b3567431db62f27ead4f"
+    },
+    {
+      "tag": 37,
+      "name": "asphalt_05",
+      "cell": [
+        96,
+        0
+      ],
+      "sourceMD5": "063c41ec9ae12ba3e684d41971bd9476",
+      "pixelHash": "9f37a15321a0357a26ab3bace46fc1086f65653586ea2f96823fb1136dce0a3e"
+    },
+    {
+      "tag": 38,
+      "name": "brick_crosswalk",
+      "cell": [
+        192,
+        0
+      ],
+      "sourceMD5": "29836f951deba4c5d7e10556499e39d0",
+      "pixelHash": "3f71b3a56b81353c8e2a8f72299986d0320b271212e83c9c022d89d9f8cbd685"
+    },
+    {
+      "tag": 39,
+      "name": "brick_moss_001",
+      "cell": [
+        288,
+        0
+      ],
+      "sourceMD5": "c0d01bf4ad31e076a3edf705ec35ad68",
+      "pixelHash": "39fc907b0e3a7586b12a025daaf76620cbd829f4d867f0e0a3ffb54fa33490ac"
+    },
+    {
+      "tag": 40,
+      "name": "brick_wall_02",
+      "cell": [
+        384,
+        0
+      ],
+      "sourceMD5": "d4c28c3edba875937e01d635a470b5c1",
+      "pixelHash": "2fa31c6671fb2a2af5b33ba4e0683b9776ec95243b4cdf7559fbcf2862f514b2"
+    },
+    {
+      "tag": 41,
+      "name": "broken_brick_wall",
+      "cell": [
+        0,
+        96
+      ],
+      "sourceMD5": "5f6a252fe6353183ca86f7314cb77cab",
+      "pixelHash": "f38807b3f01555a239532174f8a7486eda823a91686fc59c6a7b7226a249c77c"
+    },
+    {
+      "tag": 42,
+      "name": "cracked_concrete_wall",
+      "cell": [
+        96,
+        96
+      ],
+      "sourceMD5": "46d9751f0dcd35ea8f40962a577b7ece",
+      "pixelHash": "47672f28d1cb82aae2448b2d07c8042490fdd00fc648300df3e0d1305f123553"
+    },
+    {
+      "tag": 43,
+      "name": "blue_plaster_weathered",
+      "cell": [
+        192,
+        96
+      ],
+      "sourceMD5": "ab6b96054e7d17f7b8be6703cc63b404",
+      "pixelHash": "164373bf3de121c6aff9ecf39837173bcbf97ffcf04e0fa69d20c673a7a854cf"
+    },
+    {
+      "tag": 44,
+      "name": "concrete_floor_damaged_01",
+      "cell": [
+        288,
+        96
+      ],
+      "sourceMD5": "949771369880f4586a8ef8570b1d59f1",
+      "pixelHash": "4df44d5aecbbcfd03ba5d6fcdbadbf5430dd3193e2f2ae7cc56bea41bcc521cb"
+    },
+    {
+      "tag": 45,
+      "name": "concrete_debris",
+      "cell": [
+        384,
+        96
+      ],
+      "sourceMD5": "fcad77ded806a6eda1921457cf7e2abe",
+      "pixelHash": "54b81a7fba052ac9e7ef78d76a562f626281495b7d3f4ca9e69918c21f22c7f5"
+    },
+    {
+      "tag": 46,
+      "name": "concrete_block_wall_02",
+      "cell": [
+        0,
+        192
+      ],
+      "sourceMD5": "d4fc45b40986d820d4d8de1b3f30da15",
+      "pixelHash": "5e06e007b707bfed699625b21196e3afc3f3db221aae16070c388f37e918a729"
+    },
+    {
+      "tag": 47,
+      "name": "grass_ground",
+      "cell": [
+        96,
+        192
+      ],
+      "sourceMD5": "299047258586c762735b7284d3c662c3",
+      "pixelHash": "cf7304e824e4748b818a5acd54b222ae8fc1585fb83f94f86cb24b0d7c95c7b9"
+    },
+    {
+      "tag": 48,
+      "name": "grass_path_3",
+      "cell": [
+        192,
+        192
+      ],
+      "sourceMD5": "c4a7eb198fdc7773e56abd8b640a98c8",
+      "pixelHash": "ba55210b509b5b7673b45e9bccc2c578753820d4f92162b3a07eac3aa87f4617"
+    },
+    {
+      "tag": 49,
+      "name": "brown_mud_02",
+      "cell": [
+        288,
+        192
+      ],
+      "sourceMD5": "c3842f023e11a08c8cf521c947ce08c8",
+      "pixelHash": "18c8ffa546a0480b3c2a747970292d52517b86330353079c034c43756376bfc5"
+    },
+    {
+      "tag": 50,
+      "name": "gravel_ground_01",
+      "cell": [
+        384,
+        192
+      ],
+      "sourceMD5": "ee99ef89fb50cfeb198db369bb7151f0",
+      "pixelHash": "e6a05f881a7679509dea96d00d5017aa5700c9521869e4ba71e60d1435c0f6c9"
+    },
+    {
+      "tag": 51,
+      "name": "old_wood_floor",
+      "cell": [
+        0,
+        288
+      ],
+      "sourceMD5": "ffaa68add0544811b30459e58cc9b4fd",
+      "pixelHash": "eedaeef7392b2fa356272d392483ef7213fe47e302a996e6041fb1e8fdc5bdda"
+    },
+    {
+      "tag": 52,
+      "name": "weathered_brown_planks",
+      "cell": [
+        96,
+        288
+      ],
+      "sourceMD5": "e2fbdf7ed402e272e33e3f7ba707cf69",
+      "pixelHash": "bc02a73a4171a71c6d4be1e8f689e5a6f19554dd9edd9ae22a6ddf3548b671d8"
+    },
+    {
+      "tag": 53,
+      "name": "decrepit_wallpaper",
+      "cell": [
+        192,
+        288
+      ],
+      "sourceMD5": "25db62cc09d0350756e60c0127853bbb",
+      "pixelHash": "a5939e003a450758bb0eb74e6fccd7efa8dc96c769fc61fac47df430982ee60e"
+    },
+    {
+      "tag": 54,
+      "name": "rusty_painted_metal",
+      "cell": [
+        288,
+        288
+      ],
+      "sourceMD5": "3846f5567b6e7985b275a6b3867a648f",
+      "pixelHash": "899b824e4e770176d6a367cd9c076ddbc75cd124468c63764c1c0be0703bd56e"
+    },
+    {
+      "tag": 55,
+      "name": "rusted_shutter",
+      "cell": [
+        384,
+        288
+      ],
+      "sourceMD5": "17ff95fc323959984f0f3445bc195bf2",
+      "pixelHash": "a01f14e54c03331af74f7a865bd32a6bbe5e8143e274eb69bc27a8e5add0f37b"
+    }
+  ]
+}

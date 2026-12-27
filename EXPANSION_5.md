@@ -1,6 +1,6 @@
 # ABSENT · Fifth visual and mobile-interface expansion (50 shortlisted)
 
-Layken requested this dedicated visual/menu/pack pass on 27 December at 19:23 local. Existing 300 sources are complete. These are 50 distinct high-impact original CC0 asset files checked against the four earlier ledgers and the official Poly Haven catalogue; see the [asset licence](https://polyhaven.com/license). The 25 models and 25 materials support a coherent less-blocky world, clearer item cards, varied surfaces and tactile interface detail. The native main menu and pack redesign is separate and does not count as an external asset. Do not redistribute provider example renders or add irrelevant models: render our own thumbnails from the CC0 source where useful. Count only actual tested, credited, verified live uses. **5/50 integrated in 0.70 Field Interface.** Actual CSS binding, source checksums, offline byte-cache and portrait/landscape touch verified; release deployment verified separately. Remaining 45 shortlisted.
+Layken requested this dedicated visual/menu/pack pass on 27 December at 19:23 local. Existing 300 sources are complete. These are 50 distinct high-impact original CC0 asset files checked against the four earlier ledgers and the official Poly Haven catalogue; see the [asset licence](https://polyhaven.com/license). The 25 models and 25 materials support a coherent less-blocky world, clearer item cards, varied surfaces and tactile interface detail. The native main menu and pack redesign is separate and does not count as an external asset. Do not redistribute provider example renders or add irrelevant models: render our own thumbnails from the CC0 source where useful. Count only actual tested, credited, verified live uses. **25/50 integrated in 0.70–0.71.** Five UI and twenty native world material uses, actual WebGL tag and offline proof. Actual CSS binding, source checksums, offline byte-cache and portrait/landscape touch verified; release deployment verified separately. Remaining 25 models shortlisted.
 
 | # | Resource / creator | Type / license | Planned actual use | Status |
 |---:|---|---|---|---|
@@ -29,26 +29,26 @@ Layken requested this dedicated visual/menu/pack pass on 27 December at 19:23 lo
 | 23 | [Brass Pan 01](https://polyhaven.com/a/brass_pan_01) — Rico Cilliers | model / CC0 | Cooking item illustration and kitchen finish | Shortlisted |
 | 24 | [Plastic Crate 02](https://polyhaven.com/a/plastic_crate_02) — Fabi_G | model / CC0 | Realistic storage container variant | Shortlisted |
 | 25 | [Vintage Flashlight](https://polyhaven.com/a/vintage_flashlight) — Omar M. El-Safy | model / CC0 | Equipment search/interface illustration and outpost prop | Shortlisted |
-| 26 | [Aerial Asphalt 01](https://polyhaven.com/a/aerial_asphalt_01) — Rob Tuytel | texture / CC0 | Worn main county road | Shortlisted |
-| 27 | [Asphalt 05](https://polyhaven.com/a/asphalt_05) — Amal Kumar | texture / CC0 | Side street asphalt variant | Shortlisted |
-| 28 | [Brick Crosswalk](https://polyhaven.com/a/brick_crosswalk) — Charlotte Baglioni | texture / CC0 | Crossroads paving texture | Shortlisted |
-| 29 | [Brick Moss 001](https://polyhaven.com/a/brick_moss_001) — Dimitrios Savva, Rico Cilliers | texture / CC0 | Abandoned mossy brick trim | Shortlisted |
-| 30 | [Brick Wall 02](https://polyhaven.com/a/brick_wall_02) — Dimitrios Savva | texture / CC0 | Weathered downtown wall | Shortlisted |
-| 31 | [Broken Brick Wall](https://polyhaven.com/a/broken_brick_wall) — Amal Kumar | texture / CC0 | Damaged masonry or ruin | Shortlisted |
-| 32 | [Cracked Concrete Wall](https://polyhaven.com/a/cracked_concrete_wall) — Dimitrios Savva, Rico Cilliers | texture / CC0 | Cracked clinic/industrial wall | Shortlisted |
-| 33 | [Blue Plaster Weathered](https://polyhaven.com/a/blue_plaster_weathered) — Amal Kumar | texture / CC0 | Weathered painted house interior | Shortlisted |
-| 34 | [Concrete Floor Damaged 01](https://polyhaven.com/a/concrete_floor_damaged_01) — Rob Tuytel | texture / CC0 | Warehouse floor instead of flat block fill | Shortlisted |
-| 35 | [Concrete Debris](https://polyhaven.com/a/concrete_debris) — Amal Kumar | texture / CC0 | Rubble/debris ground surface | Shortlisted |
-| 36 | [Concrete Block Wall 02](https://polyhaven.com/a/concrete_block_wall_02) — Charlotte Baglioni | texture / CC0 | Industrial perimeter masonry | Shortlisted |
-| 37 | [Grass Ground](https://polyhaven.com/a/grass_ground) — Charlotte Baglioni | texture / CC0 | Ground cover variation | Shortlisted |
-| 38 | [Grass Path 3](https://polyhaven.com/a/grass_path_3) — Rob Tuytel | texture / CC0 | Forest footpath | Shortlisted |
-| 39 | [Brown Mud 02](https://polyhaven.com/a/brown_mud_02) — Rob Tuytel | texture / CC0 | Wet roadside and garden soil | Shortlisted |
-| 40 | [Gravel Ground 01](https://polyhaven.com/a/gravel_ground_01) — Rob Tuytel | texture / CC0 | Driveway and rural verge | Shortlisted |
-| 41 | [Old Wood Floor](https://polyhaven.com/a/old_wood_floor) — Guillaume Monsergent | texture / CC0 | Fir home wood floors | Shortlisted |
-| 42 | [Weathered Brown Planks](https://polyhaven.com/a/weathered_brown_planks) — Dimitrios Savva, Rico Cilliers | texture / CC0 | Weathered timber shelter surfaces | Shortlisted |
-| 43 | [Decrepit Wallpaper](https://polyhaven.com/a/decrepit_wallpaper) — Rob Tuytel | texture / CC0 | Abandoned home interior walls | Shortlisted |
-| 44 | [Rusty Painted Metal](https://polyhaven.com/a/rusty_painted_metal) — Amal Kumar | texture / CC0 | Aged machinery and workshop | Shortlisted |
-| 45 | [Rusted Shutter](https://polyhaven.com/a/rusted_shutter) — Dimitrios Savva | texture / CC0 | Rusty closed shop frontage | Shortlisted |
+| 26 | [Aerial Asphalt 01](https://polyhaven.com/a/aerial_asphalt_01) — Rob Tuytel | texture / CC0 | Worn main county road | 0.71: actual native GPU material tag, verified MD5, mobile and offline proof |
+| 27 | [Asphalt 05](https://polyhaven.com/a/asphalt_05) — Amal Kumar | texture / CC0 | Side street asphalt variant | 0.71: actual native GPU material tag, verified MD5, mobile and offline proof |
+| 28 | [Brick Crosswalk](https://polyhaven.com/a/brick_crosswalk) — Charlotte Baglioni | texture / CC0 | Crossroads paving texture | 0.71: actual native GPU material tag, verified MD5, mobile and offline proof |
+| 29 | [Brick Moss 001](https://polyhaven.com/a/brick_moss_001) — Dimitrios Savva, Rico Cilliers | texture / CC0 | Abandoned mossy brick trim | 0.71: actual native GPU material tag, verified MD5, mobile and offline proof |
+| 30 | [Brick Wall 02](https://polyhaven.com/a/brick_wall_02) — Dimitrios Savva | texture / CC0 | Weathered downtown wall | 0.71: actual native GPU material tag, verified MD5, mobile and offline proof |
+| 31 | [Broken Brick Wall](https://polyhaven.com/a/broken_brick_wall) — Amal Kumar | texture / CC0 | Damaged masonry or ruin | 0.71: actual native GPU material tag, verified MD5, mobile and offline proof |
+| 32 | [Cracked Concrete Wall](https://polyhaven.com/a/cracked_concrete_wall) — Dimitrios Savva, Rico Cilliers | texture / CC0 | Cracked clinic/industrial wall | 0.71: actual native GPU material tag, verified MD5, mobile and offline proof |
+| 33 | [Blue Plaster Weathered](https://polyhaven.com/a/blue_plaster_weathered) — Amal Kumar | texture / CC0 | Weathered painted house interior | 0.71: actual native GPU material tag, verified MD5, mobile and offline proof |
+| 34 | [Concrete Floor Damaged 01](https://polyhaven.com/a/concrete_floor_damaged_01) — Rob Tuytel | texture / CC0 | Warehouse floor instead of flat block fill | 0.71: actual native GPU material tag, verified MD5, mobile and offline proof |
+| 35 | [Concrete Debris](https://polyhaven.com/a/concrete_debris) — Amal Kumar | texture / CC0 | Rubble/debris ground surface | 0.71: actual native GPU material tag, verified MD5, mobile and offline proof |
+| 36 | [Concrete Block Wall 02](https://polyhaven.com/a/concrete_block_wall_02) — Charlotte Baglioni | texture / CC0 | Industrial perimeter masonry | 0.71: actual native GPU material tag, verified MD5, mobile and offline proof |
+| 37 | [Grass Ground](https://polyhaven.com/a/grass_ground) — Charlotte Baglioni | texture / CC0 | Ground cover variation | 0.71: actual native GPU material tag, verified MD5, mobile and offline proof |
+| 38 | [Grass Path 3](https://polyhaven.com/a/grass_path_3) — Rob Tuytel | texture / CC0 | Forest footpath | 0.71: actual native GPU material tag, verified MD5, mobile and offline proof |
+| 39 | [Brown Mud 02](https://polyhaven.com/a/brown_mud_02) — Rob Tuytel | texture / CC0 | Wet roadside and garden soil | 0.71: actual native GPU material tag, verified MD5, mobile and offline proof |
+| 40 | [Gravel Ground 01](https://polyhaven.com/a/gravel_ground_01) — Rob Tuytel | texture / CC0 | Driveway and rural verge | 0.71: actual native GPU material tag, verified MD5, mobile and offline proof |
+| 41 | [Old Wood Floor](https://polyhaven.com/a/old_wood_floor) — Guillaume Monsergent | texture / CC0 | Fir home wood floors | 0.71: actual native GPU material tag, verified MD5, mobile and offline proof |
+| 42 | [Weathered Brown Planks](https://polyhaven.com/a/weathered_brown_planks) — Dimitrios Savva, Rico Cilliers | texture / CC0 | Weathered timber shelter surfaces | 0.71: actual native GPU material tag, verified MD5, mobile and offline proof |
+| 43 | [Decrepit Wallpaper](https://polyhaven.com/a/decrepit_wallpaper) — Rob Tuytel | texture / CC0 | Abandoned home interior walls | 0.71: actual native GPU material tag, verified MD5, mobile and offline proof |
+| 44 | [Rusty Painted Metal](https://polyhaven.com/a/rusty_painted_metal) — Amal Kumar | texture / CC0 | Aged machinery and workshop | 0.71: actual native GPU material tag, verified MD5, mobile and offline proof |
+| 45 | [Rusted Shutter](https://polyhaven.com/a/rusted_shutter) — Dimitrios Savva | texture / CC0 | Rusty closed shop frontage | 0.71: actual native GPU material tag, verified MD5, mobile and offline proof |
 | 46 | [Metal Plate 02](https://polyhaven.com/a/metal_plate_02) — Rob Tuytel | texture / CC0 | Industrial metal/workshop accent | 0.70: actual CSS interface material, independent source checksum, mobile and offline proof |
 | 47 | [Brown Leather](https://polyhaven.com/a/brown_leather) — Rob Tuytel | texture / CC0 | Subtle pack UI material detail | 0.70: actual CSS interface material, independent source checksum, mobile and offline proof |
 | 48 | [Denim Fabric 03](https://polyhaven.com/a/denim_fabric_03) — colormass, Rico Cilliers | texture / CC0 | Pack fabric surface/character clothing | 0.70: actual CSS interface material, independent source checksum, mobile and offline proof |

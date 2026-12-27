@@ -17,9 +17,9 @@ void main(){
 shader(gl.FRAGMENT_SHADER,`precision highp float;
 varying vec3 color,world;varying float depth,surfaceKind;
 uniform vec4 eye,cam;uniform vec2 pixels,hero,tilt;uniform float phase,scenery,dusk,mirror,wet,shower;
-uniform sampler2D reflection,groundTexture,surfaceAtlas,atmosphereTexture,polySurfaceTexture,fenceWireMask,fourthSurfaceTexture;
+uniform sampler2D reflection,groundTexture,surfaceAtlas,atmosphereTexture,polySurfaceTexture,fenceWireMask,fourthSurfaceTexture,fifthSurfaceTexture;
 uniform float fenceMaskReady;
-uniform float polyAtlasReady,fourthAtlasReady;
+uniform float polyAtlasReady,fourthAtlasReady,fifthAtlasReady;
 uniform float atmosphereQuality;
 uniform vec2 feet[4];
 uniform vec4 sightline;
@@ -108,6 +108,15 @@ void main(){
   vec2 local=tile+vec2(2.5)+fract(uv2)*43.;
   float detail=texture2D(fourthSurfaceTexture,local/256.).r;
   base*=1.+(detail-.5)*mix(.36,.66,atmosphereQuality);
+ }else if(surfaceKind>35.5&&surfaceKind<55.5&&fifthAtlasReady>.5){
+  // Higher-detail, color-preserving source tiles: one bounded texture sample.
+  float slot=floor(surfaceKind+.5)-36.;
+  vec2 tile=vec2(mod(slot,5.),floor(slot/5.))*96.;
+  bool upright=(surfaceKind>=39.&&surfaceKind<=43.)||surfaceKind==46.||surfaceKind>=52.;
+  vec2 uv2=upright?vec2(p.x+p.y,h)*.67:p*.54;
+  vec2 local=tile+vec2(2.5)+fract(uv2)*91.;
+  vec3 detail=texture2D(fifthSurfaceTexture,local/512.).rgb;
+  base*=mix(vec3(1.),vec3(.36)+detail*1.28,mix(.50,.85,atmosphereQuality));
  }
  vec2 b=abs(p)-8.;
  float wall=max(abs(b.x),abs(b.y));
@@ -269,7 +278,7 @@ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,atmosphereSize,atmosphereSize,0,gl.RGBA,gl
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)
 gl.uniform1i(loc('atmosphereTexture'),3);gl.activeTexture(gl.TEXTURE0)
-const MAT=Object.freeze({asphalt:5,pavement:6,moss:7,roadDamage:8,gravel:9,forest:10,leaves:11,mud:12,soil:13,path:14,burned:15,plaster:16,boards:17,corrugated:18,grate:19,rust:20,roof:21,clinic:22,carpet:23,denim:24,plywood:26,peelingWood:27,wornWood:28,wornConcrete:29,wornTile:30,rustShutter:31,weatherSiding:32,peelingWall:33,brickPatch:34,garageWood:35})
+const MAT=Object.freeze({asphalt:5,pavement:6,moss:7,roadDamage:8,gravel:9,forest:10,leaves:11,mud:12,soil:13,path:14,burned:15,plaster:16,boards:17,corrugated:18,grate:19,rust:20,roof:21,clinic:22,carpet:23,denim:24,plywood:26,peelingWood:27,wornWood:28,wornConcrete:29,wornTile:30,rustShutter:31,weatherSiding:32,peelingWall:33,brickPatch:34,garageWood:35,mainRoad:36,countyAsphalt:37,crosswalkBrick:38,mossBrick:39,dinerBrick:40,brokenBrick:41,clinicCrack:42,weatheredBlue:43,damagedFloor:44,debris:45,blockWall:46,grassGround:47,ruralPath:48,brownMud:49,gravelVerge:50,oldFloor:51,weatheredTimber:52,wallpaper:53,paintedRust:54,oldShutter:55})
 const polySurfaceTexture=gl.createTexture();let polyAtlasReady=false
 gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,polySurfaceTexture)
 gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([128,128,128,255]))
@@ -291,6 +300,13 @@ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
 gl.uniform1i(loc('fourthSurfaceTexture'),6);gl.activeTexture(gl.TEXTURE0)
 if(typeof Image==='function'){const img=new Image();img.onload=()=>{if(img.naturalWidth!==256||img.naturalHeight!==256)return;gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,fourthSurfaceTexture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);fourthAtlasReady=gl.getError()===gl.NO_ERROR;gl.activeTexture(gl.TEXTURE0)};img.src='vendor/fourth-surfaces-v1.png'}
+const fifthSurfaceTexture=gl.createTexture();let fifthAtlasReady=false
+gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,fifthSurfaceTexture)
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([128,128,128,255]))
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+gl.uniform1i(loc('fifthSurfaceTexture'),7);gl.activeTexture(gl.TEXTURE0)
+if(typeof Image==='function'){const img=new Image();img.onload=()=>{if(img.naturalWidth!==512||img.naturalHeight!==512)return;gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,fifthSurfaceTexture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);fifthAtlasReady=gl.getError()===gl.NO_ERROR;gl.activeTexture(gl.TEXTURE0)};img.src='vendor/fifth-world-surfaces-v1.png'}
 const fenceWireMask=gl.createTexture();let fenceMaskReady=false
 gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,fenceWireMask)
 gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]))
@@ -431,8 +447,8 @@ for(let i=0;i<4200;i++){
 const meadowEnd=v.length
 for(let t=0;t<2;t++){
 let slab=(x,z,y,w,l,k,material=0)=>t?box(z,x,y,l,w,0,k,material):box(x,z,y,w,l,0,k,material)
-slab(0,0,.11,7.6,65,0x717874,MAT.pavement);slab(0,0,.12,6,65,0x353e43,1)
-for(let i=-30;i<31;i++){if(Math.abs(i)>3){for(let a of [-1,1]){slab(a*2.79,i,.13,.047,.94,0x9daba4);slab(a*.09,i,.13,.054,.94,0xce9c58);slab(a*3.41,i,.116,.74,.96,0x656c68)}}
+slab(0,0,.11,7.6,65,0x717874,MAT.pavement);slab(0,0,.12,6,65,0x353e43,t?1:MAT.mainRoad)
+for(let i=-30;i<31;i++){if(Math.abs(i)>3){for(let a of [-1,1]){slab(a*2.79,i,.13,.047,.94,0x9daba4);slab(a*.09,i,.13,.054,.94,0xce9c58);slab(a*3.41,i,.116,.74,.96,0x656c68,i%4===0?MAT.crosswalkBrick:0)}}
 for(let j=0;j<8;j++)slab(rand()*5.5-2.75,i+rand(),.125,.05+rand()*.4,.02+rand()*.12,rand()<.5?0x465257:0x303a3d)}
 for(let a of [-1,1])for(let j=-2;j<3;j++)slab(j*.85,3.65*a,.14,.4,1,0xa1aba3)
 }
@@ -479,8 +495,8 @@ function streetProp(name,x,z,y,size,angle=0,paint=null){
 function car(x,z,k){if(Math.abs(x)<5&&Math.abs(z)<16){streetProp('sedan',x,z,.12,3.9,0,k);return}box(x,z,.22,1.85,3.9,.65,k);box(x,z-.18,.85,1.62,2.27,.62,0x23343b);box(x,z-.18,1.46,1.73,2.35,.11,k);for(let i of [-1,1]){for(let j of [-1,1]){box(x+.84*i,z+j*1.25,.12,.3,.62,.56,0x1c2425);box(x+i*.79,z-.18+j*1.09,.86,.1,.1,.65,k)}box(x+i*.63,z+1.96,.6,.37,.05,.2,0xf1c985)}box(x,z+1.97,.3,1.8,.09,.11,0x889090)}
 car(-1.55,-12,0x914d38);car(1.65,12,0x748b8a)
 streetProp('noParking',-3.45,-10.2,.12,2.1,Math.PI/2)
-for(let [x,z,n] of sites){box(x,z,.1,8.6,8.6,.08,0x686f69,2);box(x,z,.18,6,6,.03,0x9a8b76,n==='CLINIC'?MAT.clinic:n==='GARAGE'?MAT.wornConcrete:0);if(n==='CLINIC')box(x,z+.10,.212,2.36,2.8,.008,0x9baaa0,MAT.wornTile);for(let i=-2;i<3;i++){box(x+i,z,.214,.02,6,0,0x60594c);box(x,z+i,.214,6,.02,0,0x60594c)}
-box(x,z-2.8,.2,6,.22,2.3,0x8c988b);box(x-2.8,z,.2,.22,6,2.3,0x70827a);box(x,z-2,.2,4,.7,.91,0x5f4536);box(x,z-2,1.1,4.2,.85,.12,0xd2b891);box(x+1,z-2,1.22,.65,.4,.5,0x243536);box(x+1,z-1.78,1.4,.36,.04,.15,0xffbc66)}
+for(let [x,z,n] of sites){box(x,z,.1,8.6,8.6,.08,0x686f69,2);box(x,z,.18,6,6,.03,0x9a8b76,n==='CLINIC'?MAT.clinic:n==='GARAGE'?MAT.damagedFloor:0);if(n==='CLINIC')box(x,z+.10,.212,2.36,2.8,.008,0x9baaa0,MAT.wornTile);for(let i=-2;i<3;i++){box(x+i,z,.214,.02,6,0,0x60594c);box(x,z+i,.214,6,.02,0,0x60594c)}
+box(x,z-2.8,.2,6,.22,2.3,0x8c988b,n==='DINER'?MAT.dinerBrick:n==='CLINIC'?MAT.clinicCrack:n==='RELAY'?MAT.weatheredBlue:MAT.blockWall);box(x-2.8,z,.2,.22,6,2.3,0x70827a,n==='DINER'?MAT.dinerBrick:n==='CLINIC'?MAT.clinicCrack:n==='RELAY'?MAT.weatheredBlue:MAT.blockWall);box(x,z-2,.2,4,.7,.91,0x5f4536);box(x,z-2,1.1,4.2,.85,.12,0xd2b891);box(x+1,z-2,1.22,.65,.4,.5,0x243536);box(x+1,z-1.78,1.4,.36,.04,.15,0xffbc66)}
 for(let j of [-1,1]){box(8+j*.87,5,0,.13,.14,10,0x485959);for(let i=3;i<10;i+=2)beam([8+j*.87,5,i],[8-j*.87,5,i+2],.06,0x83483d)}
 box(8,5,10,.12,.14,2,0xd9c6ac);box(8,5,12,.2,.2,.22,0xff3827)
 for(let [x,z,n,k] of sites){
@@ -672,13 +688,13 @@ let land=(()=>{
 })()
 v=firTrees;const oldGrove=mesh()
 const buildings=sites.map(([x,z,name,k],idx)=>{
-box(x,z,.21,6.1,6.1,3.3,0x899185,idx===2?MAT.brickPatch:0)
+box(x,z,.21,6.1,6.1,3.3,0x899185,[MAT.dinerBrick,MAT.clinicCrack,MAT.brickPatch,MAT.weatheredBlue][idx])
 for(let i=-2;i<=2;i++){for(let t=0;t<2;t++){let part=(a,b,y,w,d,h,col)=>t?box(x+b,z+a,y,d,w,h,col):box(x+a,z+b,y,w,d,h,col)
 part(i,3.07,.9,.95,.12,1.88,0x354544);part(i,3.15,1.04,.83,.06,1.59,idx==0||i%2?0xf7b56d:0x53808a);part(i,3.2,2.22,.92,.02,.07,0x46433a);part(i,3.2,.5,.99,.06,.22,k)
 }}
 box(x,z+3.24,.22,1.24,.17,2.56,0x293a38);box(x,z+3.35,1,.94,.1,1.62,0xd29c62);box(x,z+3.42,1.38,.99,.05,.08,0x403c34)
 box(x,z,2.9,6.95,7.1,.33,k);box(x,z,3.25,7,7.13,.085,0xfec285);box(x,z,3.38,6.82,6.85,.32,k);box(x,z,3.71,6.5,6.54,.05,0x505d5a)
-box(x-1.6,z-1,3.77,1.5,1.4,.65,0x81908a);for(let j=0;j<5;j++)box(x-1.6,z-1.5+j*.22,4.43,1.2,.1,.02,0x364444)
+box(x-1.6,z-1,3.77,1.5,1.4,.65,0x81908a,MAT.paintedRust);for(let j=0;j<5;j++)box(x-1.6,z-1.5+j*.22,4.43,1.2,.1,.02,0x364444)
 box(x,z+2.85,3.75,4.95,.23,1.32,0x233334);box(x,z+2.9,5.05,5,.28,.08,k)
 for(let t=0;t<2;t++){
  const part=(a,b,h,w,l,d,col)=>t?box(x+b,z+a,h,l,w,d,col):box(x+a,z+b,h,w,l,d,col)
@@ -732,7 +748,7 @@ if(idx===1){
  for(let j of [-1,1]){box(x+3.34,z+j*1.5,1.65,.14,1.18,.305,0xfe603d);box(x+3.34,z+j*1.5,1.21,.14,.305,1.18,0xfe603d)}
 }
 if(idx===2){
- for(let j=0;j<11;j++)box(x+3.31,z, .25+.225*j,.07,4.77,.194,j%2?0x636762:0x757770,j<6?MAT.rustShutter:MAT.garageWood)
+ for(let j=0;j<11;j++)box(x+3.31,z, .25+.225*j,.07,4.77,.194,j%2?0x636762:0x757770,j<3?MAT.rustShutter:j<6?MAT.oldShutter:MAT.garageWood)
  for(let j of [-1,0,1])box(x+3.36,z+j,1.846,.08,.78,.3,0x2a3b41)
 }
 if(idx===3){
@@ -1193,7 +1209,7 @@ function gearLayout(groupCount){return {shell:'gear-shell',groups:[
  {title:'Inventory items',kind:'gear-items',match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+'">'+html+'<div class="choices'+(layout?' grouped':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.70 · FIELD INTERFACE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+'">'+html+'<div class="choices'+(layout?' grouped':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.71 · WEATHERED COUNTY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2572,7 +2588,7 @@ let night=g?.free?fieldDusk(g.free.minutes):g?.night?1:home?.64:0
 if(g?.free?.cellarSession)night=.88
 else if(g?.free&&night>.58){const moon=moonField(dayNumber());night*=1-.085*moon.fraction}
 const shower=home?.53:g.free?.cellarSession?0:g.free?seasonalRain(g.free.minutes):g.night?.23:g.rest?.12:g.stage>=1&&g.stage<3?1:.35
-gl.uniform1f(loc('shower'),shower);gl.uniform1f(loc('atmosphereQuality'),quality===1?1:0);gl.uniform1f(loc('polyAtlasReady'),polyAtlasReady?1:0);gl.uniform1f(loc('fourthAtlasReady'),fourthAtlasReady?1:0);gl.uniform1f(loc('fenceMaskReady'),fenceMaskReady?1:0)
+gl.uniform1f(loc('shower'),shower);gl.uniform1f(loc('atmosphereQuality'),quality===1?1:0);gl.uniform1f(loc('polyAtlasReady'),polyAtlasReady?1:0);gl.uniform1f(loc('fourthAtlasReady'),fourthAtlasReady?1:0);gl.uniform1f(loc('fifthAtlasReady'),fifthAtlasReady?1:0);gl.uniform1f(loc('fenceMaskReady'),fenceMaskReady?1:0)
 gl.uniform1f(loc('dusk'),night)
  const season=g?.free?countyLight(seasonForDay(dayNumber()),g.free.minutes,shower,night):ABSENTRenderPolish.palette.autumn
  gl.uniform3f(loc('seasonMist'),...season.mist);gl.uniform3f(loc('seasonSky'),...season.sky);gl.uniform1f(loc('seasonAmount'),g?.free?1:0)
@@ -2806,7 +2822,7 @@ function buildCell(i,j){
   const d=Math.round(n*13),ch=c=>Math.max(0,Math.min(255,c+d))
   return ch(color>>16)*65536+ch((color>>8)&255)*256+ch(color&255)
  }
- box(X,Z,-.2,64,64,.18,inner?tint:fieldColor(tint,ABSENTLib.groundTint(i,j)*.65+terrainRelief(i,j)*.35),inner?0:j>10?MAT.mud:i< -4?MAT.leaves:MAT.forest)
+ box(X,Z,-.2,64,64,.18,inner?tint:fieldColor(tint,ABSENTLib.groundTint(i,j)*.65+terrainRelief(i,j)*.35),inner?0:j>10?(i%2?MAT.brownMud:MAT.mud):i< -4?MAT.leaves:(i%2?MAT.grassGround:MAT.forest))
  if(!inner){
  // Vary existing small decorative rock slots without a new collision or RNG draw.
  for(let q=0;q<4;q++){
@@ -2819,7 +2835,7 @@ function buildCell(i,j){
  for(let t=0;t<2;t++){
  let main=(t?j:i)%4===0
  let slab=(a,b,y,w,h,k,material=0)=>t?box(X+b,Z+a,y,h,w,0,k,material):box(X+a,Z+b,y,w,h,0,k,material)
- slab(0,0,main?.119:.074,main?6:2.9,64,main?0x343737:0x645340,main?(site===3||site===5?MAT.roadDamage:1):MAT.gravel)
+ slab(0,0,main?.119:.074,main?6:2.9,64,main?0x343737:0x645340,main?(site===3||site===5?MAT.roadDamage:(i+j+t)%2?MAT.countyAsphalt:1):(i+j+t)%3===0?MAT.ruralPath:(i+j+t)%3===1?MAT.gravelVerge:MAT.gravel)
  if(main)for(let d=-31;d<32;d+=4){slab(0,d,.123,.09,2,0xb09651);for(let a of [-1,1])slab(a*2.8,d,.124,.068,4,0x827f6e)}
  for(let q=0;q<45;q++)slab(rand()*2-1,rand()*64-32,main?.125:.078,.14,.35,main?0x484642:0x443936)
  }
@@ -2857,11 +2873,11 @@ function buildCell(i,j){
  cone(a,b,.12,.23,.67,0xb64c24);cone(a,b,.4,.14,.21,0xcccac4);box(a,b,.11,.54,.54,.05,0x272827)
  }
  }
- if(site===5)for(const q of [-9,-3,3,9])importedProp('damagedTrack',X+q,Z+20,.127,6,Math.PI/2)
+ if(site===5){box(X+7,Z+15,.10,3,1.8,.025,0x514638,MAT.burned);for(const q of [-9,-3,3,9])importedProp('damagedTrack',X+q,Z+20,.127,6,Math.PI/2)}
  if(site===8){box(x+3.8,z+3.15,.105,2.8,1.65,.018,0x456b66);box(x+3.8,z+3.15,.124,2.35,1.24,0,0x527f7a)}
  if(site>0){
  waypointPaint(x,z,site)
- box(x,z,.015,10,8,.085,site===5?0x49423a:site===1?0x526346:0x544e41,site===5?MAT.burned:site===1?MAT.path:0)
+ box(x,z,.015,10,8,.085,site===5?0x49423a:site===1?0x526346:0x544e41,site===5?MAT.debris:site===1?MAT.path:0)
  for(let n=0;n<18;n++){
  let a=x+side*(6+rand()*7),b=z-5+rand()*18,h=6+rand()*11
  hard(a,b,.3,.3)
@@ -4472,7 +4488,7 @@ function cellarCell(i,j){
  box(x,z,-.18,8,8,.16,0x302d29)
  for(let a=-3;a<=3;a+=2)for(let b=-3;b<=3;b+=2)importedProp((a+b)%4?'basementCrackedFloor':'basementFloor',x+a,z+b,-.12,2,0)
  for(let a=-3;a<=3;a+=2){
-  importedProp('basementWall',x+a,z-3.77,.02,2.4,0,MAT.moss)
+  importedProp('basementWall',x+a,z-3.77,.02,2.4,0,MAT.brokenBrick)
   importedProp('basementWall',x+a,z+3.77,.02,2.4,Math.PI,MAT.moss)
   importedProp('basementWall',x-3.77,z+a,.02,2.4,Math.PI/2,MAT.moss)
   importedProp('basementWall',x+3.77,z+a,.02,2.4,-Math.PI/2,MAT.moss)
@@ -4855,17 +4871,17 @@ function firModel(h,s,cut){
  cursor=0
  const B=(x,z,y,w,d,l,k,material=0)=>box(x-22,h.z+z*h.dir,y,w,d,l,k,material)
  const wall=h.paint,trim=h.trim,wood=0x77503a,dark=0x29292a,wallMaterial=h.id===1?3:MAT.plaster
- B(0,0,.01,8.18,7.18,.14,0x524d43)
- for(let j=0;j<14;j++)for(const a of [-1,1])B(a*2,j*.49-3.18,.15,3.97,.481,.019,a<0?(j%2?0x978f77:0x8d886c):(j%2?0x825c42:0x906b4a),a>0?MAT.wornWood:0)
+ B(0,0,.01,8.18,7.18,.14,0x524d43,h.id===1?MAT.mossBrick:0)
+ for(let j=0;j<14;j++)for(const a of [-1,1])B(a*2,j*.49-3.18,.15,3.97,.481,.019,a<0?(j%2?0x978f77:0x8d886c):(j%2?0x825c42:0x906b4a),a>0?MAT.wornWood:MAT.oldFloor)
  B(2,3.96,.095,2.7,1.32,.09,wood)
  for(let j=0;j<6;j++)B(2,3.43+j*.21,.19,2.72,.199,.036,0xae8660)
  B(2,3.8,.23,1.28,.59,.016,0x483731)
  for(let a of [-1,1]){
   B(4*a,0,.16,.18,7.13,cut?.43:2.7,wall,a===1?MAT.weatherSiding:wallMaterial)
-  B(0,2.33*a,.16,.13,2.38,cut?.69:2.7,0xb3926b)
+  B(0,2.33*a,.16,.13,2.38,cut?.69:2.7,0xb3926b,MAT.wallpaper)
   B(0,1.17*a,.16,.18,.15,cut?.81:2.7,wood)
  }
- B(0,-3.5,.16,8,.17,cut?.65:2.7,wall,MAT.peelingWall)
+ B(0,-3.5,.16,8,.17,cut?.65:2.7,wall,h.id===1?MAT.weatheredTimber:MAT.peelingWall)
  for(const [x,w] of [[-3.51,1.03],[0,2],[3.51,1.03]])B(x,3.5,.16,w,.16,cut?.46:2.7,wall,wallMaterial)
  for(const slot of ['door','window']){
   const x=slot==='door'?2:-2

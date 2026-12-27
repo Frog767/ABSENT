@@ -535,3 +535,7 @@ Cold exposure now uses the existing fictional county air-temperature model inste
 ## 0.70 · Field Interface
 
 A new thumb-first main menu, survivor pack and inventory layout use clearly grouped actions, a visible last-survivor and day card, compact condition/resource cards, an all-items default inventory view including real carried resource stacks and their use/drop actions, category tabs, larger icon-backed item rows and lower-priority options separated from vital actions. All existing delegates, encounter and item operations are retained. Portrait and landscape use distinct responsive layouts. The cold-exposure preview also uses the existing fictional temperature and persistent wetness model, with clothing protection and the same bounded recovery penalty. Fifth visual expansion resources are tracked separately in EXPANSION_5.md and only counted when genuinely integrated and tested.
+
+## 0.71 · Weathered County
+
+Twenty additional CC0 photo-derived world materials use a bounded 512px color atlas, actual native building walls, floor surfaces, weathered asphalt, rural ground, timber, masonry and industrial elements. The original vertex format, collision footprints and existing material uses are retained. A new original cinematic title illustration is used only on the actual menu; this is not a gameplay screenshot or a counted external resource. The native WebGL renderer uses one additional texture sampler and source-derived repeating texels with wrap gutters. Individual sources and their tests are recorded in the fifth expansion ledger.

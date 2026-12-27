@@ -569,3 +569,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - Redesign main menu, pack and category-first inventory for mobile with one/two-touch core actions.
 - Preserve all previous item, care, journal, equipment, save and combat behaviors.
 - Fifth visual batch: 50 new verified CC0 assets shortlisted, integrate and verify meaningful world/interface uses.
+
+### 0.71 Weathered County
+- Twenty source-derived color materials visually upgrade actual walls, roads, interiors and ground.
+- Original cinematic menu background, no copied game art; native collision and mobile renderer retained.
