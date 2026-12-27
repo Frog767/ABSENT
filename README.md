@@ -1,4 +1,4 @@
-# ABSENT 2.41 · Field Brief
+# ABSENT 2.42 · Echoes
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1306,3 +1306,7 @@ The existing three specialist residents now have independent selectable work pri
 
 - Field condition and food/weather report now groups actual exposure, current provisions and outdoor surface/wind risk into concise cards, with context on demand and fixed actions in portrait or landscape.
 - Three-hour weather window now compares real outdoors and sheltered outcomes side by side at each existing interval, preserving the same forecasts and time/stock.
+
+## 2.42 · Echoes
+
+- The actual initial infected group call now respects solid barriers: nearby unobstructed infected investigate the real caller, muffled calls reach less far and only give a coarse caller location. Existing alerts are not reset, direct vision and local observations still supersede the cue, and no one receives the concealed survivor’s coordinates. Legacy game behavior remains unchanged.

@@ -1,6 +1,6 @@
 {
-  "version": "2.41.0",
-  "cache": "2410",
+  "version": "2.42.0",
+  "cache": "2420",
   "images": [
     {
       "file": "app-180.png",
@@ -326,8 +326,8 @@
     "vendor/world-shaders-v1.js": 21203,
     "vendor/actor-render-v1.js": 23260,
     "vendor/survival-clock-v1.js": 17226,
-    "vendor/infected-ai-v1.js": 15489,
-    "vendor/game-core-v1.js": 756756,
+    "vendor/infected-ai-v1.js": 16182,
+    "vendor/game-core-v1.js": 756751,
     "vendor/recovery-v1.js": 10141,
     "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,

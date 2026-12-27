@@ -222,5 +222,5 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
  }
 }
 
-const ABSENT_SURVIVAL_BUILD="2410-2"
+const ABSENT_SURVIVAL_BUILD="2420-1"
 //# sourceMappingURL=../tools/toolchain/survival-clock-v1.js.map

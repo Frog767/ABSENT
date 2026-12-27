@@ -162,6 +162,24 @@ function countyScentObservation(f){
  return {estimate:countyCoarseObservation(g.p),range}
 }
 
+// County companions hear the first infected's actual vocalization. A solid
+// barrier shortens its reach and makes the source approximate, never the
+// concealed survivor's coordinates. Legacy group behavior is unchanged.
+function countyGroupCall(source,other){
+ const d=dist(source.p,other.p)
+ if(other===source||!other.hp||other.alert||d>=7)return false
+ if(!isCountySandbox()){
+  other.seen=source.p.slice();other.alert=3.6;other.react=.48;return true
+ }
+ const direct=sight(source.p,other.p),radius=direct?7:4.2
+ if(d>=radius)return false
+ other.seen=direct?source.p.slice():countyCoarseObservation(source.p)
+ other.alert=direct?3.6:2.9;other.react=direct?.48:.68
+ other.checking=true;other.way=other.search=other.searchSecond=null
+ other.approxFootstep=other.scentTracking=false
+ return true
+}
+
 function infected(f,dt){
  f.paceBlend??=0
  f.uncoil=Math.max(0,(f.uncoil||0)-dt*8)
@@ -192,11 +210,7 @@ function infected(f,dt){
  f.visiblePlayer=sees
  let prior=f.alert
  if(sees||hears&&!muffled){
-  if(sees&&!prior)for(const other of g.foes){
-   if(other!==f&&other.hp&&!other.alert&&dist(other.p,f.p)<7){
-    other.seen=f.p.slice();other.alert=3.6;other.react=.48
-   }
-  }
+  if(sees&&!prior)for(const other of g.foes)countyGroupCall(f,other)
   if(f.checking)f.way=null
   f.checking=false;f.seen=g.p.slice();f.alert=5.5;f.search=null;f.searchSecond=null;f.approxFootstep=false;f.scentTracking=false
  }

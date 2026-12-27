@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 799368,
-  "emittedBytes": 756756,
+  "canonicalBytes": 799363,
+  "emittedBytes": 756751,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21203,
@@ -31,12 +31,12 @@
       "column": 0
     }
   ],
-  "infectedBytes": 15489,
+  "infectedBytes": 16182,
   "identicalInfectedDeclarations": true,
   "infectedMappings": [
     {
       "name": "infected",
-      "line": 165,
+      "line": 183,
       "column": 0
     },
     {

@@ -1423,3 +1423,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 2.41 Field Brief
 - [x] Actual field report groups present survival data and collapsible explanations, with fixed actions.
 - [x] Actual forecast compares sheltered and outdoor outcomes at each existing interval.
+
+### 2.42 Echoes
+- [x] Actual initial group call has local distance, solid-wall attenuation and coarse investigation without hidden-player targeting.
