@@ -491,3 +491,7 @@ The fresh shelf now distinguishes a complete community meal from a spare half fr
 ## 0.59 · Rest Rota
 
 Residents can opt into a simple work/rest rotation at Red Pine. When explicitly enabled for Len, two consecutive genuinely completed work shifts are followed by a planned rest morning. His normal breakfast is still required. No perimeter repair, filter work, garden job or watch is produced on that rest day; the original departures after repeated shortages are unchanged. An incomplete breakfast, idle day or scheduled rest resets the streak, and the player can disable the rota at any time. The community panel previews the next scheduled rest and the resident's actual shift history records it. Existing saves and original daily assignments use their previous behavior unless this policy is enabled.
+
+## 0.60 · Watch Forecast
+
+The Red Pine watch post can show the next scheduled 22:00 perimeter check. The forecast uses the same native night-pressure calculation as the actual event: base pressure, simulated rain, the watch actually completed that day, the refuse station actually cleared, and the installed fence's remaining absorption. It shows the projected perimeter and fence condition before and after. It is strictly read-only, advances no time, spends no supplies and does not assume unfinished future resident tasks. Existing defense damage and reporting rules remain unchanged; 108 original-formula parity fixtures plus actual mobile event and offline reload verify the same result.

@@ -1164,7 +1164,7 @@ function ensureNotebook(back){
  show('journal','<small>Field notebook</small><h2>Local field notes</h2><p id="nbLoading">Opening local notebook…</p>',[['Back',fieldNotes]])
  return false
 }
-function show(m,html,buttons=[],after=''){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.59 · REST ROTA<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.60 · WATCH FORECAST<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -5755,15 +5755,26 @@ function alarm(h){
 // guard counters one level of pressure and can repair using spare locker scrap.
 function securityStatus(b){return b.security?'Condition '+b.security.condition+'/3':'Unbuilt'}
 function guardReady(b){return !!((b.len?.guard||b.len?.auto)&&!b.len.arrives&&b.security?.guardDay===Math.floor(b.minutes/1440)+1)}
+function securityNightProjection(b,at=b.minutes){
+ const sec=b.security,day=Math.floor(at/1440)+1
+ if(!sec)return null
+ const rain=rainfall(at)>.70?1:0,guard=(b.len?.guard||b.len?.auto)&&!b.len?.arrives&&sec.guardDay===day?1:0,tidy=tidyBonus(b,day)
+ const pressure=Math.max(0,1+rain-guard-tidy),absorbed=pressure>0&&sec.fence?.condition>0?1:0,loss=pressure-absorbed
+ return {day,at,rain,guard,tidy,pressure,absorbed,loss,condition:Math.max(0,sec.condition-loss),fence:sec.fence?Math.max(0,sec.fence.condition-absorbed):null}
+}
 function securityNight(){
  const b=g.free,sec=b.security,day=dayNumber()
  if(!sec||sec.lastNight===day)return
- sec.lastNight=day
- let loss=Math.max(0,1+(rainfall(b.minutes)>.70?1:0)-(guardReady(b)?1:0)-tidyBonus(b,day))
- if(loss&&sec.fence?.condition>0){sec.fence.condition--;loss--;fieldLog('The reinforced fence absorbed one level of night pressure.')}
- sec.condition=Math.max(0,sec.condition-loss)
- sec.report=loss?'Night pressure wore the perimeter down to '+sec.condition+'/3.':'The watch held. No perimeter wear tonight.'
+ const plan=securityNightProjection(b);sec.lastNight=day
+ if(plan.absorbed){sec.fence.condition=plan.fence;fieldLog('The reinforced fence absorbed one level of night pressure.')}
+ sec.condition=plan.condition
+ sec.report=plan.loss?'Night pressure wore the perimeter down to '+sec.condition+'/3.':'The watch held. No perimeter wear tonight.'
  fieldLog(sec.report)
+}
+function securityForecast(){
+ const b=g.free;if(!b.security)return securityMenu()
+ const next=(Math.floor((b.minutes-1320)/1440)+1)*1440+1320,p=securityNightProjection(b,next),sec=b.security
+ show('rounds','<small>Red Pine · Planning</small><h2>Next perimeter check</h2><p>Day '+p.day+' · '+clockLabel(next)+' · '+Math.ceil(next-b.minutes)+' min away</p><p>Base pressure · 1<br>Heavy rain · +'+p.rain+'<br>Completed watch · −'+p.guard+'<br>Cleared refuse · −'+p.tidy+'</p><p>Projected pressure · '+p.pressure+'<br>Fence absorbs · '+p.absorbed+'<br>Perimeter wear · '+p.loss+'<br>Perimeter condition · '+sec.condition+'/3 → '+p.condition+'/3'+(p.fence==null?'':'<br>Fence condition · '+sec.fence.condition+'/2 → '+p.fence+'/2')+'</p><p>Conditional on current installed projects and completed tasks. Tomorrow’s breakfast, assignments and maintenance are not assumed complete. The forecast spends nothing and does not advance the clock.</p>',[['Back',securityMenu]])
 }
 function securityAccess(){return nearby()===0&&shelterQuiet()}
 function securityMenu(){
@@ -5777,7 +5788,7 @@ function securityMenu(){
   rows.push(['Repair perimeter · 1 scrap · 15 min',access&&sec.condition<3&&g.scrap?()=>{
    if(!securityAccess()||sec.condition>=3||!g.scrap)return securityMenu()
    g.scrap--;advanceField(15);sec.condition=Math.min(3,sec.condition+1);fieldLog('You repaired one level of perimeter condition.');save();securityMenu()
-  }:null],['Inspect perimeter',access?securityInspect:null])
+  }:null],['Inspect perimeter',access?securityInspect:null],['Next perimeter check',securityForecast])
   if(b.len&&!b.len.arrives)rows.push(['Discuss watch duty',access?dutyConversation:null])
   if(!sec.fence)rows.push(['Fit reinforced fence panel · 2 scrap · 30 min',access&&g.scrap>=2?()=>{
    if(!securityAccess()||sec.fence||g.scrap<2)return securityMenu()

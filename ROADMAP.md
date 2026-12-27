@@ -523,3 +523,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.59 Rest Rota
 - Opt-in two-completed-shifts/one-rest policy: one breakfast, no free work or simultaneous assignments.
 - Persistent streak and recorded rest, explicit disable, no automatic change to existing saves.
+
+### 0.60 Watch Forecast
+- Transparent conditional next-night perimeter forecast derived from actual existing native event.
+- Read-only, no fabricated completed duties and no changes to the original event accounting.

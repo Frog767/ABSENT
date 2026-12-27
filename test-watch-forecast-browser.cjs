@@ -1,0 +1,16 @@
+const dep=n=>require(require.resolve(n,{paths:[process.env.ABSENT_BROWSER_DEPS||__dirname]}))
+const chromium=dep('@sparticuz/chromium').default,{chromium:pw}=dep('playwright-core')
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),root=path.resolve(process.argv[2]||__dirname)
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2','.webmanifest':'application/manifest+json'}
+const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req.url,'http://localhost').pathname.replace(/^\/ABSENT\//,'')||'index.html');if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)})
+;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
+ b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
+ const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message))
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=n=>p.getByRole('button',{name:n,exact:true}).tap({timeout:20000})
+ await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New survival');await tap('Move in')
+ const state=await p.evaluate(()=>{const b=g.free;g.p=[-8,-7.1];g.foes.forEach(f=>f.hp=0);b.minutes=1300;b.security={condition:2,fence:{condition:1}};securityMenu();return {before:JSON.stringify(b),prediction:securityNightProjection(b,1320)}})
+ await tap('Next perimeter check');await p.getByText(/Day 1 · 22:00 · 20 min away/).waitFor();await p.getByText(/Perimeter condition · 2\/3 →/).waitFor();assert.equal(await p.evaluate(()=>JSON.stringify(g.free)),state.before)
+ await p.evaluate(()=>{advanceField(20);securityMenu()});assert.equal(await p.evaluate(()=>g.free.security.condition),state.prediction.condition);assert.equal(await p.evaluate(()=>g.free.security.fence.condition),state.prediction.fence)
+ await p.evaluate(()=>{save();menu()});await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:60000});await ctx.setOffline(true);await p.reload({waitUntil:'domcontentloaded',timeout:60000});await p.getByRole('button',{name:/Continue survival/}).tap();await p.evaluate(()=>securityMenu());await tap('Next perimeter check');await p.getByText(/Day 2 · 22:00/).waitFor();assert.deepEqual(errors,[])
+ console.log('Actual mobile read-only watch forecast, 22:00 event parity and next-night offline reload passed.')
+ }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1})
