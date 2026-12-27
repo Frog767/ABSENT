@@ -777,3 +777,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 1.08 Field Readout
 - [x] County compact HUD default with explicit existing preference preserved.
 - [x] Live accessible hunger and thirst percentage meters, warning severity and no new combat markers.
+
+
+### 1.09 Grounds Duty
+- [x] Fed maintenance resident can schedule one real body clearance using safe approach and haul route.
+- [x] Timed physical movement, safe cancellation, travel/offline continuation, exact skip partition.
+- [x] Visible resident route and actual Grounds task status/result.

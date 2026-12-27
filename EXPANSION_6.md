@@ -113,6 +113,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 82 | New county sandbox defaults to compact HUD when no explicit preference exists, respecting existing Standard/Compact choices and restoring them offline; original legacy default unchanged | `src/game-core.js` compactHudActive, toggleCompactHUD | Native preference migration/legacy behavior, actual mobile orientation and explicit setting reload | Original native implementation, 1.08 |
 | 83 | Compact county HUD shows real current hunger and thirst deprivation percentages with labeled accessible meters, severity coloring and preserved touch controls | `src/game-core.js` hud; `index.html` need-readout | Native exact values/severity, actual phone portrait/landscape meter and touch bounds | Original native implementation, 1.08 |
 
+| 84 | A fed maintenance resident can claim one actual grounds body and plan a safe physical approach and haul path as the existing daily job, without spending extra supplies | `src/game-core.js` groundDutyPlan, beginGroundDuty, maintenancePlan | Native one-worker contention, input and route safety; actual mobile scheduled task | Original native implementation, 1.09 |
+| 85 | Resident body clearance advances along actual checked segments after a timed approach, persists through district travel and reload, avoids duplicate or obstructed movement, and aborts if player moves the body | `src/game-core.js` groundDutyStep, fieldSlice, advanceField | Native partial position, long-step parity, interruption and offline state; actual mobile partial/away completion | Original native implementation, 1.09 |
+| 86 | Grounds status lists the real active worker, remaining time, result and a visible route-following resident near the base | `src/game-core.js` groundDutyActor, redPineGrounds, lenAtHome, deeAtHome | Native actual shift ledger, actual mobile task status/worker scene, broad regression | Original native implementation, 1.09 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1080-1'
+const ABSENT_BUILD_ID='1090-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1362,7 +1362,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.08 · FIELD READOUT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.09 · GROUNDS DUTY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -5148,7 +5148,7 @@ function advanceField(minutes,effort=1,resting=false,exposedRoute=false){
  while(b.minutes<end){
   const nextCheck=b.roundsOn||b.rations?.enabled||b.len||b.dee||b.rhea?(Math.floor((b.minutes-480)/1440)+1)*1440+480:Infinity
   const nextNight=b.security?(Math.floor((b.minutes-1320)/1440)+1)*1440+1320:Infinity
-  const cuts=[end,nextCheck,nextNight,b.bed?.due>b.minutes?b.bed.due:Infinity,b.trip?.back>b.minutes?b.trip.back:Infinity,b.trip?.kind==='county-cache'&&!b.trip.picked&&b.trip.pickup>b.minutes?b.trip.pickup:Infinity,b.len?.arrives>b.minutes?b.len.arrives:Infinity,b.dee?.arrives>b.minutes?b.dee.arrives:Infinity,b.rhea?.arrives>b.minutes?b.rhea.arrives:Infinity,b.nextRain>b.minutes?b.nextRain:Infinity]
+  const cuts=[end,nextCheck,nextNight,b.bed?.due>b.minutes?b.bed.due:Infinity,b.trip?.back>b.minutes?b.trip.back:Infinity,b.trip?.kind==='county-cache'&&!b.trip.picked&&b.trip.pickup>b.minutes?b.trip.pickup:Infinity,b.len?.arrives>b.minutes?b.len.arrives:Infinity,b.dee?.arrives>b.minutes?b.dee.arrives:Infinity,b.rhea?.arrives>b.minutes?b.rhea.arrives:Infinity,b.groundsTask?.finish>b.minutes?b.groundsTask.finish:Infinity,b.nextRain>b.minutes?b.nextRain:Infinity]
   const cut=minutes>=1?ABSENTLib.fieldCut(cuts):Math.min(...cuts)
   fieldSlice(cut-b.minutes,effort,minutes<1,cut,resting,exposedRoute)
   if(cut===nextCheck){
@@ -5175,7 +5175,7 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
   if(i>=0)b.hold={site:i,present:visiting(i)}
  }
  if(minutes>0)b.wetness=wetnessAfter(b.wetness,b.minutes,end,!exposedRoute&&weatherSheltered(),!!worn('Torso')?.left)
- b.minutes=end;kitTime(minutes)
+ b.minutes=end;kitTime(minutes);if(minutes>0&&b.groundsTask)groundDutyStep(b,end)
  const boots=worn('Feet'),weatherEffort=!resting&&!b.cellarSession&&!firInside(g.p)&&!countyWeatherCovered()&&nearby()<0&&boots?.type==='rubberBoots'&&boots.left>0&&rainfall(b.minutes)>.6?effort*.84:effort
  b.fatigue=fatigueAfter(b.fatigue,minutes,weatherEffort,resting)
  if(b.len?.arrives&&b.minutes>=b.len.arrives){
@@ -6975,13 +6975,115 @@ function alarm(h){
 // One daily condition loss from ordinary pressure, worse in heavy rain. A fed
 // guard counters one level of pressure and can repair using spare locker scrap.
 const redPineGroundRadius=12
+function redPinePatrolBodies(b=g?.free){
+ const key=patrolKey([-8,-8])
+ const list=b===g.free&&b.patrolKey===key&&Array.isArray(g.foes)&&!b.cellarSession?g.foes:b.patrols?.[key]?.foes
+ return Array.isArray(list)?list:[]
+}
 function redPineGroundBodies(b=g?.free){
  if(!isCountySandbox()||!b)return []
  const key=patrolKey([-8,-8])
  // Use the actual active patrol only when it is the Red Pine sector.
  // While away, the same physical body positions are in its saved ledger.
- const list=b===g.free&&b.patrolKey===key&&Array.isArray(g.foes)&&!b.cellarSession?g.foes:b.patrols?.[key]?.foes
+ const list=redPinePatrolBodies(b)
  return (Array.isArray(list)?list:[]).filter(f=>f&&!f.hp&&safeCorpseRecord(f.corpse)&&patrolPoint(f.p)&&dist(f.p,[-8,-8])<redPineGroundRadius).map(f=>({id:f.corpse.id,p:f.p.slice(),d:dist(f.p,[-8,-8])})).sort((a,c)=>a.d-c.d||a.id.localeCompare(c.id))
+}
+function groundDutySegment(a,z,b){
+ const n=Math.max(1,Math.ceil(dist(a,z)/.25)),foes=redPinePatrolBodies(b).filter(f=>f.hp>0&&patrolPoint(f.p))
+ for(let i=0;i<=n;i++){
+  const p=[a[0]+(z[0]-a[0])*i/n,a[1]+(z[1]-a[1])*i/n]
+  if(!clear(...p)||foes.some(f=>dist(f.p,p)<3.3))return false
+ }
+ return true
+}
+const groundsRouteNodes=[[-8,-6.1],[-8,-4.15],[-12.1,-4.0],[-3.9,-4.0],[-12.2,-12],[-3.8,-12],[-12.5,-16],[-3.5,-16],[-8,1],[-16,-8],[0,-8]]
+function groundDutyPath(a,z,b){
+ const nodes=[a,z,...groundsRouteNodes],cost=nodes.map(()=>Infinity),last=nodes.map(()=>-1),pending=new Set(nodes.map((_,i)=>i))
+ cost[0]=0
+ while(pending.size){
+  const i=[...pending].reduce((x,y)=>cost[x]<=cost[y]?x:y);pending.delete(i)
+  if(!Number.isFinite(cost[i]))break
+  if(i===1){const route=[];for(let j=i;j>=0;j=last[j])route.unshift(nodes[j].slice());return {route,length:cost[i]}}
+  for(const j of pending){const step=dist(nodes[i],nodes[j]);if(cost[i]+step<cost[j]&&groundDutySegment(nodes[i],nodes[j],b)){cost[j]=cost[i]+step;last[j]=i}}
+ }
+ return null
+}
+function groundDutyPlan(b=g?.free,worker='Len'){
+ if(!isCountySandbox()||!b?.security||b.groundsTask||b.cellarSession)return null
+ const home=worker==='Dee'?[-8.55,-8.2]:[-7.24,-8.2]
+ for(const body of redPineGroundBodies(b)){
+  if(bodyDrag?.c?.id===body.id||redPineDoorState(b)?.closed&&(Math.abs(body.p[0]+8)>2.4||Math.abs(body.p[1]+8)>3.1))continue
+  const approach=groundDutyPath(home,body.p,b);if(!approach)continue
+  const angle=Math.atan2(body.p[1]+8,body.p[0]+8)
+  const candidates=[0,1,-1,2,-2,3,-3,4,-4].map(i=>[-8+14.3*Math.cos(angle+i*Math.PI/8),-8+14.3*Math.sin(angle+i*Math.PI/8)])
+  for(const drop of candidates){
+   const haul=groundDutyPath(body.p,drop,b);if(!haul||haul.length>32)continue
+   return {kind:'grounds',label:'Clear one recorded body · '+(Math.ceil(approach.length)+2+Math.max(1,Math.ceil(haul.length*2)))+' min',bodyId:body.id,source:body.p.slice(),approach:approach.route,approachLength:approach.length,route:haul.route,haulLength:haul.length}
+  }
+ }
+ return null
+}
+function routeProgress(route,distance){
+ let remain=Math.max(0,distance)
+ for(let i=1;i<route.length;i++){
+  const a=route[i-1],z=route[i],length=dist(a,z)
+  if(remain<=length){const t=length?remain/length:1;return {p:[a[0]+(z[0]-a[0])*t,a[1]+(z[1]-a[1])*t],angle:Math.atan2(a[0]-z[0],a[1]-z[1]),segment:i}}
+  remain-=length
+ }
+ return {p:route.at(-1).slice(),angle:0,segment:route.length-1}
+}
+function beginGroundDuty(b,worker){
+ const plan=groundDutyPlan(b,worker);if(!plan)return false
+ const start=b.minutes,haulAt=start+Math.ceil(plan.approachLength)+2
+ b.groundsTask={...plan,worker,start,haulAt,finish:haulAt+Math.max(1,Math.ceil(plan.haulLength*2)),last:plan.source.slice(),progress:0,approachProgress:0}
+ b.groundsReport=worker+' started grounds duty.';fieldLog(b.groundsReport);return true
+}
+function endGroundDuty(b,ok,reason){
+ const task=b.groundsTask;if(!task)return
+ const worker=task.worker,resident=worker==='Dee'?b.dee:b.len
+ b.groundsReport=worker+(ok?' cleared one recorded body from the grounds.':' stopped grounds duty · '+reason+'.')
+ if(resident&&resident.day===dayNumber())resident.done=ok?'Cleared one body':'Grounds duty interrupted'
+ delete b.groundsTask;fieldLog(b.groundsReport)
+ if(b.patrolKey===patrolKey([-8,-8])&&!b.cellarSession)rememberPatrol()
+ save()
+}
+function groundDutyStep(b,end){
+ const t=b.groundsTask;if(!t||!isCountySandbox())return
+ const resident=t.worker==='Dee'?b.dee:b.len
+ if(!resident||resident.arrives||!resident.maintenance||resident.auto)return endGroundDuty(b,false,'worker unavailable')
+ const body=redPinePatrolBodies(b).find(f=>!f.hp&&f.corpse?.id===t.bodyId)
+ if(!body||!patrolPoint(body.p)||!patrolPoint(t.last)||dist(body.p,t.last)>.15||bodyDrag?.c?.id===t.bodyId)return endGroundDuty(b,false,'body no longer available')
+ if(!Array.isArray(t.route)||!Array.isArray(t.approach)||t.route.length<2||t.approach.length<2||t.route.length>16||t.approach.length>16||!t.route.every(patrolPoint)||!t.approach.every(patrolPoint)||![t.start,t.haulAt,t.finish,t.haulLength,t.approachLength,t.progress,t.approachProgress].every(Number.isFinite)||t.finish<=t.haulAt)return endGroundDuty(b,false,'invalid route')
+ const approachDistance=Math.max(t.approachProgress,Math.min(t.approachLength,(end-t.start)*t.approachLength/Math.max(1,t.haulAt-t.start)))
+ for(let d=t.approachProgress;d<approachDistance-1e-7;){
+  const nd=Math.min(approachDistance,d+.2),a=routeProgress(t.approach,d).p,z=routeProgress(t.approach,nd).p
+  if(!groundDutySegment(a,z,b))return endGroundDuty(b,false,'route to body obstructed')
+  t.approachProgress=nd;d=nd
+ }
+ if(end<=t.haulAt)return
+ const nextDistance=Math.max(t.progress,Math.min(t.haulLength,(end-t.haulAt)*t.haulLength/(t.finish-t.haulAt)))
+ // Advance every traversed short interval, so a large sleep/time skip
+ // follows precisely the same checked polyline as live play.
+ for(let d=t.progress;d<nextDistance-1e-7;){
+  const nd=Math.min(nextDistance,d+.2),next=routeProgress(t.route,nd)
+  if(!groundDutySegment(body.p,next.p,b))return endGroundDuty(b,false,'route obstructed')
+  body.p=next.p;body.angle=next.angle;body.bodyAngle=next.angle;t.last=next.p.slice();t.progress=nd;d=nd
+ }
+ // During travel advanceField may run before the new district spawns.
+ // Mirror only this exact body position into the current patrol record so
+ // an in-progress grounds job remains coherent when crossing districts.
+ if(b.patrolKey===patrolKey([-8,-8])&&!b.cellarSession&&g.foes?.includes(body)){
+  const stored=b.patrols?.[b.patrolKey]?.foes?.find(f=>!f.hp&&f.corpse?.id===t.bodyId)
+  if(stored){stored.p=body.p.slice();stored.angle=body.angle}else rememberPatrol()
+ }
+ if(end>=t.finish-1e-7)endGroundDuty(b,dist(body.p,[-8,-8])>=redPineGroundRadius,'route incomplete')
+}
+function groundDutyActor(b,name){
+ const t=b.groundsTask
+ if(!t||t.worker!==name||!Array.isArray(t.route)||!Array.isArray(t.approach)||t.route.length<2||t.approach.length<2||!t.route.every(patrolPoint)||!t.approach.every(patrolPoint)||![t.progress,t.approachProgress,t.haulAt,t.start].every(Number.isFinite))return null
+ const p=b.minutes<t.haulAt?routeProgress(t.approach,t.approachProgress):routeProgress(t.route,t.progress)
+ if(!clear(...p.p))return null
+ return {p:p.p,angle:p.angle,walk:.65,stride:(b.minutes-t.start)*.6,animation:b.minutes>=t.haulAt?'maintenance':null,onDuty:true}
 }
 function redPineGrounds(){
  if(!isCountySandbox())return securityMenu()
@@ -6993,7 +7095,8 @@ function redPineGrounds(){
   return (z>0?'South':'North')+'-'+(a>0?'east':'west')
  }
  const lines=bodies.map(f=>'<p>'+direction(f.p)+' · '+Math.round(f.d)+' m from diner</p>').join('')
- show('rounds','<small>Red Pine · Grounds</small><h2>Clear the grounds</h2><div class="resource-stack"><strong>'+bodies.length+'</strong><span>Recorded fallen infected within '+redPineGroundRadius+' m</span></div><p>'+(bodies.length?'The recorded bodies add one point of simulated night pressure until moved beyond the grounds.':'No recorded bodies are within the grounds; no extra pressure from them.')+'</p>'+(lines||'')+'<p>Approach a body and use its context action to drag it clear. This list is only from the active or saved patrol, not a live map of threats.</p>',[['Back to perimeter',securityMenu],['Resume',play]])
+ const task=g.free.groundsTask,report=task?task.worker+' clearing one body · '+Math.max(0,Math.ceil(task.finish-g.free.minutes))+' min remaining':g.free.groundsReport||'No grounds duty recorded.'
+ show('rounds','<small>Red Pine · Grounds</small><h2>Clear the grounds</h2><div class="resource-stack"><strong>'+bodies.length+'</strong><span>Recorded fallen infected within '+redPineGroundRadius+' m</span></div><p>'+(bodies.length?'The recorded bodies add one point of simulated night pressure until moved beyond the grounds.':'No recorded bodies are within the grounds; no extra pressure from them.')+'</p><p>'+safe(report)+'</p>'+(lines||'')+'<p>Approach a body and use its context action to drag it clear. This list is only from the active or saved patrol, not a live map of threats.</p>',[['Back to perimeter',securityMenu],['Resume',play]])
 }
 const defenseLayout={shell:'security-shell',tabs:true,groups:[
  {title:'Watch',kind:'defense-watch',match:s=>/^(Build watch|Repair perimeter|Inspect perimeter|Next perimeter check|Discuss watch duty|Work hammer)/.test(s)},
@@ -7633,6 +7736,7 @@ function inviteLen(){
 function lenAtHome(){
  const b=g?.free,l=b?.len
  if(!l||l.arrives||dist(g.p,[-8,-8])>24)return null
+ const duty=groundDutyActor(b,'Len');if(duty)return duty
  const h=b.minutes%1440
  // Work takes place near the tray for a short period after breakfast.
  // Follow the clear centre doorway, never walk through the wall.
@@ -7664,6 +7768,7 @@ function inviteDee(){
 }
 function deeAtHome(){
  const b=g?.free,d=b?.dee;if(!d||d.arrives||dist(g.p,[-8,-8])>24)return null
+ const duty=groundDutyActor(b,'Dee');if(duty)return duty
  const h=b.minutes%1440,wave=Math.sin(g.t*.32),home=[-8.55,-8.2+wave*.22]
  const working=d.day===dayNumber()&&['Cleaned rain filter','Repaired reinforced fence','Cleared refuse station','Repaired diner door','Restored diner door'].includes(d.done)&&h>=480&&h<570
  let p=home,walk=.12,angle=wave>0?0:Math.PI,stride=g.t*.3
@@ -7705,9 +7810,10 @@ function deeWork(){
  const b=g.free,d=b.dee,s=b.store
  if(!d||d.arrives||d.day!==dayNumber()||d.done)return
  const scrap=s.scrap,water=s.water
- if(d.food&&d.water&&d.maintenance){const job=maintenancePlan(b).kind
+ if(d.food&&d.water&&d.maintenance){const job=maintenancePlan(b,'Dee').kind
   if(job==='filter'){b.filterUsed=0;d.done='Cleaned rain filter'}
   else if(job==='door'){d.done=repairResidentDoor(b)||'Maintenance checked · no eligible job'}
+  else if(job==='grounds'){d.done=beginGroundDuty(b,'Dee')?'Started grounds duty':'Maintenance checked · no eligible job'}
   else if(job==='fence'){s.scrap--;b.security.fence.condition++;d.done='Repaired reinforced fence'}
   else if(job==='refuse'){b.hygiene.refuse=0;b.hygiene.cleanedDay=dayNumber();d.done='Cleared refuse station'}
   else d.done='Maintenance checked · no eligible job'
@@ -7720,7 +7826,7 @@ function deeMenu(){
  if(!b.deeCot)rows.push(['Fit a spare cot · 2 pack scrap',at()&&g.scrap>=2?()=>{if(!at()||b.deeCot||g.scrap<2)return deeMenu();g.scrap-=2;b.deeCot=true;fieldLog('You fitted a spare cot at Red Pine.');save();deeMenu()}:null])
  if(d&&!d.arrives)rows.push([d.maintenance?'Let Dee rest':'Assign Dee to maintenance',at()?()=>{if(!at()||b.dee!==d||d.arrives)return deeMenu();d.maintenance=!d.maintenance;fieldLog(d.maintenance?'Dee agreed to one morning maintenance job.':'You gave Dee time off.');save();deeMenu()}:null])
  if(d)rows.push(['Ask Dee to leave',at()?()=>{if(!at()||b.dee!==d)return deeMenu();show('rounds','<small>Red Pine · Dee</small><h2>Say goodbye?</h2><p>Dee will return to Red Hollow. She will no longer take a breakfast. The fitted cot stays.</p>',[['Let Dee stay',deeMenu],['Say goodbye',()=>{if(!at()||b.dee!==d)return deeMenu();deeDeparture(b,false);save();deeMenu()}]])}:null])
- show('rounds','<small>Red Pine · Second resident</small><h2>Spare cot</h2><p>'+deeStatus(b)+'</p><p>Fit the cot with two pack scrap. Dee is a rotating visitor at Red Hollow; complete her original trade before inviting her. She takes one meal and bottle each morning; June’s enabled breakfast is first, and the resident order is configurable once both join. Optional work follows resident breakfasts. A full breakfast lets Dee clean the filter, repair the diner entrance or reinforced fence using surplus scrap, or clear refuse. Four incomplete breakfasts in a row cause her to leave. Rest stops her work, not her meals.</p><p>Locker · '+inventory(b.store)+'</p>',rows)
+ show('rounds','<small>Red Pine · Second resident</small><h2>Spare cot</h2><p>'+deeStatus(b)+'</p><p>Fit the cot with two pack scrap. Dee is a rotating visitor at Red Hollow; complete her original trade before inviting her. She takes one meal and bottle each morning; June’s enabled breakfast is first, and the resident order is configurable once both join. Optional work follows resident breakfasts. A full breakfast lets Dee clean the filter, repair the diner entrance, clear one recorded body along a safe path, repair the reinforced fence using surplus scrap, or clear refuse. Four incomplete breakfasts in a row cause her to leave. Rest stops her work, not her meals.</p><p>Locker · '+inventory(b.store)+'</p>',rows)
 }
 function residentStatus(b){
  const l=b.len
@@ -7753,11 +7859,12 @@ function repairResidentDoor(b){
  b.store.scrap-=plan.cost;redPineDoorWrite(!door.broken&&door.closed,0)
  return door.broken?'Restored diner door':'Repaired diner door'
 }
-function maintenancePlan(b){
+function maintenancePlan(b,worker='Len'){
  // Retain the established filter priority; urgent entrance repair is the
  // next real job, before the old reinforced fence and sanitation jobs.
  if(b.filter&&filterLeft(b)<=rainCatchRate(b))return {kind:'filter',label:'Clean rain filter'}
  const doorJob=redPineDoorMaintenancePlan(b);if(doorJob)return doorJob
+ const groundsJob=groundDutyPlan(b,worker);if(groundsJob)return groundsJob
  if(typeof ABSENTShiftTools==='object')return ABSENTShiftTools.maintenance({filter:!!b.filter,remaining:filterLeft(b),threshold:rainCatchRate(b),fence:!!b.security?.fence,condition:b.security?.fence?.condition??2,scrap:b.store.scrap,scrapReserve:optionalWorkReserve(b,'scrap'),bin:!!b.hygiene?.bin,refuse:b.hygiene?.refuse||0})
  if(b.filter&&filterLeft(b)<=rainCatchRate(b))return {kind:'filter',label:'Clean rain filter'}
  if(b.security?.fence&&b.security.fence.condition<2&&spareWorkStock(b,'scrap'))return {kind:'fence',label:'Repair reinforced fence · 1 spare scrap'}
@@ -7813,6 +7920,7 @@ function residentMorning(){
   const job=maintenancePlan(b).kind
   if(job==='filter'){b.filterUsed=0;l.done='Cleaned rain filter'}
   else if(job==='door'){l.done=repairResidentDoor(b)||'Maintenance checked · no eligible job'}
+  else if(job==='grounds'){l.done=beginGroundDuty(b,'Len')?'Started grounds duty':'Maintenance checked · no eligible job'}
   else if(job==='fence'){s.scrap--;b.security.fence.condition++;l.done='Repaired reinforced fence'}
   else if(job==='refuse'){b.hygiene.refuse=0;b.hygiene.cleanedDay=dayNumber();l.done='Cleared refuse station'}
   else l.done='Maintenance checked · no eligible job'
@@ -7928,7 +8036,7 @@ function communityMenu(){
  }
  if(isCountySandbox())rows.push(['Medical support',medicalSupport])
  rows.push(['Breakfast forecast',tableForecastMenu],['Spare cot · '+(b.dee?.arrives?'Dee en route':b.dee?'Dee at home':b.deeCot?'Ready':'Not fitted'),deeMenu],[mapText('history'),resourceHistoryMenu],['Resident shift notes',shiftNotesMenu],['Optional work reserves',workReserveMenu])
- show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2><div class="resident-overview"><p>'+runStatus(b)+'<br>'+rationStatus(b)+'</p><p>'+residentStatus(b)+(l?'<br>Assignment · '+(l.auto?'Self-directed':l.maintenance?'Maintenance':l.guard?'Perimeter watch':l.work?'Garden':'Rest')+(l.restRota?'<br>Rest rota · '+residentWorkStreak(l)+'/2 completed shifts'+(residentWorkStreak(l)>=2?' · Next full breakfast is followed by scheduled rest':''):'')+(l.maintenance&&!l.auto&&!(l.restRota&&residentWorkStreak(l)>=2)?'<br>Next maintenance, if breakfast is complete: '+safe(maintenancePlan(b).label):''):'<br>Help Len at Coldwater, then offer him a spare bed.')+'</p><p>'+deeStatus(b)+'</p>'+(isCountySandbox()?'<p>'+rheaStatus(b)+'</p>':'')+'<p>Locker · '+inventory(b.store)+'<br>Fresh meals at next 08:00 · '+freshMeals(nextBreakfast())+'</p></div><details class="resident-guide"><summary>How community routines work</summary><p>'+('One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using one captured irrigation portion (or a spare clean bottle), or seal two ripe portions using spare scrap. One job per day; respects the optional work reserve floors. The optional rest rota schedules one rest day after two completed work shifts; breakfast is still owed and no other job occurs that morning. Incomplete breakfast or an idle day resets the streak. Maintenance is optional: clean a nearly clogged filter, repair a damaged diner entrance or reinforced fence using spare locker scrap, or clear a sufficiently full refuse station, in that order. It never also grants a watch or garden job. Self-directed work is optional: Len chooses among watch, garden and rest, prioritising a damaged perimeter or ripe food. It spends no extra breakfast; disabling it restores his manual assignment. Four incomplete breakfasts in a row cause him to leave, with a warning after the third.')+'</p></details>',rows,'',residentLayout)
+ show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2><div class="resident-overview"><p>'+runStatus(b)+'<br>'+rationStatus(b)+'</p><p>'+residentStatus(b)+(l?'<br>Assignment · '+(l.auto?'Self-directed':l.maintenance?'Maintenance':l.guard?'Perimeter watch':l.work?'Garden':'Rest')+(l.restRota?'<br>Rest rota · '+residentWorkStreak(l)+'/2 completed shifts'+(residentWorkStreak(l)>=2?' · Next full breakfast is followed by scheduled rest':''):'')+(l.maintenance&&!l.auto&&!(l.restRota&&residentWorkStreak(l)>=2)?'<br>Next maintenance, if breakfast is complete: '+safe(maintenancePlan(b).label):''):'<br>Help Len at Coldwater, then offer him a spare bed.')+'</p><p>'+deeStatus(b)+'</p>'+(isCountySandbox()?'<p>'+rheaStatus(b)+'</p>':'')+'<p>Locker · '+inventory(b.store)+'<br>Fresh meals at next 08:00 · '+freshMeals(nextBreakfast())+'</p></div><details class="resident-guide"><summary>How community routines work</summary><p>'+('One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using one captured irrigation portion (or a spare clean bottle), or seal two ripe portions using spare scrap. One job per day; respects the optional work reserve floors. The optional rest rota schedules one rest day after two completed work shifts; breakfast is still owed and no other job occurs that morning. Incomplete breakfast or an idle day resets the streak. Maintenance is optional: clean a nearly clogged filter, repair a damaged diner entrance, carry out a safe grounds task, repair the reinforced fence using spare locker scrap, or clear a sufficiently full refuse station, in that order. It never also grants a watch or garden job. Self-directed work is optional: Len chooses among watch, garden and rest, prioritising a damaged perimeter or ripe food. It spends no extra breakfast; disabling it restores his manual assignment. Four incomplete breakfasts in a row cause him to leave, with a warning after the third.')+'</p></details>',rows,'',residentLayout)
 }
 function disperse(x,z){
  let f=g.foes.find(o=>o.hp)
