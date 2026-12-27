@@ -1,0 +1,63 @@
+{
+  "dawn": {
+    "source": "https://polyhaven.com/a/aarfontein_dawn",
+    "artist": {
+      "Jarod Guest": "processing",
+      "Greg Zaal": "photography"
+    },
+    "license": "CC0-1.0",
+    "name": "aarfontein_dawn",
+    "file": "aarfontein_dawn.hdr",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/aarfontein_dawn_1k.hdr",
+    "md5": "fbc763188401ddd22cf33a6a5d8c4a96",
+    "size": 1539622
+  },
+  "storm": {
+    "source": "https://polyhaven.com/a/approaching_storm",
+    "artist": {
+      "Greg Zaal": "All"
+    },
+    "license": "CC0-1.0",
+    "name": "approaching_storm",
+    "file": "approaching_storm.hdr",
+    "size": 1602599,
+    "md5": "c14623ac2d16651c80546f8e77dd8917",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/approaching_storm_1k.hdr"
+  },
+  "night": {
+    "source": "https://polyhaven.com/a/aarfontein_night",
+    "artist": {
+      "Greg Zaal": "All"
+    },
+    "license": "CC0-1.0",
+    "name": "aarfontein_night",
+    "file": "aarfontein_night.hdr",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/ph-6aoz4zejguy6hxfkevspnzsl/aarfontein_night_1k.hdr",
+    "md5": "a8bba5146ef7b0b9c10c55e44d9bbe4a",
+    "size": 1780559
+  },
+  "workshop": {
+    "source": "https://polyhaven.com/a/abandoned_workshop",
+    "artist": {
+      "Sergej Majboroda": "All"
+    },
+    "license": "CC0-1.0",
+    "name": "abandoned_workshop",
+    "file": "abandoned_workshop.hdr",
+    "size": 1697985,
+    "md5": "3131ea8d1ff78b036ba259e8d4577327",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/abandoned_workshop_1k.hdr"
+  },
+  "greenhouse": {
+    "source": "https://polyhaven.com/a/abandoned_greenhouse",
+    "artist": {
+      "Andreas Mischok": "All"
+    },
+    "license": "CC0-1.0",
+    "name": "abandoned_greenhouse",
+    "file": "abandoned_greenhouse.hdr",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/abandoned_greenhouse_1k.hdr",
+    "size": 1739912,
+    "md5": "de07ab6778a2eb73b3d8ac826b23f5e2"
+  }
+}

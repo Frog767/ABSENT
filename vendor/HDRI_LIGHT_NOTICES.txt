@@ -1,0 +1,7 @@
+Original Poly Haven CC0 HDRI sources used only for offline lighting data, not embedded imagery. Free thanks to donations: https://polyhaven.com (https://polyhaven.com/license).
+Source metadata and exact MD5 in tools/lighting/source.json.
+dawn: aarfontein_dawn by Jarod Guest, Greg Zaal — https://polyhaven.com/a/aarfontein_dawn
+storm: approaching_storm by Greg Zaal — https://polyhaven.com/a/approaching_storm
+night: aarfontein_night by Greg Zaal — https://polyhaven.com/a/aarfontein_night
+workshop: abandoned_workshop by Sergej Majboroda — https://polyhaven.com/a/abandoned_workshop
+greenhouse: abandoned_greenhouse by Andreas Mischok — https://polyhaven.com/a/abandoned_greenhouse

@@ -1,0 +1,90 @@
+{
+  "garden_hose_wall_mounted_01": {
+    "sourceMD5": "0dc02c9d34e11ab0a00562894264d9e7",
+    "trianglesBefore": 11684,
+    "trianglesAfter": 900,
+    "vertices": 684,
+    "maxRelativeError": 0.024223998188972473,
+    "bounds": [
+      [
+        -0.4132,
+        0.4117
+      ],
+      [
+        -0.2247,
+        0.2247
+      ],
+      [
+        0.0202,
+        0.9937
+      ]
+    ],
+    "colors": 99
+  },
+  "wooden_bucket_01": {
+    "sourceMD5": "d3a6ff00895b69406b203dc417113d9a",
+    "trianglesBefore": 5116,
+    "trianglesAfter": 500,
+    "vertices": 525,
+    "maxRelativeError": 0.026462314650416374,
+    "bounds": [
+      [
+        -0.3243,
+        0.3296
+      ],
+      [
+        -0.3079,
+        0.3091
+      ],
+      [
+        0,
+        0.9962
+      ]
+    ],
+    "colors": 87
+  },
+  "garden_gloves_01": {
+    "sourceMD5": "45015bb690b0b6d1ebf7a84f4ab9f8b9",
+    "trianglesBefore": 6822,
+    "trianglesAfter": 496,
+    "vertices": 361,
+    "maxRelativeError": 0.013333508744835854,
+    "bounds": [
+      [
+        -0.3754,
+        0.3768
+      ],
+      [
+        -0.4973,
+        0.4992
+      ],
+      [
+        0.0021,
+        0.2437
+      ]
+    ],
+    "colors": 116
+  },
+  "watering_can_metal_01": {
+    "sourceMD5": "38a69c7bdf66a2a9e3348b4c766c8d64",
+    "trianglesBefore": 11837,
+    "trianglesAfter": 599,
+    "vertices": 513,
+    "maxRelativeError": 0.005251456052064896,
+    "bounds": [
+      [
+        -0.2079,
+        0.2079
+      ],
+      [
+        -0.4997,
+        0.4978
+      ],
+      [
+        0.0002,
+        0.4337
+      ]
+    ],
+    "colors": 45
+  }
+}

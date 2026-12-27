@@ -1,0 +1,98 @@
+{
+  "garden_hose_wall_mounted_01": {
+    "source": "https://polyhaven.com/a/garden_hose_wall_mounted_01",
+    "authors": {
+      "Kuutti Siitonen": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "size": 4432,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/garden_hose_wall_mounted_01/garden_hose_wall_mounted_01_1k.gltf",
+      "md5": "0dc02c9d34e11ab0a00562894264d9e7"
+    },
+    "files": {
+      "textures/garden_hose_wall_mounted_01_diff_1k.jpg": {
+        "size": 786985,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/garden_hose_wall_mounted_01/garden_hose_wall_mounted_01_diff_1k.jpg",
+        "md5": "a874ce98e7fe2e726a52001a25f78d5c"
+      },
+      "garden_hose_wall_mounted_01.bin": {
+        "size": 301688,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/garden_hose_wall_mounted_01/garden_hose_wall_mounted_01.bin",
+        "md5": "ad482237273f1d551176350f324ea8e7"
+      }
+    }
+  },
+  "wooden_bucket_01": {
+    "source": "https://polyhaven.com/a/wooden_bucket_01",
+    "authors": {
+      "James Ray Cock": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "size": 4248,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_bucket_01/wooden_bucket_01_1k.gltf",
+      "md5": "d3a6ff00895b69406b203dc417113d9a"
+    },
+    "files": {
+      "wooden_bucket_01.bin": {
+        "size": 158408,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_bucket_01/wooden_bucket_01.bin",
+        "md5": "a93114e5fadd149de908464de7b42550"
+      },
+      "textures/wooden_bucket_01_diff_1k.jpg": {
+        "size": 698083,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bucket_01/wooden_bucket_01_diff_1k.jpg",
+        "md5": "d6296adf55e03bb1acc5de3e5fc8b10f"
+      }
+    }
+  },
+  "garden_gloves_01": {
+    "source": "https://polyhaven.com/a/garden_gloves_01",
+    "authors": {
+      "Satyaki Mandal": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "size": 2813,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/garden_gloves_01/garden_gloves_01_1k.gltf",
+      "md5": "45015bb690b0b6d1ebf7a84f4ab9f8b9"
+    },
+    "files": {
+      "garden_gloves_01.bin": {
+        "size": 168132,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/garden_gloves_01/garden_gloves_01.bin",
+        "md5": "1aed230a16b1b27887d9771bd51ee6ab"
+      },
+      "textures/garden_gloves_01_diff_1k.jpg": {
+        "size": 806038,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/garden_gloves_01/garden_gloves_01_diff_1k.jpg",
+        "md5": "23ae081e2e1375d7f73a7925bdacc92e"
+      }
+    }
+  },
+  "watering_can_metal_01": {
+    "source": "https://polyhaven.com/a/watering_can_metal_01",
+    "authors": {
+      "Charles Nderitu": "All"
+    },
+    "license": "CC0-1.0",
+    "gltf": {
+      "size": 3183,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/watering_can_metal_01/watering_can_metal_01_1k.gltf",
+      "md5": "38a69c7bdf66a2a9e3348b4c766c8d64"
+    },
+    "files": {
+      "watering_can_metal_01.bin": {
+        "size": 318736,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/watering_can_metal_01/watering_can_metal_01.bin",
+        "md5": "26a41806730e420dc894a685d9a80fe3"
+      },
+      "textures/watering_can_metal_01_diff_1k.jpg": {
+        "size": 619613,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/watering_can_metal_01/watering_can_metal_01_diff_1k.jpg",
+        "md5": "ea49aa546a86f15b6401b1a1bdc8cac2"
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+Original four Poly Haven garden models, free and CC0 thanks to donations: https://polyhaven.com (https://polyhaven.com/license). Exact pinned GLTF/BIN/JPG source hashes and creator metadata in tools/garden/source-metadata.json. Low-poly native vertex/face geometry, actual diffuse samples.
+garden_hose_wall_mounted_01 — Kuutti Siitonen — https://polyhaven.com/a/garden_hose_wall_mounted_01
+wooden_bucket_01 — James Ray Cock — https://polyhaven.com/a/wooden_bucket_01
+garden_gloves_01 — Satyaki Mandal — https://polyhaven.com/a/garden_gloves_01
+watering_can_metal_01 — Charles Nderitu — https://polyhaven.com/a/watering_can_metal_01

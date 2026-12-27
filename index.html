@@ -164,6 +164,7 @@
 <script src="vendor/props-v2.js"></script>
 <script src="vendor/annex-layout-v1.js"></script>
 <script src="vendor/workshop-rules-v1.js"></script>
+<script src="vendor/hdri-samples-v1.js"></script>
 <script src="vendor/annex-geometry-v1.js"></script>
 <script src="vendor/annex-nav-v1.js"></script>
 <script src="vendor/lab-nature-v1.js"></script>
@@ -492,10 +493,10 @@ function tri(a,b,d,k,f=1,material=0){
  }
 }
 function quad(a,b,d,e,k,f,material=0){tri(a,b,d,k,f,material);tri(a,d,e,k,f,material)}
-function importedProp(name,x,z,y,size,angle=0,material=0){
+function importedProp(name,x,z,y,size,angle=0,material=0,light=null){
  const data=ABSENTProps[name]||ABSENTScans[name]||ABSENTForest[name]||ABSENTKayTools[name]||ABSENTKayDinerCity[name]||ABSENTFarmArt[name]||ABSENTUrban[name]||ABSENTIndustryArt[name]||ABSENTDungeonRuins[name]
  const pts=ABSENTLib.modelVertices(data.v,x,z,y,size,angle)
- for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],c,.88,material)
+ for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],light?lightColor(c,light,.24):c,.88,material)
 }
 function importedTree(name,x,z,h,angle=0){
  const model=ABSENTTrees[name],pts=ABSENTLib.modelVertices(model.v,x,z,0,h,angle)
@@ -1240,7 +1241,7 @@ function linesFor(t,s){
 }
 let paintAfter=0
 let packSorter=null
-function show(m,html,buttons=[],after=''){if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.41 · WEATHERED COUNTY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.42 · RAIN GARDEN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2124,6 +2125,38 @@ function visible(x,z,r){
  const depth=offset-(dx*si+dz*co)*ca+eyeY*sa
  return depth+r>.1&&depth-r<61&&horiz<r+(depth+r)*cw*.5/scale
 }
+function lightBlend(base,sample,strength){
+ const scale=Math.max(...base)/Math.max(...sample)
+ return base.map((v,i)=>v*(1-strength)+sample[i]*scale*strength)
+}
+function lightColor(color,sample,strength){
+ const c=[color>>16&255,color>>8&255,color&255],rgb=lightBlend(c,sample,strength)
+ return rgb.reduce((n,v)=>n*256+Math.max(0,Math.min(255,Math.round(v))),0)
+}
+function countyLight(palette,minutes,shower,night){
+ const h=minutes%1440,daybreak=Math.max(0,1-Math.abs(h-365)/105)
+ let mist=palette.mist.slice(),sky=palette.sky.slice()
+ if(night>.45){mist=lightBlend(mist,ABSENTLightSamples.night,.18*night);sky=lightBlend(sky,ABSENTLightSamples.night,.22*night)}
+ if(daybreak){mist=lightBlend(mist,ABSENTLightSamples.dawn,.32*daybreak);sky=lightBlend(sky,ABSENTLightSamples.dawn,.35*daybreak)}
+ if(shower){mist=lightBlend(mist,ABSENTLightSamples.storm,.32*shower);sky=lightBlend(sky,ABSENTLightSamples.storm,.30*shower)}
+ return {mist,sky}
+}
+let gardenRequest=null,gardenRetryAt=0
+function ensureGardenProps(){
+ if(typeof ABSENTGardenProps!=='undefined')return true
+ if(!gardenRequest&&typeof document.createElement==='function'&&clock>=gardenRetryAt){
+  const script=document.createElement('script');script.src='vendor/garden-props-v1.js';gardenRequest=script
+  script.onload=()=>{gardenRequest=null}
+  script.onerror=()=>{gardenRequest=null;gardenRetryAt=clock+5;script.remove()}
+  document.head.appendChild(script)
+ }
+ return false
+}
+function gardenProp(name,x,z,y,size,angle=0,light=null){
+ if(!ensureGardenProps()){box(x,z,y,size*.46,size*.4,size*.35,0x6d715f);return}
+ const data=ABSENTGardenProps[name],pts=ABSENTLib.modelVertices(data.v,x,z,y,size,angle)
+ for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],light?lightColor(c,light,.24):c,.88)
+}
 let mechanicsRequest=null,mechanicsRetryAt=0
 function ensureMechanics(){
  if(typeof ABSENTMechanics!=='undefined')return true
@@ -2135,10 +2168,10 @@ function ensureMechanics(){
  }
  return false
 }
-function mechanicProp(name,x,z,y,size,angle=0){
+function mechanicProp(name,x,z,y,size,angle=0,light=null){
  if(!ensureMechanics()){box(x,z,y,size*.57,size*.45,size*.32,0x696457);return}
  const data=ABSENTMechanics[name],pts=ABSENTLib.modelVertices(data.v,x,z,y,size,angle)
- for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],c,.89)
+ for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],light?lightColor(c,light,.23):c,.89)
 }
 let wildlifeRequest=null,wildlifeRetryAt=0
 function ensureWildlife(){
@@ -2399,7 +2432,7 @@ else if(g?.free&&night>.58){const moon=moonField(dayNumber());night*=1-.085*moon
 const shower=home?.53:g.free?.cellarSession?0:g.free?seasonalRain(g.free.minutes):g.night?.23:g.rest?.12:g.stage>=1&&g.stage<3?1:.35
 gl.uniform1f(loc('shower'),shower);gl.uniform1f(loc('atmosphereQuality'),quality===1?1:0);gl.uniform1f(loc('polyAtlasReady'),polyAtlasReady?1:0)
 gl.uniform1f(loc('dusk'),night)
- const season=g?.free?seasonForDay(dayNumber()):ABSENTRenderPolish.palette.autumn
+ const season=g?.free?countyLight(seasonForDay(dayNumber()),g.free.minutes,shower,night):ABSENTRenderPolish.palette.autumn
  gl.uniform3f(loc('seasonMist'),...season.mist);gl.uniform3f(loc('seasonSky'),...season.sky);gl.uniform1f(loc('seasonAmount'),g?.free?1:0)
 gl.uniform1f(loc('porch'),g?.free&&porchOn(g.free)?1:0)
 gl.clearColor(.44-night*.17,.54-night*.25,.555-night*.165,1)
@@ -3486,6 +3519,7 @@ function actors(){
  }
  let t=g.t*.67,phase=Math.sin(t)
  if(g.free&&dist(g.p,[-8,-8])<24)dinerProps()
+ if(g.free&&!g.free.cellarSession&&here().site===1&&!g.free.gardenKitFound){const a=crate(here());if(dist(g.p,a)<15){gardenProp('garden_gloves_01',a[0]-.35,a[1]+.15,.805,.28,.2);gardenProp('watering_can_metal_01',a[0]+.55,a[1]+.18,.12,.58,.5)}}
  if(g.free&&!g.free.cellarSession&&dist(g.p,serviceCover)<20&&visible(...serviceCover,1))mechanicProp('water_manhole_cover',...serviceCover,.144,.68,.2)
  if(g.free)for(let i=0;i<4;i++){
   const [x,z]=sites[i]
@@ -3563,6 +3597,9 @@ function hurtPart(key){return g.free?.injuries?.includes(key)&&!(g.free.kit?.eas
 // The five shared resources keep their old counters for June and legacy saves.
 const patterns={
  cloth:['Clean cloth','Materials',1,0,0,'A salvaged fabric roll for workbench recipes.'],
+ gloves:['Garden gloves','Materials',1,6,0,'Durable gardening gloves. Each assisted harvest uses one wear unit and takes fewer minutes.'],
+ wateringCan:['Watering can','Materials',2,0,0,'Reusable container for up to two captured irrigation portions. Not drinking water.'],
+ produce:['Fresh garden greens','Food',1,0,720,'Carried produce spoils on the original crop deadline or after twelve hours, whichever comes first.'],
  fuel:['Sealed fuel can','Materials',2,0,0,'A sealed fictional fuel supply for the optional Red Pine workshop generator. One can powers one run.'],
  raw:['Untreated water','Water',1,0,0,'Do not drink. Bring this bottle to the installed rain filter at Red Pine.'],
  satchel:['Canvas pack','Back',0,40,9,'Soft canvas. Straps wear when sprinting overloaded.'],
@@ -3678,10 +3715,10 @@ function kitUse(id){
  const a=o.type
  if(o.until){
   if(o.type==='fishRaw')return false
-  if(o.until<=g.free.minutes||!(g.hunger>=1||a==='pear'&&g.thirst>=1))return false
-  trackIntake(a)
-  g.hunger=Math.max(0,g.hunger-(a==='pear'?24:42))
-  if(a==='pear')g.thirst=Math.max(0,g.thirst-24)
+  if(o.until<=g.free.minutes||!(g.hunger>=1||['pear','produce'].includes(a)&&g.thirst>=1))return false
+  if(a==='produce'){
+   const crop=Object.hasOwn(seeds,o.crop)?o.crop:'lettuce';trackIntake(crop);g.hunger=Math.max(0,g.hunger-seeds[crop].meal);g.thirst=Math.max(0,g.thirst-12)
+  }else{trackIntake(a);g.hunger=Math.max(0,g.hunger-(a==='pear'?24:42));if(a==='pear')g.thirst=Math.max(0,g.thirst-24)}
  }else if(a==='wash'&&k.risk!=null&&!fever())delete k.risk
  else if(a==='meds'&&fever())delete k.risk
  else if(a==='tabs'&&g.hp<3&&!(k.ease>g.free.minutes))k.ease=g.free.minutes+90
@@ -3695,6 +3732,7 @@ function kitHint(o){
  if(o.type==='raw')return 'Untreated'
  if(o.type==='cloth')return 'Workbench material'
  if(o.type==='fuel')return 'One generator run'
+ if(o.type==='wateringCan')return (o.water||0)+'/2 irrigation portions'
  if(o.until){
   const t=Math.ceil(o.until-g.free.minutes)
   return t<=0?'Spoiled':t>=60?Math.floor(t/60)+'h '+t%60+'m left':t+'m left'
@@ -3773,6 +3811,7 @@ function groundModels(){
   if(drop&&drop.owner===g&&frame>=0&&frame<drop.samples.length)height=drop.samples[frame]
   else if(drop)bundleDrops.delete(id)
   if(kitIds(id).some(kid=>k.items[kid].type==='fuel')){mechanicProp('metal_jerrycan',x,z,.205+height,.37,0);continue}
+  if(kitIds(id).some(kid=>k.items[kid].type==='wateringCan')){gardenProp('watering_can_metal_01',x,z,.205+height,.47,0);continue}
   box(x,z,.205+height,.46,.33,.2,0x955931)
   for(let side of [-1,1])box(x+side*.137,z,.206+height,.046,.35,.216,0xc49b62)
   box(x,z,.405+height,.19,.055,.055,0x453d34)
@@ -3886,7 +3925,7 @@ function itemMenu(id,group){
 function expired(o){return o.until&&o.until<=g.free.minutes}
 function useReason(o){
  const k=g.free.kit
- if(o.until)return expired(o)?'Spoiled':o.type==='fishRaw'?'Cook at Red Pine first':g.hunger>=1||o.type==='pear'&&g.thirst>=1?'':'Already full'
+ if(o.until)return expired(o)?'Spoiled':o.type==='fishRaw'?'Cook at Red Pine first':g.hunger>=1||['pear','produce'].includes(o.type)&&g.thirst>=1?'':'Already full'
  if(o.type==='tabs')return g.hp===3?'No injuries':k.ease>g.free.minutes?'Already active':''
  if(o.type==='meds')return fever()?'':'No fever'
  return k.risk==null?'No exposed wound':fever()?'Fever has set in':''
@@ -4018,6 +4057,7 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false){
  g.stam=Math.min(g.stam,needLimits().cap)
  if(b.bed?.due&&b.minutes>=b.bed.due)growBed()
  if(b.minutes>=b.nextRain){
+  if(b.gardenWater?.bucket)b.gardenWater.caught=Math.min(2,(b.gardenWater.caught||0)+1)
   if(b.bed?.crop&&!b.bed.due)wetBed(true)
   b.nextRain+=1440
   if(b.filter){
@@ -4867,7 +4907,10 @@ function orchardMenu(o){
    advanceField(10)
    k.items['pear'+ ++k.serial]={type:'pear',place:'pack',left:0,until:b.minutes+patterns.pear[4]}
    recalcKit();fieldLog('Picked a ripe pear at the Orchard.');save();orchardMenu(o)
-  }:null],['Leave',play]])
+  }:null],['Leave',play],...(!g.free.gardenKitFound?[['Inspect garden gear · 15 min',safe?()=>{
+   const b=g.free;if(!atOrchard()||!shelterQuiet()||b.gardenKitFound)return orchardMenu(o)
+   advanceField(15);b.gardenKitFound=true;b.kit.items.gardenGloves={type:'gloves',place:'pack',left:6};b.kit.items.gardenCan={type:'wateringCan',place:'pack',left:0,water:0};recalcKit();fieldLog('Recovered a watering can and gardening gloves.');save();orchardMenu(o)
+  }:null]]:[])])
 }
 // Three sealed but untreated bottles at the spring per game day.
 function springLeft(){
@@ -5204,12 +5247,12 @@ function bedState(){
  return c.name+' · '+(r.portions?r.portions+' fresh · spoils in '+duration:
   r.due?'Growing '+(r.stage+1)+'/'+c.stages+' · '+duration:'Dry · water '+(r.stage+1)+'/'+c.stages)
 }
-function wetBed(rain=false){
+function wetBed(rain=false,label=null){
  const b=g.free,r=b.bed
  if(!r?.crop||r.due||(!rain&&g.water<1))return
  if(!rain)g.water--
  r.due=b.minutes+seeds[r.crop].interval
- fieldLog((rain?'Rain watered the ':'You watered the ')+seeds[r.crop].name.toLowerCase()+'.')
+ fieldLog((label|| (rain?'Rain watered the ':'You watered the '))+seeds[r.crop].name.toLowerCase()+'.')
 }
 function clearBed(){
  const b=g.free
@@ -5235,6 +5278,43 @@ function preserveCrop(auto=false){
  fieldLog((auto?'June used spare locker scrap':'You used scrap from your pack')+' to seal two portions of '+seeds[r.crop].name.toLowerCase()+'. One tin went into the locker.')
  if(!r.portions)clearBed()
 }
+function gardenAccess(){return nearby()===0&&shelterQuiet()}
+function gardenCan(){return kitIds('pack').map(id=>g.free.kit.items[id]).find(o=>o.type==='wateringCan')}
+function gardenGloves(){return kitIds('pack').map(id=>g.free.kit.items[id]).find(o=>o.type==='gloves'&&o.left>0)}
+function gardenWaterMenu(){
+ const b=g.free,w=b.gardenWater||{},can=gardenCan(),r=b.bed,ready=gardenAccess()&&!!r,rows=[['Back to kitchen',kitchen]]
+ const own=()=>b.gardenWater??={}
+ if(!w.bucket)rows.push(['Fit irrigation catch bucket · 1 scrap',ready&&g.scrap?()=>{
+  if(!gardenAccess()||!b.bed||g.scrap<1||b.gardenWater?.bucket)return gardenWaterMenu()
+  g.scrap--;advanceField(10);own().bucket=true;own().caught=0;fieldLog('Fitted an irrigation-only catch bucket.');save();gardenWaterMenu()
+ }:null])
+ if(!w.hose)rows.push(['Fit garden hose · 1 scrap · requires rain filter',ready&&b.filter&&g.scrap?()=>{
+  if(!gardenAccess()||!b.bed||!b.filter||g.scrap<1||b.gardenWater?.hose)return gardenWaterMenu()
+  g.scrap--;advanceField(10);own().hose=true;fieldLog('Fitted an optional garden hose to the shared water station.');save();gardenWaterMenu()
+ }:null])
+ if(w.bucket&&can)rows.push(['Fill watering can from catch',ready&&(w.caught||0)>0&&(can.water||0)<2?()=>{
+  const c=gardenCan();if(!gardenAccess()||!c||!b.gardenWater?.bucket)return gardenWaterMenu()
+  const n=Math.min(2-(c.water||0),b.gardenWater.caught||0);if(n<=0)return gardenWaterMenu()
+  b.gardenWater.caught-=n;c.water=(c.water||0)+n;advanceField(5);save();gardenWaterMenu()
+ }:null])
+ if(can)rows.push(['Water tray from can · 1 irrigation portion',ready&&r.crop&&!r.due&&(can.water||0)>0?()=>{
+  const c=gardenCan(),bed=b.bed;if(!gardenAccess()||!c||!c.water||!bed?.crop||bed.due)return gardenWaterMenu()
+  c.water--;wetBed(true,'You watered with the can: ');save();gardenWaterMenu()
+ }:null])
+ if(w.hose)rows.push(['Water through hose · 1 spare locker water',ready&&r.crop&&!r.due&&b.store.water>1?()=>{
+  const bed=b.bed;if(!gardenAccess()||!bed?.crop||bed.due||!b.gardenWater?.hose||b.store.water<=1)return gardenWaterMenu()
+  b.store.water--;wetBed(true,'The garden hose watered the ');save();gardenWaterMenu()
+ }:null])
+ show('gear','<small>Red Pine · Irrigation</small><h2>Garden water</h2><p>Rain catch: '+(w.bucket?(w.caught||0)+'/2':'Not fitted')+' · Can: '+(can?(can.water||0)+'/2':'Find one at the Orchard')+' · Hose: '+(w.hose?'Fitted':'Not fitted')+'</p><p>Captured rain in this bucket is irrigation only. A hose uses spare shared locker water and always keeps the last bottle. The original tray and bottle watering remain available.</p>',rows)
+}
+function harvestCarry(){
+ const b=g.free,r=b.bed;if(!gardenAccess()||!r?.portions)return kitchen()
+ const gloves=gardenGloves(),crop=r.crop,until=Math.min(r.due,b.minutes+720),mins=gloves?5:10
+ if(gloves)gloves.left--
+ r.portions--;b.kit.items['produce'+ ++b.kit.serial]={type:'produce',crop,place:'pack',left:0,until}
+ if(!r.portions)clearBed()
+ recalcKit();advanceField(mins);fieldLog('Packed one portion of '+seeds[crop].name.toLowerCase()+(gloves?' with gardening gloves.':'.'));save();kitchen()
+}
 function kitchen(){
  const b=g.free,r=b.bed
  const buttons=[['Back to diner',diner]]
@@ -5257,10 +5337,12 @@ function kitchen(){
    if(!--r.portions)clearBed()
   })
   add('Seal 1 tin · 2 portions + 1 scrap',r.portions>=2&&g.scrap>=1,()=>preserveCrop())
+  buttons.push(['Harvest to pack · '+(gardenGloves()?5:10)+' min',gardenAccess()?harvestCarry:null])
  }else{
   tip=r.due?'Soil is damp. Check the timer in your pack.':'The 18:00 rain waters a dry tray, even without a filter.'
   if(!r.due)add('Water tray · 1 bottle',g.water>=1,()=>wetBed())
  }
+ buttons.push(['Garden water · '+(b.gardenWater?.caught||0)+' caught',gardenWaterMenu])
  if(r&&b.helped){
   tip+='<br><br>With the locker key and permission, June can seal one tin at 08:00 before leaving. She keeps the last scrap.'
   add(r.tend?'Stop June sealing tins':b.roundsOn?'Let June seal tins':'Give June the key under Morning runs',r.tend||b.roundsOn,()=>{
@@ -5461,8 +5543,8 @@ function dinerProps(){
  if(b.mech?.installed){
   // Fixed decorative footprints against the existing west counter/wall.
   mechanicProp('portable_generator',-10.35,-4.02,.12,.78,Math.PI/2)
-  mechanicProp('bench_vice_01',-7.55,-9.94,1.25,.34,Math.PI/2)
-  mechanicProp('vintage_radio_transceiver',-7.03,-9.94,1.25,.45,Math.PI/2)
+  mechanicProp('bench_vice_01',-7.55,-9.94,1.25,.34,Math.PI/2,powerLeft(b)?ABSENTLightSamples.workshop:null)
+  mechanicProp('vintage_radio_transceiver',-7.03,-9.94,1.25,.45,Math.PI/2,powerLeft(b)?ABSENTLightSamples.workshop:null)
  }
  // Display up to three actual shared bread portions on the existing booth
  // table; extra meals stay in the shelf ledger, not duplicated in the world.
@@ -5483,13 +5565,19 @@ function dinerProps(){
    for(const side of [-.079,.079])box(x+side,-4.38,2,.023,.023,.36,0x413d33)
   }
  }
+ // Garden equipment occupies the same exterior wall strip, no new blockers.
+ if(b.gardenWater?.bucket){
+  gardenProp('wooden_bucket_01',-5.15,-4.25,.12,.57,.15)
+  if(b.gardenWater.caught)cylinder(-5.15,-4.25,.12+.13*(b.gardenWater.caught||0),.12,.012,0x617d75,8)
+ }
+ if(b.gardenWater?.hose)gardenProp('garden_hose_wall_mounted_01',-4.86,-6.65,.50,.54,Math.PI/2)
  // Reuse the solid strip under the east diner window.
  if(b.bed){
   const r=b.bed,x=-5.91,z=-4.75
   box(x,z,.15,1.27,.42,.54,0x564539)
   box(x,z,.69,1.38,.52,.22,0x78847d)
-  box(x,z,.91,1.3,.46,.02,r.due?0x34281e:0x775338,MAT.soil)
-  if(r.crop==='lettuce'){for(let j=0;j<3;j++)importedProp('lettuce'+Math.min(4,r.stage+1),x-.42+j*.42,z,.93,.39,j*.75)}
+  box(x,z,.91,1.3,.46,.02,fieldDusk(b.minutes)<.55?lightColor(r.due?0x34281e:0x775338,ABSENTLightSamples.greenhouse,.18):r.due?0x34281e:0x775338,MAT.soil)
+  if(r.crop==='lettuce'){for(let j=0;j<3;j++)importedProp('lettuce'+Math.min(4,r.stage+1),x-.42+j*.42,z,.93,.39,j*.75,0,fieldDusk(b.minutes)<.55?ABSENTLightSamples.greenhouse:null)}
   else if(r.stage)for(let j=0;j<7;j++){
    const px=x-.51+j*.17,h=.07+.07*r.stage+(j%3)*.021
    box(px,z,.93,.035,.032,h,0x9ba45b)

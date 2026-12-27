@@ -440,3 +440,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 0.41 visual foundation
 - Twenty distinct real surface details on existing world surfaces, tightly packed into one offline local atlas; original geometry and collision unchanged and source colours retained.
+
+### 0.42 agricultural foundation
+- Finite garden equipment, optional irrigation-only rain capture, shared-water hose protecting last reserve, carried gloves with work wear, and carryable harvested produce with original deadline.
+- Four actual garden props and five source-derived lighting tints, native offline render and original season preserved.
