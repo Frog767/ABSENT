@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1620-1'
+const ABSENT_BUILD_ID='1630-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1514,7 +1514,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.62 · CLEAR INTERIORS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.63 · COUNTY ROOFLINES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3667,6 +3667,39 @@ function countyWallLocker(r,n,a,b){
   else box(x,z,y,.13,.14,.085,key==='parts'?0xc7a675:0x817861)
  }
 }
+// Distinct roofs over the original unchanged regional collision shell.
+ // Intact sites use locally authored pitched geometry, never imply extra floors.
+function countyRoofStyle(site){return ({1:'packing',2:'utility',4:'clinic',6:'forester',8:'boathouse'})[site]||'damaged'}
+function countyRoofline(r){
+ const {x,z,site,wall,material}=r,style=countyRoofStyle(site),base=2.44,w=2.72,d=4.73
+ const P=(a,b,h)=>[x+a,z+b,h],Q=(a,b,c,e,k,f=1,m=MAT.roof)=>quad(P(...a),P(...b),P(...c),P(...e),k,f,m),T=(a,b,c,k,f=1,m=material)=>tri(P(...a),P(...b),P(...c),k,f,m),B=(a,b,y,ww,dd,hh,k,m=MAT.roof)=>box(x+a,z+b,y,ww,dd,hh,k,m)
+ if(style==='utility'){
+  const high=3.22,low=2.46,k=0x71817e
+  Q([-w,-d,low],[w,-d,high],[w,d,high],[-w,d,low],k,.96,MAT.corrugated)
+  Q([-2.5,-4.5,base],[2.5,-4.5,base],[2.5,-4.5,high],[-2.5,-4.5,low],wall,.92,material)
+  Q([-2.5,4.5,base],[2.5,4.5,base],[2.5,4.5,high],[-2.5,4.5,low],wall,.82,material)
+  Q([2.5,-4.5,base],[2.5,4.5,base],[2.5,4.5,high],[2.5,-4.5,high],wall,.86,material)
+  for(let z0=-4.5;z0<=4.5;z0+=1.5)beam(P(-w,z0,low+.018),P(w,z0,high+.018),.025,0x8f9990)
+  B(-w,0,low-.035,.11,d*2+.12,.09,0x596a65,MAT.paintedRust)
+  cylinder(x+.85,z+1.6,base+.52,.135,.55,0x88938a,10,.105)
+ }else if(style==='clinic'){
+  const h=3.10,k=0x71817c,a=[-w,-d,base],b=[w,-d,base],c=[w,d,base],e=[-w,d,base],near=[0,-2.02,h],far=[0,2.02,h]
+  Q(a,e,far,near,k,.88);Q(b,c,far,near,0x87958d,1)
+  T(a,b,near,0x798983,.88,MAT.roof);T(e,c,far,0x798983,.78,MAT.roof)
+  B(0,0,h-.02,.13,4.2,.09,0x9da99f,MAT.paintedRust)
+  for(const side of [-1,1]){B(side*w,0,base-.02,.10,d*2,.13,0x6c8a82,MAT.paintedRust);B(0,side*d,base-.02,w*2,.10,.13,0x6c8a82,MAT.paintedRust)}
+ }else if(style!=='damaged'){
+  const h=style==='boathouse'?3.70:style==='forester'?3.52:3.20,k=style==='forester'?0x656a4d:style==='boathouse'?0x567479:0x8a7660,materialRoof=style==='forester'?MAT.roof:MAT.corrugated
+  Q([-w,-d,base],[-w,d,base],[0,d,h],[0,-d,h],k,.88,materialRoof)
+  Q([w,-d,base],[w,d,base],[0,d,h],[0,-d,h],k,1,materialRoof)
+  for(const s of [-1,1]){T([-2.5,s*4.5,base],[2.5,s*4.5,base],[0,s*4.5,h],wall,.88,material);beam(P(-w,s*d,base),P(0,s*d,h),.065,0x9c9581);beam(P(w,s*d,base),P(0,s*d,h),.065,0x9c9581)}
+  B(0,0,h-.04,.13,d*2+.13,.11,0x5b625a,MAT.paintedRust)
+  for(const s of [-1,1])B(s*w,0,base-.035,.11,d*2,.10,0x776e5c,MAT.paintedRust)
+  if(style==='forester'){B(1.05,1.35,base+.66,.38,.42,.90,0x8b6d5a,MAT.brokenBrick);B(1.05,1.35,base+1.56,.48,.52,.11,0x4b5149)}
+  if(style==='packing')for(const s of [-1,1])beam(P(s*w,-d+.35,base-.07),P(s*w,d-.35,base-.07),.045,0x8c8c7e)
+  if(style==='boathouse'){B(0,-d-.01,h-.39,.58,.09,.20,0x3c5457);for(const a of [-.18,0,.18])B(a,-d-.07,h-.38,.038,.025,.18,0x9caaa2)}
+ }else B(0,0,base,w*2,d*2,.19,0x353f3d)
+}
 function drawCountyRoom(r,hard){
  const {x,z,front,wall,material,floor,site}=r,cut=!r.roofed||countyRoofCutSite===site,reveal=countyRevealSite===site
  box(x,z,.11,5,9,.13,0x736c5a,floor)
@@ -3677,7 +3710,7 @@ function drawCountyRoom(r,hard){
  for(const a of [-2.33,2.33]){box(x+a,z,reveal&&a>0?.78:1.91,.42,9,reveal&&a>0?.12:.18,0x353f3d,MAT.roof);box(x+a,front,.22,.28,.26,1.95,0x514938)}
  if(reveal)box(x,z+4.4,.96,5,.26,.10,0x353f3d,MAT.roof)
  else if(cut)box(x,z+3.95,2.44,5,1.08,.19,0x353f3d,MAT.roof)
- else box(x,z,2.44,5.38,9.38,.19,0x353f3d,MAT.roof)
+ else countyRoofline(r)
  box(x,front,.24,1.55,.32,.08,0x655747,MAT.wornConcrete)
  const d=countyDoorState(r),wood=0x66503a
  for(const a of [-.82,.82])box(x+a,front,.24,.095,.18,1.94,0x4d4338,MAT.wornWood)

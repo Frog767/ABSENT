@@ -1069,3 +1069,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Nearby actual county isometric interiors gain foreground-specific cutaway walls to expose real furniture and fitted projects.
 - [x] Matching visible trim and original third-person geometry, both intact and ruined rooms, no extra frame rebuild.
 - [x] Identical actual collision, movement and local scene across camera selection, offline and legacy isolation.
+
+### 1.63 County Rooflines
+- [x] Distinct original Orchard packing-shed, forester and boathouse pitched roofs with individual trim and silhouette.
+- [x] Distinct Signal Hill lean-to corrugated utility and Mercy Field shallow hipped clinic roof geometry.
+- [x] Existing exterior/cutaway geometry rendering, actual unchanged collision and original ruined/legacy areas.

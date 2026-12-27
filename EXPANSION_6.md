@@ -366,6 +366,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 259 | Matching cutaway trim and normal third-person geometry restore when switching view or district, both intact and ruined rooms using existing bounded streamed rebuild | `src/game-core.js` countyRevealSite, stream | Native exact camera/district rebuild; actual mobile view switch | Original native implementation, 1.62 |
 | 260 | Actual collision blocks and local pathing remain identical across visual cutaway, original distant and legacy scenes unchanged, camera preference persists offline | `src/game-core.js` drawCountyRoom, stream | Native identical block comparison; actual mobile offline and visual state | Original native implementation, 1.62 |
 
+
+| 261 | Orchard packing shed, Nine Pines forester hut and Coldwater boathouse have distinct locally authored pitched roof silhouettes, ridge trim and site-specific detail | `src/game-core.js` countyRoofline | Native unique shape/height; actual mobile exterior screenshots | Original native geometry, 1.63 |
+| 262 | Signal Hill service hut gains sloping corrugated utility roof and Mercy Field aid station a shallow hipped roof, preserving actual intact room shell | `src/game-core.js` countyRoofline, countyRoofStyle | Native actual distinct geometry; actual mobile exterior render | Original native geometry, 1.63 |
+| 263 | Existing intact county exterior roof geometry transitions back to genuine local room cutaway, identical collision blocks and original ruined/legacy scenes | `src/game-core.js` drawCountyRoom, countyRoofline | Native exact blocks and reveal; actual mobile WebGL and offline | Original native implementation, 1.63 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

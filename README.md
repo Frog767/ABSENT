@@ -1,4 +1,4 @@
-# ABSENT 1.62 · Clear Interiors
+# ABSENT 1.63 · County Rooflines
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -929,3 +929,7 @@ The same shelter register opened from the actual map or field notes now separate
 ## 1.62 · Clear Interiors
 
 Nearby county room interiors now lower only their foreground east and south-facing walls in isometric view, exposing actual fitted furniture, wall lockers, cots and collectors without making their physical barriers passable. The visible low cutaway trim stays at the matching height; the distant walls and original roof behavior remain. Switching to the original third-person view restores the normal geometry. This applies to nearby intact and ruined county rooms, uses the existing streamed-cell mesh rebuild only when the selected view or room changes, and leaves the actual collision blocks, pathing and legacy scenes unchanged.
+
+## 1.63 · County Rooflines
+
+The five intact regional interiors now have distinct original roof forms instead of identical flat slabs: Orchard's low packing-shed gable, Signal Hill's sloped corrugated utility roof, Mercy Field's shallow hipped clinic roof, Nine Pines' steeper forester gable with chimney, and Coldwater's tall boathouse gable. Actual pitched surfaces, matching fascia, ridge caps, metal seams and locally specific details share the existing static cell geometry. The original footprint, solid walls and pathing remain unchanged. Nearby interior cutaway and ruined roofs retain their original behavior; the new roof geometry is only visible from outside when intact.
