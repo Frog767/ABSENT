@@ -1,4 +1,4 @@
-# ABSENT 2.16 · Actor Workshop
+# ABSENT 2.17 · Quiet Morning
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1186,3 +1186,7 @@ The existing three specialist residents now have independent selectable work pri
 
 - Original actor mesh and pose declarations are now separately maintained from the survival simulation, with exact declaration and source-map verification. The mobile core is smaller again, and existing animations, collision and gameplay remain unchanged.
 - The actor chunk participates in atomic offline installation and the startup release guard. An interrupted or mismatched download cannot start the game or touch saved progress.
+
+## 2.17 · Quiet Morning
+
+- June now pauses, turns smoothly, walks a short clear strip beside the diner counter and occasionally reaches toward it instead of pacing through furniture. Her off-site trips, survival decisions, trade and existing story mode remain unchanged.

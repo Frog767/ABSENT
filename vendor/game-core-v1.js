@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2160-1'
+const ABSENT_BUILD_ID='2170-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1432,7 +1432,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.16 · ACTOR WORKSHOP<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.17 · QUIET MORNING<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -5654,6 +5654,24 @@ show('result','<small>Practice · No campaign changes</small><h2>'+title+'</h2><
 function practice(){
 show('practice','<small>Independent of your save</small><h2>Street drills</h2><p>Watch the shoulders dip. Dodge sideways as they commit, release the stick and tap Strike as they stumble. You can also strike twice, shove or backstep.</p><p><b>Breakaway</b> · Four infected. Reach the diner after dark. You can win without a kill.</p><p><b>Hush</b> · Throw a stone down the road. When the infected turn, sneak right to the clinic.</p><p><b>Blindside</b> · One ahead and one behind. Slip both with a single sidestep.</p>',drillOptions())
 }
+ 
+ 
+function juneAtHome(){
+if(!isCountySandbox()||g.free.trip||g.free.cellarSession||dist(g.p,[-8,-8])>=13)return null
+const a=[-10.04,-9.03],b=[-9.54,-8.54],length=dist(a,b),toward=Math.atan2(a[0]-b[0],a[1]-b[1]),back=toward+Math.PI
+const q=((g.t%13)+13)%13,turn=(from,to,u)=>from+angleGap(to,from)*ease(u)
+let p=a,angle=0,walk=0,stride=0,animation=null
+if(q<3.65){animation='counter-check'}
+else if(q<4.5){angle=turn(0,toward,(q-3.65)/.85)}
+else if(q<5.9){const u=(q-4.5)/1.4,w=ease(u);p=[a[0]+(b[0]-a[0])*w,a[1]+(b[1]-a[1])*w];angle=toward;walk=clamp01(4*u*(1-u));stride=w*length*2*Math.PI/.72}
+else if(q<6.6){p=b;angle=turn(toward,-Math.PI/2,(q-5.9)/.7)}
+else if(q<9.9){p=b;angle=-Math.PI/2}
+else if(q<10.8){p=b;angle=turn(-Math.PI/2,back,(q-9.9)/.9)}
+else if(q<12.2){const u=(q-10.8)/1.4,w=ease(u);p=[b[0]+(a[0]-b[0])*w,b[1]+(a[1]-b[1])*w];angle=back;walk=clamp01(4*u*(1-u));stride=(1+w)*length*2*Math.PI/.72}
+else angle=turn(back,0,(q-12.2)/.8)
+if(!clear(...p))return clear(...a)?{p:a,angle:0,walk:0,stride:0,animation:null}:null
+return {p,angle,walk,stride,animation}
+}
 function actors(){
 if(g.stone&&!g.stone.landed&&g.t>=g.stone.start){
 const s=g.stone,u=clamp01((g.t-s.start)/s.flight)
@@ -5713,7 +5731,8 @@ const t=g.free.trip
 person(june.p,0x99a2ce,t.walk||0,false,t.turn??Math.PI,false,0,null,t.stride??0)
 }
 if(!g.free?.trip&&dist(g.p,[-8,-8])<13){
-person([-9.68,-8+phase*1.5],0x99a2ce,Math.abs(phase)<.92,false,Math.abs(phase)>.92?-1.57:Math.cos(t)>0?Math.PI:0)
+const home=juneAtHome();if(home)person(home.p,0x99a2ce,home.walk,false,home.angle,false,0,null,home.stride,home.animation)
+else if(!isCountySandbox())person([-9.68,-8+phase*1.5],0x99a2ce,Math.abs(phase)<.92,false,Math.abs(phase)>.92?-1.57:Math.cos(t)>0?Math.PI:0)
 if(g.open)person([-6.34,-8-phase*1.36],0x679479,true,false,Math.cos(t)>0?0:Math.PI)
 }
 if(g.free?.medCot&&dist(g.p,[8,-8])<20){box(10.04,-7.05,.23,.48,1.35,.28,0x777b75,MAT.wornConcrete);box(10.04,-7.05,.52,.45,1.30,.12,0xb0a996,MAT.boards)}

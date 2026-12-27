@@ -1,14 +1,14 @@
 {
-  "canonicalBytes": 804718,
-  "emittedBytes": 762575,
+  "canonicalBytes": 806092,
+  "emittedBytes": 763801,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 17406,
   "identicalShaderTemplates": true,
-  "actorBytes": 19572,
+  "actorBytes": 19882,
   "identicalActorDeclarations": true,
   "indexBytes": 49021,
-  "topLevelStatements": 1498,
+  "topLevelStatements": 1499,
   "verifiedMappings": [
     {
       "name": "start",
@@ -37,7 +37,7 @@
     },
     {
       "name": "fieldSlice",
-      "line": 6458,
+      "line": 6477,
       "column": 0
     },
     {

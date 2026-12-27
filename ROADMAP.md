@@ -1327,3 +1327,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 2.16 Actor Workshop
 - [x] Actual actor rendering declarations extracted with exact previous source and emitted AST proof.
 - [x] Actual actor chunk atomic offline/startup coherence with existing core and shader.
+
+### 2.17 Quiet Morning
+- [x] Actual home resident visual route with real collision checks, smooth pauses/turns and distance-linked stride.
+- [x] Actual contained countertop idle motion using the original inverse-kinematics rig, no change to simulation.

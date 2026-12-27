@@ -577,6 +577,9 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 409 | Actual original actor mesh and pose declarations separated from survival simulation with exact previous-source and emitted AST verification, reducing the core without changing motion or gameplay | `src/actor-render.js`, `tools/toolchain/build-core.mjs` | Native exact declarations and actual mobile actor render regression | Original native implementation, 2.16 |
 | 410 | Actual actor rendering release-coherence guard across startup and atomic worker cache, rejects missing/mixed chunk before accessing saved data | `src/game-core.js`, `sw.js`, `test-offline.cjs` | Native deliberately mixed/missing actor, actual mobile offline game | Original native implementation, 2.16 |
 
+| 411 | Actual June diner home route stays in a verified clear counter strip, pauses, turns smoothly and matches walk stride to distance rather than pacing through booths | `src/game-core.js` | Native sampled path and actual mobile resident pose | Original native implementation, 2.17 |
+| 412 | Actual relaxed countertop idle gesture retargeted to June’s original arm rig, with eased start/end and unchanged combat, survival and story | `src/actor-render.js` | Native rig endpoints and actual mobile resident scene | Original native implementation, 2.17 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

@@ -265,6 +265,11 @@ function poseRig(hero,foe,m,x,angle,localStride,animation){
     target=mix3(target,[.061*j,shoulder[1]-.601,shoulder[2]+.039],hit)
    }
   }
+  if(!hero&&!foe&&animation==='counter-check'&&j===1){
+   // A contained, relaxed reach toward the countertop. Start/end at rest.
+   const q=((time%13)+13)%13,amount=ease((q-.45)/.7)*ease((3.3-q)/.7)*(.56+.12*Math.sin(q*3.3))
+   target=mix3(target,[shoulder[0]-.07,shoulder[1]-.33,shoulder[2]-.25],amount)
+  }
   if(!hero&&!foe&&animation==='maintenance'){
    target=mix3(target,[j*.20+.04*Math.sin(time*2+j),shoulder[1]-.35+.04*Math.cos(time*2),shoulder[2]-.21],.74)
   }
@@ -335,5 +340,5 @@ function penny(x,z,angle,m){
  turnMesh(start,x,z,angle,.166)
 }
 
-const ABSENT_ACTOR_BUILD="2160-1"
+const ABSENT_ACTOR_BUILD="2170-1"
 //# sourceMappingURL=../tools/toolchain/actor-render-v1.js.map
