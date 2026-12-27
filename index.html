@@ -507,7 +507,57 @@ function mesh(){
  return {b,n:data.length/6}
 }
 const attributes={}
-function draw(o){gl.bindBuffer(gl.ARRAY_BUFFER,o.b);for(let [i,name] of ['pos','col'].entries()){let a=attributes[name]??(attributes[name]=gl.getAttribLocation(prog,name));gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,i*12)}gl.drawArrays(gl.TRIANGLES,o.first||0,o.n)}
+function bindMesh(o){gl.bindBuffer(gl.ARRAY_BUFFER,o.b);for(let [i,name] of ['pos','col'].entries()){let a=attributes[name]??(attributes[name]=gl.getAttribLocation(prog,name));gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,i*12)}}
+function draw(o){bindMesh(o);gl.drawArrays(gl.TRIANGLES,o.first||0,o.n)}
+// Reorder only tiny noninteractive meadow geometry, preserving each triangle
+// and its material attributes. Native world collision, terrain, roads, buildings
+// and the world RNG remain unchanged. One VBO, contiguous bounded ranges.
+function meadowMesh(data,start,end,cell=8){
+ const bins=new Map(),out=new Float32Array(data.length),ranges=[]
+ out.set(data.slice(0,start),0);let pos=start
+ for(let at=start;at<end;at+=18){
+  const x=(data[at]+data[at+6]+data[at+12])/3,z=(data[at+1]+data[at+7]+data[at+13])/3,key=Math.floor(x/cell)+','+Math.floor(z/cell)
+  let bin=bins.get(key);if(!bin){bin={offsets:[],lo:[Infinity,Infinity,Infinity],hi:[-Infinity,-Infinity,-Infinity]};bins.set(key,bin)}
+  bin.offsets.push(at)
+  for(let k=0;k<18;k+=6)for(let i=0;i<3;i++){const n=data[at+k+i];bin.lo[i]=Math.min(bin.lo[i],n);bin.hi[i]=Math.max(bin.hi[i],n)}
+ }
+ for(const [,bin] of [...bins].sort(([a],[b])=>{const [ax,az]=a.split(',').map(Number),[bx,bz]=b.split(',').map(Number);return az-bz||ax-bx})){
+  const first=pos/6
+  for(const at of bin.offsets){for(let k=0;k<18;k++)out[pos++]=data[at+k]}
+  ranges.push({first,n:pos/6-first,lo:bin.lo,hi:bin.hi})
+ }
+ out.set(data.slice(end),pos)
+ return {data:out,ranges,base:start/6,after:end/6}
+}
+// All eight exact AABB corners use the original shader's clip transform.
+// Suppress a range only when every corner falls outside the same plane.
+// The tolerance protects float32 GPU rounding and touching boundaries.
+function meadowVisible(r,m,view){
+ const {cx,cz,co,si,ca,sa,scale,cw,ch,offset,eyeY}=view
+ let outside=63
+ for(let j=0;j<8;j++){
+  const x=(j&1?r.hi:r.lo)[0]-cx,z=(j&2?r.hi:r.lo)[1]-cz,height=(j&4?r.hi:r.lo)[2]
+  const a=x*co-z*si,b=x*si+z*co,h=(m?.26-height:height)-eyeY
+  const depth=offset-b*ca-h*sa,q=h*ca-b*sa,xx=a*2*scale/cw,yy=q*2*scale/ch,w=offset>0?depth:1,zz=offset>0?depth*1.004-.24:depth*.012
+  let mask=0,eps=.002+.00001*Math.abs(w)
+  if(w+xx<-eps)mask|=1;if(w-xx<-eps)mask|=2;if(w+yy<-eps)mask|=4;if(w-yy<-eps)mask|=8;if(w+zz<-eps)mask|=16;if(w-zz<-eps)mask|=32
+  outside&=mask;if(!outside)return true
+ }
+ return false
+}
+let meadowCull=true
+function drawLand(m){
+ bindMesh(land)
+ const view={cx,cz,co,si,ca,sa,scale,cw,ch,offset,eyeY}
+ if(!meadowCull){gl.drawArrays(gl.TRIANGLES,0,land.n);return}
+ // Adjacent eligible ranges stay a single draw; merge tiny gaps to avoid
+ // paying an extra mobile GPU submission for just a handful of triangles.
+ let first=0,end=land.base
+ const add=(a,b)=>{if(a-end<=360){end=b;return}if(end>first)gl.drawArrays(gl.TRIANGLES,first,end-first);first=a;end=b}
+ for(const r of land.ranges)if(meadowVisible(r,m,view))add(r.first,r.first+r.n)
+ if(land.after<land.n)add(land.after,land.n)
+ if(end>first)gl.drawArrays(gl.TRIANGLES,first,end-first)
+}
 const sites=[[-8,-8,'DINER',0xb45438],[8,-8,'CLINIC',0x4e8081],[-8,8,'GARAGE',0x996843],[8,8,'RELAY',0x5d7166]],lights=[]
 // Sky band and layered ridges
 for(let j=0;j<64;j++){
@@ -516,11 +566,13 @@ for(let j=0;j<64;j++){
 }
 const heavens=mesh()
 box(0,0,-.1,64,64,.09,0x374b43)
+const meadowStart=v.length
 for(let i=0;i<4200;i++){
  let x=rand()*62-31,z=rand()*62-31,w=rand()*.55,l=rand()*.3,h=rand()*.09,c=rand()<.5?0x49594a:0x243f38
  if(i%89===0&&Math.max(Math.abs(x),Math.abs(z))>16&&Math.min(Math.abs(x),Math.abs(z))>4)importedProp(i%178?'grassTuft':'bushRound',x,z,0,.4+w,i*2.39996)
  else box(x,z,0,w,l,h,c)
 }
+const meadowEnd=v.length
 for(let t=0;t<2;t++){
 let slab=(x,z,y,w,l,k,material=0)=>t?box(z,x,y,l,w,0,k,material):box(x,z,y,w,l,0,k,material)
 slab(0,0,.11,7.6,65,0x717874);slab(0,0,.12,6,65,0x353e43,1)
@@ -756,7 +808,12 @@ for(let [x,z,n,k] of sites){
   }
  }
 }
-let land=mesh()
+let land=(()=>{
+ const split=meadowMesh(v,meadowStart,meadowEnd)
+ const b=ABSENTTWGL.createBufferFromTypedArray(gl,split.data,gl.ARRAY_BUFFER,gl.STATIC_DRAW)
+ v=[];cursor=-1
+ return {b,n:split.data.length/6,ranges:split.ranges,base:split.base,after:split.after}
+})()
 v=firTrees;const oldGrove=mesh()
 const buildings=sites.map(([x,z,name,k],idx)=>{
 box(x,z,.21,6.1,6.1,3.3,0x899185)
@@ -1154,7 +1211,7 @@ function linesFor(t,s){
 }
 let paintAfter=0
 let packSorter=null
-function show(m,html,buttons=[],after=''){if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.38 · THE ANNEX<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.39 · MEADOW LIGHT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2308,7 +2365,7 @@ function backdrop(m){
  // The southern tree line projects over Fir Street in isometric view.
  // Give it the same foreground cutaway as the surrounding county canopy.
  gl.uniform1f(loc('scenery'),g?.free&&cx< -15&&cz>1?2:1)
- if(Math.abs(cx)<90&&Math.abs(cz)<90){draw(land);if(!g?.free)draw(oldGrove)}
+ if(Math.abs(cx)<90&&Math.abs(cz)<90){drawLand(m);if(!g?.free)draw(oldGrove)}
  gl.uniform1f(loc('scenery'),2)
  for(let tile of cells.values())if(Math.abs(tile.i*64-cx)<82&&Math.abs(tile.j*64-cz)<82&&visible(tile.i*64,tile.j*64,51))draw(tile.model)
  gl.uniform1f(loc('scenery'),0)

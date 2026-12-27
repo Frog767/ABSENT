@@ -1,0 +1,75 @@
+{
+  "version": "0.39.0",
+  "cache": "0390",
+  "images": [
+    {
+      "file": "app-180.png",
+      "width": 180,
+      "height": 180,
+      "bytes": 18355,
+      "sha256": "7a7ca7c6e721aeb18f1ea0d12b56d32109a24b966d5b0d7e45b150b1c81b53a6"
+    },
+    {
+      "file": "app-192.png",
+      "width": 192,
+      "height": 192,
+      "bytes": 20090,
+      "sha256": "bb835e138152422281b7a26bb5fcb7541f6e9418e4b951eb666752e73a8342f9"
+    },
+    {
+      "file": "app-512.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 88507,
+      "sha256": "57bace32ada4ce93176dd176754577172d5191cd0cdd8b157fdbfa0ab217982f"
+    },
+    {
+      "file": "vendor/particle-atlas.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 7014,
+      "sha256": "b82bc22c41064299ab054b636cd4b20bb998008bd6ac0b0a9044b5886d952ab9"
+    }
+  ],
+  "scripts": {
+    "vendor/game-libs-v8.js": 464962,
+    "vendor/community-ai-v1.js": 73907,
+    "vendor/field-assets-v1.js": 10991,
+    "vendor/local-ai-v1.js": 105182,
+    "vendor/particle-ecs-v1.js": 7289,
+    "vendor/wildlife-client-v1.js": 5529,
+    "vendor/props-v2.js": 13878,
+    "vendor/annex-layout-v1.js": 6537,
+    "vendor/annex-geometry-v1.js": 5731,
+    "vendor/annex-nav-v1.js": 17898,
+    "vendor/lab-nature-v1.js": 36747,
+    "vendor/msdf-sign-glyphs-v1.js": 6137,
+    "vendor/food-data-v1.js": 2455,
+    "vendor/climate-data-v1.js": 2390,
+    "vendor/terrain-data-v1.js": 2265,
+    "vendor/industry-art-v1.js": 43084,
+    "vendor/dungeon-ruins-v1.js": 24552,
+    "vendor/food-ships-v1.js": 11129,
+    "vendor/farm-art-v1.js": 55071,
+    "vendor/urban-v1.js": 16678,
+    "vendor/interior-survival-v1.js": 39296,
+    "vendor/len-duty-v1.js": 823,
+    "vendor/bulletin-v1.js": 6835,
+    "vendor/street-art-v1.js": 41906,
+    "vendor/kaytools-v1.js": 38503,
+    "vendor/kaydiner-city-v1.js": 31386,
+    "vendor/zombie-idle-v1.js": 2802,
+    "vendor/modular-men-v1.js": 32501,
+    "vendor/makehuman-head-v1.js": 18753,
+    "vendor/surface-atlas-v2.js": 33069,
+    "vendor/trees-v1.js": 135582,
+    "vendor/kayforest-v1.js": 16837,
+    "vendor/scan-props-v1.js": 45326,
+    "vendor/ground-compressed-v1.js": 11106,
+    "vendor/ui-assets-v1.js": 4891,
+    "vendor/twgl-buffer-v1.js": 1314,
+    "vendor/render-polish-v1.js": 6263,
+    "vendor/atmosphere-v1.js": 34926,
+    "vendor/map-overlays-v1.js": 13470
+  }
+}

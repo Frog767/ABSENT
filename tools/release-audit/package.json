@@ -1,0 +1,1 @@
+{"name":"absent-release-audit","private":true,"version":"1.0.0","dependencies":{"ajv":"8.21.0","image-size":"2.4.0","semver":"7.8.6"}}

@@ -429,3 +429,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - Original underground annex, fog-of-discovery, finite caches and route guidance built on actual authored/generator inputs; existing save and surface paths preserved.
 - Additional local AI: known contacts, optional resident duty planning, wildlife response, worker-based animation preparation and particle pool.
 - Development-only balance analysis and local two-client networking proof. Public co-op remains future work.
+
+### Mobile foundation and second expansion 0.39
+- Conservative central meadow visibility ranges preserve original geometry and native collision; actual mirrored/normal WebGL static pixels checked.
+- Start the second 100-resource expansion with release-manifest schema, image dimensions and version compatibility gates. All remaining sources are defined in EXPANSION_2.md and require a meaningful implementation, licence and tests.
