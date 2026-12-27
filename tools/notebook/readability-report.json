@@ -1,0 +1,43 @@
+{
+  "contrasts": [
+    {
+      "role": "main panel text",
+      "foreground": "#f2eee2",
+      "background": "#101e20",
+      "ratio": 14.74
+    },
+    {
+      "role": "notebook card",
+      "foreground": "#f4eee3",
+      "background": "#172b2e",
+      "ratio": 12.79
+    },
+    {
+      "role": "notebook secondary text",
+      "foreground": "#c8d7cf",
+      "background": "#172b2e",
+      "ratio": 9.9
+    },
+    {
+      "role": "primary menu action",
+      "foreground": "#0d2023",
+      "background": "#efbe88",
+      "ratio": 9.93
+    }
+  ],
+  "fonts": [
+    {
+      "file": "atkinson-hyperlegible-latin-400-normal.woff2",
+      "name": "Atkinson Hyperlegible Regular",
+      "glyphCoverage": 220,
+      "requiredGlyphs": 69
+    },
+    {
+      "file": "barlow-condensed-latin-600-normal.woff2",
+      "name": "Barlow Condensed SemiBold",
+      "glyphCoverage": 227,
+      "requiredGlyphs": 36
+    }
+  ],
+  "limitations": "Deterministic CSS colour pairs and shipped WOFF2 glyph coverage, not a full accessibility or screen-reader audit."
+}

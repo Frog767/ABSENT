@@ -456,3 +456,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.45 practical roadwork and defensive foundation
 - Finite actual repair tools and garage parts, abstract saved vehicle condition, freight cart salvage, optional reinforced fence wear and a player-operable native collision shutter.
 - Native route simplification and independent PathFinding/SAT verification. Vehicle driving remains planned, not claimed by this pass.
+
+### 0.46 notebook and readability
+- Local authored field help and discovered-history search, persistent optional formatted notes with sanitization, keyboard focus handling and viewport-clamped mobile popup.
+- Optional readable font; actual contrast and glyph coverage developer verification.

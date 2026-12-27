@@ -1,0 +1,1 @@
+{"name":"absent-field-notebook","version":"1.0.0","private":true,"type":"module","dependencies":{"@floating-ui/dom":"1.8.1","@fontsource/atkinson-hyperlegible":"6.0.0","colorjs.io":"0.7.1","dompurify":"3.5.2","esbuild":"0.28.2","focus-trap":"8.2.6","fontkit":"3.1.1","lunr":"2.3.9","markdown-it":"15.2.2"}}

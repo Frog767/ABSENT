@@ -1,6 +1,6 @@
 {
-  "version": "0.45.0",
-  "cache": "0450",
+  "version": "0.46.0",
+  "cache": "0460",
   "images": [
     {
       "file": "app-180.png",
@@ -60,6 +60,7 @@
     "vendor/annex-geometry-v1.js": 5731,
     "vendor/annex-nav-v1.js": 17898,
     "vendor/annex-guide-v1.js": 12317,
+    "vendor/field-guide-v1.js": 2270,
     "vendor/lab-nature-v1.js": 36747,
     "vendor/msdf-sign-glyphs-v1.js": 6137,
     "vendor/food-data-v1.js": 2455,
@@ -89,6 +90,7 @@
     "vendor/render-polish-v1.js": 6263,
     "vendor/atmosphere-v1.js": 34926,
     "vendor/map-overlays-v1.js": 13470,
+    "vendor/notebook-v1.js": 208708,
     "vendor/garage-props-v1.js": 336624,
     "vendor/comfort-props-v1.js": 243290,
     "vendor/storage-models-v1.js": 39036,
