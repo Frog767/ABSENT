@@ -409,6 +409,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 286 | Original clustered roadside grasses and seed heads follow county margins rather than uniform scattering, keep crossroads clear and retain native streamed vertex budget | `src/game-core.js` countyRoadDetails, drawCountyRoadDetails | Native actual bounds, RNG and collision invariants; actual mobile WebGL | Original native implementation, 1.71 |
 | 287 | Original worn asphalt repair patches and regional foundation growth visibly age actual locations while preserving entrance and hatch clearance | `src/game-core.js` countyFoundationGrowth, drawCountyFoundationGrowth, countyWornPatch | Native deterministic paths and true geometry; actual mobile outdoor render | Original native implementation, 1.71 |
 
+| 288 | Actual pack cards and equipment slots route back to their source section; detailed inventory keeps original category after actual equipping and using items | `src/game-core.js` packItemRows, packSlotRows, itemMenu, stackMenu | Native actual menu routes and real mobile card/back flow | Original native implementation, 1.72 |
+| 289 | Actual per-tab pack scroll memory restores location after switching sections or inspecting item while preserving filter; fresh HUD opening has clean state | `src/game-core.js` capturePackScroll, restorePackScroll, selectPanelTab | Native session ownership and actual mobile scroll/tab restoration | Original native implementation, 1.72 |
+| 290 | One-tap clear filters resets both live search query and category and restores current actual item counts, with accessible visible button only if active | `src/game-core.js` attachPackFilter; `index.html` | Native markup and actual mobile filtering and ownership | Original native implementation, 1.72 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

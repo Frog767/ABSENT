@@ -1,4 +1,4 @@
-# ABSENT 1.71 · Weathered County
+# ABSENT 1.72 · Pack Flow
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -967,3 +967,8 @@ The existing three specialist residents now have independent selectable work pri
 - Natural irregular gravel and leaf patches soften the straight county road verges.
 - Seeded clusters of grasses and individual seed heads reclaim roadside margins, while junctions and roads stay clear.
 - Weathered asphalt repairs and low foundation growth identify abandoned roads and buildings without changing movement collision or supplies.
+
+## 1.72 · Pack Flow
+- Tap an item or equipment slot in the Pack and return directly to the same section, instead of being redirected into the detailed inventory. Detailed inventory keeps its own category after equipping or using an item.
+- During a pack visit, each tab remembers its own scroll position and filtering remains intact when returning from an item. A fresh HUD pack visit starts clean.
+- Clear both search and category in a single tap, with actual unfiltered result counts restored immediately.

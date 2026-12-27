@@ -1114,3 +1114,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Irregular natural gravel and leaf patches along county verges.
 - [x] Deterministically clustered roadside grasses and seed heads outside walkable junctions.
 - [x] Old surface repairs on asphalt and building-side growth with service openings clear.
+
+### 1.72 Pack Flow
+- [x] Direct cards and occupied equipment slots return to the source section; detailed inventory operations retain their own category.
+- [x] Each pack tab remembers its scroll position within a visit.
+- [x] Accessible one-tap reset of both actual search and category filters.
