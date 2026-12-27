@@ -61,6 +61,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 42 | Observed nearby infected suppress conversation; contact retreats from a visible threat, can abandon the location via a clear open exit, but cannot vanish through a shut door | `src/game-core.js` countyContactStep, countyContactNear | Native observed threat and door/escape restrictions, actual mobile interaction suppression | Original native implementation, 0.96 |
 | 43 | Helping or trading can reveal an explicitly unverified shelter rumor in county map records without pretending the site was explored or exposing stock | `src/game-core.js` countyContactTalk, countyRoomRecord | Native persistent rumor/known distinction, actual mobile map and offline save | Original native implementation, 0.96 |
 
+| 44 | Rhea joins only through a trusted returning contact and fitted clinic berth, consuming actual building supplies and time, then physically arriving after 90 game minutes | `src/game-core.js` medical resident invitation/berth and arrival events | Native time, trust, material and recruitment tests; actual mobile berth and joining | Original native implementation, 0.97 |
+| 45 | Separate finite clinic cloth reserve with explicit donations from the actual carried equipment ledger | `src/game-core.js` medicalLayout, medicalMenu | Native conservation and stale checks, actual mobile Reserve tab and donation | Original native implementation, 0.97 |
+| 46 | Daily medical work produces one actual shared dressing when breakfast, spare water and cloth permit; resident roster and communal breakfast forecast reflect the new member | `src/game-core.js` rheaMorning, breakfast forecast | Native daily inputs, production limit and shortage tests; actual mobile advance and ledger checks | Original native implementation, 0.97 |
+| 47 | Compact medical Resident, Reserve and Records workspace with persisted individual needs, warnings and departure after repeated missed breakfasts | `src/game-core.js` medicalLayout, rheaMorning | Native missed-breakfast departure and persistence, actual mobile navigation and offline save | Original native implementation, 0.97 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

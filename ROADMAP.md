@@ -701,3 +701,10 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Finite separate contact packs, one-time barter and optional aid.
 - [x] Threat-aware conversation suppression and observed retreat through open escape.
 - [x] Persistent unverified shelter rumors without exposing unvisited inventory.
+
+
+### 0.97 Medical Resident
+- [x] Two-stage trusted invitation and physical clinic berth, finite fit cost and timed arrival.
+- [x] Separate finite medical cloth reserve and actual donation.
+- [x] Daily dressing production using reserve and shared water; incorporates real breakfast forecast.
+- [x] Separate resident/reserve/records workspace, persisted shortages and departure.

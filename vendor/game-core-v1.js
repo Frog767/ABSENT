@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='0960-1'
+const ABSENT_BUILD_ID='0970-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1312,7 +1312,7 @@ const menuLayout={shell:'menu-shell',groups:[
 ]}
 const baseLayout={shell:'base-shell',tabs:true,groups:[
  {title:'Supplies',kind:'supplies-tab',match:s=>/^(Search pantry|Shared locker|Water station|Kitchen garden|Shared table)/.test(s)},
- {title:'People',kind:'people-tab',match:s=>/^(Give June|Morning runs|Cache collection|Community ·|Community noticeboard|Community objectives)/.test(s)},
+ {title:'People',kind:'people-tab',match:s=>/^(Give June|Morning runs|Cache collection|Medical support|Community ·|Community noticeboard|Community objectives)/.test(s)},
  {title:'Upgrades',kind:'upgrades-tab',match:s=>/^(Fit rain filter|Porch light|Workbench|Workshop power|Perimeter|Refuse station|Powered kitchen)/.test(s)},
  {title:'Rest',kind:'rest-tab',match:s=>/^(Sleep|Eat and drink before sleeping|Too dangerous to sleep|Set alarm)/.test(s)},
  {dock:true,match:()=>true}
@@ -1336,7 +1336,7 @@ const storageLayout={shell:'storage-shell',tabs:true,groups:[
  {dock:true,match:()=>true}
 ]}
 const residentLayout={shell:'resident-shell',tabs:true,groups:[
- {title:'Roster',kind:'roster-tab',match:s=>s===mapText('contacts')||s.startsWith('Spare cot')||s==='Ask Len to leave'},
+ {title:'Roster',kind:'roster-tab',match:s=>s===mapText('contacts')||s==='Medical support'||s.startsWith('Spare cot')||s==='Ask Len to leave'},
  {title:'Duties',kind:'duties-tab',match:s=>/^(Assign Len|Let Len rest|End maintenance|Enable rest rota|Disable rest rota|Discuss assignments|Enable self-directed|Disable self-directed|Optional work reserves)/.test(s)},
  {title:'Records',kind:'records-tab',match:s=>s!=='Back to diner'},
  {dock:true,match:()=>true}
@@ -1347,7 +1347,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.96 · PASSING SURVIVORS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.97 · MEDICAL RESIDENT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -3082,7 +3082,7 @@ function countyContactActor(){
  if(!isCountySandbox()||g.free.cellarSession)return null
  const r=countyRoomAt(here().site),def=r&&countyContactDefs[r.site];if(!def)return null
  const dates=countyContactWindow(r.site),rec=countyContactRecord(r.site)
- if(dayNumber()<dates.first||dayNumber()>dates.last||rec?.departed)return null
+ if(dayNumber()<dates.first||dayNumber()>Math.max(dates.last,rec?.waitUntil||0)||rec?.departed||rec?.recruited)return null
  const base=[r.x+1.48,r.z-2.14],retreat=Math.max(0,Math.min(1,Number(rec?.retreat)||0))
  const p=[base[0],base[1]+(rec?.side||1)*retreat*1.05],point=clear(...p)?p:base
  if(dist(g.p,point)>20||!clear(...point))return null
@@ -3131,8 +3131,17 @@ function countyContactTalk(){
   rec.rumor=true;(g.free.countyRumors??={})[def.lead]=true
   fieldLog(def.name+' mentioned shelter at '+countyRooms[def.lead].name+' · not yet verified.');save();countyContactTalk()
  }])
+ if(site===2&&rec.trust>=2&&!g.free.rhea&&!rec.recruited){
+  if(!rec.invited)rows.push(['Discuss joining Red Pine',()=>{
+   if(!current()||rec.trust<2||rec.invited)return play()
+   show('rounds','<small>Signal Hill · Rhea</small><h2>Medical support</h2><p>“I can help prepare dressings if you have a dry place at the old clinic.” Fit a clinic berth, then return here within three days to confirm the invitation. Rhea will need a real meal and bottle every morning.</p>',[
+    ['Agree to meet again',()=>{if(!current()||rec.invited)return play();rec.invited=true;rec.waitUntil=dayNumber()+3;fieldLog('Rhea agreed to wait at Signal Hill for a fitted clinic berth.');save();countyContactTalk()}],['Not now',countyContactTalk]]) 
+  }])
+  else rows.push(['Invite Rhea to clinic',g.free.medCot?()=>{if(!current()||!g.free.medCot||g.free.rhea||rec.recruited)return play()
+   g.free.rhea={arrives:g.free.minutes+90,work:true};rec.recruited=true;rec.departed=true;fieldLog('Rhea set out for the Blackwater clinic.');save();play()}:null])
+ }
  const detail=rec.rumor?'<br><br>“Try '+countyRooms[def.lead].name+'. I cannot promise what is left there.”':''
- show('story','<small>'+a.r.name+' · Passing survivor</small><h2>'+def.name+'</h2><p>'+def.line+detail+'</p><p>Travel pack · '+inventory(rec.pack)+'<br>Trust · '+rec.trust+' · here through day '+countyContactWindow(site).last+'</p>',rows)
+ show('story','<small>'+a.r.name+' · Passing survivor</small><h2>'+def.name+'</h2><p>'+def.line+detail+'</p><p>Travel pack · '+inventory(rec.pack)+'<br>Trust · '+rec.trust+' · here through day '+Math.max(countyContactWindow(site).last,rec.waitUntil||0)+'</p>',rows)
 }
 function countyRoomFocus(p=g?.p){
  if(!p||!isCountySandbox()||g.free.cellarSession)return null
@@ -3734,7 +3743,7 @@ function timePreview(delta,resting=false,exposedRoute=false){
  const hunger=Math.min(100,Math.floor(g.hunger+delta*hungerRate+1e-8))
  const thirst=Math.min(100,Math.floor(g.thirst+delta*thirstRate+1e-8))
  const morning=Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)
- const risk=(b.dee&&morning?(b.dee.missed>=3?' · Dee may leave if breakfast is short':' · Dee breakfast due'):'')+(b.len&&morning?(b.len.missed>=3?' · Len may leave if breakfast is short':' · Resident breakfast due'):'')+(b.bed?.portions&&b.bed.due<=end?' · Greens expire by then':'')+(b.rations?.enabled&&Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)?' · Shared breakfast due':'')
+ const risk=(b.dee&&morning?(b.dee.missed>=3?' · Dee may leave if breakfast is short':' · Dee breakfast due'):'')+(b.len&&morning?(b.len.missed>=3?' · Len may leave if breakfast is short':' · Resident breakfast due'):'')+(b.rhea&&morning&&(!b.rhea.arrives||b.rhea.arrives<=end)?' · Rhea breakfast due':'')+(b.bed?.portions&&b.bed.due<=end?' · Greens expire by then':'')+(b.rations?.enabled&&Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)?' · Shared breakfast due':'')
  const watchDue=b.security&&Math.floor((b.minutes-1320)/1440)<Math.floor((end-1320)/1440)
  const sheltered=!exposedRoute&&weatherSheltered(),oilskin=!!worn('Torso')?.left,cap=worn('Head')?.type==='hat',wetness=wetnessAfter(b.wetness,b.minutes,end,sheltered,oilskin)
  const comfort=exposedComfort(end,wetness,cap,oilskin),strain=isCountySandbox()?previewNeedStrain(b,delta,1,resting):null,limits=needLimits(hunger,thirst,strain)
@@ -4407,6 +4416,8 @@ function actors(){
  person([-9.68,-8+phase*1.5],0x99a2ce,Math.abs(phase)<.92,false,Math.abs(phase)>.92?-1.57:Math.cos(t)>0?Math.PI:0)
  if(g.open)person([-6.34,-8-phase*1.36],0x679479,true,false,Math.cos(t)>0?0:Math.PI)
  }
+ if(g.free?.medCot&&dist(g.p,[8,-8])<20){box(10.04,-7.05,.23,.48,1.35,.28,0x777b75,MAT.wornConcrete);box(10.04,-7.05,.52,.45,1.30,.12,0xb0a996,MAT.boards)}
+ const medic=rheaAtHome();if(medic)person(medic.p,0x67898c,medic.walk,false,medic.angle,false,0,null,medic.stride)
  const dee=deeAtHome()
  if(dee)person(dee.p,0x667b89,dee.walk,false,dee.angle,false,0,null,dee.stride,dee.animation)
  const len=lenAtHome()
@@ -5001,9 +5012,9 @@ function advanceField(minutes,effort=1,resting=false,exposedRoute=false){
  // The midnight visitor hold still depends on the original step size.
  if(minutes>=1){b.hold=null;delete b.watch}
  while(b.minutes<end){
-  const nextCheck=b.roundsOn||b.rations?.enabled||b.len||b.dee?(Math.floor((b.minutes-480)/1440)+1)*1440+480:Infinity
+  const nextCheck=b.roundsOn||b.rations?.enabled||b.len||b.dee||b.rhea?(Math.floor((b.minutes-480)/1440)+1)*1440+480:Infinity
   const nextNight=b.security?(Math.floor((b.minutes-1320)/1440)+1)*1440+1320:Infinity
-  const cuts=[end,nextCheck,nextNight,b.bed?.due>b.minutes?b.bed.due:Infinity,b.trip?.back>b.minutes?b.trip.back:Infinity,b.trip?.kind==='county-cache'&&!b.trip.picked&&b.trip.pickup>b.minutes?b.trip.pickup:Infinity,b.len?.arrives>b.minutes?b.len.arrives:Infinity,b.dee?.arrives>b.minutes?b.dee.arrives:Infinity,b.nextRain>b.minutes?b.nextRain:Infinity]
+  const cuts=[end,nextCheck,nextNight,b.bed?.due>b.minutes?b.bed.due:Infinity,b.trip?.back>b.minutes?b.trip.back:Infinity,b.trip?.kind==='county-cache'&&!b.trip.picked&&b.trip.pickup>b.minutes?b.trip.pickup:Infinity,b.len?.arrives>b.minutes?b.len.arrives:Infinity,b.dee?.arrives>b.minutes?b.dee.arrives:Infinity,b.rhea?.arrives>b.minutes?b.rhea.arrives:Infinity,b.nextRain>b.minutes?b.nextRain:Infinity]
   const cut=minutes>=1?ABSENTLib.fieldCut(cuts):Math.min(...cuts)
   fieldSlice(cut-b.minutes,effort,minutes<1,cut,resting,exposedRoute)
   if(cut===nextCheck){
@@ -5011,6 +5022,7 @@ function advanceField(minutes,effort=1,resting=false,exposedRoute=false){
    shareBreakfast()
    residentMorning()
    deeWork()
+   rheaWork()
    if(b.gardenTable&&b.bed?.tend&&b.helped&&!b.trip&&spareWorkStock(b,'scrap')&&b.bed.portions>=2)preserveCrop(true)
    morningRound()
    recordResourceHistory()
@@ -5037,6 +5049,7 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
   fieldLog('Len reached Red Pine and took the spare bed.')
  }
  if(b.dee?.arrives&&b.minutes>=b.dee.arrives){delete b.dee.arrives;fieldLog('Dee reached Red Pine and took the fitted cot.')}
+ if(b.rhea?.arrives&&b.minutes>=b.rhea.arrives){delete b.rhea.arrives;fieldLog('Rhea reached the old clinic.')}
  const h=b.minutes%1440
  g.night=h<360||h>=1110
  if(isCountySandbox()&&minutes>0)b.needStrain=previewNeedStrain(b,minutes,effort,resting)
@@ -5831,7 +5844,7 @@ function transfer(from,to,key,back){
 function rummage(i){
  const [name,line,initial]=cupboards[i],box=g.free.stock[i]??={...initial}
  const take=Object.keys(box).filter(k=>box[k]).map(k=>['Take '+goods[k].toLowerCase()+' · '+box[k],()=>transfer(box,g,k,()=>rummage(i))])
- show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>',[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,()=>rummage(i)),...fuelSearchRows(i),...storageFindRows(i),...garageFindRows(i),...(i===0||i===2?[['Workbench',()=>workbench(i)]]:[]),...(lootSnapshot(box).total?[['Take all supplies',nearby()===i&&shelterQuiet()?()=>quickLoot(box,name,()=>nearby()===i&&g.free.stock[i]===box,()=>rummage(i)):null]]:[])],'',lootLayout)
+ show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>',[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,()=>rummage(i)),...fuelSearchRows(i),...storageFindRows(i),...garageFindRows(i),...(i===0||i===2?[['Workbench',()=>workbench(i)]]:[]),...(i===1&&isCountySandbox()?[['Medical support',medicalSupport]]:[]),...(lootSnapshot(box).total?[['Take all supplies',nearby()===i&&shelterQuiet()?()=>quickLoot(box,name,()=>nearby()===i&&g.free.stock[i]===box,()=>rummage(i)):null]]:[])],'',lootLayout)
 }
 // Each recipe uses actual carried inputs. The clock advances once per
 // craft and output has one owner. Existing item repairs remain available.
@@ -6245,6 +6258,7 @@ function tableOrder(b,at){
  for(const [key,name] of deeFirstAt(b,day)?[['dee','Dee'],['len','Len']]:[['len','Len'],['dee','Dee']]){
   const d=b[key];if(d&&(!d.arrives||d.arrives<=at))rows.push({name,missed:d.missed||0})
  }
+ if(b.rhea&&(!b.rhea.arrives||b.rhea.arrives<=at))rows.push({name:'Rhea',missed:b.rhea.missed||0})
  return rows
 }
 // Conditional inventory snapshot; don't claim tomorrow's weather, runs or
@@ -6263,7 +6277,7 @@ function tableForecastMenu(){
   rows.push([label+(chosen?' · Selected':''),!chosen&&at()?()=>{if(!at()||!b.len||!b.dee)return tableForecastMenu();b.tablePriority=id;fieldLog('Shared table priority · '+label+'.');save();tableForecastMenu()}:null])
  }
  const results=f.rows.map(q=>'<p><strong>'+q.name+'</strong> · '+(q.food?'Meal':'No meal')+' / '+(q.water?'Bottle':'No bottle')+(q.name!=='June'&&q.missed>=3&&(!q.food||!q.water)?' · May leave if shortage occurs':'')+'</p>').join('')
- show('rounds','<small>Red Pine · Day '+(1+Math.floor(f.at/1440))+' at '+clockLabel(f.at)+'</small><h2>Breakfast forecast</h2><p>'+f.need+' expected breakfast'+(f.need===1?'':'s')+' · '+f.fresh+' fresh meal'+(f.fresh===1?'':'s')+' still edible at 08:00'+(b.gardenTable?' ('+f.shelf+' shelf, '+f.garden+' ripe tray)':'')+' · '+f.tins+' tins · '+f.water+' bottles now in the locker.</p><p>'+(f.shortFood||f.shortWater?'Projected shortage · '+f.shortFood+' meal'+(f.shortFood===1?'':'s')+' / '+f.shortWater+' bottle'+(f.shortWater===1?'':'s'):'Current stock covers the expected table.')+'</p>'+(results||'<p>No automatic breakfasts scheduled.</p>')+'<p>Snapshot only: future rain, supply returns, preserving, new donations and withdrawals can change this. Pack supplies are excluded. June’s enabled breakfast always comes first. Resident order is optional; the next day alternates Len first on odd days, Dee first on even days. All resident breakfasts come before their optional jobs.</p>',rows)
+ show('rounds','<small>Red Pine · Day '+(1+Math.floor(f.at/1440))+' at '+clockLabel(f.at)+'</small><h2>Breakfast forecast</h2><p>'+f.need+' expected breakfast'+(f.need===1?'':'s')+' · '+f.fresh+' fresh meal'+(f.fresh===1?'':'s')+' still edible at 08:00'+(b.gardenTable?' ('+f.shelf+' shelf, '+f.garden+' ripe tray)':'')+' · '+f.tins+' tins · '+f.water+' bottles now in the locker.</p><p>'+(f.shortFood||f.shortWater?'Projected shortage · '+f.shortFood+' meal'+(f.shortFood===1?'':'s')+' / '+f.shortWater+' bottle'+(f.shortWater===1?'':'s'):'Current stock covers the expected table.')+'</p>'+(results||'<p>No automatic breakfasts scheduled.</p>')+'<p>Snapshot only: future rain, supply returns, preserving, new donations and withdrawals can change this. Pack supplies are excluded. June’s enabled breakfast always comes first. Resident order is optional; the next day alternates Len first on odd days, Dee first on even days. All resident breakfasts come before their optional jobs. If Rhea joins, her breakfast follows Len and Dee.</p>',rows)
 }
 function breakfastFood(){
  const b=g.free,k=b.kit,ids=sharedFresh(),roll=ids.find(id=>wholeMealFoods.includes(k.items[id].type)),pears=ids.filter(id=>smallMealFoods.includes(k.items[id].type)).slice(0,2)
@@ -6877,7 +6891,7 @@ function diner(){
  const ready=!b.trip&&b.lastRun!==dayNumber()
  const safeRest=shelterQuiet()
  const canRest=safeRest&&canAffordRest(480)
- const people=1+Number(!!b.len&&!b.len.arrives)+Number(!!b.dee&&!b.dee.arrives),perimeter=b.security?.condition
+ const people=1+Number(!!b.len&&!b.len.arrives)+Number(!!b.dee&&!b.dee.arrives)+Number(!!b.rhea&&!b.rhea.arrives),perimeter=b.security?.condition
  const cards='<div class="base-summary"><div><small>Residents</small><strong>'+people+'</strong></div><div><small>Meals</small><strong>'+s.food+'</strong></div><div><small>Water</small><strong>'+s.water+'</strong></div><div><small>Perimeter</small><strong>'+(Number.isFinite(perimeter)?perimeter+'/3':'—')+'</strong></div></div>'
  show('diner','<small>Day '+dayNumber()+' · '+time()+' / Red Pine</small><h2>The diner</h2>'+cards+'<details class="base-context"><summary>Diner status · '+(b.trip?'Supply run underway':ready?'June available':'June resting')+'</summary><p>'+line+'</p><p>Locker · '+inventory(s)+(b.filter?'<br>Rain filter · '+filterStatus(b)+' · Rain at 18:00.':'')+'</p></details>',[
  ['Step away',play],['Search pantry',()=>rummage(0)],['Shared locker',locker],
@@ -6887,7 +6901,7 @@ function diner(){
  }:null]]:[]),
  [canRest?'Sleep 8 h · +37 hunger / +50 thirst':safeRest?'Eat and drink before sleeping':'Too dangerous to sleep',canRest?()=>takeRest(480):null],['Open pack',fieldPack],
  ['Porch light · '+(b.porch==null?'Unwired':b.porch?porchOn(b)?'On':'Auto':'Off'),()=>porchMenu(b)],
- ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),...(isCountySandbox()?[['Cache collection',countyCourierMenu]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],['Shared table · '+rationStatus(b),rationPlan],['Water station · '+(b.filter&&!filterLeft(b)?'Clogged':rawBottles().length+' untreated'),waterStation],['Community · '+(1+Number(!!b.len&&!b.len.arrives)+Number(!!b.dee&&!b.dee.arrives))+' resident'+((b.len&&!b.len.arrives)||(b.dee&&!b.dee.arrives)?'s':'')+(b.len?.arrives?' · Len en route':'')+(b.dee?.arrives?' · Dee en route':''),communityMenu],['Workbench',()=>workbench(0)],['Workshop power · '+(powerLeft(b)?powerLeft(b)+' min':b.mech?.installed?'Off':'Not fitted'),mechMenu],['Perimeter · '+securityStatus(b),securityMenu],['Community noticeboard',bulletinMenu],['Refuse station · '+hygieneStatus(b),hygieneMenu],['Powered kitchen · '+(b.cookPower?'Fitted':'Not fitted'),poweredKitchen],['Community objectives · '+objectiveStatus(),objectiveBoard]],'',baseLayout)
+ ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),...(isCountySandbox()?[['Cache collection',countyCourierMenu],['Medical support',medicalSupport]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],['Shared table · '+rationStatus(b),rationPlan],['Water station · '+(b.filter&&!filterLeft(b)?'Clogged':rawBottles().length+' untreated'),waterStation],['Community · '+(1+Number(!!b.len&&!b.len.arrives)+Number(!!b.dee&&!b.dee.arrives)+Number(!!b.rhea&&!b.rhea.arrives))+' resident'+((b.len&&!b.len.arrives)||(b.dee&&!b.dee.arrives)||(b.rhea&&!b.rhea.arrives)?'s':'')+(b.len?.arrives?' · Len en route':'')+(b.dee?.arrives?' · Dee en route':''),communityMenu],['Workbench',()=>workbench(0)],['Workshop power · '+(powerLeft(b)?powerLeft(b)+' min':b.mech?.installed?'Off':'Not fitted'),mechMenu],['Perimeter · '+securityStatus(b),securityMenu],['Community noticeboard',bulletinMenu],['Refuse station · '+hygieneStatus(b),hygieneMenu],['Powered kitchen · '+(b.cookPower?'Fitted':'Not fitted'),poweredKitchen],['Community objectives · '+objectiveStatus(),objectiveBoard]],'',baseLayout)
 }
 // Low-cost geometry on the existing lid. No additional draw calls or icons.
 function cacheDetails(x,z,a){
@@ -7151,6 +7165,88 @@ function trade(){
 }
 // Len is one persistent recruit, not a duplicate of a rotating visitor.
 // Travel, ledger and work all use the same survival clock.
+// Rhea's medical work shares actual community food, water and donated cloth.
+// Her old county contact and present resident are mutually exclusive.
+const medicalClothPlace='medical-reserve'
+function rheaStatus(b=g.free){
+ if(!b.rhea){const r=b.countyContacts?.[2]
+  return r?.recruited?'Rhea · Left the community':r?.invited?'Rhea · '+(r.waitUntil>=dayNumber()&&!r.departed?'Waiting at Signal Hill through day '+r.waitUntil:'Invitation expired'):b.medCot?'Medical berth fitted · Find Rhea at Signal Hill':'No medical berth fitted'
+ }
+ const r=b.rhea
+ if(r.arrives)return 'Rhea · '+Math.ceil(r.arrives-b.minutes)+' min to clinic'
+ return 'Rhea · At clinic · '+(r.work?'Medical support':'Resting')+(r.missed?' · '+r.missed+' incomplete breakfasts':'')+(r.done?' · '+r.done:'')
+}
+function medicalClothIds(){return kitIds(medicalClothPlace).filter(id=>g.free.kit.items[id].type==='cloth')}
+function rheaNote(b,r,outcome){
+ const rows=(Array.isArray(b.rheaNotes)?b.rheaNotes:[]).filter(q=>q&&q.day!==r.day)
+ b.rheaNotes=[...rows,{day:r.day,food:!!r.food,water:!!r.water,outcome}].slice(-14)
+}
+function rheaLeave(b,shortage=false){
+ const r=b.rhea;if(!r)return
+ if(shortage)rheaNote(b,r,'Left after four incomplete breakfasts')
+ delete b.rhea
+ const rec=b.countyContacts?.[2];if(rec){rec.recruited=true;rec.departed=true}
+ fieldLog(shortage?'Rhea left the clinic after four incomplete breakfasts.':'Rhea left the community at your request.')
+}
+function rheaBreakfast(){
+ const b=g.free,r=b.rhea;if(!isCountySandbox()||!r||r.arrives||r.day===dayNumber())return false
+ r.day=dayNumber();const meal=breakfastFood();r.food=!!meal;r.water=b.store.water>0;delete r.done;if(r.water)b.store.water--
+ r.missed=ABSENTLib.residentBreakfast(r.missed,r.food&&r.water)
+ if(!r.food||!r.water){
+  fieldLog('Rhea missed part of breakfast.')
+  if(r.missed===3)fieldLog('Rhea warned she will leave after another incomplete breakfast.')
+  if(r.missed>=4)rheaLeave(b,true)
+ }else fieldLog('Rhea ate '+meal+' and drank clean water from the locker.')
+ return r.water
+}
+function rheaWork(){
+ const b=g.free,r=b.rhea;if(!isCountySandbox()||!r||r.arrives||r.day!==dayNumber()||r.done)return
+ const cloth=medicalClothIds()[0]
+ if(r.food&&r.water&&r.work&&b.store.kits<3&&cloth&&spareWorkStock(b,'water')){
+  delete b.kit.items[cloth];b.store.water--;b.store.kits++;r.done='Prepared one dressing';recalcKit()
+ }else if(!r.food||!r.water)r.done='Rested after incomplete breakfast'
+ else if(!r.work)r.done='Rested'
+ else r.done='Checked medical reserve · no eligible work'
+ fieldLog('Rhea · '+r.done+'.');rheaNote(b,r,r.done)
+}
+function medicalNotesMenu(){
+ const rows=(g.free.rheaNotes||[]).slice().reverse().map(q=>'<p>Day '+q.day+' · '+safe(q.outcome)+' · '+(q.food?'Fed':'No meal')+' / '+(q.water?'Hydrated':'No bottle')+'</p>').join('')
+ show('rounds','<small>Clinic · Actual shifts</small><h2>Medical shift records</h2><p>Recorded breakfasts, supplies and work only.</p>'+(rows||'<p>No medical shifts yet.</p>'),[['Back',medicalSupport]])
+}
+const medicalLayout={shell:'medical-shell',tabs:true,groups:[
+ {title:'Resident',kind:'medical-role',match:s=>/^(Fit clinic berth|Let Rhea rest|Assign medical work|Ask Rhea to leave)/.test(s)},
+ {title:'Reserve',kind:'medical-reserve',match:s=>/^(Donate|Withdraw)/.test(s)},
+ {title:'Records',kind:'medical-records',match:s=>s==='Medical shift records'},
+ {dock:true,match:()=>true}
+]}
+function medicalSupport(){
+ if(!isCountySandbox())return diner()
+ const b=g.free,r=b.rhea,clinic=nearby()===1,back=clinic?()=>rummage(1):diner
+ const access=()=>g.free===b&&[0,1].includes(nearby())&&shelterQuiet(),atClinic=()=>access()&&nearby()===1
+ const rows=[['Back',back]]
+ if(!b.medCot)rows.push(['Fit clinic berth · 2 scrap + 1 cloth · 25 min',atClinic()&&g.scrap>=2&&clothIds().length?()=>{
+  if(!atClinic()||b.medCot||g.scrap<2||!clothIds().length)return medicalSupport()
+  g.scrap-=2;delete b.kit.items[clothIds()[0]];recalcKit();advanceField(25);b.medCot=true;fieldLog('Fitted a medical berth at the old clinic.');save();medicalSupport()
+ }:null])
+ const cloth=medicalClothIds()
+ if(b.medCot){
+  rows.push(['Donate one clean cloth',access()&&clothIds().length?()=>{if(!access()||!clothIds().length)return medicalSupport();kitMove(clothIds()[0],medicalClothPlace);fieldLog('Donated a clean cloth to the medical reserve.');save();medicalSupport()}:null])
+  rows.push(['Withdraw one cloth',access()&&cloth.length?()=>{const id=medicalClothIds()[0];if(!access()||!id)return medicalSupport();kitMove(id,'pack');fieldLog('Took a cloth from the medical reserve.');save();medicalSupport()}:null])
+ }
+ if(r&&!r.arrives)rows.push([r.work?'Let Rhea rest':'Assign medical work',access()?()=>{if(!access()||b.rhea!==r)return medicalSupport();r.work=!r.work;save();medicalSupport()}:null])
+ if(r)rows.push(['Ask Rhea to leave',access()?()=>{if(!access()||b.rhea!==r)return medicalSupport()
+  show('rounds','<small>Community · Rhea</small><h2>Ask Rhea to leave?</h2><p>She will no longer take breakfast or prepare dressings. The berth and donated reserve remain yours.</p>',[['Keep Rhea',medicalSupport],['Let her leave',()=>{if(!access()||b.rhea!==r)return medicalSupport();rheaLeave(b);save();medicalSupport()}]])
+ }:null])
+ if(b.rheaNotes?.length)rows.push(['Medical shift records',medicalNotesMenu])
+ const summary='<div class="base-summary"><div><small>Cloth</small><strong>'+cloth.length+'</strong></div><div><small>Dressings</small><strong>'+b.store.kits+'</strong></div><div><small>Water reserve</small><strong>'+optionalWorkReserve(b,'water')+'</strong></div></div>'
+ show('rounds','<small>Red Pine · Medical support</small><h2>Clinic berth</h2><div class="base-context"><p>'+rheaStatus(b)+'</p></div>'+summary+'<details class="base-context"><summary>How medical support works</summary><p>Fit the berth at the old clinic, then confirm the invitation with Rhea at Signal Hill before her rendezvous expires. She eats one meal and bottle after the existing residents. When fed and assigned, she uses one donated clean cloth and one spare locker water to make a dressing if fewer than three are stored. Respects the current water reserve. Four incomplete breakfasts cause departure. No materials are generated.</p></details>',rows,'',medicalLayout)
+}
+function rheaAtHome(){
+ const r=g?.free?.rhea;if(!r||r.arrives||dist(g.p,[8,-8])>24)return null
+ const p=[8.72,-7.75+Math.sin(g.t*.45)*.26]
+ if(!clear(...p))return null
+ return {p,angle:Math.PI/2,walk:.1,stride:g.t*.3}
+}
 function canInviteLen(b){return !b.len&&(!b.lenLeft||dayNumber()>=b.lenLeft.day+2)}
 function inviteLen(){
  const b=g.free
@@ -7300,10 +7396,11 @@ function shiftNotesMenu(){
 function residentMorning(){
  const b=g.free,l=b.len,s=b.store,r=b.bed,deeFirst=deeFirstAt(b,dayNumber())
  if(deeFirst)deeBreakfast()
- if(!l||l.arrives||l.day===dayNumber()){if(!deeFirst)deeBreakfast();return}
+ if(!l||l.arrives||l.day===dayNumber()){if(!deeFirst)deeBreakfast();rheaBreakfast();return}
  const scrapBefore=s.scrap||0;let waterBefore=s.water||0
  l.day=dayNumber();try{const meal=breakfastFood();l.food=!!meal;l.water=s.water>0;delete l.done;if(l.water)s.water--
  if(!deeFirst&&deeBreakfast())waterBefore--
+ if(rheaBreakfast())waterBefore--
  if(!l.food||!l.water){
   l.missed=ABSENTLib.residentBreakfast(l.missed,false)
   fieldLog('Len missed part of breakfast and rested instead of working.')
@@ -7372,7 +7469,7 @@ function communityNetworkMenu(){
  if(typeof ABSENTCommunity!=='object')return show('rounds','<small>Red Pine · Community</small><h2>'+mapText('contacts')+'</h2><p>Contact records are temporarily unavailable.</p>',[['Back',communityMenu]])
  const facts=contactFacts(b),n=ABSENTCommunity.networkSummary(facts)
  const lines=n.contacts.map(c=>safe(c.label)+' · '+safe(c.status)+(c.ties.length?'<br>'+c.ties.map(t=>safe(t.kind)+': '+safe(t.label)).join('<br>'):''))
- show('rounds','<small>Red Pine · Known contacts</small><h2 id="contactMapHeading">'+mapText('contacts')+'</h2><div id="contactMap"></div><p>Home · '+n.residents.map(safe).join(', ')+'</p><p>June · '+safe(n.june)+(n.joined?' · Shared supplies':'')+'</p><p>'+(lines.length?lines.join('<br><br>'):'No other completed deals yet.')+'</p><p>Only confirmed deals and actual residents are shown. Old contacts are not a guarantee of safety or current availability.</p>',[['Back to community',communityMenu]])
+ show('rounds','<small>Red Pine · Known contacts</small><h2 id="contactMapHeading">'+mapText('contacts')+'</h2><div id="contactMap"></div><p>Home · '+n.residents.map(safe).join(', ')+'</p><p>June · '+safe(n.june)+(n.joined?' · Shared supplies':'')+'</p><p>'+(lines.length?lines.join('<br><br>'):'No other completed deals yet.')+(b.countyContacts?.[2]?.trust?'<br>'+rheaStatus(b):'')+'</p><p>Only confirmed deals and actual residents are shown. Old contacts are not a guarantee of safety or current availability.</p>',[['Back to community',communityMenu]])
  ensureMapUI('contactMap',()=>{if(g.free===b){$('contactMapHeading').textContent=mapText('contacts');$('contactMap').innerHTML=contactLayout(ABSENTCommunity.communityNetwork(facts))}})
 }
 function resourceHistoryRows(b){
@@ -7438,8 +7535,9 @@ function communityMenu(){
    save();communityMenu()
   }:null])
  }
+ if(isCountySandbox())rows.push(['Medical support',medicalSupport])
  rows.push(['Breakfast forecast',tableForecastMenu],['Spare cot · '+(b.dee?.arrives?'Dee en route':b.dee?'Dee at home':b.deeCot?'Ready':'Not fitted'),deeMenu],[mapText('history'),resourceHistoryMenu],['Resident shift notes',shiftNotesMenu],['Optional work reserves',workReserveMenu])
- show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2><div class="resident-overview"><p>'+runStatus(b)+'<br>'+rationStatus(b)+'</p><p>'+residentStatus(b)+(l?'<br>Assignment · '+(l.auto?'Self-directed':l.maintenance?'Maintenance':l.guard?'Perimeter watch':l.work?'Garden':'Rest')+(l.restRota?'<br>Rest rota · '+residentWorkStreak(l)+'/2 completed shifts'+(residentWorkStreak(l)>=2?' · Next full breakfast is followed by scheduled rest':''):'')+(l.maintenance&&!l.auto&&!(l.restRota&&residentWorkStreak(l)>=2)?'<br>Next maintenance, if breakfast is complete: '+safe(maintenancePlan(b).label):''):'<br>Help Len at Coldwater, then offer him a spare bed.')+'</p><p>'+deeStatus(b)+'</p><p>Locker · '+inventory(b.store)+'<br>Fresh meals at next 08:00 · '+freshMeals(nextBreakfast())+'</p></div><details class="resident-guide"><summary>How community routines work</summary><p>'+('One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using one captured irrigation portion (or a spare clean bottle), or seal two ripe portions using spare scrap. One job per day; respects the optional work reserve floors. The optional rest rota schedules one rest day after two completed work shifts; breakfast is still owed and no other job occurs that morning. Incomplete breakfast or an idle day resets the streak. Maintenance is optional: clean a nearly clogged filter, repair the reinforced fence using one spare locker scrap, or clear a sufficiently full refuse station, in that order. It never also grants a watch or garden job. Self-directed work is optional: Len chooses among watch, garden and rest, prioritising a damaged perimeter or ripe food. It spends no extra breakfast; disabling it restores his manual assignment. Four incomplete breakfasts in a row cause him to leave, with a warning after the third.')+'</p></details>',rows,'',residentLayout)
+ show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2><div class="resident-overview"><p>'+runStatus(b)+'<br>'+rationStatus(b)+'</p><p>'+residentStatus(b)+(l?'<br>Assignment · '+(l.auto?'Self-directed':l.maintenance?'Maintenance':l.guard?'Perimeter watch':l.work?'Garden':'Rest')+(l.restRota?'<br>Rest rota · '+residentWorkStreak(l)+'/2 completed shifts'+(residentWorkStreak(l)>=2?' · Next full breakfast is followed by scheduled rest':''):'')+(l.maintenance&&!l.auto&&!(l.restRota&&residentWorkStreak(l)>=2)?'<br>Next maintenance, if breakfast is complete: '+safe(maintenancePlan(b).label):''):'<br>Help Len at Coldwater, then offer him a spare bed.')+'</p><p>'+deeStatus(b)+'</p>'+(isCountySandbox()?'<p>'+rheaStatus(b)+'</p>':'')+'<p>Locker · '+inventory(b.store)+'<br>Fresh meals at next 08:00 · '+freshMeals(nextBreakfast())+'</p></div><details class="resident-guide"><summary>How community routines work</summary><p>'+('One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using one captured irrigation portion (or a spare clean bottle), or seal two ripe portions using spare scrap. One job per day; respects the optional work reserve floors. The optional rest rota schedules one rest day after two completed work shifts; breakfast is still owed and no other job occurs that morning. Incomplete breakfast or an idle day resets the streak. Maintenance is optional: clean a nearly clogged filter, repair the reinforced fence using one spare locker scrap, or clear a sufficiently full refuse station, in that order. It never also grants a watch or garden job. Self-directed work is optional: Len chooses among watch, garden and rest, prioritising a damaged perimeter or ripe food. It spends no extra breakfast; disabling it restores his manual assignment. Four incomplete breakfasts in a row cause him to leave, with a warning after the third.')+'</p></details>',rows,'',residentLayout)
 }
 function disperse(x,z){
  let f=g.foes.find(o=>o.hp)

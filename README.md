@@ -645,3 +645,8 @@ After earning June's trust through her ordinary runs, the county sandbox can dis
 ## 0.96 · Passing Survivors
 
 Rhea, Ellis, Inez and Noel are rare, original physical county contacts, separate from the existing roadside rotation. They occupy their own rooms during staggered two-day windows derived from the saved world seed, and their actual carried supplies, help and trade choices are finite and remembered. Offer a one-time exchange or help without compensation; neither spawns duplicate resources. A trusted contact can report a possible shelter, explicitly recorded as an unverified rumor rather than an explored site. Nearby infected with real line of sight make contacts retreat and suppress conversation; sustained danger can cause them to withdraw only through a clear, open route. No new combat markers, permanent presence or automated trades are added. The original Survival/Story contact systems remain untouched.
+
+
+## 0.97 · Medical Resident
+
+Rhea can join the Red Pine community only through a trusted contact's return invitation and a fitted clinic berth. Fitting the berth consumes two scrap, one cloth and 25 game minutes. Her actual arrival takes 90 minutes, and she has a physical cot and character at the clinic. Donate real carried cloth into her separate finite medical reserve. When supplied with breakfast and a spare shared water bottle she can prepare one dressing per day if the locker needs one. The resident, reserve and records tabs show the real roster, supply balance, forecast and shortages. Repeated missed breakfasts warn of and can cause her independent departure. The original resident routines and separate game modes remain intact.
