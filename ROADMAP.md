@@ -1385,3 +1385,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 2.32 Fieldwear
 - [x] Actual bounded near hero rounded clothing and arm profile geometry.
 - [x] Actual rounded carried-pack roll and curved straps on existing spine bone.
+
+### 2.33 Survival Clock
+- [x] Actual exact source extraction of 22 survival clock/needs/forecast declarations and retained original core AST.
+- [x] Atomic offline/startup coherence and source mappings for survival clock module.

@@ -1,14 +1,38 @@
 {
-  "canonicalBytes": 819368,
-  "emittedBytes": 775890,
+  "canonicalBytes": 802939,
+  "emittedBytes": 759964,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21112,
   "identicalShaderTemplates": true,
   "actorBytes": 21054,
   "identicalActorDeclarations": true,
-  "indexBytes": 49377,
-  "topLevelStatements": 1523,
+  "survivalBytes": 16752,
+  "identicalSurvivalDeclarations": true,
+  "survivalMappings": [
+    {
+      "name": "fieldSlice",
+      "line": 155,
+      "column": 0
+    },
+    {
+      "name": "advanceField",
+      "line": 127,
+      "column": 0
+    },
+    {
+      "name": "needLimits",
+      "line": 61,
+      "column": 0
+    },
+    {
+      "name": "timePreview",
+      "line": 115,
+      "column": 0
+    }
+  ],
+  "indexBytes": 49435,
+  "topLevelStatements": 1501,
   "verifiedMappings": [
     {
       "name": "start",
@@ -36,16 +60,11 @@
       "column": 0
     },
     {
-      "name": "fieldSlice",
-      "line": 6581,
-      "column": 0
-    },
-    {
       "name": "fieldNotes",
       "line": 4673,
       "column": 0
     }
   ],
-  "offlineChunks": 70,
+  "offlineChunks": 71,
   "externalImports": []
 }

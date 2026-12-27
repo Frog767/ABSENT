@@ -10,7 +10,7 @@ await lexer.init
 const src=fs.readFileSync(path.join(root,'src/game-core.js'),'utf8')
 const comments=[]
 const ast=acorn.parse(src,{ecmaVersion:'latest',sourceType:'script',locations:true,onComment:comments})
-const names=['start','save','play','frame','clear','fieldSlice','fieldNotes'],points=names.map(name=>{const n=ast.body.find(n=>n.type==='FunctionDeclaration'&&n.id.name===name);assert(n,name);return {name,line:n.loc.start.line,column:n.loc.start.column}})
+const names=['start','save','play','frame','clear','fieldNotes'],points=names.map(name=>{const n=ast.body.find(n=>n.type==='FunctionDeclaration'&&n.id.name===name);assert(n,name);return {name,line:n.loc.start.line,column:n.loc.start.column}})
 const coreHeader='// ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.\n'
 const transformed=new MagicString(src)
 // Keep authorship/rights notices and source line breaks; omit ordinary
@@ -62,13 +62,27 @@ const actorAst=acorn.parse(actorSource,{ecmaVersion:'latest',sourceType:'script'
 assert.deepEqual(rawTokens(actorCode).slice(0,rawTokens(actorSource).length),rawTokens(actorSource),'original actor tokens changed')
 assert.equal(semantic(actorEmittedAst.body.slice(0,actorAst.body.length)),semantic(actorAst.body),'original actor AST changed')
 assert(actorAst.body.slice(1).every(n=>n.type==='FunctionDeclaration'),'actor module must contain declarations only')
+// Preserve independent survival clock and needs declarations. The exact
+// extraction proof records the 2.32 source bytes and retained AST.
+const survivalSource=fs.readFileSync(path.join(root,'src/survival-clock.js'),'utf8')
+const survivalMagic=new MagicString(survivalSource)
+survivalMagic.append("\nconst ABSENT_SURVIVAL_BUILD="+JSON.stringify(buildId)+"\n//# sourceMappingURL=../tools/toolchain/survival-clock-v1.js.map\n")
+const survivalCode=survivalMagic.toString(),survivalMap=survivalMagic.generateMap({source:'../../src/survival-clock.js',file:'../../vendor/survival-clock-v1.js',includeContent:false,hires:'boundary'}).toString()
+const survivalAst=acorn.parse(survivalSource,{ecmaVersion:'latest',sourceType:'script',locations:true}),survivalEmitted=acorn.parse(survivalCode,{ecmaVersion:'latest',sourceType:'script',locations:true})
+assert.deepEqual(rawTokens(survivalCode).slice(0,rawTokens(survivalSource).length),rawTokens(survivalSource),'survival tokens changed')
+assert.equal(semantic(survivalEmitted.body.slice(0,survivalAst.body.length)),semantic(survivalAst.body),'survival AST changed')
+assert(survivalAst.body.slice(1).every(n=>n.type==='FunctionDeclaration'),'survival module must contain declarations only')
+const survivalTM=new trace.TraceMap(survivalMap),survivalPoints=['fieldSlice','advanceField','needLimits','timePreview'].map(name=>{
+ const n=survivalAst.body.find(n=>n.type==='FunctionDeclaration'&&n.id.name===name),m=survivalEmitted.body.find(n=>n.type==='FunctionDeclaration'&&n.id.name===name);assert(n&&m,name)
+ const got=trace.originalPositionFor(survivalTM,{line:m.loc.start.line,column:m.loc.start.column});assert.equal(got.line,n.loc.start.line,name);assert.equal(got.column,n.loc.start.column,name);assert(got.source.endsWith('src/survival-clock.js'));return {name,line:n.loc.start.line,column:n.loc.start.column}
+})
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),scripts=[...html.matchAll(/<script src="(vendor\/[^"]+\.js)"/g)].map(m=>m[1])
 const lazy=[...code.matchAll(/\.src=['"](vendor\/[^'"]+\.js)['"]/g)].map(m=>m[1])
 const seen=[...new Set([...scripts,...lazy])],external=[]
-for(const f of seen){const source=f==='vendor/game-core-v1.js'?code:f==='vendor/world-shaders-v1.js'?shaderCode:f==='vendor/actor-render-v1.js'?actorCode:fs.readFileSync(path.join(root,f),'utf8');const [imports]=lexer.parse(source);for(const i of imports)if(typeof i.n==='string'&&/^(https?:|\/\/)/i.test(i.n))external.push({f,url:i.n})}
+for(const f of seen){const source=f==='vendor/game-core-v1.js'?code:f==='vendor/world-shaders-v1.js'?shaderCode:f==='vendor/actor-render-v1.js'?actorCode:f==='vendor/survival-clock-v1.js'?survivalCode:fs.readFileSync(path.join(root,f),'utf8');const [imports]=lexer.parse(source);for(const i of imports)if(typeof i.n==='string'&&/^(https?:|\/\/)/i.test(i.n))external.push({f,url:i.n})}
 assert.deepEqual(external,[]);assert(scripts.includes('vendor/game-core-v1.js'));assert(!html.includes('<script>'))
-const outputs=[['vendor/game-core-v1.js',code],['tools/toolchain/game-core-v1.js.map',map],['vendor/world-shaders-v1.js',shaderCode],['tools/toolchain/world-shaders-v1.js.map',shaderMap],['vendor/actor-render-v1.js',actorCode],['tools/toolchain/actor-render-v1.js.map',actorMap]]
+const outputs=[['vendor/game-core-v1.js',code],['tools/toolchain/game-core-v1.js.map',map],['vendor/world-shaders-v1.js',shaderCode],['tools/toolchain/world-shaders-v1.js.map',shaderMap],['vendor/actor-render-v1.js',actorCode],['tools/toolchain/actor-render-v1.js.map',actorMap],['vendor/survival-clock-v1.js',survivalCode],['tools/toolchain/survival-clock-v1.js.map',survivalMap]]
 for(const [f,data] of outputs){const p=path.join(root,f);if(process.argv.includes('--check'))assert.equal(fs.readFileSync(p,'utf8'),data);else fs.writeFileSync(p,data)}
-const report={canonicalBytes:Buffer.byteLength(src),emittedBytes:Buffer.byteLength(code),identicalTokenStream:true,identicalParseTree:true,shaderBytes:Buffer.byteLength(shaderCode),identicalShaderTemplates:true,actorBytes:Buffer.byteLength(actorCode),identicalActorDeclarations:true,indexBytes:Buffer.byteLength(html),topLevelStatements:ast.body.length,verifiedMappings:points,offlineChunks:seen.length,externalImports:external}
+const report={canonicalBytes:Buffer.byteLength(src),emittedBytes:Buffer.byteLength(code),identicalTokenStream:true,identicalParseTree:true,shaderBytes:Buffer.byteLength(shaderCode),identicalShaderTemplates:true,actorBytes:Buffer.byteLength(actorCode),identicalActorDeclarations:true,survivalBytes:Buffer.byteLength(survivalCode),identicalSurvivalDeclarations:true,survivalMappings:survivalPoints,indexBytes:Buffer.byteLength(html),topLevelStatements:ast.body.length,verifiedMappings:points,offlineChunks:seen.length,externalImports:external}
 fs.writeFileSync(path.join(here,'report.json'),JSON.stringify(report,null,2)+'\n')
 console.log('Acorn parse, MagicString emitted core, TraceMapping anchors and ES module offline import scan passed.',report)

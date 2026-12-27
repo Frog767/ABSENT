@@ -1,0 +1,119 @@
+{
+  "previousCommit": "1ac10150b1ce855318685b684c6971b8f6b8c10e",
+  "previousCoreSha256": "667ee629c6d6113abb0bbf4b58fcbec82e16a28342ad33086ec2bfc511c0e522",
+  "retainedOriginalAst": true,
+  "extractedExactAst": true,
+  "moved": [
+    {
+      "name": "fatigueAfter",
+      "bytes": 170,
+      "sha256": "1d73f85dc89ee766b7ba5789328dce7ff9b9d052621d01ef29174c82a85a1fce"
+    },
+    {
+      "name": "strainLevel",
+      "bytes": 80,
+      "sha256": "e5f096d281057195e8b75833d9325ba5289f2d268cc0725a5cfa4101c5c76640"
+    },
+    {
+      "name": "strainAfter",
+      "bytes": 361,
+      "sha256": "8686333822b382efc553acee5a3598c30c775c2fb1a572307021c56f13ba35b1"
+    },
+    {
+      "name": "previewNeedStrain",
+      "bytes": 305,
+      "sha256": "4b0a368aefd23a21dc602c0649461fa44c1c2eaf7fc30e72cc5fbbcc9f424bf9"
+    },
+    {
+      "name": "strainHint",
+      "bytes": 231,
+      "sha256": "b9d28105e3aae0be7ff185391217d07f75ec9a79f14ee5c7bb90f2331466e238"
+    },
+    {
+      "name": "wrapLeft",
+      "bytes": 186,
+      "sha256": "84b21e3f317e64028522aae3d274d056549a421a95a612a3c18e6b3282da7f13"
+    },
+    {
+      "name": "openBleeding",
+      "bytes": 209,
+      "sha256": "0df1074f85a8cdeca119fcd13e5d00b59c79aadb0ec64fa1096adc33497577e3"
+    },
+    {
+      "name": "wrappedBleeding",
+      "bytes": 195,
+      "sha256": "a06601a0963247fb6afaf580c90006e5cf13b5d07b78673542c731fcdda33927"
+    },
+    {
+      "name": "bloodPressureAfter",
+      "bytes": 310,
+      "sha256": "908c120ce466ff0b9a0f38278e16fb4bff5ef398907bc82f78bfaa702417ba91"
+    },
+    {
+      "name": "bloodForecast",
+      "bytes": 404,
+      "sha256": "d7ad0acfa9e17c487f11ffa8d11dda68f0ef6553c9d3e9814ab2ef16e43a243e"
+    },
+    {
+      "name": "bloodHint",
+      "bytes": 435,
+      "sha256": "f7f7ce1867a42daf25bd6d6f5511f662aaff01d6decc14966d270e8e4b980921"
+    },
+    {
+      "name": "needLimits",
+      "bytes": 1354,
+      "sha256": "f4576f1e1978272245e7d5c8c1c3076718ee97502c49227814d07ae93555995f"
+    },
+    {
+      "name": "conditionName",
+      "bytes": 50,
+      "sha256": "4c9df323017934fdf484f082e7f495986cac5ce62a4f121baf53b276603c4c91"
+    },
+    {
+      "name": "staminaRecoveryRate",
+      "bytes": 157,
+      "sha256": "466e49d25bf61fbd9593b698f0d03a07ec1a78e599afba11336f2edbed185267"
+    },
+    {
+      "name": "fatigueRecovery",
+      "bytes": 100,
+      "sha256": "defd17bb26aff1e604232a818a984fda46b49bca4a502ae355c3cb01f570babc"
+    },
+    {
+      "name": "routeWeatherWindow",
+      "bytes": 473,
+      "sha256": "4354e2b9b1560bb6e2bb599c7166f3bb9e7099a87c8355bea63ff161de24c408"
+    },
+    {
+      "name": "routeWeatherLine",
+      "bytes": 276,
+      "sha256": "8fbb28e7f0e94e062bef080c0b5a49254e835ca63578ec5d67fdd29cc8c78ce7"
+    },
+    {
+      "name": "weatherWindowRows",
+      "bytes": 510,
+      "sha256": "8fa203c184990af98790923cecdb1856ae32cde653437e8ea2e646eb4245ad58"
+    },
+    {
+      "name": "weatherOutlookMenu",
+      "bytes": 1137,
+      "sha256": "25cad0d77c9e06acd3dfe87fc0323b5a627c0769cddbfa27fb4f61045e7c18db"
+    },
+    {
+      "name": "timePreview",
+      "bytes": 2740,
+      "sha256": "62674269ef5697fac5cbda68dce0556e525d4b26c232dc0382eb5fc026d527f7"
+    },
+    {
+      "name": "advanceField",
+      "bytes": 1944,
+      "sha256": "7bdc96f9a7420cd24ebaab4467fe520e90fbd0466639f855b388dd454f070dd1"
+    },
+    {
+      "name": "fieldSlice",
+      "bytes": 4844,
+      "sha256": "2a8439903cad3776c42e356a87f504f7fea319556291434b9743cb9ec15f17c5"
+    }
+  ],
+  "bytesMoved": 16471
+}

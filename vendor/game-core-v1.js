@@ -1,10 +1,10 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2320-1'
+const ABSENT_BUILD_ID='2330-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
-if((pageBuild&&pageBuild!==ABSENT_BUILD_ID)||typeof ABSENT_SHADER_BUILD!=='string'||ABSENT_SHADER_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_ACTOR_BUILD!=='string'||ABSENT_ACTOR_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_MOTION_MATH_VERSION!=='string'||ABSENT_MOTION_MATH_VERSION!=='motion-v1'||typeof ABSENTMotionMath!=='object'||typeof ABSENT_NEAREST_PILE_VERSION!=='string'||ABSENT_NEAREST_PILE_VERSION!=='nearest-v1'||typeof ABSENTNearestPile!=='object'){
+if((pageBuild&&pageBuild!==ABSENT_BUILD_ID)||typeof ABSENT_SHADER_BUILD!=='string'||ABSENT_SHADER_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_ACTOR_BUILD!=='string'||ABSENT_ACTOR_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_MOTION_MATH_VERSION!=='string'||ABSENT_MOTION_MATH_VERSION!=='motion-v1'||typeof ABSENTMotionMath!=='object'||typeof ABSENT_NEAREST_PILE_VERSION!=='string'||ABSENT_NEAREST_PILE_VERSION!=='nearest-v1'||typeof ABSENTNearestPile!=='object'||typeof ABSENT_SURVIVAL_BUILD!=='string'||ABSENT_SURVIVAL_BUILD!==ABSENT_BUILD_ID){
 const mount=document.getElementById('ui')
 mount.innerHTML='<section class="panel"><small>ABSENT · Game update</small><h2>Update still downloading</h2><p>These files belong to different releases. Your saved game has not changed. Refresh once the download is ready.</p><button id="buildReload">Refresh game</button></section>'
 const reload=document.getElementById('buildReload');if(reload)reload.onclick=()=>location.reload()
@@ -1464,7 +1464,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.32 · FIELDWEAR<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.33 · SURVIVAL CLOCK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -4860,119 +4860,35 @@ return g.cool||g.evade||g.foes.some(f=>f.hp&&dist(f.p,g.p)<12&&(f.wind||f.charge
 }
 const hungerRate=.078,thirstRate=.105
  
-function fatigueAfter(value,minutes,effort=1,resting=false,restRate=1){
-return Math.max(0,Math.min(100,(value||0)+minutes*(resting?-100/480*restRate:100/1440*effort)))
-}
+
  
  
-function strainLevel(n){return Number.isFinite(n)?Math.max(0,Math.min(100,n)):0}
-function strainAfter(value,start,minutes,rate,severe,recover,gain,heal,resting=false){
-const low=rate>0?Math.max(0,Math.min(minutes,(recover-start)/rate)):start<recover?minutes:0
-const high=rate>0?Math.max(0,minutes-Math.max(0,(severe-start)/rate)):start>=severe?minutes:0
-return strainLevel(Math.max(0,strainLevel(value)-low*heal*(resting?2:1))+high*gain)
-}
-function previewNeedStrain(b,minutes,effort=1,resting=false,hunger=g.hunger,thirst=g.thirst){
-const prior=b.needStrain||{}
-return {water:strainAfter(prior.water,thirst,minutes,thirstRate*effort,90,70,.24,.12,resting),food:strainAfter(prior.food,hunger,minutes,hungerRate*effort,94,70,.13,.08,resting)}
-}
-function strainHint(b=g.free){
-if(!isCountySandbox())return ''
-const w=Math.round(strainLevel(b?.needStrain?.water)),f=Math.round(strainLevel(b?.needStrain?.food))
-return w||f?'Shortage strain · Fluids '+w+'% / Food '+f+'%':''
-}
+
+
+
+
  
  
 const fieldWrapDuration=90
-function wrapLeft(b,i,at=b.minutes){
-const until=b.bleedWrapUntil?.[i]
-return b.bleedOpen?.[i]===true&&Number.isFinite(until)?(until-at<1e-8?0:Math.min(fieldWrapDuration,until-at)):0
-}
-function openBleeding(b=g?.free,at=b?.minutes){
-if(!isCountySandbox()||!Array.isArray(b?.bleedOpen))return 0
-return b.bleedOpen.slice(0,Math.max(0,3-g.hp)).filter((v,i)=>v===true&&!wrapLeft(b,i,at)).length
-}
-function wrappedBleeding(b=g.free){
-if(!isCountySandbox()||!Array.isArray(b?.bleedOpen))return 0
-return b.bleedOpen.slice(0,Math.max(0,3-g.hp)).filter((v,i)=>v===true&&wrapLeft(b,i)>0).length
-}
-function bloodPressureAfter(value,open,minutes,effort=1,resting=false){
-const n=Math.max(0,Math.min(2,Math.floor(Number(open)||0))),m=Math.max(0,Number(minutes)||0)
-const rate=n?n*.22*(resting?.65:Math.max(1,Math.min(1.6,Number(effort)||1))):resting?-.28:-.10
-return strainLevel(strainLevel(value)+rate*m)
-}
-function bloodForecast(b,minutes,effort=1,resting=false){
-const start=b.minutes,end=start+Math.max(0,minutes),cuts=[end]
-for(let i=0;i<Math.max(0,3-g.hp);i++)if(wrapLeft(b,i)>0&&b.bleedWrapUntil[i]<end)cuts.push(b.bleedWrapUntil[i])
-let at=start,value=b.bloodLoss
-for(const cut of cuts.sort((a,c)=>a-c)){value=bloodPressureAfter(value,openBleeding(b,at),cut-at,effort,resting);at=cut}
-return value
-}
-function bloodHint(b=g.free){
-if(!isCountySandbox())return ''
-const n=openBleeding(b),wrapped=wrappedBleeding(b),loss=Math.round(strainLevel(b.bloodLoss)),wrap=wrapped?' · '+wrapped+' temporary wrap'+(wrapped===1?'':'s'):''
-return n?'Bleeding · '+n+' untreated wound'+(n===1?'':'s')+' · Blood-loss strain '+loss+'%'+wrap:wrapped?'Temporarily controlled · Blood-loss strain '+loss+'%'+wrap:loss?'Blood-loss recovery · '+loss+'%':''
-}
+
+
+
+
+
+
  
  
-function needLimits(hunger=g.hunger,thirst=g.thirst,strain=g.free?.needStrain,blood=g.free?.bloodLoss,cold=g.free?.coldStrain){
-if(!g.free)return {cap:100,pace:1,name:''}
-const base=thirst>=95||hunger>=98?{cap:45,pace:.8,name:'Severely depleted'}:thirst>=85||hunger>=90?{cap:70,pace:.92,name:'Depleted'}:{cap:100,pace:1,name:''}
-if(!isCountySandbox())return base
-const water=strainLevel(strain?.water),food=strainLevel(strain?.food),severity=Math.max(water,food)
-const persistent=severity>=80?{cap:36,pace:.76,name:'Severe shortage strain'}:severity>=50?{cap:58,pace:.86,name:water>=food?'Dehydration strain':'Hunger strain'}:severity>=20?{cap:83,pace:.96,name:'Recovering from shortage'}:{cap:100,pace:1,name:''}
-const loss=strainLevel(blood),wound=loss>=75?{cap:40,pace:.78,name:'Severe blood-loss strain'}:loss>=45?{cap:64,pace:.9,name:'Blood-loss strain'}:loss>=20?{cap:86,pace:.96,name:'Blood-loss recovery'}:{cap:100,pace:1,name:''}
-const chill=strainLevel(cold),thermal=chill>=75?{cap:60,pace:.88,name:'Severe cold strain'}:chill>=45?{cap:78,pace:.94,name:'Cold strain'}:chill>=20?{cap:90,pace:.98,name:'Cold recovery'}:{cap:100,pace:1,name:''}
-const strongest=[base,persistent,wound,thermal].reduce((a,b)=>a.cap<=b.cap?a:b)
-return {cap:strongest.cap,pace:Math.min(base.pace,persistent.pace,wound.pace,thermal.pace),name:strongest.name}
-}
-function conditionName(){return needLimits().name}
-function staminaRecoveryRate(){
-return (Math.max(g.hunger,g.thirst)>75?5:15)*(hurtPart('ribs')?.6:1)*(fever()?.5:1)*(kitWeather()?.83:1)*fatigueRecovery()
-}
-function fatigueRecovery(){
-const value=g?.free?.fatigue||0
-return value>=90?.55:value>=70?.75:1
-}
+
+
+
+
  
  
-function routeWeatherWindow(start,duration){
-const end=start+Math.max(0,duration);let wetMinutes=0,heavyMinutes=0,lowVisibilityMinutes=0
-for(let t=start;t<end;){
-const slot=Math.floor(t/15),cut=Math.min(end,(slot+1)*15),mid=slot*15+7.5,dt=cut-t
-if(rainfall(mid)>.47)wetMinutes+=dt
-if(rainMaskAt(mid)>.3)heavyMinutes+=dt
-if(isCountySandbox()&&outdoorVisibilityAt(mid)<.82)lowVisibilityMinutes+=dt
-t=cut
-}
-return {wetMinutes,heavyMinutes,lowVisibilityMinutes}
-}
-function routeWeatherLine(start,duration){
-const w=routeWeatherWindow(start,duration)
-return '<br>Outdoor route · '+Math.round(w.wetMinutes)+' min wetting rain · '+Math.round(w.heavyMinutes)+' min heavier rain · '+Math.round(w.lowVisibilityMinutes)+' min lower visibility'
-}
-function weatherWindowRows(b=g.free){
-const cap=worn('Head')?.type==='hat',oilskin=!!worn('Torso')?.left
-return [30,60,120,180].map(delta=>{
-const end=b.minutes+delta,w=routeWeatherWindow(b.minutes,delta)
-return {delta,end,...w,wet:wetnessAfter(b.wetness,b.minutes,end,false,oilskin),cold:thermalAfter(b.coldStrain,b.wetness,b.minutes,end,false,cap,oilskin),insideWet:wetnessAfter(b.wetness,b.minutes,end,true,oilskin),insideCold:thermalAfter(b.coldStrain,b.wetness,b.minutes,end,true,cap,oilskin)}
-})
-}
-function weatherOutlookMenu(){
-if(!isCountySandbox())return nutritionMenu()
-const rows=weatherWindowRows(),body=rows.map(r=>'<p><strong>'+r.delta+' min · '+clockLabel(r.end)+'</strong><br>Wetting rain '+Math.round(r.wetMinutes)+' min · heavier rain '+Math.round(r.heavyMinutes)+' min<br>Lower outdoor visibility '+Math.round(r.lowVisibilityMinutes)+' min<br>Outside · clothes '+Math.round(r.wet)+'% wet · cold strain '+Math.round(r.cold)+'%<br>Sheltered · clothes '+Math.round(r.insideWet)+'% wet · cold strain '+Math.round(r.insideCold)+'%</p>').join('')
-show('pack','<small>Blackwater · Next three hours</small><h2>Weather window</h2><p>Current layers: '+(worn('Head')?.type==='hat'?'Wool cap':'No wool cap')+' · '+(worn('Torso')?.left?'Working oilskin':'No working oilskin')+'.</p>'+body+'<p>Fictional in-game conditions at existing quarter-hour intervals. Outdoor estimates assume continuous exposure; sheltered estimates assume normal shelter without extra heat. No time or supplies move when reading this. Actual future movement and changed clothing affect conditions.</p>',[['Back to weather',nutritionMenu],['Resume',play]])
-}
-function timePreview(delta,resting=false,exposedRoute=false,effort=1,roadSheltered=false,restRate=1,dryRate=.45){
-const b=g.free,end=b.minutes+delta,h=end%1440
-const hunger=Math.min(100,Math.floor(g.hunger+delta*hungerRate*effort+1e-8))
-const thirst=Math.min(100,Math.floor(g.thirst+delta*thirstRate*effort+1e-8))
-const morning=Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)
-const risk=(b.dee&&morning?(b.dee.missed>=3?' · Dee may leave if breakfast is short':' · Dee breakfast due'):'')+(b.len&&morning?(b.len.missed>=3?' · Len may leave if breakfast is short':' · Resident breakfast due'):'')+(b.rhea&&morning&&(!b.rhea.arrives||b.rhea.arrives<=end)?' · Rhea breakfast due':'')+(b.noel&&morning&&(!b.noel.arrives||b.noel.arrives<=end)?(b.noel.missed>=3?' · Noel may leave if breakfast is short':' · Noel breakfast due'):'')+(b.inez&&morning&&(!b.inez.arrives||b.inez.arrives<=end)?(b.inez.missed>=3?' · Inez may leave if breakfast is short':' · Inez breakfast due'):'')+(b.bed?.portions&&b.bed.due<=end?' · Greens expire by then':'')+(b.rations?.enabled&&Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)?' · Shared breakfast due':'')
-const watchDue=b.security&&Math.floor((b.minutes-1320)/1440)<Math.floor((end-1320)/1440)
-const sheltered=roadSheltered||!exposedRoute&&weatherSheltered(),oilskin=!!worn('Torso')?.left,cap=worn('Head')?.type==='hat',wetness=wetnessAfter(b.wetness,b.minutes,end,sheltered,oilskin,dryRate)
-const comfort=exposedComfort(end,wetness,cap,oilskin),strain=isCountySandbox()?previewNeedStrain(b,delta,effort,resting):null,blood=isCountySandbox()?bloodForecast(b,delta,effort,resting):0,cold=isCountySandbox()?thermalAfter(b.coldStrain,b.wetness,b.minutes,end,sheltered,cap,oilskin,resting,dryRate,sheltered&&!roadSheltered&&!exposedRoute?shelterHeatUntil(b):0):0,limits=needLimits(hunger,thirst,strain,blood,cold)
-return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,effort,resting,restRate))+'% · Clothing wetness '+Math.round(wetness)+'%'+(!sheltered?' · Air '+Math.round(comfort.temperature)+'°C'+(comfort.cold?' · Cold exposure':''):'')+(isCountySandbox()&&(b.coldStrain>0||cold>0)?'<br>Cold strain '+Math.round(cold)+'%':'')+(limits.name?' · '+limits.name+' · Max stamina '+limits.cap:'')+(isCountySandbox()&&(openBleeding(b)||wrappedBleeding(b)||blood>0)?'<br>Blood-loss strain '+Math.round(blood)+'%'+(openBleeding(b,end)?' · Untreated bleeding continues or resumes':' · Recovering'):'')+risk+(watchDue?' · Perimeter night check due':'')+(isCountySandbox()&&exposedRoute&&!roadSheltered&&delta>=15?routeWeatherLine(b.minutes,delta):'')
-}
+
+
+
+
+
 const countyWalkPaces={careful:{name:'Careful walk',speed:65,effort:.62},normal:{name:'Normal walk',speed:90,effort:1},hurry:{name:'Hurry',speed:120,effort:1.65}}
 function countyWalkPlan(i,pace='normal',b=g.free){
 const def=countyWalkPaces[pace]||countyWalkPaces.normal,p=districts[i].slice(0,2),distance=dist(g.p,p),minutes=Math.ceil(distance/def.speed)
@@ -6552,100 +6468,8 @@ function fieldLog(line){
 g.events.push('Day '+dayNumber()+' · '+time()+' — '+line)
 if(g.events.length>100)g.events.shift()
 }
-function advanceField(minutes,effort=1,resting=false,exposedRoute=false,restRate=1,dryRate=.45){
-const b=g.free,end=b.minutes+minutes
- 
- 
-if(minutes>=1){b.hold=null;delete b.watch}
-while(b.minutes<end){
-const nextCheck=b.roundsOn||b.rations?.enabled||b.len||b.dee||b.rhea||b.noel||b.inez?(Math.floor((b.minutes-480)/1440)+1)*1440+480:Infinity
-const nextNight=b.security?(Math.floor((b.minutes-1320)/1440)+1)*1440+1320:Infinity
-const cuts=[end,nextCheck,nextNight,b.bed?.due>b.minutes?b.bed.due:Infinity,b.trip?.back>b.minutes?b.trip.back:Infinity,b.trip?.kind==='county-cache'&&!b.trip.picked&&b.trip.pickup>b.minutes?b.trip.pickup:Infinity,b.len?.arrives>b.minutes?b.len.arrives:Infinity,b.dee?.arrives>b.minutes?b.dee.arrives:Infinity,b.rhea?.arrives>b.minutes?b.rhea.arrives:Infinity,b.noel?.arrives>b.minutes?b.noel.arrives:Infinity,b.inez?.arrives>b.minutes?b.inez.arrives:Infinity,b.groundsTask?.finish>b.minutes?b.groundsTask.finish:Infinity,activeFlashlight()?b.minutes+flashlightCharge(activeFlashlight()):Infinity,b.nextRain>b.minutes?b.nextRain:Infinity]
-const cut=minutes>=1?ABSENTLib.fieldCut(cuts):Math.min(...cuts)
-fieldSlice(cut-b.minutes,effort,minutes<1,cut,resting,exposedRoute,restRate,dryRate)
-if(cut===nextCheck){
-if(!b.gardenTable&&b.bed?.tend&&b.helped&&!b.trip&&spareWorkStock(b,'scrap')&&b.bed.portions>=2)preserveCrop(true)
-shareBreakfast()
-residentMorning()
-deeWork()
-rheaWork()
-noelWork()
-inezWork()
-if(b.gardenTable&&b.bed?.tend&&b.helped&&!b.trip&&spareWorkStock(b,'scrap')&&b.bed.portions>=2)preserveCrop(true)
-morningRound()
-recordResourceHistory()
-}
-if(cut===nextNight)securityNight(exposedRoute||vehicleTransit||dist(g.p,[-8,-8])>38)
-}
-if(!minutes)fieldSlice(0,effort,false,end,resting,exposedRoute,restRate,dryRate)
-}
-function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=false,restRate=1,dryRate=.45){
-const b=g.free,s=b.store,bloodNext=isCountySandbox()&&minutes>0&&(openBleeding(b)||wrappedBleeding(b)||b.bloodLoss>0)?bloodForecast(b,minutes,effort,resting):null
- 
- 
-if(b.hold&&(minutes>=1||here().site!==b.hold.site))b.hold=null
-if(walkingTime&&b.minutes%1440+minutes>=1440){
-const i=here().site
-if(i>=0)b.hold={site:i,present:visiting(i)}
-}
-if(minutes>0){
-const sheltered=!exposedRoute&&weatherSheltered(),oilskin=!!worn('Torso')?.left,cap=worn('Head')?.type==='hat'
-if(isCountySandbox())b.coldStrain=thermalAfter(b.coldStrain,b.wetness,b.minutes,end,sheltered,cap,oilskin,resting,dryRate,sheltered?shelterHeatUntil(b):0)
-b.wetness=wetnessAfter(b.wetness,b.minutes,end,sheltered,oilskin,dryRate)
-}
-if(minutes>0&&b.coldReserve)coldStorageStep(b,b.minutes,end)
-if(minutes>0&&b.cellarShelf)cellarShelfStep(b,b.minutes,end)
-b.minutes=end;kitTime(minutes);flashlightStep(b,minutes);if(minutes>0&&b.countyContacts)countyPromiseTick(b);if(minutes>0&&b.groundsTask)groundDutyStep(b,end)
-const boots=worn('Feet'),weatherEffort=!resting&&!b.cellarSession&&!firInside(g.p)&&!countyWeatherCovered()&&nearby()<0&&boots?.type==='rubberBoots'&&boots.left>0&&rainfall(b.minutes)>.6?effort*.84:effort
-b.fatigue=fatigueAfter(b.fatigue,minutes,weatherEffort,resting,restRate)
-if(b.len?.arrives&&b.minutes>=b.len.arrives){
-delete b.len.arrives
-fieldLog('Len reached Red Pine and took the spare bed.')
-}
-if(b.dee?.arrives&&b.minutes>=b.dee.arrives){delete b.dee.arrives;fieldLog('Dee reached Red Pine and took the fitted cot.')}
-if(b.rhea?.arrives&&b.minutes>=b.rhea.arrives){delete b.rhea.arrives;fieldLog('Rhea reached the old clinic.')}
-if(b.noel?.arrives&&b.minutes>=b.noel.arrives){delete b.noel.arrives;fieldLog('Noel reached the Blackwater garage.')}
-if(b.inez?.arrives&&b.minutes>=b.inez.arrives){delete b.inez.arrives;fieldLog('Inez reached the Red Pine pantry.')}
-const h=b.minutes%1440
-g.night=h<360||h>=1110
-if(isCountySandbox()&&minutes>0){b.needStrain=previewNeedStrain(b,minutes,effort,resting);if(bloodNext!==null)b.bloodLoss=bloodNext}
-g.thirst=Math.min(100,g.thirst+minutes*thirstRate*effort)
-g.hunger=Math.min(100,g.hunger+minutes*hungerRate*effort)
-g.stam=Math.min(g.stam,needLimits().cap)
-if(b.bed?.due&&b.minutes>=b.bed.due)growBed()
-if(b.minutes>=b.nextRain){
-if(isCountySandbox())for(const h of firHomes){const s=firState(h);if(s?.water&&houseWaterCount(s)<houseWaterCap){s.water.count=houseWaterCount(s)+1;houseWaterChanged(h,s);fieldLog(h.name+' · One untreated rain portion collected.')}}
-if(isCountySandbox())collectCountyRain(b)
-if(b.gardenWater?.bucket)b.gardenWater.caught=Math.min(2,(b.gardenWater.caught||0)+1)
-if(b.bed?.crop&&!b.bed.due)wetBed(true)
-b.nextRain+=1440
-if(b.filter){
-const total=rainCatchRate(b),n=Math.min(total,filterLeft(b));b.filterUsed=(b.filterUsed||0)+n;s.water+=n
-const saved=isCountySandbox()&&b.rainReserve?Math.min(total-n,rainReserveCap-rainReserveCount(b)):0
-if(saved){b.rainReserve.count=rainReserveCount(b)+saved;fieldLog('Rain reserve captured '+saved+' untreated portion'+(saved===1?'':'s')+' that could not pass the filter.')}
-fieldLog(n===3?'Rain filled three bottles at the expanded catchment.':n===2?'Rain filled two bottles at the diner.':n===1?'Rain filled one bottle before the filter clogged.':saved?'The clogged filter produced no clean water.':'Rain ran off the clogged filter. No clean water collected.')
-}
-}
-if(b.trip?.kind==='county-cache'&&!b.trip.picked&&b.minutes>=b.trip.pickup){
-const t=b.trip,stock=t.source==='wreck'?b.wreckTrunks?.[t.site]?.stock:b.countyInteriors?.[t.site]?.[t.fixture]
-const danger=t.calm>b.minutes
-const amount=danger?0:Math.max(0,Math.min(t.requested,Math.floor(Number(stock?.[t.item])||0)))
-if(amount&&stock){stock[t.item]-=amount;if(t.source!=='wreck')refreshCountyRoom(t.site)}
-t.n=amount;t.picked=true
-fieldLog(danger?'June avoided a dangerous collection at '+routeName(t)+'.':'June collected '+amount+' × '+goods[t.item].toLowerCase()+' from the recorded cache.')
-}
-if(b.trip&&b.minutes>=b.trip.back){
-const t=b.trip,{item}=t
-const cache=t.kind==='county-cache',lit=!cache&&porchOn(b,t.back)
-const n=t.n+(lit?1:0)
-if(lit)fieldLog('The porch light helped June bring back an extra '+goods[item].toLowerCase()+'.')
-s[item]+=n
-b.note=n?'I left '+n+' × '+goods[item].toLowerCase()+' in the locker. Check the bottom shelf.':'I came back empty. The cache was unavailable.'
-fieldLog('June returned with '+n+' × '+goods[item].toLowerCase()+'.')
-if(cache&&isCountySandbox())recordCollection(b,t,n)
-b.trip=null
-}
-}
+
+
  
  
 let scouting=null,bodyDrag=null

@@ -620,6 +620,9 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 435 | Actual higher-resolution rounded near county hero clothing sections and smoother elbow/forearm profile, unchanged skeleton, far, NPC and legacy geometry | `src/actor-render.js` | Native mesh budget/invariance and actual mobile close view | Original native implementation, 2.32 |
 | 436 | Actual rounded carried pack fabric roll with curved straps on the original spine bone, visually replaces block while preserving ownership, wear and collision | `src/actor-render.js` | Native geometry/wear/ownership and actual mobile close view | Original native implementation, 2.32 |
 
+| 437 | Actual original survival clock, need and forecast declarations extracted from core as a coherent maintainable module with exact previous-source and retained AST proof | `src/survival-clock.js`, `tools/toolchain/survival-extraction-proof.json` | Native full simulation parity and actual mobile rest/forecast | Original native architecture, 2.33 |
+| 438 | Actual survival module version and atomic offline install/startup guard reject mixed releases before save mutation, exact declaration bundle and source-map anchors | `sw.js`, `tools/toolchain/build-core.mjs`, `vendor/survival-clock-v1.js` | Native tamper and actual mobile offline/boot | Original native architecture, 2.33 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
