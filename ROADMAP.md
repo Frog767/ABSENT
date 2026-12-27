@@ -325,3 +325,8 @@ A bounded, renewable daily food source complements the spring and Red Pine garde
 ## 0.18 · Empty Stomach
 
 Two reversible deprivation bands affect stamina capacity and movement. Rest and travel use the same limits and show warnings; the player can still reach renewable supplies, eat/drink to recover, and escape. Successors no longer inherit their predecessor's thirst and hunger. Story and drills remain isolated. Long-term lethal deprivation is deferred until failure paths and resource balance are fully verified.
+
+
+## 0.19 · Clean Filter
+
+A recurring base maintenance requirement links renewable water from the spring to rain collection. The installed filter has twelve bottles of capacity between free thirty-minute cleanings. Partial rain yields, clock ordering, unsafe service attempts, save compatibility and continued access to water are tested.

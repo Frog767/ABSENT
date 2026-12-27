@@ -2083,3 +2083,44 @@ run(`{
  menu()
 }`)
 console.log('Empty Stomach: reversible severity, movement, cap, previews, old save, food, rest, succession and drill isolation passed')
+
+run(`{
+ const story=JSON.stringify(read())
+ const press=(prefix)=>{
+  const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(prefix))
+  if(!row||!actions[row[1]])throw Error(prefix+' unavailable')
+  actions[row[1]]()
+ }
+ create(true);start(true);g.foes=[]
+ const b=g.free,s=b.store
+ g.p=[-8,-7.1];b.filter=true
+ if(filterLeft(b)!==12)throw Error('old filter migration')
+ for(let i=0;i<2;i++)b.kit.items['fixture'+i]={type:'raw',place:'pack',left:0}
+ recalcKit();b.filterUsed=11
+ waterStation();press('Treat one bottle')
+ if(filterLeft(b)!==0||rawBottles().length!==1||actions[1])throw Error('capacity charge')
+ save();menu();actions[0]();g.foes=[]
+ if(filterLeft(g.free)!==0)throw Error('filter reload')
+ const now=g.free
+ now.filterUsed=11;now.minutes=now.nextRain-1
+ const before=now.store.water
+ advanceField(1)
+ if(now.store.water!==before+1||filterLeft(now)!==0)throw Error('partial rain')
+ advanceField(1440)
+ if(now.store.water!==before+1)throw Error('clogged rain')
+ g.p=[0,0];waterStation()
+ if(actions[2])throw Error('remote cleaning')
+ g.p=[-8,-7.1];g.foes=[{hp:1,p:g.p.slice()}];waterStation()
+ if(actions[2])throw Error('unsafe cleaning')
+ g.foes=[];now.minutes=now.nextRain-10
+ waterStation();const when=now.minutes,water=now.store.water,pack=g.water
+ press('Clean filter')
+ if(now.minutes!==when+30||now.store.water!==water||filterLeft(now)!==12||g.water!==pack)throw Error('cleaning time or rain ordering')
+ press('Treat one bottle')
+ if(filterLeft(now)!==11||rawBottles().length||g.water!==pack+1)throw Error('treatment after cleaning')
+ advanceField(now.nextRain-now.minutes)
+ if(now.store.water!==water+2||filterLeft(now)!==9)throw Error('rain after cleaning')
+ if(JSON.stringify(read())!==story)throw Error('story isolation')
+ menu()
+}`)
+console.log('Clean Filter: capacity, manual treatment, partial and blocked rain, safe cleaning, reload and clock ordering passed')

@@ -1,4 +1,4 @@
-# ABSENT 0.18 · Empty Stomach
+# ABSENT 0.19 · Clean Filter
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -26,6 +26,10 @@ Start at Red Pine Diner. You can stay with June or go straight out into the coun
 - Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
 - One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
 - Robin can inherit the pack once. You can continue for as many days as you survive. Needs slow stamina recovery, reduce maximum stamina and walking/running speed at severe levels, and prevent sleep when supplies are too low. Hunger alone cannot end a run.
+
+## Clean Filter
+
+The Red Pine filter treats twelve bottles before it needs cleaning. The daily rain collection and manual treatment share this capacity; if just one bottle of capacity remains, the next rain produces one rather than two. A fully clogged filter produces no clean water until you clean it. At **Diner → Water station**, safely spend 30 game minutes cleaning it without using scrap or water. Rain during that time uses the old capacity. Existing filters start clean, and wear persists through travel, sleep and reload.
 
 ## Empty Stomach
 
