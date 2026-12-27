@@ -1341,3 +1341,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.20 Grey Daylight
 - [x] Actual day/weather-driven outdoor exposure, spatially masked to preserve roofed interiors and night.
+
+### 2.21 Canopy Veil
+- [x] Actual bounded foreground foliage veil retains the real tree silhouettes while revealing the survivor, separate from wall and other camera cuts.

@@ -587,6 +587,8 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 | 416 | Actual county outdoor daylight exposure tied to real dusk and rain, spatially preserving indoor shadow, night, underground and old modes | `src/world-shaders.js`, `src/game-core.js` | Native bounded light/weather invariance and actual mobile raster and scene | Original native implementation, 2.20 |
 
+| 417 | Actual faint stable foreground alpha-cutout canopy veil in isometric county reveal, keeping tree silhouettes while the survivor remains visible; wall and other camera cuts unchanged | `src/world-shaders.js`, `src/game-core.js` | Native scope and actual mobile raster/scene with real alpha foliage, bounded coverage | Original native implementation, 2.21 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

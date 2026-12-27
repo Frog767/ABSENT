@@ -1,4 +1,4 @@
-# ABSENT 2.20 · Grey Daylight
+# ABSENT 2.21 · Canopy Veil
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1203,3 +1203,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.20 · Grey Daylight
 
 - County outdoor terrain and actors receive a restrained daytime exposure lift driven by the real day/night and rain values. Original roofed interiors retain their shadow, heavy weather reduces the lift, and night, underground and story modes are unchanged. Existing visual comfort preferences remain separate.
+
+## 2.21 · Canopy Veil
+
+- In the county isometric reveal, foreground leaves retain a faint, stable alpha-cutout veil rather than disappearing entirely. The survivor remains visible through the canopy; normal walls, chase camera, reflections, original story and tree collision are unchanged.

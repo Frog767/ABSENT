@@ -28,7 +28,7 @@ uniform float fenceMaskReady;
 uniform float polyAtlasReady,fourthAtlasReady,fifthAtlasReady;
 uniform float atmosphereQuality;
 uniform vec2 visualAid;
-uniform float compactSolidCutaway,countyGroundTransition,countyTreeCutaway,countyDaylight;
+uniform float compactSolidCutaway,countyGroundTransition,countyTreeCutaway,countyDaylight,countyCanopyReveal;
 uniform vec2 feet[4];
 uniform vec4 sightline;
 uniform vec3 seasonMist,seasonSky;
@@ -91,8 +91,15 @@ void main(){
    bool foliage=surfaceKind>55.5&&surfaceKind<59.5;
    bool tight=compactSolidCutaway>.5&&!foliage;
    float inner=tight?2.56:7.84,outer=tight?4.84:12.96;
-   if(r2<inner)discard;
-   if(r2<outer && hash(floor(gl_FragCoord.xy))>smoothstep(inner,outer,r2))discard;
+   // Preserve a small stable veil of the real alpha-cutout leaves across
+   // the reveal instead of erasing the canopy and exposing floating trunks.
+   if(foliage&&countyCanopyReveal>.5&&mirror<.5){
+    float keep=.10+.90*smoothstep(inner,outer,r2);
+    if(r2<outer&&hash(floor(gl_FragCoord.xy))>keep)discard;
+   }else{
+    if(r2<inner)discard;
+    if(r2<outer && hash(floor(gl_FragCoord.xy))>smoothstep(inner,outer,r2))discard;
+   }
   }
  }
  vec3 mist=mix(vec3(.44,.54,.555),vec3(.27,.29,.39),dusk);

@@ -1,18 +1,18 @@
 {
-  "canonicalBytes": 808474,
-  "emittedBytes": 766133,
+  "canonicalBytes": 808616,
+  "emittedBytes": 766275,
   "identicalTokenStream": true,
   "identicalParseTree": true,
-  "shaderBytes": 18738,
+  "shaderBytes": 19086,
   "identicalShaderTemplates": true,
   "actorBytes": 19882,
   "identicalActorDeclarations": true,
   "indexBytes": 49021,
-  "topLevelStatements": 1501,
+  "topLevelStatements": 1502,
   "verifiedMappings": [
     {
       "name": "start",
-      "line": 1483,
+      "line": 1484,
       "column": 0
     },
     {
@@ -22,27 +22,27 @@
     },
     {
       "name": "play",
-      "line": 1723,
+      "line": 1724,
       "column": 0
     },
     {
       "name": "frame",
-      "line": 2705,
+      "line": 2706,
       "column": 0
     },
     {
       "name": "clear",
-      "line": 1820,
+      "line": 1821,
       "column": 0
     },
     {
       "name": "fieldSlice",
-      "line": 6479,
+      "line": 6480,
       "column": 0
     },
     {
       "name": "fieldNotes",
-      "line": 4627,
+      "line": 4628,
       "column": 0
     }
   ],
