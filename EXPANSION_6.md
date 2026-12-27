@@ -326,6 +326,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 235 | Actual eating of still-warm carried portion eases bounded fictional cold strain by up to eight points, cooled leftovers grant no extra warmth or healing | `src/game-core.js` warmMealEffect, kitUse | Native actual consumption and finite relief; actual mobile warm/cool consumption | Original native implementation, 1.54 |
 | 236 | Actual item and Food Clock warmth readout, elapsed cooling and chilled cabinet storage, saved individual warmth and legacy isolation | `src/game-core.js` kitHint, kitMove, warmFoodLeft | Native actual cold cabinet and offline state; actual mobile food clock | Original native implementation, 1.54 |
 
+
+| 237 | Actual proposed exposed routes display integrated wetting and heavier-rain minutes across existing exact quarter-hour weather slots, including partial intervals | `src/game-core.js` routeWeatherWindow, timePreview | Native exact interval and exposed/protected route distinction; actual mobile quote | Original native implementation, 1.55 |
+| 238 | Standalone three-hour weather window compares actual outdoor versus ordinary shelter clothing wetness and cold strain projections with current gear | `src/game-core.js` weatherWindowRows, weatherOutlookMenu | Native actual predictions equal elapsed clock; actual mobile view | Original native implementation, 1.55 |
+| 239 | Direct existing weather panel entry exposes read-only time outlook without spending time or supplies; actual conditions persist offline and legacy remains unchanged | `src/game-core.js` nutritionMenu, weatherOutlookMenu | Native no clock change and legacy; actual mobile offline | Original native implementation, 1.55 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

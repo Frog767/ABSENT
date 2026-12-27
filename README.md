@@ -1,4 +1,4 @@
-# ABSENT 1.54 · Warm Meal
+# ABSENT 1.55 · Weather Window
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -897,3 +897,7 @@ The county sandbox now tracks bounded fictional cold exposure strain from actual
 ## 1.54 · Warm Meal
 
 Actual freshly cooked fish and hot-pot portions in the county sandbox keep their own finite forty-five-minute warmth interval distinct from their existing food freshness. Eating a genuinely warm portion through the existing actual consumption action eases fictional accumulated cold strain by at most eight points. It does not heal injuries or dry clothing, and an ordinary cooled leftover has no extra effect. The warmth clock expires during all game time or can end sooner by storing a portion in the cold cabinet. The pack's actual item and food clock display the remaining warmth separately, with the original recipe costs, portions, expiry and ownership preserved. Legacy meals remain unchanged. This is a fictional game mechanic, not real medical or food-handling advice.
+
+## 1.55 · Weather Window
+
+The field weather panel now offers a read-only three-hour Weather window at thirty, sixty, 120 and 180 minutes. It compares actual simulated clothing wetness and cold-strain projections for continuous outdoor exposure and ordinary shelter, using the player's currently worn protective layers and the same existing weather slots as elapsed time. Actual exposed route quotes of at least fifteen minutes also show how many minutes of wetting rain and heavier rain occur along the proposed journey. A sheltered sedan route does not claim outdoor exposure. Reading a forecast spends no supplies or time; climate changes only through the original game clock. These are fictional deterministic game forecasts, not real weather.
