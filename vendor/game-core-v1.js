@@ -1123,7 +1123,7 @@ function ensureNotebook(back){
  show('journal','<small>Field notebook</small><h2>Local field notes</h2><p id="nbLoading">Opening local notebook…</p>',[['Back',fieldNotes]])
  return false
 }
-function show(m,html,buttons=[],after=''){closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.52 · PLACES REMEMBER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.53 · SECOND CHANCES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2029,7 +2029,7 @@ function countyLight(palette,minutes,shower,night){
  return {mist,sky}
 }
 // Third expansion: compact low-polygon scene details, loaded by location.
-const thirdRequests={},thirdRetry={},thirdBounds=new Map()
+const thirdRequests={},thirdRetry={},thirdBounds=new Map(),thirdFitCache=new Map()
 const thirdLibrary=group=>group==='interior'?(typeof ABSENTThirdInterior==='object'?ABSENTThirdInterior:null):group==='works'?(typeof ABSENTThirdWorks==='object'?ABSENTThirdWorks:null):(typeof ABSENTThirdTown==='object'?ABSENTThirdTown:null)
 function ensureThird(group){
  const data=thirdLibrary(group);if(data)return data
@@ -2042,8 +2042,8 @@ function ensureThird(group){
 function thirdFitted(group,name,x,z,y,w,d,h,angle=0){
  const model=ensureThird(group)?.[name];if(!model)return false
  let a=thirdBounds.get(name);if(!a){a=[0,1,2].map(i=>{let lo=Infinity,hi=-Infinity;for(const v of model.v){lo=Math.min(lo,v[i]);hi=Math.max(hi,v[i])}return [lo,hi]});thirdBounds.set(name,a)}
- const c=Math.cos(angle),s=Math.sin(angle),span=i=>Math.max(.0001,a[i][1]-a[i][0])
- const pts=model.v.map(v=>{const u=(v[0]-(a[0][0]+a[0][1])/2)*w/span(0),t=(v[1]-(a[1][0]+a[1][1])/2)*d/span(1);return [x+u*c-t*s,z+u*s+t*c,y+(v[2]-a[2][0])*h/span(2)]})
+ const key=[name,x,z,y,w,d,h,angle].join(':');let pts=thirdFitCache.get(key)
+ if(!pts){const c=Math.cos(angle),s=Math.sin(angle),span=i=>Math.max(.0001,a[i][1]-a[i][0]);pts=model.v.map(v=>{const u=(v[0]-(a[0][0]+a[0][1])/2)*w/span(0),t=(v[1]-(a[1][0]+a[1][1])/2)*d/span(1);return [x+u*c-t*s,z+u*s+t*c,y+(v[2]-a[2][0])*h/span(2)]});if(thirdFitCache.size>=96)thirdFitCache.delete(thirdFitCache.keys().next().value);thirdFitCache.set(key,pts)}
  for(const [i,j,k,col] of model.f)tri(pts[i],pts[j],pts[k],col,.9)
  return true
 }
@@ -5114,7 +5114,7 @@ function trailCache(o){
  if(i===8)buttons.push(['Fishing pool · '+fishingLeft()+' fish',()=>fishingMenu(o)])
  if(i===1)buttons.push(['Orchard harvest · '+orchardLeft()+' ripe',()=>orchardMenu(o)])
  if(i===1)buttons.push(['Wildlife tracks',()=>wildlifeMenu(o)])
- if(i===5)buttons.push(['Abandoned freight cart',()=>freightCartMenu(o)])
+ if(i===5)buttons.push(['Abandoned freight cart',()=>freightCartMenu(o)],['Inspect discarded freight · '+(b.roadSalvage?'Searched':'15 min'),()=>roadSalvageMenu(o)])
  const scroll=mode==='trail'?ui.firstElementChild?.scrollTop:0
  show('trail','<small>'+title+' · Pack '+loadUnits()+'/'+kitCapacity()+''+(heavy()?' · Heavy':'')+'</small><h2>False bottom</h2><p>'+line+'</p><p>Stored · '+inventory(c.bag)+'</p>',buttons)
  if(scroll)ui.firstElementChild.scrollTop=scroll
@@ -5127,6 +5127,10 @@ function freightCartMenu(o){
   if(here().site!==5||dist(g.p,crate(here()))>=2.35||!shelterQuiet()||b.freightCartFound)return freightCartMenu(o)
   advanceField(12);b.freightCartFound=true;g.scrap+=2;b.kit.items.freightHammer={type:'workHammer',place:'pack',left:6};recalcKit();save();freightCartMenu(o)
  }:null]])
+}
+function roadSalvageMenu(o){
+ const b=g.free,at=()=>here().site===5&&dist(g.p,crate(here()))<2.35&&shelterQuiet(),ready=!b.roadSalvage&&at()&&typeof ABSENTSalvage==='object'
+ show('loot','<small>Freight yard · Discarded freight</small><h2>One discarded freight bundle</h2><p>A small heap of discarded packaging. Search once for a possible useful scrap or part. It takes fifteen minutes, even if empty. No repeat or replenishment.'+(b.roadSalvage?' Already searched.':'')+'</p>',[['Back to crate',()=>trailCache(o)],[b.roadSalvage?'Searched':!at()?'Approach safely':'Search discarded freight · 15 min',ready?()=>{if(b.roadSalvage||!at())return roadSalvageMenu(o);const result=ABSENTSalvage.roll(String(b.worldSeed||'blackwater')+'-freight-bundle-v1');b.roadSalvage={result,day:dayNumber()};advanceField(15);if(result==='scrap'||result==='parts')g[result]++;fieldLog('Discarded freight · '+(result==='empty'?'Nothing useful.':'Found one '+goods[result].toLowerCase()+'.'));save();roadSalvageMenu(o)}:null]])
 }
 function orchardLeft(){
  const h=g.free.harvest
@@ -5909,7 +5913,7 @@ function dinerProps(){
  if(b.bed){
   const r=b.bed,x=-5.91,z=-4.75
   box(x,z,.15,1.27,.42,.54,0x564539)
-  box(x,z,.69,1.38,.52,.22,0x78847d)
+  if(typeof ABSENTGardenTray==='object'){const pts=ABSENTGardenTray.v.map(([u,v,h])=>[x+u,z+v,.69+h]);for(const [i,j,k,c] of ABSENTGardenTray.f)tri(pts[i],pts[j],pts[k],c,.9)}else box(x,z,.69,1.38,.52,.22,0x78847d)
   box(x,z,.91,1.3,.46,.02,fieldDusk(b.minutes)<.55?lightColor(r.due?0x34281e:0x775338,ABSENTLightSamples.greenhouse,.18):r.due?0x34281e:0x775338,MAT.soil)
   if(r.crop==='lettuce'){for(let j=0;j<3;j++)importedProp('lettuce'+Math.min(4,r.stage+1),x-.42+j*.42,z,.93,.39,j*.75,0,fieldDusk(b.minutes)<.55?ABSENTLightSamples.greenhouse:null)}
   else if(r.stage)for(let j=0;j<7;j++){

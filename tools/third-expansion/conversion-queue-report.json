@@ -1,0 +1,20 @@
+{
+  "resource": "p-limit",
+  "maximumConcurrent": 2,
+  "observedPeak": 2,
+  "actualSourceJobs": [
+    {
+      "group": "interior",
+      "sha256": "c0ae48f2c4aa0f96bf356ee58458313c3897279d89a144aec106b41a5cbdbf29"
+    },
+    {
+      "group": "works",
+      "sha256": "d120ea6b960bbe996ea1293f6468368df42c37286ac9f52cfddcd7664306c9bb"
+    },
+    {
+      "group": "town",
+      "sha256": "73a22c1b2a5dbc62c67bcb95e350b675d5363b2224c21df79b918431a7f5f93c"
+    }
+  ],
+  "exactMatches": true
+}

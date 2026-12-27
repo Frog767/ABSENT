@@ -489,3 +489,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - 35 genuine, locally reworked CC0 models with verified scene use and source metadata. Preserve original stock accounting, existing furniture footprint and collision.
 - New glTF Transform functions preprocessing, actual per-model triangle checks and location-lazy loading.
 - Third expansion model assets plus pipeline source: 36/50 after verified release; remaining 14 software tools pending.
+
+### 0.53 Second Chances
+- Finite seed-stable one-time discarded freight search, no duplicated resources; original hollow garden tray mesh.
+- Bounded fixed-prop transform cache for mobile rendering.
+- Independent checks for actual threat states, original/moved furniture geometry, native calendar and original audio. Exploratory test-fixture cluster review and concurrency-limited reproduction.

@@ -1,0 +1,89 @@
+{
+  "behavior3": {
+    "actualThreatFixtures": 38,
+    "allMatched": true
+  },
+  "rapier": {
+    "actualFirFurnitureInteriorChecks": 4448,
+    "originalAndMoved": true,
+    "allMatched": true
+  },
+  "dateFns": {
+    "actualNativeCalendarDays": 731,
+    "allMatched": true
+  },
+  "mlKmeans": {
+    "seed": 992,
+    "actualFixture": "seven-day established-community balance report; exploratory only, no difficulty or telemetry claim",
+    "fields": [
+      "hunger",
+      "thirst",
+      "fatigue",
+      "packFood",
+      "packWater",
+      "storeFood",
+      "storeWater",
+      "filter"
+    ],
+    "days": [
+      {
+        "day": 1,
+        "cluster": 1
+      },
+      {
+        "day": 2,
+        "cluster": 0
+      },
+      {
+        "day": 3,
+        "cluster": 0
+      },
+      {
+        "day": 4,
+        "cluster": 0
+      },
+      {
+        "day": 5,
+        "cluster": 0
+      },
+      {
+        "day": 6,
+        "cluster": 0
+      },
+      {
+        "day": 7,
+        "cluster": 0
+      }
+    ],
+    "centroids": [
+      [
+        0.5396382428940568,
+        0.09921962095875163,
+        0,
+        0.27777777777777773,
+        0,
+        0.5,
+        0.7222222222222222,
+        0.5
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+      ]
+    ]
+  },
+  "webAudio": {
+    "actualOriginalAnnexWav": "vendor/annex-draft-loop.wav",
+    "rate": 16000,
+    "inputSamples": 96000,
+    "outputSamples": 112000,
+    "expectedGain": 0.12,
+    "maximumError": 4.470348362317633e-10
+  }
+}

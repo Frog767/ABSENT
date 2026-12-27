@@ -1,0 +1,7 @@
+web-audio-engine 0.13.4 — Nao Yonamine.
+The pinned npm package package.json explicitly declares "license": "MIT". Its README contains the following exact license section:
+## License
+MIT
+Source: https://www.npmjs.com/package/web-audio-engine/v/0.13.4
+Upstream: https://github.com/mohayonao/web-audio-engine
+The npm artifact has no separate project LICENSE file. The original package code is not distributed in ABSENT: only the developer report and our own proof script are included. Exact package integrity is recorded in package-lock.json.

@@ -1,8 +1,8 @@
 {
-  "canonicalBytes": 374441,
-  "emittedBytes": 374590,
-  "indexBytes": 20912,
-  "topLevelStatements": 749,
+  "canonicalBytes": 375935,
+  "emittedBytes": 376084,
+  "indexBytes": 21024,
+  "topLevelStatements": 750,
   "verifiedMappings": [
     {
       "name": "start",
@@ -40,6 +40,6 @@
       "column": 0
     }
   ],
-  "offlineChunks": 58,
+  "offlineChunks": 60,
   "externalImports": []
 }

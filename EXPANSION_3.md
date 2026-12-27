@@ -4,19 +4,19 @@ Layken approved all 50 at 17:59 Australia/Broken_Hill on 27 December. The first 
 
 | # | Resource and source | Pinned version / license | Intended working use | Status |
 |---:|---|---|---|---|
-| 1 | [Behavior3JS](https://www.npmjs.com/package/behavior3js/v/0.2.2) | 0.2.2; MIT | Offline behavior-tree threat and search validation against the native infected state transitions. | Shortlisted |
-| 2 | [Rapier 3D compat](https://www.npmjs.com/package/@dimforge/rapier3d-compat/v/0.21.0) | 0.21.0; Apache-2.0 | Developer fixture for simple native collision and obstruction parity; no engine replacement. | Shortlisted |
+| 1 | [Behavior3JS](https://www.npmjs.com/package/behavior3js/v/0.2.2) | 0.2.2; MIT | Offline behavior-tree threat and search validation against the native infected state transitions. | 0.53: 38 actual native threat-state fixtures match independent Behavior3JS priority tree |
+| 2 | [Rapier 3D compat](https://www.npmjs.com/package/@dimforge/rapier3d-compat/v/0.21.0) | 0.21.0; Apache-2.0 | Developer fixture for simple native collision and obstruction parity; no engine replacement. | 0.53: 4448 actual native original and moved Fir interior point-collision comparisons match Rapier |
 | 3 | [NippleJS](https://www.npmjs.com/package/nipplejs/v/1.0.4) | 1.0.4; MIT | Compare actual mobile stick center/deadzone/release to the native control in scoped local test. | Shortlisted |
 | 4 | [Motion](https://www.npmjs.com/package/motion/v/15.0.3) | 15.0.3; MIT | Scoped menu/panel transition respecting reduced motion; native movement unchanged. | Shortlisted |
 | 5 | [TanStack Virtual core](https://www.npmjs.com/package/@tanstack/virtual-core/v/3.22.2) | 3.22.2; MIT | Optional bounded long-inventory/stock list viewport, preserving selection and touch. | Shortlisted |
 | 6 | [Detect GPU](https://www.npmjs.com/package/detect-gpu/v/5.0.70) | 5.0.70; MIT | Local-only hardware capability recommendation with bundled dataset or no network fallback. | Shortlisted |
 | 7 | [glTF Transform functions](https://www.npmjs.com/package/@gltf-transform/functions/v/4.5.1) | 4.5.1; MIT | New explicit asset preprocessing functions (core already exists): dedup/prune/weld, validated geometry. | 0.52: actual distinct dedup/weld/prune functions in 35-source build pipeline |
-| 8 | [JSCAD modeling](https://www.npmjs.com/package/@jscad/modeling/v/2.13.0) | 2.13.0; MIT | Build original practical modular shelter geometry offline. | Shortlisted |
-| 9 | [Weighted](https://www.npmjs.com/package/weighted/v/1.0.0) | 1.0.0; MIT | Test weighted rare encounters or authored loot tables with bounded deterministic evaluation. | Shortlisted |
-| 10 | [ML K-means](https://www.npmjs.com/package/ml-kmeans/v/7.0.1) | 7.0.1; MIT | Analyze a multi-fixture campaign metrics matrix offline. | Shortlisted |
-| 11 | [date-fns](https://www.npmjs.com/package/date-fns/v/4.4.0) | 4.4.0; MIT | Test native fictional calendar/season date audit against known schedule. | Shortlisted |
-| 12 | [p-limit](https://www.npmjs.com/package/p-limit/v/7.3.3) | 7.3.3; MIT | Bound concurrent local texture/model processing; actual verified job concurrency. | Shortlisted |
-| 13 | [Web Audio Engine](https://www.npmjs.com/package/web-audio-engine/v/0.13.4) | 0.13.4; MIT | Offline sound gain/loop processing fixture using original nonmusical effects. | Shortlisted |
+| 8 | [JSCAD modeling](https://www.npmjs.com/package/@jscad/modeling/v/2.13.0) | 2.13.0; MIT | Build original practical modular shelter geometry offline. | 0.53: actual JSCAD Boolean hollow planter tray rendered in existing built garden footprint |
+| 9 | [Weighted](https://www.npmjs.com/package/weighted/v/1.0.0) | 1.0.0; MIT | Test weighted rare encounters or authored loot tables with bounded deterministic evaluation. | 0.53: actual Weighted deterministic one-time freight salvage, 10000 seeds, time, cost and stale action verification |
+| 10 | [ML K-means](https://www.npmjs.com/package/ml-kmeans/v/7.0.1) | 7.0.1; MIT | Analyze a multi-fixture campaign metrics matrix offline. | 0.53: actual ML K-means two exploratory clusters from seven observed native balance fixture days |
+| 11 | [date-fns](https://www.npmjs.com/package/date-fns/v/4.4.0) | 4.4.0; MIT | Test native fictional calendar/season date audit against known schedule. | 0.53: actual date-fns and native calendar parity for 731 days |
+| 12 | [p-limit](https://www.npmjs.com/package/p-limit/v/7.3.3) | 7.3.3; MIT | Bound concurrent local texture/model processing; actual verified job concurrency. | 0.53: actual p-limit bounds three real source conversion jobs to two concurrent and exact bundle hashes |
+| 13 | [Web Audio Engine](https://www.npmjs.com/package/web-audio-engine/v/0.13.4) | 0.13.4; MIT | Offline sound gain/loop processing fixture using original nonmusical effects. | 0.53: Web Audio Engine renders original Annex noise PCM loop at actual gain with near-zero sample error |
 | 14 | [Standardized Audio Context](https://www.npmjs.com/package/standardized-audio-context/v/25.3.77) | 25.3.77; MIT | Scoped Safari-compatible audio fixture; retain native fallback. | Shortlisted |
 | 15 | [WASM Feature Detect](https://www.npmjs.com/package/wasm-feature-detect/v/1.10.1) | 1.10.1; Apache-2.0 | Actual local device WASM capability guard for optional decoder diagnostics. | Shortlisted |
 | 16 | [Medical Box](https://polyhaven.com/a/medical_box) — Ulan Cabanilla | [CC0 1.0](https://polyhaven.com/license) | Clinic supply container | 0.52: original verified CC0 model converted and used by native scene paths |
@@ -56,3 +56,5 @@ Layken approved all 50 at 17:59 Australia/Broken_Hill on 27 December. The first 
 | 50 | [Portable Searchlight](https://polyhaven.com/a/portable_searchlight) — Elijah Cragg | [CC0 1.0](https://polyhaven.com/license) | Optional base lighting fixture | 0.52: original verified CC0 model converted and used by native scene paths |
 
 **0.52 release: 36/50 third expansion implemented.** 14 remaining software tools shortlisted. No money spent.
+
+**0.53 release: 44/50 third expansion implemented.** 6 remain shortlisted. No money spent.
