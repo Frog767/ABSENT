@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2500-1'
+const ABSENT_BUILD_ID='2510-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1016,20 +1016,33 @@ if(stereo)volume.connect(stereo).connect(audioMixOutput(bus))
 else volume.connect(audioMixOutput(bus))
 audible.add(channel)
 }
+ 
+ 
+function playerFootstepProfile(p=g?.p,minutes=g?.free?.minutes){
+if(!isCountySandbox()||!p||!Number.isFinite(minutes))return null
+const base=g.quiet?.032:.13,runBoost=running()&&!g.quiet?1.15:1
+if(rainCoveredPoint(p))return {surface:'Covered floor',cutoff:355,tail:82,duration:.115,gain:base*.88*runBoost}
+if(countyDebrisAt(p))return {surface:'Glass debris',cutoff:940,tail:145,duration:.145,gain:base*runBoost}
+const natural=countyNaturalGround(p)
+if(!natural)return {surface:'Road / path',cutoff:680,tail:74,duration:.125,gain:base*runBoost}
+const wet=clamp01((groundMoisture(minutes)-.2)/.65),mix=(a,b)=>a+(b-a)*natural
+return {surface:wet>.5?'Wet natural ground':'Dry natural ground',cutoff:mix(680,430+680*wet),tail:mix(74,90+100*wet),duration:mix(.125,.14+.045*wet),gain:base*runBoost*countyMovementSurfaceFactor(p,minutes)}
+}
 function fx(kind,f){
 if(!sound||!ac||!textureNoise||!mixGain('effects'))return
 const rustle=kind==='rustle',foot=kind==='tread'
 if(foot&&dist(g.p,f.p)>13)return
 const scuff=foot&&f.id===2&&Math.floor(((f.motion||0)+f.id)/Math.PI)%2===1
 const wetStep=foot&&g.free&&wetSurfaceStep(f.p,g.free.minutes)
-const t=ac.currentTime,voice=kind==='snarl',stone=kind==='stone',hit=kind==='impact',dur=scuff?.21:foot?.135:rustle?.38:voice?.55:hit?.17:.125
+const playerStep=kind==='step'&&!f?playerFootstepProfile():null
+const t=ac.currentTime,voice=kind==='snarl',stone=kind==='stone',hit=kind==='impact',dur=playerStep?.duration??(scuff?.21:foot?.135:rustle?.38:voice?.55:hit?.17:.125)
 const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain()
 src.buffer=textureNoise
 filter.type=voice||stone||rustle?'bandpass':'lowpass';filter.Q.value=stone?8:voice?4:1.8
-filter.frequency.setValueAtTime(scuff?1460:foot?(wetStep?1140:650):rustle?1850:stone?3600:voice?590-47*f.id:hit?1200:nearby()>=0?330:680,t)
-filter.frequency.exponentialRampToValueAtTime(scuff?350:foot?112:rustle?540:stone?1450:voice?170:74,t+dur)
+filter.frequency.setValueAtTime(playerStep?.cutoff??(scuff?1460:foot?(wetStep?1140:650):rustle?1850:stone?3600:voice?590-47*f.id:hit?1200:nearby()>=0?330:680),t)
+filter.frequency.exponentialRampToValueAtTime(playerStep?.tail??(scuff?350:foot?112:rustle?540:stone?1450:voice?170:74),t+dur)
 gain.gain.setValueAtTime(.001,t)
-gain.gain.exponentialRampToValueAtTime(foot?(f.alert?.195:.107):rustle?(g.quiet?.055:.26):stone?.73:voice?.42:hit?.38:g.quiet?.032:.13,t+(voice?.079:.008))
+gain.gain.exponentialRampToValueAtTime(playerStep?.gain??(foot?(f.alert?.195:.107):rustle?(g.quiet?.055:.26):stone?.73:voice?.42:hit?.38:g.quiet?.032:.13),t+(voice?.079:.008))
 gain.gain.exponentialRampToValueAtTime(.001,t+dur)
 src.connect(filter).connect(gain)
 if(f)spatialOutput(gain,f,t+(stone?.22:dur))
@@ -1469,7 +1482,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.50 · RAIN SHELL<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.51 · FIELD FOOTFALLS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return

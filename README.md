@@ -1,4 +1,4 @@
-# ABSENT 2.50 · Rain Shell
+# ABSENT 2.51 · Field Footfalls
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1343,3 +1343,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.50 · Rain Shell
 
 - Actual near-survivor oilskin clothing now uses a distinct rounded protective shell with flared hem, raised collar and low-profile seams on the original animated rig. Real coat durability, dirt and wetness tint the material and invalidate only the correct cached look. Removing the coat restores the selected underneath garment; far and legacy appearance and all protection rules stay unchanged.
+
+## 2.51 · Field Footfalls
+
+- The actual player step sound now uses the existing procedural audio engine to distinguish covered floor, road, dry natural ground, mud and physical glass debris. The same gradual verge and moisture factors govern the sound envelope, with real quiet/sprint gain. Existing effect buses, mute preferences, AI cues and legacy footsteps remain unchanged.

@@ -1451,3 +1451,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.50 Rain Shell
 - [x] Actual near worn oilskin distinct protective shell, real durability/wetness/grime and cache identity.
+
+### 2.51 Field Footfalls
+- [x] Actual player procedural step audio responds to the current material and stance, original audio/AI separation kept.
