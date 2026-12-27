@@ -834,3 +834,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Fifth resident breakfast consumes real shared resources, enters forecasts and departure consequences.
 - [x] One finite condition-restoration shift uses spare locker scrap, checks parking, transit and nearby patrol danger.
 - [x] Physical berth and survivor, compact controls, actual shift records and saved state.
+
+### 1.18 County Signal
+- [x] Actual relay interface fitting, finite materials/time and physical scene.
+- [x] Powered ten-minute calls restricted to actually known contacts and their existing visit or retreat state.
+- [x] One conditional one-day rendezvous extension; no remote recruitment or resources.
+- [x] Saved timestamped call records and map summary with dedicated contact/records tabs.

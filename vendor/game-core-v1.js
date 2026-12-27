@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1170-1'
+const ABSENT_BUILD_ID='1180-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1392,7 +1392,7 @@ const menuLayout={shell:'menu-shell',groups:[
 ]}
 const baseLayout={shell:'base-shell',tabs:true,groups:[
  {title:'Supplies',kind:'supplies-tab',match:s=>/^(Search pantry|Shared locker|Water station|Kitchen garden|Shared table)/.test(s)},
- {title:'People',kind:'people-tab',match:s=>/^(Give June|Morning runs|Cache collection|Medical support|Mechanic support|Community ·|Community noticeboard|Community objectives)/.test(s)},
+ {title:'People',kind:'people-tab',match:s=>/^(Give June|Morning runs|Cache collection|Medical support|Mechanic support|County radio|Community ·|Community noticeboard|Community objectives)/.test(s)},
  {title:'Upgrades',kind:'upgrades-tab',match:s=>/^(Fit rain filter|Porch light|Workbench|Workshop power|Perimeter|Refuse station|Powered kitchen)/.test(s)},
  {title:'Rest',kind:'rest-tab',match:s=>/^(Sleep|Eat and drink before sleeping|Too dangerous to sleep|Set alarm)/.test(s)},
  {dock:true,match:()=>true}
@@ -1427,7 +1427,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.17 · GARAGE CREW<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.18 · COUNTY SIGNAL<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -3100,11 +3100,11 @@ function observeCountyRoom(){
 }
 function countyRoomRecord(site){
  const r=countyRoomAt(site),known=countyRoomKnown(site)
- if(!r||!known)return g.free?.countyRumors?.[site]?'Reported shelter · Not explored':'Not explored'
+ if(!r||!known)return (g.free?.countyRumors?.[site]?'Reported shelter · Not explored':'Not explored')+countyRadioSummary(site)
  const stocks=g.free.countyInteriors?.[site]||{},searched=[0,1].filter(i=>Object.hasOwn(stocks,i))
  const remaining=searched.reduce((n,i)=>n+lootSnapshot(stocks[i]).total,0)
  const d=countyDoorState(r),door=d.broken?'door splintered':d.closed?'door shut':'door open'
- return (r.roofed?'Intact roof':'Damaged roof')+' · '+door+' · '+searched.length+'/2 searched'+(searched.length?' · '+remaining+' known supplies':'')+(searched.some(n=>kitIds(countyGearPlace(site,n)).length)?' · '+searched.reduce((sum,n)=>sum+kitIds(countyGearPlace(site,n)).length,0)+' equipment finds':'')
+ return (r.roofed?'Intact roof':'Damaged roof')+' · '+door+' · '+searched.length+'/2 searched'+(searched.length?' · '+remaining+' known supplies':'')+(searched.some(n=>kitIds(countyGearPlace(site,n)).length)?' · '+searched.reduce((sum,n)=>sum+kitIds(countyGearPlace(site,n)).length,0)+' equipment finds':'')+countyRadioSummary(site)
 }
 function countyRoomEntrance(site){
  const r=countyRoomAt(site);return r?[r.x,r.front-1.2,'ENTRANCE']:null
@@ -4621,6 +4621,7 @@ function actors(){
  if(g.open)person([-6.34,-8-phase*1.36],0x679479,true,false,Math.cos(t)>0?0:Math.PI)
  }
  if(g.free?.medCot&&dist(g.p,[8,-8])<20){box(10.04,-7.05,.23,.48,1.35,.28,0x777b75,MAT.wornConcrete);box(10.04,-7.05,.52,.45,1.30,.12,0xb0a996,MAT.boards)}
+ if(g.free?.relayRadio?.fitted&&dist(g.p,[8,8])<20){box(8.52,6,1.24,.42,.33,.29,0x555b55,MAT.wornConcrete);box(8.52,5.82,1.38,.31,.018,.085,0x343b37);box(8.66,5.81,1.4,.045,.018,.04,0x99b09a);box(8.66,6.06,1.52,.035,.035,.52,0x59635c)}
  if(g.free?.garageCot&&dist(g.p,[-8,8])<20){box(-5.94,7.05,.23,.48,1.35,.28,0x686e69,MAT.wornConcrete);box(-5.94,7.05,.52,.45,1.30,.12,0x8d9b81,MAT.boards)}
  const mechanic=noelAtHome();if(mechanic)person(mechanic.p,0x8b6755,mechanic.walk,false,mechanic.angle,false,0,null,mechanic.stride)
  const medic=rheaAtHome();if(medic)person(medic.p,0x67898c,medic.walk,false,medic.angle,false,0,null,medic.stride)
@@ -6207,7 +6208,7 @@ function transfer(from,to,key,back){
 function rummage(i){
  const [name,line,initial]=cupboards[i],box=g.free.stock[i]??={...initial}
  const take=Object.keys(box).filter(k=>box[k]).map(k=>['Take '+goods[k].toLowerCase()+' · '+box[k],()=>transfer(box,g,k,()=>rummage(i))])
- show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>',[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,()=>rummage(i)),...fuelSearchRows(i),...storageFindRows(i),...garageFindRows(i),...(i===0||i===2?[['Workbench',()=>workbench(i)]]:[]),...(i===1&&isCountySandbox()?[['Medical support',medicalSupport]]:[]),...(i===2&&isCountySandbox()?[['Mechanic support',mechanicSupport]]:[]),...(lootSnapshot(box).total?[['Take all supplies',nearby()===i&&shelterQuiet()?()=>quickLoot(box,name,()=>nearby()===i&&g.free.stock[i]===box,()=>rummage(i)):null]]:[])],'',lootLayout)
+ show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>',[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,()=>rummage(i)),...fuelSearchRows(i),...storageFindRows(i),...garageFindRows(i),...(i===0||i===2?[['Workbench',()=>workbench(i)]]:[]),...(i===1&&isCountySandbox()?[['Medical support',medicalSupport]]:[]),...(i===2&&isCountySandbox()?[['Mechanic support',mechanicSupport]]:[]),...(i===3&&isCountySandbox()?[['County relay',countyRelayMenu]]:[]),...(lootSnapshot(box).total?[['Take all supplies',nearby()===i&&shelterQuiet()?()=>quickLoot(box,name,()=>nearby()===i&&g.free.stock[i]===box,()=>rummage(i)):null]]:[])],'',lootLayout)
 }
 // Each recipe uses actual carried inputs. The clock advances once per
 // craft and output has one owner. Existing item repairs remain available.
@@ -6399,6 +6400,7 @@ function mechMenu(){
   delete b.kit.items[id];recalcKit();advanceField(gen.startupMinutes);own().until=b.minutes+gen.runMinutes;pulse();g.noise=own().quietReady?2:gen.startupNoise;delete own().quietReady;fieldLog('The portable generator started loudly. Workshop power lasts '+gen.runMinutes+' minutes.');save();mechMenu()
  }:null])
  if(m.installed){
+  if(isCountySandbox())rows.push(['County radio',countyRadioMenu])
   if(isCountySandbox())rows.push(['Cold cabinet · '+(b.coldReserve?kitLoad(coldShelf)+'/8':'Not fitted'),coldStorageMenu])
   const canister=kitIds('pack').find(id=>b.kit.items[id].type==='safetyCanister')
   if(!m.safetyCanister)rows.push(['Fit workshop safety canister',safeHere&&canister?()=>{
@@ -6425,6 +6427,79 @@ function mechMenu(){
   }:null])
  }
  show('gear','<small>Red Pine · Workshop power</small><h2>Portable generator</h2><p>'+(m.installed?left?'Power: '+left+' min remaining':'Power off':'Not fitted')+' · Sealed fuel cans in pack: '+fuel.length+'</p><p>Finite fuel. Starting makes noise. Existing porch, rain filter and manual repair remain independent.</p>',rows)
+}
+// The receiver stores only timestamped calls to contacts already met. It
+// never treats silence as proof of death, reveals unknown people or routes.
+const countyRadioDuration=10
+function countyRadioLogs(b=g.free){
+ const rows=Array.isArray(b.relayRadio?.log)?b.relayRadio.log:[]
+ return rows.filter(q=>q&&countyContactDefs[q.site]&&Number.isFinite(q.at)&&q.at>=0&&['Contact answered','No answer','Rendezvous extended'].includes(q.status)).slice(-16)
+}
+function countyRadioLast(site,b=g.free){return countyRadioLogs(b).filter(q=>q.site===site).at(-1)}
+function countyRadioSummary(site){
+ if(!isCountySandbox())return ''
+ const q=countyRadioLast(site)
+ return q?' · Radio D'+(1+Math.floor(q.at/1440))+' '+clockLabel(q.at)+': '+q.status:''
+}
+function countyRadioContact(site,b=g.free){
+ const rec=b.countyContacts?.[site]
+ if(!countyContactDefs[site]||!rec||!(rec.trust>0))return null
+ return rec
+}
+function countyRadioAlive(site,rec,b=g.free){
+ const dates=countyContactWindow(site),day=1+Math.floor(b.minutes/1440)
+ return !!(dates&&!rec.departed&&!rec.recruited&&!(rec.scaredUntil>b.minutes)&&day>=dates.first&&day<=Math.max(dates.last,rec.waitUntil||0))
+}
+function countyRadioAccess(b=g.free){return isCountySandbox()&&g.free===b&&mechAccess()&&!!b.relayRadio?.fitted&&powerAvailable(countyRadioDuration)}
+function countyRadioAllowed(site,extend=false,b=g.free){
+ const rec=countyRadioContact(site,b)
+ if(!rec||!countyRadioAccess(b)||rec.recruited||rec.departed)return false
+ const today=dayNumber(),last=countyRadioLast(site,b)
+ if(extend)return rec.invited&&Number.isFinite(rec.waitUntil)&&rec.waitUntil>=today&&!rec.radioExtended&&last?.status==='Contact answered'&&1+Math.floor(last.at/1440)===today
+ return !last||1+Math.floor(last.at/1440)!==today
+}
+function countyRadioCall(site,extend=false){
+ const b=g.free,rec=countyRadioContact(site,b)
+ if(!countyRadioAllowed(site,extend,b))return countyRadioMenu()
+ advanceField(countyRadioDuration)
+ const heard=countyRadioAlive(site,rec,b),extended=heard&&extend&&rec.invited&&!rec.radioExtended&&rec.waitUntil>=dayNumber()
+ if(extended){rec.waitUntil++;rec.radioExtended=true}
+ const status=extended?'Rendezvous extended':heard?'Contact answered':'No answer',until=heard?Math.max(countyContactWindow(site).last,rec.waitUntil||0):null
+ b.relayRadio.log=[...countyRadioLogs(b),{site,at:b.minutes,status,until}].slice(-16)
+ fieldLog('County radio · '+countyContactDefs[site].name+' · '+status+(extended?' until day '+until:'')+'.');save();countyRadioMenu()
+}
+function countyRelayMenu(){
+ if(!isCountySandbox())return rummage(3)
+ const b=g.free,ready=()=>g.free===b&&nearby()===3&&shelterQuiet()
+ show('rounds','<small>Four Corners · Relay</small><h2>County relay</h2><p>'+(b.relayRadio?.fitted?'Relay fitted. Use the powered Red Pine workshop radio to call contacts you have actually met.':'The abandoned relay can support a short contact channel for the workshop. Fit the interface at this breaker box.')+'</p><p>This optional fictional communication system creates no supplies and does not mark unknown shelters.</p>',[
+  ['Back',()=>rummage(3)],['Fit contact relay · 2 scrap + 1 fuse · 30 min',ready()&&!b.relayRadio?.fitted&&g.scrap>=2&&g.parts>=1?()=>{
+   if(!ready()||b.relayRadio?.fitted||g.scrap<2||g.parts<1)return countyRelayMenu()
+   g.scrap-=2;g.parts--;advanceField(30);b.relayRadio={fitted:true,log:[]};fieldLog('Fitted the county contact interface at the relay.');save();countyRelayMenu()
+  }:null]])
+}
+const countyRadioLayout={shell:'county-radio-shell',tabs:true,groups:[
+ {title:'Contacts',kind:'medical-role',match:s=>s!=='Call records'&&/^(Call |Request one more day)/.test(s)},
+ {title:'Records',kind:'medical-records',match:s=>s==='Call records'},
+ {dock:true,match:()=>true}
+]}
+function countyRadioRecords(){
+ const rows=countyRadioLogs().slice().reverse().map(q=>'<p><strong>'+safe(countyContactDefs[q.site].name)+'</strong> · Day '+(1+Math.floor(q.at/1440))+' '+clockLabel(q.at)+'<br>'+safe(q.status)+(q.until?' · Stated availability through day '+q.until:'')+'</p>').join('')
+ show('rounds','<small>County radio · Actual calls</small><h2>Call records</h2><p>Only calls made through this channel are recorded. A past answer is not proof of current safety.</p>'+(rows||'<p>No calls yet.</p>'),[['Back',countyRadioMenu]])
+}
+function countyRadioMenu(){
+ if(!isCountySandbox())return diner()
+ const b=g.free,rows=[['Back to diner',diner],['Workshop power',mechMenu]],people=[]
+ for(const site of Object.keys(countyContactDefs).map(Number)){
+  const rec=countyRadioContact(site,b);if(!rec)continue
+  const def=countyContactDefs[site],last=countyRadioLast(site,b),status=rec.recruited?'Joined or left community':rec.departed?'Departed':last?last.status+' · Day '+(1+Math.floor(last.at/1440)):'Not called'
+  people.push('<p><strong>'+safe(def.name)+'</strong> · '+safe(status)+(last?.until?' · Stated through day '+last.until:'')+'</p>')
+  if(!rec.recruited&&!rec.departed){
+   rows.push(['Call '+def.name+' · 10 min',countyRadioAllowed(site)?()=>countyRadioCall(site):null])
+   if(rec.invited&&!rec.radioExtended)rows.push(['Request one more day · '+def.name+' · 10 min',countyRadioAllowed(site,true)?()=>countyRadioCall(site,true):null])
+  }
+ }
+ rows.push(['Call records',countyRadioRecords])
+ show('rounds','<small>Red Pine · Contact channel</small><h2>County radio</h2><div class="base-summary"><div><small>Relay</small><strong>'+(b.relayRadio?.fitted?'Fitted':'Not fitted')+'</strong></div><div><small>Power</small><strong>'+powerLeft(b)+' min</strong></div></div><p>'+(b.relayRadio?.fitted?'Each call uses 10 actual game minutes of the current generator run.':'Fit a contact interface at the actual relay breaker box first.')+'</p>'+(people.join('')||'<p>No known contacts. Meet and earn trust in the county first.</p>')+'<details class="base-context"><summary>What this channel can do</summary><p>Call known people once per day. Only someone within their current visit window and not hiding or departed can answer. An existing recruitment rendezvous can be extended once, by one day, after an actual same-day answer. A silent or stale call is not evidence of safety, stock or death. No remote trades or invitations.</p></details>',rows,'',countyRadioLayout)
 }
 function clothIds(){return kitIds('pack').filter(id=>g.free.kit.items[id].type==='cloth')}
 const benchRecipes=[
@@ -7669,7 +7744,7 @@ function diner(){
  }:null]]:[]),
  [canRest?'Sleep 8 h · +37 hunger / +50 thirst':safeRest?'Eat and drink before sleeping':'Too dangerous to sleep',canRest?()=>takeRest(480):null],['Open pack',fieldPack],
  ['Porch light · '+(b.porch==null?'Unwired':b.porch?porchOn(b)?'On':'Auto':'Off'),()=>porchMenu(b)],
- ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),...(isCountySandbox()?[['Cache collection',countyCourierMenu],['Medical support',medicalSupport],['Mechanic support',mechanicSupport]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],['Shared table · '+rationStatus(b),rationPlan],['Water station · '+(b.filter&&!filterLeft(b)?'Clogged':rawBottles().length+' untreated'),waterStation],['Community · '+(1+Number(!!b.len&&!b.len.arrives)+Number(!!b.dee&&!b.dee.arrives)+Number(!!b.rhea&&!b.rhea.arrives)+Number(!!b.noel&&!b.noel.arrives))+' resident'+((b.len&&!b.len.arrives)||(b.dee&&!b.dee.arrives)||(b.rhea&&!b.rhea.arrives)||(b.noel&&!b.noel.arrives)?'s':'')+(b.len?.arrives?' · Len en route':'')+(b.dee?.arrives?' · Dee en route':'')+(b.noel?.arrives?' · Noel en route':''),communityMenu],['Workbench',()=>workbench(0)],['Workshop power · '+(powerLeft(b)?powerLeft(b)+' min':b.mech?.installed?'Off':'Not fitted'),mechMenu],['Perimeter · '+securityStatus(b),securityMenu],['Community noticeboard',bulletinMenu],['Refuse station · '+hygieneStatus(b),hygieneMenu],['Powered kitchen · '+(b.cookPower?'Fitted':'Not fitted'),poweredKitchen],['Community objectives · '+objectiveStatus(),objectiveBoard]],'',baseLayout)
+ ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),...(isCountySandbox()?[['Cache collection',countyCourierMenu],['Medical support',medicalSupport],['Mechanic support',mechanicSupport],['County radio',countyRadioMenu]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],['Shared table · '+rationStatus(b),rationPlan],['Water station · '+(b.filter&&!filterLeft(b)?'Clogged':rawBottles().length+' untreated'),waterStation],['Community · '+(1+Number(!!b.len&&!b.len.arrives)+Number(!!b.dee&&!b.dee.arrives)+Number(!!b.rhea&&!b.rhea.arrives)+Number(!!b.noel&&!b.noel.arrives))+' resident'+((b.len&&!b.len.arrives)||(b.dee&&!b.dee.arrives)||(b.rhea&&!b.rhea.arrives)||(b.noel&&!b.noel.arrives)?'s':'')+(b.len?.arrives?' · Len en route':'')+(b.dee?.arrives?' · Dee en route':'')+(b.noel?.arrives?' · Noel en route':''),communityMenu],['Workbench',()=>workbench(0)],['Workshop power · '+(powerLeft(b)?powerLeft(b)+' min':b.mech?.installed?'Off':'Not fitted'),mechMenu],['Perimeter · '+securityStatus(b),securityMenu],['Community noticeboard',bulletinMenu],['Refuse station · '+hygieneStatus(b),hygieneMenu],['Powered kitchen · '+(b.cookPower?'Fitted':'Not fitted'),poweredKitchen],['Community objectives · '+objectiveStatus(),objectiveBoard]],'',baseLayout)
 }
 // Low-cost geometry on the existing lid. No additional draw calls or icons.
 function cacheDetails(x,z,a){

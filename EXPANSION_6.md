@@ -154,6 +154,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 114 | A fully fed assigned Noel repairs only the actual ready sedan parked at Four Corners, using one spare locker scrap and checking condition, transit and saved/active infected threat | `src/game-core.js` noelPlan, noelWork | Native condition, fuel conservation, reserve and safety; actual mobile finite repair | Original native implementation, 1.17 |
 | 115 | Actual garage berth and resident visuals, rest/leave controls, mechanic records and persistent physical home state | `src/game-core.js` noelAtHome, mechanicSupport, mechanicNotesMenu | Native actor and save/departure, actual mobile records and offline persistence | Original native implementation, 1.17 |
 
+| 116 | Fit a real contact interface at the existing Four Corners relay, using two actual scrap, one fuse and 30 minutes, with bounded physical detail | `src/game-core.js` countyRelayMenu, actors | Native exact materials and time; actual mobile local breaker box fitting | Original native implementation, 1.18 |
+| 117 | Existing powered workshop can call an actually known trusted contact, costing ten real game minutes, enforcing daily call limit and actual contact window, hiding and departure state | `src/game-core.js` countyRadioAllowed, countyRadioAlive, countyRadioCall | Native actual power and silent expired response; mobile successful call | Original native implementation, 1.18 |
+| 118 | One extra day of an already agreed rendezvous can be requested after a successful same-day answer; no remote invitation or trade and no new supplies | `src/game-core.js` countyRadioCall | Native exact single extension and no resident/resource creation; actual mobile call and request | Original native implementation, 1.18 |
+| 119 | Compact Contacts/Records interface, timestamped map summaries and bounded saved call log with no invented history or proof of route safety | `src/game-core.js` countyRadioSummary, countyRadioLogs, countyRadioMenu | Native map and bounded record persistence; actual mobile navigation and offline reload | Original native implementation, 1.18 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
