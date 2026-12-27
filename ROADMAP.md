@@ -597,3 +597,15 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.77 Inventory Focus
 - Live filtering without input replacement, real carried stacks and item results.
 - Restore navigation category and per-category scroll position while preserving save ownership and existing actions.
+
+### 0.78 Locker Quantities
+- Optional quantity-based locker transfer, exact count and directional confirmation.
+- Existing single transfers, pack load, no item duplication and save behavior retained.
+
+### 0.79 Quick Loot
+- Optional bulk ordinary-supply collection with load preview and actual container identity.
+- Individual pickups, special equipment, search rules and authority remain intact.
+
+### 0.80 Red Pine Hub
+- Actual resident/stock/perimeter summary and mobile-friendly grouped base management actions.
+- Existing crafting, defence, crew, garden and map features remain reachable without new rules.

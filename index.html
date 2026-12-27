@@ -262,6 +262,15 @@ body.readable .panel p,body.readable .panel small{color:#f2eee2}
 #stick:before,#stick:after{background:#d3c0a539}#nub{background:radial-gradient(circle at 38% 27%,#e5cba2,#a78559);border-color:#f0d9b3;box-shadow:0 2px 10px #0006}
 @media(max-height:500px){#ui .bar button{min-height:44px;font-size:13px}#ui .hud{padding:6px 9px}}
 
+
+.base-shell{width:min(650px,100%)!important;max-height:96%;padding:15px!important;border:1px solid #6b8077;border-top:2px solid #c7a576;border-radius:9px;background:linear-gradient(145deg,#162527fa,#0c181cfc)!important}
+.base-shell h2{margin:5px 0 9px}.base-shell p{margin:7px 0 11px;max-width:none;font-size:13px}
+.base-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 11px}
+.base-summary div{padding:8px 5px;border:1px solid #587065;border-radius:5px;background:#203231;text-align:center}
+.base-summary small{font:11px/1.25 Atkinson,Arial,sans-serif;letter-spacing:.01em;color:#b9c9be;text-transform:none}
+.base-summary strong{display:block;color:#edd0a1;font:600 21px/1.2 Atkinson,Arial,sans-serif;margin-top:3px}
+#ui.diner:has(.base-shell){align-items:center;background:#07141766}
+
 </style></head><body><main aria-label="ABSENT game"><canvas id="world" role="img" aria-label="Visual game world"></canvas><canvas id="fx" aria-hidden="true"></canvas><div id="shade" aria-hidden="true"></div><div id="stick" role="group" aria-label="Movement joystick; use W A S D or arrow keys with a keyboard" hidden><div id="nub" aria-hidden="true"></div></div><div id="ui" class="menu"><section class="brand" aria-live="polite"><h1>ABSENT</h1><p>Loading Blackwater County…</p></section></div></main>
 <script src="vendor/game-libs-v8.js" defer></script>
 <script src="vendor/community-ai-v1.js" defer></script>

@@ -1245,6 +1245,12 @@ const menuLayout={shell:'menu-shell',groups:[
  {title:'Play',kind:'play-block',match:s=>s==='New survival'||s==='New story'||s==='Street drills'},
  {title:'Settings & saves',kind:'secondary',match:()=>true}
 ]}
+const baseLayout={shell:'base-shell',groups:[
+ {title:'Home & supplies',kind:'quick-block',match:s=>/^(Step away|Search pantry|Shared locker|Community ·|Sleep|Eat and drink before sleeping|Too dangerous to sleep)/.test(s)},
+ {title:'Daily routines',kind:'near-block',match:s=>/^(Give June|Morning runs|Kitchen garden|Set alarm|Shared table|Water station|Open pack)/.test(s)},
+ {title:'Build & maintain',kind:'near-block',match:s=>/^(Fit rain filter|Porch light|Workbench|Workshop power|Perimeter|Refuse station|Powered kitchen)/.test(s)},
+ {title:'Community records',kind:'secondary',match:()=>true}
+]}
 const packLayout={shell:'pack-shell',groups:[
  {title:'Quick actions',kind:'quick-block',match:s=>/^(Resume|Inventory|Eat|Drink|First aid)/.test(s)},
  {title:'Nearby & equipment',kind:'near-block',match:s=>/^(Ground|Cellar ladder|Safehouse|House|Use |Equip |Quick |Swap |Belt |Call out)/.test(s)},
@@ -1256,7 +1262,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+'">'+html+'<div class="choices'+(layout?' grouped':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.77 · INVENTORY FOCUS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+'">'+html+'<div class="choices'+(layout?' grouped':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.80 · RED PINE HUB<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -4901,6 +4907,26 @@ function firEntry({h,slot,label}){
  const hint=locked?'A kitchen window faces the road.':s[board]?'Boards buy time. Removing them opens the gap and costs the wood.':s[slot]?'Walk through the opening.':inside?'Open Pack → House to settle in.':'Noise carries down the street.'
  show('entry','<small>'+h.name+' · '+state+'</small><h2>'+label+'</h2><p>'+hint+'</p><p>'+(s[slot]?'Gap open':barrierRemaining(s,slot)+'/'+barrierLimit(s,slot)+' hits remaining')+'</p><p>Scrap in pack · '+g.scrap+'</p>',options)
 }
+const lootLayout={shell:'loot-quick-shell',groups:[
+ {title:'',kind:'quick-block',match:s=>s.startsWith('Take all supplies')||s==='Leave'||s==='Back to diner'},
+ {title:'Individual supplies',kind:'near-block',match:s=>s.startsWith('Take ')},
+ {title:'Other actions',kind:'secondary',match:()=>true}
+]}
+function lootSnapshot(stock){
+ const counts=Object.fromEntries(Object.keys(goods).map(k=>[k,Math.max(0,Math.floor(Number(stock?.[k])||0))]))
+ const total=Object.values(counts).reduce((a,b)=>a+b,0),weight=Object.entries(counts).reduce((a,[key,n])=>a+n*(key==='scrap'?2:1),0)
+ return {counts,total,weight}
+}
+function quickLoot(stock,title,at,back,changed=()=>{}){
+ const owner=g,f=lootSnapshot(stock),ready=()=>g===owner&&at()&&shelterQuiet()
+ if(!f.total||!ready())return back()
+ const after=loadUnits()+f.weight
+ show('loot','<small>Scavenged supplies · '+safe(title)+'</small><h2>Take all supplies?</h2><p>'+inventory(f.counts)+'</p><div class="resource-stack"><strong>'+after+'</strong><span>Projected pack load / '+kitCapacity()+(after>kitCapacity()?' · Heavy pack':'')+'</span></div><p>This moves only the available ordinary supply counters. Special equipment stays in the container for separate inspection. The search has already been completed.</p>',[['Back to container',back],['Take all '+f.total+' supplies',()=>{
+  if(!ready()||Object.keys(goods).some(k=>(stock[k]||0)!==f.counts[k]))return back()
+  for(const [k,n] of Object.entries(f.counts))if(n){stock[k]-=n;g[k]=(g[k]||0)+n}
+  changed();fieldLog('Recovered '+f.total+' loose supplies from '+safe(title)+'.');save();back()
+ }]])
+}
 function firSearch({h,i}){
  const s=firState(h),stock=(s.stock??={})[i]??={...firLoot[h.id][i]}
  const actions=Object.keys(stock).filter(k=>stock[k]).map(k=>['Take '+goods[k].toLowerCase()+' · '+stock[k],()=>firTransfer(h,i,stock,g,k,()=>firSearch({h,i}))])
@@ -4910,7 +4936,7 @@ function firSearch({h,i}){
  ...findRows('f'+h.id+i,()=>firSearch({h,i})),
  ['Store supplies',()=>firStorage(h,i,stock)],
  ...([2,4].includes(i)?[['Move '+firFurniture[i][4].toLowerCase(),()=>movePiece(h,i)]]:[]),
- [claimed(h)?'Safehouse':'House',()=>houseMenu(h)]])
+ [claimed(h)?'Safehouse':'House',()=>houseMenu(h)],...(lootSnapshot(stock).total?[['Take all supplies',sameFirSearch(8+h.id*5+i)&&shelterQuiet()?()=>quickLoot(stock,firFurniture[i][4],()=>sameFirSearch(8+h.id*5+i)&&firState(h)?.stock?.[i]===stock,()=>firSearch({h,i}),()=>{if(i===2||i===4){s.revision=(s.revision||0)+1;h.key=null}}):null]]:[])],'',lootLayout)
 }
 // An infected with a recent observation can batter a barrier in reach.
 // No target information is supplied by the house itself.
@@ -5159,7 +5185,7 @@ function transfer(from,to,key,back){
 function rummage(i){
  const [name,line,initial]=cupboards[i],box=g.free.stock[i]??={...initial}
  const take=Object.keys(box).filter(k=>box[k]).map(k=>['Take '+goods[k].toLowerCase()+' · '+box[k],()=>transfer(box,g,k,()=>rummage(i))])
- show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>',[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,()=>rummage(i)),...fuelSearchRows(i),...storageFindRows(i),...garageFindRows(i),...(i===0||i===2?[['Workbench',()=>workbench(i)]]:[])])
+ show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>',[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,()=>rummage(i)),...fuelSearchRows(i),...storageFindRows(i),...garageFindRows(i),...(i===0||i===2?[['Workbench',()=>workbench(i)]]:[]),...(lootSnapshot(box).total?[['Take all supplies',nearby()===i&&shelterQuiet()?()=>quickLoot(box,name,()=>nearby()===i&&g.free.stock[i]===box,()=>rummage(i)):null]]:[])],'',lootLayout)
 }
 // Each recipe uses actual carried inputs. The clock advances once per
 // craft and output has one owner. Existing item repairs remain available.
@@ -5625,6 +5651,25 @@ function freshShelfMenu(){
  }
  show('locker','<small>Red Pine · Shared food</small><h2>Fresh shelf</h2><p>Share two fresh small portions (fruit or garden greens), one bread roll, a cooked fish or a hot pot meal for a resident breakfast. They use fresh food before tins, oldest available meal first. The food keeps its original expiry. One lone fruit or greens portion is not a meal. Water is still needed.</p><p>Fresh meals now · '+freshMeals()+'<br>Still fresh at next 08:00 · '+freshMeals(nextBreakfast())+'</p>',rows)
 }
+function lockerStacks(){
+ const b=g.free,at=()=>g.free===b&&nearby()===0&&shelterQuiet(),rows=[['Back to shared locker',locker]]
+ for(const [key,label] of Object.entries(goods)){
+  if(g[key]>0)rows.push(['Store '+label.toLowerCase()+' · '+g[key]+' in pack',at()?()=>lockerQuantity(key,'store'):null])
+  if(b.store[key]>0)rows.push(['Take '+label.toLowerCase()+' · '+b.store[key]+' in locker',at()?()=>lockerQuantity(key,'take'):null])
+ }
+ show('locker','<small>Red Pine · Shared provisions</small><h2>Move a stack</h2><p>Select a direction and quantity. The original one-unit buttons remain available in the locker. No time passes until you resume the game, and no materials are created.</p><p>Pack · '+inventory(g)+'<br>Locker · '+inventory(b.store)+'</p>',rows)
+}
+function lockerQuantity(key,direction,amount=1){
+ const b=g.free,store=direction==='store'
+ if(!Object.hasOwn(goods,key)||(!store&&direction!=='take'))return lockerStacks()
+ const from=store?g:b.store,to=store?b.store:g,available=Math.max(0,from[key]||0)
+ const n=Math.min(available,Math.max(1,Math.floor(Number.isFinite(amount)?amount:1))),label=goods[key].toLowerCase()
+ const at=()=>g.free===b&&nearby()===0&&shelterQuiet(),change=q=>lockerQuantity(key,direction,q)
+ const verb=store?'Store':'Take',unit=key==='scrap'?2:1,after=loadUnits()+(store?-1:1)*n*unit
+ show('locker','<small>Red Pine · '+(store?'Pack to locker':'Locker to pack')+'</small><h2>'+verb+' '+label+'</h2><div class="resource-stack"><strong>'+n+'</strong><span>of '+available+' available</span></div><p>Pack load after transfer · '+Math.max(0,after)+' / '+kitCapacity()+(after>kitCapacity()?' · Heavy pack':'')+'</p><p>Selection alone changes nothing. The move button transfers exactly the displayed amount.</p>',[
+ ['Back to stack list',lockerStacks],['One less',n>1?()=>change(n-1):null],['One more',n<available?()=>change(n+1):null],['Five more',n<available?()=>change(n+5):null],['Select all '+available,available>0&&n!==available?()=>change(available):null],
+ [verb+' '+n+' '+label,at()&&n>0?()=>{if(!at()||from[key]<n)return lockerQuantity(key,direction,n);from[key]-=n;to[key]=(to[key]||0)+n;fieldLog((store?'Stored':'Took')+' '+n+' '+label+' '+(store?'in':'from')+' the shared locker.');save();lockerStacks()}:null]])
+}
 function locker(){
  const s=g.free.store,buttons=[]
  for(const [k,n] of Object.entries(goods)){
@@ -5633,7 +5678,7 @@ function locker(){
   buttons.push(['Store '+n.toLowerCase()+' · '+(g[k]||0),g[k]?()=>transfer(g,s,k,locker):null])
  }
  const scroll=mode==='locker'?ui.firstElementChild?.scrollTop:0
- show('locker','<small>Red Pine Diner</small><h2>Shared locker</h2><p>'+inventory(s)+'</p><p>Pack · '+inventory(g)+'</p>',[['Back to diner',diner],...buttons,['Fresh shelf · '+freshMealDescription(),freshShelfMenu]])
+ show('locker','<small>Red Pine Diner</small><h2>Shared locker</h2><p>'+inventory(s)+'</p><p>Pack · '+inventory(g)+'</p>',[['Back to diner',diner],...buttons,['Fresh shelf · '+freshMealDescription(),freshShelfMenu],['Move a stack',lockerStacks]],'',{shell:'locker-stack-shell',groups:[{title:'',kind:'quick-block',match:s=>s==='Back to diner'||s==='Move a stack'},{title:'Single items',kind:'near-block',match:s=>/^(Take |Store )/.test(s)},{title:'Fresh food',kind:'secondary',match:()=>true}]})
  if(scroll)ui.firstElementChild.scrollTop=scroll
 }
 // The same saved trip drives the home roster, the county actor and delivery.
@@ -6141,7 +6186,9 @@ function diner(){
  const ready=!b.trip&&b.lastRun!==dayNumber()
  const safeRest=shelterQuiet()
  const canRest=safeRest&&canAffordRest(480)
- show('diner','<small>Day '+dayNumber()+' · '+time()+' / Red Pine</small><h2>The diner</h2><p>'+line+'</p><p>Locker · '+inventory(s)+(b.filter?'<br>Rain filter · '+filterStatus(b)+' · Rain at 18:00.':'')+'</p>',[
+ const people=1+Number(!!b.len&&!b.len.arrives)+Number(!!b.dee&&!b.dee.arrives),perimeter=b.security?.condition
+ const cards='<div class="base-summary"><div><small>Residents</small><strong>'+people+'</strong></div><div><small>Meals</small><strong>'+s.food+'</strong></div><div><small>Water</small><strong>'+s.water+'</strong></div><div><small>Perimeter</small><strong>'+(Number.isFinite(perimeter)?perimeter+'/3':'—')+'</strong></div></div>'
+ show('diner','<small>Day '+dayNumber()+' · '+time()+' / Red Pine</small><h2>The diner</h2>'+cards+'<p>'+line+'</p><p>Locker · '+inventory(s)+(b.filter?'<br>Rain filter · '+filterStatus(b)+' · Rain at 18:00.':'')+'</p>',[
  ['Step away',play],['Search pantry',()=>rummage(0)],['Shared locker',locker],
  ...(ready?[['Give June a meal',g.food?()=>juneRun('food'):null],['Give June water',g.water?()=>juneRun('water'):null]]:[]),
  ...(!b.filter?[['Fit rain filter · 2 scrap + 1 fuse',g.scrap>=2&&g.parts?()=>{
@@ -6149,7 +6196,7 @@ function diner(){
  }:null]]:[]),
  [canRest?'Sleep 8 h · +37 hunger / +50 thirst':safeRest?'Eat and drink before sleeping':'Too dangerous to sleep',canRest?()=>takeRest(480):null],['Open pack',fieldPack],
  ['Porch light · '+(b.porch==null?'Unwired':b.porch?porchOn(b)?'On':'Auto':'Off'),()=>porchMenu(b)],
- ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],['Shared table · '+rationStatus(b),rationPlan],['Water station · '+(b.filter&&!filterLeft(b)?'Clogged':rawBottles().length+' untreated'),waterStation],['Community · '+(1+Number(!!b.len&&!b.len.arrives)+Number(!!b.dee&&!b.dee.arrives))+' resident'+((b.len&&!b.len.arrives)||(b.dee&&!b.dee.arrives)?'s':'')+(b.len?.arrives?' · Len en route':'')+(b.dee?.arrives?' · Dee en route':''),communityMenu],['Workbench',()=>workbench(0)],['Workshop power · '+(powerLeft(b)?powerLeft(b)+' min':b.mech?.installed?'Off':'Not fitted'),mechMenu],['Perimeter · '+securityStatus(b),securityMenu],['Community noticeboard',bulletinMenu],['Refuse station · '+hygieneStatus(b),hygieneMenu],['Powered kitchen · '+(b.cookPower?'Fitted':'Not fitted'),poweredKitchen],['Community objectives · '+objectiveStatus(),objectiveBoard]])
+ ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],['Shared table · '+rationStatus(b),rationPlan],['Water station · '+(b.filter&&!filterLeft(b)?'Clogged':rawBottles().length+' untreated'),waterStation],['Community · '+(1+Number(!!b.len&&!b.len.arrives)+Number(!!b.dee&&!b.dee.arrives))+' resident'+((b.len&&!b.len.arrives)||(b.dee&&!b.dee.arrives)?'s':'')+(b.len?.arrives?' · Len en route':'')+(b.dee?.arrives?' · Dee en route':''),communityMenu],['Workbench',()=>workbench(0)],['Workshop power · '+(powerLeft(b)?powerLeft(b)+' min':b.mech?.installed?'Off':'Not fitted'),mechMenu],['Perimeter · '+securityStatus(b),securityMenu],['Community noticeboard',bulletinMenu],['Refuse station · '+hygieneStatus(b),hygieneMenu],['Powered kitchen · '+(b.cookPower?'Fitted':'Not fitted'),poweredKitchen],['Community objectives · '+objectiveStatus(),objectiveBoard]],'',baseLayout)
 }
 // Low-cost geometry on the existing lid. No additional draw calls or icons.
 function cacheDetails(x,z,a){
