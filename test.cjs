@@ -1960,3 +1960,60 @@ run(`{
  menu()
 }`)
 console.log('Supply Board assignment selection, active trip, reload, medical priority, reserve protection and legacy defaults passed')
+
+run(`{
+ const story=JSON.stringify(read())
+ const press=(prefix)=>{
+  const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(prefix))
+  if(!row||!actions[row[1]])throw Error(prefix+' unavailable in '+mode)
+  actions[row[1]]()
+ }
+ create(true);start(true);g.foes=[]
+ if(g.free.len)throw Error('old default')
+ g.free.rounds=[1,2,3,4,5,6,7,8,0]
+ g.p=districts[8].slice(0,2);g.p=traveler();g.food=5;g.water=5
+ if(!canTalk())throw Error('Len unreachable')
+ trade();press('Help Len home')
+ if(!g.deals[8]||g.food!==4)throw Error('original deal')
+ press('Offer Len a bed')
+ g.foes=[{hp:1,p:g.p.slice()}];press('Invite Len to Red Pine')
+ if(g.free.len)throw Error('recruit in danger')
+ g.foes=[];trade();press('Offer Len a bed');press('Invite Len to Red Pine')
+ if(!g.free.len||g.free.len.arrives!==g.free.minutes+90||visiting(8)||traveler())throw Error('double visitor or travel')
+ save();menu();actions[0]();g.foes=[]
+ const b=g.free,s=b.store
+ if(!b.len?.arrives||!g.deals[8]||visiting(8))throw Error('recruit reload')
+ s.food=5;s.water=5;s.scrap=3
+ b.bed={};b.rations={enabled:true}
+ advanceField(48)
+ if(b.len.day||s.food!==4||s.water!==4||!b.len.arrives)throw Error('ate before arrival')
+ advanceField(42)
+ if(b.len.arrives||b.len.day)throw Error('journey')
+ advanceField(1398)
+ if(b.len.day!==2||s.food!==2||s.water!==2||b.bed.crop!=='cress'||b.len.done!=='Planted cress')throw Error('daily ledger and planting')
+ if(g.food!==4||g.water!==5)throw Error('took personal pack')
+ advanceField(0)
+ if(s.food!==2||s.water!==2)throw Error('duplicate breakfast')
+ b.rations.enabled=false;b.bed={crop:'pea',stage:0}
+ s.food=3;s.water=3
+ advanceField(1440)
+ if(s.food!==2||s.water!==1||b.len.done!=='Watered pea shoots'||!b.bed.due)throw Error('water job')
+ b.bed={crop:'cress',stage:2,portions:2,due:b.minutes+1500}
+ s.food=3;s.water=3;s.scrap=2
+ advanceField(1440)
+ if(s.food!==3||s.water!==2||s.scrap!==1||b.bed.crop||b.len.done!=='Sealed one tin')throw Error('preservation job')
+ b.bed={crop:'pea',stage:0};s.food=0;s.water=2
+ advanceField(1440)
+ if(b.len.food||b.len.done||s.water!==1)throw Error('shortage')
+ g.p=[-8,-7.1];g.foes=[];diner();press('Community')
+ press('Let Len rest')
+ save();menu();actions[0]();g.foes=[]
+ if(g.free.len.work!==false)throw Error('assignment not saved')
+ communityMenu();press('Ask Len to leave');press('Let Len stay')
+ if(!g.free.len)throw Error('cancel release')
+ press('Ask Len to leave');press('Say goodbye')
+ if(g.free.len||!g.deals[8]||!available(trails[8]))throw Error('release lost original deal')
+ if(JSON.stringify(read())!==story)throw Error('story isolation')
+ menu()
+}`)
+console.log('A Second Bed: safe recruitment, visitor isolation, timed arrival, daily resource ledger, tasks, shortage, persistence, voluntary release and original story passed')

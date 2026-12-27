@@ -310,3 +310,8 @@ Validate long campaigns before opening creation tools and cooperative sessions. 
 - [ ] **Mod support** — Version and validate content packs.
 - [ ] **Scenario editor** — Export and replay a custom start.
 - [ ] **Future co-op** — Test two players reconnecting to the same world.
+
+
+## 0.16 · A Second Bed
+
+Len can become a persistent second resident at Red Pine after his original Coldwater deal. One journey, one daily meal and water, one optional garden job, and a voluntary release back to the existing visitor rotation. Time-skips and saving use the same clock, so no doubled visitor, rations or work. Len works offscreen for now. More resident identities, interpersonal decisions, evacuation and physical routines are future work.

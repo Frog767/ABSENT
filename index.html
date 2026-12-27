@@ -879,7 +879,7 @@ function linesFor(t,s){
  }
 }
 let paintAfter=0
-function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.15 · SUPPLY BOARD<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.16 · A SECOND BED<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2176,7 +2176,8 @@ function timePreview(delta,resting=false){
  const b=g.free,end=b.minutes+delta,h=end%1440
  const hunger=Math.min(100,Math.floor(g.hunger+delta*hungerRate+1e-8))
  const thirst=Math.min(100,Math.floor(g.thirst+delta*thirstRate+1e-8))
- const risk=(b.bed?.portions&&b.bed.due<=end?' · Greens expire by then':'')+(b.rations?.enabled&&Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)?' · Shared breakfast due':'')
+ const morning=Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)
+ const risk=(b.len&&morning?' · Resident breakfast due':'')+(b.bed?.portions&&b.bed.due<=end?' · Greens expire by then':'')+(b.rations?.enabled&&Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)?' · Shared breakfast due':'')
  return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,1,resting))+'%'+risk
 }
 function travel(i){
@@ -3162,12 +3163,13 @@ function advanceField(minutes,effort=1,resting=false){
  // The midnight visitor hold still depends on the original step size.
  if(minutes>=1){b.hold=null;delete b.watch}
  while(b.minutes<end){
-  const nextCheck=b.roundsOn||b.rations?.enabled?(Math.floor((b.minutes-480)/1440)+1)*1440+480:Infinity
-  const cut=Math.min(end,nextCheck,b.bed?.due>b.minutes?b.bed.due:Infinity,b.trip?.back>b.minutes?b.trip.back:Infinity,b.nextRain>b.minutes?b.nextRain:Infinity)
+  const nextCheck=b.roundsOn||b.rations?.enabled||b.len?(Math.floor((b.minutes-480)/1440)+1)*1440+480:Infinity
+  const cut=Math.min(end,nextCheck,b.bed?.due>b.minutes?b.bed.due:Infinity,b.trip?.back>b.minutes?b.trip.back:Infinity,b.len?.arrives>b.minutes?b.len.arrives:Infinity,b.nextRain>b.minutes?b.nextRain:Infinity)
   fieldSlice(cut-b.minutes,effort,minutes<1,cut,resting)
   if(cut===nextCheck){
    if(b.bed?.tend&&b.helped&&!b.trip&&b.store.scrap>1&&b.bed.portions>=2)preserveCrop(true)
    shareBreakfast()
+   residentMorning()
    morningRound()
   }
  }
@@ -3184,6 +3186,10 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false){
  }
  b.minutes=end;kitTime(minutes)
  b.fatigue=fatigueAfter(b.fatigue,minutes,effort,resting)
+ if(b.len?.arrives&&b.minutes>=b.len.arrives){
+  delete b.len.arrives
+  fieldLog('Len reached Red Pine and took the spare bed.')
+ }
  const h=b.minutes%1440
  g.night=h<360||h>=1110
  g.thirst=Math.min(100,g.thirst+minutes*thirstRate*effort)
@@ -3650,7 +3656,7 @@ function fieldAction(){
 }
 function fieldPack(){
  const b=g.free,h=firInside(g.p),loc=pileNear(),state=kitStatus()
- show('pack','<small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>'+kitLabel('Back')+'</h2>'+fieldSummary()+'<p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(rawBottles().length?'<br>Untreated water · '+rawBottles().length:'')+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p>',[
+ show('pack','<small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>'+kitLabel('Back')+'</h2>'+fieldSummary()+'<p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(rawBottles().length?'<br>Untreated water · '+rawBottles().length:'')+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.len?'<br>'+residentStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p>',[
  ['Resume',play],['Inventory',()=>gearMenu()],[loc?'Ground · Pick up':'Ground · Drop',groundView],...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>{g.food--;g.hunger=Math.max(0,g.hunger-65);play()}:null],
  ['Drink',g.water&&g.thirst>=1?()=>{g.water--;g.thirst=Math.max(0,g.thirst-65);play()}:null],
  ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],
@@ -3723,6 +3729,8 @@ function trailCache(o){
  else if(c.left){
   line='Your meal is still under the lid.'
   buttons.push(['Reclaim meal',()=>{if(c.left){delete c.left;g.food++;save()}again()}])
+ }else if(i===8&&b.len){
+  line='Len is heading to Red Pine or staying there. Supplies below stay yours.'
  }else if(!visiting(i)){
   line='“Back tomorrow. — '+name+'” You can leave a meal on top. Supplies below stay yours.'
   buttons.push(['Leave meal for '+name,g.food?()=>{
@@ -4080,7 +4088,8 @@ function alarm(h){
  const next=t=>Math.floor((now-t)/1440+1)*1440+t
  add('Daybreak',next(360))
  add('Evening rain',b.nextRain)
- if(b.roundsOn||b.rations?.enabled)add('Morning check',next(480))
+ if(b.roundsOn||b.rations?.enabled||b.len)add('Morning check',next(480))
+ if(b.len?.arrives)add('Len arrives',b.len.arrives)
  if(b.trip)add('June home',b.trip.back)
  if(r?.due&&!r.portions)add(r.stage+1===seeds[r.crop].stages?'Greens ready':'Check soil',r.due)
  if(r?.portions)add('Before spoilage',r.due-30)
@@ -4107,7 +4116,7 @@ function diner(){
  }:null]]:[]),
  [canRest?'Sleep 8 h · +37 hunger / +50 thirst':safeRest?'Eat and drink before sleeping':'Too dangerous to sleep',canRest?()=>takeRest(480):null],['Open pack',fieldPack],
  ['Porch light · '+(b.porch==null?'Unwired':b.porch?porchOn(b)?'On':'Auto':'Off'),()=>porchMenu(b)],
- ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],['Shared table · '+rationStatus(b),rationPlan],['Water station · '+rawBottles().length+' untreated',waterStation]])
+ ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],['Shared table · '+rationStatus(b),rationPlan],['Water station · '+rawBottles().length+' untreated',waterStation],['Community · '+(b.len?'2 residents':'1 resident'),communityMenu]])
 }
 // Low-cost geometry on the existing lid. No additional draw calls or icons.
 function cacheDetails(x,z,a){
@@ -4230,6 +4239,7 @@ function onRounds(i,day=dayNumber()){
 function visiting(i){
  if(i<0||g.drill)return false
  if(!g.free)return true
+ if(i===8&&g.free.len)return false
  const hold=g.free.hold
  return hold?.site===i?hold.present:onRounds(i)
 }
@@ -4309,7 +4319,66 @@ function trade(){
  let offer=!cost||g[cost]>=n
  let detail=i===6?'The signature is June’s. The date is next Thursday.':i===3&&a[0]?'Ruth recognises the dent in Cal’s flask. She empties her first-aid bag into your pack.':label+'.'
  talk(districts[i][2],name,a[i]?detail+(available(trails[i])?'<br>Red bag directions in your journal.':''):line+(offer?'':' You need '+({ledger:'the Signal Hill log',water:'water',kits:'a dressing',food:'food'})[cost]+'.'),[
- ...(!a[i]&&offer?[[label,()=>{if(cost)g[cost]-=n;g[item]=(g[item]||0)+amount;a[i]=true;g.events.push(name+' · '+detail);save();trade()}]]:[]),['Leave',play]])
+ ...(!a[i]&&offer?[[label,()=>{if(cost)g[cost]-=n;g[item]=(g[item]||0)+amount;a[i]=true;g.events.push(name+' · '+detail);save();trade()}]]:[]),...(i===8&&a[i]&&g.free&&!g.free.len&&canTalk()&&shelterQuiet()?[['Offer Len a bed',inviteLen]]:[]),['Leave',play]])
+}
+// Len is one persistent recruit, not a duplicate of a rotating visitor.
+// Travel, ledger and work all use the same survival clock.
+function inviteLen(){
+ const b=g.free
+ if(!b||b.len||!g.deals[8]||here().site!==8||!canTalk()||!shelterQuiet())return play()
+ show('rounds','<small>Coldwater · Len</small><h2>A second bed</h2><p>“If there’s a place to sleep, I can look after the garden.”</p><p>Len will walk to Red Pine in 90 minutes. Every day at 08:00 he takes one meal and one water from the shared locker (after June’s breakfast, before her run). If both are available he can tend the tray. Your pack is untouched. You can ask him to leave from the diner.</p>',[
+  ['Invite Len to Red Pine',()=>{
+   if(b.len||!g.deals[8]||here().site!==8||!canTalk()||!shelterQuiet())return play()
+   b.len={arrives:b.minutes+90,work:true};if(b.watch?.site===8)delete b.watch
+   fieldLog('Len set out for a bed at Red Pine.');save();play()
+  }],['Not now',trade]])
+}
+function residentStatus(b){
+ const l=b.len
+ if(!l)return 'Len has not joined.'
+ if(l.arrives)return 'Len · '+Math.ceil(l.arrives-b.minutes)+' min to Red Pine'
+ if(l.day!==dayNumber())return 'Len · At Red Pine · Breakfast at 08:00'
+ return 'Len · '+(l.food&&l.water?'Fed and hydrated':!l.food&&!l.water?'Short of food and water':!l.food?'Short of food':'Short of water')+(l.done?' · '+l.done:'')
+}
+function residentMorning(){
+ const b=g.free,l=b.len,s=b.store,r=b.bed
+ if(!l||l.arrives||l.day===dayNumber())return
+ l.day=dayNumber();l.food=s.food>0;l.water=s.water>0;delete l.done
+ if(l.food)s.food--;if(l.water)s.water--
+ if(!l.food||!l.water){
+  fieldLog('Len missed part of breakfast and rested instead of working.');return
+ }
+ fieldLog('Len ate a meal and drank clean water from the locker.')
+ if(!l.work||!r)return
+ if(!r.crop){
+  r.crop='cress';r.stage=0;l.done='Planted cress'
+ }else if(!r.due&&s.water>1){
+  s.water--;r.due=b.minutes+seeds[r.crop].interval;l.done='Watered '+seeds[r.crop].name.toLowerCase()
+ }else if(r.portions>=2&&s.scrap>1){
+  s.scrap--;r.portions-=2;s.food++;l.done='Sealed one tin'
+  if(!r.portions)clearBed()
+ }
+ if(l.done)fieldLog('Len · '+l.done+'.')
+}
+function communityMenu(){
+ const b=g.free,l=b.len
+ const rows=[['Back to diner',diner]]
+ const atHome=()=>nearby()===0&&shelterQuiet()
+ if(l){
+  rows.push([l.work?'Let Len rest':'Assign Len to garden',atHome()?()=>{
+   if(!atHome()||b.len!==l)return communityMenu()
+   l.work=!l.work;fieldLog(l.work?'Len agreed to tend the garden.':'You gave Len time off.');save();communityMenu()
+  }:null],['Ask Len to leave',atHome()?()=>{
+   if(!atHome()||b.len!==l)return communityMenu()
+   show('rounds','<small>Red Pine · Community</small><h2>Say goodbye?</h2><p>Len will return to the Coldwater visitor rotation. His original trade and cache remain. No more locker rations will be reserved for him.</p>',[
+    ['Let Len stay',communityMenu],['Say goodbye',()=>{
+     if(!atHome()||b.len!==l)return communityMenu()
+     delete b.len;if(b.hold?.site===8)b.hold=null
+     fieldLog('Len left Red Pine for Coldwater.');save();communityMenu()
+    }]])
+  }:null])
+ }
+ show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2><p>'+runStatus(b)+'<br>'+rationStatus(b)+'</p><p>'+residentStatus(b)+(l?'<br>Assignment · '+(l.work?'Garden':'Rest')+'<br>One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using a spare bottle, or seal two ripe portions using spare scrap. One job per day; retains the last water and scrap.':'<br>Help Len at Coldwater, then offer him a spare bed.')+'</p><p>Locker · '+inventory(b.store)+'</p>',rows)
 }
 function disperse(x,z){
  let f=g.foes.find(o=>o.hp)

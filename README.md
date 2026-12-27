@@ -1,4 +1,4 @@
-# ABSENT 0.15 · Supply Board
+# ABSENT 0.16 · A Second Bed
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -26,6 +26,10 @@ Start at Red Pine Diner. You can stay with June or go straight out into the coun
 - Look for scrap and a fuse at the garage. Carry two scrap and one fuse to the diner to fit the filter. At 18:00 each day it adds two bottles to the locker.
 - One second of active play advances a minute. Eight hours of sleep costs about 37 hunger and 50 thirst. Eat and drink from **Pack** first. You need some distance from the infected before you can sleep. They repopulate during the time skip.
 - Robin can inherit the pack once. You can continue for as many days as you survive. Needs currently slow stamina recovery and prevent sleep at high levels. Hunger alone cannot end a run.
+
+## A Second Bed
+
+Help Len at Coldwater, then offer him a bed when the coast is clear. He walks to Red Pine in 90 game minutes and leaves the rotating visitor schedule while recruited. The original deal and trail cache stay intact. At the diner open **Community** to check his arrival, breakfast and garden assignment or ask him to leave. He takes one meal and one bottle daily at 08:00, after June's breakfast and before her morning run, never from your pack. If fed and assigned to the garden, he plants cress in an empty tray, waters a dry crop with spare locker water, or seals two ripe portions with spare scrap. He does one job a day and keeps the last water and scrap for other needs. If short on food or water, he rests. Recruitment, travel, assignment and ration history survive a reload. Len currently works offscreen.
 
 ## Supply Board
 
