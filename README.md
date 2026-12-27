@@ -1,4 +1,4 @@
-# ABSENT 1.99 · Breakfast Basket
+# ABSENT 2.00 · County Silhouettes
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1107,3 +1107,8 @@ The existing three specialist residents now have independent selectable work pri
 - Plan a real donation for the next recorded shared breakfast, using only actual packed food still edible at 08:00, including enough fresh fruit to complete an existing half meal. Equipped belt food is protected.
 - The plan adds only missing sealed meals and water above existing carried minimum goals, with exact before/after shortages and pack quantities. No automatic spending or simulated future rain.
 - Confirm at the actual diner to move only the quoted fresh items and stacked supplies into their real owners. A stale quote or remote location cannot transfer anything. The actual breakfast remains the original simulation.
+
+## 2.00 · County Silhouettes
+- Original district outbuildings that were plain dark blocks now have site-dependent timber, plaster or metal materials and pitched, mono-slope or hipped roofs. Actual enterable rooms and legacy geometry remain intact.
+- Formerly featureless solid frontage has shallow closed shutters, boarded openings, foundation relief and corner trim. This does not introduce false enterable buildings or change the actual collision footprint.
+- Industrial and residential-looking sites receive restrained original roof vents, chimney detail, fascia and weathered side seams, creating recognizable silhouettes without extra loot or new colliders.

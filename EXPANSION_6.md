@@ -521,6 +521,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 370 | Actual shortage-only donation quotes sealed meals and clean bottles above existing pack goals, before/after shortage and pack quantities, no free resources | `src/game-core.js` breakfastBasketQuote, breakfastBasketMenu | Native exact resource goals and mobile quote | Original native implementation, 1.99 |
 | 371 | Actual confirmed local basket transaction transfers quoted fresh and stacked supplies to existing separate owners, rejects stale/remote quote, breakfast still consumes actual stock | `src/game-core.js` breakfastBasketMenu | Native exact future real breakfast and mobile offline ownership | Original native implementation, 1.99 |
 
+| 372 | Original decorative county outbuildings replaced actual flat block shapes with district material variants and real gable, hip or mono-slope silhouette geometry | `src/game-core.js` countyOutbuildingProfile, drawCountyOutbuilding, buildCell | Native bounded geometry and actual mobile WebGL scenes | Original native implementation, 2.00 |
+| 373 | Original actual solid outbuilding fascia has color/material foundation relief, corner trim and clearly boarded or shuttered frontage without changing actual access | `src/game-core.js` drawCountyOutbuilding | Native no collision/loot change, mobile visual check | Original native implementation, 2.00 |
+| 374 | Original purpose-specific roof vents/chimneys, ridges and exterior seams replace empty roof silhouettes, real regional collision and legacy mode remain intact | `src/game-core.js` drawCountyOutbuilding, buildCell | Native actual district variation and actual mobile screenshots | Original native implementation, 2.00 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

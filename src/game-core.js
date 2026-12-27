@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1990-1'
+const ABSENT_BUILD_ID='2000-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1630,7 +1630,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.99 · BREAKFAST BASKET<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.00 · COUNTY SILHOUETTES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -4748,6 +4748,66 @@ function drawCountyJunction(i,j,t,slab){
   else slab(o.across,o.along,o.y,o.w,o.l,o.k)
  }
 }
+// Replace only the already-solid decorative regional outbuilding geometry.
+// Footprints, hard collision, real enterable rooms and loot remain unchanged.
+function countyOutbuildingProfile(site,index){
+ const industrial=[2,3,5].includes(site),residential=[4,6,7].includes(site),coastal=site===8
+ const wall=industrial?0x655d53:residential?0x77705f:coastal?0x597175:0x70604a
+ const roof=industrial?0x606b66:residential?0x5e6253:coastal?0x687e80:0x796d56
+ return {form:industrial&&index%2?'mono':residential&&index%2?'hip':'gable',wall,roof,metal:industrial||coastal,material:industrial||coastal?MAT.corrugated:residential?MAT.plaster:MAT.boards}
+}
+function drawCountyOutbuilding(x,z,w,d,h,site,index,short=false){
+ const f=countyOutbuildingProfile(site,index),P=(a,b,y)=>[x+a,z+b,y],B=(a,b,y,ww,dd,hh,k,m=0)=>box(x+a,z+b,y,ww,dd,hh,k,m)
+ const Q=(a,b,c,e,k,m)=>quad(P(...a),P(...b),P(...c),P(...e),k,.92,m),T=(a,b,c,k,m)=>tri(P(...a),P(...b),P(...c),k,.88,m)
+ const a=w/2,b=d/2,ra=a+.21,rb=b+.24,ridge=h+(short?.55:.82+(index%2)*.26),roofMaterial=f.metal?MAT.corrugated:MAT.roof
+ B(0,0,0,w,d,h,f.wall,f.material)
+ // Recessed masonry foot and corner trim produce depth without walk blockers.
+ const base=f.metal?0x565a52:0x6e6856,trim=f.metal?0x7e8880:0x9b9078
+ for(const side of [-1,1]){
+  B(side*a,0,.02,.08,d,.30,base,MAT.wornConcrete)
+  B(0,side*b,.02,w,.08,.30,base,MAT.wornConcrete)
+  for(const end of [-1,1])B(side*(a-.035),end*(b-.035),.25,.13,.13,h-.26,trim,f.material)
+ }
+ if(f.form==='mono'){
+  Q([-ra,-rb,h],[ra,-rb,ridge],[ra,rb,ridge],[-ra,rb,h],f.roof,roofMaterial)
+  T([-a,-b,h],[a,-b,h],[a,-b,ridge],f.wall,f.material)
+  T([-a,b,h],[a,b,h],[a,b,ridge],f.wall,f.material)
+  Q([a,-b,h],[a,b,h],[a,b,ridge],[a,-b,ridge],f.wall,f.material)
+  for(let n=0;n<5;n++){const zz=-rb+n*rb/2;beam(P(-ra,zz,h+.025),P(ra,zz,ridge+.025),.021,trim)}
+  B(-ra,0,h-.03,.10,rb*2,.09,base,MAT.paintedRust)
+ }else if(f.form==='hip'){
+  const r=rb*.48
+  Q([-ra,-rb,h],[-ra,rb,h],[0,r,ridge],[0,-r,ridge],f.roof,roofMaterial)
+  Q([ra,-rb,h],[ra,rb,h],[0,r,ridge],[0,-r,ridge],f.roof,roofMaterial)
+  T([-ra,-rb,h],[ra,-rb,h],[0,-r,ridge],f.roof,roofMaterial);T([-ra,rb,h],[ra,rb,h],[0,r,ridge],f.roof,roofMaterial)
+  B(0,0,ridge-.035,.15,2*r+.08,.09,trim,MAT.paintedRust)
+  for(const side of [-1,1])B(side*ra,0,h-.045,.10,rb*2,.11,base,MAT.paintedRust)
+ }else{
+  for(const side of [-1,1]){
+   Q([side*ra,-rb,h],[side*ra,rb,h],[0,rb,ridge],[0,-rb,ridge],f.roof,roofMaterial)
+   T([-a,side*b,h],[a,side*b,h],[0,side*b,ridge],f.wall,f.material)
+   beam(P(side*ra,-rb,h),P(0,-rb,ridge),.045,trim)
+   B(side*ra,0,h-.04,.12,rb*2,.11,base,MAT.paintedRust)
+  }
+  B(0,0,ridge-.04,.14,rb*2+.08,.10,trim,MAT.paintedRust)
+ }
+ // Existing solid frontage becomes unmistakably boarded or shuttered. These
+ // are fixed wall details with no interactable doorway or false open window.
+ const front=-b-.035,doorColor=f.metal?0x5f6964:0x6d5946
+ B(0,front,.34,Math.min(1.85,w*.38),.09,Math.min(1.75,h-.50),doorColor,f.metal?MAT.corrugated:MAT.wornWood)
+ for(const side of [-1,1]){
+  const xx=side*a*.67
+  B(xx,front,1.04,w*.20,.07,.85,0x3f4844,MAT.wornWood)
+  B(xx,front-.055,1.10,w*.19,.035,.72,0x80705b,MAT.peelingWood)
+  if(f.metal)for(let row=0;row<4;row++)B(xx,front-.080,1.18+row*.17,w*.18,.035,.055,trim,MAT.corrugated)
+  else for(const yy of [1.24,1.62])B(xx,front-.08,yy,w*.20,.045,.11,0x6c5d47,MAT.wornWood)
+ }
+ for(const yy of [.67,1.46])B(0,front-.08,yy,Math.min(1.95,w*.40),.045,.12,trim,MAT.wornWood)
+ // Visible shallow side seams and roof vents vary with purpose.
+ for(const side of [-1,1])for(let n=1;n<4;n++)B(side*(a+.025),-b+n*d/4,.45,.035,.075,h-.55,base,f.material)
+ if(!short&&f.metal){const yy=f.form==='mono'?h+.35:ridge-.12;B(a*.38,b*.35,yy,.44,.38,.48,0x697773,MAT.paintedRust);B(a*.38,b*.35,yy+.48,.54,.48,.07,trim,MAT.corrugated)}
+ if(!short&&[4,6,7].includes(site)&&f.form!=='mono'){B(-a*.43,b*.26,h+.45,.33,.37,.66,0x8b6d57,MAT.brokenBrick);B(-a*.43,b*.26,h+1.11,.44,.48,.08,0x56594e)}
+}
 function buildCell(i,j){
  if(g?.free?.cellarSession?.annex&&i===-37&&j===38)return annexCell(i,j)
  if(g?.free?.cellarSession&&i===-38&&j===38)return cellarCell(i,j)
@@ -4857,9 +4917,11 @@ function buildCell(i,j){
  for(let h=1;h<=14;h+=2)box(x,z+4,h,2-h*.11,2-h*.11,.12,0x89847a)
  box(x,z+4,14,.33,.33,.52,0xff5726);hard(x,z+4,2,2)
  }else{
- box(x,z+5,0,6,4,3.2,0x503c2f);hard(x,z+5,6,4)
+ if(isCountySandbox()&&site>0)drawCountyOutbuilding(x,z+5,6,4,3.2,site,0,true)
+ else{box(x,z+5,0,6,4,3.2,0x503c2f)
  for(let n=-3;n<=3;n++)box(x+n*.93,z+2.93,.2,.78,.1,2.8,0x62493a)
- box(x,z+5,3.2,6.8,4.7,.23,0x24272b);box(x,z+2.81,1.22,1.34,.1,.81,0xd49153)
+ box(x,z+5,3.2,6.8,4.7,.23,0x24272b);box(x,z+2.81,1.22,1.34,.1,.81,0xd49153)}
+ hard(x,z+5,6,4)
  }
  if(site>0){
  for(let n=-2;n<=2;n++){let a=x+n*3;box(a,z-3,0,.16,.16,3.9,0x574635);box(a,z-3,3.7,.37,.37,.4,0xffc16b)}
@@ -4867,6 +4929,7 @@ function buildCell(i,j){
  if(n===0&&room){drawCountyRoom(room,hard);drawCountyFoundationGrowth(room);continue}
  if(site===1&&n===0)importedProp('smallBarn',a,Z+13,0,9,0)
  else if(site===5&&n===0)importedProp('warehouse',a,Z+13,0,9,0,MAT.corrugated)
+ else if(isCountySandbox())drawCountyOutbuilding(a,Z+13,5,9,2.7+n*.7,site,n)
  else{box(a,Z+13,0,5,9,2.7+n*.7,0x504740);box(a,Z+13,2.7+n*.7,5.5,9.5,.2,0x2a3031);box(a,Z+8.45,1,3,.1,.8,0x956541)}
  hard(a,Z+13,5,9)
 }

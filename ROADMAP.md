@@ -1254,3 +1254,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual eligible fresh breakfast donation planner, complete shared half meal, protect equipped food.
 - [x] Actual sealed meal and water shortage quote above existing pack goals.
 - [x] Actual confirmed physical local transfer, reject stale/remote plan, preserve normal breakfast.
+
+### 2.00 County Silhouettes
+- [x] Original region-specific solid outbuilding roof silhouettes and varied materials.
+- [x] Original clearly boarded frontage, shallow foundation and corner relief, existing collision.
+- [x] Original purpose-specific vents, chimney, fascia and exterior seams, legacy preserved.
