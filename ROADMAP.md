@@ -828,3 +828,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Original finite fish recipe with sufficient heat, freshness and cooking skill.
 - [x] Existing hot-pot recipe shares the same native cooking function.
 - [x] Separate saved address, physical stove and compact menu access.
+
+### 1.17 Garage Crew
+- [x] Existing temporary survivor Noel can accept a two-step invitation after actual trust and finite berth fitting, with delayed arrival.
+- [x] Fifth resident breakfast consumes real shared resources, enters forecasts and departure consequences.
+- [x] One finite condition-restoration shift uses spare locker scrap, checks parking, transit and nearby patrol danger.
+- [x] Physical berth and survivor, compact controls, actual shift records and saved state.

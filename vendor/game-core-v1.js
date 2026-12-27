@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1160-1'
+const ABSENT_BUILD_ID='1170-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1392,7 +1392,7 @@ const menuLayout={shell:'menu-shell',groups:[
 ]}
 const baseLayout={shell:'base-shell',tabs:true,groups:[
  {title:'Supplies',kind:'supplies-tab',match:s=>/^(Search pantry|Shared locker|Water station|Kitchen garden|Shared table)/.test(s)},
- {title:'People',kind:'people-tab',match:s=>/^(Give June|Morning runs|Cache collection|Medical support|Community ·|Community noticeboard|Community objectives)/.test(s)},
+ {title:'People',kind:'people-tab',match:s=>/^(Give June|Morning runs|Cache collection|Medical support|Mechanic support|Community ·|Community noticeboard|Community objectives)/.test(s)},
  {title:'Upgrades',kind:'upgrades-tab',match:s=>/^(Fit rain filter|Porch light|Workbench|Workshop power|Perimeter|Refuse station|Powered kitchen)/.test(s)},
  {title:'Rest',kind:'rest-tab',match:s=>/^(Sleep|Eat and drink before sleeping|Too dangerous to sleep|Set alarm)/.test(s)},
  {dock:true,match:()=>true}
@@ -1416,7 +1416,7 @@ const storageLayout={shell:'storage-shell',tabs:true,groups:[
  {dock:true,match:()=>true}
 ]}
 const residentLayout={shell:'resident-shell',tabs:true,groups:[
- {title:'Roster',kind:'roster-tab',match:s=>s===mapText('contacts')||s==='Medical support'||s.startsWith('Spare cot')||s==='Ask Len to leave'},
+ {title:'Roster',kind:'roster-tab',match:s=>s===mapText('contacts')||(s==='Medical support'||s==='Mechanic support')||s.startsWith('Spare cot')||s==='Ask Len to leave'},
  {title:'Duties',kind:'duties-tab',match:s=>/^(Assign Len|Let Len rest|End maintenance|Enable rest rota|Disable rest rota|Discuss assignments|Enable self-directed|Disable self-directed|Optional work reserves)/.test(s)},
  {title:'Records',kind:'records-tab',match:s=>s!=='Back to diner'},
  {dock:true,match:()=>true}
@@ -1427,7 +1427,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.16 · HOME COOKERY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.17 · GARAGE CREW<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -3232,6 +3232,15 @@ function countyContactTalk(){
   else rows.push(['Invite Rhea to clinic',g.free.medCot?()=>{if(!current()||!g.free.medCot||g.free.rhea||rec.recruited)return play()
    g.free.rhea={arrives:g.free.minutes+90,work:true};rec.recruited=true;rec.departed=true;fieldLog('Rhea set out for the Blackwater clinic.');save();play()}:null])
  }
+ if(site===8&&rec.trust>=2&&!g.free.noel&&!rec.recruited){
+  if(!rec.invited)rows.push(['Discuss joining Red Pine',()=>{
+   if(!current()||rec.trust<2||rec.invited)return play()
+   show('rounds','<small>Coldwater · Noel</small><h2>Garage crew</h2><p>“Give me a dry cot in the garage and I can look after the sedan.” Fit a garage berth, then return within three days. Noel needs a real meal and bottle each morning.</p>',[
+    ['Agree to meet again',()=>{if(!current()||rec.invited)return play();rec.invited=true;rec.waitUntil=dayNumber()+3;fieldLog('Noel agreed to wait at Coldwater for a fitted garage berth.');save();countyContactTalk()}],['Not now',countyContactTalk]])
+  }])
+  else rows.push(['Invite Noel to garage',g.free.garageCot?()=>{if(!current()||!g.free.garageCot||g.free.noel||rec.recruited)return play()
+   g.free.noel={arrives:g.free.minutes+120,work:true};rec.recruited=true;rec.departed=true;fieldLog('Noel set out for the Blackwater garage.');save();play()}:null])
+ }
  const detail=rec.rumor?'<br><br>“Try '+countyRooms[def.lead].name+'. I cannot promise what is left there.”':''
  show('story','<small>'+a.r.name+' · Passing survivor</small><h2>'+def.name+'</h2><p>'+def.line+detail+'</p><p>Travel pack · '+inventory(rec.pack)+'<br>Trust · '+rec.trust+' · here through day '+Math.max(countyContactWindow(site).last,rec.waitUntil||0)+'</p>',rows)
 }
@@ -3858,7 +3867,7 @@ function timePreview(delta,resting=false,exposedRoute=false,effort=1,roadShelter
  const hunger=Math.min(100,Math.floor(g.hunger+delta*hungerRate*effort+1e-8))
  const thirst=Math.min(100,Math.floor(g.thirst+delta*thirstRate*effort+1e-8))
  const morning=Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)
- const risk=(b.dee&&morning?(b.dee.missed>=3?' · Dee may leave if breakfast is short':' · Dee breakfast due'):'')+(b.len&&morning?(b.len.missed>=3?' · Len may leave if breakfast is short':' · Resident breakfast due'):'')+(b.rhea&&morning&&(!b.rhea.arrives||b.rhea.arrives<=end)?' · Rhea breakfast due':'')+(b.bed?.portions&&b.bed.due<=end?' · Greens expire by then':'')+(b.rations?.enabled&&Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)?' · Shared breakfast due':'')
+ const risk=(b.dee&&morning?(b.dee.missed>=3?' · Dee may leave if breakfast is short':' · Dee breakfast due'):'')+(b.len&&morning?(b.len.missed>=3?' · Len may leave if breakfast is short':' · Resident breakfast due'):'')+(b.rhea&&morning&&(!b.rhea.arrives||b.rhea.arrives<=end)?' · Rhea breakfast due':'')+(b.noel&&morning&&(!b.noel.arrives||b.noel.arrives<=end)?(b.noel.missed>=3?' · Noel may leave if breakfast is short':' · Noel breakfast due'):'')+(b.bed?.portions&&b.bed.due<=end?' · Greens expire by then':'')+(b.rations?.enabled&&Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)?' · Shared breakfast due':'')
  const watchDue=b.security&&Math.floor((b.minutes-1320)/1440)<Math.floor((end-1320)/1440)
  const sheltered=roadSheltered||!exposedRoute&&weatherSheltered(),oilskin=!!worn('Torso')?.left,cap=worn('Head')?.type==='hat',wetness=wetnessAfter(b.wetness,b.minutes,end,sheltered,oilskin)
  const comfort=exposedComfort(end,wetness,cap,oilskin),strain=isCountySandbox()?previewNeedStrain(b,delta,effort,resting):null,blood=isCountySandbox()?bloodPressureAfter(b.bloodLoss,openBleeding(b),delta,effort,resting):0,limits=needLimits(hunger,thirst,strain,blood)
@@ -4612,6 +4621,8 @@ function actors(){
  if(g.open)person([-6.34,-8-phase*1.36],0x679479,true,false,Math.cos(t)>0?0:Math.PI)
  }
  if(g.free?.medCot&&dist(g.p,[8,-8])<20){box(10.04,-7.05,.23,.48,1.35,.28,0x777b75,MAT.wornConcrete);box(10.04,-7.05,.52,.45,1.30,.12,0xb0a996,MAT.boards)}
+ if(g.free?.garageCot&&dist(g.p,[-8,8])<20){box(-5.94,7.05,.23,.48,1.35,.28,0x686e69,MAT.wornConcrete);box(-5.94,7.05,.52,.45,1.30,.12,0x8d9b81,MAT.boards)}
+ const mechanic=noelAtHome();if(mechanic)person(mechanic.p,0x8b6755,mechanic.walk,false,mechanic.angle,false,0,null,mechanic.stride)
  const medic=rheaAtHome();if(medic)person(medic.p,0x67898c,medic.walk,false,medic.angle,false,0,null,medic.stride)
  const dee=deeAtHome()
  if(dee)person(dee.p,0x667b89,dee.walk,false,dee.angle,false,0,null,dee.stride,dee.animation)
@@ -5211,9 +5222,9 @@ function advanceField(minutes,effort=1,resting=false,exposedRoute=false){
  // The midnight visitor hold still depends on the original step size.
  if(minutes>=1){b.hold=null;delete b.watch}
  while(b.minutes<end){
-  const nextCheck=b.roundsOn||b.rations?.enabled||b.len||b.dee||b.rhea?(Math.floor((b.minutes-480)/1440)+1)*1440+480:Infinity
+  const nextCheck=b.roundsOn||b.rations?.enabled||b.len||b.dee||b.rhea||b.noel?(Math.floor((b.minutes-480)/1440)+1)*1440+480:Infinity
   const nextNight=b.security?(Math.floor((b.minutes-1320)/1440)+1)*1440+1320:Infinity
-  const cuts=[end,nextCheck,nextNight,b.bed?.due>b.minutes?b.bed.due:Infinity,b.trip?.back>b.minutes?b.trip.back:Infinity,b.trip?.kind==='county-cache'&&!b.trip.picked&&b.trip.pickup>b.minutes?b.trip.pickup:Infinity,b.len?.arrives>b.minutes?b.len.arrives:Infinity,b.dee?.arrives>b.minutes?b.dee.arrives:Infinity,b.rhea?.arrives>b.minutes?b.rhea.arrives:Infinity,b.groundsTask?.finish>b.minutes?b.groundsTask.finish:Infinity,b.nextRain>b.minutes?b.nextRain:Infinity]
+  const cuts=[end,nextCheck,nextNight,b.bed?.due>b.minutes?b.bed.due:Infinity,b.trip?.back>b.minutes?b.trip.back:Infinity,b.trip?.kind==='county-cache'&&!b.trip.picked&&b.trip.pickup>b.minutes?b.trip.pickup:Infinity,b.len?.arrives>b.minutes?b.len.arrives:Infinity,b.dee?.arrives>b.minutes?b.dee.arrives:Infinity,b.rhea?.arrives>b.minutes?b.rhea.arrives:Infinity,b.noel?.arrives>b.minutes?b.noel.arrives:Infinity,b.groundsTask?.finish>b.minutes?b.groundsTask.finish:Infinity,b.nextRain>b.minutes?b.nextRain:Infinity]
   const cut=minutes>=1?ABSENTLib.fieldCut(cuts):Math.min(...cuts)
   fieldSlice(cut-b.minutes,effort,minutes<1,cut,resting,exposedRoute)
   if(cut===nextCheck){
@@ -5222,6 +5233,7 @@ function advanceField(minutes,effort=1,resting=false,exposedRoute=false){
    residentMorning()
    deeWork()
    rheaWork()
+   noelWork()
    if(b.gardenTable&&b.bed?.tend&&b.helped&&!b.trip&&spareWorkStock(b,'scrap')&&b.bed.portions>=2)preserveCrop(true)
    morningRound()
    recordResourceHistory()
@@ -5250,6 +5262,7 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
  }
  if(b.dee?.arrives&&b.minutes>=b.dee.arrives){delete b.dee.arrives;fieldLog('Dee reached Red Pine and took the fitted cot.')}
  if(b.rhea?.arrives&&b.minutes>=b.rhea.arrives){delete b.rhea.arrives;fieldLog('Rhea reached the old clinic.')}
+ if(b.noel?.arrives&&b.minutes>=b.noel.arrives){delete b.noel.arrives;fieldLog('Noel reached the Blackwater garage.')}
  const h=b.minutes%1440
  g.night=h<360||h>=1110
  if(isCountySandbox()&&minutes>0){b.needStrain=previewNeedStrain(b,minutes,effort,resting);if(openBleeding(b)||b.bloodLoss>0)b.bloodLoss=bloodPressureAfter(b.bloodLoss,openBleeding(b),minutes,effort,resting)}
@@ -6194,7 +6207,7 @@ function transfer(from,to,key,back){
 function rummage(i){
  const [name,line,initial]=cupboards[i],box=g.free.stock[i]??={...initial}
  const take=Object.keys(box).filter(k=>box[k]).map(k=>['Take '+goods[k].toLowerCase()+' · '+box[k],()=>transfer(box,g,k,()=>rummage(i))])
- show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>',[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,()=>rummage(i)),...fuelSearchRows(i),...storageFindRows(i),...garageFindRows(i),...(i===0||i===2?[['Workbench',()=>workbench(i)]]:[]),...(i===1&&isCountySandbox()?[['Medical support',medicalSupport]]:[]),...(lootSnapshot(box).total?[['Take all supplies',nearby()===i&&shelterQuiet()?()=>quickLoot(box,name,()=>nearby()===i&&g.free.stock[i]===box,()=>rummage(i)):null]]:[])],'',lootLayout)
+ show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>',[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,()=>rummage(i)),...fuelSearchRows(i),...storageFindRows(i),...garageFindRows(i),...(i===0||i===2?[['Workbench',()=>workbench(i)]]:[]),...(i===1&&isCountySandbox()?[['Medical support',medicalSupport]]:[]),...(i===2&&isCountySandbox()?[['Mechanic support',mechanicSupport]]:[]),...(lootSnapshot(box).total?[['Take all supplies',nearby()===i&&shelterQuiet()?()=>quickLoot(box,name,()=>nearby()===i&&g.free.stock[i]===box,()=>rummage(i)):null]]:[])],'',lootLayout)
 }
 // Each recipe uses actual carried inputs. The clock advances once per
 // craft and output has one owner. Existing item repairs remain available.
@@ -6788,6 +6801,7 @@ function tableOrder(b,at){
   const d=b[key];if(d&&(!d.arrives||d.arrives<=at))rows.push({name,missed:d.missed||0})
  }
  if(b.rhea&&(!b.rhea.arrives||b.rhea.arrives<=at))rows.push({name:'Rhea',missed:b.rhea.missed||0})
+ if(b.noel&&(!b.noel.arrives||b.noel.arrives<=at))rows.push({name:'Noel',missed:b.noel.missed||0})
  return rows
 }
 // Conditional inventory snapshot; don't claim tomorrow's weather, runs or
@@ -6806,7 +6820,7 @@ function tableForecastMenu(){
   rows.push([label+(chosen?' · Selected':''),!chosen&&at()?()=>{if(!at()||!b.len||!b.dee)return tableForecastMenu();b.tablePriority=id;fieldLog('Shared table priority · '+label+'.');save();tableForecastMenu()}:null])
  }
  const results=f.rows.map(q=>'<p><strong>'+q.name+'</strong> · '+(q.food?'Meal':'No meal')+' / '+(q.water?'Bottle':'No bottle')+(q.name!=='June'&&q.missed>=3&&(!q.food||!q.water)?' · May leave if shortage occurs':'')+'</p>').join('')
- show('rounds','<small>Red Pine · Day '+(1+Math.floor(f.at/1440))+' at '+clockLabel(f.at)+'</small><h2>Breakfast forecast</h2><p>'+f.need+' expected breakfast'+(f.need===1?'':'s')+' · '+f.fresh+' fresh meal'+(f.fresh===1?'':'s')+' still edible at 08:00'+(b.gardenTable?' ('+f.shelf+' shelf, '+f.garden+' ripe tray)':'')+' · '+f.tins+' tins · '+f.water+' bottles now in the locker.</p><p>'+(f.shortFood||f.shortWater?'Projected shortage · '+f.shortFood+' meal'+(f.shortFood===1?'':'s')+' / '+f.shortWater+' bottle'+(f.shortWater===1?'':'s'):'Current stock covers the expected table.')+'</p>'+(results||'<p>No automatic breakfasts scheduled.</p>')+'<p>Snapshot only: future rain, supply returns, preserving, new donations and withdrawals can change this. Pack supplies are excluded. June’s enabled breakfast always comes first. Resident order is optional; the next day alternates Len first on odd days, Dee first on even days. All resident breakfasts come before their optional jobs. If Rhea joins, her breakfast follows Len and Dee.</p>',rows)
+ show('rounds','<small>Red Pine · Day '+(1+Math.floor(f.at/1440))+' at '+clockLabel(f.at)+'</small><h2>Breakfast forecast</h2><p>'+f.need+' expected breakfast'+(f.need===1?'':'s')+' · '+f.fresh+' fresh meal'+(f.fresh===1?'':'s')+' still edible at 08:00'+(b.gardenTable?' ('+f.shelf+' shelf, '+f.garden+' ripe tray)':'')+' · '+f.tins+' tins · '+f.water+' bottles now in the locker.</p><p>'+(f.shortFood||f.shortWater?'Projected shortage · '+f.shortFood+' meal'+(f.shortFood===1?'':'s')+' / '+f.shortWater+' bottle'+(f.shortWater===1?'':'s'):'Current stock covers the expected table.')+'</p>'+(results||'<p>No automatic breakfasts scheduled.</p>')+'<p>Snapshot only: future rain, supply returns, preserving, new donations and withdrawals can change this. Pack supplies are excluded. June’s enabled breakfast always comes first. Resident order is optional; the next day alternates Len first on odd days, Dee first on even days. All resident breakfasts come before their optional jobs. If Rhea or Noel joins, their breakfasts follow Len and Dee in that order.</p>',rows)
 }
 function breakfastFood(){
  const b=g.free,k=b.kit,ids=sharedFresh(),roll=ids.find(id=>wholeMealFoods.includes(k.items[id].type)),pears=ids.filter(id=>smallMealFoods.includes(k.items[id].type)).slice(0,2)
@@ -7655,7 +7669,7 @@ function diner(){
  }:null]]:[]),
  [canRest?'Sleep 8 h · +37 hunger / +50 thirst':safeRest?'Eat and drink before sleeping':'Too dangerous to sleep',canRest?()=>takeRest(480):null],['Open pack',fieldPack],
  ['Porch light · '+(b.porch==null?'Unwired':b.porch?porchOn(b)?'On':'Auto':'Off'),()=>porchMenu(b)],
- ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),...(isCountySandbox()?[['Cache collection',countyCourierMenu],['Medical support',medicalSupport]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],['Shared table · '+rationStatus(b),rationPlan],['Water station · '+(b.filter&&!filterLeft(b)?'Clogged':rawBottles().length+' untreated'),waterStation],['Community · '+(1+Number(!!b.len&&!b.len.arrives)+Number(!!b.dee&&!b.dee.arrives)+Number(!!b.rhea&&!b.rhea.arrives))+' resident'+((b.len&&!b.len.arrives)||(b.dee&&!b.dee.arrives)||(b.rhea&&!b.rhea.arrives)?'s':'')+(b.len?.arrives?' · Len en route':'')+(b.dee?.arrives?' · Dee en route':''),communityMenu],['Workbench',()=>workbench(0)],['Workshop power · '+(powerLeft(b)?powerLeft(b)+' min':b.mech?.installed?'Off':'Not fitted'),mechMenu],['Perimeter · '+securityStatus(b),securityMenu],['Community noticeboard',bulletinMenu],['Refuse station · '+hygieneStatus(b),hygieneMenu],['Powered kitchen · '+(b.cookPower?'Fitted':'Not fitted'),poweredKitchen],['Community objectives · '+objectiveStatus(),objectiveBoard]],'',baseLayout)
+ ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),...(isCountySandbox()?[['Cache collection',countyCourierMenu],['Medical support',medicalSupport],['Mechanic support',mechanicSupport]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],['Shared table · '+rationStatus(b),rationPlan],['Water station · '+(b.filter&&!filterLeft(b)?'Clogged':rawBottles().length+' untreated'),waterStation],['Community · '+(1+Number(!!b.len&&!b.len.arrives)+Number(!!b.dee&&!b.dee.arrives)+Number(!!b.rhea&&!b.rhea.arrives)+Number(!!b.noel&&!b.noel.arrives))+' resident'+((b.len&&!b.len.arrives)||(b.dee&&!b.dee.arrives)||(b.rhea&&!b.rhea.arrives)||(b.noel&&!b.noel.arrives)?'s':'')+(b.len?.arrives?' · Len en route':'')+(b.dee?.arrives?' · Dee en route':'')+(b.noel?.arrives?' · Noel en route':''),communityMenu],['Workbench',()=>workbench(0)],['Workshop power · '+(powerLeft(b)?powerLeft(b)+' min':b.mech?.installed?'Off':'Not fitted'),mechMenu],['Perimeter · '+securityStatus(b),securityMenu],['Community noticeboard',bulletinMenu],['Refuse station · '+hygieneStatus(b),hygieneMenu],['Powered kitchen · '+(b.cookPower?'Fitted':'Not fitted'),poweredKitchen],['Community objectives · '+objectiveStatus(),objectiveBoard]],'',baseLayout)
 }
 // Low-cost geometry on the existing lid. No additional draw calls or icons.
 function cacheDetails(x,z,a){
@@ -8025,6 +8039,87 @@ function rheaAtHome(){
  if(!clear(...p))return null
  return {p,angle:Math.PI/2,walk:.1,stride:g.t*.3}
 }
+function noelStatus(b=g.free){
+ const r=b.noel,c=b.countyContacts?.[8]
+ if(!r)return c?.recruited?'Noel · Left the community':c?.invited?'Noel · '+(c.waitUntil>=dayNumber()&&!c.departed?'Waiting at Coldwater through day '+c.waitUntil:'Invitation expired'):b.garageCot?'Garage berth fitted · Find Noel at Coldwater':'No garage berth fitted'
+ if(r.arrives)return 'Noel · '+Math.ceil(r.arrives-b.minutes)+' min to garage'
+ return 'Noel · At garage · '+(r.work?'Mechanic support':'Resting')+(r.missed?' · '+r.missed+' incomplete breakfasts':'')+(r.done?' · '+r.done:'')
+}
+function noelNote(b,r,outcome,scrap=0){
+ const rows=(Array.isArray(b.noelNotes)?b.noelNotes:[]).filter(q=>q&&q.day!==r.day)
+ b.noelNotes=[...rows,{day:r.day,food:!!r.food,water:!!r.water,outcome,scrap}].slice(-14)
+}
+function noelLeave(b,shortage=false){
+ const r=b.noel;if(!r)return
+ if(shortage)noelNote(b,r,'Left after four incomplete breakfasts')
+ delete b.noel
+ const rec=b.countyContacts?.[8];if(rec){rec.recruited=true;rec.departed=true}
+ fieldLog(shortage?'Noel left after four incomplete breakfasts.':'Noel left the community at your request.')
+}
+function noelBreakfast(){
+ const b=g.free,r=b.noel;if(!isCountySandbox()||!r||r.arrives||r.day===dayNumber())return false
+ r.day=dayNumber();const meal=breakfastFood();r.food=!!meal;r.water=b.store.water>0;delete r.done;if(r.water)b.store.water--
+ r.missed=ABSENTLib.residentBreakfast(r.missed,r.food&&r.water)
+ if(!r.food||!r.water){
+  fieldLog('Noel missed part of breakfast.')
+  if(r.missed===3)fieldLog('Noel warned he will leave after another incomplete breakfast.')
+  if(r.missed>=4)noelLeave(b,true)
+ }else fieldLog('Noel ate '+meal+' and drank clean water from the locker.')
+ return r.water
+}
+function noelPlan(b=g.free){
+ const m=b.vehicle
+ if(!m?.roadReady||vehicleSite(b)!==0||vehicleTransit)return 'Sedan is not parked at Four Corners'
+ if(vehicleWear(m)>75)return 'Sedan condition above 75%'
+ if(!spareWorkStock(b,'scrap'))return 'Protected scrap reserve'
+ const key=patrolKey(vehiclePoint),foes=b.patrolKey===key&&!b.cellarSession&&Array.isArray(g.foes)?g.foes:b.patrols?.[key]?.foes
+ if((foes||[]).some(f=>f.hp>0&&patrolPoint(f.p)&&dist(f.p,vehiclePoint)<5))return 'Infected near the sedan'
+ return 'Repair eligible'
+}
+function noelWork(){
+ const b=g.free,r=b.noel;if(!isCountySandbox()||!r||r.arrives||r.day!==dayNumber()||r.done)return
+ let scrap=0
+ if(!r.food||!r.water)r.done='Rested after incomplete breakfast'
+ else if(!r.work)r.done='Rested'
+ else{
+  const plan=noelPlan(b)
+  if(plan==='Repair eligible'){const before=vehicleWear(b.vehicle);b.store.scrap--;b.vehicle.condition=Math.min(100,before+25);r.done='Repaired sedan · '+before+'% to '+b.vehicle.condition+'%';scrap=1}
+  else r.done=plan
+ }
+ fieldLog('Noel · '+r.done+'.');noelNote(b,r,r.done,scrap)
+}
+function mechanicNotesMenu(){
+ const rows=(g.free.noelNotes||[]).slice().reverse().map(q=>'<p>Day '+q.day+' · '+safe(q.outcome)+' · '+(q.food?'Fed':'No meal')+' / '+(q.water?'Hydrated':'No bottle')+(q.scrap?' · Scrap used '+q.scrap:'')+'</p>').join('')
+ show('rounds','<small>Garage · Actual shifts</small><h2>Mechanic shift records</h2><p>Only recorded breakfasts and actual outcomes.</p>'+(rows||'<p>No mechanic shifts yet.</p>'),[['Back',mechanicSupport]])
+}
+const mechanicLayout={shell:'medical-shell',tabs:true,groups:[
+ {title:'Resident',kind:'medical-role',match:s=>/^(Fit garage berth|Let Noel rest|Assign mechanic work|Ask Noel to leave)/.test(s)},
+ {title:'Records',kind:'medical-records',match:s=>s==='Mechanic shift records'},
+ {dock:true,match:()=>true}
+]}
+function mechanicSupport(){
+ if(!isCountySandbox())return diner()
+ const b=g.free,r=b.noel,garage=nearby()===2,back=garage?()=>rummage(2):diner
+ const access=()=>g.free===b&&[0,2].includes(nearby())&&shelterQuiet(),atGarage=()=>access()&&nearby()===2
+ const rows=[['Back',back]]
+ if(!b.garageCot)rows.push(['Fit garage berth · 2 scrap + 1 cloth · 25 min',atGarage()&&g.scrap>=2&&clothIds().length?()=>{
+  if(!atGarage()||b.garageCot||g.scrap<2||!clothIds().length)return mechanicSupport()
+  g.scrap-=2;delete b.kit.items[clothIds()[0]];recalcKit();advanceField(25);b.garageCot=true;fieldLog('Fitted a garage berth for a mechanic.');save();mechanicSupport()
+ }:null])
+ if(r&&!r.arrives)rows.push([r.work?'Let Noel rest':'Assign mechanic work',access()?()=>{if(!access()||b.noel!==r)return mechanicSupport();r.work=!r.work;save();mechanicSupport()}:null])
+ if(r)rows.push(['Ask Noel to leave',access()?()=>{if(!access()||b.noel!==r)return mechanicSupport()
+  show('rounds','<small>Community · Noel</small><h2>Ask Noel to leave?</h2><p>He will stop taking breakfast and repairing the sedan. The berth remains yours.</p>',[['Keep Noel',mechanicSupport],['Let him leave',()=>{if(!access()||b.noel!==r)return mechanicSupport();noelLeave(b);save();mechanicSupport()}]])
+ }:null])
+ if(b.noelNotes?.length)rows.push(['Mechanic shift records',mechanicNotesMenu])
+ const summary='<div class="base-summary"><div><small>Condition</small><strong>'+(b.vehicle?.roadReady?vehicleWear(b.vehicle)+'%':'—')+'</strong></div><div><small>Locker scrap</small><strong>'+b.store.scrap+'</strong></div><div><small>Reserve</small><strong>'+optionalWorkReserve(b,'scrap')+'</strong></div></div>'
+ show('rounds','<small>Red Pine · Mechanic support</small><h2>Garage berth</h2><div class="base-context"><p>'+noelStatus(b)+'</p></div>'+summary+'<p>Current work check · '+noelPlan(b)+'</p><details class="base-context"><summary>How mechanic support works</summary><p>Fit the berth at the garage, then confirm Noel’s invitation at Coldwater. Noel eats one meal and bottle after the other residents. When fed and assigned, he can use one spare locker scrap to restore 25 condition points on the ready sedan parked at Four Corners, if condition is at most 75% and no nearby infected threaten it. Four incomplete breakfasts cause departure. No fuel or supplies are generated.</p></details>',rows,'',mechanicLayout)
+}
+function noelAtHome(){
+ const r=g?.free?.noel;if(!r||r.arrives||dist(g.p,[-8,8])>24)return null
+ const p=[-8.72,8+Math.sin(g.t*.45)*.26]
+ if(!clear(...p))return null
+ return {p,angle:Math.PI/2,walk:.1,stride:g.t*.3}
+}
 function canInviteLen(b){return !b.len&&(!b.lenLeft||dayNumber()>=b.lenLeft.day+2)}
 function inviteLen(){
  const b=g.free
@@ -8200,11 +8295,12 @@ function shiftNotesMenu(){
 function residentMorning(){
  const b=g.free,l=b.len,s=b.store,r=b.bed,deeFirst=deeFirstAt(b,dayNumber())
  if(deeFirst)deeBreakfast()
- if(!l||l.arrives||l.day===dayNumber()){if(!deeFirst)deeBreakfast();rheaBreakfast();return}
+ if(!l||l.arrives||l.day===dayNumber()){if(!deeFirst)deeBreakfast();rheaBreakfast();noelBreakfast();return}
  const scrapBefore=s.scrap||0;let waterBefore=s.water||0
  l.day=dayNumber();try{const meal=breakfastFood();l.food=!!meal;l.water=s.water>0;delete l.done;if(l.water)s.water--
  if(!deeFirst&&deeBreakfast())waterBefore--
  if(rheaBreakfast())waterBefore--
+ if(noelBreakfast())waterBefore--
  if(!l.food||!l.water){
   l.missed=ABSENTLib.residentBreakfast(l.missed,false)
   fieldLog('Len missed part of breakfast and rested instead of working.')
@@ -8276,7 +8372,7 @@ function communityNetworkMenu(){
  if(typeof ABSENTCommunity!=='object')return show('rounds','<small>Red Pine · Community</small><h2>'+mapText('contacts')+'</h2><p>Contact records are temporarily unavailable.</p>',[['Back',communityMenu]])
  const facts=contactFacts(b),n=ABSENTCommunity.networkSummary(facts)
  const lines=n.contacts.map(c=>safe(c.label)+' · '+safe(c.status)+(c.ties.length?'<br>'+c.ties.map(t=>safe(t.kind)+': '+safe(t.label)).join('<br>'):''))
- show('rounds','<small>Red Pine · Known contacts</small><h2 id="contactMapHeading">'+mapText('contacts')+'</h2><div id="contactMap"></div><p>Home · '+n.residents.map(safe).join(', ')+'</p><p>June · '+safe(n.june)+(n.joined?' · Shared supplies':'')+'</p><p>'+(lines.length?lines.join('<br><br>'):'No other completed deals yet.')+(b.countyContacts?.[2]?.trust?'<br>'+rheaStatus(b):'')+'</p><p>Only confirmed deals and actual residents are shown. Old contacts are not a guarantee of safety or current availability.</p>',[['Back to community',communityMenu]])
+ show('rounds','<small>Red Pine · Known contacts</small><h2 id="contactMapHeading">'+mapText('contacts')+'</h2><div id="contactMap"></div><p>Home · '+n.residents.map(safe).join(', ')+'</p><p>June · '+safe(n.june)+(n.joined?' · Shared supplies':'')+'</p><p>'+(lines.length?lines.join('<br><br>'):'No other completed deals yet.')+(b.countyContacts?.[2]?.trust?'<br>'+rheaStatus(b):'')+(b.countyContacts?.[8]?.trust?'<br>'+noelStatus(b):'')+'</p><p>Only confirmed deals and actual residents are shown. Old contacts are not a guarantee of safety or current availability.</p>',[['Back to community',communityMenu]])
  ensureMapUI('contactMap',()=>{if(g.free===b){$('contactMapHeading').textContent=mapText('contacts');$('contactMap').innerHTML=contactLayout(ABSENTCommunity.communityNetwork(facts))}})
 }
 function resourceHistoryRows(b){
@@ -8342,9 +8438,9 @@ function communityMenu(){
    save();communityMenu()
   }:null])
  }
- if(isCountySandbox())rows.push(['Medical support',medicalSupport])
+ if(isCountySandbox())rows.push(['Medical support',medicalSupport],['Mechanic support',mechanicSupport])
  rows.push(['Breakfast forecast',tableForecastMenu],['Spare cot · '+(b.dee?.arrives?'Dee en route':b.dee?'Dee at home':b.deeCot?'Ready':'Not fitted'),deeMenu],[mapText('history'),resourceHistoryMenu],['Resident shift notes',shiftNotesMenu],['Optional work reserves',workReserveMenu])
- show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2><div class="resident-overview"><p>'+runStatus(b)+'<br>'+rationStatus(b)+'</p><p>'+residentStatus(b)+(l?'<br>Assignment · '+(l.auto?'Self-directed':l.maintenance?'Maintenance':l.guard?'Perimeter watch':l.work?'Garden':'Rest')+(l.restRota?'<br>Rest rota · '+residentWorkStreak(l)+'/2 completed shifts'+(residentWorkStreak(l)>=2?' · Next full breakfast is followed by scheduled rest':''):'')+(l.maintenance&&!l.auto&&!(l.restRota&&residentWorkStreak(l)>=2)?'<br>Next maintenance, if breakfast is complete: '+safe(maintenancePlan(b).label):''):'<br>Help Len at Coldwater, then offer him a spare bed.')+'</p><p>'+deeStatus(b)+'</p>'+(isCountySandbox()?'<p>'+rheaStatus(b)+'</p>':'')+'<p>Locker · '+inventory(b.store)+'<br>Fresh meals at next 08:00 · '+freshMeals(nextBreakfast())+'</p></div><details class="resident-guide"><summary>How community routines work</summary><p>'+('One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using one captured irrigation portion (or a spare clean bottle), or seal two ripe portions using spare scrap. One job per day; respects the optional work reserve floors. The optional rest rota schedules one rest day after two completed work shifts; breakfast is still owed and no other job occurs that morning. Incomplete breakfast or an idle day resets the streak. Maintenance is optional: clean a nearly clogged filter, repair a damaged diner entrance, treat stored rain water, carry out a safe grounds task, repair the reinforced fence using spare locker scrap, or clear a sufficiently full refuse station, in that order. It never also grants a watch or garden job. Self-directed work is optional: Len chooses among watch, garden and rest, prioritising a damaged perimeter or ripe food. It spends no extra breakfast; disabling it restores his manual assignment. Four incomplete breakfasts in a row cause him to leave, with a warning after the third.')+'</p></details>',rows,'',residentLayout)
+ show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2><div class="resident-overview"><p>'+runStatus(b)+'<br>'+rationStatus(b)+'</p><p>'+residentStatus(b)+(l?'<br>Assignment · '+(l.auto?'Self-directed':l.maintenance?'Maintenance':l.guard?'Perimeter watch':l.work?'Garden':'Rest')+(l.restRota?'<br>Rest rota · '+residentWorkStreak(l)+'/2 completed shifts'+(residentWorkStreak(l)>=2?' · Next full breakfast is followed by scheduled rest':''):'')+(l.maintenance&&!l.auto&&!(l.restRota&&residentWorkStreak(l)>=2)?'<br>Next maintenance, if breakfast is complete: '+safe(maintenancePlan(b).label):''):'<br>Help Len at Coldwater, then offer him a spare bed.')+'</p><p>'+deeStatus(b)+'</p>'+(isCountySandbox()?'<p>'+rheaStatus(b)+'</p><p>'+noelStatus(b)+'</p>':'')+'<p>Locker · '+inventory(b.store)+'<br>Fresh meals at next 08:00 · '+freshMeals(nextBreakfast())+'</p></div><details class="resident-guide"><summary>How community routines work</summary><p>'+('One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using one captured irrigation portion (or a spare clean bottle), or seal two ripe portions using spare scrap. One job per day; respects the optional work reserve floors. The optional rest rota schedules one rest day after two completed work shifts; breakfast is still owed and no other job occurs that morning. Incomplete breakfast or an idle day resets the streak. Maintenance is optional: clean a nearly clogged filter, repair a damaged diner entrance, treat stored rain water, carry out a safe grounds task, repair the reinforced fence using spare locker scrap, or clear a sufficiently full refuse station, in that order. It never also grants a watch or garden job. Self-directed work is optional: Len chooses among watch, garden and rest, prioritising a damaged perimeter or ripe food. It spends no extra breakfast; disabling it restores his manual assignment. Four incomplete breakfasts in a row cause him to leave, with a warning after the third.')+'</p></details>',rows,'',residentLayout)
 }
 function disperse(x,z){
  let f=g.foes.find(o=>o.hp)

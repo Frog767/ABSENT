@@ -149,6 +149,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 110 | Local hot meal uses the shared original powered kitchen recipe rather than a new supply source; stopping discards actual remaining heat | `src/game-core.js` houseStoveMenu, hotMeal | Native finite hot meal and power loss, actual mobile cooking | Original native implementation, 1.16 |
 | 111 | Real per-address stove state persists after shelter changes; actual physical cupboard access, rendered station and Shelter Projects link | `src/game-core.js` firModel, firSearch, houseStoveMenu | Native independent ownership, actual mobile save and offline persistence | Original native implementation, 1.16 |
 
+| 112 | Existing rare Coldwater contact Noel can join Red Pine after two actual trust actions, finite garage berth construction and a second visit within the agreed window; arrival is a timed event | `src/game-core.js` countyContactTalk, mechanicSupport, fieldSlice | Native two-stage trust, cost and timed arrival; actual mobile three-point round trip | Original native implementation, 1.17 |
+| 113 | Noel is a real additional resident consuming actual shared food and water in existing breakfast order, with forecast, warnings and departure after four incomplete breakfasts | `src/game-core.js` tableOrder, noelBreakfast, noelLeave | Native five-resident accounting and departure; actual mobile five-person forecast | Original native implementation, 1.17 |
+| 114 | A fully fed assigned Noel repairs only the actual ready sedan parked at Four Corners, using one spare locker scrap and checking condition, transit and saved/active infected threat | `src/game-core.js` noelPlan, noelWork | Native condition, fuel conservation, reserve and safety; actual mobile finite repair | Original native implementation, 1.17 |
+| 115 | Actual garage berth and resident visuals, rest/leave controls, mechanic records and persistent physical home state | `src/game-core.js` noelAtHome, mechanicSupport, mechanicNotesMenu | Native actor and save/departure, actual mobile records and offline persistence | Original native implementation, 1.17 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
