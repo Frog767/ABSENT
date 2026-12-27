@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2520-1'
+const ABSENT_BUILD_ID='2530-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1346,7 +1346,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.52 · AUDIO WORKSHOP<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.53 · KEEP THE ROUTE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1634,7 +1634,7 @@ function hud(){
 function time(){let n=g.free?Math.floor(g.free.minutes):g.night?1112+Math.floor((g.t-g.since)/6):432+Math.floor(g.t/6)+(g.rest?120:0);return clockLabel(n)}
 function clockLabel(minutes){let n=Math.floor(minutes);return String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function play(){packUseFeedback=null;closeMobileTools();closeMapUI();closeNotebookUI();followDistance=0;prepare();if(g.free?.overhead&&!manualView)third=false
- walking=false;g.speed=0;dropCameraTouches();silence();release();pad.hidden=false;mode='play';ui.className='';lastHUD='';path=[];keys={};actions=[pack,sneak,sprint,interact,map,fight,dodge,shove,toss,touchView,quickLampToggle,urgentHUDAction];save();if(blocked)notice('Local saves unavailable in this browser');hud()}
+ walking=false;g.speed=0;dropCameraTouches();silence();release();pad.hidden=false;mode='play';ui.className='';lastHUD='';path=[];keys={};actions=[pack,sneak,sprint,interact,map,fight,dodge,shove,toss,touchView,quickLampToggle,urgentHUDAction];restoreLocalWalk();save();if(blocked)notice('Local saves unavailable in this browser');hud()}
 function sneak(){if(bodyDrag)return notice('Release the body first');g.run=false;g.quiet=!g.quiet}
 // Resolve against the same obstructions as movement. A throw cannot pass
 // through a wall, and a blocked throw spends no cooldown.
@@ -1686,10 +1686,10 @@ function chart(){
  return '<svg aria-label="Town map with player heading" viewBox="'+(g.free?'-185 0 905 420':'0 0 720 420')+'" style="display:block;width:100%;margin-bottom:12px;font:18px monospace;text-anchor:middle;background:#182a29"><defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#293d39"/></pattern></defs><rect width="100%" height="100%" fill="url(#grid)"/><path d="M-185 210H720M250 0V420" stroke="#4d5d57" stroke-width="70"/><path d="M0 210H720M250 0V420" stroke="#c8bb90" fill="none" stroke-dasharray="12 10"/>'+rows+'<circle r="15" fill="#103233" stroke="#8addde" cx="'+x+'" cy="'+z+'"/><path fill="#93fbf8" transform="translate('+x+' '+z+') rotate('+angle+')" d="M0 -13L9 9L0 5L-9 9Z"/></svg>'
 }
 function map(){if(g.free?.cellarSession)return cellarMenu();if(g.drill)return pack();if(dist(g.p,[0,0])>38)return county();
- show('map','<small>Four Corners · Select a walking route</small><h2>County Road 9</h2>'+chart(),
- [['County · 25 km²',county],...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(map)],['Shelter register',()=>shelterRegisterMenu(map)]]:[]),...(g.free?firHomes.map(h=>[h.name+(claimed(h)?' · Home':'')+' · '+Math.round(dist(g.p,[-20,h.z+4.5*h.dir]))+' m',()=>{
-  g.pin=null;delete g.free.bearing;clearCountyBearing();clearSupplyBearing();play();route(-20,h.z+4.5*h.dir);notice(h.name+' · Follow the dotted line')
- }]):[]),...points.map(([x,z,n],i)=>[(i===goal()?'◆ ':'')+n+' · '+Math.round(dist(g.p,[x,z]))+' m',()=>{g.pin=null;if(g.free)delete g.free.bearing;clearCountyBearing();clearSupplyBearing();play();route(x,z+(i<4?1:0));notice('Follow the dotted line to '+n)}]),['Return',play]])
+ show('map','<small>Four Corners · Select a walking route</small><h2>County Road 9</h2>'+(localWalkTarget()?'<p>Walking route · '+safe(localWalkTarget().label)+' · Guide only</p>':'')+chart(),
+ [['County · 25 km²',county],...(isCountySandbox()&&g.free.localWalk?[['Clear walking route',()=>{clearLocalWalk();save();map()}]]:[]),...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(map)],['Shelter register',()=>shelterRegisterMenu(map)]]:[]),...(g.free?firHomes.map(h=>[h.name+(claimed(h)?' · Home':'')+' · '+Math.round(dist(g.p,[-20,h.z+4.5*h.dir]))+' m',()=>{
+  g.pin=null;delete g.free.bearing;clearCountyBearing();clearSupplyBearing();selectLocalWalk('house-'+h.id,-20,h.z+4.5*h.dir,h.name)
+ }]):[]),...points.map(([x,z,n],i)=>[(i===goal()?'◆ ':'')+n+' · '+Math.round(dist(g.p,[x,z]))+' m',()=>{g.pin=null;if(g.free)delete g.free.bearing;clearCountyBearing();clearSupplyBearing();selectLocalWalk('point-'+i,x,z+(i<4?1:0),n)}]),['Return',play]])
 }
 
 function pack(){if(g.free){packScrollSession();if(mode==='play'||packFilterOwner!==g){panelTabs['pack-shell']=0;resetPackFilter();packScrollByTab.clear()}return fieldPack()}if(g.drill)return show('pack','<h2>Street drills</h2>',[['Resume',play],['Restart',()=>training(g.drill)],['Controls & settings',settings],['Title',menu]]);show('pack','<small>'+g.name+' · '+(g.hard?'Survival':'Story')+'</small><h2>'+objective()+'</h2><p>Health '+g.hp+'/3 · Dressings '+g.kits+' · Fuses '+g.parts+'<br>Diner power '+(g.camp||(g.power?'on':'off'))+' · '+(g.legacy?'Carrying the previous shift’s pack':'June is '+(g.trust>0?'close to you':g.trust<0?'guarded':'uncertain'))+'</p>',[['Resume',play],['Use dressing',g.hp<3&&g.kits?()=>{g.hp++;g.kits--;play()}:null],['Review choices',review],['Controls & settings',settings],['Provisions & call',supplies],['County map',county],['Save and exit',()=>{save();menu()}]])}
@@ -1721,7 +1721,7 @@ function hurt(attacker){
  if(g.drill)return score(false)
  g.grace=4;resetMotion();g.stam=100
 if(!g.hard){g.hp=3;g.p=[-8,-6];spawn();g.e=[4,0];save();return talk('Story mode','Try again','Resume at the diner with your choices intact.',[['Retry',play]])}
-if(!g.legacy){if(isCountySandbox()){rememberPatrol();delete g.free.skills;delete g.free.searchedPractice;g.free.career='none';delete g.free.bleedOpen;delete g.free.bleedWrapUntil;delete g.free.bloodLoss;delete g.free.coldStrain;if(g.free.kit){delete g.free.kit.risk;delete g.free.kit.ease}}if(g.free){delete g.free.cellarSession;g.free.injuries=[];g.free.fatigue=0;delete g.free.wetness;delete g.free.grime;delete g.free.needStrain;delete g.free.nutrition;g.hunger=0;g.thirst=0}let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.complexion=0;g.headwear=0;g.hp=3;g.p=[8,-6];if(isCountySandbox())persistentSpawn();else spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
+if(!g.legacy){if(isCountySandbox()){rememberPatrol();clearLocalWalk();delete g.free.skills;delete g.free.searchedPractice;g.free.career='none';delete g.free.bleedOpen;delete g.free.bleedWrapUntil;delete g.free.bloodLoss;delete g.free.coldStrain;if(g.free.kit){delete g.free.kit.risk;delete g.free.kit.ease}}if(g.free){delete g.free.cellarSession;g.free.injuries=[];g.free.fatigue=0;delete g.free.wetness;delete g.free.grime;delete g.free.needStrain;delete g.free.nutrition;g.hunger=0;g.thirst=0}let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.complexion=0;g.headwear=0;g.hp=3;g.p=[8,-6];if(isCountySandbox())persistentSpawn();else spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
 g.dead=true;save();talk('Survival · Final loss','The line goes quiet',g.free?'You survived into day '+dayNumber()+'. The diner falls silent.':'There is nobody left to carry the message.',[['Return to title',menu]])}
 // Dense immutable streamed cells use a spatial index. Small cells retain
 // the cheaper original linear check. Strict-edge semantics do not change.
@@ -1813,7 +1813,39 @@ function townRoute(x,z){
  }
  path.reverse()
 }
-function route(x,z){if(dist(g.p,[x,z])>48&&!g.free){g.pin=0;return} for(let s of sites)if(dist(s,[x,z])<3.6){x=s[0];z=s[1]+1}
+// An explicit county town-map walking destination survives ordinary menus
+// and reloads. It is only a guide; no movement ever happens automatically.
+function localWalkTarget(id=g?.free?.localWalk){
+ if(!isCountySandbox()||typeof id!=='string')return null
+ const m=id.match(/^(house|point)-(\d+)$/);if(!m)return null
+ const n=Number(m[2])
+ if(m[1]==='house'&&firHomes[n]){const h=firHomes[n];return {id,p:[-20,h.z+4.5*h.dir],label:h.name}}
+ if(m[1]==='point'&&points[n]){const [x,z,label]=points[n];return {id,p:[x,z+(n<4?1:0)],label}}
+ return null
+}
+function normalizedTownTarget(x,z){
+ for(const site of sites)if(dist(site,[x,z])<3.6){x=site[0];z=site[1]+1}
+ return [x,z]
+}
+function clearLocalWalk(){
+ if(isCountySandbox()){delete g.free.localWalk;path=[]}
+}
+function restoreLocalWalk(){
+ if(!isCountySandbox()||!g.free.localWalk)return
+ const target=localWalkTarget()
+ if(!target||g.free.cellarSession||Math.max(Math.abs(g.p[0]),Math.abs(g.p[1]))>=51.5||g.pin!=null||g.free.bearing!=null||g.free.roomBearing!=null||g.free.supplyBearing){clearLocalWalk();return}
+ if(dist(g.p,normalizedTownTarget(...target.p))<.8){clearLocalWalk();return}
+ route(...target.p)
+}
+function selectLocalWalk(id,x,z,label){
+ if(isCountySandbox()){const target=localWalkTarget(id);if(!target)return map();g.pin=null;delete g.free.bearing;clearCountyBearing();clearSupplyBearing();g.free.localWalk=id;play();notice(target.label+' · Follow the dotted line');return}
+ play();route(x,z);notice(label+' · Follow the dotted line')
+}
+function localWalkArrival(){
+ const target=localWalkTarget()
+ if(target&&dist(g.p,normalizedTownTarget(...target.p))<.8){clearLocalWalk();notice('Arrived · '+target.label);save()}
+}
+function route(x,z){if(dist(g.p,[x,z])>48&&!g.free){g.pin=0;return} [x,z]=normalizedTownTarget(x,z)
 if(Math.max(Math.abs(g.p[0]),Math.abs(g.p[1]))<51.5)return townRoute(x,z)
 let point=p=>p.map(n=>Math.round(n*2)/2),id=p=>p.join(),q=[point(g.p)],from=new Map([[id(q[0]),null]]),best=q[0]
 for(let i=0;i<q.length;i++){let a=q[i];if(dist(a,[x,z])<dist(best,[x,z]))best=a;if(dist(best,[x,z])<.3)break
@@ -1864,7 +1896,7 @@ let len=Math.hypot(dx,dz),old=p.slice()
   movePlayer(dx*dt*g.speed*mobility/len,dz*dt*g.speed*mobility/len)
  }else g.speed=0
  stepBodyDrag(old,p)
- let moved=dist(p,old);walking=moved>.00001
+ let moved=dist(p,old);walking=moved>.00001;if(walking&&isCountySandbox()&&g.free.localWalk)localWalkArrival()
  if(walking)g.travelAngle=Math.atan2(old[0]-p[0],old[1]-p[1])
  const strideBefore=g.stride||0
  g.jog=(g.jog||0)+((running()&&walking?clamp01((moved/dt-3)/3):0)-(g.jog||0))*(1-Math.exp(-dt*16))
@@ -4601,7 +4633,7 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
 function fieldNotes(){
  const leads=trails.filter(available)
  const buttons=[['Back',pack]]
- if(g.free.bearing!=null||g.pin!=null||g.free.roomBearing!=null||g.free.supplyBearing)buttons.push(['Clear compass',()=>{delete g.free.bearing;clearCountyBearing();clearSupplyBearing();g.pin=null;save();fieldNotes()}])
+ if(g.free.bearing!=null||g.pin!=null||g.free.roomBearing!=null||g.free.supplyBearing||g.free.localWalk)buttons.push(['Clear compass',()=>{delete g.free.bearing;clearCountyBearing();clearSupplyBearing();clearLocalWalk();g.pin=null;save();fieldNotes()}])
  for(const t of leads)buttons.push([t.title+' · '+Math.round(dist(g.p,t.target))+' m',()=>show('journal','<small>'+districts[t.i][2]+'</small><h2>'+t.title+'</h2><p>'+t.hint+' The red bag is strapped to a roadside crate.</p>',[
   ['Mark bag on compass',()=>{g.pin=null;clearCountyBearing();clearSupplyBearing();g.free.bearing=t.i;play()}],['Back',fieldNotes]])])
  buttons.push(['Field notebook · '+notebookNotes().length+' notes',()=>notebookMenu()]);if(isCountySandbox())buttons.push(['Field plan',()=>firstDayPlan(fieldNotes,'Back to journal')],['Shelter register',()=>shelterRegisterMenu(fieldNotes)],['Recovered notices · '+knownCountyNotices().length,countyNoticesMenu],['Supply promises · '+countyPromiseRows().filter(q=>countyPromisePending(q.rec,g.free)).length+' active',countyPromisesMenu],['Survivor meetings · '+countyMeetings().length,countyMeetingsMenu],['Survivor care records · '+countyContactCareRows().length,countyContactCareJournal],['Road hazards · '+countyHazardRows().length,countyHazardJournal])
@@ -4830,7 +4862,7 @@ function countyWalkCommit(plan,room,owner,started,origin){
  const [x,z,n]=districts[plan.i]
  rememberPatrol();resetMotion();g.free.hold=null;advanceField(live.minutes,live.effort,false,true)
  if(live.staminaCost)g.stam=Math.max(0,g.stam-live.staminaCost)
- g.p=[x,z];cx=x;cz=z;stream();g.pin=null;delete g.free.bearing;clearCountyBearing();g.grace=7;g.foes=null;g.noise=0
+ g.p=[x,z];cx=x;cz=z;stream();g.pin=null;delete g.free.bearing;clearCountyBearing();clearLocalWalk();g.grace=7;g.foes=null;g.noise=0
  if(g.dog)g.dog=[x+1,z];yaw=gaitAngle=facing=Math.PI
  if(live.pace!=='normal')fieldLog('Reached '+n+' after '+live.minutes+' min · '+live.name.toLowerCase()+'.')
  play();if(room)markCountyRoom(plan.i);else notice(n+' · Find the amber crate')
@@ -4869,7 +4901,7 @@ function travel(i,room=false){
  resetMotion()
  if(g.free){g.free.hold=null;advanceField(Math.ceil(d/90),1,false,true)}
  else{g.t+=Math.ceil(d/90)*6;g.thirst=Math.min(100,g.thirst+d*.008)}
- g.p=p;cx=x;cz=z;stream();g.pin=null;if(g.free)delete g.free.bearing;clearCountyBearing();g.grace=7;g.foes=null;g.noise=0
+ g.p=p;cx=x;cz=z;stream();g.pin=null;if(g.free)delete g.free.bearing;clearCountyBearing();clearLocalWalk();g.grace=7;g.foes=null;g.noise=0
  if(g.dog)g.dog=[x+1,z];yaw=gaitAngle=facing=Math.PI;play();if(room)markCountyRoom(i);else notice(n+' · Find the amber crate')
  }],['Cancel',county]])
 }
@@ -7541,7 +7573,7 @@ function vehicleDrive(quoted){
  m.site=q.i
  const a=vehiclePosition(),p=[a[0]-1.65,a[1]]
  g.p=p;cx=p[0];cz=p[1];stream();if(!clear(...p))g.p=freeSpot(a[0]-2,a[1],[])
- g.pin=null;delete g.free.bearing;clearCountyBearing();g.grace=2;g.foes=null;g.noise=5;g.lure=g.p.slice()
+ g.pin=null;delete g.free.bearing;clearCountyBearing();clearLocalWalk();g.grace=2;g.foes=null;g.noise=5;g.lure=g.p.slice()
  if(g.dog)g.dog=[g.p[0]+1,g.p[1]]
  yaw=gaitAngle=facing=Math.PI
  recordVehicleTrip(m,q,g.free.minutes)

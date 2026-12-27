@@ -681,3 +681,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 467 | Actual player footstep sound envelope responds to real terrain moisture, floor, glass and stance through existing original procedural audio | `src/game-core.js` | Actual WebAudio param and source playback proof, sound mix/AI isolation | Original native implementation, 2.51 |
 
 | 468 | Actual original local audio, mixing and effects declarations extracted to independent runtime with exact AST and atomic offline version checks | `src/audio-runtime.js`, `tools/toolchain/audio-extraction-proof.json` | Actual loaded audio and native mixed-build/offline tests | Original native architecture, 2.52 |
+
+| 469 | Actual explicit town walking guide persists across menus and reload; existing geometry routes reconstitute and clear on arrival/competing marks | `src/game-core.js` | Fresh actual touch map, resume, save and no automatic movement | Original native implementation, 2.53 |

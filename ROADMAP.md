@@ -1457,3 +1457,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.52 Audio Workshop
 - [x] Actual original local audio declarations separated with exact source/AST, source-map and atomic offline version guards.
+
+### 2.53 Keep the Route
+- [x] Explicit actual local walking destination persists across menus/reload with safe clear and arrival.

@@ -1,4 +1,4 @@
-# ABSENT 2.52 · Audio Workshop
+# ABSENT 2.53 · Keep the Route
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1351,3 +1351,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.52 · Audio Workshop
 
 - Twenty existing original local audio, mixing, procedural effects and acoustic declarations now live in their own maintainable local runtime module, with exact original source/AST and source map proof. The new module shares the atomic service-worker and startup build check; all previous audio, mix and game behavior is preserved.
+
+## 2.53 · Keep the Route
+
+- Explicit town-map walking guides in the county sandbox now retain the actual selected destination across pack menus and save/reload. The existing route is reconstructed on resume, still requires the player to walk, and clears on arrival, explicit clearing, competing compass marks or travel. Legacy paths and older saves remain unchanged.
