@@ -8,6 +8,7 @@
 <link rel="apple-touch-icon" href="./app-180.png">
 <link rel="icon" href="./app-192.png">
 <style>
+@font-face{font-family:Barlow Condensed;src:url("vendor/barlow-condensed-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:swap}
 *{box-sizing:border-box}body{margin:0;background:#0e191d;color:#f2eee2;font:16px/1.45 Arial,sans-serif;overflow:hidden;touch-action:none;user-select:none}canvas,#shade,#ui{position:fixed;inset:0;width:100%;height:100%}#shade{pointer-events:none;background:radial-gradient(ellipse,transparent 44%,#05111b88)}#ui{pointer-events:none;padding:max(18px,env(safe-area-inset-top)) 5vw max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center}#ui>*{pointer-events:auto}#ui.menu{background:linear-gradient(90deg,#071216f5,#071216bb 31%,transparent 80%)}h1{font:normal clamp(48px,7.5vw,120px)/1 Georgia;letter-spacing:.17em;margin:18px 0 24px}h2{font:normal clamp(28px,4vw,44px)/1.06 Georgia;margin:10px 0 18px}p{color:#d0d9d4;margin:10px 0 20px;max-width:48ch}small,.k{font: bold 11px/1.5 monospace;letter-spacing:.17em;text-transform:uppercase;color:#ffbd82}button,input,select{color:inherit;background:#172729ea;border:1px solid #78918c70;border-radius:3px;padding:13px 17px;font:inherit;cursor:pointer;min-height:45px;touch-action:manipulation}button:hover,button:focus-visible{background:#365050;outline:1px solid #ffbf88}button.primary{background:#edb37d;color:#172325;font-weight:bold}button.primary:hover{background:#ffd1a6}button:disabled{opacity:.48}input,select{width:100%;margin:4px 0 10px;user-select:text}label{font-size:13px;color:#c4d3cc}option{background:#122022}.panel{width:min(510px,100%);max-height:94%;overflow:auto;touch-action:pan-y;padding:clamp(16px,3vw,32px);background:#0c191bf5;border-top:2px solid #e6aa77;box-shadow:0 12px 60px #0007}.choices{display:grid;gap:7px}.choices button{text-align:left}.row{display:flex;gap:7px;flex-wrap:wrap}.brand{width:fit-content}.brand .choices{max-width:255px}.brand p{font:italic 20px Georgia;color:#c5cdca;margin-bottom:36px}.tag{margin-top:28px;color:#a7b6b4;font:11px monospace;letter-spacing:.15em}.hud{position:absolute;top:max(14px,env(safe-area-inset-top));left:3%;max-width:70%;background:#091719d9;padding:12px 15px;border-left:2px solid #edb37d;font-size:14px}.hud div{font-size:12px;color:#c3d3d1;margin-top:4px}.pause{position:absolute;right:3%;top:max(14px,env(safe-area-inset-top))}.bar{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));right:3%;left:3%;display:flex;justify-content:center;gap:6px;pointer-events:none!important}.bar button{pointer-events:auto;font-size:14px;padding:10px}.bar .primary{min-width:115px}.notice{position:absolute;bottom:17%;align-self:center;background:#0c181cf2;padding:10px 16px;border-radius:3px;pointer-events:none!important;text-align:center}#ui.story{justify-content:flex-end;align-items:center;background:linear-gradient(transparent 28%,#091315a8)}.story .panel{width:min(690px,100%)}.story p{max-width:none;font:18px/1.45 Georgia}.story h2{font-size:27px;margin-bottom:12px}.story button{padding:10px 14px}.story .choices{gap:5px}
 @media(max-width:650px){#ui.menu{background:linear-gradient(0deg,#071216f7 2%,#071216cc 39%,transparent 89%);justify-content:flex-end;padding-bottom:7vh}h1{font-size:11vw}.brand p{font-size:17px;margin-bottom:24px}.bar button{font-size:12px;padding:7px}.hud{font-size:13px}.story p{font-size:16px}.panel{font-size:14px}.tag{margin-top:18px}}@media(max-height:530px){h1{font-size:43px;margin:8px 0}.brand p{margin:10px 0}.tag{display:none}.panel{padding:14px}p{margin:7px 0}.bar button{min-height:38px}.story p{font-size:15px}.story h2{font-size:22px}.hud{padding:5px 10px}}
 #stick{position:fixed;z-index:3;left:max(5vw,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));width:clamp(104px,32vw,148px);aspect-ratio:1;border-radius:50%;border:1.5px solid #ffe2bb9c;box-shadow:inset 0 0 24px #03100fc4,0 3px 14px #04131150;background:radial-gradient(circle,#0b191bc4 0 43%,#24373696 44% 64%,#102223a8 65%);touch-action:none;cursor:grab;-webkit-touch-callout:none}
@@ -151,10 +152,12 @@
  .gear .panel>.choices,.loot .panel>.choices{grid-column:2;grid-row:1/9}
  .gear h2,.loot h2{font-size:28px;margin:5px 0}
 }
+.gear h2,.locker h2,.diner h2,.pack h2,.kitchen h2{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:600;letter-spacing:.035em}.pockets svg{width:20px;height:20px;vertical-align:middle;margin-right:3px;color:#e7bd8c}
 </style></head><body><canvas id="world"></canvas><canvas id="fx"></canvas><div id="shade"></div><div id="stick" aria-label="Movement joystick" hidden><div id="nub"></div></div><main id="ui"></main>
-<script src="vendor/game-libs-v5.js"></script>
+<script src="vendor/game-libs-v6.js"></script>
 <script src="vendor/field-assets-v1.js"></script>
-<script src="vendor/props-v1.js"></script>
+<script src="vendor/props-v2.js"></script>
+<script src="vendor/ui-assets-v1.js"></script>
 <script>
 'use strict'
 const $=id=>document.getElementById(id),ui=$('ui'),W=$('world'),F=$('fx'),c=F.getContext('2d'),gl=W.getContext('webgl',{antialias:true,alpha:false})
@@ -831,7 +834,12 @@ function fx(kind,f){
   }
  }
 }
-function audio(){try{if(!ac){ac=new AudioContext();let n=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;let source=ac.createBufferSource(),filter=ac.createBiquadFilter();filter.frequency.value=900;wind=ac.createGain();wind.gain.value=.04;textureNoise=n;source.buffer=n;source.loop=true;source.connect(filter).connect(wind).connect(ac.destination);source.start()}if(sound)ac.resume();else ac.suspend()}catch{}}
+function audio(){try{if(!ac){ac=new AudioContext();let n=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;let source=ac.createBufferSource(),filter=ac.createBiquadFilter();filter.frequency.value=900;wind=ac.createGain();wind.gain.value=.04;textureNoise=n;source.buffer=n;source.loop=true;source.connect(filter).connect(wind).connect(ac.destination);source.start()}if(sound)ac.resume();else{ac.suspend();for(const clip of uiClips.values())clip.pause()}}catch{}}
+const uiClips=new Map()
+function uiClip(name){
+ if(!sound||typeof Audio!=='function')return
+ try{let clip=uiClips.get(name);if(!clip){clip=new Audio('vendor/'+name+'.wav');clip.volume=.24;uiClips.set(name,clip)}clip.currentTime=0;clip.play().catch(()=>{})}catch{}
+}
 function note(f,d=.4,vol=.055){if(!ac||!sound)return;let o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f;o.connect(a).connect(ac.destination);a.gain.setValueAtTime(vol,ac.currentTime);a.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}
 const pad=$('stick'),nub=$('nub'),stick={id:null,x:0,y:0}
 function release(e){
@@ -964,7 +972,7 @@ function linesFor(t,s){
  }
 }
 let paintAfter=0
-function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.29 · FIELD TOOLS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.30 · KIT AND SIGNAL<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1044,7 +1052,7 @@ function tune(n){
  const f=['88.3','91.7','99.1','104.5'][n]
  const hint=g.photo?'Your photo is marked 91.7.':g.open?'Ellis marked the second preset in red.':g.dog?'Penny pricks her ears at the second station.':'Listen for a familiar voice.'
  const words=['A weather report repeats the same four seconds.','A man whistles. Then a dog barks, close to the microphone.','A woman is arguing with someone you can’t hear.','Static. In the gaps, a school bell.']
- note([143,298,390,188][n],.26)
+ uiClip('radio-static');note([143,298,390,188][n],.26)
  show('radio','<small>County dispatch · Bus 09</small><h2>'+f+' FM</h2><div class="dial"><i style="left:'+(10+n*26)+'%"></i></div><p>'+words[n]+'</p><p>'+hint+'</p>',[
  ['Listen',()=>{if(n===1)return scene('The missing minute','A blue light appears on the roadside panel. Dispatch is waiting for a reply.',[g.broadcast?16:17],[['Follow the cable to the panel',()=>setStage(7,'You found Dad’s voice on 91.7 FM.')]])
  if(n===2)return scene('Crossed lines','The caller reads out a date. It matches the one on the diner recording.',[24],[['Return to the dial',()=>{g.crossed=true;save();tune(n)}]])
@@ -3187,8 +3195,8 @@ const kitIcons={
  roll:'M3 13Q13-4 21 9q3 9-13 11Q0 20 3 13M7 9l4 4m1-8 4 4'
 }
 function itemIcon(type){
- const line=kitIcons[type]||kitIcons[patterns[type][1]]
- return '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="'+line+'"/></svg>'
+ const key=kitIcons[type]?type:patterns[type][1],line=kitIcons[key],markup=ABSENTUI.icons[key]||'<path d="'+line+'"/>'
+ return '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">'+markup+'</svg>'
 }
 function loadText(){return 'Load '+loadUnits()+' / '+kitCapacity()+(heavy()?' · Heavy':'')}
 function kitLabel(slot){
@@ -3198,18 +3206,20 @@ function kitLabel(slot){
 function kitSummary(){
  return '<div class="kitSlots">'+slots11.map(slot=>'<div><small>'+slot+'</small>'+kitLabel(slot)+'</div>').join('')+'</div>'
 }
+let gearQuery=''
 function gearMenu(group='Worn'){
  const k=g.free.kit,all=kitIds('pack'),pinned=Object.values(k.slots)
  const groups=['Worn','Tools','Clothes','Care','Food','Water','Materials']
  const matches=(o,g)=>g==='Tools'?['Weapon','Back'].includes(o):g==='Clothes'?['Torso','Head','Feet'].includes(o):g===o
- const list=group==='Worn'?pinned:all.filter(id=>matches(patterns[k.items[id].type][1],group))
- const rows=[['Back to pack',fieldPack],['Resume',play]]
+ const searching=group==='Search',list=searching?ABSENTLib.searchItems(all.map(id=>{const p=patterns[k.items[id].type];return {id,name:p[0],kind:p[1],detail:p[5]}}),gearQuery):group==='Worn'?pinned:all.filter(id=>matches(patterns[k.items[id].type][1],group))
+ const rows=[['Back to pack',fieldPack],['Resume',play],['Search equipment',()=>{if(searching)gearQuery=$('gearSearch').value.trim().slice(0,80);else gearQuery='';gearMenu('Search')}]]
  for(const name of groups)rows.push([name+' · '+(name==='Worn'?pinned.length:all.filter(id=>matches(patterns[k.items[id].type][1],name)).length),name===group?null:()=>gearMenu(name)])
  for(const id of list){
   const o=k.items[id],slot=slots11.find(a=>k.slots[a]===id)
   rows.push([patterns[o.type][0]+'<small>'+(slot||'In pack')+' · '+kitHint(o)+'</small>'+itemIcon(o.type),()=>itemMenu(id,group)])
  }
- show('gear','<small>'+loadText()+'</small><h2>'+group+'</h2>'+(group==='Worn'?kitSummary():'')+'<p>'+(list.length?'Tap an item to use, equip or drop it.':'No items in this category yet.')+'</p>',rows)
+ show('gear','<small>'+loadText()+'</small><h2>'+group+'</h2>'+(searching?'<label>Find equipment<input id="gearSearch" type="search" maxlength="80" value="'+safe(gearQuery)+'" placeholder="Name, type or use"></label>':group==='Worn'?kitSummary():'')+'<p>'+(list.length?'Tap an item to use, equip or drop it.':searching?'No matching equipment.':'No items in this category yet.')+'</p>',rows)
+ if(searching)$('gearSearch').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();gearQuery=$('gearSearch').value.trim().slice(0,80);gearMenu('Search')}}
 }
 function itemMenu(id,group){
  const k=g.free.kit,o=k.items[id]
@@ -3315,7 +3325,7 @@ function meter(name,level,label,low){
 }
 function fieldSummary(){
  const meters=meter('Health',g.hp*100/3,g.hp+'/3',g.hp<3)+meter('Hunger',g.hunger,Math.floor(g.hunger)+'%',g.hunger>70)+meter('Thirst',g.thirst,Math.floor(g.thirst)+'%',g.thirst>70)+meter('Fatigue',g.free.fatigue||0,Math.floor(g.free.fatigue||0)+'%',g.free.fatigue>=70)
- const items=Object.entries(goods).map(([k,name])=>'<div><b>'+g[k]+'</b>'+name+'</div>').join('')
+ const items=Object.entries(goods).map(([k,name])=>'<div><b>'+(ABSENTUI.filled[k]?'<svg viewBox="0 0 512 512" aria-hidden="true" fill="currentColor">'+ABSENTUI.filled[k]+'</svg>':'')+g[k]+'</b>'+name+'</div>').join('')
  return '<div class="statuses">'+meters+'</div><small>Load '+loadUnits()+' / '+kitCapacity()+(heavy()?' · Heavy':'')+'</small><div class="pockets">'+items+'</div>'
 }
 function heavy(){return loadUnits()>kitCapacity()}
@@ -3889,7 +3899,7 @@ function workbench(i){
    advanceField(r.minutes)
    if(r.out==='kits')g.kits++
    else k.items['crafted'+ ++k.serial]={type:r.out,place:'pack',left:patterns[r.out][3]}
-   recalcKit();fieldLog('Workbench · Crafted '+r.name.toLowerCase()+'.');save();workbench(i)
+   recalcKit();fieldLog('Workbench · Crafted '+r.name.toLowerCase()+'.');uiClip('craft-select');save();workbench(i)
   }:null])
  }
  for(const id of kitIds('pack')){

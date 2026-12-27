@@ -63,6 +63,19 @@ export function bundleDrop(){
 }
 
 import {openDB} from 'idb';
+import {gzipSync,gunzipSync,strToU8,strFromU8} from 'fflate';
+import Fuse from 'fuse.js';
+export function packBackup(text){return typeof text==='string'?gzipSync(strToU8(text),{mtime:0,level:4}):null}
+export function unpackBackup(value){
+ if(typeof value==='string')return value;
+ if(!value||Object.prototype.toString.call(value)!=='[object Uint8Array]'||value.byteLength<18)return null;
+ try{const size=new DataView(value.buffer,value.byteOffset+value.byteLength-4,4).getUint32(0,true);if(size>16*1024*1024)return null;return strFromU8(gunzipSync(value))}catch{return null}
+}
+export function searchItems(items,query){
+ const q=String(query).trim().slice(0,80);
+ if(!q)return items.map(o=>o.id);
+ return new Fuse(items,{keys:['name','kind','detail'],threshold:.38,ignoreLocation:true}).search(q).map(o=>o.item.id);
+}
 let backupDatabase;
 function backupDB(){
  if(!backupDatabase)backupDatabase=openDB('absent-blackwater-backups',1,{
@@ -71,13 +84,16 @@ function backupDB(){
  return backupDatabase;
 }
 export async function backupRead(key){
- const db=await backupDB();return db.get('saves',key);
+ const db=await backupDB(),old=await db.get('saves',key);
+ return old?{...old,current:unpackBackup(old.current),previous:unpackBackup(old.previous)}:old;
 }
 export async function backupWrite(key,text,prior){
  const db=await backupDB(),tx=db.transaction('saves','readwrite'),store=tx.objectStore('saves');
  const old=await store.get(key);
- if(old?.current!==text){
-  await store.put({current:text,previous:old?.current||prior||null,at:Date.now()},key);
+ const current=unpackBackup(old?.current);
+ if(current!==text||typeof old?.current==='string'){
+  const previous=current===text?(unpackBackup(old?.previous)||prior):current||unpackBackup(old?.previous)||prior;
+  await store.put({current:packBackup(text),previous:packBackup(previous),at:Date.now()},key);
  }
  await tx.done;
 }

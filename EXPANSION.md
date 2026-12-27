@@ -6,29 +6,29 @@ Approved 27 December 2026. Use free licensed versions only. Each row is complete
 |---:|---|---|---|
 | 1 | Tiled | Author an explorable map or room layout, export own data | Queued |
 | 2 | gl-matrix | Model transformations | 0.29: imported-prop vertex transforms, MIT |
-| 3 | Meshoptimizer | Optimize mesh delivery and vertex/index data | Queued |
+| 3 | Meshoptimizer | Optimize mesh delivery and vertex/index data | 0.30: actual Kenney mesh simplification 584→432 triangles, MIT dev-only |
 | 4 | Zod | Save candidate validation | 0.29: compatible Zod Mini recovery validation, MIT |
 | 5 | Seedrandom | Persist deterministic world variation | 0.29: new-world visitor seed and permutation, MIT |
 | 6 | Comlink | Off-thread world preparation | Queued |
 | 7 | Fast-check | Property regression tests | 0.29: 1,200 generated cases on shipped bundle, dev-only MIT |
-| 8 | Lucide | Mobile readable UI icons | Queued |
+| 8 | Lucide | Mobile readable UI icons | 0.30: selected equipment category icons, ISC/Feather MIT |
 | 9 | ambientCG | Detailed surface textures | Queued |
 | 10 | Freesound | Individually verified CC0 nonmusical sound effects | Queued |
 | 11 | KayKit Resource Bits | Resource props | Queued |
 | 12 | KayKit RPG Tools | Physical equipment and tools | Queued |
 | 13 | Yuka | NPC steering or interaction behavior | Queued |
 | 14 | bitECS | Manage a discrete high-volume entity system | Queued |
-| 15 | glTF Validator | Validate imported geometry assets at build time | Queued |
+| 15 | glTF Validator | Validate imported geometry assets at build time | 0.30: all three derived GLBs validated zero errors/warnings, Apache-2 dev-only |
 | 16 | Basis Universal | Offline compressed texture pipeline | Queued |
 | 17 | Tween.js | Visual/state-independent transition interpolation | Queued |
-| 18 | fflate | Compressed optional save export | Queued |
+| 18 | fflate | Compressed optional save export | 0.30: compressed IndexedDB recovery copies, legacy text readable, MIT |
 | 19 | Tweakpane | Developer balancing and tuning controls | Queued |
-| 20 | Game-icons.net | Attributed inventory icons | Queued |
+| 20 | Game-icons.net | Attributed inventory icons | 0.30: food and first aid resource icons by Delapouite, CC BY 3.0 |
 | 21 | Recast Navigation | Offline navigation mesh or new map district | Queued |
 | 22 | ROT.js | Visibility or underground rooms | Queued |
 | 23 | Mistreevous | NPC behavior tree distinct from existing state | Queued |
 | 24 | D3-Delaunay | District distribution or procedural layouts | Queued |
-| 25 | Fuse.js | Inventory search | Queued |
+| 25 | Fuse.js | Inventory search | 0.30: fuzzy carried-equipment search, Apache-2 |
 | 26 | TinyQueue | Prioritised scheduled events | Queued |
 | 27 | SunCalc | Sun, dusk, moon calculation | Queued |
 | 28 | WebGL Noise | Environment shader variation | Queued |
@@ -69,10 +69,10 @@ Approved 27 December 2026. Use free licensed versions only. Each row is complete
 | 63 | Quaternius Ultimate House Interior | Furnished enterable rooms | Queued |
 | 64 | Quaternius Modular Streets | Street/building approach variety | Queued |
 | 65 | Kenney Particle Pack | Visible environmental particles | Queued |
-| 66 | ZzFX | Original nonmusical sound effects | Queued |
-| 67 | Kenney Interface Sounds | Inventory/crafting sound feedback | Queued |
+| 66 | ZzFX | Original nonmusical sound effects | 0.30: actual generated original nonmusical radio static, MIT dev-only |
+| 67 | Kenney Interface Sounds | Inventory/crafting sound feedback | 0.30: selection clip on successful crafting, CC0 |
 | 68 | SortableJS | Touch inventory interaction | Queued |
 | 69 | GLSL FXAA | Mobile-friendly antialiasing | Queued |
-| 70 | Barlow Condensed | Readable consistent type | Queued |
+| 70 | Barlow Condensed | Readable consistent type | 0.30: local Latin 600 UI headings, OFL 1.1 |
 
-0.29: 5/70 integrated; 65 queued. Dev dependencies are not served or cached as runtime resources. Runtime licence notices in vendor/THIRD_PARTY_NOTICES.txt. 
+0.30: 14/70 integrated; 56 queued. Dev dependencies are not served or cached as runtime resources. Runtime licence notices in vendor/THIRD_PARTY_NOTICES.txt.

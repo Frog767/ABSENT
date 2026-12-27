@@ -7,9 +7,10 @@ const spoken=[]
 ctx.SpeechSynthesisUtterance=class{constructor(text){if(!text)throw Error('empty speech');this.text=text}}
 ctx.window.speechSynthesis={getVoices:()=>[{name:'Samantha',lang:'en-US'},{name:'Daniel',lang:'en-US'}],speak:u=>spoken.push(u),cancel:noop}
 vm.createContext(ctx)
-vm.runInContext(fs.readFileSync('vendor/game-libs-v5.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/game-libs-v6.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/field-assets-v1.js','utf8'),ctx)
-vm.runInContext(fs.readFileSync('vendor/props-v1.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/props-v2.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/ui-assets-v1.js','utf8'),ctx)
 vm.runInContext(src,ctx)
 function run(s){return vm.runInContext(s,ctx)}
 run(`create();start();actions[0]();actions[0]();g.p=[0,0];

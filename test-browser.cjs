@@ -6,7 +6,7 @@ const chromium=dep('@sparticuz/chromium').default;
 const {chromium:pw}=dep('playwright-core');
 const http=require('http'),fs=require('fs'),assert=require('assert');
 const root=path.resolve(process.argv[2]||__dirname);
-const mime={'.html':'text/html','.js':'application/javascript','.png':'image/png','.svg':'image/svg+xml','.mp3':'audio/mpeg','.webmanifest':'application/manifest+json'};
+const mime={'.html':'text/html','.js':'application/javascript','.png':'image/png','.svg':'image/svg+xml','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
 const server=http.createServer((req,res)=>{
  const pathname=new URL(req.url,'http://localhost').pathname;
  const f=path.join(root,pathname.replace(/^\/ABSENT\//,'')||'index.html');
@@ -65,6 +65,7 @@ const server=http.createServer((req,res)=>{
   await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:20000});
   await ctx.setOffline(true);await p.reload({waitUntil:'domcontentloaded',timeout:30000});await tap(/Continue survival/);
   assert.equal((await state()).breakfast,true);
+  console.log('Offline survival reload passed');
   // This second phase is an isolated fixture, not a user save: test the
   // recruited model against the real renderer at the diner.
   await p.evaluate(()=>{g.p=[-8,-7.1];g.free.len={work:true,day:dayNumber(),food:true,water:true,done:'Planted cress'};g.free.bed={crop:'cress',stage:0};g.free.minutes=500;save();play()});
@@ -72,6 +73,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await p.evaluate(()=>visiting(8)),false);
   await p.waitForTimeout(300);
   if(process.env.ABSENT_SCREENSHOTS)await p.screenshot({path:path.join(process.env.ABSENT_SCREENSHOTS,'absent-resident.png'),timeout:30000});
+  console.log('Resident render passed');
   // Isolated safehouse fixture: operate real touch menu and verify saved
   // barrier state, elapsed time and material expenditure in the browser.
   await p.evaluate(()=>{const h=firHomes[1];g.p=[-24,h.z+2.3*h.dir];g.foes.forEach(f=>f.hp=0);g.scrap=3;const s=firState(h);s.windowBoard=true;s.windowWear=2;save();play()});
@@ -89,19 +91,38 @@ const server=http.createServer((req,res)=>{
   assert.equal(await p.evaluate(()=>g.kits),beforeCraft.kits+1);
   assert.equal(await p.evaluate(()=>g.water),beforeCraft.water-1);
   if(process.env.ABSENT_SCREENSHOTS)await p.screenshot({path:path.join(process.env.ABSENT_SCREENSHOTS,'absent-workbench.png'),timeout:30000});
+  console.log('Craft fixture passed');
   // Real menu drop uses the physics sampler, but persistent stock
   // remains at the original safe position.
-  await tap('Back');await tap('Open pack');await tap(/Ground · Drop/);await tap(/Drop tinned meal/);
+  await tap('Back');await tap('Open pack');
+  await tap(/Inventory/);await tap('Search equipment');await p.locator('#gearSearch').fill('canvs pack');await tap('Search equipment');
+  await button(/Canvas pack/).waitFor();await tap(/Canvas pack/);await tap('Back');
+  await p.locator('#gearSearch').fill('qzxnosuchthing');await tap('Search equipment');await p.getByText('No matching equipment.').waitFor();
+  await tap('Back to pack');await tap(/Ground · Drop/);await tap(/Drop tinned meal/);
   assert.equal(await p.evaluate(()=>bundleDrops.size),1);
   await tap('Resume');await p.waitForTimeout(800);
   assert.equal(await p.evaluate(()=>Object.values(g.free.kit.piles).some(p=>p.stock.food===1)),true);
+  console.log('Inventory search and bundle fixture passed');
   // Real offline story dialogue path, including Howler and stop-on-skip.
   await p.evaluate(()=>menu());await tap('New story');await tap('Start the morning');await tap('Pick up');
   await p.waitForFunction(()=>voiceHowl?.playing()===true,{},{timeout:20000});
   await tap('Head to the diner');assert.equal(await p.evaluate(()=>voiceHowl),null);
+  console.log('Offline dialogue passed');
   // Recovery test runs only in this throwaway browser context; delete a
   // fixture slot, never user storage. Active saves must not be replaceable.
   await p.evaluate(async()=>{save();await backupQueue;menu()});
+  // Verify actual IndexedDB is compressed, then emulate a 0.29 text record and migrate it.
+  const compressed=await p.evaluate(async()=>{
+   const db=await new Promise((ok,fail)=>{const r=indexedDB.open('absent-blackwater-backups',1);r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error)});
+   const read=key=>new Promise((ok,fail)=>{const r=db.transaction('saves').objectStore('saves').get(key);r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error)});
+   const actual=await read(wildSlot),plain=await ABSENTLib.backupRead(wildSlot);
+   const text=plain.current;
+   const tx=db.transaction('saves','readwrite');tx.objectStore('saves').put({current:text,previous:plain.previous},wildSlot);await new Promise((ok,fail)=>{tx.oncomplete=ok;tx.onerror=()=>fail(tx.error)});
+   await ABSENTLib.backupWrite(wildSlot,text,plain.previous);
+   const migrated=await read(wildSlot);db.close();
+   return actual.current instanceof Uint8Array&&migrated.current instanceof Uint8Array&&ABSENTLib.unpackBackup(migrated.current)===text&&actual.current.length<text.length;
+  });
+  assert(compressed,'backup compression or legacy migration failed');console.log('Compressed IndexedDB and legacy migration passed');
   await tap('Save backups');await p.getByText(/Survival · Active save intact/).waitFor();
   assert.equal(await button(/Restore survival backup/).count(),0);
   const priorStory=await p.evaluate(()=>localStorage.getItem(slot));

@@ -8,7 +8,7 @@ import * as fc from 'fast-check'
 // Run from a temporary dev dependency folder so nothing is shipped to phones.
 const repo=process.env.ABSENT_REPO||path.dirname(fileURLToPath(import.meta.url))
 const ctx=vm.createContext({})
-vm.runInContext(fs.readFileSync(path.join(repo,'vendor/game-libs-v5.js'),'utf8'),ctx)
+vm.runInContext(fs.readFileSync(path.join(repo,'vendor/game-libs-v6.js'),'utf8'),ctx)
 const lib=ctx.ABSENTLib
 const oldCheck=(d,survival)=>!!(d&&typeof d.name==='string'&&Number.isInteger(d.hp)&&d.hp>=0&&d.hp<=3&&Array.isArray(d.p)&&d.p.length===2&&d.p.every(Number.isFinite)&&!!d.free===survival&&(!d.free||(Number.isFinite(d.free.minutes)&&d.free.minutes>=0&&typeof d.free==='object'&&!Array.isArray(d.free))))
 describe('Field Tools foundation',()=>{
@@ -46,5 +46,17 @@ describe('Field Tools foundation',()=>{
    expect(Math.abs(b-(z+size*(u*Math.sin(angle)+w*Math.cos(angle))))).toBeLessThan(1e-9)
    expect(c).toBe(y+size*h)
   }),{numRuns:250,seed:2903})
+ })
+})
+
+describe('Kit and Signal',()=>{
+ it('round trips Unicode and legacy text backups without changing their contents',()=>{
+  fc.assert(fc.property(fc.string(),text=>{expect(lib.unpackBackup(lib.packBackup(text))).toBe(text);expect(lib.unpackBackup(text)).toBe(text)}),{numRuns:100,seed:3001});
+  expect(lib.unpackBackup(new Uint8Array(22))).toBeNull();
+ })
+ it('fuzzy searches exact equipment IDs and excludes unrelated items',()=>{
+  const items=[{id:'a',name:'Canvas pack',kind:'Back',detail:'Soft canvas'},{id:'b',name:'Claw hammer',kind:'Weapon',detail:'Knocks back'}];
+  expect(Array.from(lib.searchItems(items,'canvs pack'))).toEqual(['a']);
+  expect(Array.from(lib.searchItems(items,'qzxnosuchthing'))).toEqual([]);
  })
 })

@@ -1,4 +1,4 @@
-# ABSENT 0.29 · Field Tools
+# ABSENT 0.30 · Kit and Signal
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -295,7 +295,7 @@ Use Node 24+ on Linux. In a separate temporary directory, install dev-only pinne
 
 ### Rebuild the optional library bundle
 
-The committed browser bundle is generated from `vendor/game-libs-entry.mjs`. In a temporary directory install the pinned build inputs with `npm install --save-exact --ignore-scripts --no-audit --no-fund easystarjs@0.4.4 heap@0.2.6 rbush@4.0.1 quickselect@3.0.0 xstate@5.33.5 open-simplex-noise@3.0.0 howler@2.2.4 cannon-es@0.20.0 idb@8.0.4 gl-matrix@3.4.4 zod@4.6.7 seedrandom@3.0.5 esbuild@0.28.2`, copy the entry file there, and run `node_modules/.bin/esbuild game-libs-entry.mjs --bundle --minify --format=iife --global-name=ABSENTLib --platform=browser --target=es2020 --outfile=game-libs-v5.js`. Copy the result only after checking the notices and regression tests. If changing library versions, use a new bundle filename and update the cache list.
+The committed browser bundle is generated from `vendor/game-libs-entry.mjs`. In a temporary directory install the pinned build inputs with `npm install --save-exact --ignore-scripts --no-audit --no-fund easystarjs@0.4.4 heap@0.2.6 rbush@4.0.1 quickselect@3.0.0 xstate@5.33.5 open-simplex-noise@3.0.0 howler@2.2.4 cannon-es@0.20.0 idb@8.0.4 gl-matrix@3.4.4 zod@4.6.7 seedrandom@3.0.5 fuse.js@7.5.0 fflate@0.8.4 esbuild@0.28.2`, copy the entry file there, and run `node_modules/.bin/esbuild game-libs-entry.mjs --bundle --minify --format=iife --global-name=ABSENTLib --platform=browser --target=es2020 --outfile=game-libs-v6.js`. Copy the result only after checking the notices and regression tests. If changing library versions, use a new bundle filename and update the cache list.
 
 
 ## 0.29 · Field Tools
@@ -303,3 +303,12 @@ The committed browser bundle is generated from `vendor/game-libs-entry.mjs`. In 
 The first five resources of the planned seventy-source expansion are used at narrow seams. gl-matrix transforms selected imported meshes; Zod Mini validates backup candidates with the same acceptance rules as 0.28, preserving every saved field; Seedrandom generates the original nine-visitor rotation from a seed recorded on new survival starts. Existing saved rotations, collision and story remain unchanged. Fast-check and Vitest are test-only: 1,200 deterministic generated cases and focused legacy recovery tests, no new runtime test code or network requirement.
 
 For the expanded property tests, in a separate temp directory install `npm install --save-exact --ignore-scripts --no-audit --no-fund fast-check@5.0.1 vitest@5.1.2`, copy `test-foundation.test.mjs` into that folder, then run `ABSENT_REPO=/absolute/path/to/ABSENT node_modules/.bin/vitest run test-foundation.test.mjs` from the temp directory. See [EXPANSION.md](EXPANSION.md) for the seventy-resource implementation ledger.
+
+
+## 0.30 · Kit and Signal
+
+Search carried equipment by name, category or purpose from Inventory → Search equipment. Fuzzy search allows small typos and uses existing item IDs, not new copies. Backups are now losslessly compressed in IndexedDB; old text backups remain readable and upgrade when saved. The existing authoritative localStorage, mode-separated recovery UI, final-loss protection and old saves are unchanged.
+
+The UI uses a local Barlow Condensed weight, selected Lucide equipment symbols, and two attributed Game-icons.net resource symbols. Crafting and the radio dial have short local sound effects (CC0 Kenney selection sound and original nonmusical ZzFX static). No network playback or paid content. The optimized Kenney props cut 584 to 432 source triangles and compact vertex payload by 27%; the derived GLBs pass Khronos validation. [EXPANSION.md](EXPANSION.md) tracks 14/70 resources after this release.
+
+Developer asset build: `vendor/convert-props-optimized.mjs` uses the pinned official Kenney source radio.glb, rock.glb, pear.glb and Textures/colormap.png (see original PROP_ASSET_NOTICES and the script's SHA-256 checks). In a temporary folder install `@gltf-transform/core@4.5.1 meshoptimizer@1.3.0 gltf-validator@2.0.0-dev.3.10`, then run the script with source and output dirs. `vendor/MESH_PIPELINE_REPORT.json` records the actual results. UI asset builder accepts the Lucide 1.96.0 icons dir and the pinned Game-icons source SVGs; see UI_ASSET_NOTICES. Original ZzFX sound generation is reproducible via `vendor/build-radio-static.mjs`.

@@ -1,9 +1,9 @@
 // Keep the cache inside ABSENT. Other projects can share this Pages origin.
-const prefix='absent-blackwater-',version=prefix+'0290-1'
+const prefix='absent-blackwater-',version=prefix+'0300-1'
 const local=path=>new URL(path,self.registration.scope).href
 const root=local('./'),shell=local('index.html')
 const clips=Array.from({length:29},(_,i)=>local('voices/'+i+'.mp3'))
-const files=['manifest.webmanifest','app-180.png','app-192.png','app-512.png','vendor/game-libs-v5.js','vendor/THIRD_PARTY_NOTICES.txt','vendor/field-assets-v1.js','vendor/FIELD_ASSET_NOTICES.txt','vendor/props-v1.js','vendor/PROP_ASSET_NOTICES.txt'].map(local).concat(clips)
+const files=['manifest.webmanifest','app-180.png','app-192.png','app-512.png','vendor/game-libs-v6.js','vendor/THIRD_PARTY_NOTICES.txt','vendor/field-assets-v1.js','vendor/FIELD_ASSET_NOTICES.txt','vendor/props-v2.js','vendor/PROP_ASSET_NOTICES.txt','vendor/ui-assets-v1.js','vendor/UI_ASSET_NOTICES.txt','vendor/barlow-condensed-latin-600-normal.woff2','vendor/craft-select.wav','vendor/radio-static.wav'].map(local).concat(clips)
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)
  // Install atomically. Never mark an incomplete download as ready.
@@ -32,7 +32,7 @@ async function resource(request,url){
  const body=await (await caches.open(version)).match(url)
  if(!body)return fetch(request)
  const range=request.headers.get('range')
- if(!range||!clips.includes(url))return body
+ if(!range||(!clips.includes(url)&&!url.endsWith('.wav')))return body
  const m=/^bytes=(\d*)-(\d*)$/i.exec(range.trim())
  if(!m||!(m[1]||m[2]))return body
  const bytes=await body.arrayBuffer(),size=bytes.byteLength
@@ -40,7 +40,7 @@ async function resource(request,url){
  const last=m[1]&&m[2]?Math.min(size-1,Number(m[2])):size-1
  if(first>last)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}})
  return new Response(bytes.slice(first,last+1),{status:206,headers:{
-  'Content-Type':'audio/mpeg','Accept-Ranges':'bytes','Content-Length':String(last-first+1),
+  'Content-Type':url.endsWith('.wav')?'audio/wav':'audio/mpeg','Accept-Ranges':'bytes','Content-Length':String(last-first+1),
   'Content-Range':'bytes '+first+'-'+last+'/'+size
  }})
 }

@@ -384,3 +384,8 @@ idb 8.0.4 provides per-mode local backup transactions, a previous fallback and a
 ## 0.29 · Field Tools
 
 Begin the approved seventy-resource expansion, using small purpose-specific integrations and development tools outside the shipped runtime. gl-matrix handles selected mesh transforms, Zod Mini retains the legacy backup validity contract, and Seedrandom gives each newly started survival world a reproducible visitor permutation without changing existing saved worlds. Vitest plus Fast-check check the actual browser bundle against legacy validation and transform formulas and test visitor permutation properties. See EXPANSION.md for the per-resource ledger.
+
+
+## 0.30 · Kit and Signal
+
+Nine further source integrations: real fuzzy carried-item search, backwards-readable compressed local backups, asset simplification and GLB validation (build-time), selected Lucide and attributed Game-icons symbols, local Barlow Condensed UI heading font, CC0 Kenney selection sound, and one original nonmusical ZzFX-generated radio-static clip. No gameplay collision or source inventory ownership changes. Keep the older offline-cache bundles for existing installed copies.
