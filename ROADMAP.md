@@ -878,3 +878,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Existing game calendar controls bounded seasonal daily supply and exact elapsed harvest.
 - [x] Individually owned, expiring fruit with finite consumption and existing shared/cold food integration.
 - [x] Actual visible ripe fruit, depletion and saved daily state; legacy and previous supplies unchanged.
+
+### 1.26 Pantry Stores
+- [x] Exact oldest eligible individually carried fruit selection, with spoilage guard through the full recipe.
+- [x] Finite shared recipe consumes two fruits, one scrap, clean water and twenty minutes of existing power; yields one sealed game meal and real skill.
+- [x] Actual local/diner kitchens, named confirmation and saved output, legacy untouched.

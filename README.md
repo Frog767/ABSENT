@@ -1,4 +1,4 @@
-# ABSENT 1.25 · Wild Harvest
+# ABSENT 1.26 · Pantry Stores
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -781,3 +781,7 @@ Wet clothing can be dried using the actual existing heat at an independent Fir S
 ## 1.25 · Wild Harvest
 
 Red Hollow has a physical patch of three low fictional berry shrubs near its original crate. Approach the actual patch or use the short checked local walking route; picking is disabled remotely or under pressure. The patch's real seasonal daily yield is zero in winter, one in spring, three in summer and two in autumn, based on the game's existing calendar. Each gathered portion requires twelve game minutes, is individually owned in the pack, and spoils after four game hours. Eating it removes that portion and provides fictional hunger/thirst relief. Two fresh small portions can feed a resident using the existing shared food rules, and the existing optional cold cabinet can store them. Ripe visible fruit follows the actual remaining patch stock. The original orchard, fishing, crate supplies and legacy modes remain unchanged. This is fictional foraging, not real plant identification or food safety guidance.
+
+## 1.26 · Pantry Stores
+
+At either an actual powered shelter stove or the fitted Red Pine kitchen, seal one ordinary game ration from the two oldest eligible fresh carried fruit portions (pear, apple, banana or fictional berry), one actual scrap and one clean water. The recipe requires twenty minutes of heat for its full duration; fruit that will expire before the end is excluded. The confirmation names the exact selected items and time remaining, and the ingredients are checked again before being consumed. One sealed meal enters the player's pack and cooking experience advances; no food, water or fuel is created beyond that explicitly converted output. The original garden preservation and recipes are unchanged. This is a fictional game conversion, not a real-world preservation or food safety procedure.

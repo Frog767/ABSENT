@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1250-1'
+const ABSENT_BUILD_ID='1260-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1476,7 +1476,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.25 · WILD HARVEST<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.26 · PANTRY STORES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -5690,8 +5690,26 @@ function heatDryQuote(powered,back,name){
  show('gear','<small>'+name+' · Warmth</small><h2>Dry clothing</h2><div class="resource-stack"><strong>'+Math.round(before)+'% → '+Math.round(after)+'%</strong><span>Projected clothing wetness</span></div><p>'+timePreview(heatedDryMinutes,false,false,1,false,1,heatedDryRate)+'</p><p>Uses 20 minutes of existing heat and normal game time. No extra fuel is created and no drying occurs when the station is off or you are outside. This is a fictional warm-air abstraction; not real stove safety advice.</p>',[
   ['Back',back],['Dry clothing · 20 min',()=>{if(!ready())return back();const start=clothingWetness();advanceField(heatedDryMinutes,1,false,false,1,heatedDryRate);fieldLog(name+' · Clothing wetness '+Math.round(start)+'% to '+Math.round(clothingWetness())+'%.');save();back()}]])
 }
+const fruitPreserveMinutes=20
+const preservableFruit=['pear','apple','banana','berries']
+function fruitPreserveIds(b=g.free){
+ if(!b.kit)return []
+ return kitIds('pack').filter(id=>{const o=b.kit.items[id];return preservableFruit.includes(o.type)&&o.until>b.minutes+fruitPreserveMinutes}).sort((a,c)=>b.kit.items[a].until-b.kit.items[c].until||a.localeCompare(c)).slice(0,2)
+}
+function fruitPreserveReady(powered,b=g.free){return isCountySandbox()&&powered(fruitPreserveMinutes)&&g.scrap>0&&g.water>0&&fruitPreserveIds(b).length===2}
+function preservePackedFruit(powered,back,name){
+ const owner=g,b=g.free,k=b.kit,ids=fruitPreserveIds(b),items=ids.map(id=>k.items[id])
+ const ready=()=>g===owner&&g.free===b&&fruitPreserveReady(powered,b)&&ids.length===2&&ids.every((id,i)=>k.items[id]===items[i]&&items[i].place==='pack'&&items[i].until>b.minutes+fruitPreserveMinutes)
+ if(!ready())return back()
+ show('gear','<small>'+name+' · Pantry</small><h2>Seal fruit ration</h2><p>Use the two oldest eligible carried fruits:</p><p>'+items.map(o=>safe(patterns[o.type][0])+' · '+Math.ceil(o.until-b.minutes)+' min fresh').join('<br>')+'</p><p>Cost: one carried scrap, one clean water, and 20 minutes of active heat. Output: one ordinary sealed game meal in your pack.</p><p>'+timePreview(fruitPreserveMinutes)+'</p><p>This is a fictional game preservation recipe, not a real-world canning or food safety process.</p>',[
+  ['Back',back],['Seal fruit ration · 20 min',()=>{
+   if(!ready())return back()
+   for(const id of ids)delete k.items[id]
+   g.scrap--;g.water--;recalcKit();advanceField(fruitPreserveMinutes);g.food++;trainFieldSkill('cooking');fieldLog(name+' · Sealed one game fruit ration using two actual fruits.');save();back()
+  }]])
+}
 const houseCookLayout={shell:'house-cook-shell',tabs:true,groups:[
- {title:'Meals',kind:'house-cook-meals',match:s=>/^(Prepare fish|Cook hot pot)/.test(s)},
+ {title:'Meals',kind:'house-cook-meals',match:s=>/^(Prepare fish|Cook hot pot|Seal fruit ration)/.test(s)},
  {title:'Stove',kind:'house-cook-stove',match:s=>/^(Fit portable stove|Start stove|Stop stove)/.test(s)},
  {title:'Warmth',kind:'house-cook-warmth',match:s=>s.startsWith('Dry clothing')},
  {dock:true,match:()=>true}
@@ -5717,6 +5735,7 @@ function houseStoveMenu(h){
   }:null])
   const heat=minutes=>ready()&&houseStovePowered(h,minutes)
   rows.push(['Dry clothing · '+Math.round(clothingWetness())+'% wet · 20 min',heatDryReady(heat)?()=>heatDryQuote(heat,back,h.name):null])
+  rows.push(['Seal fruit ration · 2 fruit + 1 scrap + 1 water · 20 min',fruitPreserveReady(heat)?()=>preservePackedFruit(heat,back,h.name):null])
   rows.push(['Prepare fish',ready()&&houseStovePowered(h,skillMinutes('cooking',20))?()=>cookFish(h):null])
   rows.push(['Cook hot pot · 1 tin + 1 fresh crop + 1 water · 15 min',ready()&&houseStovePowered(h,15)&&g.food&&g.water&&cookedTin().length?()=>prepareHotPotAt(()=>ready()&&houseStovePowered(h,15),back,h.name):null])
  }
@@ -7852,7 +7871,7 @@ function poweredKitchen(){
    const id=rawBottles()[0];if(!mechAccess()||!b.cookPower||!powerAvailable(10)||!id)return poweredKitchen()
    delete b.kit.items[id];recalcKit();advanceField(10);g.water++;fieldLog('The powered kettle prepared one game water portion.');save();poweredKitchen()
   }:null])
-  if(isCountySandbox()){const heat=minutes=>mechAccess()&&b.cookPower&&powerAvailable(minutes);rows.push(['Dry clothing · '+Math.round(clothingWetness())+'% wet · 20 min',heatDryReady(heat)?()=>heatDryQuote(heat,poweredKitchen,'Red Pine'):null])}
+  if(isCountySandbox()){const heat=minutes=>mechAccess()&&b.cookPower&&powerAvailable(minutes);rows.push(['Dry clothing · '+Math.round(clothingWetness())+'% wet · 20 min',heatDryReady(heat)?()=>heatDryQuote(heat,poweredKitchen,'Red Pine'):null],['Seal fruit ration · 2 fruit + 1 scrap + 1 water · 20 min',fruitPreserveReady(heat)?()=>preservePackedFruit(heat,poweredKitchen,'Red Pine'):null])}
   rows.push(['Cook hot pot · 1 tin + 1 fresh crop + 1 water · 15 min',safe&&powerAvailable(15)&&g.food&&g.water&&cookedTin().length?()=>{
    prepareHotPotAt(()=>mechAccess()&&b.cookPower&&powerAvailable(15),poweredKitchen,'Red Pine')
   }:null])

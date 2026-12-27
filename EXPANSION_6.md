@@ -190,6 +190,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 142 | Unique expiring berry portion uses actual carried item ownership, finite consumption and existing two-small-portion shared meals and cold storage integration | `src/game-core.js` patterns, kitUse, smallMealFoods | Native exact expiry, finite use and half meal; actual mobile real pack item and consumption | Original native implementation, 1.25 |
 | 143 | Three original physical shrubs display only the remaining ripe portions and seasonal foliage, with saved daily depletion and unchanged old county sources and legacy modes | `src/game-core.js` forageModels, forageLeft | Native saved state and legacy; actual mobile scene and offline reload | Original native geometry and simulation, 1.25 |
 
+| 144 | Two oldest eligible carried fruit portions are selected by their real individual expiry, excluding anything spoiled or expiring before twenty-minute preservation | `src/game-core.js` fruitPreserveIds, preservePackedFruit | Native exact eligible IDs and no spoilage revival; actual mobile named ingredients | Original native implementation, 1.26 |
+| 145 | One fictional sealed meal converts exactly two fruits, one actual scrap, one clean water and twenty minutes of existing heat, advancing real cooking experience | `src/game-core.js` fruitPreserveReady, preservePackedFruit | Native real input/output, time and skill, actual mobile conservation | Original native implementation, 1.26 |
+| 146 | Same finite actual recipe at both physically accessible powered kitchens, named quote and saved pack result with original crop preservation and legacy rules unchanged | `src/game-core.js` houseStoveMenu, poweredKitchen | Native both stations, low-power rejection and saved state; actual mobile local and diner plus offline | Original native implementation, 1.26 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
