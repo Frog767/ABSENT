@@ -1,4 +1,4 @@
-# ABSENT 1.80 · Refuge Directory
+# ABSENT 1.81 · Field Gear Stash
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1012,3 +1012,8 @@ The existing three specialist residents now have independent selectable work pri
 - Known regional refuges now report actual repaired roof, stove heat, lamp charge and last road sleep alongside door, stored supplies, cot, collector and filter.
 - Filter the regional register by actual installed or currently available facility, without revealing unexplored locations.
 - Mark the nearest matching known refuge with one action; selection is rechecked against actual records before setting the existing optional entrance waypoint. No automatic travel or remote operations.
+
+## 1.81 · Field Gear Stash
+- Actual searched regional fixtures have an accessible independent gear compartment, with finite separate equipment load determined by fixture size. Existing ordinary stacks and equipment finds remain untouched.
+- Store and retrieve exact carried items; equipped items must be unequipped first, active lamps switched off, and fresh food still expires. Local safe physical access and live capacity are rechecked.
+- Original visible lower-compartment bundles reflect actual saved equipment presence, and disappear as the gear is removed.

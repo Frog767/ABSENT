@@ -1159,3 +1159,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual regional project and last sleep records available in the existing register.
 - [x] Accessible facility/available heat and light filters restrict to actual explored refuges.
 - [x] Actual nearest matching known-refuge entrance marker with revalidated local records.
+
+### 1.81 Field Gear Stash
+- [x] Actual independent bounded regional gear compartment in searched fixtures.
+- [x] Exact individual gear transfer from carried inventory with equipment protection, local stale check and unchanged expiry.
+- [x] Actual visual gear bundle presence derived from saved physical fixture contents.

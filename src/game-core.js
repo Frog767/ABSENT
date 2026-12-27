@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1800-1'
+const ABSENT_BUILD_ID='1810-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1528,7 +1528,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.80 · REFUGE DIRECTORY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.81 · FIELD GEAR STASH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3867,6 +3867,7 @@ function countyStoreLimit(focus,key,stock){
 const countyCacheLayout={shell:'county-cache-shell',tabs:true,groups:[
  {title:'Take',kind:'county-cache-take',match:s=>s.startsWith('Take ')},
  {title:'Store',kind:'county-cache-store',match:s=>s.startsWith('Store ')||s==='Pack goal transfers'},
+ {title:'Gear',kind:'county-cache-gear',match:s=>s.startsWith('Gear compartment')},
  {dock:true,match:()=>true}
 ]}
 function countyStoreQuote(focus,key,stock){
@@ -3882,6 +3883,37 @@ function countyStoreQuote(focus,key,stock){
   }])])
 }
 function countyGearPlace(site,n){return 'county-fixture-'+site+'-'+n}
+function countyGearCapacity(focus){return focus.n===0?6:focus.n===1?4:3}
+function countyGearLoad(focus){return kitLoad(countyGearPlace(focus.r.site,focus.n))}
+function countyGearAccess(focus,b,stock){return isCountySandbox()&&g.free===b&&sameCountySearch(focus.id)&&b.countyInteriors?.[focus.r.site]?.[focus.n]===stock&&shelterQuiet()}
+function countyGearStoreReason(focus,id,b,stock){
+ const o=b.kit.items[id]
+ if(!countyGearAccess(focus,b,stock)||o?.place!=='pack')return 'Local access required'
+ if(Object.values(b.kit.slots).includes(id))return 'Unequip first'
+ if(b.flashlightOn===id)return 'Switch off first'
+ if(countyGearLoad(focus)+patterns[o.type][2]>countyGearCapacity(focus))return 'No space'
+ return ''
+}
+function countyGearMenu(focus,stock){
+ const b=g.free,place=countyGearPlace(focus.r.site,focus.n),back=()=>countyRoomSearch(countyRoomFocus()),again=()=>countyGearMenu(focus,stock)
+ if(!sameCountySearch(focus.id)||b.countyInteriors?.[focus.r.site]?.[focus.n]!==stock)return back()
+ const k=b.kit,cap=countyGearCapacity(focus),used=countyGearLoad(focus),rows=[['Back to container',back],['Resume',play]]
+ for(const id of kitIds(place)){
+  const o=k.items[id],p=patterns[o.type]
+  rows.push(['Take gear · '+p[0]+'<small>'+p[2]+' load · '+kitHint(o)+'</small>'+itemIcon(o.type),countyGearAccess(focus,b,stock)?()=>{
+   if(!countyGearAccess(focus,b,stock)||k.items[id]!==o||o.place!==place)return again()
+   if(kitMove(id,'pack')){refreshCountyRoom(focus.r.site);fieldLog(focus.r.name+' · Recovered '+p[0].toLowerCase()+' from gear compartment.');save()}again()
+  }:null])
+ }
+ for(const id of orderedPack()){
+  const o=k.items[id],p=patterns[o.type],reason=countyGearStoreReason(focus,id,b,stock)
+  rows.push(['Store gear · '+p[0]+'<small>'+p[2]+' load · '+(reason||kitHint(o))+'</small>'+itemIcon(o.type),reason?null:()=>{
+   if(k.items[id]!==o||countyGearStoreReason(focus,id,b,stock))return again()
+   if(kitMove(id,place)){refreshCountyRoom(focus.r.site);fieldLog(focus.r.name+' · Stored '+p[0].toLowerCase()+' in gear compartment.');save()}again()
+  }])
+ }
+ show('loot','<small>'+focus.r.name+' · '+focus.r.fixtures[focus.n][0]+'</small><h2>Gear compartment</h2><div class="resource-stack"><strong>'+used+' / '+cap+'</strong><span>Independent equipment load</span></div><p>Stash actual carried equipment and perishables here; existing ordinary supply load is unchanged. Unequip anything you want to store first. This is not powered cold storage: freshness and warmth still expire with time. No new supplies are created.</p>',rows,'',{shell:'county-gear-shell',tabs:true,groups:[{title:'Take gear',kind:'county-cache-take',match:s=>s.startsWith('Take gear')},{title:'Store gear',kind:'county-cache-store',match:s=>s.startsWith('Store gear')},{dock:true,match:()=>true}]})
+}
 // Distinct finite new finds are delivered once to sandbox saves. They never
 // replenish the existing ordinary loot or reappear after use or disposal.
 function ensureCountyFieldGear(){
@@ -3916,8 +3948,9 @@ function countyRoomSearch(focus){
  const back=()=>countyRoomSearch(countyRoomFocus()),changed=()=>refreshCountyRoom(focus.r.site)
  const rows=[['Leave',play],['Pack goal transfers',()=>countyGoalMenu(focus,stock)],...Object.entries(goods).filter(([key])=>stock[key]).map(([key,name])=>['Take '+name.toLowerCase()+' · '+stock[key],()=>{if(current()&&stock[key]>0){stock[key]--;g[key]=(g[key]||0)+1;changed();save()}back()}])]
  const place=countyGearPlace(focus.r.site,focus.n),k=g.free.kit
+ rows.push(['Gear compartment · '+countyGearLoad(focus)+'/'+countyGearCapacity(focus),()=>countyGearMenu(focus,stock)])
  for(const id of kitIds(place)){const item=k.items[id],p=patterns[item.type]
-  rows.push(['Take '+p[0].toLowerCase()+'<small>'+p[2]+' load</small>'+itemIcon(item.type),()=>{if(current()&&k.items[id]===item&&item.place===place)kitMove(id,'pack');back()}])
+  rows.push(['Take '+p[0].toLowerCase()+'<small>'+p[2]+' load</small>'+itemIcon(item.type),()=>{if(current()&&k.items[id]===item&&item.place===place&&kitMove(id,'pack'))changed();back()}])
  }
  const bench=countyBenchKind(focus)
  if(bench)rows.push(['Use '+bench.toLowerCase(),current()&&shelterQuiet()?()=>{if(current()&&shelterQuiet())workbench(0,focus);else back()}:null])
@@ -3968,6 +4001,16 @@ function countySurface(r,n,x,z,y){
 }
 // Shallow wall-mounted storage occupies only the existing wall's blocked
  // strip. It adds a new searchable fixture without trapping older saves.
+// Small actual packed gear bundles on the lower compartment, not new loot.
+function countyGearIndicator(r,n,a,b,y,wall=false){
+ const place=countyGearPlace(r.site,n),ids=kitIds(place),k=g.free.kit
+ for(const [i,id] of ids.slice(0,3).entries()){
+  const o=k.items[id],type=patterns[o.type][1],ink=type==='Food'?0x8d7855:type==='Care'?0x94a08b:type==='Weapon'?0x68736c:0x6e7856
+  const x=wall?a-.055:a-.32+i*.28,z=wall?b-.27+i*.27:b+.18
+  box(x,z,y,wall?.15:.22,.20,.13,ink,MAT.denim)
+  box(x,z,y+.13,wall?.15:.22,.055,.015,0xa29978,MAT.denim)
+ }
+}
 function countyWallLocker(r,n,a,b){
  const k=r.wallLocker
  box(a+.07,b,.73,.10,1.02,1.02,k,MAT.corrugated)
@@ -3982,6 +4025,7 @@ function countyWallLocker(r,n,a,b){
   else if(key==='food')cylinder(x,z,y,.067,.14,0xa34a34,7)
   else box(x,z,y,.13,.14,.085,key==='parts'?0xc7a675:0x817861)
  }
+ countyGearIndicator(r,n,a,b,.79,true)
 }
 // Distinct roofs over the original unchanged regional collision shell.
  // Intact sites use locally authored pitched geometry, never imply extra floors.
@@ -4158,7 +4202,7 @@ function drawCountyRoom(r,hard){
    box(a,b,.24+h,1.14,.84,.04,0x4b5149,n===0?MAT.wornWood:MAT.wornConcrete)
   }
   hard(a,b,1.14,.84)
-  countySurface(r,n,a,b,.24+h+(fitted?.004:.044))
+  countySurface(r,n,a,b,.24+h+(fitted?.004:.044));countyGearIndicator(r,n,a,b,.28)
  }
  if(countyNoticeDefs[site]){
   const [a,b]=countyNoticePoint(r)

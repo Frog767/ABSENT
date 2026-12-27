@@ -445,6 +445,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 313 | Actual accessible known-refuge facility filter distinguishes fitted cot/collector/stove/lamp and currently available heat or charge; no undiscovered site revealed | `src/game-core.js` regionalRefugeMatches, shelterRegisterMenu | Native independent real project matches; actual phone filter and empty results | Original native implementation, 1.80 |
 | 314 | Actual one-tap entrance marker to nearest matching known refuge, using true saved map positions and current facility state, revalidates before route without automatic travel | `src/game-core.js` nearestRegionalRefuge, markCountyRoom | Native actual nearest/stale guard and real saved waypoint; mobile map flow | Original native implementation, 1.80 |
 
+| 315 | Actual searched county fixture independent bounded equipment compartment, preserves existing ordinary capacity and finite finds | `src/game-core.js` countyGearCapacity, countyGearLoad, countyGearMenu | Native exact finite load and actual mobile fixture gear section | Original native implementation, 1.81 |
+| 316 | Actual individual item storage/retrieval with exact local ownership/capacity recheck, equipped and active lamps protected, actual food expiry remains unchanged | `src/game-core.js` countyGearStoreReason, countyGearAccess, kitMove | Native conservation and stale guard; actual mobile transfer and offline | Original native implementation, 1.81 |
+| 317 | Original lower-compartment visible gear bundles derived from actual saved fixture items, refresh when removed, no additional loot or collision | `src/game-core.js` countyGearIndicator, countyWallLocker, drawCountyRoom | Native finite rendered mesh and actual mobile freshness/geometry | Original native implementation, 1.81 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
