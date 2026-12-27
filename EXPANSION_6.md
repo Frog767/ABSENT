@@ -271,6 +271,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 202 | Saved optional Camera indoor focus toggle and bounded actual camera zoom preserve manual base scale, legacy and third-person control | `src/game-core.js` indoorFocusToggle, isoZoomFor, settings | Native original zoom/preference; actual mobile offline preference | Original native implementation, 1.43 |
 | 203 | Actual county underground cutaway has a dark muted subterranean background instead of simulated surface sky; layout, movement and original lighting remain actual | `src/game-core.js` frame backdrop | Actual mobile WebGL clear color and local screenshot, native legacy regression | Original native rendering, 1.43 |
 
+
+| 204 | Food clock direct Items tab entry gives actual carried ready-to-eat, cooking-required and spoiled groups in real expiry order, separate from sealed meals and storage | `src/game-core.js` foodClockRows, foodClockMenu | Native exact sorting and ownership; actual mobile pack tabs | Original native implementation, 1.44 |
+| 205 | Explicit Eat next uses earliest eligible real portion without touching the emergency belt, raw fish or unavailable items; raw info links only actual local cooking stations | `src/game-core.js` foodClockEat, foodClockRawInfo | Native exact consumption/ownership and remote guard; actual mobile eat and cook access | Original native implementation, 1.44 |
+| 206 | Explicit confirmation for actual spoiled carried portions removes only the exact unchanged expired records and cleans slots, preserving fresh/stored food and reload | `src/game-core.js` foodClockDiscardQuote, foodClockDiscard | Native exact stale rejection and save; actual mobile quote/action/offline | Original native implementation, 1.44 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

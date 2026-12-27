@@ -1,4 +1,4 @@
-# ABSENT 1.43 · Close Quarters
+# ABSENT 1.44 · Food Clock
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -853,3 +853,7 @@ When a specific existing wound is actively bleeding, a quiet player can spend on
 ## 1.43 · Close Quarters
 
 County sandbox isometric views gently move closer when entering actual roofed rooms and the existing underground areas, with a stronger effect on narrow phone screens. Returning outdoors eases back to the original zoom; the player's saved pinch/keyboard zoom is not changed, and the effective zoom is bounded by the existing maximum. The Camera indoor focus option in settings can turn the effect off, including offline. The original third-person camera and legacy modes stay unchanged. Underground cutaways use a deep, muted backdrop instead of the outdoor sky, while keeping the same actual walls, light, collisions and pathways.
+
+## 1.44 · Food Clock
+
+The pack's Food clock groups actual carried perishable portions into ready-to-eat, needs-cooking and spoiled tabs, ordered by the real remaining freshness deadline rather than pack order. Eat next uses only the earliest eligible ready-to-eat portion, leaving a clipped emergency belt item, fresh raw fish, stored food and sealed meals alone. Individual items remain selectable. Raw fish shows its actual time and local cooking availability, using the existing cooking recipe if a station is in reach. Discard all explicitly confirms only the exact spoiled carried items; a moved or changed item invalidates the quote, removing nothing. The tool changes no food values or expiry clocks.

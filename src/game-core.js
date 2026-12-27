@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1430-1'
+const ABSENT_BUILD_ID='1440-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1482,7 +1482,7 @@ const baseLayout={shell:'base-shell',tabs:true,groups:[
  {dock:true,match:()=>true}
 ]}
 const packLayout={shell:'pack-shell',tabs:true,groups:[
- {title:'Items',kind:'items-tab',match:s=>/^(Detailed inventory|Eat$|Drink$|Ground)/.test(s)||s.includes('class="pack-item')},
+ {title:'Items',kind:'items-tab',match:s=>/^(Detailed inventory|Eat$|Drink$|Ground|Food clock)/.test(s)||s.includes('class="pack-item')},
  {title:'Equipment',kind:'equipment-tab',match:s=>/^(Quick |Swap |Belt |Equip |Use )/.test(s)||s.includes('class="pack-slot')},
  {title:'Condition',kind:'condition-tab',match:s=>/^(First aid|Field nutrition)/.test(s)},
  {title:'More',kind:'more-tab',match:s=>!/^(Resume)$/.test(s)},
@@ -1511,7 +1511,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.43 · CLOSE QUARTERS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.44 · FOOD CLOCK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -6679,13 +6679,51 @@ function packSlotRows(){
  const k=g.free.kit
  return slots11.map(slot=>{const id=k.slots[slot],o=k.items[id];return ['<span class="pack-slot">'+(o?itemThumbnail(o.type)||itemIcon(o.type):'<span class="empty-slot" aria-hidden="true">+</span>')+'<small>'+slot+'</small><strong>'+(o?kitLabel(slot):'Choose item')+'</strong></span>',o?()=>itemMenu(id,'Worn'):()=>slotPicker(slot)]})
 }
+function foodClockRows(b=g.free){
+ if(!isCountySandbox()||!b?.kit)return []
+ return Object.entries(b.kit.items).filter(([_,o])=>o?.place==='pack'&&patterns[o.type]?.[1]==='Food'&&Number.isFinite(o.until)&&o.until>0)
+ .map(([id,o])=>({id,o,name:patterns[o.type][0],left:o.until-b.minutes,raw:o.type==='fishRaw',belt:b.kit.slots.Belt===id})).sort((a,c)=>a.left-c.left||a.id.localeCompare(c.id))
+}
+function foodClockReady(row,b){
+ return g.free===b&&b.kit.items[row.id]===row.o&&row.o.place==='pack'&&!expired(row.o)&&!row.raw&&!useReason(row.o)
+}
+function foodClockEat(row,b){
+ if(foodClockReady(row,b))kitUse(row.id)
+ foodClockMenu()
+}
+function foodClockDiscard(b,records){
+ if(g.free!==b||!records.length||records.some(row=>b.kit.items[row.id]!==row.o||row.o.place!=='pack'||!expired(row.o)))return foodClockMenu()
+ for(const row of records){unclip(row.id);delete b.kit.items[row.id]}
+ recalcKit();fieldLog('Discarded '+records.length+' spoiled carried food portion'+(records.length===1?'':'s')+'.');save();foodClockMenu()
+}
+function foodClockDiscardQuote(b,records){
+ if(g.free!==b)return foodClockMenu()
+ show('gear','<small>Pack · Spoiled food</small><h2>Discard '+records.length+' spoiled portion'+(records.length===1?'':'s')+'?</h2><p>'+records.map(row=>safe(row.name)).join(' · ')+'</p><p>Only these exact expired carried records will be removed. Fresh or stored food stays in place. This does not provide any resources.</p>',[['Back to food clock',foodClockMenu],['Discard '+records.length+' spoiled portions',()=>foodClockDiscard(b,records)]])
+}
+function foodClockRawInfo(b,row){
+ if(g.free!==b||b.kit.items[row.id]!==row.o||row.o.place!=='pack'||expired(row.o))return foodClockMenu()
+ const h=firInside(g.p),house=h&&houseCookAccess(h)&&houseStovePowered(h,skillMinutes('cooking',20)),diner=nearby()===0&&shelterQuiet(),at=()=>nearby()===0&&shelterQuiet()||h&&houseCookAccess(h)&&houseStovePowered(h,skillMinutes('cooking',20))
+ show('gear','<small>Pack · Cooking required</small><h2>'+safe(row.name)+'</h2><p>'+kitHint(row.o)+' · Not ready to eat. Use the existing Red Pine kitchen or a fitted, active shelter cooking station before it spoils.</p><p>Clean water '+g.water+' · Cooking '+skillMinutes('cooking',20)+' min</p>',[['Back to food clock',foodClockMenu],['Open local cooking station',diner||house?()=>{if(g.free!==b||!at()||b.kit.items[row.id]!==row.o||expired(row.o))return foodClockMenu();cookFish(house?h:null)}:null],['Resume',play]])
+}
+function foodClockMenu(){
+ if(!isCountySandbox())return fieldPack()
+ const b=g.free,records=foodClockRows(b),spoiled=records.filter(row=>row.left<=0),raw=records.filter(row=>row.left>0&&row.raw),fresh=records.filter(row=>row.left>0&&!row.raw),next=fresh.find(row=>!row.belt&&foodClockReady(row,b)),rows=[['Back to pack',fieldPack],['Resume',play]]
+ const desc=row=>row.name.toLowerCase()+' · '+kitHint(row.o)+(row.belt?' · Belt':'')
+ if(next)rows.push(['Eat next · '+desc(next),()=>{if(foodClockRows(b).find(row=>row.left>0&&!row.raw&&!row.belt&&foodClockReady(row,b))?.id===next.id)foodClockEat(next,b);else foodClockMenu()}])
+ for(const row of fresh)rows.push(['Eat '+desc(row),foodClockReady(row,b)?()=>foodClockEat(row,b):null])
+ for(const row of raw)rows.push(['Needs cooking · '+desc(row),()=>foodClockRawInfo(b,row)])
+ for(const row of spoiled)rows.push(['Discard spoiled '+desc(row),()=>foodClockDiscardQuote(b,[row])])
+ if(spoiled.length>1)rows.push(['Discard all '+spoiled.length+' spoiled portions',()=>foodClockDiscardQuote(b,spoiled)])
+ const cards='<div class="base-summary"><div><small>Ready to eat</small><strong>'+fresh.length+'</strong></div><div><small>Needs cooking</small><strong>'+raw.length+'</strong></div><div><small>Spoiled</small><strong>'+spoiled.length+'</strong></div><div><small>Sealed meals</small><strong>'+g.food+'</strong></div></div>'
+ show('gear','<small>Pack · Perishable food</small><h2>Food clock</h2>'+cards+'<details class="base-context"><summary>Use the shortest freshness first</summary><p>Only actual carried food with a freshness deadline is listed, earliest expiry first. Eat next skips the emergency belt item, raw fish, spoiled food and items you cannot use. Select the individual item if you want to eat it instead. Stored food and sealed meals remain separate.</p></details>',rows,'',{shell:'food-clock-shell',tabs:true,groups:[{title:'Eat',kind:'cold-take',match:s=>s.startsWith('Eat '),intro:fresh.length?'':'<p>No fresh ready-to-eat food carried.</p>'},{title:'Cook',kind:'cold-store',match:s=>s.startsWith('Needs cooking'),intro:raw.length?'':'<p>No fresh raw food carried.</p>'},{title:'Spoiled',kind:'cold-settings',match:s=>s.startsWith('Discard '),intro:spoiled.length?'':'<p>No spoiled food carried.</p>'},{dock:true,match:()=>true}]})
+}
 function fieldPack(){
  if(packFilterOwner!==g)resetPackFilter()
  const b=g.free,h=firInside(g.p),loc=pileNear(),state=kitStatus()
  const condition='<div class="field-condition"><h3>Survivor status</h3><p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+(conditionName()?'<br>'+conditionName()+' · Slower movement · Maximum stamina '+needLimits().cap+' / 100. '+(isCountySandbox()&&(openBleeding()||strainLevel(b.bloodLoss)>=20)?'Treat bleeding and allow recovery time; address other needs as well.':'Eat and drink to recover.'):'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(rawBottles().length?'<br>Untreated water · '+rawBottles().length:'')+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.len||b.lenLeft?'<br>'+residentStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p></div>'
  const layout={...packLayout,groups:packLayout.groups.map(group=>group.kind==='items-tab'?{...group,intro:packFilterMarkup()}:group.kind==='condition-tab'?{...group,intro:condition}:group)}
  show('pack','<div class="pack-heading"><small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>Survivor pack</h2><span>'+kitLabel('Back')+'</span></div>'+fieldSummary(false),[
- ['Resume',play],...(b.cellarSession?[['Cellar ladder',cellarMenu]]:[]),['Detailed inventory',openGear],[loc?'Ground · Pick up':'Ground · Drop',groundView],...(isCountySandbox()&&flashlightPackId()?[['Flashlight · '+(activeFlashlight()?'On':'Off')+' · '+Math.ceil(flashlightCharge(b.kit.items[flashlightPackId()]))+' min',()=>{toggleFlashlight(flashlightPackId());fieldPack()}]]:[]),...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>{g.food--;trackIntake('tin');g.hunger=Math.max(0,g.hunger-65);play()}:null],
+ ['Resume',play],...(b.cellarSession?[['Cellar ladder',cellarMenu]]:[]),['Detailed inventory',openGear],...(isCountySandbox()&&foodClockRows(b).length?[['Food clock · '+foodClockRows(b).length+' portions',()=>{panelTabs['food-clock-shell']=0;foodClockMenu()}]]:[]),[loc?'Ground · Pick up':'Ground · Drop',groundView],...(isCountySandbox()&&flashlightPackId()?[['Flashlight · '+(activeFlashlight()?'On':'Off')+' · '+Math.ceil(flashlightCharge(b.kit.items[flashlightPackId()]))+' min',()=>{toggleFlashlight(flashlightPackId());fieldPack()}]]:[]),...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>{g.food--;trackIntake('tin');g.hunger=Math.max(0,g.hunger-65);play()}:null],
  ['Drink',g.water&&g.thirst>=1?()=>{g.water--;trackIntake('water');g.thirst=Math.max(0,g.thirst-65);play()}:null],
  ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],
  ['Call out',()=>{play();call()}],['Journal',fieldNotes],...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(fieldPack)],['Pack goals · '+packGoalStatus(),()=>packGoalsMenu(fieldPack)]]:[]),

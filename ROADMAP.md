@@ -974,3 +974,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Contextual smooth physical interior zoom with strong portrait framing, gentler landscape framing and original outdoor range.
 - [x] Real optional saved camera preference, unchanged manual scale and bounded existing zoom.
 - [x] Dark underground cutaway background instead of outdoor sky, existing geometry, lighting and third-person camera preserved.
+
+### 1.44 Food Clock
+- [x] Direct pack entry to actual ready-to-eat, raw and spoiled freshness groups with real sorted deadlines.
+- [x] Earliest eligible eat shortcut protects actual emergency belt, raw fish and sealed/stored food; local raw cooking availability.
+- [x] Exact confirmed batch removal of spoiled carried records with stale ownership rejection and saved state.
