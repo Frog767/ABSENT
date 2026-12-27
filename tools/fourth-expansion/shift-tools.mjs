@@ -16,7 +16,7 @@ export function rationSummary(full,small){
 }
 function seeded(seed){let x=2166136261;for(const c of String(seed))x=Math.imul(x^c.charCodeAt(0),16777619);return ()=>((x=(Math.imul(x,1664525)+1013904223)>>>0)+.5)/4294967296}
 const whole=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max
-export function validRecord(r){return !!(r&&typeof r==='object'&&typeof r.id==='string'&&/^[0-9A-HJKMNP-TV-Z]{26}$/.test(r.id)&&whole(r.day,1000000)&&r.day>=1&&whole(r.minute,1440000000)&&r.name==='Len'&&roles.includes(r.assignment)&&typeof r.food==='boolean'&&typeof r.water==='boolean'&&typeof r.outcome==='string'&&r.outcome.length>0&&r.outcome.length<=120&&whole(r.scrapUsed,100)&&whole(r.extraWaterUsed,100))}
+export function validRecord(r){return !!(r&&typeof r==='object'&&typeof r.id==='string'&&/^[0-9A-HJKMNP-TV-Z]{26}$/.test(r.id)&&whole(r.day,1000000)&&r.day>=1&&whole(r.minute,1440000000)&&['Len','Dee'].includes(r.name)&&roles.includes(r.assignment)&&typeof r.food==='boolean'&&typeof r.water==='boolean'&&typeof r.outcome==='string'&&r.outcome.length>0&&r.outcome.length<=120&&whole(r.scrapUsed,100)&&whole(r.extraWaterUsed,100))}
 export function createRecord(facts,seed){
- try{const at=Date.UTC(2026,9,14)+facts.minute*60000,id=ulid(at,seeded(String(seed)+'-len-'+facts.day));const record={id,...facts};return validRecord(record)?ok(record):err('Invalid shift record')}catch{return err('Invalid shift record')}
+ try{const at=Date.UTC(2026,9,14)+facts.minute*60000,id=ulid(at,seeded(String(seed)+'-'+facts.name.toLowerCase()+'-'+facts.day));const record={id,...facts};return validRecord(record)?ok(record):err('Invalid shift record')}catch{return err('Invalid shift record')}
 }

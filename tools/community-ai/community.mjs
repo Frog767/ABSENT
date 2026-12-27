@@ -12,20 +12,20 @@ export function communityNetwork(facts={}){
  link(graph,'base','player','Resident');link(graph,'base','june','Resident')
  if(facts.helped)link(graph,'player','june','Shared supplies')
  for(const [i,name] of names.entries()){
-  const deal=!!facts.deals?.[i],len=i===8&&(facts.len||facts.lenLeft)
-  if(!deal&&!len)continue
+  const deal=!!facts.deals?.[i],resident=i===8?(facts.len||facts.lenLeft):i===7?(facts.dee||facts.deeLeft):null,arrival=i===8?facts.len:facts.dee,left=i===8?facts.lenLeft:facts.deeLeft
+  if(!deal&&!resident)continue
   let status=deal?'Deal completed':'Known contact',kind='contact'
-  if(i===8&&len){
-   if(facts.len==='home'){status='At Red Pine';kind='resident'}
-   else if(facts.len==='arriving'){status='On the road to Red Pine';kind='traveller'}
-   else if(facts.lenLeft){status='Left Red Pine';kind='contact'}
+  if(resident){
+   if(arrival==='home'){status='At Red Pine';kind='resident'}
+   else if(arrival==='arriving'){status='On the road to Red Pine';kind='traveller'}
+   else if(left){status='Left Red Pine';kind='contact'}
   }
   const id='person-'+i
   graph.addNode(id,{label:name,kind,status})
   if(deal)link(graph,'player',id,'Completed deal')
-  if(i===8&&len&&kind==='resident')link(graph,'base',id,'Resident')
-  if(i===8&&len&&kind==='traveller')link(graph,'base',id,'Coming to Red Pine')
-  if(i===8&&len&&!deal&&kind==='contact')link(graph,'player',id,'Former resident')
+  if(resident&&kind==='resident')link(graph,'base',id,'Resident')
+  if(resident&&kind==='traveller')link(graph,'base',id,'Coming to Red Pine')
+  if(resident&&!deal&&kind==='contact')link(graph,'player',id,'Former resident')
  }
  // These story relationships exist in the original deals and descriptions.
  // Expose them only when both people have been discovered.

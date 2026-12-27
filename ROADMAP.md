@@ -531,3 +531,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.61 Reserve Policy
 - Explicit configurable optional-job reserve floors for water and scrap, preserving one-item legacy default.
 - Real breakfast accounting remains before optional jobs. No automatic free inventory or restriction on explicit manual use.
+
+### 0.62 Second Bed
+- Second optional recruit within the existing rare Red Hollow visitor rotation and finite cot construction.
+- Actual two-resident ration, job, reserve, departure and contact records; no duplicated travellers or free supplies.
+- Native home animation, clock cuts, old-save defaults, mobile recruitment and offline persistence tested.

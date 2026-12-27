@@ -1,6 +1,6 @@
 {
-  "version": "0.61.0",
-  "cache": "0610",
+  "version": "0.62.0",
+  "cache": "0620",
   "images": [
     {
       "file": "app-180.png",
@@ -54,7 +54,7 @@
   ],
   "scripts": {
     "vendor/game-libs-v8.js": 464962,
-    "vendor/community-ai-v1.js": 73907,
+    "vendor/community-ai-v1.js": 73936,
     "vendor/field-assets-v1.js": 10991,
     "vendor/local-ai-v1.js": 105182,
     "vendor/particle-ecs-v1.js": 7289,
@@ -102,8 +102,8 @@
     "vendor/map-overlays-v1.js": 13470,
     "vendor/field-salvage-v1.js": 2215,
     "vendor/garden-tray-v1.js": 1588,
-    "vendor/shift-tools-v1.js": 27540,
-    "vendor/game-core-v1.js": 397766,
+    "vendor/shift-tools-v1.js": 27577,
+    "vendor/game-core-v1.js": 405466,
     "vendor/recovery-v1.js": 10141,
     "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,
