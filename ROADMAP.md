@@ -573,3 +573,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.71 Weathered County
 - Twenty source-derived color materials visually upgrade actual walls, roads, interiors and ground.
 - Original cinematic menu background, no copied game art; native collision and mobile renderer retained.
+
+### 0.72 Lived-in Spaces
+- Eighteen real source models replace visible furniture or add functional building silhouettes.
+- More organic town tree geometry with bounded detail choices and unchanged collision.

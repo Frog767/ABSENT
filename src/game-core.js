@@ -339,6 +339,18 @@ function importedProp(name,x,z,y,size,angle=0,material=0,light=null){
  const pts=ABSENTLib.modelVertices(data.v,x,z,y,size,angle)
  for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],light?lightColor(c,light,.24):c,.88,material)
 }
+// Fitted CC0 geometry preserves the existing solid world footprints.
+// Main furniture is built once into static buffers, exterior pieces load only nearby.
+const fifthBounds=new Map(),fifthFitCache=new Map(),fifthUsed=new Set()
+function fifthModel(group,name){const data=group==='interiors'?(typeof ABSENTFifthInteriors==='object'?ABSENTFifthInteriors:null):group==='street'?(typeof ABSENTFifthStreet==='object'?ABSENTFifthStreet:null):(typeof ABSENTFifthItems==='object'?ABSENTFifthItems:null);return data?.[name]}
+function fifthFitted(group,name,x,z,y,w,d,h,angle=0){
+ const m=fifthModel(group,name);if(!m)return false
+ let a=fifthBounds.get(name);if(!a){a=[0,1,2].map(i=>{let lo=Infinity,hi=-Infinity;for(const v of m.v){lo=Math.min(lo,v[i]);hi=Math.max(hi,v[i])}return [lo,hi]});fifthBounds.set(name,a)}
+ const key=[name,x,z,y,w,d,h,angle].join(':');let pts=fifthFitCache.get(key)
+ if(!pts){const c=Math.cos(angle),s=Math.sin(angle),span=i=>Math.max(.0001,a[i][1]-a[i][0]);pts=m.v.map(v=>{const u=(v[0]-(a[0][0]+a[0][1])/2)*w/span(0),t=(v[1]-(a[1][0]+a[1][1])/2)*d/span(1);return [x+u*c-t*s,z+u*s+t*c,y+(v[2]-a[2][0])*h/span(2)]});if(fifthFitCache.size>=100)fifthFitCache.delete(fifthFitCache.keys().next().value);fifthFitCache.set(key,pts)}
+ for(const [i,j,k,col] of m.f)tri(pts[i],pts[j],pts[k],col,.94)
+ fifthUsed.add(name);return true
+}
 function importedTree(name,x,z,h,angle=0){
  const model=ABSENTTrees[name],pts=ABSENTLib.modelVertices(model.v,x,z,0,h,angle)
  for(const [i,j,k,c] of model.f)tri(pts[i],pts[j],pts[k],c)
@@ -477,9 +489,9 @@ for(let i=0;i<435;i++){
  beam([x,z,h*.38],[l,m,y],.055,0x4a3529)
  cone(l,m,y,h*.16,h*.165,j%2?0x996536:0xaa4f23,7);cone(l,m,y,h*.16,-h*.126,0x76442a,7)
  }}
- if(!(x< -14.5&&Math.abs(z)<14.6)&&(i%13===0||i%4===0)){
+ if(!(x< -14.5&&Math.abs(z)<14.6)&&(Math.max(Math.abs(x),Math.abs(z))<23||i%13===0||i%4===0)){
   v.length=treeStart
-  const kind=isPine?'pine':'oak',name=i%13===0?kind+(i%2?'A':'B'):kind+'Far'
+  const kind=isPine?'pine':'oak',name=(Math.max(Math.abs(x),Math.abs(z))<22&&i%2===0)||i%13===0?kind+(i%2?'A':'B'):kind+'Far'
   importedTree(name,x,z,h,i*2.39996)
  }
  if(x< -14.5&&Math.abs(z)<14.6)firTrees.push(...v.splice(treeStart))
@@ -495,7 +507,7 @@ function car(x,z,k){if(Math.abs(x)<5&&Math.abs(z)<16){streetProp('sedan',x,z,.12
 car(-1.55,-12,0x914d38);car(1.65,12,0x748b8a)
 streetProp('noParking',-3.45,-10.2,.12,2.1,Math.PI/2)
 for(let [x,z,n] of sites){box(x,z,.1,8.6,8.6,.08,0x686f69,2);box(x,z,.18,6,6,.03,0x9a8b76,n==='CLINIC'?MAT.clinic:n==='GARAGE'?MAT.damagedFloor:0);if(n==='CLINIC')box(x,z+.10,.212,2.36,2.8,.008,0x9baaa0,MAT.wornTile);for(let i=-2;i<3;i++){box(x+i,z,.214,.02,6,0,0x60594c);box(x,z+i,.214,6,.02,0,0x60594c)}
-box(x,z-2.8,.2,6,.22,2.3,0x8c988b,n==='DINER'?MAT.dinerBrick:n==='CLINIC'?MAT.clinicCrack:n==='RELAY'?MAT.weatheredBlue:MAT.blockWall);box(x-2.8,z,.2,.22,6,2.3,0x70827a,n==='DINER'?MAT.dinerBrick:n==='CLINIC'?MAT.clinicCrack:n==='RELAY'?MAT.weatheredBlue:MAT.blockWall);box(x,z-2,.2,4,.7,.91,0x5f4536);box(x,z-2,1.1,4.2,.85,.12,0xd2b891);box(x+1,z-2,1.22,.65,.4,.5,0x243536);box(x+1,z-1.78,1.4,.36,.04,.15,0xffbc66)}
+box(x,z-2.8,.2,6,.22,2.3,0x8c988b,n==='DINER'?MAT.dinerBrick:n==='CLINIC'?MAT.clinicCrack:n==='RELAY'?MAT.weatheredBlue:MAT.blockWall);box(x-2.8,z,.2,.22,6,2.3,0x70827a,n==='DINER'?MAT.dinerBrick:n==='CLINIC'?MAT.clinicCrack:n==='RELAY'?MAT.weatheredBlue:MAT.blockWall);if(n!=='CLINIC'||!fifthFitted('interiors','painted_wooden_cabinet_02',x-1,z-2,.2,1.86,.7,.91,0)){box(x,z-2,.2,4,.7,.91,0x5f4536)}else fifthFitted('interiors','painted_wooden_cabinet_02',x+1,z-2,.2,1.86,.7,.91,0);box(x,z-2,1.1,4.2,.85,.12,0xd2b891);box(x+1,z-2,1.22,.65,.4,.5,0x243536);box(x+1,z-1.78,1.4,.36,.04,.15,0xffbc66)}
 for(let j of [-1,1]){box(8+j*.87,5,0,.13,.14,10,0x485959);for(let i=3;i<10;i+=2)beam([8+j*.87,5,i],[8-j*.87,5,i+2],.06,0x83483d)}
 box(8,5,10,.12,.14,2,0xd9c6ac);box(8,5,12,.2,.2,.22,0xff3827)
 for(let [x,z,n,k] of sites){
@@ -507,18 +519,26 @@ B(0,2.79,.225,1.85,.52,.02,0xe7a366)
 for(let j=-2;j<=2;j++)B(j, -2.65,1.42,.79,.09,.64,j%2?k:0xd8ceac)
 if(n==='DINER'){
  for(let i of [-1,1]){
- B(i*2.16,1.12,.24,.92,1.95,.45,0xa83c2e);B(i*2.58,1.12,.6,.13,1.95,.63,0xb54232)
- B(i*1.6,1.12,.24,.15,.15,.75,0x363c3c);B(i*1.6,1.12,.96,.79,1.48,.08,0xf3d8ac);B(i*1.6,1.13,1.04,.14,.14,.22,0xe2e6d9)}
- for(let j=-1;j<=1;j++){B(j*.9,-.98,.25,.12,.12,.44,0x413d37);B(j*.9,-.98,.69,.42,.42,.12,0xc65439)}
+  const group=i===1&&fifthFitted('interiors','outdoor_table_chair_set_01',x+1.96,z+1.12,.24,1.62,1.95,.80,0)
+  if(!group){
+   const couch=i===-1&&fifthFitted('interiors','Sofa_01',x+i*2.16,z+1.12,.24,1.95,.92,.99,Math.PI/2)
+   if(!couch){B(i*2.16,1.12,.24,.92,1.95,.45,0xa83c2e);B(i*2.58,1.12,.6,.13,1.95,.63,0xb54232)}
+   B(i*1.6,1.12,.24,.15,.15,.75,0x363c3c);B(i*1.6,1.12,.96,.79,1.48,.08,0xf3d8ac)
+  }
+  B(i*1.6,1.13,1.04,.14,.14,.22,0xe2e6d9)
+ }
+ for(let j=-1;j<=1;j++){if(!fifthFitted('interiors',['SchoolChair_01','folding_wooden_stool','plastic_monobloc_chair_01'][j+1],x+j*.9,z-.98,.25,.42,.42,j===0?.56:.84,Math.PI)){B(j*.9,-.98,.25,.12,.12,.44,0x413d37);B(j*.9,-.98,.69,.42,.42,.12,0xc65439)}}
+ fifthFitted('interiors','painted_wooden_bench',x-2.64,z+2.43,.24,.96,.35,.55,Math.PI/2)
  importedProp('radio',x+1.6,z+1.12,1.05,.36,Math.PI)
  importedProp('dinerStove',x-1.35,z-2,1.22,.62,0)
  importedProp('dinerPot',x-1.35,z-2,1.22+.62*.159,.42,.35)
 }else if(n==='GARAGE'){
- for(let i=0;i<4;i++){B(-2.15,.32,.24+i*.27,.92,.93,.23,0x212930);B(-2.15,.32,.48+i*.27,.49,.52,.03,0x55606a)}
+ if(!fifthFitted('interiors','Shelf_01',x-2.15,z+.32,.24,.92,.93,1.26,0))for(let i=0;i<4;i++){B(-2.15,.32,.24+i*.27,.92,.93,.23,0x212930);B(-2.15,.32,.48+i*.27,.49,.52,.03,0x55606a)}
  B(2,1,.25,1.1,1.6,1.1,0x9f3c34,MAT.rustShutter);for(let j=0;j<3;j++)B(2,1.82,.48+j*.32,.79,.04,.06,0xc2bfa1)
  for(let i=0;i<7;i++)B(-1.7+i*.52,-2.48,1.32,.2,.22,.34,i%2?0xd39137:0x495659)
  importedProp('benchWrench',x-.55,z-2,1.22,.32,.4)
 }else if(n==='CLINIC'){
+ fifthFitted('interiors','WetFloorSign_01',x+2.4,z+2.08,.24,.24,.23,.56,.15)
  // Flush with the existing walls: ordinary ventilation and a dead strip light.
  labNatureItem('vent',x-2.65,z+.85,1.48,.72,.055,.46,-Math.PI/2)
  labNatureItem('light',x+1.4,z-2.60,2.15,1.18,.09,.16,0)
@@ -1208,7 +1228,7 @@ function gearLayout(groupCount){return {shell:'gear-shell',groups:[
  {title:'Inventory items',kind:'gear-items',match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+'">'+html+'<div class="choices'+(layout?' grouped':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.71 · WEATHERED COUNTY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+'">'+html+'<div class="choices'+(layout?' grouped':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.72 · LIVED-IN SPACES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2223,6 +2243,23 @@ function fourthSceneDetails(){
   if(b.security&&b.porch!=null&&dist(g.p,[-10,-4.4])<12)fourthFitted('town','flood_lights',-10.38,-4.7,.23,.45,.31,.90,.25)
  }
  if(here().site===1&&!b.mixedFruitFound){const [x,z]=crate(here());if(dist(g.p,[x,z])<14&&visible(x,z,2)){fourthFitted('supplies','food_apple_01',x-.38,z-.12,.80,.13,.13,.14,0);fourthFitted('supplies','bananas',x+.04,z-.16,.80,.22,.15,.12,.25)}}
+}
+let fifthStreetLoad=null,fifthStreetRetry=0
+const fifthStreetScene=[
+ ['rollershutter_window_02',-11.05,7.1,1.05,1.05,.15,1.14,Math.PI/2],
+ ['rollershutter_window_03',8.58,4.87,1.03,1.15,.14,1.17,0],
+ ['utility_box_01',-10.8,10.28,.24,.36,.24,.64,Math.PI/2],
+ ['utility_box_02',10.78,10.27,.24,.39,.24,.66,Math.PI/2],
+ ['security_light',8.94,-4.7,2.15,.27,.35,.29,0],
+ ['industrial_pipe_lamp',-6.47,5.55,1.85,.21,.20,.39,.15]
+]
+function fifthStreetDetails(){
+ if(!g?.free||g.free.cellarSession||dist(g.p,[0,0])>30)return
+ if(typeof ABSENTFifthStreet==='undefined'){
+  if(!fifthStreetLoad&&typeof document.createElement==='function'&&clock>=fifthStreetRetry){const q=document.createElement('script');q.src='vendor/fifth-street-v1.js';fifthStreetLoad=q;q.onload=()=>{fifthStreetLoad=null};q.onerror=()=>{fifthStreetLoad=null;fifthStreetRetry=clock+5;q.remove()};document.head.appendChild(q)}
+  return
+ }
+ for(const [name,x,z,y,w,d,h,angle] of fifthStreetScene)if(dist(g.p,[x,z])<18&&visible(x,z,2))fifthFitted('street',name,x,z,y,w,d,h,angle)
 }
 function thirdSceneDetails(){
  if(!g?.free||g.free.cellarSession)return
@@ -3735,6 +3772,7 @@ function actors(){
  if(g.free&&dist(g.p,[-8,-8])<24)dinerProps()
  thirdSceneDetails()
  fourthSceneDetails()
+ fifthStreetDetails()
  if(g.free&&!g.free.cellarSession&&dist(g.p,vehiclePoint)<22&&!g.free.vehicle?.rimFound)garageProp('rusted_wheel_rim_01',-2.92,-11.6,.12,.48,.3)
  if(g.free&&!g.free.cellarSession&&g.free.garageShutter?.installed&&dist(g.p,[8,11.19])<24)garageFitted('rollershutter_door',8,11.19,g.free.garageShutter.closed?.18:2.24,1.88,.10,g.free.garageShutter.closed?2.15:.17,0)
  if(g.free&&!g.free.cellarSession&&here().site===5){const a=crate(here());if(dist(g.p,a)<18)garageProp('industrial_storage_cart',a[0]+1.92,a[1]+.65,.14,.94,Math.PI/2)}
@@ -4911,7 +4949,7 @@ function firModel(h,s,cut){
  }
  // Enamel fridge, handles, cabinets and sink.
  houseItem('fridge',-24.92,h.z-2.81*h.dir,.17,1.44,.84,cut?1.19:2,h.dir===1?0:Math.PI)
- const kitchenCabinet=thirdFitted('interior','vintage_cabinet_01',-23.25,h.z-2.81*h.dir,.17,1.52,.84,.86,h.dir===1?0:Math.PI)
+ const kitchenCabinet=(h.id===1&&fifthFitted('interiors','painted_wooden_cabinet',-23.25,h.z-2.81*h.dir,.17,1.52,.84,.86,h.dir===1?0:Math.PI))||thirdFitted('interior','vintage_cabinet_01',-23.25,h.z-2.81*h.dir,.17,1.52,.84,.86,h.dir===1?0:Math.PI)
  if(!kitchenCabinet)B(-1.25,-2.81,.17,1.52,.84,.86,wood)
  B(-1.25,-2.81,1.03,1.62,.92,.07,0xd6c7a1,MAT.peelingWood)
  B(-1.4,-2.81,1.1,.79,.53,.025,0x4e6566)
@@ -4928,7 +4966,7 @@ function firModel(h,s,cut){
  B(tx-.19,tz,.98,.34,.29,.042,0xe1d4b1)
  firSurface(h,s,4);firSurface(h,s,2)
  B(tx+.37,tz+.15,.98,.19,.2,.19,0xa95232)
- houseItem('stool',tx+.06-22,h.z+(tz+(s.moved?.[4] ? .34 : 1.04))*h.dir,.17,.72,.58,.38)
+ if(!fifthFitted('interiors',h.id?'painted_wooden_chair_02':'painted_wooden_chair_01',tx+.06-22,h.z+(tz+(s.moved?.[4] ? .34 : 1.04))*h.dir,.17,.58,.54,.87,h.dir===1?0:Math.PI))houseItem('stool',tx+.06-22,h.z+(tz+(s.moved?.[4] ? .34 : 1.04))*h.dir,.17,.72,.58,.38)
  const [dx,dz,dw,dd]=firPiece(s,2)
  const dresser=thirdFitted('interior',h.id?'drawer_cabinet':'wooden_bookshelf_worn',dx-22,h.z+dz*h.dir,.17,dw,dd,.93,h.dir===1?0:Math.PI)
  if(!dresser){B(dx,dz,.17,dw,dd,.93,wood)

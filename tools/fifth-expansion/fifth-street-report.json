@@ -1,0 +1,146 @@
+{
+  "rollershutter_window_02": {
+    "sourceMD5": "21772d54b7b6a8c2c109c50bd82c80e4",
+    "trianglesBefore": 1120,
+    "trianglesAfter": 519,
+    "vertices": 717,
+    "maxRelativeError": 0.001147246453911066,
+    "beforeVertices": 1344,
+    "afterVertices": 1344,
+    "bounds": [
+      [
+        -0.5,
+        0.5
+      ],
+      [
+        -0.0233,
+        0.0231
+      ],
+      [
+        0,
+        0.4336
+      ]
+    ],
+    "colors": 49
+  },
+  "rollershutter_window_03": {
+    "sourceMD5": "3bbc5d5233213855e0edec3e6cc25f88",
+    "trianglesBefore": 1120,
+    "trianglesAfter": 519,
+    "vertices": 717,
+    "maxRelativeError": 0.0012505792547017336,
+    "beforeVertices": 1340,
+    "afterVertices": 1340,
+    "bounds": [
+      [
+        -0.5,
+        0.5
+      ],
+      [
+        -0.0257,
+        0.0254
+      ],
+      [
+        0,
+        0.5195
+      ]
+    ],
+    "colors": 54
+  },
+  "utility_box_01": {
+    "sourceMD5": "a9154d210827ea508c59cb5917ca1d0f",
+    "trianglesBefore": 4404,
+    "trianglesAfter": 419,
+    "vertices": 527,
+    "maxRelativeError": 0.003958568908274174,
+    "beforeVertices": 3629,
+    "afterVertices": 3629,
+    "bounds": [
+      [
+        -0.231,
+        0.231
+      ],
+      [
+        -0.1912,
+        0.1921
+      ],
+      [
+        0,
+        0.9992
+      ]
+    ],
+    "colors": 98
+  },
+  "utility_box_02": {
+    "sourceMD5": "e73af61886eedd147d66e7e295543142",
+    "trianglesBefore": 6268,
+    "trianglesAfter": 420,
+    "vertices": 449,
+    "maxRelativeError": 0.006670825649052858,
+    "beforeVertices": 5068,
+    "afterVertices": 5068,
+    "bounds": [
+      [
+        -0.4095,
+        0.4095
+      ],
+      [
+        -0.1912,
+        0.1921
+      ],
+      [
+        0,
+        0.9992
+      ]
+    ],
+    "colors": 100
+  },
+  "security_light": {
+    "sourceMD5": "727025a49f3ccbbf14905b577190932b",
+    "trianglesBefore": 4668,
+    "trianglesAfter": 542,
+    "vertices": 529,
+    "maxRelativeError": 0.039493415504693985,
+    "beforeVertices": 3542,
+    "afterVertices": 3542,
+    "bounds": [
+      [
+        -0.3043,
+        0.2985
+      ],
+      [
+        -0.3668,
+        0.3929
+      ],
+      [
+        0,
+        0.9992
+      ]
+    ],
+    "colors": 105
+  },
+  "industrial_pipe_lamp": {
+    "sourceMD5": "d8bbade589e987381efdab60b09edfa8",
+    "trianglesBefore": 8626,
+    "trianglesAfter": 550,
+    "vertices": 555,
+    "maxRelativeError": 0.03997337073087692,
+    "beforeVertices": 7210,
+    "afterVertices": 7210,
+    "bounds": [
+      [
+        -0.2475,
+        0.2465
+      ],
+      [
+        -0.3576,
+        0.3582
+      ],
+      [
+        0,
+        0.9976
+      ]
+    ],
+    "colors": 103
+  }
+}

@@ -539,3 +539,7 @@ A new thumb-first main menu, survivor pack and inventory layout use clearly grou
 ## 0.71 · Weathered County
 
 Twenty additional CC0 photo-derived world materials use a bounded 512px color atlas, actual native building walls, floor surfaces, weathered asphalt, rural ground, timber, masonry and industrial elements. The original vertex format, collision footprints and existing material uses are retained. A new original cinematic title illustration is used only on the actual menu; this is not a gameplay screenshot or a counted external resource. The native WebGL renderer uses one additional texture sampler and source-derived repeating texels with wrap gutters. Individual sources and their tests are recorded in the fifth expansion ledger.
+
+## 0.72 · Lived-in Spaces
+
+Eighteen new CC0 source model assets replace or detail the original furniture and building shapes: realistic diner and clinic seating, actual cabinets and shelving, Fir Street chairs, exterior shutters and fixtures. They fit the native solid footprints without altering collision or adding pickups. Interior meshes are simplified from their original diffuse-mapped geometry and built into static scene buffers; street details load locally only when near the settlement and render with visibility/range limits. The nearest town trees use a greater proportion of the previously credited detailed or far source meshes, while preserving the original RNG and collision.

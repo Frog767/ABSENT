@@ -1,0 +1,26 @@
+ABSENT fifth expansion. Original Poly Haven 3D models CC0 1.0 (https://polyhaven.com/license); simplified vertex-color geometry fit to original scene footprint.
+Shelf 01 — Gabriel Radić — https://polyhaven.com/a/Shelf_01 — source glTF MD5 9e852782eeae96108206c888d2b68df1
+School Chair 01 — Ethan Place — https://polyhaven.com/a/SchoolChair_01 — source glTF MD5 dea922d55d029fb99085b50196d1eec0
+Wet Floor Sign 01 — Fran Calvente — https://polyhaven.com/a/WetFloorSign_01 — source glTF MD5 d69f7dfcdf087109e5b6269bbd4b2277
+Painted Wooden Cabinet — Kirill Sannikov — https://polyhaven.com/a/painted_wooden_cabinet — source glTF MD5 43f7a37a61773dadbafd46ab51b97c9e
+Painted Wooden Cabinet 02 — Kirill Sannikov — https://polyhaven.com/a/painted_wooden_cabinet_02 — source glTF MD5 ab85664b46355d3fc455c115a2290d3e
+Painted Wooden Bench — Kirill Sannikov — https://polyhaven.com/a/painted_wooden_bench — source glTF MD5 784a49250144aa5299a93c1f3b6968d7
+Painted Wooden Chair 01 — Kuutti Siitonen — https://polyhaven.com/a/painted_wooden_chair_01 — source glTF MD5 28e739db9799cdadf820ead2b486d463
+Painted Wooden Chair 02 — Kirill Sannikov — https://polyhaven.com/a/painted_wooden_chair_02 — source glTF MD5 dde7a74f645ed9d71dbdee8d75984da9
+Sofa 01 — Kirill Sannikov — https://polyhaven.com/a/Sofa_01 — source glTF MD5 b5f8106d38a9e8dcb52b883663bbeed1
+Plastic Monobloc Chair 01 — Kuutti Siitonen — https://polyhaven.com/a/plastic_monobloc_chair_01 — source glTF MD5 b0ac94e52b406e1815af47d9d84eadb4
+Folding Wooden Stool — Ulan Cabanilla — https://polyhaven.com/a/folding_wooden_stool — source glTF MD5 a19174156f8a643c4f2cb14345beb204
+Outdoor Table Chair Set 01 — James Ray Cock — https://polyhaven.com/a/outdoor_table_chair_set_01 — source glTF MD5 e5f81fc86b52135f5a5897a51b859b07
+Rollershutter Window 02 — MP — https://polyhaven.com/a/rollershutter_window_02 — source glTF MD5 21772d54b7b6a8c2c109c50bd82c80e4
+Rollershutter Window 03 — MP — https://polyhaven.com/a/rollershutter_window_03 — source glTF MD5 3bbc5d5233213855e0edec3e6cc25f88
+Utility Box 01 — James Ray Cock — https://polyhaven.com/a/utility_box_01 — source glTF MD5 a9154d210827ea508c59cb5917ca1d0f
+Utility Box 02 — James Ray Cock — https://polyhaven.com/a/utility_box_02 — source glTF MD5 e73af61886eedd147d66e7e295543142
+Security Light — Maximilian Schuster — https://polyhaven.com/a/security_light — source glTF MD5 727025a49f3ccbbf14905b577190932b
+Industrial Pipe Lamp — Mateusz Sadek — https://polyhaven.com/a/industrial_pipe_lamp — source glTF MD5 d8bbade589e987381efdab60b09edfa8
+Vintage Oil Lamp — Monsta3D — https://polyhaven.com/a/vintage_oil_lamp — source glTF MD5 95aefcb2ccfad1f5e10dd69522ec09ed
+Metal Jerrycan Green — Ulan Cabanilla — https://polyhaven.com/a/metal_jerrycan_green — source glTF MD5 8816bb58283db5d391b6b57d00171df1
+Can Rusted — Rahul Chaudhary — https://polyhaven.com/a/can_rusted — source glTF MD5 7c889968e168cac6b98bf4b08af35fd9
+Russian Food Cans 01 — Kosan Aziz — https://polyhaven.com/a/russian_food_cans_01 — source glTF MD5 a9bc79ca5c80203ebc5e602aa31075fb
+Brass Pan 01 — Rico Cilliers — https://polyhaven.com/a/brass_pan_01 — source glTF MD5 4baf504c0b665858296de702f93beda5
+Plastic Crate 02 — Fabi_G — https://polyhaven.com/a/plastic_crate_02 — source glTF MD5 ab133a1d655e004fa2f22f039e24efbe
+Vintage Flashlight — Omar M. El-Safy — https://polyhaven.com/a/vintage_flashlight — source glTF MD5 6d504f26cdfb17fd728b7294134f7e4a

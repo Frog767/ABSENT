@@ -1,0 +1,290 @@
+{
+  "Shelf_01": {
+    "sourceMD5": "9e852782eeae96108206c888d2b68df1",
+    "trianglesBefore": 182,
+    "trianglesAfter": 182,
+    "vertices": 362,
+    "maxRelativeError": 0,
+    "beforeVertices": 362,
+    "afterVertices": 362,
+    "bounds": [
+      [
+        -0.2412,
+        0.2412
+      ],
+      [
+        -0.0618,
+        0.0618
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "colors": 44
+  },
+  "SchoolChair_01": {
+    "sourceMD5": "dea922d55d029fb99085b50196d1eec0",
+    "trianglesBefore": 5072,
+    "trianglesAfter": 650,
+    "vertices": 466,
+    "maxRelativeError": 0.00836760364472866,
+    "beforeVertices": 3265,
+    "afterVertices": 3265,
+    "bounds": [
+      [
+        -0.2812,
+        0.2812
+      ],
+      [
+        -0.3356,
+        0.3334
+      ],
+      [
+        0,
+        0.998
+      ]
+    ],
+    "colors": 17
+  },
+  "WetFloorSign_01": {
+    "sourceMD5": "d69f7dfcdf087109e5b6269bbd4b2277",
+    "trianglesBefore": 228,
+    "trianglesAfter": 228,
+    "vertices": 254,
+    "maxRelativeError": 0,
+    "beforeVertices": 254,
+    "afterVertices": 254,
+    "bounds": [
+      [
+        -0.2383,
+        0.2383
+      ],
+      [
+        -0.2847,
+        0.2847
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "colors": 5
+  },
+  "painted_wooden_cabinet": {
+    "sourceMD5": "43f7a37a61773dadbafd46ab51b97c9e",
+    "trianglesBefore": 2227,
+    "trianglesAfter": 649,
+    "vertices": 788,
+    "maxRelativeError": 0.026480358093976974,
+    "beforeVertices": 2022,
+    "afterVertices": 2022,
+    "bounds": [
+      [
+        -0.5,
+        0.4994
+      ],
+      [
+        -0.258,
+        0.2576
+      ],
+      [
+        0,
+        0.9893
+      ]
+    ],
+    "colors": 165
+  },
+  "painted_wooden_cabinet_02": {
+    "sourceMD5": "ab85664b46355d3fc455c115a2290d3e",
+    "trianglesBefore": 966,
+    "trianglesAfter": 648,
+    "vertices": 764,
+    "maxRelativeError": 0.001332129118964076,
+    "beforeVertices": 1048,
+    "afterVertices": 1048,
+    "bounds": [
+      [
+        -0.1941,
+        0.1941
+      ],
+      [
+        -0.1406,
+        0.1406
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "colors": 141
+  },
+  "painted_wooden_bench": {
+    "sourceMD5": "784a49250144aa5299a93c1f3b6968d7",
+    "trianglesBefore": 630,
+    "trianglesAfter": 630,
+    "vertices": 677,
+    "maxRelativeError": 0,
+    "beforeVertices": 677,
+    "afterVertices": 677,
+    "bounds": [
+      [
+        -0.5,
+        0.5
+      ],
+      [
+        -0.2131,
+        0.2131
+      ],
+      [
+        0,
+        0.7634
+      ]
+    ],
+    "colors": 102
+  },
+  "painted_wooden_chair_01": {
+    "sourceMD5": "28e739db9799cdadf820ead2b486d463",
+    "trianglesBefore": 724,
+    "trianglesAfter": 650,
+    "vertices": 957,
+    "maxRelativeError": 0.001070703729055822,
+    "beforeVertices": 1024,
+    "afterVertices": 1024,
+    "bounds": [
+      [
+        -0.2247,
+        0.2246
+      ],
+      [
+        -0.2821,
+        0.2809
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "colors": 103
+  },
+  "painted_wooden_chair_02": {
+    "sourceMD5": "dde7a74f645ed9d71dbdee8d75984da9",
+    "trianglesBefore": 1246,
+    "trianglesAfter": 650,
+    "vertices": 588,
+    "maxRelativeError": 0.003603282617405057,
+    "beforeVertices": 986,
+    "afterVertices": 986,
+    "bounds": [
+      [
+        -0.2507,
+        0.2507
+      ],
+      [
+        -0.262,
+        0.262
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "colors": 113
+  },
+  "Sofa_01": {
+    "sourceMD5": "b5f8106d38a9e8dcb52b883663bbeed1",
+    "trianglesBefore": 4101,
+    "trianglesAfter": 1000,
+    "vertices": 761,
+    "maxRelativeError": 0.006807437166571617,
+    "beforeVertices": 2708,
+    "afterVertices": 2708,
+    "bounds": [
+      [
+        -0.4995,
+        0.4988
+      ],
+      [
+        -0.2094,
+        0.2093
+      ],
+      [
+        0,
+        0.501
+      ]
+    ],
+    "colors": 77
+  },
+  "plastic_monobloc_chair_01": {
+    "sourceMD5": "b0ac94e52b406e1815af47d9d84eadb4",
+    "trianglesBefore": 3356,
+    "trianglesAfter": 650,
+    "vertices": 677,
+    "maxRelativeError": 0.009031004272401333,
+    "beforeVertices": 3271,
+    "afterVertices": 3271,
+    "bounds": [
+      [
+        -0.3648,
+        0.3648
+      ],
+      [
+        -0.3555,
+        0.353
+      ],
+      [
+        0,
+        0.9989
+      ]
+    ],
+    "colors": 92
+  },
+  "folding_wooden_stool": {
+    "sourceMD5": "a19174156f8a643c4f2cb14345beb204",
+    "trianglesBefore": 6324,
+    "trianglesAfter": 520,
+    "vertices": 655,
+    "maxRelativeError": 0.008847436867654324,
+    "beforeVertices": 4846,
+    "afterVertices": 4846,
+    "bounds": [
+      [
+        -0.4816,
+        0.4806
+      ],
+      [
+        -0.495,
+        0.495
+      ],
+      [
+        0,
+        0.8042
+      ]
+    ],
+    "colors": 89
+  },
+  "outdoor_table_chair_set_01": {
+    "sourceMD5": "e5f81fc86b52135f5a5897a51b859b07",
+    "trianglesBefore": 9828,
+    "trianglesAfter": 1198,
+    "vertices": 1607,
+    "maxRelativeError": 0.008732997812330723,
+    "beforeVertices": 12434,
+    "afterVertices": 12434,
+    "bounds": [
+      [
+        -0.2159,
+        0.2159
+      ],
+      [
+        -0.4996,
+        0.4998
+      ],
+      [
+        0,
+        0.4976
+      ]
+    ],
+    "colors": 110
+  }
+}
