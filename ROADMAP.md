@@ -1279,3 +1279,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual precise medical target/cloth/water work eligibility and shift receipt.
 - [x] Actual recruited specialists' current assignment, work and role navigation board.
 - [x] Actual next-table conditional medical readiness and per-specialist meal coverage.
+
+### 2.05 Lighter Load
+- [x] Actual smaller payload via token-gap whitespace compaction with exact parse/tree/token/source map proof.
+- [x] Actual local startup timing and browser-reported resource size/transfer diagnostics.

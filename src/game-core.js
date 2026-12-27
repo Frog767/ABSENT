@@ -1,5 +1,6 @@
 'use strict'
-const ABSENT_BUILD_ID='2040-1'
+const ABSENT_BUILD_ID='2050-1'
+const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1556,8 +1557,17 @@ function itemDirectory(){
  if(!owner)return
  loadMobileTools().then(lib=>{if(g?.free!==b||$('directoryViewport')!==owner)return;directoryCleanup=lib.mountDirectory(owner,items,setCount(matches()),pick);mobileFade=lib.gentleFade(owner);input.oninput=()=>{dirQuery=input.value.trim().slice(0,80);directoryCleanup?.update(setCount(matches()))}}).catch(fallback)
 }
+function localCoreLoadStats(entries=performance.getEntriesByType?.('resource')||[],boot=coreBootReady){
+ const e=Array.from(entries).find(q=>typeof q?.name==='string'&&/\/vendor\/game-core-v1\.js(?:[?#]|$)/.test(q.name))
+ const size=n=>Number.isFinite(n)&&n>=0?Math.round(n):null
+ return {decoded:e?size(e.decodedBodySize):null,transferred:e?size(e.transferSize):null,loadMs:e?size(e.duration):null,bootMs:size(boot)}
+}
+function localCoreLoadText(){
+ const q=localCoreLoadStats(),bytes=n=>(n/1024).toFixed(1)+' KiB'
+ return 'Core script startup '+(q.bootMs==null?'not measured':q.bootMs+' ms')+' · '+(q.decoded>0?'Decoded core '+bytes(q.decoded):'Core size not reported')+' · '+(q.transferred==null?'Transfer not reported':q.transferred===0?'No network bytes recorded (local cache may be used)':'Transferred '+bytes(q.transferred))+(q.loadMs==null?'':' · Resource load '+q.loadMs+' ms')+'. These are local timing/resource measurements, not a full download or benchmark.'
+}
 function deviceChecks(){
- show('settings','<small>Local device compatibility</small><h2>Device checks</h2><p>Optional checks run locally. GPU tier is an estimate; the gameplay sample is measured on this device. No telemetry or network benchmark service. Only opt-in Adaptive graphics can change resolution during play.</p><p>'+measuredGraphicsText()+'</p><p id="deviceResult" role="status">Checking device capabilities…</p>',[['Back',settings]])
+ show('settings','<small>Local device compatibility</small><h2>Device checks</h2><p>Optional checks run locally. GPU tier is an estimate; the gameplay sample is measured on this device. No telemetry or network benchmark service. Only opt-in Adaptive graphics can change resolution during play.</p><p>'+measuredGraphicsText()+'</p><p>'+localCoreLoadText()+'</p><p id="deviceResult" role="status">Checking device capabilities…</p>',[['Back',settings]])
  const owner=$('deviceResult')
  if(!owner)return
  loadMobileTools().then(lib=>lib.deviceReport(gl)).then(report=>{if($('deviceResult')!==owner)return;const estimate=report.type==='BENCHMARK'?'Estimated GPU tier '+report.tier+' (catalogue comparison, not measured game FPS).':'No matching local GPU benchmark; use your preferred graphics setting.';owner.textContent=estimate+' WebAssembly SIMD: '+(report.simd?'supported':'not available')+'. Bulk memory: '+(report.bulk?'supported':'not available')+'. Threads: '+(report.threads?'supported':'not available')+'. Original renderer remains unchanged.'}).catch(()=>{if($('deviceResult')===owner)owner.textContent='Compatibility check unavailable. Original graphics settings remain unchanged.'})
@@ -1686,7 +1696,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.04 · MORNING WORK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.05 · LIGHTER LOAD<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -11249,4 +11259,4 @@ function disperse(x,z){
  g.grace=6
 }
 
-menu();prepareOffline();requestAnimationFrame(frame)
+menu();coreBootReady=performance.now()-coreBootStarted;prepareOffline();requestAnimationFrame(frame)

@@ -1,4 +1,4 @@
-# ABSENT 2.04 · Morning Work
+# ABSENT 2.05 · Lighter Load
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1132,3 +1132,7 @@ The existing three specialist residents now have independent selectable work pri
 - Medical work now uses a shared exact eligibility check instead of a generic no-work note: actual dressing target, donated cloth and protected locker water. The same reason appears in the real clinic and actual shift receipt.
 - An optional specialist work readiness board collects only actual recruited residents, their existing assignment, recorded work today and current resource checks, with direct access to their existing support menus.
 - The board displays next-breakfast coverage and a conditional post-breakfast medical water check; pantry and garage checks remain explicitly current, not promises of future safety or stock. It never consumes time, resources or grants a second work shift.
+
+## 2.05 · Lighter Load
+- Further reduce the actual shipped mobile core by removing redundant horizontal whitespace outside tokens and retained comments. Canonical code, line breaks, exact raw tokens, parse tree and verified source map remain intact; the original release size budget is unchanged.
+- Device checks now show genuine local core startup, decoded resource size, recorded network transfer and resource loading duration when the browser supplies them. Zero transfer is reported honestly as no network bytes recorded, not a guaranteed offline/cache claim. No telemetry or external testing.

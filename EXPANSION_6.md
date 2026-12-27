@@ -541,6 +541,9 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 385 | Actual recruited specialist work board brings real current assignments, today’s recorded work and medical/garage/pantry resource checks together with existing support navigation | `src/game-core.js` specialistReadinessRows, specialistReadinessMenu | Native actual roster and mobile navigation | Original native implementation, 2.04 |
 | 386 | Actual next-table specialist forecast shows per-resident meal/bottle and conditional medical water after anticipated table use; no claim of future garage/pantry eligibility or second shift | `src/game-core.js` specialistReadinessRows | Native exact forecast after resources and actual mobile read-only view | Original native implementation, 2.04 |
 
+| 387 | Actual smaller shipped mobile core through token-gap whitespace compaction preserving all line breaks, canonical source, raw tokens, parse tree and source-map anchors, unchanged byte budget | `tools/toolchain/build-core.mjs` | Exact generated token/AST/mapping proof plus actual full mobile regression | Original native implementation, 2.05 |
+| 388 | Actual local runtime core startup and browser resource timing/decoded and recorded transfer size in Device checks, clear missing data and no telemetry | `src/game-core.js` localCoreLoadStats, localCoreLoadText, deviceChecks | Native guarded timing data and actual mobile performance API/offline view | Original native implementation, 2.05 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

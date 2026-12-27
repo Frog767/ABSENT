@@ -21,13 +21,28 @@ for(const c of comments){
  const lineBreaks=src.slice(c.start,c.end).match(/\r\n|[\n\r\u2028\u2029]/g)
  transformed.overwrite(c.start,c.end,lineBreaks?lineBreaks.join(''):' ')
 }
+// Remove only horizontal indentation/trailing whitespace in gaps outside
+// both lexical tokens and comments; preserve every original line break (ASI).
+// Template literals, regexes, strings and retained rights notices are untouched.
+const spans=[...Array.from(acorn.tokenizer(src,{ecmaVersion:'latest',sourceType:'script'})),...comments].sort((a,b)=>a.start-b.start)
+let after=0
+for(const span of [...spans,{start:src.length,end:src.length}]){
+ const gap=src.slice(after,span.start)
+ if(span.start>after&&/^[\s]*$/.test(gap)){
+  const lines=gap.match(/\r\n|[\n\r\u2028\u2029]/g),tight=lines?lines.join(''):gap?' ':''
+  if(tight!==gap)transformed.overwrite(after,span.start,tight)
+ }
+ after=Math.max(after,span.end)
+}
 transformed.prepend(coreHeader);transformed.append('\n//# sourceMappingURL=../tools/toolchain/game-core-v1.js.map\n')
 const code=transformed.toString(),map=transformed.generateMap({source:'../../src/game-core.js',file:'../../vendor/game-core-v1.js',includeContent:false,hires:'boundary'}).toString()
 const rawTokens=source=>Array.from(acorn.tokenizer(source,{ecmaVersion:'latest',sourceType:'script'}),t=>source.slice(t.start,t.end))
 assert.deepEqual(rawTokens(code),rawTokens(src),'emitted JavaScript token sequence changed')
-acorn.parse(code,{ecmaVersion:'latest',sourceType:'script'})
+const emittedAst=acorn.parse(code,{ecmaVersion:'latest',sourceType:'script',locations:true})
+const semantic=tree=>JSON.stringify(tree,(key,value)=>['start','end','loc','range'].includes(key)?undefined:typeof value==='bigint'?String(value):value)
+assert.equal(semantic(emittedAst),semantic(ast),'emitted parse tree changed')
 const tm=new trace.TraceMap(map)
-for(const p of points){const got=trace.originalPositionFor(tm,{line:p.line+1,column:p.column});assert.equal(got.line,p.line,p.name);assert.equal(got.column,p.column,p.name);assert(got.source.endsWith('src/game-core.js'))}
+for(const p of points){const n=emittedAst.body.find(n=>n.type==='FunctionDeclaration'&&n.id.name===p.name);assert(n);const got=trace.originalPositionFor(tm,{line:n.loc.start.line,column:n.loc.start.column});assert.equal(got.line,p.line,p.name);assert.equal(got.column,p.column,p.name);assert(got.source.endsWith('src/game-core.js'))}
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),scripts=[...html.matchAll(/<script src="(vendor\/[^"]+\.js)"/g)].map(m=>m[1])
 const lazy=[...code.matchAll(/\.src=['"](vendor\/[^'"]+\.js)['"]/g)].map(m=>m[1])
 const seen=[...new Set([...scripts,...lazy])],external=[]
@@ -35,6 +50,6 @@ for(const f of seen){const source=f==='vendor/game-core-v1.js'?code:fs.readFileS
 assert.deepEqual(external,[]);assert(scripts.includes('vendor/game-core-v1.js'));assert(!html.includes('<script>'))
 const outputs=[['vendor/game-core-v1.js',code],['tools/toolchain/game-core-v1.js.map',map]]
 for(const [f,data] of outputs){const p=path.join(root,f);if(process.argv.includes('--check'))assert.equal(fs.readFileSync(p,'utf8'),data);else fs.writeFileSync(p,data)}
-const report={canonicalBytes:Buffer.byteLength(src),emittedBytes:Buffer.byteLength(code),identicalTokenStream:true,indexBytes:Buffer.byteLength(html),topLevelStatements:ast.body.length,verifiedMappings:points,offlineChunks:seen.length,externalImports:external}
+const report={canonicalBytes:Buffer.byteLength(src),emittedBytes:Buffer.byteLength(code),identicalTokenStream:true,identicalParseTree:true,indexBytes:Buffer.byteLength(html),topLevelStatements:ast.body.length,verifiedMappings:points,offlineChunks:seen.length,externalImports:external}
 fs.writeFileSync(path.join(here,'report.json'),JSON.stringify(report,null,2)+'\n')
 console.log('Acorn parse, MagicString emitted core, TraceMapping anchors and ES module offline import scan passed.',report)

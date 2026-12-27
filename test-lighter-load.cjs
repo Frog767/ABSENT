@@ -1,0 +1,15 @@
+const fs=require('fs'),assert=require('node:assert/strict'),base=fs.readFileSync('test.cjs','utf8'),prefix=base.slice(0,base.indexOf('run(`'))
+const report=JSON.parse(fs.readFileSync('tools/toolchain/report.json','utf8'))
+assert.equal(report.identicalTokenStream,true);assert.equal(report.identicalParseTree,true);assert.equal(report.emittedBytes,fs.statSync('vendor/game-core-v1.js').size);assert.ok(report.emittedBytes<785000&&report.canonicalBytes-report.emittedBytes>40000)
+const test=String.raw`{
+ const x=localCoreLoadStats([{name:'https://test.example/vendor/game-core-v1.js?x=2',decodedBodySize:779775,transferSize:0,duration:12.5}],19.4)
+ if(x.decoded!==779775||x.transferred!==0||x.loadMs!==13||x.bootMs!==19)throw Error('Real resource timing normalization wrong')
+ const missing=localCoreLoadStats([{name:'https://test.example/vendor/unrelated.js',decodedBodySize:200}],null)
+ if(Object.values(missing).some(n=>n!==null))throw Error('Missing data falsely reported')
+ const bad=localCoreLoadStats([{name:'https://test.example/vendor/game-core-v1.js',decodedBodySize:-1,transferSize:NaN,duration:Infinity}],0)
+ if(bad.decoded!==null||bad.transferred!==null||bad.loadMs!==null||bad.bootMs!==0)throw Error('Invalid telemetry accepted')
+ create(true,true);start(true,true);const b=g.free,initial=b.minutes;deviceChecks()
+ if(!ui.innerHTML.includes('Core script startup')||!ui.innerHTML.includes('not a full download or benchmark')||b.minutes!==initial)throw Error('Local diagnostics absent or changed time')
+ console.log('Lighter Load: exact real emitted bytes and token/AST proof, guarded local resource timing data, missing data honesty and read-only device screen passed.')
+}`
+new Function('require','console',prefix+'\nrun('+JSON.stringify(test)+')')(require,console)
