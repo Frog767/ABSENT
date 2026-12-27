@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='0890-1'
+const ABSENT_BUILD_ID='0900-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1346,7 +1346,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.89 · COUNTY FURNISHINGS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.90 · COUNTY DOORS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -2903,6 +2903,66 @@ function countyRoomAt(site){
 function countyRoomZone(site,x,z,pad=0){
  const r=countyRoomAt(site);return !!r&&Math.abs(r.x-x)<2.5+pad&&Math.abs(r.z-z)<4.5+pad
 }
+// County doors use a separate sparse save ledger. Previously created rooms
+// and older checkpoints default to open doors, so no upgrade traps a body.
+function countyDoorState(r){
+ const d=g.free?.countyDoors?.[r.site],wear=Math.max(0,Math.min(3,Math.floor(Number(d?.wear)||0)))
+ return {closed:!!d?.closed&&wear<3,wear,broken:wear>=3}
+}
+function countyDoorFocus(p=g?.p){
+ if(!p||!isCountySandbox()||g.free.cellarSession)return null
+ const r=countyRoomAt(here(p).site)
+ return r&&Math.abs(p[0]-r.x)<1.45&&Math.abs(p[1]-r.front)<1.55?r:null
+}
+function countyDoorOccupied(r,close=true){
+ const x=r.x+(close?0:-.77),z=r.front+(close?0:.77)
+ return [g,...(g.foes||[])].some(o=>o?.hp&&Math.abs(o.p[0]-x)<(close?1.08:.45)&&Math.abs(o.p[1]-z)<(close?.52:1.08))
+}
+function countyDoorWrite(r,closed,wear){
+ (g.free.countyDoors??={})[r.site]={closed:!!closed&&wear<3,wear}
+ refreshCountyRoom(r.site)
+}
+function countyDoorNoise(r,radius){
+ const p=[r.x,r.front];fx('rustle')
+ for(const f of g.foes||[])if(f.hp&&dist(f.p,p)<radius){
+  f.sound=[p[0],p[1]+Math.sign(f.p[1]-p[1])*.58];f.way=null
+ }
+}
+function countyDoorMenu(r){
+ if(!r||countyDoorFocus()?.site!==r.site)return play()
+ const state=countyDoorState(r),occupied=countyDoorOccupied(r,!state.closed),inside=countyRoomZone(r.site,...g.p,-.21)
+ const owner=g,current=()=>g===owner&&countyDoorFocus()?.site===r.site
+ const workSafe=()=>current()&&countyRoomZone(r.site,...g.p,-.21)&&!countyDoorOccupied(r)&&!countyDoorOccupied(r,false)&&shelterQuiet()
+ const rows=[['Step away',play]]
+ const interact=(close)=>{const d=countyDoorState(r);if(!current()||d.broken||d.closed===close||countyDoorOccupied(r,close))return countyDoorMenu(r)
+  countyDoorWrite(r,close,d.wear);uiClip('door-creak','mp3');countyDoorNoise(r,close?4:3);fieldLog(r.name+' · '+(close?'Closed':'Opened')+' door.');save();play()
+ }
+ if(!state.broken)rows.push([occupied?(state.closed?'Step clear to open':'Step clear to close'):state.closed?'Open door':'Close door',!occupied?()=>interact(!state.closed):null])
+ if(inside&&(state.broken||state.wear>0)){
+  const restore=state.broken,cost=restore?2:1,minutes=restore?30:15,safe=workSafe()&&g.scrap>=cost
+  rows.push([(restore?'Restore door':'Repair door')+' · '+cost+' scrap · '+minutes+' min',safe?()=>{
+   const before=countyDoorState(r);if(!workSafe()||g.scrap<cost||restore!==before.broken||!before.wear)return countyDoorMenu(r)
+   g.scrap-=cost;advanceField(minutes);countyDoorWrite(r,restore?false:before.closed,0);countyDoorNoise(r,12);fieldLog(r.name+' · '+(restore?'Restored':'Repaired')+' door.');save();play()
+  }:null])
+ }
+ const status=state.broken?'Splintered frame · cannot close':state.closed?'Shut · '+(3-state.wear)+'/3 impacts remaining':'Open · '+(3-state.wear)+'/3 impacts remaining'
+ show('house','<small>'+r.name+'</small><h2>Door</h2><p>'+status+'</p><p>'+(inside?'Repair work requires a clear opening, scrap and a quiet area.':'A weak door buys time but is not a permanent defence.')+'</p>',rows)
+}
+// Existing infected awareness drives hits; no knowledge of an unobserved survivor.
+function countyDoorBreach(f,dt){
+ if(!isCountySandbox())return false
+ const r=!g.free.cellarSession&&f.hp&&f.alert&&f.seen?countyRoomAt(here(f.p).site):null
+ if(!r||!countyDoorState(r).closed||Math.abs(r.x-f.p[0])>1.02||Math.abs(r.front-f.p[1])>1.25||((f.seen[1]-r.front)*(f.p[1]-r.front)>0&&dist(f.seen,[r.x,r.front])>1.1)){if(f.countyPound)delete f.countyPound;return false}
+ f.angle=Math.atan2(f.p[0]-r.x,f.p[1]-r.front)
+ f.countyPound=(f.countyPound||0)+dt;f.uncoil=Math.max(0,1-Math.abs(.7-f.countyPound)*4)
+ if(f.countyPound>=.85){
+  f.countyPound=0;fx('impact',f);const damage=countyDoorState(r).wear+1
+  countyDoorWrite(r,damage<3,damage)
+  if(damage>=3){f.way=null;f.seen=[r.x,r.front+Math.sign(r.front-f.p[1])*1.1];f.checking=false;fieldLog(r.name+' · Door gave way.')}
+  save()
+ }
+ return true
+}
 function countyRoomFocus(p=g?.p){
  if(!p||!isCountySandbox()||g.free.cellarSession)return null
  const site=here(p).site,r=countyRoomAt(site)
@@ -2977,6 +3037,20 @@ function drawCountyRoom(r,hard){
  for(const a of [-2.33,2.33]){box(x+a,z,1.91,.42,9,.18,0x353f3d,MAT.roof);box(x+a,front,.22,.28,.26,1.95,0x514938)}
  box(x,z+3.95,2.44,5,1.08,.19,0x353f3d,MAT.roof)
  box(x,front,.24,1.55,.32,.08,0x655747,MAT.wornConcrete)
+ const d=countyDoorState(r),wood=0x66503a
+ for(const a of [-.82,.82])box(x+a,front,.24,.095,.18,1.94,0x4d4338,MAT.wornWood)
+ box(x,front,2.16,1.73,.18,.09,0x4d4338,MAT.wornWood)
+ if(d.closed){
+  box(x,front,.31,1.5,.13,1.82,wood,MAT.peelingWood);hard(x,front,1.5,.13)
+  box(x+.58,front-.09,1.16,.12,.06,.065,0xb3a06f)
+  for(let n=0;n<d.wear;n++)box(x-.37+n*.38,front-.075,.64+n*.26,.28,.026,.06,0x302721)
+ }else if(!d.broken){
+  // Hinge leaf rests against the side, leaving the centre walkable.
+  box(x-.77,front+.77,.31,.10,1.44,1.82,wood,MAT.peelingWood)
+  hard(x-.77,front+.77,.10,1.44)
+ }else{
+  for(const a of [-.66,.66])box(x+a,front,.31,.17,.11,.52,a<0?wood:0x493a2e,MAT.wornWood)
+ }
  // Left work surface and right cabinet are the actual collision/search locations.
  for(const [n,[a,b]] of r.spots.entries()){
   const k=site===4?0x78877f:site===2||site===5?0x47534d:0x725c46
@@ -3823,7 +3897,7 @@ function infected(f,dt){
   }
   f.react-=dt;return
  }
- if(!f.wind&&!f.charge&&firBreach(f,dt))return
+ if(!f.wind&&!f.charge&&(firBreach(f,dt)||countyDoorBreach(f,dt)))return
  if(f.wind>0){
   f.wind=Math.max(0,f.wind-dt)
   if(!f.wind)f.charge=.19
@@ -5388,6 +5462,7 @@ function fieldVerb(){
  if(scouting)return 'Stop'
  const spot=firFocus();if(spot)return spot.label
  const h=firInside(g.p);if(h)return claimed(h)?'Safehouse':'House'
+ const door=countyDoorFocus();if(door)return 'Door'
  const room=countyRoomFocus();if(room)return 'Search '+room.r.fixtures[room.n][0].toLowerCase()
  if(g.free.garageShutter?.installed&&garageShutterNear())return 'Shutter'
  if(vehicleNear())return 'Vehicle'
@@ -5403,6 +5478,7 @@ function fieldAction(){
  const spot=firFocus()
  if(spot)return spot.slot?firEntry(spot):startSearch(8+spot.h.id*5+spot.i)
  const h=firInside(g.p);if(h)return houseMenu(h)
+ const door=countyDoorFocus();if(door)return countyDoorMenu(door)
  const room=countyRoomFocus();if(room)return startSearch(room.id)
  if(g.free.garageShutter?.installed&&garageShutterNear())return garageShutterMenu()
  if(vehicleNear())return vehicleMenu()

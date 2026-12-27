@@ -659,3 +659,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Render actual remaining ordinary stock; remove visual items after transfers.
 - [x] Rebuild only the affected district; isolate state on checkpoint changes.
 - [x] Preserve collision, finite ownership and saved inventory.
+
+### 0.90 County Doors
+- [x] Operable doors and physical obstruction; occupied openings and leaf positions protected.
+- [x] Existing infected awareness drives real finite barrier damage and breach.
+- [x] Material/time-gated repair and restoration; noise and independent persistence.
+- [x] Safe legacy migration: previously enterable rooms default open.

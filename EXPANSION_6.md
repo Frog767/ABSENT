@@ -34,6 +34,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 22 | Sixteen county-room fixtures dressed with correctly fitted, previously credited furniture meshes rather than plain rectangular placeholders, preserving physical collision footprints | `src/game-core.js` countyFurniture, drawCountyRoom | Real fitted models, unchanged collision and native/mobile room traversal | Original native implementation, existing Poly Haven CC0 credited geometry, 0.89 |
 | 23 | Physical stock presentation: individual tins, bottles, first aid, fuses and scrap correspond to remaining inventory, visibly disappear after single or bulk looting and stay depleted after travel or reload | `src/game-core.js` countySurfaceItems, countySurface, refreshCountyRoom | Actual mesh vertex reduction and stock conservation, isolated district buffer refresh, mobile search/transfer and offline tests | Original native implementation and previously credited art, 0.89 |
 
+| 24 | Operable county doors with physical opening/closing, occupancy checks and individually saved positions at every enterable district room | `src/game-core.js` countyDoorState, countyDoorMenu, drawCountyRoom | Actual collision and traversal, mobile interaction, independent offline state | Original native implementation, 0.90 |
+| 25 | County door threat pressure: an infected with an observed target can pound, damage and ultimately breach the door; no remote or unobserved knowledge | `src/game-core.js` countyDoorBreach, infected | Native awareness, real AI damage and breach, actual mobile live pursuit test | Original native implementation, 0.90 |
+| 26 | Repair damaged or restore splintered county doors from inside only with actual scrap, elapsed game time and a quiet clear work area | `src/game-core.js` countyDoorMenu, countyDoorWrite | Finite repair materials, time, noisy interaction and save behavior | Original native implementation, 0.90 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
