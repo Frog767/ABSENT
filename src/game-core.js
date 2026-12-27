@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1550-1'
+const ABSENT_BUILD_ID='1560-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1514,7 +1514,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.55 · WEATHER WINDOW<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.56 · WARM SHELTER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -4275,7 +4275,7 @@ function timePreview(delta,resting=false,exposedRoute=false,effort=1,roadShelter
  const risk=(b.dee&&morning?(b.dee.missed>=3?' · Dee may leave if breakfast is short':' · Dee breakfast due'):'')+(b.len&&morning?(b.len.missed>=3?' · Len may leave if breakfast is short':' · Resident breakfast due'):'')+(b.rhea&&morning&&(!b.rhea.arrives||b.rhea.arrives<=end)?' · Rhea breakfast due':'')+(b.noel&&morning&&(!b.noel.arrives||b.noel.arrives<=end)?(b.noel.missed>=3?' · Noel may leave if breakfast is short':' · Noel breakfast due'):'')+(b.inez&&morning&&(!b.inez.arrives||b.inez.arrives<=end)?(b.inez.missed>=3?' · Inez may leave if breakfast is short':' · Inez breakfast due'):'')+(b.bed?.portions&&b.bed.due<=end?' · Greens expire by then':'')+(b.rations?.enabled&&Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)?' · Shared breakfast due':'')
  const watchDue=b.security&&Math.floor((b.minutes-1320)/1440)<Math.floor((end-1320)/1440)
  const sheltered=roadSheltered||!exposedRoute&&weatherSheltered(),oilskin=!!worn('Torso')?.left,cap=worn('Head')?.type==='hat',wetness=wetnessAfter(b.wetness,b.minutes,end,sheltered,oilskin,dryRate)
- const comfort=exposedComfort(end,wetness,cap,oilskin),strain=isCountySandbox()?previewNeedStrain(b,delta,effort,resting):null,blood=isCountySandbox()?bloodForecast(b,delta,effort,resting):0,cold=isCountySandbox()?thermalAfter(b.coldStrain,b.wetness,b.minutes,end,sheltered,cap,oilskin,resting,dryRate):0,limits=needLimits(hunger,thirst,strain,blood,cold)
+ const comfort=exposedComfort(end,wetness,cap,oilskin),strain=isCountySandbox()?previewNeedStrain(b,delta,effort,resting):null,blood=isCountySandbox()?bloodForecast(b,delta,effort,resting):0,cold=isCountySandbox()?thermalAfter(b.coldStrain,b.wetness,b.minutes,end,sheltered,cap,oilskin,resting,dryRate,sheltered&&!roadSheltered&&!exposedRoute?shelterHeatUntil(b):0):0,limits=needLimits(hunger,thirst,strain,blood,cold)
  return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,effort,resting,restRate))+'% · Clothing wetness '+Math.round(wetness)+'%'+(!sheltered?' · Air '+Math.round(comfort.temperature)+'°C'+(comfort.cold?' · Cold exposure':''):'')+(isCountySandbox()&&(b.coldStrain>0||cold>0)?'<br>Cold strain '+Math.round(cold)+'%':'')+(limits.name?' · '+limits.name+' · Max stamina '+limits.cap:'')+(isCountySandbox()&&(openBleeding(b)||wrappedBleeding(b)||blood>0)?'<br>Blood-loss strain '+Math.round(blood)+'%'+(openBleeding(b,end)?' · Untreated bleeding continues or resumes':' · Recovering'):'')+risk+(watchDue?' · Perimeter night check due':'')+(isCountySandbox()&&exposedRoute&&!roadSheltered&&delta>=15?routeWeatherLine(b.minutes,delta):'')
 }
 function travel(i,room=false){
@@ -5229,9 +5229,9 @@ function exposedComfort(at,wetness,cap,oilskin){
 // Bounded fictional exposure strain, not a medical hypothermia model.
  // Within each existing weather slot, find the precise clothing-wetness
  // crossing of the existing comfort threshold and apply rates in order.
-function thermalAfter(value,wet,start,end,sheltered,cap,oilskin,resting=false,dryRate=.45){
+function thermalAfter(value,wet,start,end,sheltered,cap,oilskin,resting=false,dryRate=.45,heatUntil=0){
  let strain=strainLevel(value),w=strainLevel(wet)
- if(sheltered)return strainLevel(strain-(end-start)*(dryRate>.45?.36:resting?.28:.20))
+ if(sheltered){const ordinary=dryRate>.45?.36:resting?.28:.20,heated=Math.max(0,Math.min(end,heatUntil)-start);return strainLevel(strain-heated*.36-(end-start-heated)*ordinary)}
  const change=(minutes,cold)=>{if(minutes>0)strain=strainLevel(strain+minutes*(cold?.12:-.10))}
  for(let t=start;t<end;){
   const slot=Math.floor(t/15),cut=Math.min(end,(slot+1)*15),dt=cut-t,mid=slot*15+7.5,rate=outdoorWetRate(mid,oilskin)
@@ -5245,6 +5245,12 @@ function thermalAfter(value,wet,start,end,sheltered,cap,oilskin,resting=false,dr
  }
  return strain
 }
+function shelterHeatUntil(b=g.free,p=g.p){
+ if(!isCountySandbox()||b.cellarSession)return 0
+ const h=firInside(p),s=h&&b.fir?.[h.id],until=Number(s?.stove?.until)||0
+ return s&&!s.door&&!s.window&&until>b.minutes?until:0
+}
+function shelterHeatMinutes(b=g.free){return Math.max(0,shelterHeatUntil(b)-b.minutes)}
 function coldStrainHint(b=g.free){const n=Math.round(strainLevel(b.coldStrain));return isCountySandbox()&&n?'Cold strain · '+n+'%':''}
 function kitWeather(){
  if(!g?.free||!g.free.kit)return ''
@@ -5738,7 +5744,7 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
  }
  if(minutes>0){
   const sheltered=!exposedRoute&&weatherSheltered(),oilskin=!!worn('Torso')?.left,cap=worn('Head')?.type==='hat'
-  if(isCountySandbox())b.coldStrain=thermalAfter(b.coldStrain,b.wetness,b.minutes,end,sheltered,cap,oilskin,resting,dryRate)
+  if(isCountySandbox())b.coldStrain=thermalAfter(b.coldStrain,b.wetness,b.minutes,end,sheltered,cap,oilskin,resting,dryRate,sheltered?shelterHeatUntil(b):0)
   b.wetness=wetnessAfter(b.wetness,b.minutes,end,sheltered,oilskin,dryRate)
  }
  if(minutes>0&&b.coldReserve)coldStorageStep(b,b.minutes,end)
@@ -6232,7 +6238,7 @@ function houseStoveMenu(h){
   rows.push(['Prepare fish',ready()&&houseStovePowered(h,skillMinutes('cooking',20))?()=>cookFish(h):null])
   rows.push(['Cook hot pot · 1 tin + 1 fresh crop + 1 water · 15 min',ready()&&houseStovePowered(h,15)&&g.food&&g.water&&cookedTin().length?()=>prepareHotPotAt(()=>ready()&&houseStovePowered(h,15),back,h.name):null])
  }
- show('gear','<small>'+h.name+' · Cookery and warmth</small><h2>Shelter cooking station</h2><div class="base-summary"><div><small>Heat</small><strong>'+(stove?houseStoveLeft(h)+'m':'—')+'</strong></div><div><small>Fuel</small><strong>'+fuelIds().length+'</strong></div><div><small>Water</small><strong>'+g.water+'</strong></div></div><details class="base-context"><summary>'+(houseCookNear(h)?'At the kitchen counter':'Approach the actual kitchen counter')+'</summary><p>Build only in a claimed secure house. The optional local station uses a real sealed game fuel can per ninety-minute run. The original fish and hot-meal recipes keep their actual material costs, spoilage limits and time. Freshly cooked portions stay warm for forty-five game minutes. Cooking cannot finish beyond the remaining heat. The station belongs to this address. These are fictional game abstractions, not real cooking procedures.</p></details>',rows,'',houseCookLayout)
+ show('gear','<small>'+h.name+' · Cookery and warmth</small><h2>Shelter cooking station</h2><div class="base-summary"><div><small>Heat</small><strong>'+(stove?houseStoveLeft(h)+'m':'—')+'</strong></div><div><small>Fuel</small><strong>'+fuelIds().length+'</strong></div><div><small>Water</small><strong>'+g.water+'</strong></div></div><details class="base-context"><summary>'+(houseCookNear(h)?'At the kitchen counter':'Approach the actual kitchen counter')+'</summary><p>Build only in a claimed secure house. The optional local station uses a real sealed game fuel can per ninety-minute run. With doors and windows closed, actual remaining stove heat also speeds fictional cold-strain recovery while inside this house; normal recovery resumes at expiry. The original fish and hot-meal recipes keep their actual material costs, spoilage limits and time. Freshly cooked portions stay warm for forty-five game minutes. Cooking cannot finish beyond the remaining heat. The station belongs to this address. These are fictional game abstractions, not real cooking procedures.</p></details>',rows,'',houseCookLayout)
 }
 function houseBedNear(h){
  if(!isCountySandbox()||firInside(g.p)!==h)return false
@@ -6812,7 +6818,7 @@ function trackIntake(type){
 function nutritionMenu(){
  const b=g.free,n=b.nutrition?.day===dayNumber()?b.nutrition:{kcal:0,protein:0,water:0,untracked:0}
  const weather=climateProfile(b.minutes),comfort=exposedComfort(b.minutes,clothingWetness(),worn('Head')?.type==='hat',!!worn('Torso')?.left)
- show('pack','<small>Blackwater · Day '+dayNumber()+'</small><h2>Field nutrition and weather</h2><p>Recorded modelled provisions today · '+Math.round(n.kcal)+' kcal · '+Math.round(n.protein*10)/10+' g protein · '+Math.round(n.water)+' g water in food/drinks'+(n.untracked?' · '+n.untracked+' untracked servings':'')+'.</p><p>Fictional fixed generic food portions from public USDA data; hunger and thirst bars remain the gameplay authority. This is not personal nutrition advice.</p><p>Clothing wetness '+Math.round(clothingWetness())+'% · Oilskin reduces wetting; shelter dries clothing. Seasonal estimate '+Math.round(weather.temperature)+' °C · '+(weatherSheltered()?'Sheltered':comfort.cold?'Cold exposure':'Comfortable for now')+' · Month '+weather.month+' · '+(weather.wet?'Wet pattern':'Drier pattern')+'</p>'+(isCountySandbox()?'<p>Cold strain '+Math.round(strainLevel(b.coldStrain))+'% · Shelter, dry clothes and warmth help recover. Fictional exposure model.</p><p>Outdoor surfaces · '+roadMoistureLabel(b.minutes)+' · '+Math.round(groundMoisture(b.minutes)*100)+'% fictional surface moisture. Roads can remain damp after rain stops. This is a visual and sound condition, not a new movement penalty.'+(rainMaskAt(b.minutes)>.3?' Heavy rain can mask some outdoor movement sounds; nearby infected and direct sightings remain dangerous.':'')+'</p>':''),[['Back to pack',fieldPack],...(isCountySandbox()?[['Weather window · Next 3 hours',weatherOutlookMenu]]:[])])
+ show('pack','<small>Blackwater · Day '+dayNumber()+'</small><h2>Field nutrition and weather</h2><p>Recorded modelled provisions today · '+Math.round(n.kcal)+' kcal · '+Math.round(n.protein*10)/10+' g protein · '+Math.round(n.water)+' g water in food/drinks'+(n.untracked?' · '+n.untracked+' untracked servings':'')+'.</p><p>Fictional fixed generic food portions from public USDA data; hunger and thirst bars remain the gameplay authority. This is not personal nutrition advice.</p><p>Clothing wetness '+Math.round(clothingWetness())+'% · Oilskin reduces wetting; shelter dries clothing. Seasonal estimate '+Math.round(weather.temperature)+' °C · '+(weatherSheltered()?'Sheltered':comfort.cold?'Cold exposure':'Comfortable for now')+' · Month '+weather.month+' · '+(weather.wet?'Wet pattern':'Drier pattern')+'</p>'+(isCountySandbox()?'<p>Cold strain '+Math.round(strainLevel(b.coldStrain))+'% · Shelter, dry clothes and warmth help recover.'+(shelterHeatMinutes(b)>0?' · Warm sealed shelter '+Math.ceil(shelterHeatMinutes(b))+' min left.':'')+' Fictional exposure model.</p><p>Outdoor surfaces · '+roadMoistureLabel(b.minutes)+' · '+Math.round(groundMoisture(b.minutes)*100)+'% fictional surface moisture. Roads can remain damp after rain stops. This is a visual and sound condition, not a new movement penalty.'+(rainMaskAt(b.minutes)>.3?' Heavy rain can mask some outdoor movement sounds; nearby infected and direct sightings remain dangerous.':'')+'</p>':''),[['Back to pack',fieldPack],...(isCountySandbox()?[['Weather window · Next 3 hours',weatherOutlookMenu]]:[])])
 }
 // Practice is earned only by successfully completing existing finite tasks.
 // Old saves begin untrained; no retroactive reward or extra stock.

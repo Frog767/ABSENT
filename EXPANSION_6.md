@@ -331,6 +331,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 238 | Standalone three-hour weather window compares actual outdoor versus ordinary shelter clothing wetness and cold strain projections with current gear | `src/game-core.js` weatherWindowRows, weatherOutlookMenu | Native actual predictions equal elapsed clock; actual mobile view | Original native implementation, 1.55 |
 | 239 | Direct existing weather panel entry exposes read-only time outlook without spending time or supplies; actual conditions persist offline and legacy remains unchanged | `src/game-core.js` nutritionMenu, weatherOutlookMenu | Native no clock change and legacy; actual mobile offline | Original native implementation, 1.55 |
 
+
+| 240 | Actual existing finite local stove heat in a sealed occupied Fir Street house improves cold-strain recovery only while physically present | `src/game-core.js` shelterHeatUntil, thermalAfter | Native actual local heat and exact recovery; actual mobile shelter state | Original native implementation, 1.56 |
+| 241 | Long actions/rest integrate exact real stove expiry into heated then ordinary recovery, separate address and open barriers preserve existing local ownership and ordinary clothing drying | `src/game-core.js` thermalAfter, fieldSlice | Native exact expiry and independent barriers; actual mobile recovery | Original native implementation, 1.56 |
+| 242 | Existing weather report and time quote display actual warm sealed shelter minutes and projected recovery, persisted heat and cold strain without new fuel or legacy changes | `src/game-core.js` nutritionMenu, timePreview | Native exact forecast and reload; actual mobile offline | Original native implementation, 1.56 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

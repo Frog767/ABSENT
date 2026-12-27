@@ -1034,3 +1034,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual exposed-route forecast integrates rain and heavier rain over the existing fixed weather intervals, including partial intervals.
 - [x] Read-only three-hour shelter versus outdoor weather window projects actual clothing wetness and cold strain with currently worn layers.
 - [x] Existing mobile weather and route quote links expose actual time conditions, protected vehicle travel remains distinct, offline/legacy behavior unchanged.
+
+### 1.56 Warm Shelter
+- [x] Actual existing local stove in sealed house gives finite cold-strain recovery benefit only while physically inside.
+- [x] Exact elapsed heat expiry splits normal and warmed recovery; open barriers and independent address state remain meaningful.
+- [x] Existing weather report and time quote show real warm shelter duration/projection, actual saved heat/strain and legacy preserved.

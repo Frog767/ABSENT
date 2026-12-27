@@ -1,4 +1,4 @@
-# ABSENT 1.55 · Weather Window
+# ABSENT 1.56 · Warm Shelter
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -901,3 +901,7 @@ Actual freshly cooked fish and hot-pot portions in the county sandbox keep their
 ## 1.55 · Weather Window
 
 The field weather panel now offers a read-only three-hour Weather window at thirty, sixty, 120 and 180 minutes. It compares actual simulated clothing wetness and cold-strain projections for continuous outdoor exposure and ordinary shelter, using the player's currently worn protective layers and the same existing weather slots as elapsed time. Actual exposed route quotes of at least fifteen minutes also show how many minutes of wetting rain and heavier rain occur along the proposed journey. A sheltered sedan route does not claim outdoor exposure. Reading a forecast spends no supplies or time; climate changes only through the original game clock. These are fictional deterministic game forecasts, not real weather.
+
+## 1.56 · Warm Shelter
+
+The existing actual local Fir Street stove can now speed cold-strain recovery while the player is physically inside its own sealed house with both openings shut. Recovery uses only the real remaining heat interval, automatically returning to normal shelter recovery at the exact expiry during longer rests or actions. The two addresses remain independent, and opening either entrance removes the added benefit without inventing heat or fuel. Explicit drying still uses its original separate action and time; ordinary shelter warmth does not dry clothing faster. The weather report and time quote show actual local heat duration and cold-strain recovery, with exact saved state and no legacy change.
