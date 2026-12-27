@@ -244,6 +244,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 184 | Directional local WebGL illumination follows actual facing, samples three existing obstruction rays and clips bounded cone with no extra render pass | `src/game-core.js` fragment shader, flashlightRayRange, flashlightVisual | Native finite ranges and unchanged original logic; actual mobile night visual and WebGL | Original native rendering, 1.37 |
 | 185 | Lit player is more visible to infected only in actual sandbox darkness; existing unlit perception, legacy, actual remaining charge controls and offline persistence remain intact | `src/game-core.js` infectedSightRange, toggleFlashlight, fieldPack, hud | Native exact stealth tradeoff and legacy; actual mobile on/off/charge save | Original native implementation, 1.37 |
 
+| 186 | Actual carried flashlight adds a direct conditional HUD switch and keyboard L using the original finite on/off action, without consuming extra time or modifying original combat handlers | `src/game-core.js` quickLampToggle, hud, onkeydown | Native actual carried-only action and keyboard; actual mobile switch | Original native implementation, 1.38 |
+| 187 | Direct light control displays true remaining charge and on-state; disabled when empty and absent when dropped, sharing the actual saved light owner | `src/game-core.js` hud, flashlightPackId, activeFlashlight | Native exact finite empty/dropped state; mobile actual depletion and offline | Original native implementation, 1.38 |
+| 188 | Small accessible conditional switch preserves existing combat layout and 44px targets in narrow portrait/landscape; legacy interface and survivors without lamp unchanged | `index.html` quickLamp styling, `src/game-core.js` hud | Native stable action IDs and legacy isolation; actual mobile responsive bounds | Original native implementation, 1.38 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

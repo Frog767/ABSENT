@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1370-1'
+const ABSENT_BUILD_ID='1380-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1487,10 +1487,10 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.37 · FIELD LAMP<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.38 · QUICK LIGHT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
- if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
+ if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
  e.preventDefault();audio();actions[id]();hud()
 }
 ui.addEventListener?.('keydown',e=>{
@@ -1500,7 +1500,7 @@ ui.addEventListener?.('keydown',e=>{
  if(i<0)return
  e.preventDefault();const next=tabs[e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];selectPanelTab(next);next.focus()
 })
-ui.onclick=e=>{const tab=e.target.closest('[data-tab]');if(tab){selectPanelTab(tab);return}let i=e.target.closest('button')?.dataset.i;if(mode==='play'&&e.detail&&[1,2,5,6,7,8,9].includes(+i))return;if(i!==undefined){audio();note(332,.1,.03);actions[+i]?.()}}
+ui.onclick=e=>{const tab=e.target.closest('[data-tab]');if(tab){selectPanelTab(tab);return}let i=e.target.closest('button')?.dataset.i;if(mode==='play'&&e.detail&&[1,2,5,6,7,8,9,10].includes(+i))return;if(i!==undefined){audio();note(332,.1,.03);actions[+i]?.()}}
 function menu(){
  bundleDrops.clear()
  if(g?.free?.overhead&&!manualView)third=true
@@ -1544,8 +1544,8 @@ function quickFieldGuide(){
  const sections=[
  ['Move and look','Drag the left stick to move. Push farther for speed and release to stop. In survival tap View to change cameras. Pinch the isometric scene with two fingers to zoom, or swipe to look around. Map marks routes and building entrances.'],
  ['Search and survive','Gold crates and furniture hold real supplies. Stand still while searching. Sneaking is slower but quieter; move or fight to cancel. Pack contains food, water, tools, clothing and first aid. Clean or dress wounds in First aid. Ground lets you drop or collect bundles. Visit the garage for tools and the Orchard for a larger pack.'],
- ['Defend or escape','Use Sneak, Sprint, Dodge, Strike and Shove on the right. Aim a strike or shove with the stick. When infected plant their feet and lean in, dodge sideways and strike only if there is an opening; sprint away if you need to escape. While sneaking, throw a stone using the camera or stick. Make distance before using a menu.'],
- ['Keyboard','WASD or arrows move; E interacts; C toggles quiet steps; Shift sprints; F strikes; G shoves; X dodges; T throws a stone; Space calls out; Esc pauses. Q/R turn, V changes view, Z changes shoulder, and +/− zoom.']
+ ['Defend or escape','Use Sneak, Sprint, Dodge, Strike and Shove on the right. A carried flashlight adds a Lamp switch near View; the remaining charge is shown when on. Aim a strike or shove with the stick. When infected plant their feet and lean in, dodge sideways and strike only if there is an opening; sprint away if you need to escape. While sneaking, throw a stone using the camera or stick. Make distance before using a menu.'],
+ ['Keyboard','WASD or arrows move; E interacts; C toggles quiet steps; Shift sprints; F strikes; G shoves; X dodges; T throws a stone; L switches a carried flashlight; Space calls out; Esc pauses. Q/R turn, V changes view, Z changes shoulder, and +/− zoom.']
  ]
  const guide=sections.map(([title,body],i)=>'<details class="settings-guide" '+(i===0?'open':'')+'><summary>'+title+'</summary><p>'+body+'</p></details>').join('')
  show('settings','<small>Blackwater County · Field guide</small><h2>How to play</h2>'+guide,[['Back to settings',settings]],'',{shell:'settings-shell',groups:[{title:'',kind:'settings-start',match:()=>true}]})
@@ -1654,7 +1654,7 @@ function hud(){
  // Keep touch targets mounted while the clock, objective or stamina changes.
  if(!lastHUD)ui.innerHTML=`
   <div class="hud${g.free&&compactHudActive()?' compact-hud':''}"><small id="watch"></small><br><span id="task" role="status"></span><div id="condition"></div><div class="breath" role="meter" aria-label="Stamina" aria-valuemin="0" aria-valuemax="100"><i id="stamina"></i></div>${isCountySandbox()&&compactHudActive()?'<div class="need-readout"><div><span>Hunger <b id="hudHungerText"></b></span><div class="need-meter" role="meter" aria-label="Hunger" aria-valuemin="0" aria-valuemax="100"><i id="hudHunger"></i></div></div><div><span>Thirst <b id="hudThirstText"></b></span><div class="need-meter" role="meter" aria-label="Thirst" aria-valuemin="0" aria-valuemax="100"><i id="hudThirst"></i></div></div></div>':''}</div>
-  <div class="pause"><button data-i="0">Pack</button><br><button data-i="4">Map</button>${g.free?'<button data-i="9" id="swapView">View</button>':''}</div>
+  <div class="pause"><button data-i="0">Pack</button><br><button data-i="4">Map</button>${g.free?'<button data-i="9" id="swapView">View</button>':''}${flashlightPackId()?'<button data-i="10" id="quickLamp">Lamp</button>':''}</div>
   <div class="bar${lowProfileActive()&&g.free?' low-profile':''}">
    <button id="toss" data-i="8" hidden>Throw stone</button>
    <button data-i="1" id="stance"></button><button data-i="2" id="pace"></button>
@@ -1665,7 +1665,7 @@ function hud(){
  const watch=g.free?(compact?'D':'Day ')+dayNumber()+' · '+time():'Day 0 · '+time()+(g.blindside?' · Blindside':g.infiltrate?' · Hush':g.escape?' · Breakaway':g.night?' · Last Stop':g.stage==4?' · Aftermath':'')
  const hearts='♥'.repeat(g.hp)+'♡'.repeat(3-g.hp)
  const status=compact?hearts+(g.quiet?' · Sneaking':running()?' · Sprint':''):g.name+'   '+hearts+' · '+(g.quiet?'Sneaking':running()?'Sprint':'Walk')
- const warning=g.free?[g.free.fatigue>=85?'Exhausted':'',clothingWetness()>=60?'Soaked':'',activeFlashlight()?'Lamp '+Math.ceil(activeFlashlight().charge)+'m':''].filter(Boolean).join(' · '):''
+ const warning=g.free?[g.free.fatigue>=85?'Exhausted':'',clothingWetness()>=60?'Soaked':''].filter(Boolean).join(' · '):''
  const task=[objective(),warning].filter(Boolean).join(' · '),action=verb(),toast=until>clock?msg:''
  const label=[watch,status,task,action,toast,g.run,g.quiet].join('|')
  if(label!==lastHUD){
@@ -1691,6 +1691,8 @@ function hud(){
    }
   }
  }
+ const quickLamp=$('quickLamp'),lampId=flashlightPackId()
+ if(quickLamp&&lampId){const q=flashlightCharge(g.free.kit.items[lampId]),on=!!activeFlashlight(),caption=q<=0?'Lamp empty':on?'Lamp '+Math.ceil(q)+'m':'Lamp off';if(quickLamp.textContent!==caption)quickLamp.textContent=caption;quickLamp.disabled=q<=0;quickLamp.setAttribute?.('data-active',on?'true':'false')}
  const stoneButton=$('toss')
  if(stoneButton.hidden!==!g.quiet)stoneButton.hidden=!g.quiet
  if(g.quiet){
@@ -1709,7 +1711,7 @@ function hud(){
 function time(){let n=g.free?Math.floor(g.free.minutes):g.night?1112+Math.floor((g.t-g.since)/6):432+Math.floor(g.t/6)+(g.rest?120:0);return clockLabel(n)}
 function clockLabel(minutes){let n=Math.floor(minutes);return String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function play(){closeMobileTools();closeMapUI();closeNotebookUI();followDistance=0;prepare();if(g.free?.overhead&&!manualView)third=false
- walking=false;g.speed=0;dropCameraTouches();silence();release();pad.hidden=false;mode='play';ui.className='';lastHUD='';path=[];keys={};actions=[pack,sneak,sprint,interact,map,fight,dodge,shove,toss,touchView];save();if(blocked)notice('Local saves unavailable in this browser');hud()}
+ walking=false;g.speed=0;dropCameraTouches();silence();release();pad.hidden=false;mode='play';ui.className='';lastHUD='';path=[];keys={};actions=[pack,sneak,sprint,interact,map,fight,dodge,shove,toss,touchView,quickLampToggle];save();if(blocked)notice('Local saves unavailable in this browser');hud()}
 function sneak(){if(bodyDrag)return notice('Release the body first');g.run=false;g.quiet=!g.quiet}
 // Resolve against the same obstructions as movement. A throw cannot pass
 // through a wall, and a blocked throw spends no cooldown.
@@ -2113,7 +2115,7 @@ function project(x,z,h=0){
  if(d<.17)return [-9999,-9999,0]
  return [cw/2+a*scale/d,ch/2+(b*sa-(h-eyeY)*ca)*scale/d,scale/d]
 }
-onkeydown=e=>{let k=e.key.toLowerCase();if(mode!='play'){if(k=='escape'&&mode=='pack')play();return}if(k===' ')e.preventDefault();if(e.repeat)return;keys[k]=1;if(k==='f')fight();if(k==='g')shove();if(k==='t')toss();if(k==='x')dodge();if(k==='+'||k==='=')zoom(.6);if(k==='-')zoom(-.6);if(k==='z')swapSide();if(k==='v')toggleView();if(k=='e')interact();if(k=='c')sneak();if(k==' ')call();if(k=='escape')pack();if(k=='m')map()}
+onkeydown=e=>{let k=e.key.toLowerCase();if(mode!='play'){if(k=='escape'&&mode=='pack')play();return}if(k===' ')e.preventDefault();if(e.repeat)return;keys[k]=1;if(k==='f')fight();if(k==='g')shove();if(k==='t')toss();if(k==='l')quickLampToggle();if(k==='x')dodge();if(k==='+'||k==='=')zoom(.6);if(k==='-')zoom(-.6);if(k==='z')swapSide();if(k==='v')toggleView();if(k=='e')interact();if(k=='c')sneak();if(k==' ')call();if(k=='escape')pack();if(k=='m')map()}
 onkeyup=e=>delete keys[e.key.toLowerCase()];onblur=interruptPlay
 // Tapered sections around an animated skeleton. Local forward is negative z.
 function limb(a,b,r,s,k,n=8){
@@ -6799,6 +6801,7 @@ function toggleFlashlight(id){
  if(!flashlightCharge(o))return false
  b.flashlightOn=id;fieldLog('Switched on the finite field flashlight.');save();return true
 }
+function quickLampToggle(){const id=flashlightPackId();if(id&&toggleFlashlight(id)&&mode==='play')hud()}
 function replaceFlashBattery(id){
  if(!isCountySandbox())return false
  const b=g.free,o=b.kit.items[id],battery=lampBatteryIds()[0]

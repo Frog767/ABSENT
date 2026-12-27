@@ -944,3 +944,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Exact saved charge consumption, automatic expiry/drop and real finite replacement.
 - [x] Directional bounded WebGL light with sampled local obstruction and original unlit render.
 - [x] Actual night perception tradeoff and quick pack/item controls, saved offline state and legacy unchanged.
+
+### 1.38 Quick Light
+- [x] Direct carried-only Lamp switch and keyboard L, preserving original actions and real game state.
+- [x] Actual visible remaining charge and finite disabled/drop behavior, no extra consumption.
+- [x] Stable 44px narrow/landscape controls, existing HUD positions and offline state.

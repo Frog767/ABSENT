@@ -1,4 +1,4 @@
-# ABSENT 1.37 · Field Lamp
+# ABSENT 1.38 · Quick Light
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -829,3 +829,7 @@ Before driving, the actual existing route quote now includes a conditional same-
 ## 1.37 · Field Lamp
 
 The actual old relay has one finite portable flashlight, and the clinic and garage each have one finite spare lamp battery. The light is a real carried item with 120 game minutes of charge; switching it on uses charge during the same exact elapsed world time, including travel and sleep if left on. It stops automatically at depletion or when dropped. Replace a discharged battery from one actual carried spare, taking five game minutes. The directional WebGL light follows actual facing, clips its bounded reach to three local obstacle samples, and visibly illuminates nearby night or cellar scenery. A lit survivor is more visible to infected in darkness, including when sneaking; switch it off if stealth matters. The pack and item controls show actual remaining charge. Original daylight, existing porch lighting, legacy survival and unlit perception remain unchanged.
+
+## 1.38 · Quick Light
+
+When an actual flashlight is carried, a small direct Lamp switch appears beside the existing View/Map controls. Tap it or press L on a keyboard without opening the pack. The on-state shows actual remaining charge and a subtle selected surface; the empty state is disabled rather than pretending to work. The control disappears when the flashlight is no longer carried, uses the existing finite on/off switch, and does not spend extra game minutes or charge by itself. It preserves original combat and movement button positions, has at least a 44-pixel touch target in portrait and landscape, and respects saved battery state. Legacy modes and survivors without a lamp retain their original interface.
