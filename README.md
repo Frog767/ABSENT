@@ -1,4 +1,4 @@
-# ABSENT 2.01 · Your Hands
+# ABSENT 2.02 · Clearer View
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1117,3 +1117,8 @@ The existing three specialist residents now have independent selectable work pri
 - Choose action buttons for the left or right thumb. The actual movement stick and gameplay controls swap sides without changing camera directions, keyboard behavior or input actions. The default remains unchanged.
 - Choose small, standard or large actual movement stick size; the live input uses the displayed size and safe-area layout in portrait and landscape.
 - Choose fine, standard or steady joystick deadzone response. Full-deflection speed stays unchanged, accidental drift is controlled by the selected response, and all options persist locally across reloads and save modes.
+
+## 2.02 · Clearer View
+- Optional bounded scene midtone lift improves readability on a phone while retaining the original black floor, highlights and real night/dusk differences. Both renderer quality modes retain default grading.
+- Optional gentler moving film grain reduces visual noise without changing the actual material palette.
+- Optional gentler foreground rain keeps the same simulated weather, audio, wetness and infected perception, but reduces the visual streak density. All three preserve original defaults and persist independently on the device.

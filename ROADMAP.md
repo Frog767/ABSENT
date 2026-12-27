@@ -1264,3 +1264,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual optional mirrored bottom touch controls without changing input or upper HUD.
 - [x] Actual adjustable normalized movement stick size in portrait and landscape.
 - [x] Actual fine/standard/steady deadzone preference and safe input release, locally persisted.
+
+### 2.02 Clearer View
+- [x] Actual optional bounded scene midtone readability lift, original default.
+- [x] Actual separate gentler moving film grain across renderer modes.
+- [x] Actual gentler foreground rain streaks without changing simulated weather.

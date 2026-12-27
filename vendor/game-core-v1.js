@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2010-1'
+const ABSENT_BUILD_ID='2020-1'
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -32,6 +32,7 @@ uniform sampler2D reflection,groundTexture,surfaceAtlas,atmosphereTexture,polySu
 uniform float fenceMaskReady;
 uniform float polyAtlasReady,fourthAtlasReady,fifthAtlasReady;
 uniform float atmosphereQuality;
+uniform vec2 visualAid;
 uniform vec2 feet[4];
 uniform vec4 sightline;
 uniform vec3 seasonMist,seasonSky;
@@ -56,6 +57,10 @@ float refugeGlow(vec4 source,vec2 p,float h){
  if(source.w<=.001||abs(p.x-refugeRoom.x)>2.34||abs(p.y-refugeRoom.y)>4.34||h>2.20)return 0.;
  float d=length(vec3((p-source.xy)*vec2(1.,.94),(h-source.z)*.85));
  float g=1.-smoothstep(.15,4.0,d);return g*g*source.w;
+}
+vec3 readableGrade(vec3 grade){
+ vec3 bounded=clamp(grade,0.,1.);
+ return grade+visualAid.x*sqrt(bounded)*(1.-bounded);
 }
 void main(){
  vec2 p=world.xy;float h=world.z;
@@ -103,7 +108,7 @@ void main(){
    vec3 sunset=vec3(.99,.57,.34)*exp(-abs(h-5.)*.15)*(.27+.35*dusk)*smoothstep(-20.,25.,p.x);
    vec3 skyGrade=mix(mist,sky,level)+sunset*(1.-.57*shower)+(n-.5)*(.14+.05*shower);
    if(atmosphereQuality>.5&&mirror<.5)skyGrade=absentTone(skyGrade);
-   gl_FragColor=vec4(skyGrade,1.);return;
+   gl_FragColor=vec4(mirror<.5?readableGrade(skyGrade):skyGrade,1.);return;
  }
  // Explicit surface tags are encoded above the normalized vertex red.
  // Keep color tint, existing vertex stride and mesh layout.
@@ -296,10 +301,10 @@ void main(){
    vec2 filmUV=(gl_FragCoord.xy+vec2(mod(filmFrame*17.,64.),mod(filmFrame*29.,64.)))/64.;
    vec4 film=texture2D(atmosphereTexture,filmUV);
    float fleck=mix(film.r,film.b,mod(filmFrame,2.));
-   grade+=(fleck-.5)*.028;
+   grade+=(fleck-.5)*.028*visualAid.y;
   }else{
    float fleck=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.99,78.23)))*4143.1);
-   grade+=(fleck-.5)*.008;
+   grade+=(fleck-.5)*.008*visualAid.y;
   }
  }
  float opacity=1.;
@@ -314,7 +319,7 @@ void main(){
    opacity-=sightline.w*(1.-smoothstep(.55,1.,length(d)))*smoothstep(.56,1.12,h);
   }
  }
- gl_FragColor=vec4(grade,opacity);
+ gl_FragColor=vec4(mirror<.5?readableGrade(grade):grade,opacity);
 }`)
 gl.linkProgram(prog);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(.36,.47,.48,1)
 const uniforms={},loc=n=>uniforms[n]??(uniforms[n]=gl.getUniformLocation(prog,n)),cam=loc('cam'),tilt=loc('tilt')
@@ -1506,6 +1511,25 @@ function touchPreferencesMenu(){
   ...['small','standard','large'].map(key=>['Stick size · '+label(key)+(touchStickSize===key?' · Selected':''),touchStickSize===key?null:()=>{setTouchPreferences('size',key);touchPreferencesMenu()}]),
   ...['fine','standard','steady'].map(key=>['Stick response · '+label(key)+(touchDeadzone===key?' · Selected':''),touchDeadzone===key?null:()=>{setTouchPreferences('deadzone',key);touchPreferencesMenu()}])])
 }
+let brighterScene=false,gentlerGrain=false,gentlerRain=false
+function readVisualPreferences(){try{brighterScene=localStorage.getItem('absent-brighter-scene')==='on';gentlerGrain=localStorage.getItem('absent-gentler-grain')==='on';gentlerRain=localStorage.getItem('absent-gentler-rain')==='on'}catch{}}
+function sceneReadability(){return brighterScene?.22:0}
+function sceneGrain(){return gentlerGrain?.25:1}
+function visibleRain(amount){return gentlerRain?amount*.42:amount}
+function setVisualPreference(key,value){
+ if(typeof value!=='boolean')return false
+ if(key==='brightness')brighterScene=value
+ else if(key==='grain')gentlerGrain=value
+ else if(key==='rain')gentlerRain=value
+ else return false
+ try{localStorage.setItem('absent-brighter-scene',brighterScene?'on':'off');localStorage.setItem('absent-gentler-grain',gentlerGrain?'on':'off');localStorage.setItem('absent-gentler-rain',gentlerRain?'on':'off')}catch{}
+ return true
+}
+readVisualPreferences()
+function visualComfortMenu(){
+ show('settings','<small>Blackwater County · Visual accessibility</small><h2>Visual comfort</h2><p>Lift scene midtones slightly to read terrain and silhouettes on a small screen, reduce the moving film grain, or reduce visible foreground rain streak density. Dark and light still differ. None of these changes the actual weather, enemy hearing or sight, light batteries, collision, or other survival rules.</p>',[
+  ['Back to settings',settings],['Brighter scene · '+(brighterScene?'On':'Off'),()=>{setVisualPreference('brightness',!brighterScene);visualComfortMenu()}],['Gentler film grain · '+(gentlerGrain?'On':'Off'),()=>{setVisualPreference('grain',!gentlerGrain);visualComfortMenu()}],['Gentler rain streaks · '+(gentlerRain?'On':'Off'),()=>{setVisualPreference('rain',!gentlerRain);visualComfortMenu()}]])
+}
 function lowProfileActive(){return lowProfileControls??(touchDevice&&!!isCountySandbox())}
 function toggleLowProfile(){lowProfileControls=!lowProfileActive();try{localStorage.setItem('absent-low-profile-controls',lowProfileControls?'on':'off')}catch{}settings()}
 function compactHudActive(){return compactHUDExplicit?compactHUD:!!isCountySandbox()}
@@ -1663,7 +1687,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.01 · YOUR HANDS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.02 · CLEARER VIEW<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1748,7 +1772,7 @@ function quickFieldGuide(){
  show('settings','<small>Blackwater County · Field guide</small><h2>How to play</h2>'+guide,[['Back to settings',settings]],'',{shell:'settings-shell',groups:[{title:'',kind:'settings-start',match:()=>true}]})
 }
 function settings(){
- const rows=[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+(third?boom.toFixed(1)+' m':Math.round(isoScale*100)+'%'),()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Camera indoor focus · '+(indoorFocusOn?'on':'off'),()=>{indoorFocusToggle();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{selectManualGraphics();settings()}],['Adaptive graphics · '+(adaptiveGraphics?'on':'off'),()=>{toggleAdaptiveGraphics();settings()}],[fxaaLabel(),()=>{toggleFXAA();settings()}],['Readable text · '+(readableUI?'on':'off'),()=>{toggleReadableUI();settings()}],[mapUiLanguage==='es'?'Idioma de Map Room · Español':'Map Room language · English',toggleMapLocale],['Survival HUD · '+(compactHudActive()?'Compact':'Standard'),toggleCompactHUD],['Touch controls · '+(lowProfileActive()?'Low profile':'Standard'),toggleLowProfile],['Touch controls · Layout and response',touchPreferencesMenu],['Device checks',deviceChecks],['Quick field guide',quickFieldGuide],['Back',()=>g?pack():menu()]]
+ const rows=[['Sound · '+(sound?'on':'off'),()=>{sound=!sound;audio();settings()}],['Voice dialogue · '+(voiceOn?'on':'off'),()=>{voiceSetting();settings()}],['Shoulder · '+(shoulder===1?'Right':shoulder?'Left':'Centre'),()=>{swapSide();settings()}],['Camera − · '+(third?boom.toFixed(1)+' m':Math.round(isoScale*100)+'%'),()=>{zoom(-.6);settings()}],['Camera +',()=>{zoom(.6);settings()}],['View · '+(third?'Third person':'Isometric'),()=>{toggleView();settings()}],['Camera indoor focus · '+(indoorFocusOn?'on':'off'),()=>{indoorFocusToggle();settings()}],['Graphics · '+(quality==1?'full':'reduced'),()=>{selectManualGraphics();settings()}],['Adaptive graphics · '+(adaptiveGraphics?'on':'off'),()=>{toggleAdaptiveGraphics();settings()}],['Graphics · Visual comfort',visualComfortMenu],[fxaaLabel(),()=>{toggleFXAA();settings()}],['Readable text · '+(readableUI?'on':'off'),()=>{toggleReadableUI();settings()}],[mapUiLanguage==='es'?'Idioma de Map Room · Español':'Map Room language · English',toggleMapLocale],['Survival HUD · '+(compactHudActive()?'Compact':'Standard'),toggleCompactHUD],['Touch controls · '+(lowProfileActive()?'Low profile':'Standard'),toggleLowProfile],['Touch controls · Layout and response',touchPreferencesMenu],['Device checks',deviceChecks],['Quick field guide',quickFieldGuide],['Back',()=>g?pack():menu()]]
  show('settings','<small>Blackwater County · Preferences</small><h2>Controls &amp; settings</h2><p class="settings-lead">Adjust the field interface, graphics, audio and readability. The quick guide is separate.</p>',rows,'',settingsLayout)
 }
 window.addEventListener('pagehide',()=>{if(g&&!g.free&&!g.dead)save()});
@@ -3278,7 +3302,7 @@ if(g?.free?.cellarSession)night=.88
 else if(g?.free&&night>.58){const moon=moonField(dayNumber());night*=1-.085*moon.fraction}
 const shower=home?.53:g.free?.cellarSession?0:g.free?seasonalRain(g.free.minutes):g.night?.23:g.rest?.12:g.stage>=1&&g.stage<3?1:.35
 gl.uniform1f(loc('shower'),shower);gl.uniform1f(loc('groundMoisture'),isCountySandbox()?(g.free.cellarSession?0:groundMoisture(g.free.minutes)):-1);gl.uniform1f(loc('atmosphereQuality'),quality===1?1:0);gl.uniform1f(loc('polyAtlasReady'),polyAtlasReady?1:0);gl.uniform1f(loc('fourthAtlasReady'),fourthAtlasReady?1:0);gl.uniform1f(loc('fifthAtlasReady'),fifthAtlasReady?1:0);gl.uniform1f(loc('fenceMaskReady'),fenceMaskReady?1:0)
-gl.uniform1f(loc('dusk'),night)
+gl.uniform1f(loc('dusk'),night);gl.uniform2f(loc('visualAid'),sceneReadability(),sceneGrain())
  const season=g?.free?countyLight(seasonForDay(dayNumber()),g.free.minutes,shower,night):ABSENTRenderPolish.palette.autumn
  gl.uniform3f(loc('seasonMist'),...season.mist);gl.uniform3f(loc('seasonSky'),...season.sky);gl.uniform1f(loc('seasonAmount'),g?.free?1:0)
 gl.uniform1f(loc('porch'),g?.free&&porchOn(g.free)?1:0)
@@ -3387,7 +3411,7 @@ if(wind){
 if(!home&&g?.free&&walking&&running()&&rain<.25&&particleReady()&&quality===1){const [px,py,r]=project(...g.p,.10);if(r>0){c.save();c.globalAlpha=.18;c.drawImage(particleAtlas,64,0,64,64,px-13,py-8,26,16);c.restore()}}
 if(rain){
  const lean=-(.175+.079*Math.sin(clock*.77)+.045*Math.sin(clock*1.8))*(co-.45*si)
- rainLayer(rain,lean,false);rainLayer(rain,lean,true)
+ rainLayer(visibleRain(rain),lean,false);rainLayer(visibleRain(rain),lean,true)
 }
 requestAnimationFrame(frame)}
  

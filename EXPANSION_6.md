@@ -529,6 +529,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 376 | Actual adjustable small/standard/large movement stick geometry with normalized input against displayed size and safe-area orientation | `src/game-core.js` touchStickVector; `index.html` | Native equal normalized movement and actual portrait/landscape bounds | Original native implementation, 2.01 |
 | 377 | Actual independent fine/standard/steady thumb deadzone response retains full movement, safe release and local persisted preferences across saves | `src/game-core.js` touchStickVector, setTouchPreferences | Native exact input thresholds and actual mobile reload | Original native implementation, 2.01 |
 
+| 378 | Actual optional bounded scene midtone readability lift applied in the real full/reduced WebGL scene and sky, default off without changing survival simulation | `src/game-core.js` readableGrade, visualAid, sceneReadability | Native settings and real mobile WebGL visuals | Original native implementation, 2.02 |
+| 379 | Actual optional film grain attenuation in both renderer quality modes, device-local and separate from real material/illumination grade | `src/game-core.js` visualAid, sceneGrain | Native persistent option and actual mobile shader uniform | Original native implementation, 2.02 |
+| 380 | Actual optional visual foreground rain density attenuation without changing genuine weather, AI, audio or wetness; independent persistent local choice | `src/game-core.js` visibleRain, rainLayer, visualComfortMenu | Native simulation invariance and real mobile setting/reload | Original native implementation, 2.02 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
