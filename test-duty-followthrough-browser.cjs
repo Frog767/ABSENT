@@ -1,0 +1,22 @@
+const dep=n=>require(require.resolve(n,{paths:[process.env.ABSENT_BROWSER_DEPS||__dirname]}))
+const chromium=dep('@sparticuz/chromium').default,{chromium:pw}=dep('playwright-core')
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),root=path.resolve(process.argv[2]||__dirname)
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2','.webmanifest':'application/manifest+json'}
+const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req.url,'http://localhost').pathname.replace(/^\/ABSENT\//,'')||'index.html');if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)})
+;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
+ b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
+ const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message))
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=async n=>{const opts={name:n,exact:typeof n==='string'},target=p.getByRole('button',opts);if(!await target.count()){const hidden=p.getByRole('button',{...opts,includeHidden:true});if(await hidden.count()){const i=await hidden.first().evaluate(e=>e.closest('[data-tab-panel]')?.dataset.tabPanel);if(i!=null)await p.locator('[data-tab="'+i+'"]').tap({timeout:45000})}}await target.tap({timeout:45000})}
+ await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New county sandbox');await tap('Move in')
+ const setup=()=>p.evaluate(()=>{g.p=[-8,-7];cx=-8;cz=-7;g.foes=[];stream();const b=g.free;b.patrolKey=patrolKey();b.security={condition:3,door:{closed:false,wear:0}};b.len={maintenance:true,restRota:true,workStreak:1};b.store.food=4;b.store.water=4;b.store.scrap=3;b.minutes=479;const f={p:[-8,-18],home:[-8,-18],angle:0,hp:0,id:0,wait:0,alert:0};g.foes=[f];seedCorpse(f);rememberPatrol();advanceField(1);residentRestPlanning();return {streak:b.len.workStreak,pending:b.len.rotaPendingDay,worker:b.groundsTask?.worker,finish:b.groundsTask?.finish}})
+ const pending=await setup();assert.equal(pending.streak,1);assert.equal(pending.pending,1);assert.equal(pending.worker,'Len');await p.getByText(/Grounds duty awaiting completion/).waitFor()
+ await p.screenshot({path:'/tmp/absent-249-pending.png'});await p.evaluate(()=>{save();menu()});await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:60000});await ctx.setOffline(true);await p.reload({waitUntil:'domcontentloaded',timeout:60000});await tap(/Continue sandbox/)
+ const completed=await p.evaluate(()=>{const b=g.free,before=b.len.workStreak,finish=b.groundsTask.finish;advanceField(finish-b.minutes);shiftNotesMenu();return {before,after:b.len.workStreak,done:b.len.done,task:b.groundsTask||null}})
+ assert.deepEqual(completed,{before:1,after:2,done:'Cleared one body',task:null});await p.getByText(/cleared one recorded body/).waitFor();await p.screenshot({path:'/tmp/absent-249-completed.png'})
+ await p.evaluate(()=>{const b=g.free;b.store.food=20;b.store.water=20;b.store.parts=5;b.store.scrap=5;for(const key of ['rhea','noel','inez'])b[key]={work:true,restRota:true,workStreak:2};specialistReadinessMenu()})
+ assert.equal(await p.getByText(/Scheduled rest after two completed shifts/).count(),3);await p.screenshot({path:'/tmp/absent-249-readiness.png'})
+ await p.evaluate(()=>{create(true,true);start(true,true)})
+ await setup();const interrupted=await p.evaluate(()=>{const b=g.free;b.security.door.closed=true;advanceField(b.groundsTask.finish-b.minutes);return {streak:b.len.workStreak,done:b.len.done,task:b.groundsTask||null}})
+ assert.deepEqual(interrupted,{streak:0,done:'Grounds duty interrupted',task:null});assert.deepEqual(errors,[])
+ console.log('Actual mobile Len pending grounds duty, saved offline continuation, exact completion/interruption and specialist rest forecast passed.',{pending,completed,interrupted})
+ }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1})

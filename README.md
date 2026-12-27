@@ -1,4 +1,4 @@
-# ABSENT 2.48 · Path Queue
+# ABSENT 2.49 · Duty Follow-through
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1334,3 +1334,8 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.48 · Path Queue
 
 - The actual bounded infected detour search now uses an original stable binary heap instead of repeatedly scanning its full priority frontier. Existing costs, insertion-order ties, obstacle checks, expansion cap and fallback are unchanged. Deterministic route parity and actual frontier comparisons measure the improvement, not a claimed phone FPS increase.
+
+## 2.49 · Duty Follow-through
+
+- Len’s optional rota now counts a grounds assignment only after the actual checked route finishes, matching Dee’s behavior; interrupted duty resets the streak and a pending assignment is clearly marked. Earlier saved completed shifts and immutable morning notes are retained.
+- Actual work-readiness projections now show scheduled rest for the three specialists before optional jobs, and the community duties and latest grounds outcome reflect real state rather than a stale assignment.

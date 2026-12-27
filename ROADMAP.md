@@ -1444,3 +1444,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.48 Path Queue
 - [x] Actual original infected route search uses stable priority heap with exact old route parity and fewer frontier comparisons.
+
+### 2.49 Duty Follow-through
+- [x] Actual Len grounds duty only counts on completed route; interrupted work resets rota.
+- [x] Actual specialist readiness and community duties reflect due rest and latest grounds outcome.

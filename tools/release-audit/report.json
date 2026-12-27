@@ -1,6 +1,6 @@
 {
-  "version": "2.48.0",
-  "cache": "2480",
+  "version": "2.49.0",
+  "cache": "2490",
   "images": [
     {
       "file": "app-180.png",
@@ -327,7 +327,7 @@
     "vendor/actor-render-v1.js": 24437,
     "vendor/survival-clock-v1.js": 23749,
     "vendor/infected-ai-v1.js": 16958,
-    "vendor/game-core-v1.js": 757218,
+    "vendor/game-core-v1.js": 757755,
     "vendor/recovery-v1.js": 10141,
     "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,

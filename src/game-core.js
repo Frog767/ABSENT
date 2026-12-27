@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2480-1'
+const ABSENT_BUILD_ID='2490-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1468,7 +1468,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.48 · PATH QUEUE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.49 · DUTY FOLLOW-THROUGH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -9275,7 +9275,7 @@ function endGroundDuty(b,ok,reason){
  b.groundsReport=worker+(ok?' cleared one recorded body from the grounds.':' stopped grounds duty · '+reason+'.')
  if(resident&&resident.day===dayNumber()){
   resident.done=ok?'Cleared one body':'Grounds duty interrupted'
-  if(worker==='Dee'&&resident.rotaPendingDay===resident.day)specialistRotaFinish(resident,ok)
+  if(resident.rotaPendingDay===resident.day)specialistRotaFinish(resident,ok)
  }
  delete b.groundsTask;fieldLog(b.groundsReport)
  if(b.patrolKey===patrolKey([-8,-8])&&!b.cellarSession)rememberPatrol()
@@ -10332,11 +10332,11 @@ function residentRestPlanning(){
   const r=b[key]
   if(!r||r.arrives)continue
   const streak=residentWorkStreak(r),due=r.restRota&&streak>=2
-  parts.push('<p><strong>'+name+'</strong> · '+(r.restRota?streak+'/2 completed shifts'+(due?' · Next full breakfast followed by rest':''):'Rest rota off')+(r.done?' · '+safe(r.done):'')+'</p>')
+  parts.push('<p><strong>'+name+'</strong> · '+(r.restRota?streak+'/2 completed shifts'+(r.rotaPendingDay===r.day&&r.done==='Started grounds duty'?' · Grounds duty awaiting completion':'')+(due?' · Next full breakfast followed by rest':''):'Rest rota off')+(r.done?' · '+safe(r.done):'')+'</p>')
   rows.push([(r.restRota?'Disable ':'Enable ')+name+' rest rota',at()?()=>{
    if(!at()||b[key]!==r||r.arrives)return residentRestPlanning()
    if(r.restRota){delete r.restRota;delete r.workStreak;delete r.rotaPendingDay}
-   else{r.restRota=true;r.workStreak=0}
+   else{r.restRota=true;r.workStreak=0;delete r.rotaPendingDay}
    fieldLog(name+' · '+(r.restRota?'Agreed to rest after two completed work shifts.':'Returned to the normal work schedule.'))
    save();residentRestPlanning()
   }:null])
@@ -10356,7 +10356,7 @@ function recordResidentShift(b,l,scrapBefore,waterBefore,name='Len'){
 function shiftNotesMenu(){
  const notes=shiftRows().slice().reverse()
  const lines=notes.map(r=>'<p><strong>Day '+r.day+' · '+safe(r.name)+' · '+safe(r.assignment)+'</strong><br>'+safe(r.outcome)+' · '+(r.food?'Fed':'No meal')+' / '+(r.water?'Hydrated':'No bottle')+(r.scrapUsed?' · Scrap used '+r.scrapUsed:'')+(r.extraWaterUsed?' · Extra water '+r.extraWaterUsed:'')+'</p>').join('')
- show('rounds','<small>Red Pine · Recorded mornings</small><h2>Resident shift notes</h2><p>Only actual completed breakfasts, shortages and work are recorded. Up to 28 morning shifts; no invented earlier history.</p>'+(lines||'<p>No resident shift has been recorded yet.</p>'),[['Back to community',communityMenu]])
+ show('rounds','<small>Red Pine · Recorded mornings</small><h2>Resident shift notes</h2><p>Only actual completed breakfasts, shortages and work are recorded. Up to 28 morning shifts; no invented earlier history.</p>'+(isCountySandbox()&&g.free.groundsReport?'<p><strong>Latest grounds update</strong><br>'+safe(g.free.groundsReport)+'</p>':'')+(lines||'<p>No resident shift has been recorded yet.</p>'),[['Back to community',communityMenu]])
 }
 function residentMorning(){
  const b=g.free,l=b.len,s=b.store,r=b.bed,scrapBefore=s.scrap||0
@@ -10433,7 +10433,7 @@ function residentMorning(){
   if(!r.portions)clearBed()
  }
  if(l.done)fieldLog('Len · '+l.done+'.')
- }finally{if(l.restRota){const worked=l.food&&l.water&&l.done&&l.done!=='Scheduled rest'&&l.done!=='Maintenance checked · no eligible job';l.workStreak=worked?Math.min(2,residentWorkStreak(l)+1):0}recordResidentShift(b,l,scrapBefore,waterBefore)}
+ }finally{if(l.restRota){if(isCountySandbox()&&l.done==='Started grounds duty')l.rotaPendingDay=l.day;else{const worked=l.food&&l.water&&l.done&&l.done!=='Scheduled rest'&&l.done!=='Maintenance checked · no eligible job';l.workStreak=worked?Math.min(2,residentWorkStreak(l)+1):0;delete l.rotaPendingDay}}recordResidentShift(b,l,scrapBefore,waterBefore)}
 }
 function contactFacts(b){return {deals:g.deals,helped:!!b.helped,trip:!!b.trip,len:b.len?(b.len.arrives?'arriving':'home'):null,lenLeft:!!b.lenLeft,dee:b.dee?(b.dee.arrives?'arriving':'home'):null,deeLeft:!!b.deeLeft}}
 function contactLayout(graph){
@@ -10550,7 +10550,7 @@ function specialistReadinessRows(b=g.free){
   const r=b[key],def=specialistOrders[key];if(!r)continue
   const fed=f.rows.find(q=>q.name===def.name),done=r.day===dayNumber()&&r.done?String(r.done):''
   const current=key==='rhea'?rheaPlan(b).label:key==='noel'?noelPlan(b):inezPlan(b).label
-  const next=!fed?'Not expected at the next breakfast':!fed.food||!fed.water?'Projected incomplete breakfast · Work would not start':!r.work?'Assigned rest':key==='rhea'?rheaPlan(b,Math.max(0,f.water-f.need)).label:'Breakfast currently covered · Recheck resources and danger after breakfast'
+  const next=!fed?'Not expected at the next breakfast':!fed.food||!fed.water?'Projected incomplete breakfast · Work would not start':!r.work?'Assigned rest':specialistRotaDue(r)?'Scheduled rest after two completed shifts':key==='rhea'?rheaPlan(b,Math.max(0,f.water-f.need)).label:'Breakfast currently covered · Recheck resources and danger after breakfast'
   rows.push({key,name:def.name,done,arrives:!!r.arrives,assigned:!!r.work,current,next,meal:fed?.food??null,water:fed?.water??null})
  }
  return rows
@@ -10589,8 +10589,8 @@ function communityMenu(){
   }:null])
   rows.push([l.restRota?'Disable rest rota':'Enable rest rota',atHome()?()=>{
    if(!atHome()||b.len!==l||l.arrives)return communityMenu()
-   if(l.restRota){delete l.restRota;delete l.workStreak;fieldLog('Len returned to working whenever breakfast and his assignment permit.')}
-   else{l.restRota=true;l.workStreak=0;fieldLog('Len agreed to a rest day after every two completed work shifts.')}
+   if(l.restRota){delete l.restRota;delete l.workStreak;delete l.rotaPendingDay;fieldLog('Len returned to working whenever breakfast and his assignment permit.')}
+   else{l.restRota=true;l.workStreak=0;delete l.rotaPendingDay;fieldLog('Len agreed to a rest day after every two completed work shifts.')}
    save();communityMenu()
   }:null])
   rows.push(['Discuss assignments',atHome()?dutyConversation:null])
@@ -10607,7 +10607,7 @@ function communityMenu(){
  const guide='<details class="resident-guide"><summary>How community routines work</summary><p>'+('One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using one captured irrigation portion (or a spare clean bottle), or seal two ripe portions using spare scrap. One job per day; respects the optional work reserve floors. The optional rest rota schedules one rest day after two completed work shifts; breakfast is still owed and no other job occurs that morning. Incomplete breakfast or an idle day resets the streak. Maintenance is optional: clean a nearly clogged filter, repair a damaged diner entrance, treat stored rain water, carry out a safe grounds task, repair the reinforced fence using spare locker scrap, or clear a sufficiently full refuse station, in that order. It never also grants a watch or garden job. Self-directed work is optional: Len chooses among watch, garden and rest, prioritising a damaged perimeter or ripe food. It spends no extra breakfast; disabling it restores his manual assignment. Four incomplete breakfasts in a row cause him to leave, with a warning after the third.')+'</p></details>'
  if(!isCountySandbox())return show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2>'+roster+guide,rows,'',residentLayout)
  const facts=communityDashFacts(b),summary='<div class="base-summary"><div><small>At home</small><strong>'+facts.home+'</strong></div><div><small>On road</small><strong>'+facts.road+'</strong></div><div><small>Next meals</small><strong>'+facts.need+'</strong></div><div><small>Missing meals / water</small><strong>'+facts.shortFood+'/'+facts.shortWater+'</strong></div></div>'
- const duties='<div class="resident-overview">'+(l?'<p><strong>Len</strong> · '+safe(l.auto?'Self-directed':l.maintenance?'Maintenance':l.guard?'Perimeter watch':l.work?'Garden':'Rest')+(l.maintenance&&!l.auto?'<br>Conditional next task: '+safe(maintenancePlan(b).label):'')+'</p>':'')+(b.dee?'<p><strong>Dee</strong> · '+(b.dee.maintenance?'Maintenance':'Rest')+'</p>':'')+(b.rhea?'<p><strong>Rhea</strong> · '+(b.rhea.work?'Medical support':'Rest')+'</p>':'')+(b.noel?'<p><strong>Noel</strong> · '+(b.noel.work?'Mechanic support':'Rest')+'<br>Current work check: '+safe(noelPlan(b))+'</p>':'')+(b.inez?'<p><strong>Inez</strong> · '+(b.inez.work?'Pantry support':'Rest')+'<br>Current work check: '+safe(inezPlan(b).label)+'</p>':'')+'</div>'
+ const duties='<div class="resident-overview">'+(l?'<p><strong>Len</strong> · '+safe(l.auto?'Self-directed':l.maintenance?'Maintenance':l.guard?'Perimeter watch':l.work?'Garden':'Rest')+(l.maintenance&&!l.auto?'<br>Conditional next task: '+safe(specialistRotaDue(l)?'Scheduled rest after two completed shifts':maintenancePlan(b).label):'')+'</p>':'')+(b.dee?'<p><strong>Dee</strong> · '+(b.dee.maintenance?'Maintenance':'Rest')+'</p>':'')+(b.rhea?'<p><strong>Rhea</strong> · '+(b.rhea.work?'Medical support':'Rest')+'</p>':'')+(b.noel?'<p><strong>Noel</strong> · '+(b.noel.work?'Mechanic support':'Rest')+'<br>Current work check: '+safe(noelPlan(b).label)+'</p>':'')+(b.inez?'<p><strong>Inez</strong> · '+(b.inez.work?'Pantry support':'Rest')+'<br>Current work check: '+safe(inezPlan(b).label)+'</p>':'')+'</div>'
  const records='<p class="tab-note">Actual locker · '+inventory(b.store)+'<br>Next table: '+facts.need+' breakfast'+(facts.need===1?'':'s')+' · '+facts.shortFood+' meal / '+facts.shortWater+' water short at current stock. Future rain and trips can change this.</p>'
  const layout={...residentLayout,groups:residentLayout.groups.map(q=>q.kind==='roster-tab'?{...q,intro:roster}:q.kind==='duties-tab'?{...q,intro:duties+guide}:q.kind==='records-tab'?{...q,intro:records}:q)}
  show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2>'+summary,rows,'',layout)

@@ -672,3 +672,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 462 | Actual optional current-state first-day plan gives one relevant priority, real local facts and guarded local navigation | `src/game-core.js` | Fresh mobile journey via actual UI and read-only legacy parity | Original native implementation, 2.47 |
 
 | 463 | Actual bounded infected detour uses a stable binary priority heap with exact old route results and measured frontier comparison reduction | `src/infected-ai.js` | Actual scene route parity and mobile WebGL regression | Original native implementation, 2.48 |
+
+| 464 | Actual Len grounds rota counts completed route rather than assignment, with interruption and pending state | `src/game-core.js` | Actual delayed physical work, save and interrupted route | Original native implementation, 2.49 |
+| 465 | Actual specialist readiness respects scheduled rest, community duties show correct task labels and latest grounds outcome | `src/game-core.js` | Actual conditional roster readouts and unchanged stock | Original native implementation, 2.49 |
