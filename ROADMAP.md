@@ -817,3 +817,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Optional local handwork table with real claimed-house fit cost and physical access.
 - [x] Same existing actual recipes, repair outcomes, tool wear and skill progression.
 - [x] Worktable follows the actual movable table and persists at its separate address.
+
+
+### 1.15 Home Dashboard
+- [x] Compact shelter status cards linked to actual door, window, water and worktable state.
+- [x] Dedicated Projects and Plan tabs with existing physical floor plan, fixed actions and preserved gameplay.

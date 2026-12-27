@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1140-1'
+const ABSENT_BUILD_ID='1150-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1427,7 +1427,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.14 · SHELTER WORKTABLE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.15 · HOME DASHBOARD<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -5578,6 +5578,13 @@ function houseWorkbenchMenu(h){
    g.scrap-=2;delete g.free.kit.items[clothIds()[0]];recalcKit();advanceField(25);s.worktable=true;houseWaterChanged(h,s);fieldLog(h.name+' · Prepared the local handwork table.');save();workbench(0,null,h)
   }:null],['Resume',play]])
 }
+let houseMenuOwner=null
+const houseLayout={shell:'house-shell',tabs:true,groups:[
+ {title:'Shelter',kind:'house-shelter-tab',match:(s,i)=>i===1||s.startsWith('Bedside clock')},
+ {title:'Projects',kind:'house-projects-tab',match:s=>/^(Rain collector|Work table)/.test(s)},
+ {title:'Plan',kind:'house-plan-tab',match:s=>s.startsWith('Inspect cellar hatch')},
+ {dock:true,match:()=>true}
+]}
 function houseMenu(h){
  if(firInside(g.p)!==h)return play()
  const s=firState(h),home=claimed(h),old=firHomes[g.free.safehouse],risk=firRisk(h)
@@ -5596,7 +5603,13 @@ function houseMenu(h){
  if(isCountySandbox()&&(home||s.water))buttons.push(['Rain collector · '+(s.water?houseWaterCount(s)+'/4 untreated':'Not fitted'),()=>houseWaterMenu(h)])
  if(h.id===1)buttons.push(['Inspect cellar hatch',!underPressure()&&shelterQuiet()?()=>enterCellar(h):null])
  buttons.push(['Open pack',()=>{panelTabs['pack-shell']=0;resetPackFilter();fieldPack()}],['Journal',fieldNotes]);if(home)buttons.push(['Bedside clock · '+time(),risk?null:()=>alarm(h)])
- show('pack','<small>'+(home?'Safehouse':'Fir Street')+' · '+time()+'</small><h2>'+h.name+'</h2>'+firPlan(h)+'<p>Door '+state('door')+' · Window '+state('window')+'</p><p>Search furniture to store supplies. You can shift the table and dresser. Moving them makes noise.</p>',buttons)
+ if(isCountySandbox()){
+  if(houseMenuOwner!==h||mode==='play')panelTabs['house-shell']=0;houseMenuOwner=h
+  const doorLabel=slot=>s[slot]?'Open':barrierRemaining(s,slot)+'/'+barrierLimit(s,slot)
+  const cards='<div class="base-summary"><div><small>Door</small><strong>'+doorLabel('door')+'</strong></div><div><small>Window</small><strong>'+doorLabel('window')+'</strong></div><div><small>Rain</small><strong>'+(s.water?houseWaterCount(s)+'/4':'—')+'</strong></div><div><small>Work table</small><strong>'+(s.worktable?'Ready':'—')+'</strong></div></div>'
+  const layout={...houseLayout,groups:houseLayout.groups.map(group=>group.kind==='house-plan-tab'?{...group,intro:firPlan(h)+'<p>Search furniture to store real supplies. The table and dresser can move; moving them makes noise.</p>'}:group)}
+  show('pack','<small>'+(home?'Claimed safehouse':'Fir Street')+' · '+time()+'</small><h2>'+h.name+'</h2>'+cards+'<details class="base-context"><summary>'+(risk?safe(risk):home?'Shelter secure':'Available to claim')+'</summary><p>Door '+state('door')+' · Window '+state('window')+'</p><p>'+(home?'Your current sleeping spot.':'Stored supplies and built projects stay at this address if you move.')+' The shared Red Pine locker remains separate.</p></details>',buttons,'',layout)
+ }else show('pack','<small>'+(home?'Safehouse':'Fir Street')+' · '+time()+'</small><h2>'+h.name+'</h2>'+firPlan(h)+'<p>Door '+state('door')+' · Window '+state('window')+'</p><p>Search furniture to store supplies. You can shift the table and dresser. Moving them makes noise.</p>',buttons)
 }
 function firTransfer(h,i,from,to,k,back){
  if(i===2||i===4){

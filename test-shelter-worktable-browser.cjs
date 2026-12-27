@@ -6,7 +6,7 @@ const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req
 ;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
  b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
  const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message))
- const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=n=>p.getByRole('button',{name:n,exact:typeof n==='string'}).tap({timeout:20000})
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=async n=>{const opts={name:n,exact:typeof n==='string'},button=p.getByRole('button',opts);if(!await button.count()){const hidden=p.getByRole('button',{...opts,includeHidden:true});if(await hidden.count()){const i=await hidden.first().evaluate(e=>e.closest('[data-tab-panel]')?.dataset.tabPanel);if(i!=null)await p.locator('[data-tab="'+i+'"]').tap({timeout:20000})}}await button.tap({timeout:20000})}
  await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New county sandbox');await tap('Move in')
  await p.evaluate(()=>{const h=firHomes[0],s=firState(h);g.p=[-23.1,h.z];cx=-23.1;cz=h.z;g.foes=[];g.grace=80;g.scrap=12;g.water=4;for(let i=0;i<7;i++)g.free.kit.items['bench-cloth'+i]={type:'cloth',place:'pack',left:0};recalcKit();s.door=s.window=s.locked=false;stream();hud()})
  await tap('Pack');await p.getByRole('tab',{name:'More',exact:true}).tap();await tap('House');await tap('Claim safehouse');await tap('Move in here');await tap(/^Work table/);await tap(/^Fit work table/);assert.equal(await p.evaluate(()=>houseBenchAccess(firHomes[0])),true)

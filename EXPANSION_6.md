@@ -141,6 +141,9 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 104 | Fitted shelter table uses the same real field dressing, canvas pack, repair and handwork skill recipe function as the established workbench, with no remote or free outputs | `src/game-core.js` workbench, houseBenchAccess | Native exact costs, output and repair/stale rejection; actual mobile craft and repair | Original native implementation, 1.14 |
 | 105 | Fitted tools and crafting position follow the actual moved table and persist at the original house, with the real old access position invalidated | `src/game-core.js` firModel, firSearch, houseTableNear | Native moved physical position and saved ownership; actual mobile furniture shift and offline | Original native implementation, 1.14 |
 
+| 106 | Compact county safehouse overview shows actual claim, door/window, separate rain stock and fitted worktable status, with optional safety details | `src/game-core.js` houseMenu, houseLayout | Native real state/no mutation and legacy layout, actual mobile portrait/landscape status | Original native implementation, 1.15 |
+| 107 | Dedicated Shelter, Projects and Plan tabs separate rest and construction from the original physical floor plan and cellar; fixed Resume/Pack/Journal and per-address navigation | `src/game-core.js` houseLayout, firPlan, houseMenu | Native preserved actions, actual mobile isolated project and plan controls, offline saved house | Original native implementation, 1.15 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

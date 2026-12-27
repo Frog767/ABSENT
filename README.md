@@ -734,3 +734,8 @@ A claimed Fir Street house can now fit its own covered rain collector using two 
 ## 1.14 · Shelter Worktable
 
 A claimed, secure Fir Street shelter in the county sandbox can prepare its actual existing movable table as a handwork station using two scrap, one cloth and 25 game minutes. Once fitted, approach that table to access the original finite field dressing, canvas pack and patch recipes, including their actual carried materials, elapsed time, gear wear and handwork experience. The same recipe function is used, not a separate cheap source of outputs. Moving the table moves its usable position and fitted work material with it. Its saved state remains at that address after choosing another shelter; it can be used on return, but remote or unsafe work is rejected. The original base, county workstations and legacy modes retain their existing crafting and save behavior.
+
+
+## 1.15 · Home Dashboard
+
+The independent county shelter now uses a compact three-section dashboard rather than an expanding wall of actions. Shelter shows the actual current claim or safety state, door and window condition, local rain stock and fitted worktable. Projects isolates the existing collector and worktable actions. Plan retains the exact physical floor plan and player dot, with the existing cellar inspection where applicable. Resume, Pack and Journal remain in a fixed action area. The existing claim, alarm, water, crafting, moved furniture and cellar mechanics are unchanged. A different address starts on its Shelter tab; the old legacy house menu remains unchanged.
