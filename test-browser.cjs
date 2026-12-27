@@ -114,7 +114,7 @@ const server=http.createServer((req,res)=>{
   // Real menu drop uses the physics sampler, but persistent stock
   // remains at the original safe position.
   await tap('Back');await tap('Open pack');
-  await tap(/Inventory/);await tap('Search equipment');await p.locator('#gearSearch').fill('canvs pack');await tap('Search equipment');
+  await tap('Detailed inventory');await tap('Search equipment');await p.locator('#gearSearch').fill('canvs pack');await tap('Search equipment');
   await button(/Canvas pack/).waitFor();await tap(/Canvas pack/);await tap('Back');
   await p.locator('#gearSearch').fill('qzxnosuchthing');await tap('Search equipment');await p.getByText('No matching equipment.').waitFor();
   await tap('Back to pack');await tap(/Ground · Drop/);await tap(/Drop tinned meal/);
@@ -195,7 +195,7 @@ const server=http.createServer((req,res)=>{
   // Actual optional sorter script is fetched from the already-cached local asset.
   await p.evaluate(()=>{const k=g.free.kit;k.items.organiseKnife={type:'blade',place:'pack',left:9};k.items.organiseBoots={type:'boots',place:'pack',left:2};play()});
   const ownership=await p.evaluate(()=>JSON.stringify(g.free.kit.items));
-  await tap('Pack');await tap(/Inventory/);await tap('Organise pack');
+  await tap('Pack');await tap('Detailed inventory');await tap('Organise pack');
   await p.waitForFunction(()=>!!packSorter);
   const rows=p.locator('.packSortRow'),first=await rows.nth(0).getAttribute('data-id'),second=await rows.nth(1).getAttribute('data-id');
   const grip=rows.nth(0).locator('.sortGrip');await grip.scrollIntoViewIfNeeded();const gripBox=await grip.boundingBox(),secondBox=await rows.nth(1).boundingBox();

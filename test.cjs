@@ -1795,7 +1795,7 @@ run(`{
  g.foes.forEach(f=>f.hp=0)
  if(kitCapacity()!==9||loadUnits()!==3)throw Error('default load')
  rummage(2);press('Take claw hammer');press('Leave')
- pack();press('Inventory');press('Tools');press('Claw hammer');press('Equip main');press('Resume')
+ pack();press('Detailed inventory');press('Tools');press('Claw hammer');press('Equip main');press('Resume')
  if(worn('Main')!==k.items.hammer||kitIds('t2').length)throw Error('equipping')
  fight();for(let j=0;j<30;j++)update(.02)
  if(worn('Main').left!==18)throw Error('wear on miss')

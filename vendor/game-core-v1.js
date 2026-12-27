@@ -1253,7 +1253,7 @@ function choiceMarkup(buttons,layout){
    const markup=ids.map(i=>button(buttons[i],i)).join('')
    if(group.dock){dock.push(markup);continue}
    tabs.push('<button type="button" id="'+layout.shell+'-tab-'+n+'" role="tab" data-tab="'+n+'" aria-controls="'+layout.shell+'-panel-'+n+'" aria-selected="'+(n===selected)+'" tabindex="'+(n===selected?'0':'-1')+'">'+group.title+'</button>')
-   panels.push('<div id="'+layout.shell+'-panel-'+n+'" role="tabpanel" aria-labelledby="'+layout.shell+'-tab-'+n+'" data-tab-panel="'+n+'" class="tab-panel choice-block '+group.kind+'" '+(n===selected?'':'hidden')+'>'+(group.note?'<p class="tab-note">'+group.note+'</p>':'')+'<div class="choice-grid">'+(markup||'<p class="tab-empty">Nothing here yet.</p>')+'</div></div>')
+   panels.push('<div id="'+layout.shell+'-panel-'+n+'" role="tabpanel" aria-labelledby="'+layout.shell+'-tab-'+n+'" data-tab-panel="'+n+'" class="tab-panel choice-block '+group.kind+'" '+(n===selected?'':'hidden')+'>'+(group.intro||'')+(group.note?'<p class="tab-note">'+group.note+'</p>':'')+'<div class="choice-grid">'+(markup||'<p class="tab-empty">Nothing here yet.</p>')+'</div></div>')
   }
   const other=buttons.map((b,i)=>used.has(i)?'':button(b,i)).join('')
   if(other)dock.push(other)
@@ -1282,7 +1282,7 @@ const baseLayout={shell:'base-shell',tabs:true,groups:[
  {dock:true,match:()=>true}
 ]}
 const packLayout={shell:'pack-shell',tabs:true,groups:[
- {title:'Items',kind:'items-tab',match:s=>/^(Inventory|Eat$|Drink$|Ground)/.test(s)||s.includes('class="pack-item')},
+ {title:'Items',kind:'items-tab',match:s=>/^(Detailed inventory|Eat$|Drink$|Ground)/.test(s)||s.includes('class="pack-item')},
  {title:'Equipment',kind:'equipment-tab',match:s=>/^(Quick |Swap |Belt |Equip |Use )/.test(s)||s.includes('class="pack-slot')},
  {title:'Condition',kind:'condition-tab',match:s=>/^(First aid|Field nutrition)/.test(s)},
  {title:'More',kind:'more-tab',match:s=>!/^(Resume)$/.test(s)},
@@ -1294,7 +1294,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.84 · FIELD DASHBOARD<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.85 · FIELD KIT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1542,7 +1542,7 @@ function map(){if(g.free?.cellarSession)return cellarMenu();if(g.drill)return pa
  }]):[]),...points.map(([x,z,n],i)=>[(i===goal()?'◆ ':'')+n+' · '+Math.round(dist(g.p,[x,z]))+' m',()=>{g.pin=null;if(g.free)delete g.free.bearing;play();route(x,z+(i<4?1:0));notice('Follow the dotted line to '+n)}]),['Return',play]])
 }
 
-function pack(){if(g.free){panelTabs['pack-shell']=0;return fieldPack()}if(g.drill)return show('pack','<h2>Street drills</h2>',[['Resume',play],['Restart',()=>training(g.drill)],['Controls & settings',settings],['Title',menu]]);show('pack','<small>'+g.name+' · '+(g.hard?'Survival':'Story')+'</small><h2>'+objective()+'</h2><p>Health '+g.hp+'/3 · Dressings '+g.kits+' · Fuses '+g.parts+'<br>Diner power '+(g.camp||(g.power?'on':'off'))+' · '+(g.legacy?'Carrying the previous shift’s pack':'June is '+(g.trust>0?'close to you':g.trust<0?'guarded':'uncertain'))+'</p>',[['Resume',play],['Use dressing',g.hp<3&&g.kits?()=>{g.hp++;g.kits--;play()}:null],['Review choices',review],['Controls & settings',settings],['Provisions & call',supplies],['County map',county],['Save and exit',()=>{save();menu()}]])}
+function pack(){if(g.free){panelTabs['pack-shell']=0;resetPackFilter();return fieldPack()}if(g.drill)return show('pack','<h2>Street drills</h2>',[['Resume',play],['Restart',()=>training(g.drill)],['Controls & settings',settings],['Title',menu]]);show('pack','<small>'+g.name+' · '+(g.hard?'Survival':'Story')+'</small><h2>'+objective()+'</h2><p>Health '+g.hp+'/3 · Dressings '+g.kits+' · Fuses '+g.parts+'<br>Diner power '+(g.camp||(g.power?'on':'off'))+' · '+(g.legacy?'Carrying the previous shift’s pack':'June is '+(g.trust>0?'close to you':g.trust<0?'guarded':'uncertain'))+'</p>',[['Resume',play],['Use dressing',g.hp<3&&g.kits?()=>{g.hp++;g.kits--;play()}:null],['Review choices',review],['Controls & settings',settings],['Provisions & call',supplies],['County map',county],['Save and exit',()=>{save();menu()}]])}
 function review(){talk('Discovered consequences','What carried over',g.events.join('<br><br>')||'No connections discovered yet.',[['Back to pack',pack]])}
 function interact(){if(g.free)return fieldAction();if(g.escape)return call();if(g.drill)return training(g.drill);if(atBox())return searchBox();if(canTalk())return trade();if(dist(g.p,[0,0])>38)return county();g.pin=null;let i=nearby()
 if(i===0&&g.stage===4&&g.camp)return beginNight()
@@ -4844,7 +4844,7 @@ function houseMenu(h){
    }]])
  }])
  if(h.id===1)buttons.push(['Inspect cellar hatch',!underPressure()&&shelterQuiet()?()=>enterCellar(h):null])
- buttons.push(['Open pack',()=>{panelTabs['pack-shell']=0;fieldPack()}],['Journal',fieldNotes]);if(home)buttons.push(['Bedside clock · '+time(),risk?null:()=>alarm(h)])
+ buttons.push(['Open pack',()=>{panelTabs['pack-shell']=0;resetPackFilter();fieldPack()}],['Journal',fieldNotes]);if(home)buttons.push(['Bedside clock · '+time(),risk?null:()=>alarm(h)])
  show('pack','<small>'+(home?'Safehouse':'Fir Street')+' · '+time()+'</small><h2>'+h.name+'</h2>'+firPlan(h)+'<p>Door '+state('door')+' · Window '+state('window')+'</p><p>Search furniture to store supplies. You can shift the table and dresser. Moving them makes noise.</p>',buttons)
 }
 function firTransfer(h,i,from,to,k,back){
@@ -5281,24 +5281,66 @@ function fieldSkillsMenu(){
  const lines=Object.entries(availableSkills()).map(([key,name])=>'<p><strong>'+name+' · '+skillRank(key)+'</strong><br>'+skillCount(key)+' recorded tasks · '+(isCountySandbox()&&career()[1]===key?'Background familiarity · ':'')+(skillExperience(key)>=12?'20% time saving':skillExperience(key)>=5?'10% time saving':'No time saving yet')+'</p>').join('')
  show('pack','<small>Survivor · Practice</small><h2>Learn by doing</h2><p>'+(isCountySandbox()?'Background: '+career()[0]+'. Successful searches of distinct containers and actual garden harvests now build experience as well. ':'')+'Record successful workbench projects, fish catches and fish preparation. Five tasks improve familiarity; twelve improve technique. Whole-minute time savings are rounded down. Costs, outputs, stock, injuries and safety checks remain unchanged.</p>'+lines,[['Back to pack',fieldPack]])
 }
+let packFilterOwner=null,packFilterQuery='',packFilterKind='All'
+function resetPackFilter(){packFilterOwner=g;packFilterQuery='';packFilterKind='All'}
+const packKinds=['All','Food','Water','Care','Tools','Clothes','Materials','Packs']
+function packKind(type){const kind=patterns[type][1];return kind==='Weapon'?'Tools':kind==='Back'?'Packs':['Head','Torso','Feet'].includes(kind)?'Clothes':kind}
+function packStackArt(key){
+ return itemThumbnail(key)||(ABSENTUI.filled[key]?'<svg viewBox="0 0 512 512" aria-hidden="true" fill="currentColor">'+ABSENTUI.filled[key]+'</svg>':key==='parts'?'<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="11" y="12" width="22" height="20" rx="3" fill="#c69d59"/><rect x="17" y="4" width="4" height="10" fill="#cbd2ca"/><rect x="25" y="4" width="4" height="10" fill="#cbd2ca"/><path d="M16 22h12M19 17l7 10" stroke="#5d4730" stroke-width="2"/></svg>':'<span class="empty-slot" aria-hidden="true">•</span>')
+}
 function packItemRows(){
  const k=g.free.kit
- const stacks=Object.keys(stackGroups).filter(key=>g[key]>0).map(key=>['<span class="pack-item">'+(itemThumbnail(key)||(ABSENTUI.filled[key]?'<svg viewBox="0 0 512 512" aria-hidden="true" fill="currentColor">'+ABSENTUI.filled[key]+'</svg>':''))+'<strong>'+goods[key]+'</strong><small>'+g[key]+' carried</small></span>',()=>stackMenu(key,'All')])
- const gear=orderedPack().map(id=>{const o=k.items[id],p=patterns[o.type],slot=slots11.find(a=>k.slots[a]===id);return ['<span class="pack-item">'+(itemThumbnail(o.type)||itemIcon(o.type))+'<strong>'+p[0]+'</strong><small>'+(slot||'In pack')+' · '+kitHint(o)+'</small></span>',()=>itemMenu(id,'All')]})
+ const card=(id,kind,name,detail,art)=>'<span class="pack-item" data-pack-key="'+safe(id)+'" data-kind="'+safe(kind)+'" data-name="'+safe(name)+'" data-detail="'+safe(detail)+'">'+art+'<strong>'+safe(name)+'</strong><small>'+safe(detail)+'</small></span>'
+ const stacks=Object.keys(stackGroups).filter(key=>g[key]>0).map(key=>[card('stack:'+key,stackGroups[key],goods[key],g[key]+' carried',packStackArt(key)),()=>stackMenu(key,'All')])
+ const gear=orderedPack().map(id=>{const o=k.items[id],p=patterns[o.type],slot=slots11.find(a=>k.slots[a]===id);return [card(id,packKind(o.type),p[0],(slot||'In pack')+' · '+kitHint(o),itemThumbnail(o.type)||itemIcon(o.type)),()=>itemMenu(id,'All')]})
  return [...stacks,...gear]
+}
+function packFilterMarkup(){
+ return '<div class="pack-filter"><label>Find item<input id="packFind" aria-label="Find item" type="search" maxlength="80" placeholder="Search carried items" value="'+safe(packFilterQuery)+'"></label><label>Category<select id="packKind" aria-label="Category">'+packKinds.map(kind=>'<option'+(kind===packFilterKind?' selected':'')+'>'+kind+'</option>').join('')+'</select></label></div><p class="pack-result" id="packResult" aria-live="polite"></p>'
+}
+function attachPackFilter(){
+ const search=$('packFind'),kind=$('packKind'),result=$('packResult')
+ if(!search||!kind||!result||!ui.querySelectorAll)return
+ const cards=[...ui.querySelectorAll('.pack-item')],owner=g
+ const update=()=>{
+  if(g!==owner||$('packFind')!==search)return
+  packFilterQuery=search.value.trim().slice(0,80);packFilterKind=packKinds.includes(kind.value)?kind.value:'All'
+  const pool=cards.filter(card=>packFilterKind==='All'||card.dataset.kind===packFilterKind)
+  const matches=packFilterQuery?new Set(ABSENTLib.searchItems(pool.map(card=>({id:card.dataset.packKey,name:card.dataset.name,kind:card.dataset.kind,detail:card.dataset.detail})),packFilterQuery)):new Set(pool.map(card=>card.dataset.packKey))
+  for(const card of cards)card.closest('button').hidden=!matches.has(card.dataset.packKey)
+  result.textContent=matches.size+' of '+cards.length+' carried item'+(cards.length===1?'':'s')+(matches.size?'':'. No matching items.')
+ }
+ search.oninput=update;search.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();update()}}
+ kind.onchange=update;update()
+}
+function slotEligible(o,slot){
+ if(!o||o.place!=='pack'||g.impact)return false
+ const p=patterns[o.type],group=p[1]
+ return (!p[3]||o.left>0)&&!expired(o)&&(group===slot||group==='Weapon'&&['Main','Off hand'].includes(slot)||['Care','Food'].includes(group)&&slot==='Belt')
+}
+function slotPicker(slot){
+ const back=()=>{panelTabs['pack-shell']=1;fieldPack()}
+ if(!slots11.includes(slot))return back()
+ const k=g.free.kit,ids=orderedPack().filter(id=>slotEligible(k.items[id],slot))
+ const rows=[['Back to equipment',back],['Resume',play],...ids.map(id=>{const o=k.items[id],p=patterns[o.type];return ['Equip '+p[0],()=>{if(!slotEligible(k.items[id],slot))return slotPicker(slot);fitItem(id,slot);back()}]})]
+ show('gear','<small>Equipment · '+safe(slot)+'</small><h2>Choose equipment</h2><p>'+(ids.length?'Choose an item already in your pack. The item remains your property.':'No usable carried item fits this slot yet.')+'</p>',rows)
 }
 function packSlotRows(){
  const k=g.free.kit
- return slots11.map(slot=>{const id=k.slots[slot],o=k.items[id];return ['<span class="pack-slot">'+(o?itemThumbnail(o.type)||itemIcon(o.type):'<span class="empty-slot" aria-hidden="true">—</span>')+'<small>'+slot+'</small><strong>'+kitLabel(slot)+'</strong></span>',o?()=>itemMenu(id,'Worn'):null]})
+ return slots11.map(slot=>{const id=k.slots[slot],o=k.items[id];return ['<span class="pack-slot">'+(o?itemThumbnail(o.type)||itemIcon(o.type):'<span class="empty-slot" aria-hidden="true">+</span>')+'<small>'+slot+'</small><strong>'+(o?kitLabel(slot):'Choose item')+'</strong></span>',o?()=>itemMenu(id,'Worn'):()=>slotPicker(slot)]})
 }
 function fieldPack(){
+ if(packFilterOwner!==g)resetPackFilter()
  const b=g.free,h=firInside(g.p),loc=pileNear(),state=kitStatus()
- show('pack','<div class="pack-heading"><small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>Survivor pack</h2><span>'+kitLabel('Back')+'</span></div>'+fieldSummary(false)+'<details class="pack-context"><summary>Equipment & condition</summary><p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+(conditionName()?'<br>'+conditionName()+' · Slower movement · Maximum stamina '+needLimits().cap+' / 100. Eat and drink to recover.':'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(rawBottles().length?'<br>Untreated water · '+rawBottles().length:'')+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.len||b.lenLeft?'<br>'+residentStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p></details>',[
- ['Resume',play],...(b.cellarSession?[['Cellar ladder',cellarMenu]]:[]),['Inventory',openGear],[loc?'Ground · Pick up':'Ground · Drop',groundView],...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>{g.food--;trackIntake('tin');g.hunger=Math.max(0,g.hunger-65);play()}:null],
+ const condition='<div class="field-condition"><h3>Survivor status</h3><p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+(conditionName()?'<br>'+conditionName()+' · Slower movement · Maximum stamina '+needLimits().cap+' / 100. Eat and drink to recover.':'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(rawBottles().length?'<br>Untreated water · '+rawBottles().length:'')+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.len||b.lenLeft?'<br>'+residentStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p></div>'
+ const layout={...packLayout,groups:packLayout.groups.map(group=>group.kind==='items-tab'?{...group,intro:packFilterMarkup()}:group.kind==='condition-tab'?{...group,intro:condition}:group)}
+ show('pack','<div class="pack-heading"><small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>Survivor pack</h2><span>'+kitLabel('Back')+'</span></div>'+fieldSummary(false),[
+ ['Resume',play],...(b.cellarSession?[['Cellar ladder',cellarMenu]]:[]),['Detailed inventory',openGear],[loc?'Ground · Pick up':'Ground · Drop',groundView],...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>{g.food--;trackIntake('tin');g.hunger=Math.max(0,g.hunger-65);play()}:null],
  ['Drink',g.water&&g.thirst>=1?()=>{g.water--;trackIntake('water');g.thirst=Math.max(0,g.thirst-65);play()}:null],
  ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],
  ['Call out',()=>{play();call()}],['Journal',fieldNotes],
- ['Field nutrition and weather',nutritionMenu],['Field skills',fieldSkillsMenu],['Controls & settings',settings],['Save and exit',()=>{save();menu()}],...packItemRows(),...packSlotRows()],'',packLayout)
+ ['Field nutrition and weather',nutritionMenu],['Field skills',fieldSkillsMenu],['Controls & settings',settings],['Save and exit',()=>{save();menu()}],...packItemRows(),...packSlotRows()],'',layout)
+ attachPackFilter()
 }
 function transfer(from,to,key,back){
  if(from[key]>0){from[key]--;to[key]=(to[key]||0)+1;save()}

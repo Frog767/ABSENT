@@ -327,6 +327,18 @@ body.readable .panel p,body.readable .panel small{color:#f2eee2}
  .items-tab .choice-grid button:has(.pack-item),.equipment-tab .choice-grid button:has(.pack-slot){min-height:64px}
 }
 
+
+.pack-filter{position:sticky;top:0;background:#132225;z-index:2;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:6px;padding:0 0 3px}
+.pack-filter label{font:11px/1.2 Atkinson,Arial,sans-serif;color:#b8c9bf;min-width:0}
+.pack-filter input,.pack-filter select{font:13px/1.2 Atkinson,Arial,sans-serif;min-height:44px;padding:6px 8px;border-radius:5px;background:#132323;margin:3px 0 0;min-width:0}
+.pack-result{font:11px/1.3 Atkinson,Arial,sans-serif;color:#b7c7bd;margin:2px 0 7px}
+.items-tab button[hidden]{display:none!important}
+.field-condition{background:#172827;border:1px solid #56706486;border-radius:6px;padding:8px 10px;margin:0 0 8px}
+.field-condition h3{font:600 14px/1.25 Atkinson,Arial,sans-serif;letter-spacing:0;text-transform:none;margin:0 0 5px;color:#e7d7b8}
+.field-condition p{font:13px/1.45 Atkinson,Arial,sans-serif;margin:4px 0}
+.pack-item img,.pack-slot img{filter:drop-shadow(0 2px 3px #071114) brightness(1.2)}
+@media(max-width:380px){.pack-filter input,.pack-filter select{font-size:12px;padding:5px}}
+
 </style></head><body><main aria-label="ABSENT game"><canvas id="world" role="img" aria-label="Visual game world"></canvas><canvas id="fx" aria-hidden="true"></canvas><div id="shade" aria-hidden="true"></div><div id="stick" role="group" aria-label="Movement joystick; use W A S D or arrow keys with a keyboard" hidden><div id="nub" aria-hidden="true"></div></div><div id="ui" class="menu"><section class="brand" aria-live="polite"><h1>ABSENT</h1><p>Loading Blackwater County…</p></section></div></main>
 <script src="vendor/game-libs-v8.js" defer></script>
 <script src="vendor/community-ai-v1.js" defer></script>

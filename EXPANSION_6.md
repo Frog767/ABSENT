@@ -10,6 +10,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 3 | Equipment-slot view: actual worn pack, weapon, head, torso, feet, belt and empty placements distinguished from carried items | `src/game-core.js` packSlotRows, packLayout | Actual mobile selection and displayed slot checks | Original native implementation with previously credited source art, 0.84 |
 | 4 | Shared compact dashboard interaction architecture: one scrollable body, fixed action dock, section tabs, keyboard navigation and responsive safe-area landscape/portrait layout | `src/game-core.js` selectPanelTab, choiceMarkup, show; `index.html` | Actual mobile viewport bounds, section visibility, navigation, resume, save/reload and broad regression | Original native implementation, 0.84 |
 
+| 5 | Live inline pack search and category filtering, retaining input focus and the actual carried item buttons | `src/game-core.js` packFilterMarkup, attachPackFilter; `index.html` | Actual mobile search, category, no-match, retained focus, long-list scroll, prior search tests | Original native interface using previously integrated search library, 0.85 |
+| 6 | Choose equipment from a real compatible empty slot without searching another menu; reject broken, stored, incompatible and stale selections | `src/game-core.js` slotEligible, slotPicker, packSlotRows | Native ownership and stale-data fixture, actual mobile equipped hammer and empty footwear slot | Original native implementation, 0.85 |
+| 7 | Consolidated condition view puts injury, equipment restrictions, fatigue, load, weather and resident status under the correct tab rather than a duplicate pack disclosure | `src/game-core.js` fieldPack; `index.html` field-condition | Mobile Condition tab and legacy shortage/weather/save checks | Original native implementation, 0.85 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

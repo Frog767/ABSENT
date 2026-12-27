@@ -630,3 +630,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Direct pictured carried stock and actual equipment-slot view.
 - [x] Fixed action dock and bounded body in portrait and landscape.
 - [x] Preserve existing action indices, inventory ledger, contextual use and save compatibility.
+
+### 0.85 Field Kit
+- [x] Live search and category filters directly on the carried-item cards.
+- [x] Actual compatible slot picking, finite ownership and stale-selection checks.
+- [x] Consolidate condition state under its own tab.
+- [x] Preserve advanced inventory and original save format.

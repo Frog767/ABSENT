@@ -16,7 +16,7 @@ const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req
  await p.evaluate(()=>{g.foes[2].hp=0;g.foes.forEach(f=>f.alert=0);travel(0)});await tap('Travel now')
  assert.deepEqual(await p.evaluate(()=>[g.foes[0].hp,g.foes[1].hp]),[0,1])
  await p.evaluate(()=>{g.thirst=99;g.hunger=98;advanceField(240,1);g.thirst=0;g.hunger=0;g.foes.forEach(f=>f.alert=0);g.grace=60;pack()})
- await p.getByText('Equipment & condition',{exact:true}).tap();await p.getByText('Shortage strain', {exact:false}).first().waitFor()
+ await p.getByRole('tab',{name:'Condition',exact:true}).tap();await p.getByText('Shortage strain', {exact:false}).first().waitFor()
  assert.equal(await p.evaluate(()=>needLimits().cap),58)
  await p.evaluate(()=>{advanceField(60,1,true);patrolRefresh();save();menu()});await p.getByRole('button',{name:/Continue sandbox/}).waitFor();await p.getByRole('button',{name:/Continue survival/}).waitFor()
  await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:60000});await ctx.setOffline(true);await p.reload({waitUntil:'domcontentloaded',timeout:60000});await tap(/Continue sandbox/)
