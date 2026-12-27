@@ -1164,3 +1164,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual independent bounded regional gear compartment in searched fixtures.
 - [x] Exact individual gear transfer from carried inventory with equipment protection, local stale check and unchanged expiry.
 - [x] Actual visual gear bundle presence derived from saved physical fixture contents.
+
+### 1.82 Hold the Door
+- [x] Actual finite local door reinforcement project with inside access, occupancy and safety checks.
+- [x] Actual observed infected impact consumes extra layer first, then original door pressure.
+- [x] Actual condition-linked visible reinforcement, saved independent state and door report, unchanged traversal.

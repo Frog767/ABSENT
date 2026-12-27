@@ -1,4 +1,4 @@
-# ABSENT 1.81 · Field Gear Stash
+# ABSENT 1.82 · Hold the Door
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1017,3 +1017,8 @@ The existing three specialist residents now have independent selectable work pri
 - Actual searched regional fixtures have an accessible independent gear compartment, with finite separate equipment load determined by fixture size. Existing ordinary stacks and equipment finds remain untouched.
 - Store and retrieve exact carried items; equipped items must be unequipped first, active lamps switched off, and fresh food still expires. Local safe physical access and live capacity are rechecked.
 - Original visible lower-compartment bundles reflect actual saved equipment presence, and disappear as the gear is removed.
+
+## 1.82 · Hold the Door
+- From inside a quiet regional room with a clear, shut, intact door, spend one scrap and fuse and 20 game minutes fitting fictional reinforcement plates.
+- Only an existing observed infected attack consumes one of two extra impact layers before original door wear; blind enemies cannot break it and conversion never changes the original walkable gap.
+- Visible reinforcement plates correspond to actual remaining health on both closed and opened door geometry, persisted separately and shown in known refuge records; ordinary doors and prior saves are unchanged.

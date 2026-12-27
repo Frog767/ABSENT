@@ -449,6 +449,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 316 | Actual individual item storage/retrieval with exact local ownership/capacity recheck, equipped and active lamps protected, actual food expiry remains unchanged | `src/game-core.js` countyGearStoreReason, countyGearAccess, kitMove | Native conservation and stale guard; actual mobile transfer and offline | Original native implementation, 1.81 |
 | 317 | Original lower-compartment visible gear bundles derived from actual saved fixture items, refresh when removed, no additional loot or collision | `src/game-core.js` countyGearIndicator, countyWallLocker, drawCountyRoom | Native finite rendered mesh and actual mobile freshness/geometry | Original native implementation, 1.81 |
 
+| 318 | Actual local county door reinforcement requires a secured shut intact door, safe inside access and finite one scrap/one fuse/20 min | `src/game-core.js` countyDoorMenu, countyDoorBraceWrite | Native real cost/local safety; actual mobile project | Original native implementation, 1.82 |
+| 319 | Actual existing observation-limited infected pounding first consumes two finite door reinforcement layers, then original wear and breach; no free protection or new collision | `src/game-core.js` countyDoorBreach | Native finite damage and old collision/awareness; actual mobile live simulated attack | Original native implementation, 1.82 |
+| 320 | Visible original reinforcement plates disappear with actual remaining layers, follow the opened door geometry and persist independently in known refuge and building records | `src/game-core.js` drawCountyRoom, countyRoomRecord, knownRegionalShelters | Native actual mesh and save, actual mobile replay | Original native implementation, 1.82 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
