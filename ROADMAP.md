@@ -1084,3 +1084,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Five actual original regional noticeboards with distinct site-specific fragments and physical quiet reading access.
 - [x] One-time five-minute read, reported known building clue only, no fabricated loot or remote access.
 - [x] Recovered notice list, searchable existing notebook and optional actual entrance route persist with original county story records.
+
+### 1.66 Safe Passage
+- [x] Actual county contact records when witnessed danger has passed, preserving original retreat/departure and calendar rules.
+- [x] Local quiet one-time five-minute reassurance after true recent danger earns one bounded trust point and no supplies.
+- [x] Distinct original contextual replies and saved prior help, non-transactional relationship route without changing legacy or recruitment costs.

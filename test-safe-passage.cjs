@@ -1,0 +1,20 @@
+const fs=require('fs'),base=fs.readFileSync('test.cjs','utf8'),prefix=base.slice(0,base.indexOf('run(`'))
+const test=String.raw`{
+ create(true,true);start(true,true);const b=g.free,site=2,r=countyRoomAt(site),window=countyContactWindow(site);b.minutes=(window.first-1)*1440+600;g.foes=[];g.grace=80;g.p=[r.x+1.48,r.z-2.14];cx=g.p[0];cz=g.p[1];stream()
+ const a=countyContactActor();if(!a)throw Error('Actual contact unavailable')
+ const rec=countyContactRecord(site,true);if(contactReassuranceReady(site,rec,b))throw Error('Trust from unobserved danger')
+ g.foes=[{id:0,hp:2,p:[a.p[0]-.8,a.p[1]],alert:1}];countyContactStep(.025)
+ if(!Number.isFinite(rec.dangerSince)||!rec.scaredUntil)throw Error('Real observed threat not recorded')
+ g.foes=[];countyContactStep(.025);if(!Number.isFinite(rec.clearedThreatAt)||contactReassuranceReady(site,rec,b))throw Error('Threat clear/calm guard wrong')
+ advanceField(4);const location=countyContactActor().p;g.p=location.slice();if(!contactReassuranceReady(site,rec,b))throw Error('Calm actual survivor unavailable')
+ const before=b.minutes,stock=JSON.stringify(rec.pack),food=g.food,water=g.water;countyContactTalk();const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith('Wait together after the danger'));const action=actions[row[1]]
+ g.p=[0,0];action();if(rec.reassured||rec.trust||b.minutes!==before)throw Error('Remote reassurance succeeded')
+ g.p=location.slice();countyContactTalk();const button=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith('Wait together after the danger'));actions[button[1]]()
+ if(!rec.reassured||rec.trust!==1||b.minutes!==before+5||JSON.stringify(rec.pack)!==stock||g.food!==food||g.water!==water)throw Error('Actual trust/time or stock wrong')
+ if(contactReassuranceReady(site,rec,b)||!ui.innerHTML.includes(contactReassuranceLines[site]))throw Error('Duplicate reassurance or actual dialogue missing')
+ save();menu();const e=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith('Continue sandbox'));actions[e[1]]()
+ if(!g.free.countyContacts[site].reassured||g.free.countyContacts[site].trust!==1)throw Error('Saved contact trust failed')
+ create(true);start(true);if(contactReassuranceReady(site,rec,g.free))throw Error('Legacy reassurance leaked')
+ console.log('Safe Passage: actual observed danger and cleared/calm condition, finite local conversation, no free supplies, exact trust and saved contact state passed.')
+}`
+new Function('require','console',prefix+'\nrun('+JSON.stringify(test)+')')(require,console)

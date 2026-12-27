@@ -381,6 +381,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 268 | Reading physical notice once spends five real game minutes and records a reported location only, never fabricates or exposes unsearched stock, rejects remote access | `src/game-core.js` countyNoticeMenu, countyRoomRecord | Native exact one-time time and map rumor; actual mobile known-only discovery | Original native implementation, 1.65 |
 | 269 | Recovered original notes appear in actual field journal and existing searchable notebook, optional reported entrance compass persists offline without forced quests | `src/game-core.js` countyNoticesMenu, notebookEntries, fieldNotes | Native recovered record, saved state; actual mobile journal/route | Original native implementation, 1.65 |
 
+
+| 270 | Actual rare county contact records when its witnessed infected danger passes, preserving original scared/retreat/departure and encounter window | `src/game-core.js` countyContactStep, contactReassuranceReady | Native actual observed and cleared danger; actual mobile contact simulation | Original native implementation, 1.66 |
+| 271 | Explicit local quiet five-minute reassurance after real recent danger grants one bounded trust point once, rejects remote/duplicate/unsafe, no generated supplies | `src/game-core.js` reassureCountyContact, countyContactTalk | Native exact time/trust/stock; actual mobile interaction | Original native implementation, 1.66 |
+| 272 | Four distinct original contextual replies reflect actual past reassurance and persist with existing rare contact relationship/recruitment state, legacy unaffected | `src/game-core.js` contactReassuranceLines, countyContactTalk | Native actual reply and save; actual mobile offline trust | Original native narrative, 1.66 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

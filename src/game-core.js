@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1650-1'
+const ABSENT_BUILD_ID='1660-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1514,7 +1514,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.65 · FIELD NOTICES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.66 · SAFE PASSAGE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3574,16 +3574,37 @@ function countyContactStep(dt){
   if(now-(rec.dangerSince??now)>=3&&!countyDoorState(a.r).closed&&clear(...lane)&&clear(...exit)&&sight(a.p,lane)&&sight(lane,exit)){
    rec.departed=true;fieldLog(a.def.name+' abandoned the room while it was unsafe.');save();return
   }
- }else if(rec.dangerSince!=null)delete rec.dangerSince
+ }else if(rec.dangerSince!=null){delete rec.dangerSince;rec.clearedThreatAt=now;save()}
  const target=rec.scaredUntil>now?1:0
  rec.retreat=Math.max(0,Math.min(1,before+Math.max(-dt*.8,Math.min(dt*.8,target-before))))
  rec.walk=Math.min(1,Math.abs(rec.retreat-before)/Math.max(.0001,dt))
 }
+const contactReassuranceLines={
+ 2:'I thought I would have to abandon the dressings. Thank you for waiting until it was quiet.',
+ 3:'I was ready to leave through the trees. It is good to have a minute without footsteps outside.',
+ 4:'I have not been able to sit down since the trucks stopped. Thank you for staying.',
+ 8:'I was trying to find a way out without making noise. I can think straight again now.'
+}
+function contactReassuranceReady(site,rec,b=g.free){
+ if(!isCountySandbox()||g.free!==b||!rec)return false
+ const a=countyContactNear(),window=countyContactWindow(site)
+ return !!window&&a?.r.site===site&&countyContactRecord(site)===rec&&!rec.reassured&&!rec.departed&&Number.isFinite(rec.clearedThreatAt)&&rec.clearedThreatAt<=b.minutes&&b.minutes-rec.clearedThreatAt<=60&&shelterQuiet()&&1+Math.floor((b.minutes+5)/1440)<=Math.max(window.last,rec.waitUntil||0)
+}
+function reassureCountyContact(site,rec,b){
+ if(!contactReassuranceReady(site,rec,b))return play()
+ advanceField(5);const def=countyContactDefs[site]
+ if(g.free===b&&countyContactNear()?.r.site===site&&countyContactRecord(site)===rec&&!rec.reassured){
+  rec.reassured=true;rec.reassuredAt=b.minutes;rec.trust=Math.min(3,(rec.trust||0)+1)
+  fieldLog('You waited with '+def.name+' after the observed danger passed.');save()
+ }
+ countyContactTalk()
+}
 function countyContactTalk(){
  const a=countyContactNear();if(!a)return play()
- const owner=g,site=a.r.site,def=a.def,rec=countyContactRecord(site,true),d=def.want,reward=def.reward
+ const owner=g,b=g.free,site=a.r.site,def=a.def,rec=countyContactRecord(site,true),d=def.want,reward=def.reward
  const current=()=>g===owner&&countyContactNear()?.r.site===site&&countyContactRecord(site)===rec
  const rows=[['Leave',play]]
+ if(contactReassuranceReady(site,rec,b))rows.push(['Wait together after the danger · 5 min',()=>reassureCountyContact(site,rec,b)])
  if(!rec.dealt)rows.push(['Trade 1 '+goods[d].toLowerCase()+' for '+def.amount+' '+goods[reward].toLowerCase(),g[d]>0&&(rec.pack[reward]||0)>=def.amount?()=>{
   if(!current()||rec.dealt||g[d]<1||(rec.pack[reward]||0)<def.amount)return play()
   g[d]--;rec.pack[d]=(rec.pack[d]||0)+1;rec.pack[reward]-=def.amount;g[reward]=(g[reward]||0)+def.amount;rec.dealt=true;rec.trust++;fieldLog('Traded with '+def.name+' at '+a.r.name+'.');save();countyContactTalk()
@@ -3625,7 +3646,7 @@ function countyContactTalk(){
    g.free.inez={arrives:g.free.minutes+120,work:true};rec.recruited=true;rec.departed=true;fieldLog('Inez set out for Red Pine.');save();play()}:null])
  }
  const detail=rec.rumor?'<br><br>“Try '+countyRooms[def.lead].name+'. I cannot promise what is left there.”':''
- show('story','<small>'+a.r.name+' · Passing survivor</small><h2>'+def.name+'</h2><p>'+def.line+detail+'</p><p>Travel pack · '+inventory(rec.pack)+'<br>Trust · '+rec.trust+' · here through day '+Math.max(countyContactWindow(site).last,rec.waitUntil||0)+'</p>',rows)
+ show('story','<small>'+a.r.name+' · Passing survivor</small><h2>'+def.name+'</h2><p>'+def.line+(rec.reassured?'<br><br>“'+safe(contactReassuranceLines[site]||'Thank you for waiting.')+'”':'')+detail+'</p><p>Travel pack · '+inventory(rec.pack)+'<br>Trust · '+rec.trust+' · here through day '+Math.max(countyContactWindow(site).last,rec.waitUntil||0)+'</p>',rows)
 }
 function countyRoomFocus(p=g?.p){
  if(!p||!isCountySandbox()||g.free.cellarSession)return null

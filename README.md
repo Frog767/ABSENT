@@ -1,4 +1,4 @@
-# ABSENT 1.65 · Field Notices
+# ABSENT 1.66 · Safe Passage
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -941,3 +941,7 @@ Orchard packing shed, Ash Freight dispatch office and Coldwater boathouse now ha
 ## 1.65 · Field Notices
 
 Five roofed county sites have original physical noticeboards with separate fragments of the county's missing people, improvised fallback routes and lingering mysteries. Reading one requires the survivor to approach the actual board while the room is quiet, spends five actual game minutes only on the first read, and records a reported nearby shelter without generating or revealing unsearched loot. Previously recovered original text stays in field notes and the searchable personal notebook; the player may optionally mark the reported entrance. Notices never guarantee safety or stock and do not force a quest. Unread notes are not revealed by the county map.
+
+## 1.66 · Safe Passage
+
+A rare county contact who genuinely observed nearby infected can now remember that the danger passed. Once calm, within the original actual encounter window and in a quiet area, the player may spend five game minutes waiting with them and earn one finite trust point, once per named survivor. Each has a short original contextual response. The action cannot be used on unobserved danger, during danger, after the survivor has departed, remotely, or repeatedly. It provides no new supplies and leaves the existing rare contact schedule, physical locations, trade, gifts and recruitment options intact. This offers a small non-transactional way to build a relationship through actual survival events.
