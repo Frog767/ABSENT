@@ -281,3 +281,6 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+
+=== 2.27 Earthworks alpha channel ===
+The documented original R/G/B and original math above remain byte-identical. The alpha channel now contains an offline, periodic, independently warped natural material field generated using FastNoiseLite 1.1.1, MIT, Jordan Peck and contributors, https://github.com/Auburn/FastNoiseLite. Exact npm integrity, source/atlas hashes, generator, and full license are in tools/earthworks. Run the original bake then node tools/earthworks/bake-earthworks.mjs for the current four-channel texture. This build input is not shipped as runtime JavaScript.

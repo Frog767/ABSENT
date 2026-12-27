@@ -604,6 +604,8 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 | 426 | Actual saved home and roadside sleep summaries use adaptive two/three-column layouts without broken before/after numeric lines on mobile | `index.html`, `src/game-core.js` | Actual 390px mobile grid and content bounds, both home and cot | Original native implementation, 2.26 |
 
+| 427 | Actual FastNoiseLite 1.1.1 MIT offline baked seamless warped material alpha contributes organic county natural ground color and retained rain patch variation, preserves the original RGB channels, no extra draw/texture or geometry changes | `tools/earthworks`, `vendor/atmosphere-v1.js`, `src/world-shaders.js` | Reproducible source/periodicity, native data and actual mobile raster/scene | [FastNoiseLite](https://github.com/Auburn/FastNoiseLite), MIT development-only, 2.27 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

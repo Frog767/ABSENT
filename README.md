@@ -1,4 +1,4 @@
-# ABSENT 2.26 · Rest Prep
+# ABSENT 2.27 · Earthworks
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1231,3 +1231,7 @@ The existing three specialist residents now have independent selectable work pri
 - Red Pine and claimed-home alarm menus offer actual carried meals and clean bottles directly before sleep. The alarm choices recalculate from updated needs without resuming the world or giving free stock.
 - A fitted roadside cot has the same local, safe provision preparation. Disabled sleep choices become available when needs allow; dangerous or remote preparation remains blocked.
 - Both actual home and road-cot wake summaries now use two spacious columns on phones and three on wider screens, keeping before/after numbers on one line.
+
+## 2.27 · Earthworks
+
+- Natural county ground now has a more organic world-anchored color variation from [FastNoiseLite 1.1.1](https://github.com/Auburn/FastNoiseLite) (MIT, development-only). Two independent noise fields warp the original material pattern, generated offline in the unused fourth channel of the existing atmosphere texture. It also varies retained-rain patches; no new draw call, texture, road, floor or collision change. Reduced graphics and older modes keep their earlier render. Reproducible source and license: tools/earthworks.

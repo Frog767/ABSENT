@@ -1363,3 +1363,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual home alarm preparation with finite carried provisions and fresh readiness.
 - [x] Actual independent regional cot preparation with strict locality, security and ownership.
 - [x] Responsive actual wake summaries with readable, unbroken before/after values on phone.
+
+### 2.27 Earthworks
+- [x] Actual licensed FastNoiseLite domain-warped natural material shading, independent of roads/floors and no extra texture.

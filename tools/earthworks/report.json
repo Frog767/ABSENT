@@ -1,0 +1,14 @@
+{
+  "source": "fastnoise-lite@1.1.1 (MIT)",
+  "sourceSha256": "83cdfcdc9f65e02b4a8ea6fc157283119379b316b28b0021e9cc0f4d15de01bb",
+  "size": 64,
+  "previousRGBSha256": "80059b977ea0ed0109c9fea248df586962c9f42ad4a34f2a142bc173603bb08a",
+  "materialAlphaSha256": "cfb54dcf8823dc9aea2e1e608aa7d09919411be8d221d6d05d984e51a9c1a817",
+  "combinedRgbaSha256": "8c6ad9ad4be06597abd588ae13b170bb1e897ba8ade6b5b3675b9d921b67eee5",
+  "mean": 126.3671875,
+  "sd": 39.508719339009126,
+  "unique": 222,
+  "min": 2,
+  "max": 255,
+  "seamless": true
+}

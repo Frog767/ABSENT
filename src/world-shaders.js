@@ -28,7 +28,7 @@ uniform float fenceMaskReady;
 uniform float polyAtlasReady,fourthAtlasReady,fifthAtlasReady;
 uniform float atmosphereQuality;
 uniform vec2 visualAid;
-uniform float compactSolidCutaway,countyGroundTransition,countyTreeCutaway,countyDaylight,countyCanopyReveal;
+uniform float compactSolidCutaway,countyGroundTransition,countyTreeCutaway,countyDaylight,countyCanopyReveal,countyEarthworks;
 uniform vec2 feet[4];
 uniform vec4 sightline;
 uniform vec3 seasonMist,seasonSky;
@@ -114,7 +114,8 @@ void main(){
  float cloud=noise(uv*1.12);
  // A tiny pre-baked Ashima simplex channel softens large-scale variation;
  // reduced graphics retains the original noise and avoids the new sample.
- if(atmosphereQuality>.5)cloud=mix(cloud,texture2D(atmosphereTexture,uv*.17).g,.52);
+ float earth=0.5;
+ if(atmosphereQuality>.5){vec4 atmosphereSample=texture2D(atmosphereTexture,uv*.17);cloud=mix(cloud,atmosphereSample.g,.52);earth=atmosphereSample.a;}
  mist*=1.-.105*shower;
  vec3 base=color*mix(vec3(.79,.885,.95),vec3(.51,.54,.72),dusk)*(.98+.04*grain);
  if(scenery>2.5){
@@ -216,6 +217,14 @@ void main(){
  // different mesh heights/materials and retain their previous appearance.
  if(countyGroundTransition>.5&&scenery>.5&&h>-.04&&h<-.004&&
    (surfaceKind<.5||(surfaceKind>9.5&&surfaceKind<12.5)||(surfaceKind>46.5&&surfaceKind<47.5)||(surfaceKind>48.5&&surfaceKind<49.5))){
+  // The fourth channel is a seamless FastNoiseLite material pattern
+  // baked offline from distinct warped noise fields. Same texture sample
+  // as the original cloud map; full-quality county tops only.
+  if(countyEarthworks>.5&&atmosphereQuality>.5){
+   float soil=smoothstep(.20,.80,earth);
+   base*=mix(vec3(.86,.90,.88),vec3(1.16,1.12,1.08),soil);
+   cloud=mix(cloud,earth,.36);
+  }
   float soft=clamp((groundMoisture-.35)/.65,0.,1.);
   float soak=soft*(.48+.52*smoothstep(.18,.82,cloud));
   base*=mix(vec3(1.),vec3(.74,.79,.76),soak);
