@@ -964,3 +964,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Actual claimed cellar shelf fitting and physical solid storage model.
 - [x] Private six-load real apple/pear transfer, exact passive freshness and no other food or remote transfer.
 - [x] Local touch tabs, saved independent ownership and known supply ledger, original legacy unchanged.
+
+### 1.42 Field Care
+- [x] Finite actual cloth use gives conditional temporary control of individual existing bleeding wounds, never restores health.
+- [x] Independent ninety-minute expiry integrated precisely through travel/rest and actual blood-loss forecasts.
+- [x] Individual wound state and real duration in condition view, aligned with genuine dressings, reload and succession.

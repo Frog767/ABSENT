@@ -1,4 +1,4 @@
-# ABSENT 1.41 · Cellar Shelf
+# ABSENT 1.42 · Field Care
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -845,3 +845,7 @@ The actual fitted and powered Fir Street stoves now cast a restrained local warm
 ## 1.41 · Cellar Shelf
 
 At claimed 17 Fir Street, fit a private shelf along the actual cellar's west wall for two scrap and twenty game minutes. It holds six individual apples or pears from the actual pack, and its fictional passive cool storage slows their freshness loss to 75% of normal while stored, including while the player is away. It is not refrigeration for meat or prepared meals, never revives spoiled food, and uses no generator or shared breakfast resources. The fitted geometry, finite capacity, exact ownership, and spoiled status remain saved at that address, even if you change safehouse. The known supply ledger records only real stored fruit.
+
+## 1.42 · Field Care
+
+When a specific existing wound is actively bleeding, a quiet player can spend one actual carried clean cloth and five game minutes on a temporary wrap. For ninety game minutes it controls that wound's fictional bleeding without recovering health, removing injury penalties or clearing infection risk. Independent wraps have independent expiry times; blood-loss predictions and actual elapsed time now handle the moment each expires, even while travelling or resting. A real dressing remains necessary to recover the original health point. The condition screen distinguishes actively bleeding wounds from temporary control and displays the actual remaining duration. Old saves don't gain fictional injuries and succession clears the previous character's wraps. These are game abstractions, not real first aid guidance.

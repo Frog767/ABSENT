@@ -261,6 +261,11 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 196 | Six-load private shelf transfers only actual apples and pears with 75% running freshness clock until actual expiry, no power or breakfast sharing | `src/game-core.js` cellarShelfStep, cellarShelfMenu | Native exact elapsed expiry, exclusion, capacity and stale access; actual mobile transfer | Original native implementation, 1.41 |
 | 197 | Local take/store tabs, actual saved private shelf ownership when moving, no spoofed stock in known supply ledger and no legacy changes | `src/game-core.js` cellarShelfMenu, supplyLedgerRows | Native independent ownership and known ledger; actual mobile offline ownership | Original native implementation, 1.41 |
 
+
+| 198 | Conditional individual temporary cloth wrap action requires actual carried cloth, five game minutes and quiet surroundings, stops existing wound bleeding temporarily without healing it | `src/game-core.js` fieldWrap, fieldWrapReady | Native exact cloth/time/HP/infection; actual mobile application | Original native implementation, 1.42 |
+| 199 | Independent ninety-minute wrap expiry segments actual elapsed blood-loss clock and prospective route/rest quote precisely, including multiple wounds and already expired wraps | `src/game-core.js` bloodForecast, wrapLeft, openBleeding | Native exact two-expiry calculation and preview; actual mobile timer | Original native implementation, 1.42 |
+| 200 | Condition screen distinguishes controlled bleeding, real remaining minutes and original dressings, preserving per-wound state after treatment, reload and succession with legacy unchanged | `src/game-core.js` firstAid, wounds, dress, bloodHint | Native alignment/legacy/reload; actual mobile condition and offline | Original native implementation, 1.42 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
