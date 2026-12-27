@@ -513,3 +513,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - Read-only next maintenance preview using the exact native job priority; actual resident task-specific movement/pose along existing clear route.
 - Optional private CSV export of real morning stock history.
 - Independent transaction, priority/stock, discrete-event, known-contact graph and task-window checks against native state.
+
+### 0.58 People and Promises
+- Bounded native resident shift history with stable in-game identifiers, validated actual costs and no retroactive records.
+- Authored maintenance-rule selection and exact small-fruit pairing, preserving existing job and ration behavior.
+- Actual checkpoint lossless round-trip and generated validation/malformed-record proofs; no invented gameplay history.
+- Fourth expansion: all 50 source uses complete after deployment verification.

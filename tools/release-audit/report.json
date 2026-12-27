@@ -1,6 +1,6 @@
 {
-  "version": "0.57.0",
-  "cache": "0570",
+  "version": "0.58.0",
+  "cache": "0580",
   "images": [
     {
       "file": "app-180.png",
@@ -102,7 +102,8 @@
     "vendor/map-overlays-v1.js": 13470,
     "vendor/field-salvage-v1.js": 2215,
     "vendor/garden-tray-v1.js": 1588,
-    "vendor/game-core-v1.js": 390720,
+    "vendor/shift-tools-v1.js": 27429,
+    "vendor/game-core-v1.js": 393363,
     "vendor/recovery-v1.js": 10141,
     "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,

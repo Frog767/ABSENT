@@ -11,14 +11,14 @@ Layken approved a fourth 50-resource batch on 27 December at 18:25 local. First 
 | 5 | [graphology-metrics](https://www.npmjs.com/package/graphology-metrics/v/2.4.2) | 2.4.2; MIT | Known relationship graph centrality and community-dependency risks | 0.57: graphology-metrics actual known network density and degree analysis |
 | 6 | [graphology-communities-louvain](https://www.npmjs.com/package/graphology-communities-louvain/v/2.0.2) | 2.0.2; MIT | Analysis of known contact community groupings, no invented factions | 0.57: Louvain independent actual known-contact graph grouping, no invented factions |
 | 7 | [interval-tree-1d](https://www.npmjs.com/package/interval-tree-1d/v/1.0.4) | 1.0.4; MIT | Detect overlapping scheduled resident jobs and travel intervals | 0.57: interval-tree query matches 101 actual native work-window minutes, clear path and work pose |
-| 8 | [ulid](https://www.npmjs.com/package/ulid/v/3.0.2) | 3.0.2; MIT | Stable event identifiers for newly recorded community notes or work history | Shortlisted |
-| 9 | [json-logic-js](https://www.npmjs.com/package/json-logic-js/v/2.0.5) | 2.0.5; MIT | Declarative safety/role predicates with actual native state parity | Shortlisted |
+| 8 | [ulid](https://www.npmjs.com/package/ulid/v/3.0.2) | 3.0.2; MIT | Stable event identifiers for newly recorded community notes or work history | 0.58: actual deterministic ULID in saved native shift record, stable on reload |
+| 9 | [json-logic-js](https://www.npmjs.com/package/json-logic-js/v/2.0.5) | 2.0.5; MIT | Declarative safety/role predicates with actual native state parity | 0.58: actual JSON Logic authored maintenance priority against original state, native fallback |
 | 10 | [csv-stringify](https://www.npmjs.com/package/csv-stringify/v/6.9.0) | 6.9.0; MIT | Export actual local resource history as a portable CSV, no external uploads | 0.57: CSV-stringify actual browser downloads exact recorded morning stock online/offline |
-| 11 | [fraction.js](https://www.npmjs.com/package/fraction.js/v/5.3.4) | 5.3.4; MIT | Exact ration/water fractional accounting or developer constraints | Shortlisted |
-| 12 | [json-schema-faker](https://www.npmjs.com/package/json-schema-faker/v/0.6.4) | 0.6.4; MIT | Generate validated synthetic settlement records for migration regression tests | Shortlisted |
-| 13 | [neverthrow](https://www.npmjs.com/package/neverthrow/v/8.2.0) | 8.2.0; MIT | Typed result guards for a new native action or developer transaction | Shortlisted |
-| 14 | [lossless-json](https://www.npmjs.com/package/lossless-json/v/4.3.4) | 4.3.4; MIT | Lossless parse/stringify test of event records without silent precision loss | Shortlisted |
-| 15 | [ts-pattern](https://www.npmjs.com/package/ts-pattern/v/5.9.2) | 5.9.2; MIT | Exhaustive pattern matching for distinct maintenance/role decisions | Shortlisted |
+| 11 | [fraction.js](https://www.npmjs.com/package/fraction.js/v/5.3.4) | 5.3.4; MIT | Exact ration/water fractional accounting or developer constraints | 0.58: actual Fraction.js exact whole and half fruit pairing in live shared shelf UI |
+| 12 | [json-schema-faker](https://www.npmjs.com/package/json-schema-faker/v/0.6.4) | 0.6.4; MIT | Generate validated synthetic settlement records for migration regression tests | 0.58: actual JSON Schema Faker 64 generated native-compatible fixtures and 192 rejected invalid mutations |
+| 13 | [neverthrow](https://www.npmjs.com/package/neverthrow/v/8.2.0) | 8.2.0; MIT | Typed result guards for a new native action or developer transaction | 0.58: typed Neverthrow valid/invalid record results in actual native shift history |
+| 14 | [lossless-json](https://www.npmjs.com/package/lossless-json/v/4.3.4) | 4.3.4; MIT | Lossless parse/stringify test of event records without silent precision loss | 0.58: lossless-json exact actual native checkpoint round-trip plus synthetic large-number precision test |
+| 15 | [ts-pattern](https://www.npmjs.com/package/ts-pattern/v/5.9.2) | 5.9.2; MIT | Exhaustive pattern matching for distinct maintenance/role decisions | 0.58: ts-pattern exhaustive labels for actual native maintenance rules and fallback |
 | 16 | [Long Life Food](https://polyhaven.com/a/long_life_food) — Mia Pecina Zorko | [CC0 1.0](https://polyhaven.com/license) | Finite pantry stock representation | 0.56: actual verified original CC0 model converted and native scene use tested |
 | 17 | [Modified Thermos](https://polyhaven.com/a/modified_thermos) — Alex Weber | [CC0 1.0](https://polyhaven.com/license) | Carried or shared water container prop | 0.56: actual verified original CC0 model converted and native scene use tested |
 | 18 | [Food Apple 01](https://polyhaven.com/a/food_apple_01) — Oliver Harries | [CC0 1.0](https://polyhaven.com/license) | Original orchard produce visual | 0.56: actual verified original CC0 model converted and native scene use tested |
@@ -58,3 +58,5 @@ Layken approved a fourth 50-resource batch on 27 December at 18:25 local. First 
 **0.56 release: 35/50 fourth expansion implemented.** 15 remaining software resources shortlisted. No money spent.
 
 **0.57 release: 43/50 fourth expansion implemented.** Seven software sources shortlisted. No money spent.
+
+**0.58 release: 50/50 fourth expansion implemented.** All 300 approved additions across four expansions accounted for after verified deployment; no money spent.

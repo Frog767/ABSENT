@@ -1,0 +1,23 @@
+{
+  "actualNativeCheckpoint": {
+    "bytes": 3208,
+    "losslessExactRoundTrip": true,
+    "recordTimestamp": 1791964800000,
+    "knownName": "Len"
+  },
+  "losslessJson": {
+    "realCheckpointExact": true,
+    "syntheticFuturePrecisionExact": true
+  },
+  "schemaFaker": {
+    "generatedFixtures": 64,
+    "distinctULIDs": 64,
+    "invalidMutationsRejected": 192,
+    "fixtureOnly": true
+  },
+  "neverthrow": {
+    "actualRecordValidated": true,
+    "invalidTypedResult": true
+  },
+  "rationalModel": "Actual native runtime focused test covers exact halves and original whole meal accounting."
+}
