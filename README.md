@@ -523,3 +523,7 @@ An optional garden breakfast agreement lets residents use two already-ripe porti
 ## 0.67 · Irrigation Duty
 
 Len's manual garden or optional self-directed watering job now takes one actual captured irrigation portion from the installed garden rain bucket before spending a clean shared bottle. This shares the identical saved finite catch with the watering-can interface; no water is duplicated and the clean-water reserve remains intact. If the bucket is empty or not installed, the original surplus-clean-bottle rule applies. A full actual breakfast is still needed, and a watered tray cannot be watered again in the same stage. The shift log records the rain-catch source and clean-water usage stays exact.
+
+## 0.68 · Wet Clothes
+
+Survivor clothing now accumulates persistent wetness from the existing simulated rain and gradually dries indoors or during dry outdoor weather. Intact oilskin reduces wetting. Wetness uses fixed quarter-hour weather samples so skipped county travel, long shelter rests and frame-by-frame walking use the same integration. County travel is exposed even when starting indoors. The pack displays wetness, route previews estimate it, and soaked clothing continues the existing bounded stamina-recovery penalty until it dries. Existing saves start dry; no new death or permanent penalties were added, and succession starts the next survivor dry.

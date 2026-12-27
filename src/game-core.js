@@ -1163,7 +1163,7 @@ function ensureNotebook(back){
  show('journal','<small>Field notebook</small><h2>Local field notes</h2><p id="nbLoading">Opening local notebook…</p>',[['Back',fieldNotes]])
  return false
 }
-function show(m,html,buttons=[],after=''){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.67 · IRRIGATION DUTY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after=''){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+'">'+html+'<div class="choices">'+buttons.map(([s,fn],i)=>'<button '+(fn?'':'disabled')+' class="'+(!i&&fn?'primary':'')+'" data-i="'+i+'">'+s+'</button>').join('')+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.68 · WET CLOTHES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -1431,7 +1431,7 @@ function hurt(attacker){
  if(g.drill)return score(false)
  g.grace=4;resetMotion();g.stam=100
 if(!g.hard){g.hp=3;g.p=[-8,-6];spawn();g.e=[4,0];save();return talk('Story mode','Try again','Resume at the diner with your choices intact.',[['Retry',play]])}
-if(!g.legacy){if(g.free){delete g.free.cellarSession;g.free.injuries=[];g.free.fatigue=0;delete g.free.nutrition;g.hunger=0;g.thirst=0}let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.hp=3;g.p=[8,-6];spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
+if(!g.legacy){if(g.free){delete g.free.cellarSession;g.free.injuries=[];g.free.fatigue=0;delete g.free.wetness;delete g.free.nutrition;g.hunger=0;g.thirst=0}let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.hp=3;g.p=[8,-6];spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
 g.dead=true;save();talk('Survival · Final loss','The line goes quiet',g.free?'You survived into day '+dayNumber()+'. The diner falls silent.':'There is nobody left to carry the message.',[['Return to title',menu]])}
 // Dense immutable streamed cells use a spatial index. Small cells retain
 // the cheaper original linear check. Strict-edge semantics do not change.
@@ -3075,23 +3075,24 @@ function fatigueRecovery(){
  const value=g?.free?.fatigue||0
  return value>=90?.55:value>=70?.75:1
 }
-function timePreview(delta,resting=false){
+function timePreview(delta,resting=false,exposedRoute=false){
  const b=g.free,end=b.minutes+delta,h=end%1440
  const hunger=Math.min(100,Math.floor(g.hunger+delta*hungerRate+1e-8))
  const thirst=Math.min(100,Math.floor(g.thirst+delta*thirstRate+1e-8))
  const morning=Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)
  const risk=(b.dee&&morning?(b.dee.missed>=3?' · Dee may leave if breakfast is short':' · Dee breakfast due'):'')+(b.len&&morning?(b.len.missed>=3?' · Len may leave if breakfast is short':' · Resident breakfast due'):'')+(b.bed?.portions&&b.bed.due<=end?' · Greens expire by then':'')+(b.rations?.enabled&&Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)?' · Shared breakfast due':'')
  const watchDue=b.security&&Math.floor((b.minutes-1320)/1440)<Math.floor((end-1320)/1440)
- return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,1,resting))+'%'+(needLimits(hunger,thirst).name?' · '+needLimits(hunger,thirst).name+' · Max stamina '+needLimits(hunger,thirst).cap:'')+risk+(watchDue?' · Perimeter night check due':'')
+ const wetness=wetnessAfter(b.wetness,b.minutes,end,!exposedRoute&&weatherSheltered(),!!worn('Torso')?.left)
+ return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,1,resting))+'% · Clothing wetness '+Math.round(wetness)+'%'+(needLimits(hunger,thirst).name?' · '+needLimits(hunger,thirst).name+' · Max stamina '+needLimits(hunger,thirst).cap:'')+risk+(watchDue?' · Perimeter night check due':'')
 }
 function travel(i){
  if(g.free?.cellarSession)return cellarMenu()
  if(g.free&&underPressure())
   return talk('County routes','No time to leave','Break sight and get clear of pursuit before taking the road.',[['Return',play]])
  let [x,z,n]=districts[i],p=[x,z],d=dist(g.p,p)
- talk('County routes',n,g.free?'Travel now · '+Math.ceil(d/90)+' min<br>'+timePreview(Math.ceil(d/90))+'<br><br>Mark the route instead to walk it yourself.':'Mark a walking destination or skip '+Math.ceil(d/90)+' minutes of travel. You can return to Four Corners at any time.',[['Mark on compass',()=>{if(g.free)delete g.free.bearing;g.pin=i;play()}],['Travel now',()=>{
+ talk('County routes',n,g.free?'Travel now · '+Math.ceil(d/90)+' min<br>'+timePreview(Math.ceil(d/90),false,true)+'<br><br>Mark the route instead to walk it yourself.':'Mark a walking destination or skip '+Math.ceil(d/90)+' minutes of travel. You can return to Four Corners at any time.',[['Mark on compass',()=>{if(g.free)delete g.free.bearing;g.pin=i;play()}],['Travel now',()=>{
  resetMotion()
- if(g.free){g.free.hold=null;advanceField(Math.ceil(d/90))}
+ if(g.free){g.free.hold=null;advanceField(Math.ceil(d/90),1,false,true)}
  else{g.t+=Math.ceil(d/90)*6;g.thirst=Math.min(100,g.thirst+d*.008)}
  g.p=p;cx=x;cz=z;stream();g.pin=null;if(g.free)delete g.free.bearing;g.grace=7;g.foes=null;g.noise=0
  if(g.dog)g.dog=[x+1,z];yaw=gaitAngle=facing=Math.PI;play();notice(n+' · Find the amber crate')
@@ -3872,16 +3873,31 @@ function kitHit(){
  fieldLog(patterns[item.type][0]+' took the hit.');save()
  return true
 }
+function weatherSheltered(){return !!(g.free?.cellarSession||firInside(g.p)||sites.some(([x,z])=>Math.abs(x-g.p[0])<2.84&&Math.abs(z-g.p[1])<2.84))}
+function clothingWetness(b=g?.free){return Number.isFinite(b?.wetness)?Math.max(0,Math.min(100,b.wetness)):0}
+// Integrate using fixed quarter-hour weather samples. Walking, long travel
+// and sleep use the same boundaries; the result is independent of frame rate.
+function wetnessAfter(value,start,end,sheltered,oilskin){
+ let wet=Number.isFinite(value)?Math.max(0,Math.min(100,value)):0
+ if(sheltered)return Math.max(0,wet-(end-start)*.45)
+ for(let t=start;t<end;){const slot=Math.floor(t/15),cut=Math.min(end,(slot+1)*15),rain=rainfall(slot*15+7.5)
+  const rate=rain>.47?(oilskin?.08:.42)*(rain-.35)/.65:-.15
+  wet=Math.max(0,Math.min(100,wet+(cut-t)*rate));t=cut
+ }
+ return wet
+}
 function kitWeather(){
- if(!g?.free||!g.free.kit||g.free.cellarSession||firInside(g.p)||sites.some(([x,z])=>Math.abs(x-g.p[0])<2.84&&Math.abs(z-g.p[1])<2.84))return ''
+ if(!g?.free||!g.free.kit)return ''
+ if(clothingWetness()>=60)return 'Soaked'
+ if(weatherSheltered())return ''
  if(g.night&&!worn('Head'))return 'Cold'
- if(rainfall(g.free.minutes)>.47&&!worn('Torso')?.left)return 'Soaked'
+ if(rainfall(g.free.minutes)>.47&&!worn('Torso')?.left)return 'Exposed to rain'
  return ''
 }
 function fever(){return g?.free?.kit?.risk!=null&&g.free.minutes>=g.free.kit.risk}
 function kitStatus(){
  const k=g.free.kit
- return [kitWeather(),fever()?'Fever · slow recovery':k.risk!=null?'Clean wound · '+Math.ceil(k.risk-g.free.minutes)+' min':'',k.ease>g.free.minutes?'Pain relief · '+Math.ceil(k.ease-g.free.minutes)+' min':''].filter(Boolean).join(' · ')
+ return [kitWeather(),clothingWetness()>=20?'Clothing wetness '+Math.round(clothingWetness())+'%':'',fever()?'Fever · slow recovery':k.risk!=null?'Clean wound · '+Math.ceil(k.risk-g.free.minutes)+' min':'',k.ease>g.free.minutes?'Pain relief · '+Math.ceil(k.ease-g.free.minutes)+' min':''].filter(Boolean).join(' · ')
 }
 function kitTime(dt){
  const k=g.free.kit
@@ -4223,7 +4239,7 @@ function meter(name,level,label,low){
  return '<span class="'+(low?'low':'')+'">'+name+'<b>'+label+'</b><i><em style="width:'+Math.round(level)+'%"></em></i></span>'
 }
 function fieldSummary(){
- const meters=meter('Health',g.hp*100/3,g.hp+'/3',g.hp<3)+meter('Hunger',g.hunger,Math.floor(g.hunger)+'%',g.hunger>70)+meter('Thirst',g.thirst,Math.floor(g.thirst)+'%',g.thirst>70)+meter('Fatigue',g.free.fatigue||0,Math.floor(g.free.fatigue||0)+'%',g.free.fatigue>=70)
+ const meters=meter('Health',g.hp*100/3,g.hp+'/3',g.hp<3)+meter('Hunger',g.hunger,Math.floor(g.hunger)+'%',g.hunger>70)+meter('Thirst',g.thirst,Math.floor(g.thirst)+'%',g.thirst>70)+meter('Fatigue',g.free.fatigue||0,Math.floor(g.free.fatigue||0)+'%',g.free.fatigue>=70)+meter('Wetness',clothingWetness(),Math.round(clothingWetness())+'%',clothingWetness()>=60)
  const items=Object.entries(goods).map(([k,name])=>'<div><b>'+(ABSENTUI.filled[k]?'<svg viewBox="0 0 512 512" aria-hidden="true" fill="currentColor">'+ABSENTUI.filled[k]+'</svg>':'')+g[k]+'</b>'+name+'</div>').join('')
  return '<div class="statuses">'+meters+'</div><small>Load '+loadUnits()+' / '+kitCapacity()+(heavy()?' · Heavy':'')+'</small><div class="pockets">'+items+'</div>'
 }
@@ -4235,7 +4251,7 @@ function fieldLog(line){
  g.events.push('Day '+dayNumber()+' · '+time()+' — '+line)
  if(g.events.length>100)g.events.shift()
 }
-function advanceField(minutes,effort=1,resting=false){
+function advanceField(minutes,effort=1,resting=false,exposedRoute=false){
  const b=g.free,end=b.minutes+minutes
  // Resolve the same events at the same times when asleep or travelling.
  // The midnight visitor hold still depends on the original step size.
@@ -4245,7 +4261,7 @@ function advanceField(minutes,effort=1,resting=false){
   const nextNight=b.security?(Math.floor((b.minutes-1320)/1440)+1)*1440+1320:Infinity
   const cuts=[end,nextCheck,nextNight,b.bed?.due>b.minutes?b.bed.due:Infinity,b.trip?.back>b.minutes?b.trip.back:Infinity,b.len?.arrives>b.minutes?b.len.arrives:Infinity,b.dee?.arrives>b.minutes?b.dee.arrives:Infinity,b.nextRain>b.minutes?b.nextRain:Infinity]
   const cut=minutes>=1?ABSENTLib.fieldCut(cuts):Math.min(...cuts)
-  fieldSlice(cut-b.minutes,effort,minutes<1,cut,resting)
+  fieldSlice(cut-b.minutes,effort,minutes<1,cut,resting,exposedRoute)
   if(cut===nextCheck){
    if(!b.gardenTable&&b.bed?.tend&&b.helped&&!b.trip&&spareWorkStock(b,'scrap')&&b.bed.portions>=2)preserveCrop(true)
    shareBreakfast()
@@ -4257,9 +4273,9 @@ function advanceField(minutes,effort=1,resting=false){
   }
   if(cut===nextNight)securityNight()
  }
- if(!minutes)fieldSlice(0,effort,false,end,resting)
+ if(!minutes)fieldSlice(0,effort,false,end,resting,exposedRoute)
 }
-function fieldSlice(minutes,effort,walkingTime,end,resting=false){
+function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=false){
  const b=g.free,s=b.store
  // A visible encounter stays put through midnight. Walking out of the
  // district, sleeping or taking a county route releases the old shift.
@@ -4268,6 +4284,7 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false){
   const i=here().site
   if(i>=0)b.hold={site:i,present:visiting(i)}
  }
+ if(minutes>0)b.wetness=wetnessAfter(b.wetness,b.minutes,end,!exposedRoute&&weatherSheltered(),!!worn('Torso')?.left)
  b.minutes=end;kitTime(minutes)
  const boots=worn('Feet'),weatherEffort=!resting&&!b.cellarSession&&!firInside(g.p)&&nearby()<0&&boots?.type==='rubberBoots'&&boots.left>0&&rainfall(b.minutes)>.6?effort*.84:effort
  b.fatigue=fatigueAfter(b.fatigue,minutes,weatherEffort,resting)
@@ -4942,7 +4959,7 @@ function trackIntake(type){
 function nutritionMenu(){
  const b=g.free,n=b.nutrition?.day===dayNumber()?b.nutrition:{kcal:0,protein:0,water:0,untracked:0}
  const weather=climateProfile(b.minutes)
- show('pack','<small>Blackwater · Day '+dayNumber()+'</small><h2>Field nutrition and weather</h2><p>Recorded modelled provisions today · '+Math.round(n.kcal)+' kcal · '+Math.round(n.protein*10)/10+' g protein · '+Math.round(n.water)+' g water in food/drinks'+(n.untracked?' · '+n.untracked+' untracked servings':'')+'.</p><p>Fictional fixed generic food portions from public USDA data; hunger and thirst bars remain the gameplay authority. This is not personal nutrition advice.</p><p>Seasonal estimate '+Math.round(weather.temperature)+' °C · Month '+weather.month+' · '+(weather.wet?'Wet pattern':'Drier pattern')+'</p>',[['Back to pack',fieldPack]])
+ show('pack','<small>Blackwater · Day '+dayNumber()+'</small><h2>Field nutrition and weather</h2><p>Recorded modelled provisions today · '+Math.round(n.kcal)+' kcal · '+Math.round(n.protein*10)/10+' g protein · '+Math.round(n.water)+' g water in food/drinks'+(n.untracked?' · '+n.untracked+' untracked servings':'')+'.</p><p>Fictional fixed generic food portions from public USDA data; hunger and thirst bars remain the gameplay authority. This is not personal nutrition advice.</p><p>Clothing wetness '+Math.round(clothingWetness())+'% · Oilskin reduces wetting; shelter dries clothing. Seasonal estimate '+Math.round(weather.temperature)+' °C · Month '+weather.month+' · '+(weather.wet?'Wet pattern':'Drier pattern')+'</p>',[['Back to pack',fieldPack]])
 }
 // Practice is earned only by successfully completing existing finite tasks.
 // Old saves begin untrained; no retroactive reward or extra stock.

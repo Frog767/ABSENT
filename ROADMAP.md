@@ -556,3 +556,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 0.67 Irrigation Duty
 - Link existing finite irrigation catch to real manual and self-directed resident garden work.
 - Preserve clean bottle reserve and existing watering stages; no duplicated rain catch.
+
+### 0.68 Wet Clothes
+- Persistent exposure and sheltered drying with bounded existing stamina penalty.
+- Same deterministic integration for travel, walking and rest; oilskin protection, save compatibility and visible previews.
