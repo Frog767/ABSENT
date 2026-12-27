@@ -1,4 +1,4 @@
-# ABSENT 1.96 · Weathered Walls
+# ABSENT 1.97 · From Pack to Pan
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1092,3 +1092,8 @@ The existing three specialist residents now have independent selectable work pri
 - Original regional walls have shallow base foundation relief, actual material-dependent cladding and threshold details rather than flat blocks. Existing doors and hatches remain traversable and cutaway reveals remain unobstructed.
 - Actual wall materials have restrained, deterministic low-profile oxidation, paint chips or weathering at their bases; no invisible injuries, extra loot or false windows.
 - Actual intact or patched roofs show shallow rain gutters and fixed downpipes only on the visible exterior; damaged roofs retain broken brackets. These are visual world details and do not create free water.
+
+## 1.97 · From Pack to Pan
+- Raw food details and the Food Clock now recognize the actual nearby regional road stove, private-house counter, or Red Pine kitchen, with clear local readiness reasons. No remote food transfers.
+- Cook the specific carried fish directly from its pack detail or Food Clock, with real freshwater, heat, needs, freshness and time checks before the actual existing cooking transaction.
+- Open the local batch cooking menu straight from the pack and return directly to the originating detail or Food Clock after cooking. Older survival and story behavior remains unchanged.

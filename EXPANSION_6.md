@@ -509,6 +509,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 361 | Original deterministic material-specific chipped paint, oxidation and base wear on actual existing exterior wall strips, no fake openings or loot | `src/game-core.js` countyFacadeTrim | Native determinism and actual mobile rendering | Original native implementation, 1.96 |
 | 362 | Actual roof condition controls original visible gutter and downpipe geometry; damaged roofs display partial brackets and no added water source | `src/game-core.js` countyFacadeProfile, countyFacadeTrim | Native roof/cutaway state and actual mobile render | Original native implementation, 1.96 |
 
+| 363 | Actual pack raw fish context recognizes real regional road kitchen as well as house and diner, reports actual location/heat/security readiness and no remote transfer | `src/game-core.js` localFishStation, fishPackDetail | Native local rules and actual mobile pack | Original native implementation, 1.97 |
+| 364 | Actual direct individual fish cooking from pack item or Food Clock with exact ownership, real water/heat/needs/freshness guard and original finite cooking outcome | `src/game-core.js` fishPackDetail, fishCookingStep, itemMenu | Native exact resources, stale guard and actual mobile direct cook | Original native implementation, 1.97 |
+| 365 | Actual pack-to-local batch cooking shortcut returns to source detail or Food Clock and preserves both original kitchen navigation and legacy modes | `src/game-core.js` fishPackDetail, cookFish | Native contextual navigation and actual mobile offline interaction | Original native implementation, 1.97 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

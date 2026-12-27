@@ -1,8 +1,9 @@
 {
-  "canonicalBytes": 799500,
-  "emittedBytes": 799649,
+  "canonicalBytes": 802051,
+  "emittedBytes": 771612,
+  "identicalTokenStream": true,
   "indexBytes": 47828,
-  "topLevelStatements": 1428,
+  "topLevelStatements": 1431,
   "verifiedMappings": [
     {
       "name": "start",
@@ -31,7 +32,7 @@
     },
     {
       "name": "fieldSlice",
-      "line": 6827,
+      "line": 6828,
       "column": 0
     },
     {

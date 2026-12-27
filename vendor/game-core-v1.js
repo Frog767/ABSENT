@@ -1,7 +1,7 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='1960-1'
-// Uncontrolled first loads also fail closed before touching a checkpoint.
+const ABSENT_BUILD_ID='1970-1'
+ 
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
  const mount=document.getElementById('ui')
@@ -318,13 +318,13 @@ void main(){
 }`)
 gl.linkProgram(prog);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(.36,.47,.48,1)
 const uniforms={},loc=n=>uniforms[n]??(uniforms[n]=gl.getUniformLocation(prog,n)),cam=loc('cam'),tilt=loc('tilt')
-// The WebGL1 texture is power-of-two, locally bundled, and ready before
-// the first frame. Unit zero remains reserved for the rain reflection.
+ 
+ 
 const groundTexture=gl.createTexture()
 gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,groundTexture)
 const groundPixels=new Uint8Array(4096)
 for(let i=0;i<groundPixels.length;i++)groundPixels[i]=parseInt(ABSENTArt.forestHex.slice(i*2,i*2+2),16)
-// Basis Universal transcodes ETC1 blocks offline; ETC2 RGB8 is compatible.
+ 
 function uploadGroundCompressed(){
  try{
   if(typeof atob!=='function'||!ABSENTGroundCompressed)return null
@@ -344,7 +344,7 @@ if(groundTextureMode==='LUMINANCE')gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,64
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)
 gl.uniform1i(loc('groundTexture'),1);gl.uniform1i(loc('reflection'),0)
-// A single power-of-two texture carries four independent grayscale maps.
+ 
 const surfaceAtlas=gl.createTexture(),surfaceSize=ABSENTMaterials.size
 const surfacePixels=new Uint8Array(surfaceSize*surfaceSize*4)
 for(let i=0;i<surfacePixels.length;i++)surfacePixels[i]=parseInt(ABSENTMaterials.rgbaHex.slice(i*2,i*2+2),16)
@@ -353,8 +353,8 @@ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,surfaceSize,surfaceSize,0,gl.RGBA,gl.UNSIG
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)
 gl.generateMipmap(gl.TEXTURE_2D);gl.uniform1i(loc('surfaceAtlas'),2)
-// Two film-grain frames and a seamless cloud tile, baked from actual
-// source GLSL by the development-only glslify builder. One tiny texture.
+ 
+ 
 const atmosphereTexture=gl.createTexture(),atmosphereSize=ABSENTAtmosphere.size
 const atmospherePixels=new Uint8Array(atmosphereSize*atmosphereSize*4)
 for(let i=0;i<atmospherePixels.length;i++)atmospherePixels[i]=parseInt(ABSENTAtmosphere.rgbaHex.slice(i*2,i*2+2),16)
@@ -400,8 +400,8 @@ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.
 gl.uniform1i(loc('fenceWireMask'),5);gl.activeTexture(gl.TEXTURE0)
 if(typeof Image==='function'){const img=new Image();img.onload=()=>{if(img.naturalWidth!==128||img.naturalHeight!==128)return;gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,fenceWireMask);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);fenceMaskReady=gl.getError()===gl.NO_ERROR;gl.activeTexture(gl.TEXTURE0)};img.src='vendor/fence-wire-mask.png'}
 let v=[],seed=3145,rand=()=>((seed=seed*16807%2147483647)/2147483647)
-// Reuse one tightly packed staging buffer while streaming static terrain.
-// Dynamic actors keep their editable vertex array for per-frame transforms.
+ 
+ 
 let terrain=new Float32Array(131072),cursor=-1
 function tri(a,b,d,k,f=1,material=0){
  const red=(k>>16)*f/255+4*material,green=((k>>8)&255)*f/255,blue=(k&255)*f/255
@@ -425,8 +425,8 @@ function importedProp(name,x,z,y,size,angle=0,material=0,light=null){
  const pts=ABSENTLib.modelVertices(data.v,x,z,y,size,angle)
  for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],light?lightColor(c,light,.24):c,.88,material)
 }
-// Fitted CC0 geometry preserves the existing solid world footprints.
-// Main furniture is built once into static buffers, exterior pieces load only nearby.
+ 
+ 
 const fifthBounds=new Map(),fifthFitCache=new Map(),fifthUsed=new Set()
 function fifthModel(group,name){const data=group==='interiors'?(typeof ABSENTFifthInteriors==='object'?ABSENTFifthInteriors:null):group==='street'?(typeof ABSENTFifthStreet==='object'?ABSENTFifthStreet:null):(typeof ABSENTFifthItems==='object'?ABSENTFifthItems:null);return data?.[name]}
 function fifthFitted(group,name,x,z,y,w,d,h,angle=0){
@@ -437,8 +437,8 @@ function fifthFitted(group,name,x,z,y,w,d,h,angle=0){
  for(const [i,j,k,col] of m.f)tri(pts[i],pts[j],pts[k],col,.94)
  fifthUsed.add(name);return true
 }
-// Alpha-cutout crossed foliage uses the existing interleaved position/color
-// layout: G/B hold local UV only for the two explicit sprite material tags.
+ 
+ 
 function foliageBillboard(x,z,h,angle,tag,width){
  const push=(p,u,vv)=>{const red=tag*4+.5;if(cursor<0){v.push(p[0],p[1],p[2],red,u,vv);return}if(cursor+6>terrain.length){const grown=new Float32Array(terrain.length*2);grown.set(terrain);terrain=grown}terrain[cursor++]=p[0];terrain[cursor++]=p[1];terrain[cursor++]=p[2];terrain[cursor++]=red;terrain[cursor++]=u;terrain[cursor++]=vv}
  for(const a of [angle,angle+Math.PI/2]){const dx=Math.cos(a)*width/2,dz=Math.sin(a)*width/2,A=[x-dx,z-dz,.01],B=[x+dx,z+dz,.01],C=[x+dx,z+dz,h],D=[x-dx,z-dz,h];push(A,0,0);push(B,1,0);push(C,1,1);push(A,0,0);push(C,1,1);push(D,0,1)}
@@ -455,20 +455,20 @@ function importedTree(name,x,z,h,angle=0){
  const model=ABSENTTrees[name],pts=ABSENTLib.modelVertices(model.v,x,z,0,h,angle)
  for(const [i,j,k,c] of model.f)tri(pts[i],pts[j],pts[k],c)
 }
-// CC0 fitted interior and survival props; each normalized asset occupies
-// exactly the old displayed dimensions. Inventory and collision stay native.
+ 
+ 
 function houseItem(name,x,z,y,w,d,h,angle=0){
  const data=ABSENTHouseItems[name],a=Math.cos(angle),b=Math.sin(angle)
  const pts=data.v.map(([u,v,t])=>[x+u*w*a-v*d*b,z+u*w*b+v*d*a,y+t*h])
  for(const [i,j,k,c] of data.f)tri(pts[i],pts[j],pts[k],c)
 }
-// Real food/paddle-boat geometry fitted to native coordinates and colors.
+ 
 function foodShipItem(name,x,z,y,w,d,h,angle=0){
  const data=ABSENTFoodShips[name],a=Math.cos(angle),b=Math.sin(angle)
  const points=data.v.map(([u,v,t])=>[x+u*w*a-v*d*b,z+u*w*b+v*d*a,y+t*h])
  for(const [i,j,k,c] of data.f)tri(points[i],points[j],points[k],c)
 }
-// The free modular kit provides grounded wall fittings, not futuristic machinery.
+ 
 function labNatureItem(name,x,z,y,w,d,h,angle=0){
  const data=ABSENTLabNature[name],a=Math.cos(angle),b=Math.sin(angle)
  const pts=data.v.map(([u,v,t])=>[x+u*w*a-v*d*b,z+u*w*b+v*d*a,y+t*h])
@@ -478,8 +478,8 @@ function box(x,z,y,w,l,h,k,material=0){
 let A=[x-w/2,z-l/2,y],B=[x+w/2,z-l/2,y],D=[x+w/2,z+l/2,y],E=[x-w/2,z+l/2,y],up=p=>[p[0],p[1],p[2]+h],a=up(A),b=up(B),d=up(D),e=up(E)
 quad(a,b,d,e,k,1,material);if(h){quad(A,B,b,a,k,.67,material);quad(A,E,e,a,k,.72,material);quad(A,B,D,E,k,.4,material);quad(E,D,d,e,k,.81,material);quad(B,D,d,b,k,.61,material)}
 }
-// Lightweight tapered ground cover instead of little rectangular blocks.
- // Deterministic angles do not alter the original world RNG or collision.
+ 
+  
 function grassClump(x,z,y,w,h,k,phase=0){
  if(h<.035)return
  const width=Math.max(.035,w*.22),height=Math.max(.07,h*1.8)
@@ -493,8 +493,8 @@ function cone(x,z,y,r,h,k,n=8){let at=i=>[x+r*Math.cos(i*6.283185/n),z+r*Math.si
 function beam(a,b,w,k){for(let i=0;i<3;i++){let f=(p,s)=>p.map((q,j)=>q+(i==j?s*w:0));quad(f(a,-1),f(b,-1),f(b,1),f(a,1),k)}}
 function mesh(){
  const data=cursor<0?new Float32Array(v):terrain.subarray(0,cursor)
- // TWGL's tree-shaken upstream buffer uploader preserves the original
- // interleaved six-float vertex layout and native WebGL draw path.
+  
+  
  const b=ABSENTTWGL.createBufferFromTypedArray(gl,data,gl.ARRAY_BUFFER,gl.STATIC_DRAW)
  if(cursor<0)v=[]
  cursor=-1
@@ -503,9 +503,9 @@ function mesh(){
 const attributes={}
 function bindMesh(o){gl.bindBuffer(gl.ARRAY_BUFFER,o.b);for(let [i,name] of ['pos','col'].entries()){let a=attributes[name]??(attributes[name]=gl.getAttribLocation(prog,name));gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,i*12)}}
 function draw(o){bindMesh(o);gl.drawArrays(gl.TRIANGLES,o.first||0,o.n)}
-// Reorder only tiny noninteractive meadow geometry, preserving each triangle
-// and its material attributes. Native world collision, terrain, roads, buildings
-// and the world RNG remain unchanged. One VBO, contiguous bounded ranges.
+ 
+ 
+ 
 function meadowMesh(data,start,end,cell=8){
  const bins=new Map(),out=new Float32Array(data.length),ranges=[]
  out.set(data.slice(0,start),0);let pos=start
@@ -523,9 +523,9 @@ function meadowMesh(data,start,end,cell=8){
  out.set(data.slice(end),pos)
  return {data:out,ranges,base:start/6,after:end/6}
 }
-// All eight exact AABB corners use the original shader's clip transform.
-// Suppress a range only when every corner falls outside the same plane.
-// The tolerance protects float32 GPU rounding and touching boundaries.
+ 
+ 
+ 
 function meadowVisible(r,m,view){
  const {cx,cz,co,si,ca,sa,scale,cw,ch,offset,eyeY}=view
  let outside=63
@@ -544,8 +544,8 @@ function drawLand(m){
  bindMesh(land)
  const view={cx,cz,co,si,ca,sa,scale,cw,ch,offset,eyeY}
  if(!meadowCull){gl.drawArrays(gl.TRIANGLES,0,land.n);return}
- // Adjacent eligible ranges stay a single draw; merge tiny gaps to avoid
- // paying an extra mobile GPU submission for just a handful of triangles.
+  
+  
  let first=0,end=land.base
  const add=(a,b)=>{if(a-end<=360){end=b;return}if(end>first)gl.drawArrays(gl.TRIANGLES,first,end-first);first=a;end=b}
  for(const r of land.ranges)if(meadowVisible(r,m,view))add(r.first,r.first+r.n)
@@ -553,7 +553,7 @@ function drawLand(m){
  if(end>first)gl.drawArrays(gl.TRIANGLES,first,end-first)
 }
 const sites=[[-8,-8,'DINER',0xb45438],[8,-8,'CLINIC',0x4e8081],[-8,8,'GARAGE',0x996843],[8,8,'RELAY',0x5d7166]],lights=[]
-// Sky band and layered ridges
+ 
 for(let j=0;j<64;j++){
  const a=(i,h,r=35)=>[Math.cos(i*Math.PI/32)*r,Math.sin(i*Math.PI/32)*r,h]
  quad(a(j,-6),a(j+1,-6),a(j+1,80),a(j,80),0xcccccc)
@@ -600,8 +600,8 @@ for(let i=0;i<435;i++){
  beam([x,z,h*.38],[l,m,y],.055,0x4a3529)
  cone(l,m,y,h*.16,h*.165,j%2?0x996536:0xaa4f23,7);cone(l,m,y,h*.16,-h*.126,0x76442a,7)
  }}
- // Retain the random draws above so every downstream placement stays
- // identical. Only the rendered canopy and its dedicated draw range change.
+  
+  
  v.length=treeStart
  if(isPine){townFoliageCounts.pine++;pineSprite(x,z,h,i*2.39996,i%2)}
  else{townFoliageCounts.oak++;oakSprite(x,z,h,i*2.39996,i%2)}
@@ -650,8 +650,8 @@ function sedanArt(x,z,paint,condition=50,variant=null,openTrunk=false){
    beam([mid[0],mid[1],mid[2]+.006],[(b[0]+c[0])/2,(b[1]+c[1])/2,(b[2]+c[2])/2+.006],.003,0x918b7c)
   }
  }
- // Fine door handles, panel seams and unmarked number plate inserts
- // follow the same source sedan footprint. They never enlarge collision.
+  
+  
  for(const side of [-1,1]){
   const a=x+side*.80
   beam([a,z-.18,.57],[a,z-.18,1.01],.009,0x392f2d)
@@ -662,7 +662,7 @@ function sedanArt(x,z,paint,condition=50,variant=null,openTrunk=false){
   box(x,z+side*1.962,.408,.29,.015,.075,0xb4b7a4)
  }
  if(openTrunk){
-  // Former lid is lifted in place, inside the original horizontal footprint.
+   
   box(x,z-1.59,.94,1.27,.61,.026,0x343a34,MAT.wornConcrete)
   const a=[x-.68,z-1.26,1.14],b=[x+.68,z-1.26,1.14],c=[x+.65,z-1.86,1.63],e=[x-.65,z-1.86,1.63]
   quad(a,b,c,e,tone,.95,MAT.corrugated);quad(a.map((n,i)=>i===2?n-.025:n),e.map((n,i)=>i===2?n-.025:n),c.map((n,i)=>i===2?n-.025:n),b.map((n,i)=>i===2?n-.025:n),0x525b53,.82,MAT.corrugated)
@@ -710,7 +710,7 @@ if(n==='DINER'){
  importedProp('benchWrench',x-.55,z-2,1.22,.32,.4)
 }else if(n==='CLINIC'){
  fifthFitted('interiors','WetFloorSign_01',x+2.4,z+2.08,.24,.24,.23,.56,.15)
- // Flush with the existing walls: ordinary ventilation and a dead strip light.
+  
  labNatureItem('vent',x-2.65,z+.85,1.48,.72,.055,.46,-Math.PI/2)
  labNatureItem('light',x+1.4,z-2.60,2.15,1.18,.09,.16,0)
  for(let i of [-1,1]){B(i*2,.8,.23,1.17,2.34,.51,0x658d8e);B(i*2,.8,.74,1.23,2.32,.22,0xcdded6);B(i*2,.02,.96,.88,.57,.12,0xffffff)}
@@ -720,7 +720,7 @@ if(n==='DINER'){
  importedProp('chesterRelay',x-.55,z-2,1.22,.48,0)
  for(let i of [-1,1]){B(i*2.16,.45,.23,.93,1.62,1.89,0x38434c,MAT.rust);for(let j=0;j<6;j++){B(i*2.16,1.29,.52+j*.25,.8,.08,.12,0x1b2323);B(i*2.33,1.34,.52+j*.25,.12,.05,.06,j%2?0xf2bf51:0x64ccb8)}}
 }}
-// Grass along the shoulder, fence posts and fallen leaves
+ 
 for(let i=0;i<1450;i++){
  let x=rand()*32-16,z=rand()*32-16
  if(Math.min(Math.abs(x),Math.abs(z))<3.8||Math.max(Math.abs(x),Math.abs(z))<12.4)continue
@@ -746,7 +746,7 @@ for(let [x,z] of [[-4,4],[4,-4]]){
  box(x,z,2.31,1.5,.09,.28,0x246453);box(x,z,2.04,.09,1.36,.26,0x286654)
  for(let i=-5;i<6;i++){box(x+i*.1,z+.05,2.4,.05,.02,.1,0xe5d6ae);box(x+.05,z+i*.1,2.13,.02,.05,.09,0xe5d6ae)}
 }
-// Route 9, an eastbound extension of the old county road.
+ 
 const depot=[20.7,-4.1,'BUS'],stop=[17.8,4.45,'STOP'],boxNine=[26,4.6,'PANEL'],post=[-12.6,-4.7,'POST'],points=[...sites,stop,depot,boxNine,post]
 function cylinder(x,z,y,r,h,k,n=12,top=r){
  function pt(i,a,t){return [x+Math.cos(i*6.283185/n)*a,z+Math.sin(i*6.283185/n)*a,y+t]}
@@ -779,7 +779,7 @@ function shelter(x,z){
 box(21,0,.105,14,21,.009,0x4a5351,MAT.asphalt)
 shelter(18,5.73)
 for(let i=0;i<6;i++){box(14.5+i*2.5,-7,.13,.075,6,0,0xcab58d);box(14.5+i*2.5,8.7,.13,.075,4.6,0,0xcab58d)}
-// County bus. Slatted grille, divided windows, stop lights, livery and mirrors.
+ 
 {
  const x=22.5,z=-7.9
  const B=(a,b,y,w,l,h,k)=>box(x+a,z+b,y,w,l,h,k)
@@ -830,7 +830,7 @@ for(let j=0;j<43;j++){
  box(x,z,.151,.145,.209,0,0xbbaf91)
  for(let b=0;b<3;b++)box(x,z+b*.035,.152,.115,.014,0,0x777067)
 }
-// Elevated water tank at the eastern treeline
+ 
 for(let a of [-1,1])for(let b of [-1,1]){
  cylinder(19+1.78*a,-14+b*1.78,0,.108,10,0x514d42)
  for(let i=1;i<10;i+=3){
@@ -856,7 +856,7 @@ for(let x of [-10,-5,8,14,22])for(let z of [14,-14]){
  if(x===8&&z===-14)importedProp('cityDumpster',x+.64,z,.23,1.02,0)
  else for(let j=0;j<3;j++){if(x===-5&&z===14&&j===0)importedProp('cityHydrant',x,z,.23,.68,.35);else streetBin(x+j*.64,z,.23,[0x39564b,0x4b5950,0x46584e][j])}
 }
-// Glass, awnings and room fixtures.
+ 
 for(let [x,z,n,k] of sites){
  for(let j of [-1,1]){
   for(let i=0;i<4;i++){
@@ -888,22 +888,22 @@ let land=(()=>{
  return {b,n:split.data.length/6,ranges:split.ranges,base:split.base,after:split.after}
 })()
 v=firTrees;const oldGrove=mesh();v=townTrees;const townGrove=mesh()
-// Four distinct physical silhouettes over the original collision shell.
-// This static geometry is in the existing building cutaway mesh: no
-// extra per-frame draw call, obstacle, RNG draw or external asset.
+ 
+ 
+ 
 function townRoofline(x,z,idx){
  const p=(a,b,h)=>[x+a,z+b,h],Q=(a,b,c,d,k,f=1,m=0)=>quad(p(...a),p(...b),p(...c),p(...d),k,f,m),B=(a,b,h,w,l,d,k,m=0)=>box(x+a,z+b,h,w,l,d,k,m)
  const base=3.76
  if(idx===0){
-  // An old diner with a raised Art Deco bonnet and stepped metal edge.
+   
   for(const [w,d,h,k] of [[6.20,5.0,.17,0x4e5e59],[5.80,4.64,.20,0x64736b],[5.28,4.24,.13,0x738075]]){B(0,-.25,base+(6.20-w)*.43,w,d,h,k,MAT.roof)}
   for(const side of [-1,1]){B(side*3.22,-.28,3.84,.13,5.20,.22,0x8c5947,MAT.paintedRust);B(side*3.19,-.28,4.05,.105,5.1,.035,0xd2b08a)}
   for(let j=-2;j<=2;j++)B(j*1.04,-2.82,3.91,.84,.09,.14,0x4c5854,MAT.rust)
-  // Cylindrical kitchen flue with an angled cap, not a placeholder box.
+   
   cylinder(x+1.7,z-1.25,4.18,.19,.66,0x6c7773,10,.15);cylinder(x+1.7,z-1.25,4.80,.27,.09,0x54615c,10,.19)
   for(const side of [-1,1])B(side*2.5,2.28,3.79,.16,.64,.16,0xaa7656,MAT.rust)
  }else if(idx===1){
-  // Clinic's shallow hipped roof: four pitched planes and copper fascia.
+   
   const a=[-3.25,-3.25,base],b=[3.25,-3.25,base],c=[3.25,3.25,base],d=[-3.25,3.25,base],l=[-1.82,0,4.54],r=[1.82,0,4.54]
   Q(a,b,r,l,0x627972,.82,MAT.roof);Q(d,c,r,l,0x82918a,1,MAT.roof)
   tri(p(...a),p(...d),p(...l),0x758780,.90,MAT.roof);tri(p(...b),p(...c),p(...r),0x758780,.72,MAT.roof)
@@ -911,8 +911,8 @@ function townRoofline(x,z,idx){
   for(const s of [-1,1]){B(0,s*3.25,base-.025,6.60,.13,.11,0x7b958a,MAT.paintedRust);B(s*3.25,0,base-.025,.13,6.60,.11,0x698879,MAT.paintedRust)}
   for(const side of [-1,1]){beam(p(-3.16,side*3.18,base+.02),p(-2.88,side*3.18,base+.02),.033,0x92a4a0);beam(p(3.16,side*3.18,base+.02),p(2.88,side*3.18,base+.02),.033,0x92a4a0)}
  }else if(idx===2){
-  // Two industrial sawtooth bays with real sloped corrugated planes and
-  // recessed clerestory glazing, all above the old fixed footprint.
+   
+   
   for(let bay=0;bay<2;bay++){
    const a=-3.24+bay*3.24,b=a+3.24,peak=4.70
    Q([a,-3.21,base],[b,-3.21,peak],[b,3.21,peak],[a,3.21,base],0x777b72,.94,MAT.corrugated)
@@ -923,8 +923,8 @@ function townRoofline(x,z,idx){
    B(b,0,peak-.035,.10,6.52,.10,0x4d5e5c,MAT.paintedRust)
   }
  }else{
-  // Relay service roof: textured raised equipment platform, rounded exhaust
-  // housings, low weathered rails and protected cable trunk along the back.
+   
+   
   B(0,-.35,base,4.5,4.65,.24,0x566462,MAT.wornConcrete)
   B(0,-.35,4.0,4.12,4.20,.075,0x87938e,MAT.grate)
   for(const a of [-1.35,1.35]){cylinder(x+a,z-.7,4.08,.53,.35,0x73837f,10,.43);cylinder(x+a,z-.7,4.43,.58,.10,0x4e5e59,10,.49);for(let j=0;j<5;j++)B(a,-1.05+j*.17,4.54,.65,.045,.02,0x2d3f3b)}
@@ -948,8 +948,8 @@ for(let t=0;t<2;t++){
  for(let j of [-1.7,1.7]){part(j,-3.15,1.16,1.34,.11,1.09,0x343e44);part(j,-3.23,1.26,1.17,.05,.9,0xd39a60);part(j,-3.27,1.26,.06,.05,.9,0x3e4949)}
  for(let j of [-2.85,2.85])part(j,3.39,.18,.1,.1,2.78,0x505350)
 }
-// Residue on the window frames and worn paint below the drip edge.
-// Keep the opening and the silhouette of each business readable.
+ 
+ 
 for(let t=0;t<2;t++){
  const panel=(l,r,low,high,depth,k)=>{
   const at=(a,h)=>t?[x+depth,z+a,h]:[x+a,z+depth,h]
@@ -960,13 +960,13 @@ for(let t=0;t<2;t++){
   panel(a,a+.025+u*.11,2.91-u*.23,2.91,3.052,0x525849)
   panel(a,a+.21,.23,.29+u*.18,3.055,u>.5?0x5c5f50:0x6d705e)
  }
- // An open service call, a triage notice, and handwritten word of a convoy.
+  
  const sign=(idx===1?1:-1)*2.04
  panel(sign-.19,sign+.19,1.34,1.89,3.214,0xd2c8a9)
  panel(sign-.16,sign+.16,1.76,1.86,3.217,idx===1?0x933729:0x3b5149)
  for(let j=0;j<4;j++)panel(sign-.15,sign+.12-(j%2)*.07,1.68-j*.067,1.698-j*.067,3.219,0x615d50)
  if(idx===0||idx===1){
-  // Rough boards, two nail heads per end. Leave the doorway clear.
+   
   const u=idx===0?1.88:-1.88
   for(const slope of [-.18,.11]){
    const h=slope>0?1.99:1.34
@@ -1053,7 +1053,7 @@ const wildSlot='absent-blackwater-free-01'
 const sandboxSlot='absent-blackwater-sandbox-01'
 function isCountySandbox(d=g){return d?.free?.worldMode==='county-v1'}
 function checkpointKey(d){return d?.free?(isCountySandbox(d)?sandboxSlot:wildSlot):slot}
-// New touch survival saves can start overhead without changing older campaigns.
+ 
 const touchDevice=typeof navigator!=='undefined'&&navigator.maxTouchPoints>0
 let manualView=null,isoScale=1,offlineStatus='',indoorFocusOn=true,indoorFocusScale=1
 try{
@@ -1135,9 +1135,9 @@ function touchView(){
 }
 
 function read(key=slot){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
-// LocalStorage remains authoritative and compatible with every older save.
-// IndexedDB mirrors successful checkpoints asynchronously, never replacing
-// an intact save or circumventing a recorded final death.
+ 
+ 
+ 
 let backupQueue=Promise.resolve(),backupFailure=false
 function backupEnabled(){try{return !!globalThis.indexedDB}catch{return false}}
 function validBackup(text,key){
@@ -1213,7 +1213,7 @@ async function exportRecovery(kind,payload,label=kind){
 let toastTween=null,toastVisual={opacity:1}
 function notice(s){msg=s;until=clock+3.6;toastVisual={opacity:1};toastTween=ABSENTLib.toastFade(toastVisual,(clock+3)*1000)}
 let textureNoise
-// Listener stays at the survivor. Orbit and zoom change the screen, not range.
+ 
 const audible=new Set()
 function soundField(p){
  const x=p[0]-g.p[0],z=p[1]-g.p[1],a=third?yaw:Math.PI/4
@@ -1358,7 +1358,7 @@ pad.onpointermove=drag
 pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=release
 pad.oncontextmenu=e=>e.preventDefault()
 window.addEventListener('resize',()=>{release();dropCameraTouches()})
-// A phone may freeze the app immediately after the hidden event.
+ 
 function interruptPlay(){
  if(pinch)saveIsoScale()
  release();dropCameraTouches();keys={};silence()
@@ -1397,8 +1397,8 @@ function playCast(lines){
    a.onended=()=>{remaining.shift();next()}
    a.onerror=fallback;a.src=url;a.play().catch(fallback)
   }
-  // Howler handles HTML5 voice playback in real browsers. Leave the
-  // existing native path as a fallback and for the lightweight VM tests.
+   
+   
   if(typeof navigator!=='undefined'&&navigator.userAgent&&typeof Audio.prototype?.canPlayType==='function'){
    let settled=false,clip
    function dispose(){if(voiceHowl===clip)voiceHowl=null;try{clip?.unload()}catch{}}
@@ -1631,7 +1631,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.96 · WEATHERED WALLS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.97 · FROM PACK TO PAN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1835,7 +1835,7 @@ function urgentHUDAction(){
  return fieldPack()
 }
 function hud(){
- // Keep touch targets mounted while the clock, objective or stamina changes.
+  
  if(!lastHUD)ui.innerHTML=`
   <div class="hud${g.free&&compactHudActive()?' compact-hud':''}"><small id="watch"></small><br><span id="task" role="status"></span><div id="condition"></div><div class="breath" role="meter" aria-label="Stamina" aria-valuemin="0" aria-valuemax="100"><i id="stamina"></i><b id="staminaLimit" hidden aria-hidden="true"></b></div>${isCountySandbox()&&compactHudActive()?'<div class="need-readout"><div><span>Hunger <b id="hudHungerText"></b></span><div class="need-meter" role="meter" aria-label="Hunger" aria-valuemin="0" aria-valuemax="100"><i id="hudHunger"></i></div></div><div><span>Thirst <b id="hudThirstText"></b></span><div class="need-meter" role="meter" aria-label="Thirst" aria-valuemin="0" aria-valuemax="100"><i id="hudThirst"></i></div></div></div>':''}${isCountySandbox()?'<button type="button" id="urgentCondition" class="urgent-condition" data-i="11" hidden aria-live="polite"></button>':''}</div>
   <div class="pause"><button data-i="0">Pack</button><br><button data-i="4">Map</button>${g.free?'<button data-i="9" id="swapView">View</button>':''}${flashlightPackId()?'<button data-i="10" id="quickLamp">Lamp</button>':''}</div>
@@ -1871,8 +1871,8 @@ function hud(){
  const urgent=$('urgentCondition'),alertStatus=hudUrgentStatus()
  if(urgent){urgent.hidden=!alertStatus;if(alertStatus&&urgent.textContent!==alertStatus.name)urgent.textContent=alertStatus.name}
  if(isCountySandbox()&&compact){
-  // Needs are displayed as deprivation percentages, exactly like the pack.
-  // Only write labels/ARIA when their rounded value changes.
+   
+   
   for(const [id,value] of [['hudHunger',g.hunger],['hudThirst',g.thirst]]){
    const bar=$(id),label=$(id+'Text'),v=Math.round(Math.max(0,Math.min(100,value||0)))
    if(label.textContent!==v+'%'){label.textContent=v+'%';bar.style.transform='scaleX('+(v/100)+')';bar.style.background=v>=85?'#ed7353':id==='hudHunger'?'#cfad70':'#73b8ca'
@@ -1902,8 +1902,8 @@ function clockLabel(minutes){let n=Math.floor(minutes);return String(Math.floor(
 function play(){closeMobileTools();closeMapUI();closeNotebookUI();followDistance=0;prepare();if(g.free?.overhead&&!manualView)third=false
  walking=false;g.speed=0;dropCameraTouches();silence();release();pad.hidden=false;mode='play';ui.className='';lastHUD='';path=[];keys={};actions=[pack,sneak,sprint,interact,map,fight,dodge,shove,toss,touchView,quickLampToggle,urgentHUDAction];save();if(blocked)notice('Local saves unavailable in this browser');hud()}
 function sneak(){if(bodyDrag)return notice('Release the body first');g.run=false;g.quiet=!g.quiet}
-// Resolve against the same obstructions as movement. A throw cannot pass
-// through a wall, and a blocked throw spends no cooldown.
+ 
+ 
 function throwPoint(){
  const a=aimInput()??(third?yaw:facing)
  const x=-Math.sin(a),z=-Math.cos(a)
@@ -1989,8 +1989,8 @@ function hurt(attacker){
 if(!g.hard){g.hp=3;g.p=[-8,-6];spawn();g.e=[4,0];save();return talk('Story mode','Try again','Resume at the diner with your choices intact.',[['Retry',play]])}
 if(!g.legacy){if(isCountySandbox()){rememberPatrol();delete g.free.skills;delete g.free.searchedPractice;g.free.career='none';delete g.free.bleedOpen;delete g.free.bleedWrapUntil;delete g.free.bloodLoss;delete g.free.coldStrain;if(g.free.kit){delete g.free.kit.risk;delete g.free.kit.ease}}if(g.free){delete g.free.cellarSession;g.free.injuries=[];g.free.fatigue=0;delete g.free.wetness;delete g.free.needStrain;delete g.free.nutrition;g.hunger=0;g.thirst=0}let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.complexion=0;g.headwear=0;g.hp=3;g.p=[8,-6];if(isCountySandbox())persistentSpawn();else spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
 g.dead=true;save();talk('Survival · Final loss','The line goes quiet',g.free?'You survived into day '+dayNumber()+'. The diner falls silent.':'There is nobody left to carry the message.',[['Return to title',menu]])}
-// Dense immutable streamed cells use a spatial index. Small cells retain
-// the cheaper original linear check. Strict-edge semantics do not change.
+ 
+ 
 function tileBlocked(tile,x,z){
  if(tile.blocks.length<20)return tile.blocks.some(([a,b,r,s])=>Math.abs(a-x)<r&&Math.abs(b-z)<s)
  if(!tile.blockIndex)tile.blockIndex=ABSENTLib.makeBlockIndex(tile.blocks)
@@ -2008,8 +2008,8 @@ if((x>20.98&&x<24.04&&z> -11.96&&z< -2.9)||(x>15.73&&x<20.3&&z>5.26&&z<6.99)||(M
 const sedan=vehiclePosition();if(Math.abs(x-sedan[0])<1.17&&Math.abs(z-sedan[1])<2.2||Math.abs(x-1.65)<1.17&&Math.abs(z-12)<2.2)return false
 for(let [a,b] of sites){let dx=Math.abs(x-a),dz=z-b;if(dx<3.35&&dz>-3.35&&dz<3.35&&(dx>2.42||dx>1.26&&dz>-.36&&dz<2.46||dz<-1.35||dz>2.46&&dx>.94))return false}return true}
 function step(p,x,z){if(clear(p[0]+x,p[1]))p[0]+=x;if(clear(p[0],p[1]+z))p[1]+=z}
-// Resolve steps, rushes and knockback against the same standing bodies.
-// Only the inward component is blocked. Overlapping old saves can move apart.
+ 
+ 
 function movePlayer(dx,dz){moveBody(null,dx,dz)}
 function moveBody(actor,dx,dz){
  const p=actor?actor.p:g.p,steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.09))
@@ -2027,7 +2027,7 @@ function moveBody(actor,dx,dz){
    if(inward<0){x-=a*inward/d;z-=b*inward/d}
   }
   step(p,x,z)
-  // A wall slide or a second contact must not undo the first constraint.
+   
   for(let k=actor?-1:0;k<g.foes.length;k++){
    const other=g.foes[k]
    if(other&&(other===actor||!other.hp))continue
@@ -2039,7 +2039,7 @@ function moveBody(actor,dx,dz){
   }
  }
 }
-// Test the corridor between the combatants, including bodies in front.
+ 
 function reachClear(f){
  const x=f.p[0]-g.p[0],z=f.p[1]-g.p[1],length2=x*x+z*z
  for(const h of g.foes){
@@ -2049,8 +2049,8 @@ function reachClear(f){
  }
  return sight(g.p,f.p)
 }
-// Keep the same half-metre grid. Reuse a predecessor array and a queue
-// instead of building string keys and nested arrays for every step.
+ 
+ 
 let townGrid
 function townRoute(x,z){
  const size=209,N=size*size
@@ -2101,8 +2101,8 @@ function update(dt){
   g.ready=false
  }
  advanceDog(dt);g.t+=dt;g.grace-=dt;g.noise-=dt;if(third)yaw+=dt*2.25*((keys.r?1:0)-(keys.q?1:0));let p=g.p,{dx,dz,speed}=readDirection()
-// Keep a loaded attack in view while stepping off its line. The camera and
-// stick remain independent. Explicit attack directions always take priority.
+ 
+ 
 const turnFree=g.swing<.12&&!g.brace&&(!g.stone||g.t>g.stone.start)
 let guard=null
 if(turnFree&&!running()&&!g.quiet){
@@ -2141,11 +2141,11 @@ let len=Math.hypot(dx,dz),old=p.slice()
  g.low=(g.low||0)+((g.quiet?1:0)-(g.low||0))*Math.min(1,dt*13)
 live(dt);if(mode!=="play")return
  if(scouting){checkSearch();if(mode!=="play")return}
- // Integrate turns with the same short substeps as collisions, even on slow frames.
+  
  const rate=g.swing||g.brace?39:guard||g.evade?21:16
  gaitAngle+=angleGap(facing,gaitAngle)*(1-Math.exp(-dt*rate))
  if(clock>autosave){save();autosave=clock+3}hud()}
-// Half-resolution planar reflection. Bind a separate blank texture during the mirror pass.
+ 
 const glass=gl.createTexture(),blank=gl.createTexture(),target=gl.createFramebuffer(),zbuf=gl.createRenderbuffer()
 function texture(t,w,h){
  gl.bindTexture(gl.TEXTURE_2D,t)
@@ -2154,9 +2154,9 @@ function texture(t,w,h){
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
 }
-// Optional mobile FXAA: off by default, full graphics only, bounded
-// framebuffer allocation (RGBA + depth, maximum 1.2 million pixels).
-// Native antialiasing and the old reflection path stay available.
+ 
+ 
+ 
 let fxaaRequested=false,fxaaPass=null,fxaaUnavailable=false,fxaaActive=false,fxaaFrames=0
 try{fxaaRequested=localStorage.getItem('absent-fxaa')==='on'}catch{}
 const fxaaPixelLimit=1200000
@@ -2200,7 +2200,7 @@ function makeFXAAProgram(){
  finally{if(vs)gl.deleteShader(vs);if(fs)gl.deleteShader(fs)}
 }
 function ensureFXAA(){
- // Never allocate while reduced, unrequested or beyond explicit mobile limit.
+  
  if(!fxaaRequested||quality!==1||!W.width||!W.height||W.width*W.height>fxaaPixelLimit){
   if(fxaaPass?.target)releaseFXAATarget()
   return null
@@ -2214,7 +2214,7 @@ function ensureFXAA(){
    releaseFXAATarget();f.w=W.width;f.h=W.height
    f.target=gl.createFramebuffer();f.depth=gl.createRenderbuffer();f.color=gl.createTexture()
    if(!f.target||!f.depth||!f.color)throw Error('FXAA target unavailable')
-   // Existing texture allocator: clamp-to-edge and linear, no mipmaps.
+    
    gl.activeTexture(gl.TEXTURE0);texture(f.color,f.w,f.h)
    gl.bindFramebuffer(gl.FRAMEBUFFER,f.target)
    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,f.color,0)
@@ -2232,8 +2232,8 @@ function ensureFXAA(){
  }
 }
 function finishFXAA(f){
- // Original 3D scene has already rendered to the complete offscreen target;
- // the transparent 2D effects canvas and UI stay crisp, untouched by FXAA.
+  
+  
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W.width,W.height)
  gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.useProgram(f.program)
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,f.color)
@@ -2306,7 +2306,7 @@ function project(x,z,h=0){
 }
 onkeydown=e=>{let k=e.key.toLowerCase();if(mode!='play'){if(k=='escape'&&mode=='pack')play();return}if(k===' ')e.preventDefault();if(e.repeat)return;keys[k]=1;if(k==='f')fight();if(k==='g')shove();if(k==='t')toss();if(k==='l')quickLampToggle();if(k==='x')dodge();if(k==='+'||k==='=')zoom(.6);if(k==='-')zoom(-.6);if(k==='z')swapSide();if(k==='v')toggleView();if(k=='e')interact();if(k=='c')sneak();if(k==' ')call();if(k=='escape')pack();if(k=='m')map()}
 onkeyup=e=>delete keys[e.key.toLowerCase()];onblur=interruptPlay
-// Tapered sections around an animated skeleton. Local forward is negative z.
+ 
 function limb(a,b,r,s,k,n=8){
  let dx=b[0]-a[0],dz=b[1]-a[1],dy=b[2]-a[2],len=Math.hypot(dx,dz,dy)||1
  dx/=len;dz/=len;dy/=len
@@ -2332,8 +2332,8 @@ function turnMesh(start,x,z,angle,level=0){
  let sin=Math.sin(angle),cos=Math.cos(angle)
  for(let i=start;i<v.length;i+=6){let a=v[i],b=v[i+1];v[i]=x+a*cos+b*sin;v[i+1]=z-a*sin+b*cos;v[i+2]+=level}
 }
-// Body space is [right, back, up]. A pose contains affine frames for the skeleton.
-// Bind a garment once. Adjacent bones share weighted vertices at each flex joint.
+ 
+ 
 const bodies=new Map(),heroBodyKeys=new Set(), XYZ=[[1,0,0],[0,1,0],[0,0,1]]
 const add3=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k]
 const sub3=(a,b)=>add3(a,b,-1)
@@ -2353,7 +2353,7 @@ function section(A,B){
  const z=norm3(sub3(A,B)),x=norm3(cross3([0,1,0],Math.abs(z[1])>.996?[0,z[1],.11]:z))
  return [A,x,cross3(z,x),z]
 }
-// Resolve a two-bone chain toward an end effector with a preferred bend plane.
+ 
 function solveChain(a,b,pole,len){
  let axis=norm3(sub3(b,a)),d=Math.min(len*1.999,Math.hypot(...sub3(b,a)))
  let side=norm3(add3(pole,axis,-dot3(axis,pole)))
@@ -2377,8 +2377,8 @@ function visualTint(c,tier,wet=false){
  const factor=wet?(tier===2?.61:.81):(tier===2?.74:.88)
  return ((Math.round((c>>16&255)*factor)<<16)|(Math.round((c>>8&255)*factor)<<8)|Math.round((c&255)*factor))>>>0
 }
-// Cosmetic status only. The wound simulation does not track left/right;
- // one representative wrap per affected body region follows the actual rig.
+ 
+  
 function heroWrapMask(){
  if(!isCountySandbox()||!Array.isArray(g.free.injuries))return 0
  const b=g.free,flags={arm:1,leg:2,ribs:4};let live=0,spent=0
@@ -2396,11 +2396,11 @@ function heroAppearance(){return {complexion:heroComplexions[g?.complexion]===un
 function costume(k,hero,sick,variant,far){
  const points=[],indices=[],sides=far?6:10,wear=hero?heroVisualWear():{wet:0,back:0,feet:0},wrap=hero?heroWrapMask():0
  if(hero)k=visualTint(k,wear.wet,true)
- // Distinct former occupations without changing rigs, collision or behaviour.
+  
  if(sick)k=[0x795044,0x646d51,0x5e7e7d,0x675e50][variant]??k
  const appearance=hero?heroAppearance():null,skin=sick?0xa0a18c:hero?heroComplexions[appearance.complexion]:variant===1?0x9b6348:0xd4a180, dark=0x29292a
  const pants=sick?[0x4a3f3a,0x394344,0x485e62,0x413d38][variant]:hero?0x3a4545:0x383a42
- // Each ring is [height,width,depth,back offset,bone,amount from next bone,next bone height,colour].
+  
  function loft(id,x,rows,color,n=sides){
   let prev=-1
   for(let [z,w,h,y=0,b=id,blend=0,dz=0,c=color] of rows){
@@ -2422,10 +2422,10 @@ function costume(k,hero,sick,variant,far){
   }
   for(let i of [0,1,3,0,3,2,4,6,7,4,7,5,0,4,5,0,5,1,2,3,7,2,7,6,0,2,6,0,6,4,1,5,7,1,7,3])indices.push(base+i)
  }
- // Pelvis, chest, collar and neck
+  
  loft(0,0,[[-.105,.01,.01],[-.085,.18,.12],[.02,.21,.155],[.115,.184,.133]],pants)
- // Selected CC0 modular clothing occupies the existing two-bone torso.
- // Near hero keeps their original palette; local male survivors wear a worn work vest.
+  
+  
  const garment=!far&&(hero?'hoodie':(!sick&&k===0x8a7557||sick&&variant===1)?'worker':null)
  if(garment){
   const data=ABSENTClothes[garment],base=points.length
@@ -2439,8 +2439,8 @@ function costume(k,hero,sick,variant,far){
 
  loft(1,0,[[.235,.128,.12],[.261,.127,.124],[.31,.094,.094],[.32,.069,.069]],hero?0x4f3924:k)
  loft(2,0,[[-.065,.071,.07],[.065,.075,.075]],skin)
- // The official MakeHuman core asset is decimated into the original skull
- // coordinate frame. Keep the far mesh, original skeleton, clothes and props.
+  
+  
  if(!far){
   const start=points.length
   const hair=sick?0x362d28:0x3e2c20
@@ -2453,7 +2453,7 @@ function costume(k,hero,sick,variant,far){
   for(const i of ABSENTHuman.i)indices.push(start+i)
   patch(1,0,-.172,.098,.018,.013,.266,dark)
  }else{
- // Jaw, cheeks, temples, crown
+  
  loft(2,0,[[.013,.046,.07,-.048],[.047,.086,.098,-.034],[.122,.114,.123,-.014],[.197,.111,.128],[.255,.098,.095],[.294,.029,.024]],skin)
  loft(2,0,[[.162,.113,.111,.026],[.22,.12,.134,.006],[.269,.104,.113,.01],[.301,.061,.078],[.31,0,0]],sick?0x362d28:0x3e2c20)
  if(!far){
@@ -2483,8 +2483,8 @@ function costume(k,hero,sick,variant,far){
   }
  }
  if(sick){
-  // Keep visual workwear variation at both distance levels, with the
-  // near level retaining real apparel details and the existing head asset.
+   
+   
   if(variant===0){
    patch(1,0,-.164,.123,.028,.022,.30,0x49352d)
    patch(1,-.117,-.166,.143,.105,.035,.085,0x6a4638)
@@ -2493,12 +2493,12 @@ function costume(k,hero,sick,variant,far){
    if(far){for(const side of [-1,1])patch(1,side*.13,-.155,.158,.055,.036,.233,0x8d9071);patch(1,0,-.158,.02,.36,.025,.045,0x99947e)}
    else{patch(1,0,-.185,.015,.32,.013,.033,0x85866e);patch(1,.113,-.175,.122,.066,.013,.045,0x4d5650)}
   }else if(variant===2){
-   // Scrub blouse silhouette, subtle neckline, practical chest pocket.
+    
    loft(1,0,[[.018,.212,.153],[.06,.205,.149],[.096,.198,.14]],0x56706e)
    patch(1,-.106,-.165,.129,.099,.026,.096,0x77918d)
    if(!far){patch(1,-.106,-.180,.164,.10,.012,.016,0x9bad9f);patch(1,.113,-.168,.178,.039,.014,.061,0x6e7973)}
   }else if(variant===3){
-   // Rain coat's layered high collar and dropped hood retain the face.
+    
    loft(1,0,[[.208,.205,.152],[.253,.153,.131],[.309,.112,.115]],0x494b42)
    loft(2,0,[[.057,.095,.08,.09],[.096,.134,.105,.081],[.17,.137,.108,.069],[.21,.095,.075,.076]],0x53584b)
    patch(1,0,-.176,.112,.022,.022,.25,0x43463c)
@@ -2509,7 +2509,7 @@ function costume(k,hero,sick,variant,far){
   if(wrapColour(wrap,4)){const c=wrapColour(wrap,4);loft(1,0,[[.073,.229,.187],[.095,.240,.185],[.136,.247,.183],[.158,.25,.178]],c);patch(1,-.12,-.19,.113,.083,.019,.055,visualTint(c,1))}
   if(worn('Feet'))for(const leg of [3,6])patch(leg+1,0,0,-.31,.165,.185,.21,visualTint(worn('Feet').type==='rubberBoots'?0x263b35:0x5a3a27,wear.feet))
   if(!g?.free||worn('Back')){
-  // Canvas pack, roll, webbing, straps, carabiners, seams and stitched county cross.
+   
   loft(1,0,[[-.111,0,0,.21],[-.09,.17,.095,.215],[.165,.193,.112,.216],[.272,.156,.095,.217],[.29,0,0,.206]],visualTint(0x465047,wear.back))
   patch(1,0,.317,.058,.264,.073,.171,visualTint(0x64674b,wear.back))
   patch(1,0,.359,.118,.276,.028,.05,0x777454)
@@ -2538,8 +2538,8 @@ function clipPose(frames,phase){
  const f=((phase%1+1)%1)*frames.length,i=Math.floor(f),v=f-i
  return frames[i].map((x,j)=>x+(frames[(i+1)%frames.length][j]-x)*v)
 }
-// An original Animated Zombie Pack action, independent of the UAL walk cycle.
-// Apply only in calm stationary patrol pauses and never drive gameplay state.
+ 
+ 
 function zombieIdleSample(foe,time,blend,run,wind,charge,load,recoil,stumble){
  if(!foe?.hp||foe.moving||foe.alert||foe.checking||foe.visiblePlayer||foe.react||foe.wait||
     wind||charge||load||recoil||stumble||blend>=.20||run>=.15)return null
@@ -2548,8 +2548,8 @@ function zombieIdleSample(foe,time,blend,run,wind,charge,load,recoil,stumble){
 }
 function poseRig(hero,foe,m,x,angle,localStride,animation){
  const time=g.t,run=hero?g.jog||0:foe?.paceBlend||0,wind=foe?.wind||0,charge=foe?.charge||0
- // Keep the loaded pose across the wind-up boundary, then ease the arms
- // and shoulders back from wherever contact interrupted the rush.
+  
+  
  const loading=wind?ease(([.44,.34,.57,.48][foe.id]-wind)/.19):0
  const drive=charge?ease((.19-charge)/.09):(foe?.follow||0)
  const load=charge?1-drive:loading+(foe?.uncoil||0)
@@ -2579,7 +2579,7 @@ function poseRig(hero,foe,m,x,angle,localStride,animation){
  let side=foe?.hp?.11*Math.sin(t*.5+foe.id):pend*.036+lateral*roll*.24-strafe*blend*.082
  if(idle)side+=idle[1]
  if(hero){
-  // Load the outside leg, then let the shoulders settle over it on landing.
+   
   const landing=ease(1-Math.abs((g.evade||0)-.065)/.065)
   side-=lateral*landing*.21
   lean+=forward*roll*.15
@@ -2609,8 +2609,8 @@ function poseRig(hero,foe,m,x,angle,localStride,animation){
    const lead=(foe.lead||1)*j
    footZ-=lead*(.17*load+.105*drive)
    lift*=foe.id===2&&j<0?.48:.88
-   // Retarget the CC0 zombie gait as a visual layer; combat timings,
-   // movement, collision and pursuit remain the original simulation.
+    
+    
    if(!wind&&!charge&&!load&&!stumble&&!foe.recoil&&run<.55){
     const [z,y]=clipPose(ABSENTArt.feet[j<0?0:1],t/(2*Math.PI))
     const blendClip=.52*blend*(1-run)
@@ -2620,14 +2620,14 @@ function poseRig(hero,foe,m,x,angle,localStride,animation){
   }
   const lead=j===hand?-1:1,plant=hero?Math.min(.215,(g.plant||0)*.4)*hit:0
   const arc=hero&&g.evade?Math.sin((1-g.evade/.27)*Math.PI*2):0
-  // Reach into a punch with the opposite foot. Load one leg at a time during a dodge.
+   
   const leadSide=hero?g.dashLead||1:1
   const phase=j*leadSide
   const transfer=roll*phase*.23
   const raised=Math.max(0,phase*arc)*.15
-  // Project planted steps onto the actual slide, including wall deflections.
+   
   let rail=Math.abs(strafe)*blend
-  // Stagger the rear foot so the ankles clear each other in a side shuffle.
+   
   const shuffle=footZ*strafe
   let foot=[j*(.115+.079*rail)+transfer*lateral+shuffle*(j*shuffle<0?.42:.85),
     footZ*travel+lead*plant-transfer*forward+j*.125*rail,.112+lift+raised]
@@ -2670,7 +2670,7 @@ function poseRig(hero,foe,m,x,angle,localStride,animation){
  }
  return bones
 }
-// Conservative bounds cover both the upright and reflected character.
+ 
 function visible(x,z,r){
  const dx=x-cx,dz=z-cz,horiz=Math.abs(dx*co-dz*si)
  if(!offset)return horiz<=cw*.5/scale+r
@@ -2693,7 +2693,7 @@ function countyLight(palette,minutes,shower,night){
  if(shower){mist=lightBlend(mist,ABSENTLightSamples.storm,.32*shower);sky=lightBlend(sky,ABSENTLightSamples.storm,.30*shower)}
  return {mist,sky}
 }
-// Third expansion: compact low-polygon scene details, loaded by location.
+ 
 const thirdRequests={},thirdRetry={},thirdBounds=new Map(),thirdFitCache=new Map()
 const thirdLibrary=group=>group==='interior'?(typeof ABSENTThirdInterior==='object'?ABSENTThirdInterior:null):group==='works'?(typeof ABSENTThirdWorks==='object'?ABSENTThirdWorks:null):(typeof ABSENTThirdTown==='object'?ABSENTThirdTown:null)
 function ensureThird(group){
@@ -2718,19 +2718,19 @@ function thirdProp(group,name,x,z,y,size,angle=0){
  for(const [i,j,k,col] of m.f)tri(pts[i],pts[j],pts[k],col,.9)
  return true
 }
-// Non-blocking ambient details only over existing furniture, ledges and solid strips.
+ 
 const thirdScene=[
- // clinic: within existing furniture footprint, wall, and counter surface
+  
  ['interior','wheelchair_01',10.39,-5.52,.24,.58,.60,.91,Math.PI/2],
  ['interior','bleach_bottle',7.76,-10.12,1.245,.16,.15,.29,0],
  ['interior','multi_cleaner_bottle',8.12,-10.12,1.245,.15,.15,.25,.25],
- // diner: props over original corner counter and booth
+  
  ['interior','binder_notebook',-9.24,-9.84,1.245,.24,.31,.045,.15],
  ['interior','dining_chair_02',-8.90,-8.98,.24,.42,.42,.92,Math.PI/2],
  ['works','desk_lamp_arm_01',-8.54,-9.93,1.245,.21,.2,.4,.3],
  ['works','barrel_stove',-5.94,-9.12,.18,.38,.38,.7,0],
  ['works','compost_bags',-5.14,-4.37,.16,.44,.34,.23,.4],
- // garage work surfaces and existing tool chest footprint
+  
  ['works','metal_tool_chest',-6.01,9.02,.24,.86,1.44,1.1,Math.PI/2],
  ['works','adjustable_wrench',-8.4,6.04,1.245,.27,.09,.035,.55],
  ['works','tool_cart',-10.14,8.31,.24,.8,.78,.72,0],
@@ -2739,7 +2739,7 @@ const thirdScene=[
  ['works','cement_bag',-9.16,5.91,1.245,.35,.22,.085,.1],
  ['works','industrial_wall_lamp',-5.34,7.2,1.7,.20,.23,.35,-Math.PI/2],
  ['works','hanging_industrial_lamp',-8,8.1,2.17,.3,.3,.4,0],
- // native roads, existing solid masonry/strip
+  
  ['town','street_lamp_01',-10.83,-4.83,.16,.22,.24,2.28,0],
  ['town','street_lamp_02',10.80,5.19,.16,.24,.23,2.28,Math.PI],
  ['town','rollershutter_window_01',10.95,-8.68,1.05,.91,.10,1.03,Math.PI/2],
@@ -2747,7 +2747,7 @@ const thirdScene=[
  ['town','signal_flashlight',7.56,5.96,1.245,.08,.08,.21,.2],
  ['town','portable_cassette_player',-8.0,-6.88,1.05,.29,.19,.15,.2],
 ]
-// Fourth expansion: actual local settlement objects; lazy, location-capped.
+ 
 const fourthRequests={},fourthRetry={},fourthBounds=new Map(),fourthFitCache=new Map()
 const fourthLibrary=group=>group==='supplies'?(typeof ABSENTFourthSupplies==='object'?ABSENTFourthSupplies:null):group==='workshop'?(typeof ABSENTFourthWorkshop==='object'?ABSENTFourthWorkshop:null):(typeof ABSENTFourthTown==='object'?ABSENTFourthTown:null)
 function ensureFourth(group){
@@ -2767,7 +2767,7 @@ function fourthFitted(group,name,x,z,y,w,d,h,angle=0){
  return true
 }
 const fourthScene=[
- // The original garage counter, shelves and existing tool/work area.
+  
  ['workshop','measuring_tape_01',-9.48,5.97,1.245,.19,.15,.08,.2],
  ['workshop','flathead_screwdriver',-9.13,5.96,1.245,.23,.05,.045,.1],
  ['workshop','combination_wrench',-8.66,5.96,1.245,.22,.08,.035,-.35],
@@ -2836,13 +2836,13 @@ function thirdSceneDetails(){
  if(!g?.free||g.free.cellarSession)return
  for(const [group,name,x,z,y,w,d,h,angle] of thirdScene){
   if(dist(g.p,[x,z])>17||!visible(x,z,2))continue
-  // Compost is scenery only when the existing garden is built.
+   
   if(name==='compost_bags'&&!g.free.bed)continue
   if(name==='barrel_stove'&&!g.free.cookPower)continue
   thirdFitted(group,name,x,z,y,w,d,h,angle)
  }
  if(g.free.porch!=null&&dist(g.p,[-9.28,-4.8])<15)thirdFitted('works','portable_searchlight',-9.28,-4.8,1.85,.35,.26,.34,.25)
- // Small deterministic ambient rat motion in a fixed exterior waste strip.
+  
  if(dist(g.p,[-4.71,-7.65])<14&&visible(-4.71,-7.65,2)){
   const retreat=dist(g.p,[-4.71,-7.65])<2.2,phase=clock*(retreat?2.5:.8),x=-4.71+.09*Math.sin(phase),z=-7.65+.32*Math.cos(phase)
   thirdProp('town','street_rat',x,z,.14,.29,Math.atan2(Math.cos(phase),-Math.sin(phase)))
@@ -2981,8 +2981,8 @@ function wildlifeModel(name,x,z,y,size,angle,t,still=false){
  const data=ABSENTWildlife[name].model,p=ABSENTLib.modelVertices(still?data.v:wildlifePose(name,t),x,z,y,size,angle)
  for(const [i,j,k,c] of data.f)tri(p[i],p[j],p[k],c)
 }
-// Deer simulation is transient and keyed to the current world/day. The
-// existing deerFled/deerSeen fields remain the sole persistent wildlife ledger.
+ 
+ 
 let deerLocal=null
 function deerPatrolPoint(o=here()){
  const u=g.t*.22
@@ -3014,11 +3014,11 @@ function wildlifeStep(dt=1/60){
  const o=here(),day=dayNumber(),target=deerPatrolPoint(o)
  let local=liveDeerLocal(o)
  if(g.free.deerFled===day&&!(local?.flightUntil>g.t)){deerLocal=null;return}
- // A legacy patrol point can initially fall inside a tree. Prefer a nearby
- // clear spawn, and recover only before the animal has entered flight.
+  
+  
  if(local&&!(local.flightUntil>g.t)&&!clear(...local.state.p)&&clear(...target))local=null
- // Keep the legacy patrol point when far from the player; initialize the
- // steering and behaviour tree only for an encountered deer.
+  
+  
  if(!local){
   if(dist(g.p,target)>20){deerLocal=null;return}
   const origin=[target,...[[.55,0],[-.55,0],[0,.55],[0,-.55]].map(([x,z])=>[target[0]+x,target[1]+z])].find(p=>clear(...p))||target
@@ -3031,8 +3031,8 @@ function wildlifeStep(dt=1/60){
  local.minutes=g.free.minutes
  if(local.state.mode==='flee'&&g.free.deerFled!==day){
   local.flightUntil=g.t+1.2
-  // Immediate, exactly-once original ledger/log/save; the subsequent
-  // short visible escape is visual only, never an extra encounter.
+   
+   
   g.free.deerFled=day
   fieldLog('The deer heard you and fled from the orchard.');save()
  }
@@ -3096,8 +3096,8 @@ function text(s,x,y,size,col='#fff2d5'){c.fillStyle=col;c.font='bold '+size+'px 
 let dynamic=gl.createBuffer(),last=performance.now()
 let staging=new Float32Array(196608)
 let gaitAngle=0,followDistance=0
-// Limit the fade to the part of the player blocking a close attacker.
-// Recompute from projection so shoulder changes and zoom require no camera motion.
+ 
+ 
 function threatOverlap(){
  if(!third||!offset||mode!=='play')return null
  const [hx,hy,hs]=project(...g.p,1.43)
@@ -3116,8 +3116,8 @@ function threatOverlap(){
  }
  return best
 }
-// Only fade the part covering a nearby, visible interaction. An attacker
-// takes priority. Do not pan the camera or rotate movement or strike input.
+ 
+ 
 function interactionOverlap(){
  if(!g.free||!third||!offset||mode!=='play')return null
  const box=atBox()
@@ -3134,8 +3134,8 @@ function interactionOverlap(){
  return amount>.015?{x,y,r,amount,box}:null
 }
 function viewOverlap(){return threatOverlap()||interactionOverlap()}
-// Continuous time keeps weather stable through reloads. The evening shower
-// coincides with the rain filter's existing 18:00 collection.
+ 
+ 
 let climateDay=-1,climateState=null
 function climateProfile(minutes){
  const day=Math.max(0,Math.floor(minutes/1440))
@@ -3153,8 +3153,8 @@ function rainfall(minutes){
  const overcast=.5+.5*Math.sin(minutes*.017+1.6*Math.sin(minutes*.006))
  return .065+.49*overcast*overcast+.42*evening
 }
-// A short deterministic memory of actual game rain, with gradual drying.
-// It is derived from the clock, so travel/reload cannot reset the road.
+ 
+ 
 function groundMoistureAt(minutes){
  if(!Number.isFinite(minutes))return 0
  const t=Math.max(0,minutes),sample=rain=>clamp01((rain-.15)/.68)
@@ -3178,8 +3178,8 @@ function movementHearingRange(f,minutes=g.free?.minutes){
  if(!isCountySandbox()||!Number.isFinite(minutes)||!f?.p)return base
  if(countyDebrisAt(g.p))base*=g.quiet?1.50:running()?1.30:1.45
  const mask=rainMaskAt(minutes);if(!mask||rainCoveredPoint(g.p)||rainCoveredPoint(f.p))return base
- // Only actual heavy rain masks movement outdoors; do not mask immediate
- // contact, discrete calls, impacts, searching, generators or line of sight.
+  
+  
  return Math.max(1.25,base*(1-.32*mask))
 }
 function wetSurfaceStep(p,minutes){
@@ -3208,8 +3208,8 @@ function frame(now){const rawFrame=now-last;sampleGameplayFrame(rawFrame,now);le
  let slices=Math.ceil(dt/.025)
  for(let n=0;n<slices&&mode==='play';n++)update(dt/slices)
 updateFieldAudio()
-// Keep input timing and audio current even when a menu covers the scene.
-// A new panel, resize or resume always gets the very next frame.
+ 
+ 
 if(mode!=='play'&&now<paintAfter){requestAnimationFrame(frame);return}
 paintAfter=mode==='play'?0:now+(!g||mode==='story'?50:160)
 let home=!g,portrait=cw<650;
@@ -3231,7 +3231,7 @@ if(home){
   let x=cx+si*r*ca,z=cz+co*r*ca
   if(sites.some(([a,b])=>Math.max(Math.abs(a-x),Math.abs(b-z))<3.22&&Math.max(Math.abs(a-cx),Math.abs(b-cz))>3.3)){offset=Math.max(2.3,r-.1);break}
  }
- // Retract at once near walls and ease back out after corners.
+  
  if(followDistance>0&&offset>followDistance)offset=followDistance+(offset-followDistance)*(1-Math.exp(-dt*8))
  followDistance=offset
 }
@@ -3259,8 +3259,8 @@ let reflect=reflectOK&&quality===1&&offset>0
 function backdrop(m){
  gl.uniform1f(loc('mirror'),m);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
  if(offset&&!underground){gl.uniform1f(loc('scenery'),3);draw(heavens)}
- // The southern tree line projects over Fir Street in isometric view.
- // Give it the same foreground cutaway as the surrounding county canopy.
+  
+  
  gl.uniform1f(loc('scenery'),g?.free&&cx< -15&&cz>1?2:1)
  if(Math.abs(cx)<90&&Math.abs(cz)<90){drawLand(m);if(home||!isCountySandbox()||!g.free.vehicle?.roadReady)draw(titleSedan);gl.uniform1f(loc('scenery'),2);draw(townGrove);if(!g?.free)draw(oldGrove)}
  gl.uniform1f(loc('scenery'),2)
@@ -3288,8 +3288,8 @@ function characters(mainView=false){
  gl.uniform1f(loc('scenery'),-1)
  if(!mask)draw({b:dynamic,n:count})
  else{
-  // The nearest layer alone should blend. Otherwise the back of the pack
-  // and the jacket underneath it still obscure the threat.
+   
+   
   draw({b:dynamic,first:heroCount,n:count-heroCount})
   gl.colorMask(false,false,false,false)
   gl.drawArrays(gl.TRIANGLES,0,heroCount)
@@ -3358,7 +3358,7 @@ if(rain){
  rainLayer(rain,lean,false);rainLayer(rain,lean,true)
 }
 requestAnimationFrame(frame)}
-// Stream square 64 m cells around the camera. All locations use metres.
+ 
 const districts=[
 [0,0,'Four Corners','June marked the diner on every road atlas.'],
 [-512,256,'Orchard','Someone carved the names of six missing drivers into a crate.'],
@@ -3369,7 +3369,7 @@ const districts=[
 [2048,-1792,'Nine Pines','Dad’s shift card has a second punch, six hours after the funeral.'],
 [-2048,1792,'Red Hollow','A woman on the radio wants to know if June still has the original tape.'],
 [-256,-2048,'Coldwater','A dog’s brass tag hangs from the dispatch mast. It reads PENNY.']]
-// Each named county site has a concrete, finite original interior in sandbox.
+ 
 const countyRooms={
  1:{roofed:true,name:'Orchard packing shed',wall:0x74664b,material:MAT.peelingWood,floor:MAT.wornWood,fixtures:[['Produce crates',{food:2,water:1}],['Tool cupboard',{scrap:1,parts:1}]]},
  2:{roofed:true,name:'Signal Hill service hut',wall:0x53676a,material:MAT.corrugated,floor:MAT.wornConcrete,fixtures:[['Service desk',{parts:2}],['Drinking station',{water:2,food:1}],['Relay wall locker',{parts:1}]],wallLocker:0x546568},
@@ -3392,13 +3392,13 @@ function countyRoomAt(site){
 function countyRoomZone(site,x,z,pad=0){
  const r=countyRoomAt(site);return !!r&&Math.abs(r.x-x)<2.5+pad&&Math.abs(r.z-z)<4.5+pad
 }
-// County doors use a separate sparse save ledger. Previously created rooms
-// and older checkpoints default to open doors, so no upgrade traps a body.
+ 
+ 
 function countyDoorState(r){
  const d=g.free?.countyDoors?.[r.site],wear=Math.max(0,Math.min(3,Math.floor(Number(d?.wear)||0)))
  return {closed:!!d?.closed&&wear<3,wear,broken:wear>=3}
 }
-// Alternate service entrances at three specific county buildings.
+ 
 function countyHatchPoint(r){return [1,5,8].includes(r?.site)?[r.x-2.4,r.z+2.55]:null}
 function countyHatchState(r){
  const state=g.free?.countyHatches?.[r.site],wear=Math.max(0,Math.min(3,Math.floor(Number(state?.wear)||0)))
@@ -3502,7 +3502,7 @@ function countyDoorMenu(r){
  const status=state.broken?'Splintered frame · cannot close':state.closed?'Shut · '+(3-state.wear)+'/3 impacts remaining':'Open · '+(3-state.wear)+'/3 impacts remaining'
  show('house','<small>'+r.name+'</small><h2>Door</h2><p>'+status+(brace?'<br>Reinforcement · '+brace+'/2 additional impacts':'')+'</p><p>'+(inside?'Repair work requires a clear opening, scrap and a quiet area.':'A weak door buys time but is not a permanent defence.')+'</p>',rows)
 }
-// Existing infected awareness drives hits; no knowledge of an unobserved survivor.
+ 
 function countyDoorBreach(f,dt){
  if(!isCountySandbox())return false
  const r=!g.free.cellarSession&&f.hp&&f.alert&&f.seen?countyRoomAt(here(f.p).site):null
@@ -3519,7 +3519,7 @@ function countyDoorBreach(f,dt){
  }
  return true
 }
-// Some rooms retain a complete roof; the others remain visibly ruined.
+ 
 function countyRoomInterior(p=g?.p){
  if(!p||!isCountySandbox()||g.free.cellarSession)return null
  const r=countyRoomAt(here(p).site)
@@ -3657,8 +3657,8 @@ function countyStoveMenu(r){
  const detail=countyStoveNear(r)?countyStoveSecure(r,b)?'At the cooking point':'Secure the openings first':'Approach the right-wall cooking point'
  show('gear','<small>'+r.name+' · Local cookery and warmth</small><h2>Road kitchen</h2><div class="base-summary"><div><small>Heat</small><strong>'+(stove?Math.ceil(countyStoveLeft(r,b))+'m':'—')+'</strong></div><div><small>Fuel</small><strong>'+fuelIds().length+'</strong></div><div><small>Water</small><strong>'+g.water+'</strong></div></div><p>'+detail+'</p><p>Use actual saved fuel and existing recipes. Heat runs down with the game clock, including while away. No free food, fuel or private claim. These are fictional game abstractions, not real stove instructions.</p>',rows,'',{...houseCookLayout,shell:'road-cook-shell',groups:houseCookLayout.groups.map(group=>group.kind==='house-cook-stove'?{...group,match:s=>/^(Fit road stove|Start stove|Stop stove)/.test(s)}:group)})
 }
-// A fitted regional cot supports longer sleep, subject to the same actual
-// local safety, needs, warmth and clock integration as ordinary shelter rest.
+ 
+ 
 function countySleepOptions(b=g.free){
  const rows=[120,240,360].map(minutes=>({minutes,label:'Sleep '+minutes/60+' hours'}))
  const current=b.minutes%1440
@@ -3768,10 +3768,10 @@ function countyRoomMenu(r){
  }
  show('house','<small>'+r.name+'</small><h2>County shelter</h2><p>'+status+'<br>Door: '+(state.broken?'splintered':state.closed?'shut · '+(3-state.wear)+'/3 impacts remaining':'open')+'</p><p>'+(reason?reason:'Quiet room · short rest available')+'</p>'+(r.roofed?'<p>Road cot · '+(b.countyCots?.[r.site]?(countyCotNear(r)?'Fitted · 25% faster fatigue recovery nearby':'Fitted · approach the left-wall cot'):'Not fitted · stand near the left wall to fit')+'</p>':'')+'<p>Rest spends actual time, food and water needs continue, and local threats may return. This is a temporary refuge, not a permanent safehouse.</p>',rows)
 }
-// Record only physical discoveries. Older saves with searched fixtures
-// already know that particular building; a map preview reveals no loot.
-// Original site-specific fragments, read only at a real noticeboard before
- // appearing in the personal notebook. A clue reports a place, never its loot.
+ 
+ 
+ 
+  
 const countyNoticeDefs={
  1:{title:'Packing shift note',lead:6,text:'The last truck left before the storm. If the orchard road washes out, the forester hut at Nine Pines was our agreed fallback. Someone circled Thursday twice on the rota.'},
  2:{title:'Relay maintenance slip',lead:4,text:'Switchboard out of service. The ambulance crew were holding at Mercy Field. They asked us to leave the spare wire on the desk, but nobody returned to sign the receipt.'},
@@ -3824,8 +3824,8 @@ function countyRoomEntrance(site){
  const r=countyRoomAt(site);return r?[r.x,r.front-1.2,'ENTRANCE']:null
 }
 function countyRoomBearing(){return isCountySandbox()&&countyRoomEntrance(g.free.roomBearing)||null}
-// Bounded local half-metre grid around the actual loaded district, not
-// world-origin coordinates. Midpoints prevent paths tunnelling thin walls.
+ 
+ 
 function countyLocalPath(target){
  const start=g.p.slice(),dx=target[0]-start[0],dz=target[1]-start[1]
  if(Math.hypot(dx,dz)>40)return []
@@ -3866,7 +3866,7 @@ const countyMapLayout={shell:'county-map-shell',tabs:true,groups:[
  {title:'Buildings',kind:'county-buildings',match:s=>s.startsWith('Building ·')},
  {dock:true,match:()=>true}
 ]}
-// Rare, temporary contacts are distinct from the standard roadside rotation.
+ 
 const countyContactDefs={
  2:{name:'Rhea',order:0,color:0x67898c,want:'water',reward:'kits',amount:1,pack:{kits:1},lead:1,line:'I have a sealed dressing, but my last bottle ran dry. I am waiting for the tracks to clear.'},
  3:{name:'Ellis',order:1,color:0x8c795f,want:'food',reward:'scrap',amount:2,pack:{scrap:2},lead:6,line:'I found some salvage in the mill. I have not had a meal since yesterday.'},
@@ -3909,13 +3909,13 @@ function countyContactStep(dt){
  if(nearest){
   if(!(rec.scaredUntil>now)){fieldLog(a.def.name+' is taking cover from nearby infected.');rec.dangerSince=now;rec.side=nearest.p[1]<a.p[1]?1:-1}
   rec.dangerSince??=now;rec.scaredUntil=now+3.5
-  // Mere distant fear is not an injury. A sustained immediate visible threat
-  // must remain close to the actual actor; breaking contact resets exposure.
+   
+   
   if(range<1.35&&(nearest.alert||nearest.wind||nearest.charge)){
    rec.closeThreat=Math.min(2.2,(Number(rec.closeThreat)||0)+dt)
    if(!rec.injured&&rec.closeThreat>=2.2-1e-7){rec.injured=true;rec.injuryAt=now;rec.closeThreat=0;fieldLog(a.def.name+' was hurt while trapped in immediate infected danger.');save()}
   }else rec.closeThreat=0
-  // A frightened contact withdraws only if they have a clear open escape.
+   
   const lane=[a.r.x,a.p[1]],exit=[a.r.x,a.r.front-.7]
   if(now-(rec.dangerSince??now)>=3&&!countyDoorState(a.r).closed&&clear(...lane)&&clear(...exit)&&sight(a.p,lane)&&sight(lane,exit)){
    rec.departed=true;fieldLog(a.def.name+' abandoned the room while it was unsafe.');save();return
@@ -3945,8 +3945,8 @@ function reassureCountyContact(site,rec,b){
  }
  countyContactTalk()
 }
-// Only an actual encounter can create or fulfill a supply promise. The
-// existing rare contact schedule is unchanged; the clock resolves deadlines.
+ 
+ 
 function countyPromiseDue(site,b,rec){
  return Math.min(b.minutes+720,Math.max(countyContactWindow(site).last,Number(rec.waitUntil)||0)*1440)
 }
@@ -4086,8 +4086,8 @@ function countyInteriorStock(focus){
  if(!Object.hasOwn(room,focus.n)){room[focus.n]={...focus.r.fixtures[focus.n][1]};fieldLog(focus.r.name+' · Searched '+focus.r.fixtures[focus.n][0].toLowerCase()+'.')}
  return room[focus.n]
 }
-// A searched shelf is a real, finite regional cache. It still uses exactly
-// the same resource counters that supply the player's pack and existing loot.
+ 
+ 
 function countyFixtureCapacity(focus){return focus.n===0?8:focus.n===1?6:4}
 function countyStoreLimit(focus,key,stock){
  if(!Object.hasOwn(goods,key))return 0
@@ -4144,8 +4144,8 @@ function countyGearMenu(focus,stock){
  }
  show('loot','<small>'+focus.r.name+' · '+focus.r.fixtures[focus.n][0]+'</small><h2>Gear compartment</h2><div class="resource-stack"><strong>'+used+' / '+cap+'</strong><span>Independent equipment load</span></div><p>Stash actual carried equipment and perishables here; existing ordinary supply load is unchanged. Unequip anything you want to store first. This is not powered cold storage: freshness and warmth still expire with time. No new supplies are created.</p>',rows,'',{shell:'county-gear-shell',tabs:true,groups:[{title:'Take gear',kind:'county-cache-take',match:s=>s.startsWith('Take gear')},{title:'Store gear',kind:'county-cache-store',match:s=>s.startsWith('Store gear')},{dock:true,match:()=>true}]})
 }
-// Distinct finite new finds are delivered once to sandbox saves. They never
-// replenish the existing ordinary loot or reappear after use or disposal.
+ 
+ 
 function ensureCountyFieldGear(){
  if(!isCountySandbox())return
  const k=g.free.kit;if(k.countyFieldV>=1)return;k.countyFieldV=1
@@ -4191,7 +4191,7 @@ function countyRoomSearch(focus){
  }
  save();show('loot','<small>'+focus.r.name+' · '+loadText()+'</small><h2>'+label+'</h2><p>'+inventory(stock)+'</p><p>Ordinary fixture load · '+lootSnapshot(stock).weight+'/'+countyFixtureCapacity(focus)+' · County supplies and separate equipment finds remain here until taken.</p>'+(kitIds(place).length?'<p>Equipment finds · '+kitIds(place).length+'</p>':''),rows,'',countyCacheLayout)
 }
-// Previously credited CC0 furniture, visibly fitted into existing collision boxes.
+ 
 const countyFurniture=[
  null,
  ['painted_wooden_bench','painted_wooden_cabinet'],
@@ -4229,9 +4229,9 @@ function countySurface(r,n,x,z,y){
   }else for(let t=0;t<3;t++)box(a,b,y+t*.05,.246,.2,.049,t===1?0x5c554a:0x918572)
  }
 }
-// Shallow wall-mounted storage occupies only the existing wall's blocked
- // strip. It adds a new searchable fixture without trapping older saves.
-// Small actual packed gear bundles on the lower compartment, not new loot.
+ 
+  
+ 
 function countyGearIndicator(r,n,a,b,y,wall=false){
  const place=countyGearPlace(r.site,n),ids=kitIds(place),k=g.free.kit
  for(const [i,id] of ids.slice(0,3).entries()){
@@ -4257,8 +4257,8 @@ function countyWallLocker(r,n,a,b){
  }
  countyGearIndicator(r,n,a,b,.79,true)
 }
-// Distinct roofs over the original unchanged regional collision shell.
- // Intact sites use locally authored pitched geometry, never imply extra floors.
+ 
+  
 function countyRoofStyle(site){return ({1:'packing',2:'utility',4:'clinic',6:'forester',8:'boathouse'})[site]||'damaged'}
 function countyRoofline(r){
  const {x,z,site,wall,material}=r,style=r.patched?'patched':countyRoofStyle(site),base=2.44,w=2.72,d=4.73
@@ -4299,8 +4299,8 @@ function countyRoofline(r){
   if(style==='boathouse'){B(0,-d-.01,h-.39,.58,.09,.20,0x3c5457);for(const a of [-.18,0,.18])B(a,-d-.07,h-.38,.038,.025,.18,0x9caaa2)}
  }else B(0,0,base,w*2,d*2,.19,0x353f3d)
 }
-// Fixed, role-specific environment details remain inside wall-blocked strips.
- // These are scenery, not additional simulated items or loot.
+ 
+  
 function countyIdentity(r,cut,reveal){
  const {x,z,front,site}=r,B=(a,b,y,w,d,h,k,m=0)=>box(x+a,z+b,y,w,d,h,k,m),C=(a,b,y,rad,h,k,n=8)=>cylinder(x+a,z+b,y,rad,h,k,n)
  const windowInk=[0,0x6b755c,0x536c71,0x6b5b44,0x8a9b92,0x6d7370,0x66735b,0x88786a,0x5e8583][site]
@@ -4314,43 +4314,43 @@ function countyIdentity(r,cut,reveal){
    if(site===2||site===5)for(let j=0;j<5;j++)B(a,b-.09,1.03+j*.12,.98,.033,.025,0x79827c,MAT.corrugated)
   }
  }
- // Each scene has its own stationary role detail on the far wall(s).
- if(site===1){ // packing gridded trays and a fixed sorting-scale dial
+  
+ if(site===1){  
   for(let j=0;j<3;j++)B(-2.25,-.55+j*.37,.70,.13,.32,.52,0x8b7554,MAT.wornWood)
   for(let j=0;j<4;j++)B(-2.17,-.55+j*.24,.96,.08,.026,.31,0x4f5141)
- }else if(site===2){ // relay switch panel and conduit housing
+ }else if(site===2){  
   B(-2.25,-1.45,1.16,.16,.72,.65,0x536365,MAT.corrugated)
   for(let j=0;j<3;j++)B(-2.15,-1.65+j*.20,1.32,.045,.11,.085,0x84978d)
   B(-2.27,-1.45,1.82,.07,.07,.42,0x949b8d)
- }else if(site===3){ // workshop timber rack, separated from actual salvage
+ }else if(site===3){  
   for(let j=0;j<5;j++)B(-2.23,-1.60+j*.30,.38,.15,.22,1.48,0x786044,MAT.boards)
   for(const h of [.61,1.40])B(-2.16,-1.0,h,.08,1.55,.07,0x4f5149,MAT.rust)
- }else if(site===4){ // folded medical screen, mounted on the far wall strip
+ }else if(site===4){  
   for(let j=0;j<3;j++)B(-2.23,-1.60+j*.29,.52,.12,.27,1.43,0x8c9990,MAT.plaster)
   for(let j=0;j<4;j++)B(-2.16,-1.73+j*.29,.27,.055,.055,1.78,0x6e7774)
   B(-2.17,-1.30,2.02,.08,1.00,.06,0xa4aca2)
- }else if(site===5){ // dispatch pigeonholes, no letters or items generated
+ }else if(site===5){  
   B(-2.24,-1.45,1.07,.16,1.21,.64,0x736248,MAT.wornWood)
   for(let j=0;j<4;j++)B(-2.145,-1.85+j*.27,1.12,.045,.18,.40,0x343d39)
   B(-2.14,-1.45,1.30,.04,1.05,.035,0xb0a48a)
- }else if(site===6){ // hanging canvas rain cape and peg strip
+ }else if(site===6){  
   B(-2.24,-1.1,1.72,.12,1.35,.11,0x66523b,MAT.wornWood)
   for(let j=0;j<4;j++){B(-2.145,-1.55+j*.30,1.71,.08,.045,.11,0x7d7c6b)}
   B(-2.21,-1.22,.65,.13,.52,1.0,0x656c51);B(-2.14,-1.22,1.37,.11,.66,.30,0x78816a)
- }else if(site===7){ // caretaker picture frames and calendar
+ }else if(site===7){  
   for(const [b,h,k] of [[-1.7,1.36,0x8f856e],[-1.05,1.47,0x737d70],[-.5,1.38,0xb6ab92]]){B(-2.25,b,h,.12,.46,.43,0x6c5843);B(-2.17,b,h+.055,.04,.35,.32,k)}
- }else if(site===8){ // a fixed life-ring and paddle rack
+ }else if(site===8){  
   for(let j=0;j<12;j++){const a=j*Math.PI/6,u=(j+1)*Math.PI/6;beam([x-2.19,z-1.5+Math.cos(a)*.37,1.3+Math.sin(a)*.37],[x-2.19,z-1.5+Math.cos(u)*.37,1.3+Math.sin(u)*.37],.075,j%3===0?0xb7b5a0:0xad6f4b)}
   for(const b of [-.55,-.25]){B(-2.23,b,.41,.08,.08,1.55,0x806b4c);B(-2.19,b,1.46,.09,.20,.56,0x8d795b,MAT.wornWood)}
  }
 }
-// Original low-profile floor finishing and wear. All detail stays below
-// furniture and feet, so previously saved player positions stay traversable.
+ 
+ 
 function countyRoomFinish(r){
  const {x,z,site}=r,B=(a,b,w,d,k,m=0,y=.247)=>box(x+a,z+b,y,w,d,0,k,m)
  const cloth=[0,0x857252,0,0,0x657e75,0,0x76815b,0x886550,0x4b7779][site]
  const work=[2,3,5].includes(site)
- // Each original site retains its base floor, but has a visible worn route.
+  
  if(work){
   const ink=site===2?0x9b9b70:site===3?0xae9060:0xa99b78
   for(const side of [-1,1])for(let n=0;n<5;n++){
@@ -4360,7 +4360,7 @@ function countyRoomFinish(r){
   }
   for(const side of [-1,1])for(let n=0;n<3;n++){B(side*(.48+n*.17),-2.75,.093,.32,ink,0,.249)}
  }else{
-  // Woven runner, clinic washable mat, or boathouse rubber tread.
+   
   const a=site===4?.46:site===8?.52:.38,b=-1.36,w=site===4?1.40:1.26,d=site===7?2.62:2.22
   B(a,b,w,d,cloth,site===4?MAT.wornTile:site===8?MAT.denim:MAT.carpet)
   B(a-w/2+.095,b,.060,d-.08,0xa79a79,0,.250);B(a+w/2-.095,b,.060,d-.08,0xa79a79,0,.250)
@@ -4368,10 +4368,10 @@ function countyRoomFinish(r){
   if(site===6||site===7)for(let n=0;n<5;n++)B(a,b-.70+n*.34,w-.24,.034,site===7?0xb3a07b:0x9ca17d,MAT.carpet,.251)
   if(site===8)for(let n=0;n<9;n++)B(a,b-.92+n*.22,w-.25,.028,0x425659,MAT.denim,.251)
  }
- // Visible threshold mat (outside the actual doorway swing); no pickup.
+  
  B(.02,-3.12,.92,.49,site===4?0x566d64:0x534e43,MAT.carpet,.259)
  for(let n=0;n<5;n++)B(.02,-3.32+n*.10,.82,.023,0x807765,0,.260)
- // Narrow floor trim remains flush with the existing wall's collision strip.
+  
  const trim=site===4?0x667b72:site===5||site===2?0x626761:0x655b48
  for(const side of [-1,1])for(let n=0;n<7;n++){
   const b=(n-3)*1.17
@@ -4379,15 +4379,15 @@ function countyRoomFinish(r){
   B(side*2.22,b,.085,1.11,trim,0,.249)
  }
  for(let n=0;n<4;n++)B((n-1.5)*1.13,4.18,1.08,.09,trim,0,.249)
- // Deterministic, faint scuffs concentrated near workbench legs and room edges.
+  
  for(let n=0;n<9;n++){
   const side=n%2?1:-1,a=side*(1.35+hash(site*103,n)*.39),b=-.1+hash(n*93,site*59)*3.45
   const ink=site===4?0x666c63:work?0x51554c:0x665e4c
   countyWornPatch({x:x+a,z:z+b,angle:hash(site,n+48)*6.28,wide:.07+hash(n,site+21)*.12,long:.16+hash(n+73,site)*.26},.249,ink,site===4?MAT.wornTile:work?MAT.wornConcrete:MAT.wornWood)
  }
 }
-// Original shallow exterior detail follows the actual wall shell, cutaway,
-// side hatch, roof state and site material. No new collision or items.
+ 
+ 
 function countyFacadeProfile(r,cut,reveal){
  const metal=[2,5].includes(r.site),plaster=[4,7].includes(r.site)
  return {kind:metal?'metal':plaster?'plaster':'timber',left:cut?1.65:2.2,right:reveal?.54:cut?1.65:2.2,back:reveal?.72:2.2,front:cut?1.3:2.2,roof:!!r.roofed&&!cut&&!reveal,hatch:!!countyHatchPoint(r),patched:!!r.patched}
@@ -4396,7 +4396,7 @@ function countyFacadeTrim(r,cut,reveal){
  const {x,z,front,site}=r,f=countyFacadeProfile(r,cut,reveal)
  const B=(a,b,y,w,d,h,k,m=0)=>box(x+a,z+b,y,w,d,h,k,m)
  const ink=f.kind==='metal'?0x4a5654:f.kind==='plaster'?0x6f7569:0x574e40,edge=f.kind==='metal'?0x89908a:f.kind==='plaster'?0x929d91:0x8b7b60
- // Real shallow foundation skirt remains only in the existing wall strips.
+  
  for(const a of [-1,1]){
   const h=a<0?f.left:f.right
   for(const b of [-3.25,-1.05,1.15,3.35]){
@@ -4404,21 +4404,21 @@ function countyFacadeTrim(r,cut,reveal){
    B(a*2.5,b,.24,.055,2.05,.24,ink,MAT.wornConcrete)
    B(a*2.534,b,.48,.035,2.03,.055,edge,MAT.wornConcrete)
   }
-  // Vertical seams and small cladding supports stay aligned to actual wall.
+   
   for(const b of [-3.56,-1.74,.08,1.90,3.72]){
    if(a<0&&f.hatch&&Math.abs(b-2.55)<.86)continue
    if(h>.85)B(a*2.515,b,.51,.045,.065,h-.31,ink,f.kind==='metal'?MAT.corrugated:MAT.wornWood)
   }
  }
- // Recesses are decorative, not pretend windows; no panels across openings.
+  
  for(const a of [-1,1]){
   B(a*1.68,front-z-.13,.24,1.62,.06,.24,ink,MAT.wornConcrete)
   B(a*1.68,front-z-.16,.48,1.61,.035,.055,edge,MAT.wornConcrete)
   B(a*.89,front-z-.14,.32,.095,.065,Math.max(.20,f.front-.15),edge,MAT.wornWood)
  }
  B(0,front-z-.175,.24,1.49,.13,.045,0x82735c,MAT.wornConcrete)
- // Bounded deterministic chips/oxidation along the material base. Flat quads
- // avoid mesh clutter and keep floors and the cutaway walls unobstructed.
+  
+  
  for(const a of [-1,1])for(let i=0;i<8;i++){
   const b=-4.1+i*1.14+hash(site,i)*.15
   if(a<0&&f.hatch&&Math.abs(b-2.55)<.87)continue
@@ -4426,8 +4426,8 @@ function countyFacadeTrim(r,cut,reveal){
   const c=f.kind==='metal'?0x756351:f.kind==='plaster'?0x656e60:0x655744,xx=x+a*2.552
   tri([xx,z+b-w,h],[xx,z+b+w,h+.04],[xx,z+b+.025,h+.13],c,.86)
  }
- // Fully visible actual roofs have rain gutters and fixed downpipes.
- // Damaged/unrepaired roof gets only short remaining lower brackets.
+  
+  
  if(f.roof){
   const material=f.kind==='metal'?MAT.paintedRust:MAT.corrugated
   for(const a of [-1,1]){
@@ -4448,7 +4448,7 @@ function drawCountyRoom(r,hard){
  const {x,z,front,wall,material,floor,site}=r,cut=!r.roofed||countyRoofCutSite===site,reveal=countyRevealSite===site
  box(x,z,.11,5,9,.13,0x736c5a,floor);countyRoomFinish(r)
  const barrier=(a,b,w,d,h)=>{box(a,b,.24,w,d,h,wall,material);hard(a,b,w,d)}
- // Damaged roof and low cutaway frontage expose a genuine traversable interior.
+  
  const hatch=countyHatchPoint(r)
  if(hatch){
   const [a,b]=hatch,state=countyHatchState(r),h=cut?1.65:2.2
@@ -4474,14 +4474,14 @@ function drawCountyRoom(r,hard){
   for(let n=0;n<d.wear;n++)box(x-.37+n*.38,front-.075,.64+n*.26,.28,.026,.06,0x302721)
   for(let n=0;n<countyDoorBrace(r);n++){const y=.73+n*.62;box(x,front-.095,y,1.27,.045,.12,0x778077,MAT.paintedRust);for(const side of [-1,1])box(x+side*.54,front-.12,y+.025,.045,.025,.055,0xb0a78e)}
  }else if(!d.broken){
-  // Hinge leaf rests against the side, leaving the centre walkable.
+   
   box(x-.77,front+.77,.31,.10,1.44,1.82,wood,MAT.peelingWood)
   hard(x-.77,front+.77,.10,1.44)
   for(let n=0;n<countyDoorBrace(r);n++){const y=.73+n*.62;box(x-.84,front+.77,y,.045,1.27,.12,0x778077,MAT.paintedRust);for(const side of [-1,1])box(x-.87,front+.77+side*.54,y+.025,.025,.045,.055,0xb0a78e)}
  }else{
   for(const a of [-.66,.66])box(x+a,front,.31,.17,.11,.52,a<0?wood:0x493a2e,MAT.wornWood)
  }
- // Left work surface and right cabinet are the actual collision/search locations.
+  
  for(const [n,[a,b]] of r.spots.entries()){
   if(n===2){countyWallLocker(r,n,a,b);continue}
   const k=site===4?0x78877f:site===2||site===5?0x47534d:0x725c46
@@ -4536,7 +4536,7 @@ function drawCountyRoom(r,hard){
   hard(a,b,.60,.74)
  }
  countyIdentity(r,cut,reveal);countyFacadeTrim(r,cut,reveal)
- // A weathered threshold and cracked plaster/paint are static details, not loot.
+  
  for(let q=-2;q<=2;q++){box(x+q*.7,z-3.65,.245,.18,.6,.012,0x6d6458,MAT.wornConcrete);if(!reveal)box(x+q*.7,z+4.26,1.58,.15,.03,.44,0x57584e)}
 }
 
@@ -4545,8 +4545,8 @@ function cellInfo(i,j){
  let site=districts.findIndex(d=>d[0]===64*i&&d[1]===64*j),kind=site>0?site%4:Math.floor(hash(i,j)*4)
  return {site,kind,x:i*64+(hash(j+42,i)>.5?10:-10),z:j*64+10,key:i+','+j}
 }
-// Faded enamel lettering. Columns run from the top down, one bit per row.
-// Merge adjacent painted pixels into strips on the existing shelter fascia.
+ 
+ 
 const stencil={
  A:[126,9,9,9,126],B:[127,73,73,73,54],C:[62,65,65,65,34],D:[127,65,65,34,28],
  E:[127,73,73,73,65],F:[127,9,9,9,1],G:[62,65,73,73,58],H:[127,8,8,8,127],
@@ -4568,7 +4568,7 @@ function waypointPaint(x,z,site){
   const a=edge*(w/2-.096)
   for(const h of [3.52,4.12])panel(a-.03,a+.03,h,h+.06,0x36291f)
  }
- // Glyph geometry sampled offline from actual Barlow MSDF atlas.
+  
  const font=ABSENTSignArt,advance=[...label].reduce((n,c)=>n+(font.glyphs[c]?.a||0),0)
  const em=Math.min(.95,(w-.45)/Math.max(advance,1)),u=em/font.size,baseline=3.53
  let pen=-advance*em/2
@@ -4585,7 +4585,7 @@ function waypointPaint(x,z,site){
   const a=(hash(site,i+377)-.5)*(w-.2),h=3.33+.98*hash(i+21,site)
   panel(a,a+.025+.06*hash(i,site),h,h+.02,0x634334,.13)
  }
- // Old fittings remain bolted to the posts even after the last shift.
+  
  if(site===4){
   box(x-3,z-2.86,1.51,.95,.085,1.12,0x2e594e)
   box(x-3,z-2.80,1.7,.19,.04,.74,0xd3dbba)
@@ -4608,7 +4608,7 @@ function waypointPaint(x,z,site){
   for(let i=0;i<16;i++)box(x-3.08,z-2.80,.21+i*.15,i%4?.1:.26,.042,.043,0x713525)
   for(const n of [-6,-3,0,3,6])box(x+n,z-3,.15,.18,.18,.66,0x39463b)
  }
- // Traces are independent of visitors. No new blockers or navigation targets.
+  
  const floor=(u,v,w,d,k,h=.106)=>box(x+u,z+v,h,w,d,0,k)
  if(site===1){
   for(let j=0;j<12;j++){
@@ -4624,7 +4624,7 @@ function waypointPaint(x,z,site){
    floor(u,v,.15,.18,0x372c1d,.111);floor(u-.04,v-.15,.12,.07,0x413526,.111)
   }
  }else if(site===2||site===7){
-  // Coiled feed line with a broken tail.
+   
   for(let j=0;j<25;j++){
    const at=t=>[x-1.28+Math.cos(t*.49)*(.26+t*.009),z+Math.sin(t*.49)*(.26+t*.009),.137]
    beam(at(j),at(j+1),.024,0x272220)
@@ -4646,8 +4646,8 @@ function terrainRelief(i,j){
  const size=ABSENTTerrainData.size,x=(i%size+size)%size,z=(j%size+size)%size
  return reliefGrid[z*size+x]/127.5-1
 }
-// Deterministic hand-shaped verge patches, seed heads and old road repairs.
-// Bounded to streamed county cells, never touch the original world RNG or collision.
+ 
+ 
 function countyRoadDetails(i,j,t){
  const X=i*64,Z=j*64,main=(t?j:i)%4===0,crossing=(t?i:j)%4===0?3.55:1.95,edge=main?3:1.45,out=[]
  const point=(a,b)=>t?[X+b,Z+a]:[X+a,Z+b],r=(n,k)=>hash(i*127+j*53+t*431+n*97,k*79+j*181-19)
@@ -4683,7 +4683,7 @@ function drawCountyRoadDetails(i,j,t){
  }
 }
 function countyFoundationGrowth(r){
- // Decorate only the exterior side/rear edge, leaving both working doors clear.
+  
  const out=[]
  for(const side of [-1,1])for(let n=0;n<7;n++){
   const b=r.z+(n-3)*1.15
@@ -4699,8 +4699,8 @@ function drawCountyFoundationGrowth(r){
   grassClump(o.x,o.z,.023,o.wide,o.height,0x5f6847,o.angle)
  }
 }
-// County lane markings are clipped to actual cross-road dimensions. No
-// collider, gameplay traffic rule or random world draw is added by signage.
+ 
+ 
 function countyJunctionMarkings(i,j,t){
  const main=(t?j:i)%4===0,otherMain=(t?i:j)%4===0,edge=main?3:1.45,otherEdge=otherMain?3:1.45,gap=otherEdge+.40,out=[]
  if(main){
@@ -4713,7 +4713,7 @@ function countyJunctionMarkings(i,j,t){
   for(const side of [-1,1])for(const arm of [-1,1])out.push({kind:'edge',across:side*2.8,along:arm*(gap+32)/2,w:.068,l:32-gap,y:.124,k:0x827f6e})
  }
  if(otherMain)for(const arm of [-1,1]){
-  // Only the approach half of this road, never the opposite departing lane.
+   
   const side=t?-arm:arm
   out.push({kind:'stop',across:side*edge/2,along:arm*(gap+.27),w:edge-.25,l:.12,y:main?.129:.084,k:0xbab6a5})
   out.push({kind:'sign',across:side*(edge+.86),along:arm*(gap+1.20),face:arm})
@@ -4757,7 +4757,7 @@ function buildCell(i,j){
  }
  box(X,Z,-.2,64,64,.18,inner?tint:fieldColor(tint,ABSENTLib.groundTint(i,j)*.65+terrainRelief(i,j)*.35),inner?0:j>10?(i%2?MAT.brownMud:MAT.mud):i< -4?MAT.leaves:(i%2?MAT.grassGround:MAT.forest))
  if(!inner){
- // Vary existing small decorative rock slots without a new collision or RNG draw.
+  
  for(let q=0;q<4;q++){
   const a=X+(q%2?1:-1)*(13+q*3),b=Z+(q<2?1:-1)*(11+q*2)
   if(q===0)labNatureItem('mossRock',a,b,.02,.34,.43,.29,.8)
@@ -4876,8 +4876,8 @@ function buildCell(i,j){
  if(inner&&Math.min(Math.abs(a),Math.abs(b))>3)continue
  for(let k=0;k<7;k++)box(a+rand()*.8,b+rand()*.9,.144,rand()*.22,.08,0,k%2?0x482b26:0x332726)
  }
- // An abandoned small boat next to the existing shallow Coldwater pool.
- // A low scenic footprint keeps prior save positions and collision unchanged.
+  
+  
  if(site===8)foodShipItem('boat',x+4.55,z+4.1,.09,.9,1.75,.29,Math.PI/2)
  if(isCountySandbox()&&site>0)countyDebrisMesh(site)
  seed=old;return {blocks,model:mesh(),info}
@@ -4914,8 +4914,8 @@ function atBox(){
  const june=juneClose()
  return (!june||d<dist(g.p,june))&&(!canTalk()||d<dist(g.p,traveler()))
 }
-// Old deals and meal replies share one lead per district. The destination
-// stays fixed even when that day's visitor has moved on.
+ 
+ 
 const trails=[
  [1,0,'Dispatch pouch','The zip is held shut with a school bus key.',{parts:1,scrap:1}],
  [0,-1,'Picking bag','Three names on the strap. Only the smallest handwriting is fresh.',{food:2,water:1}],
@@ -5004,7 +5004,7 @@ function fieldNotes(){
  for(const t of leads)buttons.push([t.title+' · '+Math.round(dist(g.p,t.target))+' m',()=>show('journal','<small>'+districts[t.i][2]+'</small><h2>'+t.title+'</h2><p>'+t.hint+' The red bag is strapped to a roadside crate.</p>',[
   ['Mark bag on compass',()=>{g.pin=null;clearCountyBearing();clearSupplyBearing();g.free.bearing=t.i;play()}],['Back',fieldNotes]])])
  buttons.push(['Field notebook · '+notebookNotes().length+' notes',()=>notebookMenu()]);if(isCountySandbox())buttons.push(['Shelter register',()=>shelterRegisterMenu(fieldNotes)],['Recovered notices · '+knownCountyNotices().length,countyNoticesMenu],['Supply promises · '+countyPromiseRows().filter(q=>countyPromisePending(q.rec,g.free)).length+' active',countyPromisesMenu],['Survivor care records · '+countyContactCareRows().length,countyContactCareJournal])
- // Keep navigation above the history even after a long campaign.
+  
  show('journal','<small>Last 100 entries</small><h2>Field notes</h2>'+(leads.length?'<p>Red bags · Select a route for directions.</p>':'')+cacheNotes(),buttons,'<p>'+(g.events.slice().reverse().join('<br><br>')||'No entries yet.')+'</p>')
 }
 function unpackBag(t){
@@ -5054,8 +5054,8 @@ function county(){
  show('county','<small>Blackwater · 5 × 5 km · North up</small><h2>County routes</h2><svg id="countyInteractive" viewBox="0 0 300 300" style="display:block;margin:auto;width:min(100%,31vh);font:bold 11px monospace;background:#213735"><defs><pattern id="roads" width="15.36" height="15.36" patternUnits="userSpaceOnUse" x="150" y="150"><path d="M0 15.36V0H15.36" fill="none" stroke="#59716a"/></pattern></defs><rect width="300" height="300" fill="url(#roads)"/>'+overlay+pins+'<circle cx="'+(150+g.p[0]*.06)+'" cy="'+(150+g.p[1]*.06)+'" r="5" fill="#64faff" stroke="black"/></svg><p>'+legend+' Travel advances the clock and increases thirst. '+(isCountySandbox()?'Choose Buildings for nearby or recorded interiors.'+(g.free.vehicle?.roadReady?' Sedan parked at '+districts[vehicleSite()][2]+'.':''):'Find the amber supply crate at each stop.')+'</p><p id="countyMapTools" hidden></p><button id="countyReset" type="button" hidden>Reset map view</button>',[['Back',play],...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(county)],['Shelter register',()=>shelterRegisterMenu(county)]]:[]),['Four Corners',()=>travel(0)],...(g.free?[[layer==='routes'?'Map layer · Routes':layer==='terrain'?'Map layer · Terrain':'Map layer · District reach',()=>{g.free.mapLayer=layer==='routes'?'terrain':layer==='terrain'?'reach':'routes';save();county()}]]:[]),...districts.map(([x,z,n],i)=>[(i+1)+' · '+n+' · '+(dist(g.p,[x,z])/1000).toFixed(2)+' km'+(g.found[here([x,z]).key]?' ✓':'')+(g.free&&layer==='terrain'?' · '+over.sites[i].terrain:g.free&&layer==='reach'?' · '+over.sites[i].nearbyDistricts.length+' nearby':''),()=>travel(i)]),...(isCountySandbox()?Object.keys(countyRooms).map(k=>{const r=countyRooms[k];return ['Building · '+r.name+'<br><small>'+countyRoomRecord(Number(k))+'</small>',()=>countyRoomBrief(Number(k))]}):[]),...(isCountySandbox()&&g.free.roomBearing!=null?[['Clear building waypoint',()=>{clearCountyBearing();save();county()}]]:[]),...(isCountySandbox()&&g.free.supplyBearing?[[(g.free.supplyBearing.kind==='shelter'?'Clear shelter waypoint':'Clear supply waypoint'),()=>{clearSupplyBearing();save();county()}]]:[])],'',isCountySandbox()?countyMapLayout:null)
  ensureMapUI('countyInteractive',()=>{const svg=$('countyInteractive'),reset=$('countyReset'),note=$('countyMapTools');if(!svg||!reset||!note)return;reset.hidden=false;note.hidden=false;reset.textContent=mapText('reset');note.textContent=mapText('mapTools');closeMapUI();mapUiCleanup=ABSENTMapUI.attachGesture(svg,reset)})
 }
-// Read-only ledger of actual saved resource ownership. Never call a stock
-// initializer or reveal a fixture that has not been recorded by the player.
+ 
+ 
 function supplyLedgerRows(b=g.free){
  if(!isCountySandbox()||!b?.kit)return []
  const rows=[],k=b.kit,goodKeys=Object.keys(goods)
@@ -5130,8 +5130,8 @@ function supplyLocationMenu(id,filter,back){
  const content=row.items.map(o=>'<p>'+safe(o.name)+(o.spoiled?' · Spoiled':'')+'</p>').join('')
  show('county','<small>Known storage · Current record</small><h2>'+safe(row.label)+'</h2><p>'+inventory(row.amounts)+'</p>'+(content||'')+'<p>Recorded supplies only. No remote collection, and a waypoint is not proof of safe access. '+(row.p?'Mark the actual storage or its building entrance.':'This underground bundle has no surface waypoint.')+'</p>',[['Back to ledger',again],['Mark supply location',row.p?()=>markSupplyLocation(row):null]])
 }
-// Optional carried-resource goals are a read-only planning aid, not a
-// reservation or transfer. They never change any stock or weight.
+ 
+ 
 function packGoalValue(key,b=g.free){
  const n=b?.packGoals?.[key]
  return Object.hasOwn(goods,key)&&Number.isInteger(n)&&n>=0&&n<=20?n:0
@@ -5185,12 +5185,12 @@ function underPressure(){
  return g.cool||g.evade||g.foes.some(f=>f.hp&&dist(f.p,g.p)<12&&(f.wind||f.charge||f.visiblePlayer||f.alert&&sight(f.p,g.p)))
 }
 const hungerRate=.078,thirstRate=.105
-// Fatigue is a slow, persistent need, separate from a short burst of exertion.
+ 
 function fatigueAfter(value,minutes,effort=1,resting=false,restRate=1){
  return Math.max(0,Math.min(100,(value||0)+minutes*(resting?-100/480*restRate:100/1440*effort)))
 }
-// Sandbox-only persistent strain. These are fictional bounded game values,
-// not medical measures. Integrate exact time below/above each threshold.
+ 
+ 
 function strainLevel(n){return Number.isFinite(n)?Math.max(0,Math.min(100,n)):0}
 function strainAfter(value,start,minutes,rate,severe,recover,gain,heal,resting=false){
  const low=rate>0?Math.max(0,Math.min(minutes,(recover-start)/rate)):start<recover?minutes:0
@@ -5206,8 +5206,8 @@ function strainHint(b=g.free){
  const w=Math.round(strainLevel(b?.needStrain?.water)),f=Math.round(strainLevel(b?.needStrain?.food))
  return w||f?'Shortage strain · Fluids '+w+'% / Food '+f+'%':''
 }
-// Fictional sandbox wound pressure, integrated on the same time clock as
-// food and fatigue. Older wounds are not retroactively declared bleeding.
+ 
+ 
 const fieldWrapDuration=90
 function wrapLeft(b,i,at=b.minutes){
  const until=b.bleedWrapUntil?.[i]
@@ -5238,8 +5238,8 @@ function bloodHint(b=g.free){
  const n=openBleeding(b),wrapped=wrappedBleeding(b),loss=Math.round(strainLevel(b.bloodLoss)),wrap=wrapped?' · '+wrapped+' temporary wrap'+(wrapped===1?'':'s'):''
  return n?'Bleeding · '+n+' untreated wound'+(n===1?'':'s')+' · Blood-loss strain '+loss+'%'+wrap:wrapped?'Temporarily controlled · Blood-loss strain '+loss+'%'+wrap:loss?'Blood-loss recovery · '+loss+'%':''
 }
-// Regular survival keeps the original two severity bands. Sandbox adds a
-// slow recovery penalty after severe deprivation; movement never reaches zero.
+ 
+ 
 function needLimits(hunger=g.hunger,thirst=g.thirst,strain=g.free?.needStrain,blood=g.free?.bloodLoss,cold=g.free?.coldStrain){
  if(!g.free)return {cap:100,pace:1,name:''}
  const base=thirst>=95||hunger>=98?{cap:45,pace:.8,name:'Severely depleted'}:thirst>=85||hunger>=90?{cap:70,pace:.92,name:'Depleted'}:{cap:100,pace:1,name:''}
@@ -5256,8 +5256,8 @@ function fatigueRecovery(){
  const value=g?.free?.fatigue||0
  return value>=90?.55:value>=70?.75:1
 }
-// In-game quarter-hour conditions for a proposed exposed journey. These
- // use the same deterministic clock and wetting thresholds as actual travel.
+ 
+  
 function routeWeatherWindow(start,duration){
  const end=start+Math.max(0,duration);let wetMinutes=0,heavyMinutes=0,lowVisibilityMinutes=0
  for(let t=start;t<end;){
@@ -5370,7 +5370,7 @@ function resetMotion(){
 function prepare(){
  if(g.free){g.free.kit??=makeKit();ensureCraftMaterials();ensureCountyFieldGear();g.free.fatigue??=0;recalcKit();wounds();settleFir()}
  if(g.free&&!g.free.rounds){
-  // Preserve the person beside the player when upgrading an older save.
+   
   const i=here().site
   g.free.rounds=visitorRounds()
   if(i>=0&&!onRounds(i)){
@@ -5383,9 +5383,9 @@ function prepare(){
  if(g.free)g.stam=Math.min(g.stam,needLimits().cap)
  if(!g.foes){if(isCountySandbox())persistentSpawn();else spawn()}
 }
-// Blocked or out-of-bounds sites must not funnel multiple spawns into one body.
-// Keep new patrols outside the shelter work lanes even at empty stops.
-// Walking patrols can still enter and force a retreat after arrival.
+ 
+ 
+ 
 function clearApproach(a,b,stop){
  if(!stop)return true
  const dx=Math.max(0,Math.abs(a-stop.x)-2)
@@ -5403,13 +5403,13 @@ function freeSpot(x,z,placed,stop=null){
    if(usable(a,b))return [a,b]
   }
  }
- // County roads run along both axes of each cell.
+  
  const lane=Math.round(g.p[0]/64)*64
  for(let j=-24;j<=24;j++)if(usable(lane,g.p[1]+j))return [lane,g.p[1]+j]
  return [x,z]
 }
-// County sandbox owns a separate bounded patrol ledger. The legacy survival
-// and story modes retain their original spawn behavior and save keys.
+ 
+ 
 const corpseClues=[
  'A bus transfer, folded around a faded address.',
  'A torn grocery list. The last item is marked twice.',
@@ -5419,8 +5419,8 @@ const corpseClues=[
 function safeCorpseRecord(c){
  if(!c||typeof c.id!=='string'||!/^body-[0-9]+$/.test(c.id)||!Number.isFinite(c.at)||c.at<0||!c.stock||typeof c.stock!=='object')return null
  const stock=Object.fromEntries(Object.keys(goods).map(k=>[k,Math.max(0,Math.min(1,Math.floor(Number(c.stock[k])||0)))]))
- // A defeated infected has at most one find. Old or malformed records cannot
- // multiply supplies, including across a patrol refill.
+  
+  
  let found=false;for(const k of Object.keys(stock))if(stock[k]){if(found)stock[k]=0;else found=true}
  return {id:c.id,at:c.at,searched:!!c.searched,clue:Number.isInteger(c.clue)&&c.clue>=0&&c.clue<corpseClues.length?c.clue:null,stock}
 }
@@ -5514,7 +5514,7 @@ function persistentSpawn(){
  for(const seed of initial){
   const old=saved.find(f=>f.id===seed.id)
   if(!old||old.hp<=0&&refill>0){if(old)refill--;let p=seed.p;if(placed.some(o=>dist(o,p)<.85))p=freeSpot(...p,placed);next.push({...seed,p,home:p.slice()});placed.push(p);continue}
-  // Use the remembered home if a previous chase drifted far outside the sector.
+   
   const center=key.split(',').map(v=>Number(v)*128)
   let p=dist(old.p,center)>98?old.home.slice():old.p.slice()
   if(old.hp>0){
@@ -5551,7 +5551,7 @@ function sprint(){
 }
 function pulse(){g.lure=g.p.slice();g.noise=3.6}
 function angleGap(a,b){return Math.atan2(Math.sin(a-b),Math.cos(a-b))}
-// Sample direction at pointer-down, even between two simulation frames.
+ 
 function aimInput(){
  const {dx,dz}=readDirection()
  return Math.hypot(dx,dz)>.08?Math.atan2(-dx,-dz):null
@@ -5559,8 +5559,8 @@ function aimInput(){
 function bufferAction(action,aim){
  g.queue=action;g.queuedAim=aim;g.buffer=Math.max(.32,g.cool+.065)
 }
-// A precise sidestep opens only the attacker that missed. Keep cover, reach
-// and explicit stick direction authoritative even in the middle of a group.
+ 
+ 
 function counterTarget(aim){
  let best=null,range=2.34
  for(const f of g.foes){
@@ -5586,8 +5586,8 @@ function targetForStrike(aim=null){
  }
  return choice
 }
-// A queued strike may recover one step before the rush enters counter range.
-// Only wait for the closing attacker if the player has no other valid target.
+ 
+ 
 function closingCounter(){
  return g.foes.some(f=>{
   if(!f.hp||!(f.exposed>g.t&&f.charge>0))return false
@@ -5662,7 +5662,7 @@ function dodge(queued=false){
   if(g.tries===1)g.onCue=g.foes.every(canSlip)
  }
  g.dash=[-Math.sin(a),-Math.cos(a)]
- // Keep the leading leg consistent as the body twists to face the attacker.
+  
  const sideAtStart=Math.sin(gaitAngle-a)
  g.dashLead=Math.abs(sideAtStart)>.4?Math.sign(sideAtStart):Math.cos(gaitAngle-a)>=0?1:-1
  g.dashLength=2.02
@@ -5671,8 +5671,8 @@ function dodge(queued=false){
   if(canSlip(f)&&Math.abs(Math.sin(a-f.angle))>.78){
    f.slip=g.t+.37
    f.from=g.p.slice()
-   // Count the sideways step already taken between moving the stick and
-   // tapping Dodge. Keep a sprint escape full length and never add reach.
+    
+    
    const dx=g.p[0]-f.p[0],dz=g.p[1]-f.p[1],d=Math.hypot(dx,dz)
    if(planted&&d<closest){
     const across=dx*Math.cos(f.angle)-dz*Math.sin(f.angle)
@@ -5685,7 +5685,7 @@ function dodge(queued=false){
 }
 function running(){return !bodyDrag&&!g.quiet&&(g.run||keys.shift)&&g.stam>1&&!g.tired}
 function pace(){return (bodyDrag?1.25:g.quiet?1.9:running()?6.6:3.45)*(hurtPart('leg')?.8:1)*(g.free&&heavy()?.84:1)*needLimits().pace}
-// Find a detour to the last observation rather than reading a hidden player's position.
+ 
 function detour(a,b){
  const open=[{p:a,n:0}],used=new Set()
  let best=open[0]
@@ -5702,8 +5702,8 @@ function detour(a,b){
   }
  }
  while(best.prev&&!sight(a,best.p))best=best.prev
- // Preserve the fast local pursuit and only run a bounded grid search
- // if it could not find a visible step toward the remembered observation.
+  
+  
  if(dist(best.p,a)<.12){
   const alternate=boxedDetour(a,b)
   if(alternate)return alternate
@@ -5728,8 +5728,8 @@ function boxedDetour(a,b){
  }
  return next
 }
-// Slide, pursuit and charge all use the distance actually covered. The
-// planted foot travels 64 cm relative to the hips during ground contact.
+ 
+ 
 function infectedStride(f,x,z,dt){
  const dx=f.p[0]-x,dz=f.p[1]-z,d=Math.hypot(dx,dz)
  if(d<.00001)return
@@ -5738,7 +5738,7 @@ function infectedStride(f,x,z,dt){
  f.paceBlend+=(pace-f.paceBlend)*(1-Math.exp(-dt*18))
  const before=f.motion||0
  f.motion=before+d*2*Math.PI*(.5-.21*pace)/.64
- // Same half-cycle boundary as the feet in poseRig. Never feed the AI noise queue.
+  
  if(Math.floor((before+f.id)/Math.PI)!==Math.floor((f.motion+f.id)/Math.PI))fx('tread',f)
  f.moving=true
 }
@@ -5748,7 +5748,7 @@ function infected(f,dt){
  f.follow=Math.max(0,(f.follow||0)-dt*3.2)
  f.moving=false;f.visiblePlayer=false;f.wait=Math.max(0,f.wait-dt)
  if(f.recoil>0){
-  // Integrate the triangular recoil envelope through its last partial frame.
+   
   const next=Math.max(0,f.recoil-dt)
   const travel=(f.force||18)*.54*(f.recoil*f.recoil-next*next)
   if(f.hp)moveBody(f,f.push[0]*travel,f.push[1]*travel)
@@ -5784,8 +5784,8 @@ function infected(f,dt){
  else f.alert=Math.max(0,f.alert-dt)
  if(!prior&&f.alert){fx('snarl',f);f.react=.25}
  if(!f.alert){
-  // A search can finish a metre from home with a solid wall in between.
-  // Use the doorway route before switching back to a wandering patrol.
+   
+   
   if(prior&&(dist(f.p,f.home)>3.2||!sight(f.p,f.home))){f.returning=true;f.way=null}
   f.checking=false;f.search=null
  }else f.returning=false
@@ -5829,7 +5829,7 @@ function infected(f,dt){
  }
  if(f.returning&&dist(f.p,f.home)<.75)f.returning=false
  let a=g.t*.29+f.id*2.2,target=f.alert?f.seen:f.returning?f.home:[f.home[0]+3*Math.cos(a),f.home[1]+3*Math.sin(a)]
- // Runners peel away from the pack while they have visual contact.
+  
  if(sees&&f.id%2&&d>2.3&&d<9){
   const width=Math.min(1.95,(d-2.3)*.8)/d
   const preferred=f.flankSide||(f.id===1?1:-1)
@@ -5842,8 +5842,8 @@ function infected(f,dt){
  }else f.flankSide=0
  if(f.alert&&!sees&&!hears){
   if(!f.search&&dist(f.p,f.seen)<.55){
-   // Check the opposite shoulder if the first sweep runs into a wall.
-   // Use only the last observation, never the hidden player's position.
+    
+    
    f.search=f.seen.slice()
    const bias=f.id%2?1:-1
    for(const offset of [.97*bias,-.97*bias,0]){
@@ -5875,14 +5875,14 @@ function infected(f,dt){
  }
  let ox=f.p[0],oz=f.p[1]
  let vx=-Math.sin(heading),vz=-Math.cos(heading)
- // Step to an open shoulder when an ally is already taking the direct line.
+  
  if((sees&&d>1.25)||f.returning){
   for(const h of g.foes){
    if(h===f||!h.hp)continue
    const a=h.p[0]-f.p[0],b=h.p[1]-f.p[1]
    const ahead=vx*a+vz*b,cross=vz*a-vx*b
    if(ahead<=0||ahead>1.24||Math.abs(cross)>.64)continue
-   // A shared local side sends two head-on patrols to opposite sides of the door.
+    
    const side=Math.abs(cross)<.025?(f.returning?1:f.id%2?1:-1):-Math.sign(cross)
    const slip=side*(.64-Math.abs(cross))*1.9,mag=Math.hypot(1,slip)
    const ax=(vx+vz*slip)/mag,az=(vz-vx*slip)/mag
@@ -5895,8 +5895,8 @@ function infected(f,dt){
 }
 function live(dt){
  flyStone()
- // Integrate a distance curve, including fractional start and end frames.
- // Queued dodges begin after the current simulated interval.
+  
+  
  const before=g.evade
  if(before>0&&g.dash){
   const curve=u=>u*(1.55-.55*u)
@@ -5970,8 +5970,8 @@ function training(n){
  if(n===6){
   g.blindside=true
   yaw=facing=gaitAngle=0;pitch=.23;spawn()
-  // Offset the approaches so the rear attacker passes to one side.
-  // The slower wind-up starts first. Their late dodge windows coincide.
+   
+   
   g.foes=[g.foes[0],g.foes[2]]
   g.foes.forEach((f,i)=>{
    const r=i?4.78:-5.1
@@ -5992,7 +5992,7 @@ function training(n){
   return play()
  }
  if(n===4){
-  // A movement drill. Wake the nearer pair first. The rest hunt from their own senses.
+   
   g.escape=true;g.ready=true;g.night=true;g.since=0;g.p=[18,0];g.grace=1
   yaw=facing=gaitAngle=Math.PI/2;pitch=.18;spawn()
   g.foes.forEach((f,i)=>{
@@ -6109,7 +6109,7 @@ function actors(){
    return
   }
   const phase=local.site===0?t*.55:t
-  // Slow to a stop and turn through the shoulders instead of snapping 180°.
+   
   const velocity=Math.cos(phase)
   const turn=ease(.5+velocity*2)
   const facing=(local.site%2?-1:1)*Math.PI*turn
@@ -6117,7 +6117,7 @@ function actors(){
  }
  }
 }
-// Open survival uses its own clock. Sleeping must never fast-forward an attack.
+ 
 const goods={food:'Tinned meal',water:'Clean water',kits:'Dressing',parts:'Fuse',scrap:'Scrap metal'}
 const cupboards=[
  ['Pantry','The freezer is warm. The tins at the back are dry.',{food:3,water:2}],
@@ -6136,8 +6136,8 @@ function fieldDusk(minutes){
  return 1-ease((h-315)/90)+ease((h-1065)/90)
 }
 function dayNumber(){return 1+Math.floor(g.free.minutes/1440)}
-// HSLuv palettes were generated offline; align season to the fixed
-// fictional date used by the existing SunCalc lunar clock (Oct 14 2026).
+ 
+ 
 let seasonDay=0,seasonValue=null
 function seasonForDay(day){
  if(seasonDay!==day||!seasonValue){
@@ -6148,7 +6148,7 @@ function seasonForDay(day){
  }
  return seasonValue
 }
-// One lasting wound per lost health point. Old saves have no injury history.
+ 
 const woundTypes={
  leg:['Lower leg','Shorter strides while moving.'],
  arm:['Forearm','Searching containers takes longer.'],
@@ -6156,8 +6156,8 @@ const woundTypes={
  old:['Old wound','No additional penalty.']
 }
 function hurtPart(key){return g.free?.injuries?.includes(key)&&!(g.free.kit?.ease>g.free.minutes)}
-// Each find has one owner. Slots point at a carried item, never a copy.
-// The five shared resources keep their old counters for June and legacy saves.
+ 
+ 
 const patterns={
  cloth:['Clean cloth','Materials',1,0,0,'A salvaged fabric roll for workbench recipes.'],
  toolPliers:['Workshop pliers','Materials',1,6,0,'Use at a workbench for a faster cloth patch. Each use wears the tool.'],
@@ -6201,17 +6201,17 @@ const patterns={
 const slots11=['Back','Main','Off hand','Head','Torso','Feet','Belt']
 function makeKit(){
  const kit={items:{},slots:{Back:'satchel'},piles:{},serial:0,weight:0}
- // Resolve expiry against world time even if the player never opens a fridge.
+  
  const source={pack:'satchel',t0:'roll',t1:'wash tabs meds',t2:'hammer',t3:'boots',t4:'pear',t5:'daypack',t6:'axe',t7:'coat',f00:'pear',f01:'blade',f02:'hat',f03:'tabs',f04:'club',f10:'roll',f11:'blade wash',f12:'daypack',f14:'bar'}
  for(const [place,types] of Object.entries(source))for(const type of types.split(' ')){
   const def=patterns[type],id=kit.items[type]?place+type:type
   kit.items[id]={type,place,left:def[3],until:def[1]==='Food'?g.free.minutes+def[4]:0}
  }
- // A second expedition is worth the walk. Find the metal frame in the orchard cache.
+  
  kit.items.frame={type:'frame',place:'c1',left:80}
  return kit
 }
-// Add new finite finds once, even to a previously searched container.
+ 
 function ensureCraftMaterials(){
  const k=g.free.kit
  if(k.craftV>=1)return
@@ -6266,8 +6266,8 @@ function kitHit(){
 let vehicleTransit=false
 function weatherSheltered(){return !!(vehicleTransit||g.free?.cellarSession||firInside(g.p)||countyWeatherCovered()||sites.some(([x,z])=>Math.abs(x-g.p[0])<2.84&&Math.abs(z-g.p[1])<2.84))}
 function clothingWetness(b=g?.free){return Number.isFinite(b?.wetness)?Math.max(0,Math.min(100,b.wetness)):0}
-// Integrate using fixed quarter-hour weather samples. Walking, long travel
-// and sleep use the same boundaries; the result is independent of frame rate.
+ 
+ 
 function outdoorWetRate(at,oilskin){
  const rain=rainfall(at)
  return rain>.47?(oilskin?.08:.42)*(rain-.35)/.65:-.15
@@ -6281,15 +6281,15 @@ function wetnessAfter(value,start,end,sheltered,oilskin,dryRate=.45){
  }
  return wet
 }
-// Fictional comfort calculation, distinct from medical body temperature.
+ 
 function exposedComfort(at,wetness,cap,oilskin){
  const temperature=climateProfile(at).temperature
  const feel=temperature-Math.max(0,Math.min(100,wetness||0))*.045+(cap?3:0)+(oilskin?1:0)
  return {temperature,feel,cold:feel<6}
 }
-// Bounded fictional exposure strain, not a medical hypothermia model.
- // Within each existing weather slot, find the precise clothing-wetness
- // crossing of the existing comfort threshold and apply rates in order.
+ 
+  
+  
 function thermalAfter(value,wet,start,end,sheltered,cap,oilskin,resting=false,dryRate=.45,heatUntil=0){
  let strain=strainLevel(value),w=strainLevel(wet)
  if(sheltered){const ordinary=dryRate>.45?.36:resting?.28:.20,heated=Math.max(0,Math.min(end,heatUntil)-start);return strainLevel(strain-heated*.36-(end-start-heated)*ordinary)}
@@ -6387,8 +6387,8 @@ function kitIds(place){
  return Object.keys(list).filter(id=>list[id].place===place)
 }
 function kitLoad(place){return kitIds(place).reduce((n,id)=>n+patterns[g.free.kit.items[id].type][2],0)}
-// Transient packed KDBush point index. Original pile positions, layer,
- // sight and nearest strict-boundary checks remain authoritative and saved.
+ 
+  
 let spatialPileOwner=null,spatialPileCache=null,spatialPileDirty=true
 function pileIdsNear(x,z,range){
  const piles=g.free.kit.piles
@@ -6643,6 +6643,7 @@ function itemMenu(id,group){
  if(!o||o.place!=='pack')return gearMenu(group)
  const p=patterns[o.type],slot=slots11.find(a=>k.slots[a]===id)
  const rows=[[group==='Pack'?'Back to pack':'Back',()=>gearMenu(group)],['Resume',play]]
+ if(isCountySandbox()&&o.type==='fishRaw'&&!expired(o))rows.push(['Prepare this fish',()=>fishPackDetail(id,o,()=>itemMenu(id,group))])
  if(isCountySandbox()&&o.type==='flashlight'){rows.push([g.free.flashlightOn===id?'Switch lamp off':'Switch lamp on',flashlightCharge(o)>0||g.free.flashlightOn===id?()=>{toggleFlashlight(id);itemMenu(id,group)}:null],['Fit spare lamp battery · 5 min',flashlightCharge(o)===0&&lampBatteryIds().length?()=>{replaceFlashBattery(id);itemMenu(id,group)}:null])}
  const fit=(title,a)=>rows.push([title,o.left||!p[3]?()=>{fitItem(id,a);gearMenu(group)}:null])
  if(slot)rows.push(['Unequip',!g.impact?()=>{unclip(id);save();itemMenu(id,group)}:null])
@@ -6665,7 +6666,7 @@ function itemMenu(id,group){
 function expired(o){return o.until&&o.until<=g.free.minutes}
 function useReason(o){
  const k=g.free.kit
- if(o.until)return expired(o)?'Spoiled':o.type==='fishRaw'?'Cook at Red Pine first':g.hunger>=1||['pear','apple','banana','berries','produce'].includes(o.type)&&g.thirst>=1?'':'Already full'
+ if(o.until)return expired(o)?'Spoiled':o.type==='fishRaw'?(isCountySandbox()?'Cooking required':'Cook at Red Pine first'):g.hunger>=1||['pear','apple','banana','berries','produce'].includes(o.type)&&g.thirst>=1?'':'Already full'
  if(o.type==='tabs')return g.hp===3?'No injuries':k.ease>g.free.minutes?'Already active':''
  if(o.type==='meds')return fever()?'':'No fever'
  return k.risk==null?'No exposed wound':fever()?'Fever has set in':''
@@ -6709,7 +6710,7 @@ function wounds(){
  return list
 }
 function recordWound(attacker){
- // Crouching exposes the legs. A hit from behind catches the ribs.
+  
  const rear=attacker&&(attacker.p[0]-g.p[0])*Math.sin(facing)+(attacker.p[1]-g.p[1])*Math.cos(facing)>0
  const part=g.quiet?'leg':rear?'ribs':'arm'
  const injured=wounds()
@@ -6800,8 +6801,8 @@ function fieldLog(line){
 }
 function advanceField(minutes,effort=1,resting=false,exposedRoute=false,restRate=1,dryRate=.45){
  const b=g.free,end=b.minutes+minutes
- // Resolve the same events at the same times when asleep or travelling.
- // The midnight visitor hold still depends on the original step size.
+  
+  
  if(minutes>=1){b.hold=null;delete b.watch}
  while(b.minutes<end){
   const nextCheck=b.roundsOn||b.rations?.enabled||b.len||b.dee||b.rhea||b.noel||b.inez?(Math.floor((b.minutes-480)/1440)+1)*1440+480:Infinity
@@ -6827,8 +6828,8 @@ function advanceField(minutes,effort=1,resting=false,exposedRoute=false,restRate
 }
 function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=false,restRate=1,dryRate=.45){
  const b=g.free,s=b.store,bloodNext=isCountySandbox()&&minutes>0&&(openBleeding(b)||wrappedBleeding(b)||b.bloodLoss>0)?bloodForecast(b,minutes,effort,resting):null
- // A visible encounter stays put through midnight. Walking out of the
- // district, sleeping or taking a county route releases the old shift.
+  
+  
  if(b.hold&&(minutes>=1||here().site!==b.hold.site))b.hold=null
  if(walkingTime&&b.minutes%1440+minutes>=1440){
   const i=here().site
@@ -6892,8 +6893,8 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
   b.trip=null
  }
 }
-// A search is transient like stick input. Saving, pausing or getting hit
-// must never transfer a search to another location or survivor.
+ 
+ 
 let scouting=null,bodyDrag=null
 function startSearch(i){
  if(scouting||g.cool||g.evade||g.stone&&!g.stone.landed)return
@@ -6913,8 +6914,8 @@ function checkSearch(){
  if(!scouting.heard&&elapsed>=seconds*.24){
   scouting.heard=true
   fx('rustle')
-  // Latch noise is a single observation. A wall muffles the sound and
-  // leaving silently makes them investigate the container, not the player.
+   
+   
   for(const f of g.foes){
    if(!f.hp||f.wait||f.wind||f.charge)continue
    const range=(quiet?2.6:11)*(sight(f.p,origin)?1:.52)
@@ -6931,8 +6932,8 @@ function checkSearch(){
   else rummage(i)
  }
 }
-// Fir Street. Both frontages point at the centre road. Keep the physical
-// openings, furniture and searches in the same local coordinate system.
+ 
+ 
 const firHomes=[
  {id:0,name:'14 Fir St',z:-8,dir:1,paint:0x65847e,trim:0xd4c7a2,
   story:'The table is set for two. Every photo in the hall faces the wall.'},
@@ -6948,8 +6949,8 @@ const firLoot=[
  [{water:2},{food:2},{kits:1},{parts:1},{food:1}],
  [{food:1},{scrap:2},{parts:1},{kits:2},{water:1}]
 ]
-// These are two footprints for each heavy piece, indexed by the same
-// container ID as the saved contents. Floor plan, collision and drawing agree.
+ 
+ 
 const firSpots=firFurniture.map(row=>row)
 firSpots[2]=[.78,-2.08,.88,1.97,'Dresser']
 firSpots[4]=[-1.1,1.67,1.5,.94,'Table']
@@ -6998,7 +6999,7 @@ function cellarFruit(o){return !!(o&&['apple','pear'].includes(o.type)&&Number.i
 function cellarShelfStep(b,start,end){
  if(!isCountySandbox()||!b.cellarShelf||!b.kit?.items)return
  for(const o of Object.values(b.kit.items))if(o.place===cellarShelfPlace&&cellarFruit(o)&&o.until>start){
-  // Fictional passive cooling: freshness runs at 75% speed only until spoilage.
+   
   o.until+=Math.min(end-start,(o.until-start)/.75)*.25
  }
 }
@@ -7064,7 +7065,7 @@ function cellarCell(i,j){
 function enterCellar(h){
  if(h.id!==1||firInside(g.p)!==h||!shelterQuiet()||g.free.cellarSession)return houseMenu(h)
  const b=g.free
- // Preserve actual surface patrol positions and exact return point.
+  
  b.cellarSession={return:g.p.slice(),foes:copy(g.foes),house:h.id}
  advanceField(3);resetMotion();g.p=[cellarOrigin[0],cellarOrigin[1]+2.3];g.foes=[];cx=g.p[0];cz=g.p[1];discardCellarTile();stream();fieldLog('You descended into the Fir Street cellar.');play()
 }
@@ -7080,8 +7081,8 @@ function cellarMenu(){
  show('pack','<small>17 Fir Street · Underground</small><h2>Cellar</h2><p>A narrow sealed room beneath the house. Search the crate in the back-left corner, inspect the maintenance passage at the east wall, or return to the ladder at the south wall. Surface patrols will be there when you climb back.</p>',[
  ['Resume',play],['Search cellar crate',near&&!b.cellarFound?()=>{if(!b.cellarSession||b.cellarFound||dist(g.p,[x-1.8,z-1.8])>=2)return cellarMenu();advanceField(12);b.cellarFound=true;g.food++;g.scrap+=2;fieldLog('Found one tin and two scrap in the cellar crate.');save();cellarMenu()}:null],...(isCountySandbox()?[['Fruit shelf · '+(b.cellarShelf?kitLoad(cellarShelfPlace)+'/6':'Not fitted'),cellarShelfAccess()?()=>{panelTabs['cellar-fruit-shell']=b.cellarShelf?0:1;cellarShelfMenu()}:null]]:[]),['Enter maintenance annex',dist(g.p,[x+2.5,z-.3])<2?enterAnnex:null],['Climb upstairs',ladder?leaveCellar:null],['Open pack',fieldPack]])
 }
-// Separate authored Maintenance Annex behind the original cellar.
-// Runtime consumes the Tiled/WFC/ROT/Poisson/Delaunay data, not editor libraries.
+ 
+ 
 const annexOrigin=[-2368,2432]
 let annexLastIndex=-1
 function annexCell(i,j){
@@ -7275,8 +7276,8 @@ function houseStoveLeft(h,b=g.free){
  return stove?Math.max(0,Math.ceil((Number(stove.until)||0)-b.minutes-1e-7)):0
 }
 function houseStovePowered(h,minutes=1){return !!firState(h)?.stove&&(Number(firState(h).stove.until)||0)-g.free.minutes+1e-7>=minutes}
-// A fictional warm drying session uses the existing finite power interval
-// and ordinary game time integrator. No second source of heat or free time.
+ 
+ 
 const heatedDryMinutes=20,heatedDryRate=1.2
 function heatDryReady(powered){
  return isCountySandbox()&&weatherSheltered()&&clothingWetness()>0&&powered(heatedDryMinutes)
@@ -7393,8 +7394,8 @@ function houseMenu(h){
   show('pack','<small>'+(home?'Claimed safehouse':'Fir Street')+' · '+time()+'</small><h2>'+h.name+'</h2>'+cards+'<details class="base-context"><summary>'+(risk?safe(risk):home?'Shelter secure':'Available to claim')+'</summary><p>Door '+state('door')+' · Window '+state('window')+'</p><p>'+(home?'Your current sleeping spot.':'Stored supplies and built projects stay at this address if you move.')+' The shared Red Pine locker remains separate.</p>'+(s.bedding?'<p>Prepared bed · '+(houseRestRate(h)>1?'Ready for improved rest':'Approach the actual bed to improve rest')+'</p>':'')+'</details>',buttons,'',layout)
  }else show('pack','<small>'+(home?'Safehouse':'Fir Street')+' · '+time()+'</small><h2>'+h.name+'</h2>'+firPlan(h)+'<p>Door '+state('door')+' · Window '+state('window')+'</p><p>Search furniture to store supplies. You can shift the table and dresser. Moving them makes noise.</p>',buttons)
 }
-// Read-only known address register. Do not initialise stock or reveal
-// projects at a house the player has not actually visited or used.
+ 
+ 
 function knownShelterRows(b=g.free){
  if(!isCountySandbox()||!b?.fir)return []
  const rows=[]
@@ -7566,7 +7567,7 @@ function firSolid(x,z){
  }
  return false
 }
-// Only lift bodies that a new wall or furnishing covers on upgrade.
+ 
 function settleFir(){
  if(!g.free||g.free.fir)return
  g.free.fir=[{locked:true},{}]
@@ -7697,8 +7698,8 @@ function firSearch({h,i}){
  ...([2,4].includes(i)?[['Move '+firFurniture[i][4].toLowerCase(),()=>movePiece(h,i)]]:[]),
  [claimed(h)?'Safehouse':'House',()=>houseMenu(h)],...(lootSnapshot(stock).total?[['Take all supplies',sameFirSearch(8+h.id*5+i)&&shelterQuiet()?()=>quickLoot(stock,firFurniture[i][4],()=>sameFirSearch(8+h.id*5+i)&&firState(h)?.stock?.[i]===stock,()=>firSearch({h,i}),()=>{if(i===2||i===4){s.revision=(s.revision||0)+1;h.key=null}}):null]]:[])],'',lootLayout)
 }
-// An infected with a recent observation can batter a barrier in reach.
-// No target information is supplied by the house itself.
+ 
+ 
 function firBreach(f,dt){
  if(!g.free||!f.alert||!f.seen||Math.abs(f.p[0]+22)>3.3||Math.abs(Math.abs(f.p[1])-4.5)>1.25)return false
  const h=firHomes[f.p[1]>0?1:0],s=firState(h),slot=f.p[0]>-22?'door':'window'
@@ -7720,10 +7721,10 @@ function firBreach(f,dt){
  }
  return true
 }
-// Rebuild only when a surface changes. Sliding the camera does not create
-// a new mesh unless it crosses a cutaway boundary.
-// Table and dresser contents move with them. Build only on changes to
-// the underlying inventory, using the existing house mesh.
+ 
+ 
+ 
+ 
 function firSurface(h,s,i){
  const [a,b]=firPiece(s,i),bag=s.stock?.[i]||firLoot[h.id][i]
  const top=i===4?.98:1.1
@@ -7790,7 +7791,7 @@ function firModel(h,s,cut){
    if(s[slot+'Brace'])for(const a of [-1,1])B(x+a*.66,3.83,.28,.14,.13,cut?.97:2.06,0x806040)
   }
  }
- // Enamel fridge, handles, cabinets and sink.
+  
  houseItem('fridge',-24.92,h.z-2.81*h.dir,.17,1.44,.84,cut?1.19:2,h.dir===1?0:Math.PI)
  const kitchenCabinet=(h.id===1&&fifthFitted('interiors','painted_wooden_cabinet',-23.25,h.z-2.81*h.dir,.17,1.52,.84,.86,h.dir===1?0:Math.PI))||thirdFitted('interior','vintage_cabinet_01',-23.25,h.z-2.81*h.dir,.17,1.52,.84,.86,h.dir===1?0:Math.PI)
  if(!kitchenCabinet)B(-1.25,-2.81,.17,1.52,.84,.86,wood)
@@ -7830,7 +7831,7 @@ function firModel(h,s,cut){
   front(.48,.23+.28*i,1.87,.233,0x946445)
   front(.55,.32+.28*i,.19,.08,trim)
  }}
- // Existing table and cupboard surface objects remain physical scenery.
+  
  thirdFitted('interior','book_encyclopedia_set_01',tx-.42-22,h.z+(tz+.1)*h.dir,.98,.26,.18,.17,h.dir===1?0:Math.PI)
  if(isCountySandbox()&&s.water){
   const x=-3.86,z=-1.56,y=.19
@@ -7845,7 +7846,7 @@ function firModel(h,s,cut){
   for(let a of [-1,1])B(3.12+a*.42,1.01,1.06,.055,.44,.022,0x65452e)
   comfortProp('alarm_clock_01',3.12-22,h.z+1.01*h.dir,1.08,.16,h.dir===1?0:Math.PI)
  }
- // 17 Fir uses a sleeper sofa in the exact existing bed footprint.
+  
  if(!(h.id===1&&thirdFitted('interior','sofa_02',3.12-22,h.z+.15*h.dir,.16,2.26,1.27,.84,Math.PI/2))){
   if(ensureComfort())comfortBed(3.12-22,h.z+.15*h.dir,.16,h.dir);else B(3.12,.15,.16,1.27,2.26,.46,wood)
   B(3.12,.15,.62,1.3,2.3,.21,0xd7c8a4)
@@ -7965,8 +7966,8 @@ function nutritionMenu(){
  const weather=climateProfile(b.minutes),comfort=exposedComfort(b.minutes,clothingWetness(),worn('Head')?.type==='hat',!!worn('Torso')?.left)
  show('pack','<small>Blackwater · Day '+dayNumber()+'</small><h2>Field nutrition and weather</h2><p>Recorded modelled provisions today · '+Math.round(n.kcal)+' kcal · '+Math.round(n.protein*10)/10+' g protein · '+Math.round(n.water)+' g water in food/drinks'+(n.untracked?' · '+n.untracked+' untracked servings':'')+'.</p><p>Fictional fixed generic food portions from public USDA data; hunger and thirst bars remain the gameplay authority. This is not personal nutrition advice.</p><p>Clothing wetness '+Math.round(clothingWetness())+'% · Oilskin reduces wetting; shelter dries clothing. Seasonal estimate '+Math.round(weather.temperature)+' °C · '+(weatherSheltered()?'Sheltered':comfort.cold?'Cold exposure':'Comfortable for now')+' · Month '+weather.month+' · '+(weather.wet?'Wet pattern':'Drier pattern')+'</p>'+(isCountySandbox()?'<p>Cold strain '+Math.round(strainLevel(b.coldStrain))+'% · Shelter, dry clothes and warmth help recover.'+(shelterHeatMinutes(b)>0?' · Warm sealed shelter '+Math.ceil(shelterHeatMinutes(b))+' min left.':'')+' Fictional exposure model.</p><p>Outdoor surfaces · '+roadMoistureLabel(b.minutes)+' · '+Math.round(groundMoisture(b.minutes)*100)+'% fictional surface moisture. Roads can remain damp after rain stops. This is a visual and sound condition, not a new movement penalty.'+(rainMaskAt(b.minutes)>.3?' Heavy rain can mask some outdoor movement sounds; nearby infected and direct sightings remain dangerous.':'')+'</p>':''),[['Back to pack',fieldPack],...(isCountySandbox()?[['Weather window · Next 3 hours',weatherOutlookMenu]]:[])])
 }
-// Practice is earned only by successfully completing existing finite tasks.
-// Old saves begin untrained; no retroactive reward or extra stock.
+ 
+ 
 const fieldSkillNames={workbench:'Handwork',fishing:'Fishing',cooking:'Cookery'}
 const countySkillNames={...fieldSkillNames,scavenging:'Scavenging',gardening:'Gardening'}
 const countyCareers={none:['Untrained survivor',''],trade:['Tradesperson','workbench'],store:['Store worker','scavenging'],garden:['Gardener','gardening'],cook:['Cook','cooking'],angler:['Angler','fishing']}
@@ -8056,10 +8057,41 @@ function foodClockDiscardQuote(b,records){
  if(g.free!==b)return foodClockMenu()
  show('gear','<small>Pack · Spoiled food</small><h2>Discard '+records.length+' spoiled portion'+(records.length===1?'':'s')+'?</h2><p>'+records.map(row=>safe(row.name)).join(' · ')+'</p><p>Only these exact expired carried records will be removed. Fresh or stored food stays in place. This does not provide any resources.</p>',[['Back to food clock',foodClockMenu],['Discard '+records.length+' spoiled portions',()=>foodClockDiscard(b,records)]])
 }
+ 
+ 
+function localFishStation(){
+ if(!isCountySandbox()||g.free.cellarSession)return null
+ const b=g.free,h=firInside(g.p),r=countyRoomInterior(),minutes=skillMinutes('cooking',20)
+ if(r){
+  const powered=m=>countyStovePowered(r,m,b)
+  const reason=!r.roofed?'Roof is not sheltered':!countyStoveNear(r)?'Approach the right-wall stove':!countyStoveSecure(r,b)?'Secure the door and hatch':!shelterQuiet()?'Clear nearby danger':!b.countyStoves?.[r.site]?'Fit the road stove first':!powered(minutes)?'Not enough active stove heat':''
+  return {key:'road:'+r.site,name:r.name,room:r,house:null,powered,reason}
+ }
+ if(h){
+  const powered=m=>g.free===b&&houseCookAccess(h)&&houseStovePowered(h,m)
+  const reason=!houseCookNear(h)?'Approach the cooking counter':!shelterQuiet()?'Clear nearby danger':!firState(h)?.stove?'Fit the portable stove first':!powered(minutes)?'Not enough active stove heat':''
+  return {key:'home:'+h.name,name:h.name,room:null,house:h,powered,reason}
+ }
+ if(nearby()===0){const powered=()=>g.free===b&&nearby()===0&&shelterQuiet();return {key:'diner',name:'Red Pine',room:null,house:null,powered,reason:powered()?'':'Clear nearby danger'}}
+ return null
+}
+function fishPackDetail(id,o,back,backLabel='Back to item'){
+ const owner=g,b=g.free,k=b.kit,station=localFishStation(),minutes=skillMinutes('cooking',20)
+ const current=()=>g===owner&&g.free===b&&k.items[id]===o&&o.place==='pack'&&o.type==='fishRaw'&&!expired(o)
+ if(!current())return back()
+ const readiness=()=>{
+  const now=localFishStation()
+  if(!current()||!station||!now||now.key!==station.key)return 'No local cooking station'
+  return now.reason||(!now.powered(minutes)?'Not enough active stove heat':g.water<1?'Need one clean water':o.until<=b.minutes+minutes?'Fish will spoil before cooking finishes':!canAffordRest(minutes)?'Eat or drink first':'')
+ }
+ const reason=readiness(),open=()=>{const now=localFishStation();return !!(current()&&station&&now?.key===station.key&&!now.reason&&now.powered(skillMinutes('cooking',20)))}
+ show('gear','<small>Pack · Cooking required</small><h2>'+safe(patterns[o.type][0])+'</h2><p>'+kitHint(o)+' · Not ready to eat.</p><p>Local station · '+(station?safe(station.name):'None')+'<br>'+'Clean water '+g.water+' · Cooking '+minutes+' min</p>'+(reason?'<p>'+safe(reason)+'</p>':'<p>One carried bottle · '+timePreview(minutes)+'</p>'),[
+  [backLabel,back],['Cook this fish · '+minutes+' min',reason?null:()=>{if(readiness()||skillMinutes('cooking',20)!==minutes)return fishPackDetail(id,o,back,backLabel);fishCookingStep(b,id,o,minutes);fieldLog('Cooked the fish at '+station.name+'.');save();back()}],
+  ['Open local cooking station',open()?()=>{if(!open())return fishPackDetail(id,o,back,backLabel);cookFish(station.house,station.room,back)}:null],['Resume',play]])
+}
 function foodClockRawInfo(b,row){
  if(g.free!==b||b.kit.items[row.id]!==row.o||row.o.place!=='pack'||expired(row.o))return foodClockMenu()
- const h=firInside(g.p),house=h&&houseCookAccess(h)&&houseStovePowered(h,skillMinutes('cooking',20)),diner=nearby()===0&&shelterQuiet(),at=()=>nearby()===0&&shelterQuiet()||h&&houseCookAccess(h)&&houseStovePowered(h,skillMinutes('cooking',20))
- show('gear','<small>Pack · Cooking required</small><h2>'+safe(row.name)+'</h2><p>'+kitHint(row.o)+' · Not ready to eat. Use the existing Red Pine kitchen or a fitted, active shelter cooking station before it spoils.</p><p>Clean water '+g.water+' · Cooking '+skillMinutes('cooking',20)+' min</p>',[['Back to food clock',foodClockMenu],['Open local cooking station',diner||house?()=>{if(g.free!==b||!at()||b.kit.items[row.id]!==row.o||expired(row.o))return foodClockMenu();cookFish(house?h:null)}:null],['Resume',play]])
+ fishPackDetail(row.id,row.o,foodClockMenu,'Back to food clock')
 }
 function foodClockMenu(){
  if(!isCountySandbox())return fieldPack()
@@ -8095,9 +8127,9 @@ function rummage(i){
  const take=Object.keys(box).filter(k=>box[k]).map(k=>['Take '+goods[k].toLowerCase()+' · '+box[k],()=>transfer(box,g,k,()=>rummage(i))])
  show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>',[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,()=>rummage(i)),...fuelSearchRows(i),...flashlightFindRows(i),...storageFindRows(i),...garageFindRows(i),...(i===0||i===2?[['Workbench',()=>workbench(i)]]:[]),...(i===1&&isCountySandbox()?[['Medical support',medicalSupport]]:[]),...(i===2&&isCountySandbox()?[['Mechanic support',mechanicSupport]]:[]),...(i===3&&isCountySandbox()?[['County relay',countyRelayMenu]]:[]),...(lootSnapshot(box).total?[['Take all supplies',nearby()===i&&shelterQuiet()?()=>quickLoot(box,name,()=>nearby()===i&&g.free.stock[i]===box,()=>rummage(i)):null]]:[])],'',lootLayout)
 }
-// Each recipe uses actual carried inputs. The clock advances once per
-// craft and output has one owner. Existing item repairs remain available.
-// Fuel stays in the authoritative item ledger; old searches never get reset.
+ 
+ 
+ 
 const workshopRules=ABSENTWorkshopRules,serviceCover=workshopRules.cover.location
 function serviceCoverNear(){return !g.free.cellarSession&&dist(g.p,serviceCover)<workshopRules.cover.reach}
 function serviceCoverMenu(){
@@ -8117,8 +8149,8 @@ function vehicleQuote(i){
  const load=sedanCargoWeight(),fuel=Math.ceil(distance*(1+Math.max(0,Math.min(sedanCargoCap,load))*.008)),wear=Math.max(4,Math.ceil(distance/1000)*8+Math.floor(load/8)),minutes=Math.ceil(distance/420)+4
  return {i,from:vehicleSite(),distance,fuel,wear,minutes,load,ready:!!m?.roadReady&&vehicleNear()&&shelterQuiet()&&vehicleFuel(m)>=fuel&&vehicleWear(m)>=wear}
 }
-// The trunk has one persistent owner and one independent finite capacity.
-// Ordinary resources and individually tracked equipment share the load budget.
+ 
+ 
 const sedanCargoPlace='county-sedan-trunk',sedanCargoCap=24
 const sedanCargoLayout={shell:'county-cache-shell',tabs:true,groups:[
  {title:'Take',kind:'county-cache-take',match:s=>s.startsWith('Take ')},
@@ -8156,8 +8188,8 @@ function sedanCargoMenu(){
  }
  show('loot','<small>County sedan · '+districts[vehicleSite()][2]+'</small><h2>Trunk cargo</h2><div class="resource-stack"><strong>'+weight+' / '+sedanCargoCap+'</strong><span>Load units · carried gear stays separate</span></div><p>Stored cargo moves only with the sedan. Equipped items must be removed first; food can still expire.</p>',rows,'',sedanCargoLayout)
 }
-// Recorded distance starts with the first actual drive after this update;
-// do not infer earlier mileage from old condition or fuel.
+ 
+ 
 function vehicleRecordedDistance(m=g.free.vehicle){
  return Number.isSafeInteger(m?.recordedDistance)&&m.recordedDistance>=0?m.recordedDistance:0
 }
@@ -8255,12 +8287,12 @@ function garageShutterMenu(){
  if(nearby()===2)rows.push(['Back to parts bench',()=>rummage(2)])
  show('gear','<small>Four Corners · Garage barrier</small><h2>Roller shutter</h2><p>'+(s.installed?s.closed?'Closed · blocks passage and sight':'Open':'Not installed')+'</p><p>A lowered shutter closes the existing garage doorway. Raise it from either side; never close it on an occupied threshold.</p>',rows)
 }
-// Named district cars already exist at these exact scenery coordinates.
-// Their optional trunk is a separate finite saved owner, never a new car.
+ 
+ 
 const wreckDefs={1:{stock:{food:1}},2:{stock:{parts:1}},3:{stock:{scrap:1}},4:{stock:{kits:1}},5:{stock:{scrap:1},fuel:true},6:{stock:{water:1}},7:{stock:{food:1,water:1}},8:{stock:{},fuel:true}}
 const wreckCap=8
-// Original visible roadside glass patches affect existing movement hearing,
-// not hidden damage or collision. Cleaned patches stay cleared in this save.
+ 
+ 
 function countyDebrisPoint(site){
  if(![3,5,8].includes(site))return null
  const p=wreckPoint(site);if(!p)return null
@@ -8379,8 +8411,8 @@ function flashlightStep(b,minutes){
  o.charge=Math.max(0,flashlightCharge(o)-minutes)
  if(o.charge<=1e-7){o.charge=0;delete b.flashlightOn;fieldLog('The field flashlight battery ran out.')}
 }
-// Same weather and dusk as the actual county sky. Only outdoor visual
-// detection changes; hearing, collision, calls and immediate contact remain.
+ 
+ 
 function outdoorVisibilityAt(minutes,lit=false){
  if(!Number.isFinite(minutes))return 1
  const dusk=fieldDusk(minutes),storm=rainMaskAt(minutes)
@@ -8531,8 +8563,8 @@ function mechMenu(){
  }
  show('gear','<small>Red Pine · Workshop power</small><h2>Portable generator</h2><p>'+(m.installed?left?'Power: '+left+' min remaining':'Power off':'Not fitted')+' · Sealed fuel cans in pack: '+fuel.length+'</p><p>Finite fuel. Starting makes noise. Existing porch, rain filter and manual repair remain independent.</p>',rows)
 }
-// The receiver stores only timestamped calls to contacts already met. It
-// never treats silence as proof of death, reveals unknown people or routes.
+ 
+ 
 const countyRadioDuration=10
 function countyRadioLogs(b=g.free){
  const rows=Array.isArray(b.relayRadio?.log)?b.relayRadio.log:[]
@@ -8651,8 +8683,8 @@ function workbench(i,countyFocus=null,houseFocus=null){
  }
  show('gear','<small>'+(houseFocus?houseFocus.name:countyFocus?countyFocus.r.name:points[i][2])+' · '+loadText()+'</small><h2>'+(kind||'Workbench')+'</h2><p>Cloth '+clothIds().length+' · Scrap '+g.scrap+' · Water '+g.water+'</p><p>'+(at()?'Craft from carried resources. '+(aid?'This medical station only makes dressings.':'Patch damaged packs and coats here.')+' The world clock advances while you work.':'Reach the bench and clear nearby danger first.')+'</p>',rows,'',benchLayout)
 }
-// The hidden compartment belongs to the player. Only an explicit gift
-// travels outside it. Resolve the reply on inspection, never on the map.
+ 
+ 
 const replies=[
  ['scrap','Found these hinges under the diner steps. Keep the screws.'],
  ['water','I ate between rows. Filled this before they turned off the pump.'],
@@ -8693,8 +8725,8 @@ function trailCache(o){
  const c=(b.caches??={})[i]??={bag:{}}
  const [item,note]=replies[i]
  const again=()=>trailCache(o)
- // An absent shift always returns tomorrow. Respect an old shift held in
- // sight at midnight. A later visit can find a reply after several days.
+  
+  
  if(c.left&&dayNumber()>=c.due&&!(b.hold?.site===i&&!b.hold.present&&dayNumber()===c.due)){
   delete c.left
   c.answered=true
@@ -8719,7 +8751,7 @@ function trailCache(o){
    again()
   }:null])
  }
- // Keep both directions in place as counts change under the thumb.
+  
  if(buttons.length===1)buttons.push(['Field notes',()=>show('journal','<small>Field notes</small><h2>Trail supplies</h2>'+(cacheNotes()||'<p>No stashed supplies.</p>'),[['Back',again]])])
  for(const [k,label] of Object.entries(goods)){
   if(!c.bag[k]&&!g[k])continue
@@ -8737,8 +8769,8 @@ function trailCache(o){
  show('trail','<small>'+title+' · Pack '+loadUnits()+'/'+kitCapacity()+''+(heavy()?' · Heavy':'')+'</small><h2>False bottom</h2><p>'+line+'</p><p>Stored · '+inventory(c.bag)+'</p>',buttons)
  if(scroll)ui.firstElementChild.scrollTop=scroll
 }
-// Limited daily ripe fruit adds a repeatable food source without
-// refreshing the original finite crate or altering its visitor.
+ 
+ 
 function freightCartMenu(o){
  const b=g.free,safe=here().site===5&&dist(g.p,crate(here()))<2.35&&shelterQuiet()
  show('loot','<small>Ash Freight · Work supplies</small><h2>Abandoned freight cart</h2><p>'+(b.freightCartFound?'Picked clean.':'A parked industrial cart has a small fixed supply of repair materials.')+'</p>',[['Back to crate',()=>trailCache(o)],['Search freight cart · 12 min',safe&&!b.freightCartFound?()=>{
@@ -8750,7 +8782,7 @@ function roadSalvageMenu(o){
  const b=g.free,at=()=>here().site===5&&dist(g.p,crate(here()))<2.35&&shelterQuiet(),ready=!b.roadSalvage&&at()&&typeof ABSENTSalvage==='object'
  show('loot','<small>Freight yard · Discarded freight</small><h2>One discarded freight bundle</h2><p>A small heap of discarded packaging. Search once for a possible useful scrap or part. It takes fifteen minutes, even if empty. No repeat or replenishment.'+(b.roadSalvage?' Already searched.':'')+'</p>',[['Back to crate',()=>trailCache(o)],[b.roadSalvage?'Searched':!at()?'Approach safely':'Search discarded freight · 15 min',ready?()=>{if(b.roadSalvage||!at())return roadSalvageMenu(o);const result=ABSENTSalvage.roll(String(b.worldSeed||'blackwater')+'-freight-bundle-v1');b.roadSalvage={result,day:dayNumber()};advanceField(15);if(result==='scrap'||result==='parts')g[result]++;fieldLog('Discarded freight · '+(result==='empty'?'Nothing useful.':'Found one '+goods[result].toLowerCase()+'.'));save();roadSalvageMenu(o)}:null]])
 }
-// Fictional seasonal foraging; no real plant-identification instructions.
+ 
 function foragePoint(){const [x,z]=districts[7],o=cellInfo(x/64,z/64);return [o.x+4,o.z-3]}
 function forageSeason(at=g.free.minutes){
  const day=1+Math.floor(at/1440),month=new Date(Date.UTC(2026,9,14+Math.max(0,day-1))).getUTCMonth()
@@ -8815,7 +8847,7 @@ function orchardMenu(o){
    advanceField(15);b.gardenKitFound=true;b.kit.items.gardenGloves={type:'gloves',place:'pack',left:6};b.kit.items.gardenCan={type:'wateringCan',place:'pack',left:0,water:0};recalcKit();fieldLog('Recovered a watering can and gardening gloves.');save();orchardMenu(o)
   }:null]]:[])])
 }
-// Three sealed but untreated bottles at the spring per game day.
+ 
 function springLeft(){
  const s=g.free.spring
  return Math.max(0,3-(s?.day===dayNumber()?s.taken:0))
@@ -8840,8 +8872,8 @@ function springMenu(o){
   const b=g.free;advanceField(8);b.rubberBootsFound=true;b.kit.items.springRubberBoots={type:'rubberBoots',place:'pack',left:2};recalcKit();fieldLog('Found a finite pair of rubber work boots at Coldwater.');save();springMenu(o)
  }:null]]:[])])
 }
-// A renewable fishing source independent of finite crates and spring bottles.
-// Tackle is an abstract game item; this does not give real-world technique.
+ 
+ 
 function fishingLeft(){
  const f=g.free.fishing
  return Math.max(0,2-(f?.day===dayNumber()?f.taken:0))
@@ -8868,7 +8900,7 @@ function wildlifeMenu(o){
  ['Back to crate',()=>trailCache(o)],
  ['Observe wildlife · 10 min',at()&&g.quiet&&present&&!seen?()=>{if(!at()||!g.quiet||b.deerFled===dayNumber()||b.deerSeen===dayNumber())return wildlifeMenu(o);b.deerSeen=dayNumber();advanceField(10);fieldLog('You observed a deer at the orchard. Noise scares it away; it returns on another day.');save();wildlifeMenu(o)}:null],['Leave',play]])
 }
-// Stable earliest-expiry order, with actual skill steps and finite heat.
+ 
 function fishCookingIds(b=g.free){
  return kitIds('pack').filter(id=>b.kit.items[id].type==='fishRaw').sort((a,c)=>(Number(b.kit.items[a].until)||0)-(Number(b.kit.items[c].until)||0)||a.localeCompare(c))
 }
@@ -8883,11 +8915,14 @@ function fishCookingPlan(powered,b=g.free){
  }
  return {plan,total}
 }
-function cookFish(houseFocus=null,countyFocus=null){
+function fishCookingStep(b,id,o,minutes){
+ g.water--;advanceField(minutes);o.type='fishCooked';o.until=b.minutes+patterns.fishCooked[4];if(isCountySandbox())o.warmUntil=b.minutes+warmMealDuration;trainFieldSkill('cooking')
+}
+function cookFish(houseFocus=null,countyFocus=null,returnTo=null){
  const b=g.free,k=b.kit,owner=g,powered=minutes=>g===owner&&(countyFocus?countyStovePowered(countyFocus,minutes,b):houseFocus?houseCookAccess(houseFocus)&&houseStovePowered(houseFocus,minutes):nearby()===0&&shelterQuiet())
  const at=()=>powered(skillMinutes('cooking',20))
- const name=countyFocus?.name||houseFocus?.name||'Red Pine',back=countyFocus?()=>countyStoveMenu(countyFocus):houseFocus?()=>houseStoveMenu(houseFocus):kitchen,again=()=>cookFish(houseFocus,countyFocus),rows=[['Back to kitchen',back]]
- const apply=(id,o,minutes)=>{g.water--;advanceField(minutes);o.type='fishCooked';o.until=b.minutes+patterns.fishCooked[4];if(isCountySandbox())o.warmUntil=b.minutes+warmMealDuration;trainFieldSkill('cooking')}
+ const name=countyFocus?.name||houseFocus?.name||'Red Pine',back=returnTo||(countyFocus?()=>countyStoveMenu(countyFocus):houseFocus?()=>houseStoveMenu(houseFocus):kitchen),again=()=>cookFish(houseFocus,countyFocus,returnTo),rows=[[returnTo?'Back to pack detail':'Back to kitchen',back]]
+ const apply=(id,o,minutes)=>fishCookingStep(b,id,o,minutes)
  if(isCountySandbox()){
   const quote=fishCookingPlan(powered,b),valid=()=>{
    if(g!==owner||g.free!==b)return false
@@ -8968,8 +9003,8 @@ function waterStation(){
  const cards='<div class="base-summary"><div><small>Locker</small><strong>'+b.store.water+'</strong></div><div><small>Filter</small><strong>'+(b.filter?filterLeft(b)+'/12':'—')+'</strong></div><div><small>Reserve</small><strong>'+(b.rainReserve?rainReserveCount(b)+'/6':'—')+'</strong></div><div><small>Pack clean</small><strong>'+g.water+'</strong></div></div>'
  show('rounds','<small>Red Pine · Water supply</small><h2>Water station</h2>'+cards+'<details class="base-context"><summary>Next rain · '+q.clean+' clean · '+q.raw+' stored untreated</summary><p>At 18:00 the existing catchment produces at most '+rainCatchRate(b)+' portions. '+q.lost+' would be lost at current capacity. A fitted reserve holds overflow only; no extra water is created. Untreated portions cannot be drunk until processed. Cleaning takes 30 minutes; construction and cleaning do not retroactively change an earlier rain.</p><p>Untreated in pack · '+n+'</p></details>',rows,'',waterLayout)
 }
-// Keep individual expiry and ownership in the existing inventory. The
-// shared food shelf is not interchangeable with the non-perishable tins.
+ 
+ 
 const freshShelf='shared-food'
 const smallMealFoods=['pear','apple','banana','berries','produce'],wholeMealFoods=['roll','fishCooked','stew']
 const shareableFood=type=>smallMealFoods.includes(type)||wholeMealFoods.includes(type)
@@ -9061,8 +9096,8 @@ function tableOrder(b,at){
  for(const key of residentMealOrder(b,at))rows.push({name:tableNames[key],missed:b[key].missed||0})
  return rows
 }
-// Conditional inventory snapshot; don't claim tomorrow's weather, runs or
-// garden yields have already happened. Expiry is evaluated at the actual cut.
+ 
+ 
 function gardenMealCount(b,at=b.minutes){return b.gardenTable&&b.bed?.portions>=2&&b.bed.due>at?Math.floor(b.bed.portions/2):0}
 function tableForecast(b,at=nextBreakfast()){
  const order=tableOrder(b,at),shelf=freshMeals(at),garden=gardenMealCount(b,at),fresh=shelf+garden,tins=Math.max(0,b.store.food||0),water=Math.max(0,b.store.water||0),need=order.length
@@ -9171,8 +9206,8 @@ function locker(){
  show('locker','<small>Red Pine Diner</small><h2>Shared locker</h2><div class="locker-overview"><div><h3>Shared locker</h3>'+counts(s)+'</div><div><h3>Your pack</h3>'+counts(g)+'</div></div>',[['Back to diner',diner],...(isCountySandbox()?[['Resupply pack',restockMenu]]:[]),...buttons,['Fresh shelf · '+freshMealDescription(),freshShelfMenu],...(isCountySandbox()?[['Cold cabinet · '+(g.free.coldReserve?kitLoad(coldShelf)+'/8':'Not fitted'),coldStorageMenu]]:[]),['Move a stack',lockerStacks]],'',storageLayout)
  if(scroll){const body=ui.querySelector?.('.tab-body');if(body)body.scrollTop=scroll}
 }
-// The same saved trip drives the home roster, the county actor and delivery.
-// Use the item to recognise runs already in progress in older saves.
+ 
+ 
 const runs={food:1,kits:4,water:8}
 function routeName(trip){return districts[trip.kind==='county-cache'?trip.site:runs[trip.item]]?.[2]||'County route'}
 function runStatus(b){
@@ -9180,8 +9215,8 @@ function runStatus(b){
  if(!trip)return 'June is at the diner.'
  return 'June · '+routeName(trip)+' · '+(trip.kind==='county-cache'?(trip.picked?'Returning with '+trip.n+' '+goods[trip.item].toLowerCase()+' · ':trip.source==='wreck'?'Trunk collection · ':'Cache collection · '):'')+Math.ceil(trip.back-b.minutes)+' min until home.'
 }
-// A cache collection moves existing player-owned county stock, never the
-// generated ordinary-run bonus. Pickup and arrival are separate saved events.
+ 
+ 
 function countyCourierReady(){const b=g.free;return isCountySandbox()&&nearby()===0&&shelterQuiet()&&b.helped&&!b.trip&&b.lastRun!==dayNumber()}
 function countyCourierStock(site,fixture){return g.free?.countyInteriors?.[site]?.[fixture]}
 function countyCourierLimit(site,fixture,item){
@@ -9261,7 +9296,7 @@ function juneRun(item){
  startOuting(item)
  save();diner()
 }
-// An opt-in ration policy costs actual locker stock, never your own pack.
+ 
 function wellFed(b){
  const r=b.rations
  return !!(r?.enabled&&r.day===dayNumber()&&r.food&&r.water)
@@ -9308,7 +9343,7 @@ function supplyBoard(){
 function morningRound(){
  const b=g.free,s=b.store
  if(!b.roundsOn||!b.helped||b.trip||b.lastRun===dayNumber())return
- // Only trade a surplus for a shortage. Leave the last ration untouched.
+  
  const order=supplyOrder(b),target=order[1]&&s[b.order]<order[1]?b.order:null
  if(!target&&s.food>=2&&s.water>=2&&!(g.hp<3&&!s.kits))return
  if(Math.max(s.food,s.water)>=2)startOuting(s.food>s.water?'food':'water',true,target)
@@ -9323,8 +9358,8 @@ function roundPlan(){
    save();diner()
   }],['Back to diner',diner],['Supply board · '+supplyOrder(b)[0],supplyBoard]])
 }
-// Meet June to the left of the crate. Road legs use county travel times.
-// Keep her separate from the rotating local trader and their saved deal.
+ 
+ 
 function meetJune(){
  const b=g.free,t=b?.trip
  if(!t)return null
@@ -9415,8 +9450,8 @@ function talkJune(){
   }]]:[]),['Leave',play]])
 }
 
-// June can carry one more item if she can see the porch on her return.
-// Evaluate at the actual arrival, even if the player sleeps through dawn.
+ 
+ 
 function porchOn(b,minutes=b.minutes){
  const h=minutes%1440
  return !!b.porch&&(h>=1110||h<360)
@@ -9440,8 +9475,8 @@ function porchMenu(b){
 }
 const porchStep=[-8,-4.14]
 function investigatePorch(f){
- // Only an idle, outward-facing observer with a clear view can be drawn in.
- // Remember a single investigation across midnight, switches and reloads.
+  
+  
  if(!g.free?.porch||!g.night||f.alert||f.sound||f.wind||f.charge||g.noise>0)return
  const evening=Math.floor((g.free.minutes-360)/1440)
  if(f.porchVisit===evening||f.p[1]<-4.3)return
@@ -9452,8 +9487,8 @@ function investigatePorch(f){
  return porchStep.slice()
 }
 
-// A wet tray grows for one interval. A dry one waits. A ripe one
-// keeps the same expiry even when the player eats a single portion.
+ 
+ 
 const seeds={
  cress:{name:'Cress',interval:480,stages:2,yield:2,meal:40},
  pea:{name:'Pea shoots',interval:720,stages:3,yield:4,meal:55},
@@ -9624,9 +9659,9 @@ function alarm(h){
     ['Change time',()=>alarm(h)],[!safe?'Too dangerous to sleep':!ok?'Eat or drink first':'Sleep until '+clockLabel(now+delta),safe&&ok?()=>takeRest(delta,h):null],[backLabel,back]])
   }])])
 }
-// A small opt-in base project; no changes to existing saves until built.
-// One daily condition loss from ordinary pressure, worse in heavy rain. A fed
-// guard counters one level of pressure and can repair using spare locker scrap.
+ 
+ 
+ 
 const redPineGroundRadius=12
 function redPinePatrolBodies(b=g?.free){
  const key=patrolKey([-8,-8])
@@ -9636,8 +9671,8 @@ function redPinePatrolBodies(b=g?.free){
 function redPineGroundBodies(b=g?.free){
  if(!isCountySandbox()||!b)return []
  const key=patrolKey([-8,-8])
- // Use the actual active patrol only when it is the Red Pine sector.
- // While away, the same physical body positions are in its saved ledger.
+  
+  
  const list=redPinePatrolBodies(b)
  return (Array.isArray(list)?list:[]).filter(f=>f&&!f.hp&&safeCorpseRecord(f.corpse)&&patrolPoint(f.p)&&dist(f.p,[-8,-8])<redPineGroundRadius).map(f=>({id:f.corpse.id,p:f.p.slice(),d:dist(f.p,[-8,-8])})).sort((a,c)=>a.d-c.d||a.id.localeCompare(c.id))
 }
@@ -9715,16 +9750,16 @@ function groundDutyStep(b,end){
  }
  if(end<=t.haulAt)return
  const nextDistance=Math.max(t.progress,Math.min(t.haulLength,(end-t.haulAt)*t.haulLength/(t.finish-t.haulAt)))
- // Advance every traversed short interval, so a large sleep/time skip
- // follows precisely the same checked polyline as live play.
+  
+  
  for(let d=t.progress;d<nextDistance-1e-7;){
   const nd=Math.min(nextDistance,d+.2),next=routeProgress(t.route,nd)
   if(!groundDutySegment(body.p,next.p,b))return endGroundDuty(b,false,'route obstructed')
   body.p=next.p;body.angle=next.angle;body.bodyAngle=next.angle;t.last=next.p.slice();t.progress=nd;d=nd
  }
- // During travel advanceField may run before the new district spawns.
- // Mirror only this exact body position into the current patrol record so
- // an in-progress grounds job remains coherent when crossing districts.
+  
+  
+  
  if(b.patrolKey===patrolKey([-8,-8])&&!b.cellarSession&&g.foes?.includes(body)){
   const stored=b.patrols?.[b.patrolKey]?.foes?.find(f=>!f.hp&&f.corpse?.id===t.bodyId)
   if(stored){stored.p=body.p.slice();stored.angle=body.angle}else rememberPatrol()
@@ -9766,9 +9801,9 @@ function securityNightProjection(b,at=b.minutes){
  const bodyCount=redPineGroundBodies(b).length,bodyPressure=bodyCount>0?1:0
  const pressure=Math.max(0,1+rain+bodyPressure-guard-tidy),absorbed=pressure>0&&sec.fence?.condition>0?1:0,loss=pressure-absorbed
  const condition=Math.max(0,sec.condition-loss),plan={day,at,rain,guard,tidy,pressure,absorbed,loss,condition,fence:sec.fence?Math.max(0,sec.fence.condition-absorbed):null}
- // Abstract offscreen pressure can reach an existing shut entrance only
- // after the outer watch condition is exhausted. Physical active attacks
- // remain the sole source of impacts while the player is at Red Pine.
+  
+  
+  
  if(isCountySandbox()){plan.bodyCount=bodyCount;plan.bodyPressure=bodyPressure}
  const door=redPineDoorState(b)
  if(door){plan.doorWear=door.wear;plan.doorExposed=!!door.closed&&loss>0&&condition===0;plan.doorAwayWear=Math.min(redPineDoorMax,door.wear+Number(plan.doorExposed))}
@@ -9806,8 +9841,8 @@ function redPineDoorNear(p=g?.p){
 }
 function redPineDoorOccupied(close=true){
  const [x,z]=redPineDoorPoint
- // Check the entire threshold as well as the inward swing arc before
- // moving the door. Living bodies cannot be enclosed in the jamb.
+  
+  
  return [g,...(g.foes||[])].some(o=>o?.hp&&(Math.abs(o.p[0]-x)<1.14&&Math.abs(o.p[1]-z)<.54||!close&&Math.abs(o.p[0]-(x-.75))<.50&&Math.abs(o.p[1]-(z-.73))<1.0))
 }
 function redPineDoorNoise(radius){
@@ -9909,7 +9944,7 @@ function securityInspect(){
   if(g!==owner||g.free.security!==sec||mode!=='rounds'||actions[0]!==token)return
   const report=lines.length?lines:['Perimeter in working order; keep checking for threats.']
   sec.inspected=dayNumber()
-  // Report records observations, not invented attacks or new loot.
+   
   fieldLog('Watch inspection · '+report.join(' '));save()
   show('rounds','<small>Red Pine · Inspection</small><h2>Watch report</h2><p>'+report.join('<br>')+'</p>',[['Back',securityMenu]])
  }).catch(()=>{if(g===owner&&mode==='rounds'&&actions[0]===token)show('rounds','<h2>Inspection unavailable</h2><p>Perimeter condition remains unchanged.</p>',[['Back',securityMenu]])})
@@ -9928,7 +9963,7 @@ function dutyConversation(){
   show('rounds','<small>Red Pine · Len</small><h2>Assignment agreed</h2><p>'+escapedLine(script.ContinueMaximally())+'</p>',[['Back to community',communityMenu]])
  }:null]),['Back',communityMenu]])
 }
-// Optional sanitation and powered kitchen projects share existing resources.
+ 
 function hygieneStatus(b=g.free){return b.hygiene?.bin?'Refuse '+(b.hygiene.refuse||0)+'/3':'Unbuilt'}
 function refuseAfterMeal(b){if(b.hygiene?.bin)b.hygiene.refuse=Math.min(3,(b.hygiene.refuse||0)+1)}
 function tidyBonus(b,day){return b.hygiene?.bin&&!b.hygiene.refuse&&b.hygiene.cleanedDay===day?1:0}
@@ -10020,12 +10055,12 @@ function diner(){
  ['Porch light · '+(b.porch==null?'Unwired':b.porch?porchOn(b)?'On':'Auto':'Off'),()=>porchMenu(b)],
  ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),...(isCountySandbox()?[['Cache collection',countyCourierMenu],['Medical support',medicalSupport],['Mechanic support',mechanicSupport],['Pantry support',pantrySupport],['County radio',countyRadioMenu]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],['Shared table · '+rationStatus(b),rationPlan],['Water station · '+(b.filter&&!filterLeft(b)?'Clogged':rawBottles().length+' untreated'),waterStation],['Community · '+(1+Number(!!b.len&&!b.len.arrives)+Number(!!b.dee&&!b.dee.arrives)+Number(!!b.rhea&&!b.rhea.arrives)+Number(!!b.noel&&!b.noel.arrives)+Number(!!b.inez&&!b.inez.arrives))+' resident'+((b.len&&!b.len.arrives)||(b.dee&&!b.dee.arrives)||(b.rhea&&!b.rhea.arrives)||(b.noel&&!b.noel.arrives)||(b.inez&&!b.inez.arrives)?'s':'')+(b.len?.arrives?' · Len en route':'')+(b.dee?.arrives?' · Dee en route':'')+(b.noel?.arrives?' · Noel en route':'')+(b.inez?.arrives?' · Inez en route':''),communityMenu],['Workbench',()=>workbench(0)],['Workshop power · '+(powerLeft(b)?powerLeft(b)+' min':b.mech?.installed?'Off':'Not fitted'),mechMenu],['Perimeter · '+securityStatus(b),securityMenu],['Community noticeboard',bulletinMenu],['Refuse station · '+hygieneStatus(b),hygieneMenu],['Powered kitchen · '+(b.cookPower?'Fitted':'Not fitted'),poweredKitchen],['Community objectives · '+objectiveStatus(),objectiveBoard]],'',baseLayout)
 }
-// Low-cost geometry on the existing lid. No additional draw calls or icons.
+ 
 function cacheDetails(x,z,a){
  const empty=g.found[a.key]
  const cache=g.free.caches?.[a.site]
  if(cache&&(packed(cache.bag)||cache.left)){
-  // Strip of blue cloth tied to the right latch.
+   
   box(x+.32,z+.26,.797,.104,.206,.015,0x6999ad)
   box(x+.32,z+.36,.551,.104,.018,.256,0x577e91)
  }
@@ -10041,12 +10076,12 @@ function cacheDetails(x,z,a){
  }
  if(empty)box(x,z+.33,.56,.14,.06,.11,0x665f52)
 }
-// Draw the actual remaining supplies on the work surface. Inventory is the
-// only source of truth. Looking never initialises a container or claims it.
+ 
+ 
 function counterItems(i,x,z){
  const stock=g.free.stock[i]||cupboards[i][2]
  const a=x-.78,b=z-1.97
- // The existing fresh pantry bread is a visible, counted-down physical find.
+  
  if(i===0&&kitIds('t0').some(id=>g.free.kit.items[id]?.type==='roll'&&!expired(g.free.kit.items[id])))foodShipItem('bread',x+.30,z-2.22,1.222,.21,.29,.15,.3)
  box(a,b,1.222,1.61,.62,.022,0x413f36)
  box(a,b-.26,1.244,1.6,.055,.127,0x625444)
@@ -10092,7 +10127,7 @@ function counterItems(i,x,z){
 function dinerProps(){
  const b=g.free
  if(b.pantryCot){for(const x of [-10.84,-10.62])for(const z of [-7.47,-6.49])box(x,z,.67,.04,.04,.77,0x5c6360);for(const y of [.71,1.38])for(const x of [-10.84,-10.62])box(x,-6.98,y,.04,1.02,.04,0x7b8076);box(-10.73,-6.98,.75,.12,.88,.57,0x6f8391,MAT.wornConcrete)}
- // Folded cot in the existing booth's blocked outer strip: no new path blocker.
+  
  if(b.deeCot){
   for(const x of [-5.40,-5.17])for(const z of [-7.45,-6.48])box(x,z,.67,.04,.04,.77,0x5c6360)
   for(const y of [.71,1.38])for(const x of [-5.40,-5.17])box(x,-6.965,y,.04,1.02,.04,0x7b8076)
@@ -10126,14 +10161,14 @@ function dinerProps(){
  }
  if(toolInPack('workHammer')&&dist(g.p,[-8,-8])<4)garageProp('cross_pein_hammer',-6.50,-9.91,1.25,.31,.3)
  if(b.mech?.installed){
-  // Fixed decorative footprints against the existing west counter/wall.
+   
   mechanicProp('portable_generator',-10.35,-4.02,.12,.78,Math.PI/2)
   if(isCountySandbox()&&b.mech.lampCharger){box(-8.12,-9.93,1.25,.29,.22,.095,0x555e58,MAT.paintedRust);box(-8.04,-9.81,1.29,.037,.018,.027,powerLeft(b)?0x85c1a1:0x4d574c)}
   mechanicProp('bench_vice_01',-7.55,-9.94,1.25,.34,Math.PI/2,powerLeft(b)?ABSENTLightSamples.workshop:null)
   mechanicProp('vintage_radio_transceiver',-7.03,-9.94,1.25,.45,Math.PI/2,powerLeft(b)?ABSENTLightSamples.workshop:null)
  }
- // Display up to three actual shared bread portions on the existing booth
- // table; extra meals stay in the shelf ledger, not duplicated in the world.
+  
+  
  const rolls=kitIds('shared-food').filter(id=>b.kit.items[id]?.type==='roll'&&!expired(b.kit.items[id]))
  const greens=kitIds(freshShelf).filter(id=>b.kit.items[id]?.type==='produce'&&!expired(b.kit.items[id]))
  for(let n=0;n<Math.min(3,greens.length);n++)importedProp('lettuce4',-6.48,-7.45+n*.34,1.04,.24,.35*n)
@@ -10153,13 +10188,13 @@ function dinerProps(){
    for(const side of [-.079,.079])box(x+side,-4.38,2,.023,.023,.36,0x413d33)
   }
  }
- // Garden equipment occupies the same exterior wall strip, no new blockers.
+  
  if(b.gardenWater?.bucket){
   gardenProp('wooden_bucket_01',-5.15,-4.25,.12,.57,.15)
   if(b.gardenWater.caught)cylinder(-5.15,-4.25,.12+.13*(b.gardenWater.caught||0),.12,.012,0x617d75,8)
  }
  if(b.gardenWater?.hose)gardenProp('garden_hose_wall_mounted_01',-4.86,-6.65,.50,.54,Math.PI/2)
- // Reuse the solid strip under the east diner window.
+  
  if(b.bed){
   const r=b.bed,x=-5.91,z=-4.75
   box(x,z,.15,1.27,.42,.54,0x564539)
@@ -10172,10 +10207,10 @@ function dinerProps(){
    for(const side of [-1,1])box(px+.047*side,z+side*.054,.88+h+.037*side,.107,.132,.065,r.portions?0x8fa947:0x507340)
   }
  }
- // A salvaged rain barrel and its copper line at the diner wall.
+  
  if(b.filter){
   if(b.rainCatchment){
-   // A second salvaged barrel in the existing exterior wall strip.
+    
    box(-10.58,-5.24,.12,.61,.48,.86,0x566a66,MAT.wornConcrete)
    box(-10.58,-5.24,.98,.65,.52,.07,0x33433d)
    beam([-10.62,-5.19,1.05],[-10.15,-4.87,1.14],.07,0x86563d)
@@ -10212,8 +10247,8 @@ const visitors=[
  ['Dee','My radio went quiet yesterday. If you can spare water, I can spare a meal.'],
  ['Len','One meal. That’s all I need to walk home.']
 ]
-// Each saved permutation gives five of nine stops a visitor today. Adding
-// four puts all four absent visitors on tomorrow's shift, including Ruth.
+ 
+ 
 function visitorRounds(worldSeed=g?.free?.worldSeed||Math.random().toString(36)){
  return ABSENTLib.visitorOrder(worldSeed,visitors.length)
 }
@@ -10228,8 +10263,8 @@ function visiting(i){
  const hold=g.free.hold
  return hold?.site===i?hold.present:onRounds(i)
 }
-// Keep strangers on their own clear side of the supply point. The job
-// clock pauses for a safe conversation, not the whole settlement clock.
+ 
+ 
 function watchVisitor(dt){
  const b=g.free,o=here(),i=o.site
  if(i<0||!visiting(i)){
@@ -10306,12 +10341,12 @@ function trade(){
  talk(districts[i][2],name,a[i]?detail+(available(trails[i])?'<br>Red bag directions in your journal.':''):line+(offer?'':' You need '+({ledger:'the Signal Hill log',water:'water',kits:'a dressing',food:'food'})[cost]+'.'),[
  ...(!a[i]&&offer?[[label,()=>{if(cost)g[cost]-=n;g[item]=(g[item]||0)+amount;a[i]=true;g.events.push(name+' · '+detail);save();trade()}]]:[]),...(i===8&&a[i]&&g.free&&!g.free.len&&canTalk()&&shelterQuiet()?[canInviteLen(g.free)?['Offer Len a bed',inviteLen]:['Len needs time before returning',null]]:[]),...(i===7&&a[i]&&g.free&&!g.free.dee&&canTalk()&&shelterQuiet()?[canInviteDee(g.free)?['Offer Dee a cot',inviteDee]:[g.free.deeCot?'Dee needs time before returning':'Fit a spare cot at Red Pine',null]]:[]),['Leave',play]])
 }
-// Len is one persistent recruit, not a duplicate of a rotating visitor.
-// Travel, ledger and work all use the same survival clock.
-// Rhea's medical work shares actual community food, water and donated cloth.
-// Her old county contact and present resident are mutually exclusive.
+ 
+ 
+ 
+ 
 const medicalClothPlace='medical-reserve'
-// Optional resident-specific priorities. Defaults are the original roles.
+ 
 const specialistOrders={
  rhea:{name:'Rhea',at:[0,1],choices:[[1,'1 dressing'],[3,'3 dressings'],[5,'5 dressings'],[8,'8 dressings']],default:3},
  noel:{name:'Noel',at:[0,2],choices:[[25,'Repair at 25% or lower'],[50,'Repair at 50% or lower'],[75,'Repair at 75% or lower']],default:75},
@@ -10574,15 +10609,15 @@ function inviteLen(){
    fieldLog('Len set out for a bed at Red Pine.');save();play()
   }],['Not now',trade]])
 }
-// A resident's home presence is derived from the same saved arrival,
-// daily work and departure ledger. No extra NPC instance or saved position.
+ 
+ 
 function lenAtHome(){
  const b=g?.free,l=b?.len
  if(!l||l.arrives||dist(g.p,[-8,-8])>24)return null
  const duty=groundDutyActor(b,'Len');if(duty)return duty
  const h=b.minutes%1440
- // Work takes place near the tray for a short period after breakfast.
- // Follow the clear centre doorway, never walk through the wall.
+  
+  
  const watching=guardReady(b),maint=l.maintenance&&!l.auto&&['Cleaned rain filter','Repaired reinforced fence','Cleared refuse station','Repaired diner door','Restored diner door'].includes(l.done),working=l.day===dayNumber()&&l.done&&l.done!=='Scheduled rest'&&(watching||(l.work||l.auto)&&b.bed||maint)&&h>=480&&h<570
  const wave=Math.sin(g.t*.35)
  const home=[-7.24,-8.2+wave*.37],garden=watching?[-9,-3.45]:[-5.9,-3.45]
@@ -10598,8 +10633,8 @@ function lenAtHome(){
   angle=u>=1?0:Math.atan2((a[0]-z[0])*dir,(a[1]-z[1])*dir)
   walk=u>=1?0:1;stride=(h-480)*.65
  }
- // Keep the decorative resident on the safe side of the wall even when
- // the player or infected have displaced nearby scenery or changed lanes.
+  
+  
  if(!clear(...p))p=home
  return {p,walk,angle,stride,onDuty:!!working,animation:working&&walk===0&&(!redPineDoorState()?.closed||l.done.includes('diner door'))?(maint?'maintenance':l.done.startsWith('Watered')?'water':null):null}
 }
@@ -10704,8 +10739,8 @@ function repairResidentDoor(b){
  return door.broken?'Restored diner door':'Repaired diner door'
 }
 function maintenancePlan(b,worker='Len'){
- // Retain the established filter priority; urgent entrance repair is the
- // next real job, before the old reinforced fence and sanitation jobs.
+  
+  
  if(b.filter&&filterLeft(b)<=rainCatchRate(b))return {kind:'filter',label:'Clean rain filter'}
  const doorJob=redPineDoorMaintenancePlan(b);if(doorJob)return doorJob
  if(isCountySandbox()&&b.filter&&b.rainReserve&&rainReserveCount(b)>0&&filterLeft(b)>0&&b.store.water<3)return {kind:'reserveWater',label:'Treat one stored rain portion · 1 filter use'}
@@ -10738,8 +10773,8 @@ function shiftNotesMenu(){
 function residentMorning(){
  const b=g.free,l=b.len,s=b.store,r=b.bed,scrapBefore=s.scrap||0
  let ate=false,meal=''
- // Use exactly the same ordered resident roster as the conditional forecast.
- // Every actually eligible breakfast resolves before the first optional job.
+  
+  
  for(const key of residentMealOrder(b,b.minutes)){
   if(key==='len'){
    if(!l||l.arrives||l.day===dayNumber())continue
@@ -10750,7 +10785,7 @@ function residentMorning(){
   else if(key==='inez')inezBreakfast()
  }
  if(!ate)return
- // Len's shift record measures only his optional use, not other breakfasts.
+  
  const waterBefore=(s.water||0)+(l.water?1:0)
  try{
  if(!l.food||!l.water){
@@ -10768,9 +10803,9 @@ function residentMorning(){
  l.missed=ABSENTLib.residentBreakfast(l.missed,true)
  fieldLog('Len ate '+meal+' and drank clean water from the locker.')
  if(l.restRota&&residentWorkStreak(l)>=2){l.done='Scheduled rest';fieldLog('Len · Scheduled rest after two completed shifts. No maintenance, watch or garden job today.');return}
- // Self-directed work is opt-in. Plan against today's actual breakfast,
- // tray and locker after food/water deductions, then use the existing ledger.
- // Explicit maintenance shift: exactly one existing upkeep task after breakfast.
+  
+  
+  
  if(l.maintenance&&!l.auto){
   const job=maintenancePlan(b).kind
   if(job==='filter'){b.filterUsed=0;l.done='Cleaned rain filter'}
@@ -10792,7 +10827,7 @@ function residentMorning(){
    const planned=ABSENTCommunity.planResidentDuty(facts)
    if(planned==='rest'||planned==='watch'&&facts.watchPost||planned==='repair'&&facts.repairable||
     planned==='plant'&&facts.plantable||planned==='water'&&facts.waterable||planned==='preserve'&&facts.preservable)job=planned
-  }catch{} // Old manual assignment remains the fallback.
+  }catch{}  
  }
  if(job==='rest')return
  if(job==='repair'||job==='watch'||job===null&&l.guard&&b.security){
@@ -10851,8 +10886,8 @@ function resourceHistoryMenu(){
  $('resourceHistoryChart').innerHTML='<svg viewBox="0 0 300 160" aria-label="Actual morning locker history" style="display:block;width:100%">'+ticks+series+chart.days.filter((d,i)=>i===0||i===chart.days.length-1).map(d=>'<text x="'+d.x+'" y="150" text-anchor="middle" font-size="9" fill="#eee">D'+d.day+'</text>').join('')+'</svg><p>'+Object.entries(colors).map(([k,c])=>'<span style="color:'+c+'">'+mapText(k)+'</span>').join(' · ')+'</p>'
  })
 }
-// Late care records an actual donation to the real resident, not a second
-// morning work pass. The original morning shift record is kept intact.
+ 
+ 
 const careResidents={len:['Len',0],dee:['Dee',0],rhea:['Rhea',1],noel:['Noel',2],inez:['Inez',0]}
 function residentCareActor(key){
  return key==='len'?lenAtHome():key==='dee'?deeAtHome():key==='rhea'?rheaAtHome():key==='noel'?noelAtHome():key==='inez'?inezAtHome():null

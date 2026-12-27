@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1960-1'
+const ABSENT_BUILD_ID='1970-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1630,7 +1630,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.96 · WEATHERED WALLS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.97 · FROM PACK TO PAN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -6642,6 +6642,7 @@ function itemMenu(id,group){
  if(!o||o.place!=='pack')return gearMenu(group)
  const p=patterns[o.type],slot=slots11.find(a=>k.slots[a]===id)
  const rows=[[group==='Pack'?'Back to pack':'Back',()=>gearMenu(group)],['Resume',play]]
+ if(isCountySandbox()&&o.type==='fishRaw'&&!expired(o))rows.push(['Prepare this fish',()=>fishPackDetail(id,o,()=>itemMenu(id,group))])
  if(isCountySandbox()&&o.type==='flashlight'){rows.push([g.free.flashlightOn===id?'Switch lamp off':'Switch lamp on',flashlightCharge(o)>0||g.free.flashlightOn===id?()=>{toggleFlashlight(id);itemMenu(id,group)}:null],['Fit spare lamp battery · 5 min',flashlightCharge(o)===0&&lampBatteryIds().length?()=>{replaceFlashBattery(id);itemMenu(id,group)}:null])}
  const fit=(title,a)=>rows.push([title,o.left||!p[3]?()=>{fitItem(id,a);gearMenu(group)}:null])
  if(slot)rows.push(['Unequip',!g.impact?()=>{unclip(id);save();itemMenu(id,group)}:null])
@@ -6664,7 +6665,7 @@ function itemMenu(id,group){
 function expired(o){return o.until&&o.until<=g.free.minutes}
 function useReason(o){
  const k=g.free.kit
- if(o.until)return expired(o)?'Spoiled':o.type==='fishRaw'?'Cook at Red Pine first':g.hunger>=1||['pear','apple','banana','berries','produce'].includes(o.type)&&g.thirst>=1?'':'Already full'
+ if(o.until)return expired(o)?'Spoiled':o.type==='fishRaw'?(isCountySandbox()?'Cooking required':'Cook at Red Pine first'):g.hunger>=1||['pear','apple','banana','berries','produce'].includes(o.type)&&g.thirst>=1?'':'Already full'
  if(o.type==='tabs')return g.hp===3?'No injuries':k.ease>g.free.minutes?'Already active':''
  if(o.type==='meds')return fever()?'':'No fever'
  return k.risk==null?'No exposed wound':fever()?'Fever has set in':''
@@ -8055,10 +8056,41 @@ function foodClockDiscardQuote(b,records){
  if(g.free!==b)return foodClockMenu()
  show('gear','<small>Pack · Spoiled food</small><h2>Discard '+records.length+' spoiled portion'+(records.length===1?'':'s')+'?</h2><p>'+records.map(row=>safe(row.name)).join(' · ')+'</p><p>Only these exact expired carried records will be removed. Fresh or stored food stays in place. This does not provide any resources.</p>',[['Back to food clock',foodClockMenu],['Discard '+records.length+' spoiled portions',()=>foodClockDiscard(b,records)]])
 }
+// The pack discovers only the actual station at the survivor's present
+// location, never searches for hidden sites or transfers food remotely.
+function localFishStation(){
+ if(!isCountySandbox()||g.free.cellarSession)return null
+ const b=g.free,h=firInside(g.p),r=countyRoomInterior(),minutes=skillMinutes('cooking',20)
+ if(r){
+  const powered=m=>countyStovePowered(r,m,b)
+  const reason=!r.roofed?'Roof is not sheltered':!countyStoveNear(r)?'Approach the right-wall stove':!countyStoveSecure(r,b)?'Secure the door and hatch':!shelterQuiet()?'Clear nearby danger':!b.countyStoves?.[r.site]?'Fit the road stove first':!powered(minutes)?'Not enough active stove heat':''
+  return {key:'road:'+r.site,name:r.name,room:r,house:null,powered,reason}
+ }
+ if(h){
+  const powered=m=>g.free===b&&houseCookAccess(h)&&houseStovePowered(h,m)
+  const reason=!houseCookNear(h)?'Approach the cooking counter':!shelterQuiet()?'Clear nearby danger':!firState(h)?.stove?'Fit the portable stove first':!powered(minutes)?'Not enough active stove heat':''
+  return {key:'home:'+h.name,name:h.name,room:null,house:h,powered,reason}
+ }
+ if(nearby()===0){const powered=()=>g.free===b&&nearby()===0&&shelterQuiet();return {key:'diner',name:'Red Pine',room:null,house:null,powered,reason:powered()?'':'Clear nearby danger'}}
+ return null
+}
+function fishPackDetail(id,o,back,backLabel='Back to item'){
+ const owner=g,b=g.free,k=b.kit,station=localFishStation(),minutes=skillMinutes('cooking',20)
+ const current=()=>g===owner&&g.free===b&&k.items[id]===o&&o.place==='pack'&&o.type==='fishRaw'&&!expired(o)
+ if(!current())return back()
+ const readiness=()=>{
+  const now=localFishStation()
+  if(!current()||!station||!now||now.key!==station.key)return 'No local cooking station'
+  return now.reason||(!now.powered(minutes)?'Not enough active stove heat':g.water<1?'Need one clean water':o.until<=b.minutes+minutes?'Fish will spoil before cooking finishes':!canAffordRest(minutes)?'Eat or drink first':'')
+ }
+ const reason=readiness(),open=()=>{const now=localFishStation();return !!(current()&&station&&now?.key===station.key&&!now.reason&&now.powered(skillMinutes('cooking',20)))}
+ show('gear','<small>Pack · Cooking required</small><h2>'+safe(patterns[o.type][0])+'</h2><p>'+kitHint(o)+' · Not ready to eat.</p><p>Local station · '+(station?safe(station.name):'None')+'<br>'+'Clean water '+g.water+' · Cooking '+minutes+' min</p>'+(reason?'<p>'+safe(reason)+'</p>':'<p>One carried bottle · '+timePreview(minutes)+'</p>'),[
+  [backLabel,back],['Cook this fish · '+minutes+' min',reason?null:()=>{if(readiness()||skillMinutes('cooking',20)!==minutes)return fishPackDetail(id,o,back,backLabel);fishCookingStep(b,id,o,minutes);fieldLog('Cooked the fish at '+station.name+'.');save();back()}],
+  ['Open local cooking station',open()?()=>{if(!open())return fishPackDetail(id,o,back,backLabel);cookFish(station.house,station.room,back)}:null],['Resume',play]])
+}
 function foodClockRawInfo(b,row){
  if(g.free!==b||b.kit.items[row.id]!==row.o||row.o.place!=='pack'||expired(row.o))return foodClockMenu()
- const h=firInside(g.p),house=h&&houseCookAccess(h)&&houseStovePowered(h,skillMinutes('cooking',20)),diner=nearby()===0&&shelterQuiet(),at=()=>nearby()===0&&shelterQuiet()||h&&houseCookAccess(h)&&houseStovePowered(h,skillMinutes('cooking',20))
- show('gear','<small>Pack · Cooking required</small><h2>'+safe(row.name)+'</h2><p>'+kitHint(row.o)+' · Not ready to eat. Use the existing Red Pine kitchen or a fitted, active shelter cooking station before it spoils.</p><p>Clean water '+g.water+' · Cooking '+skillMinutes('cooking',20)+' min</p>',[['Back to food clock',foodClockMenu],['Open local cooking station',diner||house?()=>{if(g.free!==b||!at()||b.kit.items[row.id]!==row.o||expired(row.o))return foodClockMenu();cookFish(house?h:null)}:null],['Resume',play]])
+ fishPackDetail(row.id,row.o,foodClockMenu,'Back to food clock')
 }
 function foodClockMenu(){
  if(!isCountySandbox())return fieldPack()
@@ -8882,11 +8914,14 @@ function fishCookingPlan(powered,b=g.free){
  }
  return {plan,total}
 }
-function cookFish(houseFocus=null,countyFocus=null){
+function fishCookingStep(b,id,o,minutes){
+ g.water--;advanceField(minutes);o.type='fishCooked';o.until=b.minutes+patterns.fishCooked[4];if(isCountySandbox())o.warmUntil=b.minutes+warmMealDuration;trainFieldSkill('cooking')
+}
+function cookFish(houseFocus=null,countyFocus=null,returnTo=null){
  const b=g.free,k=b.kit,owner=g,powered=minutes=>g===owner&&(countyFocus?countyStovePowered(countyFocus,minutes,b):houseFocus?houseCookAccess(houseFocus)&&houseStovePowered(houseFocus,minutes):nearby()===0&&shelterQuiet())
  const at=()=>powered(skillMinutes('cooking',20))
- const name=countyFocus?.name||houseFocus?.name||'Red Pine',back=countyFocus?()=>countyStoveMenu(countyFocus):houseFocus?()=>houseStoveMenu(houseFocus):kitchen,again=()=>cookFish(houseFocus,countyFocus),rows=[['Back to kitchen',back]]
- const apply=(id,o,minutes)=>{g.water--;advanceField(minutes);o.type='fishCooked';o.until=b.minutes+patterns.fishCooked[4];if(isCountySandbox())o.warmUntil=b.minutes+warmMealDuration;trainFieldSkill('cooking')}
+ const name=countyFocus?.name||houseFocus?.name||'Red Pine',back=returnTo||(countyFocus?()=>countyStoveMenu(countyFocus):houseFocus?()=>houseStoveMenu(houseFocus):kitchen),again=()=>cookFish(houseFocus,countyFocus,returnTo),rows=[[returnTo?'Back to pack detail':'Back to kitchen',back]]
+ const apply=(id,o,minutes)=>fishCookingStep(b,id,o,minutes)
  if(isCountySandbox()){
   const quote=fishCookingPlan(powered,b),valid=()=>{
    if(g!==owner||g.free!==b)return false

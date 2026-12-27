@@ -1239,3 +1239,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Original actual regional foundations, material relief and entrance trim.
 - [x] Original restrained deterministic material-dependent exterior wall weathering.
 - [x] Actual roof condition drives shallow gutter/downpipe vs damaged brackets, no new water or collision.
+
+### 1.97 From Pack to Pan
+- [x] Actual local road, home and diner cooking station readiness from raw pack/food clock.
+- [x] Actual direct selected fish cooking using current ownership, resources and time.
+- [x] Actual contextual local batch access and direct return to source detail.
