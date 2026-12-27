@@ -49,6 +49,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 33 | All sixteen county containers also work as persistent, reversible supply caches, with bounded physical load, distinct district stock and real visible stored supplies | `src/game-core.js` countyFixtureCapacity, countyRoomSearch, countySurfaceItems | Native mixed storage and retrieval conservation, actual mobile store/take, revisit and offline save | Original native implementation, 0.93 |
 | 34 | County cache quantity chooser with weighted capacity, actual remaining carry stock, projected load and stale/remote confirmation checks | `src/game-core.js` countyStoreLimit, countyStoreQuote, countyCacheLayout | Native weighted scrap, full/stale rejection and genuine mobile batch transfer and tab navigation | Original native implementation, 0.93 |
 
+| 35 | Six finite county materials/equipment finds in the ordinary equipment ownership ledger, seeded once for sandbox saves and never reissued after use | `src/game-core.js` ensureCountyFieldGear, countyGearPlace, countyRoomSearch | Native migration/no duplicate, actual mobile cloth retrieval and offline persistence | Original native placement using previously credited equipment art, 0.94 |
+| 36 | Real Mercy Field aid station for dressings only; clean cloth, water, time and current handwork skill remain authoritative | `src/game-core.js` countyBenchKind, workbench | Native recipe restrictions, costs, remote rejection; actual mobile timed dressing craft | Original native implementation, 0.94 |
+| 37 | South Mill local workshop provides the existing basic craft and patch recipes from a physical county bench with finite inputs and skill progression | `src/game-core.js` countyBenchKind, workbench | Native and actual mobile canvas pack crafting, input ownership and reload | Original native implementation, 0.94 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.

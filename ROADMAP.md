@@ -683,3 +683,9 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Capacity and weighted-scrap validation, quantity previews and revalidation.
 - [x] Same actual persistent stock and visible contents; single and bulk retrieval.
 - [x] Responsive Take and Store sections with persistent Leave control.
+
+### 0.94 Field Workstations
+- [x] Six finite county fixture gear records with safe one-time migration.
+- [x] Restricted local aid-station dressing recipe.
+- [x] Physical South Mill workshop craft/repair access; same materials and skill system.
+- [x] Remote or stale actions safely rejected; outputs and finds persist.

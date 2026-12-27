@@ -633,3 +633,7 @@ County sandbox maps now separate Districts from Buildings using responsive tabs 
 ## 0.93 · County Caches
 
 Every searched county fixture can now become a regional supply cache. Separate Take and Store tabs use the same persistent contents and original ordinary-resource ledger. The first fixture holds eight load units, the second six; scrap weighs two per unit. Storage presents the actually available quantities and projected fixture load before transferring. Full, stale or remote transfers are rejected, and bulk retrieval consumes the exact existing contents. Stored supplies appear as individual visible items and remain at that specific fixture after departure and reload. No generated replenishment or duplicated resources.
+
+## 0.94 · Field Workstations
+
+Six one-time cloth/tool finds now occupy actual county fixture equipment records, separately from ordinary supplies and without restoring previously looted contents. Mercy Field's medicine cabinet provides a local aid station that crafts only dressings from clean cloth and water. South Mill's workshop bench supports the existing basic workbench recipes and patch repairs. A player must be physically at the correct fixture with a quiet area, real carried inputs, and sufficient time. The same existing outputs, material costs and handwork skill progression apply; original Red Pine and garage workbenches remain available. Special finds disappear from the location when taken or used and do not regenerate on reload.

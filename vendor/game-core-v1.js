@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='0930-1'
+const ABSENT_BUILD_ID='0940-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1347,7 +1347,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.93 · COUNTY CACHES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 0.94 · FIELD WORKSTATIONS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9].includes(id))return
@@ -3012,7 +3012,7 @@ function countyRoomRecord(site){
  const stocks=g.free.countyInteriors?.[site]||{},searched=[0,1].filter(i=>Object.hasOwn(stocks,i))
  const remaining=searched.reduce((n,i)=>n+lootSnapshot(stocks[i]).total,0)
  const d=countyDoorState(r),door=d.broken?'door splintered':d.closed?'door shut':'door open'
- return (r.roofed?'Intact roof':'Damaged roof')+' · '+door+' · '+searched.length+'/2 searched'+(searched.length?' · '+remaining+' known supplies':'')
+ return (r.roofed?'Intact roof':'Damaged roof')+' · '+door+' · '+searched.length+'/2 searched'+(searched.length?' · '+remaining+' known supplies':'')+(searched.some(n=>kitIds(countyGearPlace(site,n)).length)?' · '+searched.reduce((sum,n)=>sum+kitIds(countyGearPlace(site,n)).length,0)+' equipment finds':'')
 }
 function countyRoomEntrance(site){
  const r=countyRoomAt(site);return r?[r.x,r.front-1.2,'ENTRANCE']:null
@@ -3102,17 +3102,34 @@ function countyStoreQuote(focus,key,stock){
    g[key]-=n;stock[key]=(stock[key]||0)+n;refreshCountyRoom(focus.r.site);fieldLog('Stored '+n+' '+goods[key].toLowerCase()+' at '+focus.r.name+'.');save();back()
   }])])
 }
+function countyGearPlace(site,n){return 'county-fixture-'+site+'-'+n}
+// Distinct finite new finds are delivered once to sandbox saves. They never
+// replenish the existing ordinary loot or reappear after use or disposal.
+function ensureCountyFieldGear(){
+ if(!isCountySandbox())return
+ const k=g.free.kit;if(k.countyFieldV>=1)return;k.countyFieldV=1
+ const finds=[[1,1,'cloth'],[3,1,'cloth'],[3,1,'cloth'],[4,0,'cloth'],[4,0,'cloth'],[6,1,'toolPliers']]
+ finds.forEach(([site,n,type],i)=>{const id='county-field-'+i;if(!k.items[id])k.items[id]={type,place:countyGearPlace(site,n),left:patterns[type][3]||0}})
+}
+function countyBenchKind(focus){return focus?.n===0?(focus.r.site===3?'Workshop bench':focus.r.site===4?'Aid station':null):null}
 function countyRoomSearch(focus){
  if(!focus||!sameCountySearch(focus.id))return play()
  const owner=g,stock=countyInteriorStock(focus),label=focus.r.fixtures[focus.n][0]
  const current=()=>g===owner&&sameCountySearch(focus.id)&&g.free.countyInteriors?.[focus.r.site]?.[focus.n]===stock&&!underPressure()
  const back=()=>countyRoomSearch(countyRoomFocus()),changed=()=>refreshCountyRoom(focus.r.site)
  const rows=[['Leave',play],...Object.entries(goods).filter(([key])=>stock[key]).map(([key,name])=>['Take '+name.toLowerCase()+' · '+stock[key],()=>{if(current()&&stock[key]>0){stock[key]--;g[key]=(g[key]||0)+1;changed();save()}back()}])]
+ const place=countyGearPlace(focus.r.site,focus.n),k=g.free.kit
+ for(const id of kitIds(place)){const item=k.items[id],p=patterns[item.type]
+  rows.push(['Take '+p[0].toLowerCase()+'<small>'+p[2]+' load</small>'+itemIcon(item.type),()=>{if(current()&&k.items[id]===item&&item.place===place)kitMove(id,'pack');back()}])
+ }
+ const bench=countyBenchKind(focus)
+ if(bench)rows.push(['Use '+bench.toLowerCase(),current()&&shelterQuiet()?()=>{if(current()&&shelterQuiet())workbench(0,focus);else back()}:null])
+
  if(lootSnapshot(stock).total)rows.push(['Take all supplies',current()?()=>quickLoot(stock,label,current,back,changed):null])
  for(const [key,name] of Object.entries(goods))if(g[key]>0){const available=countyStoreLimit(focus,key,stock)
   rows.push(['Store '+name.toLowerCase()+' · '+(available?available+' fit':'No space'),current()&&available?()=>countyStoreQuote(focus,key,stock):null])
  }
- save();show('loot','<small>'+focus.r.name+' · '+loadText()+'</small><h2>'+label+'</h2><p>'+inventory(stock)+'</p><p>Fixture load · '+lootSnapshot(stock).weight+'/'+countyFixtureCapacity(focus)+' · County supplies remain here until taken.</p>',rows,'',countyCacheLayout)
+ save();show('loot','<small>'+focus.r.name+' · '+loadText()+'</small><h2>'+label+'</h2><p>'+inventory(stock)+'</p><p>Ordinary fixture load · '+lootSnapshot(stock).weight+'/'+countyFixtureCapacity(focus)+' · County supplies and separate equipment finds remain here until taken.</p>'+(kitIds(place).length?'<p>Equipment finds · '+kitIds(place).length+'</p>':''),rows,'',countyCacheLayout)
 }
 // Previously credited CC0 furniture, visibly fitted into existing collision boxes.
 const countyFurniture=[
@@ -3678,7 +3695,7 @@ function resetMotion(){
  g.queue=g.lock=g.focusId=null
 }
 function prepare(){
- if(g.free){g.free.kit??=makeKit();ensureCraftMaterials();g.free.fatigue??=0;recalcKit();wounds();settleFir()}
+ if(g.free){g.free.kit??=makeKit();ensureCraftMaterials();ensureCountyFieldGear();g.free.fatigue??=0;recalcKit();wounds();settleFir()}
  if(g.free&&!g.free.rounds){
   // Preserve the person beside the player when upgrading an older save.
   const i=here().site
@@ -5860,42 +5877,46 @@ const benchRecipes=[
  {name:'Canvas pack',cloth:2,scrap:1,minutes:35,out:'satchel'}
 ]
 function benchAccess(i){return (i===0||i===2)&&nearby()===i&&shelterQuiet()}
-function workbench(i){
- const b=g.free,k=b.kit,rows=[['Back',i===0?diner:()=>rummage(2)]]
+function workbench(i,countyFocus=null){
+ const b=g.free,k=b.kit,owner=g,kind=countyBenchKind(countyFocus),aid=kind==='Aid station'
+ const back=countyFocus?()=>countyRoomSearch(countyRoomFocus()):i===0?diner:()=>rummage(2)
+ const at=()=>countyFocus?g===owner&&!!kind&&sameCountySearch(countyFocus.id)&&shelterQuiet():benchAccess(i)
+ const again=()=>workbench(i,countyFocus),rows=[['Back',back]]
+
  const enough=r=>clothIds().length>=r.cloth&&g.water>=(r.water||0)&&g.scrap>=(r.scrap||0)
  const spend=(n)=>{for(const id of clothIds().slice(0,n))delete k.items[id];recalcKit()}
- for(const r of benchRecipes){
+ for(const r of aid?benchRecipes.filter(r=>r.out==='kits'):benchRecipes){
   const minutes=skillMinutes('workbench',r.minutes),label='Craft '+r.name.toLowerCase()+' · '+r.cloth+' cloth'+(r.water?' + 1 water':'')+(r.scrap?' + 1 scrap':'')+' · '+minutes+' min'
-  rows.push([label,benchAccess(i)&&enough(r)?()=>{
-   if(!benchAccess(i)||!enough(r))return workbench(i)
+  rows.push([label,at()&&enough(r)?()=>{
+   if(!at()||!enough(r))return again()
    spend(r.cloth);g.water-=r.water||0;g.scrap-=r.scrap||0
    advanceField(skillMinutes('workbench',r.minutes))
    if(r.out==='kits')g.kits++
    else k.items['crafted'+ ++k.serial]={type:r.out,place:'pack',left:patterns[r.out][3]}
-   recalcKit();trainFieldSkill('workbench');fieldLog('Workbench · Crafted '+r.name.toLowerCase()+'.');uiClip('craft-select');save();workbench(i)
+   recalcKit();trainFieldSkill('workbench');fieldLog('Workbench · Crafted '+r.name.toLowerCase()+'.');uiClip('craft-select');save();again()
   }:null])
  }
- for(const id of kitIds('pack')){
+ for(const id of aid?[]:kitIds('pack')){
   const o=k.items[id],p=patterns[o.type]
   if(!['satchel','daypack','frame','coat'].includes(o.type)||o.left>=p[3])continue
-  rows.push(['Patch '+p[0].toLowerCase()+' · 1 cloth · '+skillMinutes('workbench',10)+' min',benchAccess(i)&&clothIds().length?()=>{
-   if(!benchAccess(i)||!clothIds().length||k.items[id]?.place!=='pack'||o.left>=p[3])return workbench(i)
-   spend(1);advanceField(skillMinutes('workbench',10));o.left=Math.min(p[3],o.left+Math.ceil(p[3]/2));trainFieldSkill('workbench');fieldLog('Workbench · Patched '+p[0].toLowerCase()+'.');save();workbench(i)
+  rows.push(['Patch '+p[0].toLowerCase()+' · 1 cloth · '+skillMinutes('workbench',10)+' min',at()&&clothIds().length?()=>{
+   if(!at()||!clothIds().length||k.items[id]?.place!=='pack'||o.left>=p[3])return again()
+   spend(1);advanceField(skillMinutes('workbench',10));o.left=Math.min(p[3],o.left+Math.ceil(p[3]/2));trainFieldSkill('workbench');fieldLog('Workbench · Patched '+p[0].toLowerCase()+'.');save();again()
   }:null])
  }
- for(const id of kitIds('pack')){
+ for(const id of aid?[]:kitIds('pack')){
   const o=k.items[id],p=patterns[o.type],pliers=toolInPack('toolPliers'),saw=toolInPack('toolSaw')
   if(o.left>=p[3])continue
-  if(pliers&&['satchel','daypack','frame','coat'].includes(o.type))rows.push(['Clamp patch '+p[0].toLowerCase()+' · 1 cloth · 5 min',benchAccess(i)&&clothIds().length?()=>{
-   const t=toolInPack('toolPliers');if(!benchAccess(i)||!t||!clothIds().length||k.items[id]?.place!=='pack'||o.left>=p[3])return workbench(i)
-   spend(1);t.left--;advanceField(5);o.left=Math.min(p[3],o.left+Math.ceil(p[3]/2));save();workbench(i)
+  if(pliers&&['satchel','daypack','frame','coat'].includes(o.type))rows.push(['Clamp patch '+p[0].toLowerCase()+' · 1 cloth · 5 min',at()&&clothIds().length?()=>{
+   const t=toolInPack('toolPliers');if(!at()||!t||!clothIds().length||k.items[id]?.place!=='pack'||o.left>=p[3])return again()
+   spend(1);t.left--;advanceField(5);o.left=Math.min(p[3],o.left+Math.ceil(p[3]/2));save();again()
   }:null])
-  if(saw&&o.type==='frame')rows.push(['Saw-cut frame brace · 1 scrap · 15 min',benchAccess(i)&&g.scrap?()=>{
-   const t=toolInPack('toolSaw');if(!benchAccess(i)||!t||!g.scrap||k.items[id]?.place!=='pack'||o.left>=p[3])return workbench(i)
-   g.scrap--;t.left--;advanceField(15);o.left=Math.min(p[3],o.left+Math.ceil(p[3]/2));save();workbench(i)
+  if(saw&&o.type==='frame')rows.push(['Saw-cut frame brace · 1 scrap · 15 min',at()&&g.scrap?()=>{
+   const t=toolInPack('toolSaw');if(!at()||!t||!g.scrap||k.items[id]?.place!=='pack'||o.left>=p[3])return again()
+   g.scrap--;t.left--;advanceField(15);o.left=Math.min(p[3],o.left+Math.ceil(p[3]/2));save();again()
   }:null])
  }
- show('gear','<small>'+points[i][2]+' · '+loadText()+'</small><h2>Workbench</h2><p>Cloth '+clothIds().length+' · Scrap '+g.scrap+' · Water '+g.water+'</p><p>'+(benchAccess(i)?'Craft from carried resources. Patch damaged packs and coats. The world clock advances while you work.':'Reach the bench and clear nearby danger first.')+'</p>',rows,'',benchLayout)
+ show('gear','<small>'+(countyFocus?countyFocus.r.name:points[i][2])+' · '+loadText()+'</small><h2>'+(kind||'Workbench')+'</h2><p>Cloth '+clothIds().length+' · Scrap '+g.scrap+' · Water '+g.water+'</p><p>'+(at()?'Craft from carried resources. '+(aid?'This medical station only makes dressings.':'Patch damaged packs and coats here.')+' The world clock advances while you work.':'Reach the bench and clear nearby danger first.')+'</p>',rows,'',benchLayout)
 }
 // The hidden compartment belongs to the player. Only an explicit gift
 // travels outside it. Resolve the reply on inspection, never on the map.
