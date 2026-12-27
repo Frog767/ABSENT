@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='1840-1'
+const ABSENT_BUILD_ID='1850-1'
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
 if(pageBuild&&pageBuild!==ABSENT_BUILD_ID){
@@ -1550,7 +1550,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.84 · ABANDONED MOTORS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 1.85 · WALK THE COUNTY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -5099,10 +5099,53 @@ function timePreview(delta,resting=false,exposedRoute=false,effort=1,roadShelter
  const comfort=exposedComfort(end,wetness,cap,oilskin),strain=isCountySandbox()?previewNeedStrain(b,delta,effort,resting):null,blood=isCountySandbox()?bloodForecast(b,delta,effort,resting):0,cold=isCountySandbox()?thermalAfter(b.coldStrain,b.wetness,b.minutes,end,sheltered,cap,oilskin,resting,dryRate,sheltered&&!roadSheltered&&!exposedRoute?shelterHeatUntil(b):0):0,limits=needLimits(hunger,thirst,strain,blood,cold)
  return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,effort,resting,restRate))+'% · Clothing wetness '+Math.round(wetness)+'%'+(!sheltered?' · Air '+Math.round(comfort.temperature)+'°C'+(comfort.cold?' · Cold exposure':''):'')+(isCountySandbox()&&(b.coldStrain>0||cold>0)?'<br>Cold strain '+Math.round(cold)+'%':'')+(limits.name?' · '+limits.name+' · Max stamina '+limits.cap:'')+(isCountySandbox()&&(openBleeding(b)||wrappedBleeding(b)||blood>0)?'<br>Blood-loss strain '+Math.round(blood)+'%'+(openBleeding(b,end)?' · Untreated bleeding continues or resumes':' · Recovering'):'')+risk+(watchDue?' · Perimeter night check due':'')+(isCountySandbox()&&exposedRoute&&!roadSheltered&&delta>=15?routeWeatherLine(b.minutes,delta):'')
 }
+const countyWalkPaces={careful:{name:'Careful walk',speed:65,effort:.62},normal:{name:'Normal walk',speed:90,effort:1},hurry:{name:'Hurry',speed:120,effort:1.65}}
+function countyWalkPlan(i,pace='normal',b=g.free){
+ const def=countyWalkPaces[pace]||countyWalkPaces.normal,p=districts[i].slice(0,2),distance=dist(g.p,p),minutes=Math.ceil(distance/def.speed)
+ const staminaCost=pace==='hurry'&&minutes>0?Math.min(35,Math.ceil(8+minutes*.55)):0
+ const reason=underPressure()?'Break sight and get clear of pursuit':pace==='hurry'&&((g.stam||0)-staminaCost<10||(b.fatigue||0)>=85)?'Too exhausted to hurry':''
+ return {i,pace:countyWalkPaces[pace]?pace:'normal',name:def.name,minutes,effort:def.effort,staminaCost,distance,reason}
+}
+function countyWalkCommit(plan,room,owner,started,origin){
+ if(g!==owner||!isCountySandbox()||g.free.cellarSession||g.free.minutes!==started||dist(g.p,origin)>.01)return travel(plan.i,room)
+ const live=countyWalkPlan(plan.i,plan.pace)
+ if(live.reason||live.minutes!==plan.minutes||live.effort!==plan.effort||live.staminaCost!==plan.staminaCost)return countyWalkMenu(plan.i,room,plan.pace)
+ const [x,z,n]=districts[plan.i]
+ rememberPatrol();resetMotion();g.free.hold=null;advanceField(live.minutes,live.effort,false,true)
+ if(live.staminaCost)g.stam=Math.max(0,g.stam-live.staminaCost)
+ g.p=[x,z];cx=x;cz=z;stream();g.pin=null;delete g.free.bearing;clearCountyBearing();g.grace=7;g.foes=null;g.noise=0
+ if(g.dog)g.dog=[x+1,z];yaw=gaitAngle=facing=Math.PI
+ if(live.pace!=='normal')fieldLog('Reached '+n+' after '+live.minutes+' min · '+live.name.toLowerCase()+'.')
+ play();if(room)markCountyRoom(plan.i);else notice(n+' · Find the amber crate')
+}
+function countyWalkPaceMenu(i,room,pace){
+ const rows=Object.keys(countyWalkPaces).map(key=>{
+  const q=countyWalkPlan(i,key)
+  return [q.name+' · '+q.minutes+' min'+(key===pace?' · Selected':'')+(q.reason?' · '+q.reason:''),key!==pace?()=>countyWalkMenu(i,room,key):null]
+ })
+ show('county','<small>County routes · On foot</small><h2>Choose walking pace</h2><p>Careful walking uses less effort but takes longer in the weather. Hurrying shortens travel and consumes more needs, fatigue and stamina. Normal preserves the original route pace. No vehicle moves.</p>',[['Back to route',()=>countyWalkMenu(i,room,pace)],...rows])
+}
+function countyWalkPrep(i,room,pace){
+ if(!isCountySandbox()||g.free.cellarSession||underPressure())return travel(i,room)
+ const b=g.free,owner=g,back=()=>countyWalkPrep(i,room,pace),valid=()=>g===owner&&g.free===b&&!underPressure()&&!b.cellarSession
+ show('county','<small>County routes · Carried provisions</small><h2>Prepare to walk</h2><p>Actual hunger '+Math.round(g.hunger)+'% · thirst '+Math.round(g.thirst)+'%<br>Carried '+g.food+' tinned meals · '+g.water+' clean bottles</p><p>Use the same carried meal and drink actions as your pack, without starting travel. The route forecast recalculates when you return.</p>',[
+  ['Back to route',()=>countyWalkMenu(i,room,pace)],['Eat one carried meal',g.food&&g.hunger>=1?()=>{
+   if(!valid()||!g.food||g.hunger<1)return back();g.food--;trackIntake('tin');g.hunger=Math.max(0,g.hunger-65);save();back()
+  }:null],['Drink one clean bottle',g.water&&g.thirst>=1?()=>{
+   if(!valid()||!g.water||g.thirst<1)return back();g.water--;g.thirst=Math.max(0,g.thirst-65);save();back()
+  }:null]])
+}
+function countyWalkMenu(i,room=false,pace='normal'){
+ if(!isCountySandbox()||g.free.cellarSession||underPressure())return travel(i,room)
+ const owner=g,started=g.free.minutes,origin=g.p.slice(),q=countyWalkPlan(i,pace),n=districts[i][2]
+ const body='Travel now · '+q.minutes+' min · '+q.name+'<br>'+timePreview(q.minutes,false,true,q.effort)+(q.staminaCost?'<br>Additional stamina cost '+q.staminaCost:'')+(q.reason?'<br>'+q.reason:'')+'<br><br>Mark the route instead to walk it yourself.'
+ talk('County routes',n,body,[[room?'Mark building entrance':'Mark on compass',()=>{if(room)return markCountyRoom(i);delete g.free.bearing;clearCountyBearing();clearSupplyBearing();g.pin=i;play()}],['Travel now',!q.reason?()=>countyWalkCommit(q,room,owner,started,origin):null],['Choose walking pace · '+q.name,()=>countyWalkPaceMenu(i,room,pace)],['Prepare carried provisions',()=>countyWalkPrep(i,room,pace)],['Cancel',county]])
+}
 function travel(i,room=false){
  if(g.free?.cellarSession)return cellarMenu()
  if(g.free&&underPressure())
   return talk('County routes','No time to leave','Break sight and get clear of pursuit before taking the road.',[['Return',play]])
+ if(isCountySandbox())return countyWalkMenu(i,room)
  let [x,z,n]=districts[i],p=[x,z],d=dist(g.p,p)
  talk('County routes',n,g.free?'Travel now · '+Math.ceil(d/90)+' min<br>'+timePreview(Math.ceil(d/90),false,true)+'<br><br>Mark the route instead to walk it yourself.':'Mark a walking destination or skip '+Math.ceil(d/90)+' minutes of travel. You can return to Four Corners at any time.',[[room?'Mark building entrance':'Mark on compass',()=>{if(room)return markCountyRoom(i);if(g.free)delete g.free.bearing;clearCountyBearing();clearSupplyBearing();g.pin=i;play()}],['Travel now',()=>{
  if(isCountySandbox())rememberPatrol()

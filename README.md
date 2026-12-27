@@ -1,4 +1,4 @@
-# ABSENT 1.84 · Abandoned Motors
+# ABSENT 1.85 · Walk the County
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1032,3 +1032,8 @@ The existing three specialist residents now have independent selectable work pri
 - Existing county wrecks gain actual original, site-dependent dents on the credited CC0 sedan mesh, staying within their original collision footprints.
 - Actual vehicle condition governs visible paint wear, rust patches and crack details, including the existing drivable sedan. The title and legacy model remain unchanged.
 - Inspected wreck trunks visibly lift the original lid and display actual remaining ordinary supplies and sealed fuel at the rear. Contents disappear when taken, persist when stored, and no new loot is generated.
+
+## 1.85 · Walk the County
+- Actual county foot travel offers careful, normal and hurried paces, with different real elapsed time and exertion; normal retains the previous route behavior.
+- Live arrival forecasts show actual needs/weather and hurried stamina cost; exhausted players cannot hurry, and changed location/time/pursuit rechecks the route before movement.
+- Prepare carried meals and clean water directly from the route without moving, then return to the recalculated forecast. Existing vehicles and supply ownership remain unchanged.

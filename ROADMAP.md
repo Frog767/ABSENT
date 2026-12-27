@@ -1179,3 +1179,8 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 - [x] Original bounded damage morphs differentiate actual county wrecks.
 - [x] Actual sedan condition-linked rust, paint and glass wear.
 - [x] Actual inspected trunk lid and visible finite rear cargo, preserving existing storage and collision.
+
+### 1.85 Walk the County
+- [x] Actual county walking pace choices with original normal travel retained.
+- [x] Actual derived arrival forecast, stamina/exhaustion and revalidated route state before departure.
+- [x] Actual route preparation from carried food/water, allowing recalculated conditions before committing.

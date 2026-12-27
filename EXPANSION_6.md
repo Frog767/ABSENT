@@ -461,6 +461,10 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 325 | Actual sedan condition controls original locally faded rust faces and thin cracked glass marks on real wreck and drivable vehicle, without changing movement or legacy title model | `src/game-core.js` sedanProfile, sedanArt | Native actual condition-dependent mesh/material, mobile rendering | Original native implementation with previously credited CC0 source, 1.84 |
 | 326 | Actual inspected abandoned trunk has original lifted lid and physically visible finite rear cargo based on saved real stock, including sealed fuel; removal changes actual visual count | `src/game-core.js` wreckCargoItems, wreckCargoModels, wreckMenu | Native actual ownership/mesh and real mobile inspection/removal/reload | Original native implementation with previously credited CC0 source, 1.84 |
 
+| 327 | Actual distinct careful, normal and hurried county foot travel pace uses genuine elapsed distance/time and existing effort/need simulation; normal and legacy retained | `src/game-core.js` countyWalkPlan, countyWalkCommit | Native exact actual timing and effort; mobile chosen journey | Original native implementation, 1.85 |
+| 328 | Actual selected arrival forecast shows changed needs, weather and stamina; rushing requires stamina, exhaustion and live route quote rechecked before committing | `src/game-core.js` countyWalkMenu, countyWalkCommit | Native stale/no-move and rush resource guard; actual mobile quote | Original native implementation, 1.85 |
+| 329 | Actual carried provision preparation directly within foot route planning consumes existing meal or bottle, updates precise needs and recalculates forecast with no travel or vehicle changes | `src/game-core.js` countyWalkPrep | Native real finite ownership; actual phone route-prep and offline save | Original native implementation, 1.85 |
+
 ## Priorities, not yet counted
 
 - Validate responsive mobile movement, touch targeting, save and update/reload reliability across the existing game.
