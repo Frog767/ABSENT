@@ -1,0 +1,30 @@
+const fs=require('fs'),base=fs.readFileSync('test.cjs','utf8'),prefix=base.slice(0,base.indexOf('run(`'))
+const test=String.raw`{
+ const setup=()=>{create(true,true);start(true,true);g.p=[-8,-6];g.foes=[];g.grace=90;g.parts=0;const b=g.free;b.helped=true;b.lastRun=-1;b.store.food=2;b.store.water=1;b.store.parts=0;b.store.scrap=0;b.stock={0:{water:2},1:{kits:3},2:{parts:2,scrap:3}};return b}
+ const row=label=>{const v=[...ui.innerHTML.matchAll(/data-i="([0-9]+)"[^>]*>([^<]+)/g)].find(r=>r[2].startsWith(label));return v&&actions[v[1]]},tap=label=>{const a=row(label);if(!a)throw Error('Missing '+label);a()}
+ let b=setup()
+ if(townCourierSources(b).join(',')!=='1,2'||townCourierLimit(2,'scrap',b)!==2||townCourierLimit(2,'parts',b)!==2||townCourierLimit(2,'fuel',b)!==0||townCourierStock(3,b))throw Error('Actual known sources/limits')
+ countyCourierMenu();if(!row('GARAGE · Parts bench')||row('RELAY ·')||row('DINER · Pantry'))throw Error('Unknown or home cupboard leaked')
+ tap('GARAGE · Parts bench');tap('Request fuse');if(!row('Send June · spare meal')||row('Send June · spare bottle'))throw Error('Last ration protection')
+ const stale=row('Send June · spare meal');b.store.food=3;stale();if(b.trip||b.store.food!==3)throw Error('Stale shared cost accepted')
+ b.store.food=2;townCourierQuote(2,'parts');const now=b.minutes,timing=townCourierTiming(2);tap('Send June · spare meal');let t=b.trip
+ if(!t||t.kind!=='county-cache'||t.source!=='town'||t.town!==2||t.pickup!==now+timing.pickup||t.back!==now+timing.duration||b.store.food!==1||b.stock[2].parts!==2||g.parts!==0)throw Error('Actual exact dispatch, no early transfer '+JSON.stringify({t,now,timing,store:b.store,stock:b.stock,parts:g.parts}))
+ advanceField(t.pickup-b.minutes-1);if(t.picked||b.stock[2].parts!==2||b.store.parts)throw Error('Early pickup')
+ advanceField(1);if(!t.picked||t.n!==2||b.stock[2].parts||b.store.parts)throw Error('Actual pickup finite')
+ g.p=[-8,12.5];const actor=meetJune();if(!actor||!clear(...actor.p))throw Error('Actual local exterior stop not physically clear')
+ g.p=actor.p.slice();if(!collectionHandoffReady(t,b))throw Error('Original actual handoff unavailable')
+ collectionHandoff(t,b);if(t.n!==1||g.parts!==1||t.handed!==1||b.store.parts)throw Error('Handoff conservation')
+ advanceField(t.back-b.minutes);if(b.trip||b.store.parts!==1||g.parts!==1||b.stock[2].parts||b.stock[2].scrap!==3||countyCourierReady())throw Error('Exact home delivery and daily limit')
+ const note=collectionRecords(b).at(-1);if(note.source!=='town'||note.town!==2||note.site!==0||note.requested!==2||note.delivered!==1||note.handed!==1)throw Error('Actual notebook source/handoff')
+ g.p=[-8,-6];collectionNotebook();if(!ui.innerHTML.includes('GARAGE · Parts bench')||!ui.innerHTML.includes('Town cupboard'))throw Error('Local notebook label')
+ save();menu();tap('Continue sandbox');if(g.free.store.parts!==1||g.parts!==1||collectionRecords(g.free).at(-1).source!=='town')throw Error('Saved local collection ownership')
+ b=setup();b.garageShutter={installed:true,closed:true,placement:'garage-v2'};townCourierQuote(2,'parts');if(row('Send June · spare meal'))throw Error('Shut garage allowed dispatch')
+ b.garageShutter.closed=false;townCourierQuote(2,'parts');tap('Send June · spare meal');t=b.trip;b.garageShutter.closed=true;advanceField(t.pickup-b.minutes);if(!t.picked||t.n||b.stock[2].parts!==2)throw Error('Shutter changed before pickup ignored')
+ advanceField(t.back-b.minutes);if(b.store.parts||collectionRecords(b).at(-1).delivered!==0||b.store.food!==1)throw Error('Blocked return invented stock or refunded payment')
+ b=setup();townCourierQuote(2,'parts');tap('Send June · spare meal');t=b.trip;b.stock[2].parts=1;advanceField(t.pickup-b.minutes);if(t.n!==1||b.stock[2].parts)throw Error('Actual changed stock overcollected')
+ advanceField(t.back-b.minutes);if(b.store.parts!==1||collectionRecords(b).at(-1).delivered!==1)throw Error('Reduced pickup return')
+ b=setup();townCourierQuote(2,'parts');tap('Send June · spare meal');t=b.trip;t.calm=t.pickup+4;advanceField(t.pickup-b.minutes);if(!t.picked||t.n||b.stock[2].parts!==2)throw Error('Actual observed danger ignored')
+ create(true);start(true);if(countyCourierReady())throw Error('Legacy town dispatch leaked')
+ console.log('Town Collection: searched-only ordinary stock, last ration, stale cost, exact finite pickup/handoff/return, physical exterior, notebook/save, shutter/danger, reduced stock and legacy passed.')
+}`
+new Function('require','console',prefix+'\nrun('+JSON.stringify(test)+')')(require,console)

@@ -1108,3 +1108,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 656 | Recent actual audible exterior entrance event, no tracking or guaranteed safety | `src/audio-runtime.js` | Native real stride/event, attenuation, muted, expiry, original state/legacy; actual phone door review | Original native accessibility and survival feedback, 4.30 |
+
+
+| 657 | Existing daily finite courier can collect ordinary known town stock, original spare ration and actual pickup/return records | `src/game-core.js` | Native searched-only, finite transfer, last ration, stale/door/danger, actual notebook, old regional courier; mobile local collection and offline | Original community logistics, 4.31 |

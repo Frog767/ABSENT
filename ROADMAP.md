@@ -2117,3 +2117,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.30 Listen at the Door
 - [x] Real short-lived audible exterior event in the fitted shut entrance review; no hidden position or safety guarantee.
+
+
+### 4.31 Town Collection
+- [x] Finite searched-local-cupboard community collection, spare ration, timed pickup, actual barrier/danger and notebook conservation.

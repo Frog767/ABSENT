@@ -242,12 +242,12 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
   }
  }
  if(b.trip?.kind==='county-cache'&&!b.trip.picked&&b.minutes>=b.trip.pickup){
-  const t=b.trip,stock=t.source==='wreck'?b.wreckTrunks?.[t.site]?.stock:b.countyInteriors?.[t.site]?.[t.fixture]
-  const danger=t.calm>b.minutes
+  const t=b.trip,stock=t.source==='wreck'?b.wreckTrunks?.[t.site]?.stock:t.source==='town'&&t.site===0?townCourierStock(t.town,b):b.countyInteriors?.[t.site]?.[t.fixture]
+  const blocked=t.source==='town'&&(t.site!==0||!townCourierAccess(t.town,b)),danger=t.calm>b.minutes||blocked
   const amount=danger?0:Math.max(0,Math.min(t.requested,Math.floor(Number(stock?.[t.item])||0)))
-  if(amount&&stock){stock[t.item]-=amount;if(t.source!=='wreck')refreshCountyRoom(t.site)}
+  if(amount&&stock){stock[t.item]-=amount;if(t.source!=='wreck'&&t.source!=='town')refreshCountyRoom(t.site)}
   t.n=amount;t.picked=true
-  fieldLog(danger?'June avoided a dangerous collection at '+routeName(t)+'.':'June collected '+amount+' × '+goods[t.item].toLowerCase()+' from the recorded cache.')
+  fieldLog(blocked?'June could not enter '+routeName(t)+'.':danger?'June avoided a dangerous collection at '+routeName(t)+'.':'June collected '+amount+' × '+goods[t.item].toLowerCase()+(t.source==='town'?' from the recorded town cupboard.':' from the recorded cache.'))
  }
  if(b.trip?.kind==='mixed-supply'&&b.minutes>=b.trip.back){
   const t=b.trip

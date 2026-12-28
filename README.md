@@ -2210,3 +2210,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.30 · Listen at the Door
 
 - Inside the fitted shut Red Pine entrance, the door review can report a recent actual audible exterior footstep or movement. It uses the original sound attenuation and short-lived local event rather than nearby hidden actors. It works with sound muted, expires, resets on door changes or reload, does not identify or count infected, and never guarantees safety. The existing open/close actions and sound/AI rules remain unchanged.
+
+
+## 4.31 · Town Collection
+
+- June's existing collection board can now request a finite ordinary item from an actually searched Four Corners cupboard, two scrap at most or five units of other supplies. One spare shared ration pays for the existing one-run-per-day system. A recorded pickup moves only remaining stock, a lowered fitted garage shutter blocks collection, and observed local danger can cancel the pickup. Only the existing exterior courier is visible near the stop; no unseen enemy or path tracking, no new fittings or equipment, and no extra generated resources. The collection notebook records the exact local source, amount and handoff/delivery.

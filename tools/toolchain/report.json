@@ -1,13 +1,13 @@
 {
-  "canonicalBytes": 745081,
-  "emittedBytes": 690928,
+  "canonicalBytes": 750283,
+  "emittedBytes": 695667,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
   "identicalShaderTemplates": true,
   "actorBytes": 35699,
   "identicalActorDeclarations": true,
-  "survivalBytes": 59176,
+  "survivalBytes": 59436,
   "identicalSurvivalDeclarations": true,
   "survivalMappings": [
     {
@@ -286,7 +286,7 @@
     }
   ],
   "indexBytes": 64182,
-  "topLevelStatements": 1382,
+  "topLevelStatements": 1392,
   "verifiedMappings": [
     {
       "name": "start",
