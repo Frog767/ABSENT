@@ -1,4 +1,4 @@
-# ABSENT 3.07 · Room at the Table
+# ABSENT 3.08 · Underbrush
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1592,3 +1592,8 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 3.07 · Room at the Table
 
 - The County invitations for Len, Dee, Rhea, Noel and Inez now show actual existing berth, travel ETA and a conditional comparison of shared breakfast needs and shortages at the first scheduled breakfast at or after arrival. The current stock/arrival forecast is read-only; no resident or food is created or reserved until the player explicitly confirms. Len and Dee retain their existing one-step invitation dialog, and the three rare specialists use a dedicated confirmation preview; legacy behavior is unchanged. A current shortage does not prevent recruitment; the existing actual morning routine and consequences remain unchanged.
+
+
+## 3.08 · Underbrush
+
+- County field scrub now has original folded broad-leaf silhouettes in muted olive tones, replacing bright solid low-poly bush shapes in the same deterministic decorative slots. The round and thicket meshes retain the previous 44/132 triangle allowance, with no new draw call, random draw, collision, loot, gathering or legacy-world change.

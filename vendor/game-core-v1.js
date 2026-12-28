@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3070-1'
+const ABSENT_BUILD_ID='3080-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -196,6 +196,30 @@ for(let j=0;j<3;j++){
 const a=phase+j*2.399963,dx=Math.cos(a),dz=Math.sin(a),b=width*(.6+.24*j),ox=x+dx*w*.19,oz=z+dz*w*.19,lean=.10+.19*j,top=height*(.68+.16*j)
 const l=[ox-dz*b,oz+dx*b,y],r=[ox+dz*b,oz-dx*b,y],m=[ox+dx*lean*top,oz+dz*lean*top,y+top*.56],tip=[ox+dx*lean*top*2.8,oz+dz*lean*top*2.8,y+top]
 tri(l,r,m,k,.76+j*.09);tri(l,m,tip,k,.90+j*.045)
+}
+}
+ 
+ 
+ 
+function countyScrub(x,z,y,size,angle,thicket=false){
+const colors=[0x3c5138,0x46583c,0x526045,0x43583f,0x566348,0x69704e]
+const crown=(cx,cz,width,height,phase)=>{
+for(let i=0;i<22;i++){
+const tier=i<7?0:i<15?1:2,j=tier===0?i:tier===1?i-7:i-15
+const a=phase+j*2.399963+tier*.69,dx=Math.cos(a),dz=Math.sin(a),vary=hash(Math.floor(cx*97)+i*17,Math.floor(cz*107)+i*31)
+const baseR=width*(tier===2?.035:.08),tipR=width*([.48,.43,.29][tier]-(1-vary)*.09),midR=baseR+(tipR-baseR)*.54
+const baseY=y+height*[.12,.38,.60][tier],tipY=y+height*([.35,.72,.94][tier]-(1-vary)*.11)
+const spread=width*(.075+.043*vary),midY=baseY+(tipY-baseY)*.58-height*.08
+const A=[cx+dx*baseR,cz+dz*baseR,baseY],B=[cx+dx*tipR,cz+dz*tipR,tipY]
+const L=[cx+dx*midR-dz*spread,cz+dz*midR+dx*spread,midY],R=[cx+dx*midR+dz*spread,cz+dz*midR-dx*spread,midY-height*.025]
+const k=colors[(i+Math.floor(vary*colors.length))%colors.length]
+tri(A,L,B,k,.76+.12*vary);tri(A,B,R,k,.94+.06*vary)
+}
+}
+if(!thicket)return crown(x,z,size,size*.89,angle)
+for(let n=0;n<3;n++){
+const a=angle+n*2.399963,r=size*.23
+crown(x+Math.cos(a)*r,z+Math.sin(a)*r,size*.51,size*(.35+n*.025),a)
 }
 }
 function cone(x,z,y,r,h,k,n=8){let at=i=>[x+r*Math.cos(i*6.283185/n),z+r*Math.sin(i*6.283185/n),y];for(let i=0;i<n;i++)tri(at(i),at(i+1),[x,z,y+h],k,.72+.21*Math.sin((i+.5)*6.28/n))}
@@ -1439,7 +1463,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.07 · ROOM AT THE TABLE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.08 · UNDERBRUSH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3953,7 +3977,7 @@ return d&&rec?{...residentInvitationForecast(d.key,d.duration,b),trust:rec.trust
 }
 function invitationForecastMarkup(q){
 const when=n=>'D'+(1+Math.floor(n/1440))+' · '+clockLabel(n%1440)
-return '<p>Expected arrival '+when(q.arrival)+'.</p><div class="base-summary"><div><small>First breakfast</small><strong>'+when(q.at)+'</strong></div><div><small>People expected</small><strong>'+q.before+' → '+q.after+'</strong></div><div><small>Meal shortage</small><strong>'+q.shortFoodBefore+' → '+q.shortFoodAfter+'</strong></div><div><small>Water shortage</small><strong>'+q.shortWaterBefore+' → '+q.shortWaterAfter+'</strong></div></div><p>Current shared stock · '+q.tins+' tins, '+q.fresh+' fresh meals still edible at that breakfast, '+q.water+' bottles.</p><p>This is a conditional inventory snapshot, not a forecast of future rain, donations or supply returns. No food is spent now; you may still invite someone even if supplies are currently short.</p>'
+return '<p>Expected arrival '+when(q.arrival)+'.</p><div class="base-summary"><div><small>First breakfast</small><strong>'+when(q.at)+'</strong></div><div><small>People expected</small><strong>'+q.before+' → '+q.after+'</strong></div><div><small>Meal shortage</small><strong>'+q.shortFoodBefore+' → '+q.shortFoodAfter+'</strong></div><div><small>Water shortage</small><strong>'+q.shortWaterBefore+' → '+q.shortWaterAfter+'</strong></div></div><p>Current shared stock · '+q.tins+' tin'+(q.tins===1?'':'s')+', '+q.fresh+' fresh meal'+(q.fresh===1?'':'s')+' still edible at that breakfast, '+q.water+' bottle'+(q.water===1?'':'s')+'.</p><p>This is a conditional inventory snapshot, not a forecast of future rain, donations or supply returns. No food is spent now; you may still invite someone even if supplies are currently short.</p>'
 }
 function countyInvitationMenu(site,rec,b){
 if(!countyInvitationReady(site,rec,b))return countyContactTalk()
@@ -4832,7 +4856,7 @@ if(Math.min(Math.abs(a-X),Math.abs(b-Z))<3.2)continue
 const r=rand()*.75,h=.1+rand()*.55,k=rand()<.5?0x47513c:0x272f24
 if(room&&countyRoomZone(site,a,b,.35))continue
 if(isCountySandbox()&&!countyGroundClear(vegetation,room,a,b,n%47===0?.8+r*.35:.26+r*.18))continue
-if(n%47===0)importedProp(n%94?'bushThicket':'bushRound',a,b,-.04,.45+r,n*2.39996)
+if(n%47===0){if(isCountySandbox())countyScrub(a,b,-.04,.45+r,n*2.39996,!!(n%94));else importedProp(n%94?'bushThicket':'bushRound',a,b,-.04,.45+r,n*2.39996)}
 else if(n%19===0)importedProp(n%38?'grassTuft':'grassCluster',a,b,-.04,h,n*2.39996)
 else grassClump(a,b,-.01,r,h*.62,k,n*2.39996)
 }

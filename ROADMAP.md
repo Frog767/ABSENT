@@ -1624,3 +1624,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.07 Room at the Table
 - [x] Local actual county resident invitation preview with first post-arrival breakfast care/shortfall and explicit guarded confirmation, no invented stock or automatic resident.
+
+
+### 3.08 Underbrush
+- [x] Original bounded folded-leaf county scrub in unchanged decorative positions, same mesh triangle budget and no gameplay or legacy-world change.
