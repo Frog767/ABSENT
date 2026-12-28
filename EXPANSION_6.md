@@ -743,3 +743,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 498 | Actual county dog transfer on foot or sedan requires a nearby following companion and clear physical line of sight, so closed barriers and cellar separation cannot teleport her across the trip | `src/game-core.js` | Native actual road travel and physical barrier guard | Original native implementation, 2.76 |
 
 | 499 | Actual walking and sedan departure forecasts explicitly report companion outcome, distinctly label departing without her and revalidate stale companion state before the trip commits | `src/game-core.js` | Native and actual mobile route confirmation and state changes | Original native implementation, 2.76 |
+
+| 500 | Actual explicit remembered companion waiting-place snapshot is shown on the local map with the same collision-aware guide and direct distance, blocked/outside fallback and direct clearing; no unmarked moving animal tracking | `src/game-core.js` | Native read-only geometry and actual mobile map/return/offline | Original native implementation, 2.77 |

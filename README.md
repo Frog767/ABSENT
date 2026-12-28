@@ -1,4 +1,4 @@
-# ABSENT 2.76 · The Road Together
+# ABSENT 2.77 · A Place Remembered
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1450,3 +1450,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.76 · The Road Together
 
 - Abstract county travel now requires a physically nearby following dog with a clear line of sight before she joins on foot or in the sedan. Both real route confirmations explicitly tell you whether Penny joins or stays behind; leaving requires its own labelled departure, and a changed companion state invalidates stale quotes. Existing movement, fuel, wear, resource and waiting-position rules stay intact.
+
+## 2.77 · A Place Remembered
+
+- An explicitly marked waiting-place snapshot now appears on the existing local map, with its actual bounded walking path and distance when accessible. If a path is blocked or outside the chart, the map says compass only. The marker can be cleared directly, never reveals an unmarked/moving companion, and is restored from the saved fixed location.
