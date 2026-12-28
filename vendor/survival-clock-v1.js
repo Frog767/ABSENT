@@ -354,5 +354,5 @@ function outdoorVisibilityAt(minutes,lit=false){
  return (lit?1:1-.28*dusk)*(1-.20*storm)
 }
 
-const ABSENT_SURVIVAL_BUILD="2610-1"
+const ABSENT_SURVIVAL_BUILD="2620-1"
 //# sourceMappingURL=../tools/toolchain/survival-clock-v1.js.map

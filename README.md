@@ -1,4 +1,4 @@
-# ABSENT 2.61 · Ready in Hand
+# ABSENT 2.62 · Weathered Threads
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1390,3 +1390,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.61 · Ready in Hand
 
 - The optional first-day plan offers a direct, explicit ready action for a single usable carried tool, or an actual equipment choice when several exist and the main hand is empty. The action rechecks ownership and local safety, returns to the plan, and consumes no time or stock. It never replaces a usable held tool. Ordinary inventory and equipment selection are unchanged.
+
+## 2.62 · Weathered Threads
+
+- Near county survivors' original casual jacket colors keep their hues but use a subdued weathered fabric palette, fine stitched fronts, pockets, shoulder panels and rounded cuffs on the same credited imported torso and existing rig. Actual wetness and grime still tint the garment; worn oilskin, other characters, legacy modes and combat protection remain independent.

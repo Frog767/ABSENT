@@ -1,13 +1,20 @@
 'use strict'
 // Original actor mesh construction and visual pose declarations.
 function countyHeroDetail(hero,far){return !!hero&&!far&&isCountySandbox()}
+// Preserve each selected jacket hue; weathered local fabric is less
+// saturated than a freshly painted surface, particularly sunny ochre.
+function countyJacketTone(c){
+ const r=c>>16&255,g=c>>8&255,b=c&255,lum=.2126*r+.7152*g+.0722*b,factor=lum>120?.82:.94
+ const mix=v=>Math.round((v*.82+lum*.18)*factor)
+ return (mix(r)<<16)|(mix(g)<<8)|mix(b)
+}
 function costume(k,hero,sick,variant,far){
  const detail=countyHeroDetail(hero,far),points=[],indices=[],sides=far?6:detail?14:10,wear=hero?heroVisualWear():{wet:0,back:0,feet:0},wrap=hero?heroWrapMask():0
  const grime=hero?heroGrimeTier():0
  const oilskin=detail&&worn('Torso')?.type==='coat',oilWear=oilskin?gearWearTier(worn('Torso')):0
  const actualFootwear=detail?worn('Feet'):null,bootType=actualFootwear?.type,bootRubber=bootType==='rubberBoots'
  const bootColour=bootType?grimeTint(visualTint(bootRubber?0x30483f:0x624c38,wear.feet),grime):0x493a2f
- if(hero)k=grimeTint(visualTint(oilskin?visualTint(0x526c67,oilWear):k,wear.wet,true),grime)
+ if(hero)k=grimeTint(visualTint(oilskin?visualTint(0x526c67,oilWear):detail?countyJacketTone(k):k,wear.wet,true),grime)
  // Distinct former occupations without changing rigs, collision or behaviour.
  if(sick)k=[0x795044,0x646d51,0x5e7e7d,0x675e50][variant]??k
  const appearance=hero?heroAppearance():null,skin=sick?0xa0a18c:hero?heroComplexions[appearance.complexion]:variant===1?0x9b6348:0xd4a180, dark=0x29292a
@@ -61,6 +68,21 @@ function costume(k,hero,sick,variant,far){
    points.push([b,u,w,h,t,dz,(c>>16)*shade/255,((c>>8)&255)*shade/255,(c&255)*shade/255])
   }
   for(const n of data.i)indices.push(base+n)
+  if(detail&&garment==='hoodie'){
+   // Low-profile seams follow the actual two-bone imported garment, and
+   // never alter the rig, protection, ownership or physical silhouette.
+   const trim=visualTint(k,2),seam=visualTint(k,1)
+   patch(0,0,-.174,.095,.018,.012,.126,trim)
+   patch(1,0,-.155,.073,.016,.012,.112,trim)
+   patch(1,0,-.143,.163,.016,.012,.075,trim)
+   patch(1,0,-.113,.222,.017,.012,.046,trim)
+   patch(1,0,-.122,.207,.023,.015,.031,0x8f8976)
+   for(const side of [-1,1]){
+    patch(0,side*.122,-.151,.055,.082,.016,.051,seam)
+    patch(0,side*.122,-.159,.082,.083,.010,.012,trim)
+    patch(1,side*.131,-.132,.184,.074,.009,.013,seam)
+   }
+  }
  }else if(oilskin){
   // Rounded protective shell on the same existing spine/hip bones. The
   // flared hem, raised collar and low seams belong only to worn oilskin.
@@ -124,6 +146,11 @@ function costume(k,hero,sick,variant,far){
   let sleeve=sick&&(j>0||variant===2)?skin:k
   const armRows=[[.103,0,0],[.074,.075,.073],[.018,.103,.11],[-.063,.096,.101],...(detail?[[-.125,.092,.091]]:[]),[-.198,.083,.079],...(detail?[[-.234,.080,.077]]:[]),[-.27,.077,.075,0,arm,.45,.025],[-.032,.079,.083,0,arm+1,0,0,sleeve],[-.127,.072,.071,0,arm+1,0,0,sleeve],...(detail?[[-.180,.063,.064,0,arm+1,0,0,sleeve]]:[]),[-.235,.052,.054,0,arm+1,0,0,sleeve],[-.26,.059,.062,0,arm+1,0,0,dark],[-.292,.046,.051,0,arm+1,0,0,dark]]
   loft(arm,0,armRows,k)
+  if(detail&&!oilskin){
+   const cuff=visualTint(k,2)
+   loft(arm+1,0,[[-.239,.054,.056],[-.251,.060,.063],[-.275,.055,.059]],cuff,12)
+   patch(arm,0,.098,-.038,.055,.012,.042,visualTint(k,1))
+  }
   loft(arm+1,0,[[-.272,.041,.042],[-.316,.054,.065],[-.37,.047,.045],[-.39,0,0]],hero?0x382d26:skin)
   if(hero&&j===1&&wrapColour(wrap,1)){const c=wrapColour(wrap,1);loft(arm+1,0,[[-.085,.082,.085],[-.118,.079,.079],[-.155,.074,.075],[-.194,.068,.069]],c);patch(arm+1,.065,0,-.142,.031,.064,.038,visualTint(c,1))}
   if(hero&&j===1&&wrapColour(wrap,2)){const c=wrapColour(wrap,2);loft(leg+1,0,[[-.085,.09,.095,.01],[-.13,.094,.096,.01],[-.17,.087,.091,.01],[-.203,.083,.086,.01]],c);patch(leg+1,.078,0,-.15,.027,.072,.043,visualTint(c,1))}
@@ -424,5 +451,5 @@ function penny(x,z,angle,m){
  turnMesh(start,x,z,angle,.166)
 }
 
-const ABSENT_ACTOR_BUILD="2610-1"
+const ABSENT_ACTOR_BUILD="2620-1"
 //# sourceMappingURL=../tools/toolchain/actor-render-v1.js.map

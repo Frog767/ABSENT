@@ -703,3 +703,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 478 | Actual optional first-day plan reports the held tool and discovered/carried-but-unequipped starter tool, with guarded existing priorities and no hidden loot reveal | `src/game-core.js` | Actual fresh touch plan and inventory guidance | Original native implementation, 2.60 |
 
 | 479 | Actual first-day field plan gives one explicit ready action for a single owned usable tool, or a guarded chooser for multiple, without replacing equipped tools or changing stock/time | `src/game-core.js`, `index.html` | Actual fresh mobile tap, multiple-choice and native safety guard | Original native implementation, 2.61 |
+
+| 480 | Actual near county casual jacket uses hue-preserving weathered fabric color and authored seam, pocket and cuff details on the original imported garment and rig, with wetness/grime and oilskin isolation | `src/actor-render.js` | Native bounded mesh and actual phone render | Original native geometry, 2.62 |

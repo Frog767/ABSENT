@@ -1485,3 +1485,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.61 Ready in Hand
 - [x] Actual optional field-plan action for carried equipment, one-tap or chooser, guarded ownership/safety and stable mobile actions.
+
+### 2.62 Weathered Threads
+- [x] Actual near county casual apparel weathered hue-preserving palette and original garment seams/cuffs on existing rig, independent oilskin and legacy.
