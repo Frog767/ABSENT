@@ -963,3 +963,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 606 | Relevant urgent supply filter and actual unsearched map landmark fallback when known stock is empty | `src/field-planning.js`, `src/game-core.js` | Native no stock leak, stale/local guards, actual mobile selection and physical route | Original native survival navigation usability, 3.80 |
 
 | 607 | Contextual count button on mobile HUD for overlapping actual nearby actions, original primary preserved | `src/game-core.js`, `src/field-planning.js`, `index.html` | Native exact choice/stale/pressure guards and actual mobile portrait/landscape | Original native phone interaction usability, 3.81 |
+
+| 608 | Original soft roadside bag models and visual only actual searched finite contents | `src/game-core.js` | Native bounded deterministic meshes and no hidden stock; actual mobile visible closed/open/empty and original loot | Original native environmental art, 3.82 |

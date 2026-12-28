@@ -1921,3 +1921,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.81 Nearby in Reach
 - [x] Contextual optional mobile nearby-action shortcut, unchanged default and original physical safety checks.
+
+
+### 3.82 Roadside Finds
+- [x] Original bounded roadside bag art reflects actual searched stock while closed bags conceal unknown contents.

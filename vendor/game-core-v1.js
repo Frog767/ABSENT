@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3810-1'
+const ABSENT_BUILD_ID='3820-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1528,7 +1528,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.81 · NEARBY IN REACH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.82 · ROADSIDE FINDS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -5882,6 +5882,7 @@ if(g.free)for(let i=0;i<4;i++){
 const [x,z]=sites[i]
 if(Math.abs(g.p[0]-x)<3.65&&Math.abs(g.p[1]-z)<3.65)counterItems(i,x,z)
 }
+if(isCountySandbox()&&!g.free.cellarSession)for(const i of [4,5])if(dist(g.p,points[i])<9)countyRoadsideBagArt(i)
 const june=meetJune()
 if(june){
 const t=g.free.trip
@@ -9314,6 +9315,35 @@ if(empty)box(x,z+.33,.56,.14,.06,.11,0x665f52)
 }
  
  
+ 
+ 
+ 
+function countyRoadsideBagArt(i){
+if(!isCountySandbox()||g.free.cellarSession||![4,5].includes(i))return
+const stop=i===4,x=stop?17.15:20.40,z=stop?6.00:-3.63,y=stop?.682:.148,w=.49,d=.31,stock=g.free.stock?.[i],open=!!stock,h=open?.105:.23
+const fabric=stop?0x8a6350:0x53675a,edge=stop?0x5d493d:0x364c45
+const P=(u,v,k)=>[x+u,z+v,y+k],B=(u,v,k,ww,dd,hh,c,m=MAT.denim)=>box(x+u,z+v,y+k,ww,dd,hh,c,m)
+const ring=(ww,dd,k)=>[P(-ww,-dd,k),P(ww,-dd,k),P(ww,dd,k),P(-ww,dd,k)]
+const a=ring(w*.47,d*.47,.005),b=ring(w*.50,d*.50,h*.46),c=ring(w*.43,d*.42,h)
+for(let j=0;j<4;j++){const n=(j+1)%4;quad(a[j],a[n],b[n],b[j],fabric,.75+j*.06,MAT.denim);quad(b[j],b[n],c[n],c[j],fabric,.88+j*.035,MAT.denim)}
+quad(...c,open?edge:fabric,1,MAT.denim)
+B(0,-d*.43,h-.035,w*.82,.021,.025,edge)
+if(open){
+ 
+const u=w*.38,k=h+.025
+quad(P(-u,d*.37,h),P(u,d*.37,h),P(u,d*.57,k+.10),P(-u,d*.57,k+.10),fabric,.85,MAT.denim)
+B(0,d*.58,k+.085,w*.78,.024,.027,edge)
+const count=key=>Math.max(0,Math.min(key==='kits'?1:2,Math.floor(Number(stock[key])||0)))
+for(let j=0;j<count('food');j++){const a=.34+j*.15;cylinder(x+a,z+.015,y+.014,.062,.154,0x9e6150,7);cylinder(x+a,z+.015,y+.13,.059,.024,0xc8bba2,7)}
+for(let j=0;j<count('water');j++){const a=.33+j*.14;cylinder(x+a,z-.025,y+.014,.052,.17,0x7e9c9c,7,.036);cylinder(x+a,z-.025,y+.184,.028,.035,0xc9c6b9,6)}
+if(count('kits'))B(.35,.14,.012,.15,.16,.075,0xb4aa92,MAT.wornWood)
+}else{
+ 
+const pts=[P(-.10,0,h),P(-.08,0,h+.10),P(.08,0,h+.10),P(.10,0,h)]
+for(let j=1;j<pts.length;j++)beam(pts[j-1],pts[j],.022,edge)
+B(w*.29,-d*.43,h-.04,.042,.023,.035,0xa59a80,MAT.paintedRust)
+}
+}
 function counterItems(i,x,z){
 const stock=g.free.stock[i]||cupboards[i][2]
 const a=x-.78,b=z-1.97

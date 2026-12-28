@@ -1965,3 +1965,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.81 · Nearby in Reach
 
 - When two or more actual quiet nearby interactions overlap, the phone HUD shows a compact optional count button beside the unchanged primary action. It opens the existing guarded Nearby choices menu directly and disappears when there is only one action or nearby danger. No actor markers or remote actions are added; the original Pack Field route remains available.
+
+
+## 3.82 · Roadside Finds
+
+- The bus-stop lunch bag and driver’s bag have small original soft-sided environment props. Before the actual search, the bags are closed and no unseen supplies are shown; after the original search, only the actual recorded tins, clean bottles or dressing remaining are rendered beside the open bag. Removing an item removes its visual representation. No new collision, stock, or search mechanics.
