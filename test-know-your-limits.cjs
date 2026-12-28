@@ -7,10 +7,10 @@ const test=String.raw`{
  play();urgentHUDAction();if(mode!=='care'||panelTabs['pack-shell']!==2)throw Error('No direct first aid')
  b.bleedWrapUntil[0]=b.minutes+8;if(hudUrgentStatus()?.name!=='Wrap expiring · First aid')throw Error('Expiry warning missing')
  g.hp=3;b.injuries=[];b.bleedOpen=[];b.bleedWrapUntil=[];g.thirst=96;play();hud()
- if(hudUrgentStatus()?.name!=='Needs critical · Condition'||$('staminaLimit').hidden||$('staminaLimit').style.left!==needLimits().cap+'%')throw Error('Actual stamina cap marker absent')
- const before=g.stam;urgentHUDAction();if(mode!=='pack'||panelTabs['pack-shell']!==2||g.stam!==before)throw Error('No direct condition or stamina changed')
+ if(hudUrgentStatus()?.name!=='Needs critical · Field plan'||$('staminaLimit').hidden||$('staminaLimit').style.left!==needLimits().cap+'%')throw Error('Actual stamina cap marker absent')
+ const before=g.stam;urgentHUDAction();if(mode!=='pack'||panelTabs['pack-shell']!==2||g.stam!==before||!ui.innerHTML.includes('Field plan'))throw Error('No direct critical Field plan or stamina changed')
  g.thirst=0;play();hud();if(hudUrgentStatus()||!$('staminaLimit').hidden)throw Error('Healthy status failed to clear')
  create(true);start(true);g.thirst=99;if(hudUrgentStatus())throw Error('Legacy HUD changed')
- console.log('Know Your Limits: actual urgent order, direct care/condition routes, current cap marker, healthy and legacy hidden passed.')
+ console.log('Know Your Limits: actual urgent order, direct care/critical Field plan routes, current cap marker, healthy and legacy hidden passed.')
 }`
 new Function('require','console',prefix+'\nrun('+JSON.stringify(test)+')')(require,console)

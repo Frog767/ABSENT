@@ -71,7 +71,9 @@ function firstDayFacts(){
  let priority='Check supplies',advice='Look for actual containers nearby. Keep a meal and clean water for the road.',nextLocal=null
  const safety=fieldBaseSafetyFacts(b),ripe=!!(b.bed?.portions&&b.bed.due>b.minutes),table=dinerHere&&b.helped?tableForecast(b):null
  if(!quiet){priority='Make distance';advice='Nearby danger makes work and rest unsafe. Resume and move to a quieter position before using supplies.'}
- else if(needs.bleeding||g.hp<3||fever()){priority='Check your condition';advice='Open First aid to see your actual wounds and available treatment.'}
+ else if(needs.bleeding||fever()||b.bleedOpen?.some((open,i)=>open&&wrapLeft(b,i)>0&&wrapLeft(b,i)<=10)){priority='Check your condition';advice='Open First aid to see your actual wounds, expiring wraps and available treatment.'}
+ else if(needs.thirst>=85||needs.hunger>=90){priority='Eat or drink';advice='A critical need is the immediate concern. Review the actual carried or local provisions before choosing one. A stable wound can be reviewed after this.'}
+ else if(g.hp<3){priority='Check your condition';advice='Open First aid to see your actual wounds and available treatment.'}
  else if(needs.thirst>=65||needs.hunger>=65){priority='Eat or drink';advice='Use the carried provisions in your pack if available. The need bars tell you when to replenish.'}
  else if(!covered&&(night||needs.fatigue>=70||needs.cold>=50)){priority='Find shelter';advice='Review the closest genuinely recorded roofed shelter before choosing an approach or route. A recorded refuge is not proof it is safe or warm now.'}
  else if(dinerHere&&!pantryOpened){priority='Check the diner pantry';advice='Open the local diner and inspect its finite pantry. Nothing is granted for reading this plan.'}
@@ -152,7 +154,7 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
  const essentials=[]
  if(f.safety){const row=['Review Red Pine safety',()=>{if(g!==owner||g.free!==b||!fieldBaseSafetyFacts(b))return again();fieldBaseSafetyMenu(again,'Back to field plan')}];if(f.priority==='Review base safety')essentials.push(row);else rows.splice(1,0,row)}
  if(f.quiet&&f.priority==='Find shelter'){const closest=fieldShelterChoices()[0];if(closest)essentials.push(['Review known shelters · '+safe(closest.name),()=>{if(!current()||firstDayFacts().priority!==f.priority)return again();fieldShelterMenu(again,'Back to field plan')}])}
- if(f.quiet&&f.priority==='Check your condition')essentials.push(['Open first aid',()=>{if(!current()||firstDayFacts().priority!==f.priority)return again();firstAid()}])
+ if(f.quiet&&f.priority==='Check your condition'){essentials.push(['Open first aid',()=>{if(!current()||firstDayFacts().priority!==f.priority)return again();firstAid()}]);if(g.hp<3&&!g.kits)essentials.push(['Review known dressings',()=>{if(!current()||firstDayFacts().priority!==f.priority||g.hp>=3||g.kits)return again();panelTabs['supply-ledger-shell']=1;supplyLedgerMenu('kits',again)}])}
  if(f.quiet&&f.priority==='Eat or drink'){
   for(const [key,need,label] of [['water','thirst','Drink one clean bottle'],['food','hunger','Eat one sealed meal']])if(n[need]>=65&&g[key]>0)essentials.push([label+' · '+g[key]+' carried',()=>{
    if(!current()||firstDayFacts().priority!==f.priority||g[need]<65||g[key]<1)return again();packConsume(owner,key,again)

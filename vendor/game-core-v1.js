@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3230-1'
+const ABSENT_BUILD_ID='3240-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1463,7 +1463,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.23 · GIVE SPACE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.24 · CRITICAL NEEDS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1844,7 +1844,7 @@ if(openBleeding(b)>0)return {name:'Bleeding · First aid',care:true}
 if(wounds().some((_,i)=>{const left=wrapLeft(b,i);return left>0&&left<=10}))return {name:'Wrap expiring · First aid',care:true}
 if(fever())return {name:'Fever · First aid',care:true}
 if(strainLevel(b.bloodLoss)>=50)return {name:'Blood-loss strain · Condition',care:false}
-if(g.thirst>=85||g.hunger>=90)return {name:'Needs critical · Condition',care:false}
+if(g.thirst>=85||g.hunger>=90)return {name:'Needs critical · Field plan',care:false,field:true}
 if(strainLevel(b.coldStrain)>=50)return {name:'Cold strain · Condition',care:false}
 if(b.fatigue>=85)return {name:'Exhausted · Condition',care:false}
 return null
@@ -1854,6 +1854,7 @@ const warning=hudUrgentStatus();if(!warning)return pack()
 if(panelOwner!==g){panelOwner=g;for(const key of Object.keys(panelTabs))delete panelTabs[key]}
 packScrollSession();resetPackFilter();packScrollByTab.clear();panelTabs['pack-shell']=2
 if(warning.care)return firstAid()
+if(warning.field)return firstDayPlan(fieldPack,'Back to pack')
 return fieldPack()
 }
 function hud(){

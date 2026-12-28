@@ -1,4 +1,4 @@
-# ABSENT 3.23 · Give Space
+# ABSENT 3.24 · Critical Needs
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1674,3 +1674,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.23 · Give Space
 
 - A physically nearby, visible, alarmed County roadside visitor offers a restrained contextual Give space interaction rather than an unexplained unavailable conversation. Five actual game minutes of patient waiting are possible only when nearby and the observed local threat has eased; danger and stale actions are rejected. Needs, visiting routines and the existing conversation rules remain authoritative. Nothing creates trust, resources or a meeting record until the player actually speaks or trades.
+
+
+## 3.24 · Critical Needs
+
+- The County critical hunger/thirst HUD shortcut goes directly to the actionable Field plan instead of the generic condition tab. Active bleeding, imminent wrap expiry and fever keep priority. Critical needs precede stable nonbleeding wounds; immediate danger still blocks quiet actions. The original explicit provision actions and stock/reserve guards do all actual consumption. When injured without dressings, the condition plan can open the real known-dressings ledger without revealing unexplored supplies.

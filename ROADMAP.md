@@ -1688,3 +1688,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.23 Give Space
 - [x] Actual local ordinary roadside visitor alarm feedback and optional quiet, guarded five-minute wait; no free meeting or trust.
+
+
+### 3.24 Critical Needs
+- [x] Direct critical needs HUD-to-Field-plan action, acute vs stable injury priority, actual known-dressings navigation and unchanged consumption guards.
