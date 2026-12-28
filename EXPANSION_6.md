@@ -949,3 +949,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 599 | County door/hatch visible hardware and physical saved damage on both faces of actual leaf | `src/game-core.js` | Native deterministic bounded geometry and unchanged colliders; actual WebGL opening and wear screenshots | Original native environment art, 3.73 |
 
 | 600 | Current action context suppresses only default crate bearing; bounded responsive compass label preserves actual distance | `src/route-runtime.js`, `src/game-core.js` | Native exact context/explicit marker and responsive label bounds; actual mobile HUD | Original native phone visual usability, 3.74 |
+
+| 601 | Concise live pursuit/action HUD and route denial from unchanged original pressure predicate | `src/game-core.js`, `src/route-runtime.js` | Native exact old predicate, real visible/occluded/action/legacy and actual mobile HUD | Original native phone survival usability, 3.75 |

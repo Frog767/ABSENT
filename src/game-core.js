@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='3740-1'
+const ABSENT_BUILD_ID='3750-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1527,7 +1527,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.74 · QUIET BEARINGS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.75 · PRESSURE AT A GLANCE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1937,10 +1937,10 @@ function hud(){
  const hearts='♥'.repeat(g.hp)+'♡'.repeat(3-g.hp)
  const status=compact?hearts+(g.quiet?' · Sneaking':running()?' · Sprint':''):g.name+'   '+hearts+' · '+(g.quiet?'Sneaking':running()?'Sprint':'Walk')
  const warning=g.free?[g.free.fatigue>=85?'Exhausted':'',clothingWetness()>=60?'Soaked':''].filter(Boolean).join(' · '):''
- const task=[objective(),warning].filter(Boolean).join(' · '),action=verb(),toast=until>clock?msg:''
+ const pressure=countyPressureReadout(),task=[pressure?.label,objective(),warning].filter(Boolean).join(' · '),action=verb(),toast=until>clock?msg:''
  const label=[watch,status,task,action,toast,g.run,g.quiet].join('|')
  if(label!==lastHUD){
-  $('watch').textContent=watch;const taskNode=$('task');if(taskNode.textContent!==task)taskNode.textContent=task;taskNode.hidden=!!g.free&&!task;$('condition').textContent=status
+  $('watch').textContent=watch;const taskNode=$('task');if(taskNode.textContent!==task)taskNode.textContent=task;taskNode.setAttribute?.('data-pressure',pressure?.kind||'');taskNode.hidden=!!g.free&&!task;$('condition').textContent=status
   $('stance').textContent=g.quiet?'Stand':'Sneak';$('pace').textContent=g.run?'Walk':'Sprint'
   $('stance').setAttribute?.('data-active',g.quiet?'true':'false');$('pace').setAttribute?.('data-active',g.run?'true':'false')
   $('verb').textContent=action;$('fieldInteract').hidden=isCountySandbox()&&action==='Pack';$('toast').hidden=!toast;$('toast').textContent=toast
@@ -5287,8 +5287,15 @@ const packGoalsLayout={shell:'pack-goals-shell',tabs:true,groups:[
 
 
 
-function underPressure(){
- return g.cool||g.evade||g.foes.some(f=>f.hp&&dist(f.p,g.p)<12&&(f.wind||f.charge||f.visiblePlayer||f.alert&&sight(f.p,g.p)))
+function livePursuit(){
+ return g.foes.some(f=>f.hp&&dist(f.p,g.p)<12&&(f.wind||f.charge||f.visiblePlayer||f.alert&&sight(f.p,g.p)))
+}
+function underPressure(){return g.cool||g.evade||livePursuit()}
+// Concise feedback for the same real travel/action guard. No enemy markers,
+// locations, counts or threat forecasting; never alter the guard itself.
+function countyPressureReadout(){
+ if(!isCountySandbox())return null
+ return livePursuit()?{kind:'pursuit',label:'Pursued'}:g.cool||g.evade?{kind:'action',label:'Action in progress'}:null
 }
 const hungerRate=.078,thirstRate=.105
 // Fatigue is a slow, persistent need, separate from a short burst of exertion.

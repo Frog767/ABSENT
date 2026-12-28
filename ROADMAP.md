@@ -1893,3 +1893,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.74 Quiet Bearings
 - [x] Context-aware default crate bearing and bounded mobile compass text with explicit waypoints preserved.
+
+
+### 3.75 Pressure at a Glance
+- [x] Concise actual pursuit/action HUD state from the original guard, no actor markers or behavior changes.

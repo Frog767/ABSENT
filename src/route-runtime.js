@@ -300,7 +300,7 @@ function countyBlockedTravel(i,room=false){
   clearLocalWalk();delete b.bearing;clearCountyBearing();clearSupplyBearing();g.pin=f.site;save();play()
   notice(f.name+' road marked · Compass only; route safety unknown')
  }])
- const action=g.cool||g.evade,reason=action?'Finish your current action and break contact if needed.':'Break sight and get clear of pursuit before taking the road.'
+ const state=countyPressureReadout(),reason=state?.kind==='pursuit'?'Break sight and get clear of pursuit before taking the road.'+(g.cool||g.evade?' Finish your current action first.':''):'Finish your current action and break contact if needed.'
  talk('County routes','No time to leave',reason+(f?'<br><br>The mapped '+safe(f.name)+' road is '+f.distance+' m away. You can mark it on the compass and move yourself. It does not guarantee safety or permit travel during pursuit.':'<br><br>Return to movement; a marked road is not safe while pursued.'),rows)
 }
 

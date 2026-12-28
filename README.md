@@ -1930,3 +1930,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.74 · Quiet Bearings
 
 - The unrequested amber-crate discovery bearing remains visible on district roads, but steps out of the way beside the actual door or hatch, inside a county building, and during active pursuit. Explicit waypoints remain available. The compass badge now fits long names and actual distance within the phone viewport, rather than drawing text over the arrow or extending outside its background.
+
+
+## 3.75 · Pressure at a Glance
+
+- The existing compact phone HUD now briefly distinguishes actual pursuit from finishing a current action, using the exact existing road/action guard. Status disappears when clear. The route denial mirrors the same conditions; no enemy markers, locations, counts or additional threat knowledge are revealed, and no combat or pursuit rules change.
