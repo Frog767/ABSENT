@@ -2040,3 +2040,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.96 · The Soil Clock
 
 - Fixed an important planning ambiguity revealed by the genuine fourth-cress playtest: today's rain may arrive while the soil is still wet and therefore cannot start another stage. The Field and garden outlook now explain the actual order of the next rain and soil check, including the original same-minute stage-before-rain rule and the final wet stage. When local, quiet and affordable, review the original soil or rain alarm directly. No forecast harvest or irrigation is granted; the original timing and water rules remain unchanged.
+
+
+## 3.97 · Keep the Alarm
+
+- When explicitly eating or drinking before a fixed Red Pine or Fir Street alarm, retain the selected wake time and immediately recalculate the actual cost and available sleep action. Needs-based alarms instead return to the recalculated choices, since food or water changes their target. The shared locker still protects breakfast and work reserves. No provision is consumed automatically, no sleep occurs during preparation, and remote, changed-clock, or dangerous actions remain guarded.

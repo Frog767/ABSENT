@@ -1006,3 +1006,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 622 | Actual stage/rain timing window, explicit missed watering when rain arrives too early, original guarded soil/rain alarms | `src/survival-clock.js`, `src/field-planning.js` | Native exact same-cut/early/late/final/remote/stale, actual mobile rain before soil and manual watering | Original native sustainable garden usability, 3.96 |
+
+
+| 623 | Original home alarm confirmation retains fixed wake time after explicit guarded finite preparation; needs alarms recalculate | `src/shelter-runtime.js` | Native exact time, actual carried and protected locker prep, stale/remote/unsafe and needs alarm, actual mobile sleep and original prior regression | Original native mobile survival UX, 3.97 |

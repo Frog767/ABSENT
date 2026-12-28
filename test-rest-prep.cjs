@@ -5,7 +5,7 @@ const test=String.raw`{
  alarm();tap('Eight hours');if(find('Sleep until'))throw Error('Unaffordable alarm active')
  const stale=find('Eat before sleep');tap('Eat before sleep');tap('Drink before sleep')
  if(g.food!==1||g.water!==1||g.hunger!==30||g.thirst!==30||b.minutes!==now||mode!=='alarm'||b.homeSleepLog)throw Error('Home prep wrong')
- tap('Eight hours');if(!find('Sleep until'))throw Error('Home alarm did not recalculate')
+ if(!find('Sleep until'))throw Error('Home alarm did not recalculate')
  g.p=[30,30];stale();if(g.food!==1||b.minutes!==now)throw Error('Remote stale home meal')
  const h=firHomes[0];g.p=[-22,h.z];g.foes=[];b.safehouse=h.id;const hs=firState(h);hs.door=hs.window=false;g.hunger=95;g.thirst=30;alarm(h);tap('Eat before sleep');if(g.food!==0||g.hunger!==30||b.minutes!==now)throw Error('Home prep failed')
  const r=countyRoomAt(1);g.p=[r.x-.65,r.z-1.75];g.foes=[];b.countyCots={1:true};countyDoorWrite(r,true,0);g.food=g.water=1;g.hunger=g.thirst=95

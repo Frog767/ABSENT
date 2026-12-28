@@ -110,13 +110,18 @@ function alarm(h){
  slots.sort((a,b)=>a.delta-b.delta)
  show('alarm','<small>'+name+' · '+time()+'</small><h2>Set an alarm</h2><p>Rest up to eight hours. Patrols change while you sleep. Check the cost before you settle in.</p>'+(needLimit?'<p>Current personal needs limit a lower-risk rest to '+needLimit.minutes+' min before urgent '+needLimit.need+'. This is an optional alarm, not a safety guarantee.</p>':'')+(rate>1?'<p>Prepared bed · 30% faster fatigue recovery; food and water costs unchanged.</p>':''),[
   [backLabel,back],...slots.map(({title,delta,imminent})=>[title+' · '+clockLabel(now+delta)+(isCountySandbox()?' · '+Math.ceil(delta)+' min'+(homeRestReason(h,delta)?' · '+homeRestReason(h,delta):'') : ''),()=>{
-   const reason=homeRestReason(h,delta),owner=g
-   show('alarm','<small>'+name+' · '+Math.ceil(delta)+' min</small><h2>'+title+'</h2><p>'+timePreview(delta,true,false,1,false,houseRestRate(h))+'</p>'+(imminent?'<p>Recorded event is less than one minute away. This uses the existing minimum one game minute of rest; the clock still advances normally.</p>':''),[
-    ['Change time',()=>alarm(h)],[reason||'Sleep until '+clockLabel(now+delta),reason?null:()=>{
-     if(isCountySandbox()&&(g!==owner||g.free!==b||b.minutes!==now||houseRestRate(h)!==rate))return alarm(h)
-     if(title.includes('Before urgent ')&&(homeRestNeedLimit()?.minutes!==needLimit?.minutes||homeRestNeedLimit()?.need!==needLimit?.need))return alarm(h)
-     takeRest(delta,h)
-    }],[backLabel,back],...restPrepRows(()=>g===owner&&g.free===b&&b.minutes===now&&restPrepAllowed(homeRestReason(h,delta)),()=>alarm(h),!h)])
+   const owner=g,needsAlarm=title.includes('Before urgent ')
+   const sameRest=()=>g===owner&&g.free===b&&b.minutes===now&&houseRestRate(h)===rate
+   const confirm=()=>{
+    const reason=homeRestReason(h,delta)
+    show('alarm','<small>'+name+' · '+Math.ceil(delta)+' min</small><h2>'+title+'</h2><p>'+timePreview(delta,true,false,1,false,houseRestRate(h))+'</p>'+(imminent?'<p>Recorded event is less than one minute away. This uses the existing minimum one game minute of rest; the clock still advances normally.</p>':'')+(isCountySandbox()?'<p>Eating or drinking here does not advance the clock. '+(needsAlarm?'A needs-based alarm will be recalculated.':'Your chosen wake time stays the same.')+'</p>':''),[
+     ['Change time',()=>alarm(h)],[reason||'Sleep until '+clockLabel(now+delta),reason?null:()=>{
+      if(isCountySandbox()&&!sameRest())return alarm(h)
+      if(needsAlarm&&(homeRestNeedLimit()?.minutes!==needLimit?.minutes||homeRestNeedLimit()?.need!==needLimit?.need))return alarm(h)
+      takeRest(delta,h)
+     }],[backLabel,back],...restPrepRows(()=>sameRest()&&restPrepAllowed(homeRestReason(h,delta)),()=>sameRest()&&!needsAlarm&&restPrepAllowed(homeRestReason(h,delta))?confirm():alarm(h),!h)])
+   }
+   confirm()
   }]),...(isCountySandbox()&&b.homeSleepLog?.[homeRestKey(h)]?[['Last sleep summary',()=>homeRestSummary(h,b.homeSleepLog[homeRestKey(h)])]]:[]),...restPrepRows(()=>g.free===b&&b.minutes===now&&restPrepAllowed(homeRestReason(h,1)),()=>alarm(h),!h)])
 }
 
@@ -445,5 +450,5 @@ function dutyConversation(){
  }:null]),['Back',communityMenu]])
 }
 
-const ABSENT_SHELTER_BUILD="3960-1"
+const ABSENT_SHELTER_BUILD="3970-1"
 //# sourceMappingURL=../tools/toolchain/shelter-runtime-v1.js.map

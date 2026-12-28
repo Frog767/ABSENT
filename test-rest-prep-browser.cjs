@@ -12,7 +12,7 @@ const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req
  const time=await p.evaluate(()=>g.free.minutes)
  await tap(/Eight hours/);await p.getByRole('button',{name:'Eat or drink first',exact:true}).waitFor();assert.ok(await p.getByRole('button',{name:'Eat or drink first',exact:true}).isDisabled())
  await tap(/Eat before sleep/);await tap(/Drink before sleep/);assert.deepEqual(await p.evaluate(()=>[g.food,g.water,g.hunger,g.thirst,g.free.minutes]),[1,1,30,30,time])
- await tap(/Short nap/);await tap(/Sleep until/);await tap('Set alarm');await tap('Last sleep summary')
+ await tap('Change time');await tap(/Short nap/);await tap(/Sleep until/);await tap('Set alarm');await tap('Last sleep summary')
  const grid=()=>p.locator('.sleep-summary').evaluate(e=>({columns:getComputedStyle(e).gridTemplateColumns.split(' ').length,wide:[...e.querySelectorAll('strong')].every(n=>n.scrollWidth<=n.clientWidth+1),cells:e.children.length}))
  assert.deepEqual(await grid(),{columns:2,wide:true,cells:6});await p.screenshot({path:'/tmp/absent-226-home-sleep.png'})
  await p.evaluate(()=>{const b=g.free,r=countyRoomAt(1);g.p=[r.x-.65,r.z-1.75];g.foes=[];g.grace=90;b.countyCots={1:true};countyDoorWrite(r,true,0);g.hunger=g.thirst=95;g.food=g.water=1;countySleepMenu(r)})

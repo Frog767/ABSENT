@@ -187,7 +187,7 @@
       "column": 0
     }
   ],
-  "shelterBytes": 31050,
+  "shelterBytes": 31394,
   "identicalShelterDeclarations": true,
   "shelterMappings": [
     {
@@ -207,22 +207,22 @@
     },
     {
       "name": "securityNightProjection",
-      "line": 263,
+      "line": 268,
       "column": 0
     },
     {
       "name": "redPineDoorMenu",
-      "line": 335,
+      "line": 340,
       "column": 0
     },
     {
       "name": "securityMenu",
-      "line": 379,
+      "line": 384,
       "column": 0
     },
     {
       "name": "groundDutyStep",
-      "line": 205,
+      "line": 210,
       "column": 0
     }
   ],

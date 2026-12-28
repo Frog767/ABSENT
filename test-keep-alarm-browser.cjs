@@ -1,0 +1,19 @@
+const dep=n=>require(require.resolve(n,{paths:[process.env.ABSENT_BROWSER_DEPS||__dirname]}))
+const chromium=dep('@sparticuz/chromium').default,{chromium:pw}=dep('playwright-core')
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),root=path.resolve(process.argv[2]||__dirname)
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2','.webmanifest':'application/manifest+json'}
+const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req.url,'http://localhost').pathname.replace(/^\/ABSENT\//,'')||'index.html');if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)})
+;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
+ b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
+ const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message))
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=async n=>{const opts={name:n,exact:typeof n==='string'},target=p.getByRole('button',opts);if(!await target.count()){const hidden=p.getByRole('button',{...opts,includeHidden:true});if(await hidden.count()){const i=await hidden.first().evaluate(e=>e.closest('[data-tab-panel]')?.dataset.tabPanel);if(i!=null)await p.locator('[data-tab="'+i+'"]').tap({timeout:20000})}}await target.tap({timeout:20000})}
+ await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New county sandbox');await tap('Move in')
+ // Fixture only initial state; actual touch actions use original shelter prep and alarm.
+ await p.evaluate(()=>{g.p=[-8,-7.1];cx=g.p[0];cz=g.p[1];stream();g.foes=[];g.grace=90;g.cool=g.evade=0;g.hunger=g.thirst=95;g.food=1;g.water=0;const b=g.free;b.minutes=800;b.nextRain=1080;b.store.water=3;alarm()})
+ const read=()=>p.evaluate(()=>({at:g.free.minutes,food:g.food,water:g.water,hunger:g.hunger,thirst:g.thirst,locker:g.free.store.water,rest:g.free.homeSleepLog?.diner}))
+ await tap(/^Evening rain/);await p.getByRole('heading',{name:'Evening rain',exact:true}).waitFor();assert.ok(await p.getByRole('button',{name:'Eat or drink first',exact:true}).isDisabled())
+ await tap(/^Eat before sleep/);await p.getByRole('heading',{name:'Evening rain',exact:true}).waitFor();const ate=await read();assert.equal(ate.at,800);assert.equal(ate.food,0);assert.equal(ate.hunger,30);assert.equal(ate.locker,3);assert.ok(await p.getByRole('button',{name:'Eat or drink first',exact:true}).isDisabled())
+ await tap(/^Drink spare locker water/);await p.getByRole('heading',{name:'Evening rain',exact:true}).waitFor();const drank=await read();assert.equal(drank.at,800);assert.equal(drank.water,0);assert.equal(drank.thirst,30);assert.equal(drank.locker,2);await p.screenshot({path:'/tmp/absent-397-prepared-same-alarm.png'})
+ await tap(/^Sleep until/);const woke=await read();assert.equal(woke.at,1080);assert.equal(woke.rest.end,1080);assert.equal(woke.locker,2);assert.equal(woke.food,0);assert.equal(woke.water,0);await tap('Set alarm');await tap('Last sleep summary');await p.getByRole('heading',{name:'How you woke',exact:true}).waitFor();await p.screenshot({path:'/tmp/absent-397-exact-wake.png'});assert.deepEqual(errors,[])
+ console.log('Fixture-assisted actual mobile fixed event after personal meal and spare shared water, exact original clock and sleep summary passed.')
+ }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1})

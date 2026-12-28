@@ -1981,3 +1981,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.96 The Soil Clock
 - [x] Explicit actual rain-vs-soil stage order and guarded original alarm review; no earlier harvest or automatic watering.
+
+
+### 3.97 Keep the Alarm
+- [x] Retain a chosen fixed shelter wake time through safe explicit provision preparation; recalculate dynamic needs alarms and preserve shared stock reserves.
