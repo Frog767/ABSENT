@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='4130-1'
+const ABSENT_BUILD_ID='4140-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1551,7 +1551,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 4.13 · KNOWN FITTINGS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 4.14 · KITCHEN CLOCK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -9653,8 +9653,50 @@ cylinder(x,z,y+.180,.025,.035,0x76928c,8)
 cylinder(x,z,y+.215,.029,.025,0x476b72,8)
 }
 }
+ 
+ 
+function dinerClockHands(minutes){
+const phase=((minutes%720)+720)%720
+return {hour:phase/720*Math.PI*2,minute:(phase%60)/60*Math.PI*2}
+}
+function dinerClockArt(minutes,detail=quality===1){
+if(!Number.isFinite(minutes))return
+const x=-10.60,z=-8.57,y=2.12,r=.265,n=detail?24:12
+const P=(angle,size,depth)=>[depth,z+Math.sin(angle)*size,y+Math.cos(angle)*size]
+const C=depth=>[depth,z,y],rim=0x716958,edge=0x454b42,face=0xc3bda0,dark=0x3b413d
+ 
+for(let i=0;i<n;i++){
+const a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2
+quad(P(a,r,x-.08),P(b,r,x-.08),P(b,r,x-.035),P(a,r,x-.035),edge,.92)
+quad(P(a,r,x-.035),P(b,r,x-.035),P(b,r*.86,x),P(a,r*.86,x),rim,1)
+tri(C(x+.002),P(b,r*.86,x+.002),P(a,r*.86,x+.002),face,1)
+}
+const stroke=(angle,from,to,width,depth,color)=>{
+const a=Math.sin(angle),b=Math.cos(angle),p=(radius,side)=>[depth,z+a*radius+b*side*width,y+b*radius-a*side*width]
+quad(p(from,-1),p(to,-1),p(to,1),p(from,1),color,1)
+}
+for(let i=0;i<12;i++)stroke(i*Math.PI/6,i%3===0?r*.65:r*.72,r*.80,i%3===0?.009:.0045,x+.005,dark)
+const h=dinerClockHands(minutes)
+stroke(h.hour,-.025,r*.50,.013,x+.010,dark)
+stroke(h.minute,-.036,r*.70,.0075,x+.014,0x383c39)
+for(let i=0;i<8;i++)tri(C(x+.017),P((i+1)*Math.PI/4,.018,x+.017),P(i*Math.PI/4,.018,x+.017),0x8a654b,1)
+}
+function dinerNoticeArt(){
+ 
+ 
+const x=-10.63,z=-7.73,y=1.62
+box(x,z,y-.035,.050,.78,.48,0x66584a,MAT.wornWood)
+box(x+.03,z,y,.016,.70,.41,0x957c5c)
+const paper=(at,base,w,h,color)=>{
+box(x+.048,z+at,y+base,.012,w,h,color)
+box(x+.059,z+at,y+base+h-.016,.014,.018,.018,0x80574c)
+for(let j=0;j<3;j++)box(x+.057,z+at-.018,y+base+.048+j*.047,.002,w*(j===2?.42:.68),.006,0x7f7863)
+}
+paper(-.213,.045,.18,.25,0xb6ae96);paper(.032,.11,.23,.26,0xc6bfa4);paper(.235,.028,.15,.20,0xafa58c)
+}
 function dinerProps(){
 const b=g.free
+if(isCountySandbox()&&dist(g.p,[-8,-8])<13){dinerClockArt(b.minutes);if(b.helped&&quality===1)dinerNoticeArt()}
 dinerSharedStockArt(b)
 if(b.pantryCot){for(const x of [-10.84,-10.62])for(const z of [-7.47,-6.49])box(x,z,.67,.04,.04,.77,0x5c6360);for(const y of [.71,1.38])for(const x of [-10.84,-10.62])box(x,-6.98,y,.04,1.02,.04,0x7b8076);box(-10.73,-6.98,.75,.12,.88,.57,0x6f8391,MAT.wornConcrete)}
  

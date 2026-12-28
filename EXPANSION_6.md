@@ -1057,3 +1057,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 639 | One additional finite garage parts-bench fitting, unified actual known repair/catchment sources and original walking marks | `src/game-core.js`, `src/field-planning.js` | Native exact finite gear/stock/tool/time, routes/read-only and original pantry/fittings; actual mobile local work/reload | Original native grounded maintenance and navigation, 4.13 |
+
+
+| 640 | Original Red Pine wall clock and notice-board detail; real minute/hour hands, bounded detail and same wall footprint | `src/game-core.js` | Native exact clock phase, finite geometry, no RNG/state, reduced detail; actual mobile WebGL and real clock advancement | Original native environment art and diegetic time, 4.14 |

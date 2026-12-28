@@ -2125,3 +2125,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.13 · Known Fittings
 
 - The already searched and fully emptied Blackwater garage parts bench now offers one finite loose fitting for one scrap, with the same actual twenty-minute and one carried tool-condition review as the pantry and Fir Street. The cabinet remains usable. All known unworked pantry/garage and Fir Street fittings appear in the existing base material and watch reviews, and in the rain catchment material review. A local mark uses the existing visible walking guide; the records never create ordinary stock or promise a safe trip.
+
+
+## 4.14 · Kitchen Clock
+
+- Red Pine has a small original bevelled mechanical wall clock with twelve marks and moving hands tied to the actual county minutes (including long waits, sleep and reload), plus a weathered notice board once June's shared base is established. Both sit against the existing interior wall and add no collision, supplies, power use or HUD marker. Reduced graphics retain the readable clock face with fewer rim segments and omit the optional paper detail.

@@ -2049,3 +2049,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.13 Known Fittings
 - [x] Finite actual garage parts-bench fitting and unified recorded pantry/garage/Fir Street work leads in current repair and catchment reviews.
+
+
+### 4.14 Kitchen Clock
+- [x] Native wall timepiece reading actual saved minutes and optional worn notice details, same wall footprint/no gameplay changes.
