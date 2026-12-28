@@ -841,3 +841,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 545 | Conditional County walking outing budget uses chosen outward pace, optional normal-effort stop and normal return to Four Corners, actual need/time calculations and explicit limits | `src/game-core.js` | Native exact actual routes, pressure/legacy isolation and actual mobile read-only review | Original native survival planning, 3.20 |
 
 | 546 | Original subtle pitched County roof surface wear on packing shed, forester cabin and boathouse; bounded 42 triangles, no textures, gameplay or changed collision | `src/game-core.js` | Native deterministic plane and roof/collision regression, actual County WebGL comparison | Original native visual polish, 3.21 |
+
+| 547 | Red Pine Field plan actual next watch condition, fence, doorway and recorded pressure; critical local safety priority, remote read-only and guarded actual navigation | `src/field-planning.js` | Native exact night projection and physical/stale guards, actual mobile safety review and local repair | Original native settlement planning, 3.22 |

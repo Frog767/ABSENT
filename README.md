@@ -1,4 +1,4 @@
-# ABSENT 3.21 · Weathered Roofs
+# ABSENT 3.22 · Before Nightfall
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1664,3 +1664,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.21 · Weathered Roofs
 
 - Intact County packing shed, forester cabin and boathouse roofs gain original subtle tapered oxidation/moss surface streaks on their existing pitched roof planes. The fixed material palette and weather-scuffed shapes use 42 flat triangles per roof, no new textures or collision and no changes to cutaway, damaged or restored roofs.
+
+
+## 3.22 · Before Nightfall
+
+- County Field plan reviews the established Red Pine watch, reinforced fence and actual diner entrance ahead of the existing 22:00 pressure check. Recorded grounds, completed duties and conditional wear use the real night projection. An exhausted watch or broken entrance becomes a local priority after immediate personal needs; remote review cannot repair or assign anything. Existing local watch actions require a quiet diner, and the return options only open or mark the real route.

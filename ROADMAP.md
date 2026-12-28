@@ -1680,3 +1680,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.21 Weathered Roofs
 - [x] Original roof-plane weathering on three existing distinct County roofs; no layout or gameplay changes.
+
+
+### 3.22 Before Nightfall
+- [x] Local and remote conditional Red Pine safety review from Field plan; actual existing watch/door conditions, critical local priority and guarded repair navigation.

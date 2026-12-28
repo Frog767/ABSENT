@@ -1,6 +1,6 @@
 const fs=require('fs'),base=fs.readFileSync('test.cjs','utf8'),prefix=base.slice(0,base.indexOf('run(`'))
 const test=String.raw`{
- const press=text=>{const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(text)&&actions[r[1]]);if(!row)throw Error('Missing '+text+' in '+mode);actions[row[1]]()}
+ const press=text=>{const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)"[^>]*>([^<]+)/g)].find(r=>r[2].startsWith(text)&&actions[r[1]]);if(!row)throw Error('Missing '+text+' in '+mode);actions[row[1]]()}
  const at=z=>{g.p=[-8,z];cx=-8;cz=z;g.foes=[];g.cool=0;g.evade=0;g.grace=60;stream()}
  const [x,z]=redPineDoorPoint
  create(true,true);start(true,true);at(-7);g.scrap=12;g.parts=3
