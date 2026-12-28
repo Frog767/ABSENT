@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='4220-1'
+const ABSENT_BUILD_ID='4230-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1489,10 +1489,11 @@ function choiceMarkup(buttons,layout){
   for(const [n,group] of layout.groups.entries()){
    const ids=buttons.map((b,i)=>group.match(b[0],i)&&!used.has(i)?i:-1).filter(i=>i>=0)
    ids.forEach(i=>used.add(i))
-   const markup=ids.map(i=>button(buttons[i],i)).join('')
+   const lead=group.lead&&!group.dock?ids.find(i=>group.lead(buttons[i][0],i)):undefined
+   const markup=ids.filter(i=>i!==lead).map(i=>button(buttons[i],i)).join('')
    if(group.dock){dock.push(markup);continue}
    tabs.push('<button type="button" id="'+layout.shell+'-tab-'+n+'" role="tab" data-tab="'+n+'" aria-controls="'+layout.shell+'-panel-'+n+'" aria-selected="'+(n===selected)+'" tabindex="'+(n===selected?'0':'-1')+'">'+group.title+'</button>')
-   panels.push('<div id="'+layout.shell+'-panel-'+n+'" role="tabpanel" aria-labelledby="'+layout.shell+'-tab-'+n+'" data-tab-panel="'+n+'" class="tab-panel choice-block '+group.kind+'" '+(n===selected?'':'hidden')+'>'+(group.intro||'')+(group.note?'<p class="tab-note">'+group.note+'</p>':'')+'<div class="choice-grid">'+(markup||'<p class="tab-empty">Nothing here yet.</p>')+'</div></div>')
+   panels.push('<div id="'+layout.shell+'-panel-'+n+'" role="tabpanel" aria-labelledby="'+layout.shell+'-tab-'+n+'" data-tab-panel="'+n+'" class="tab-panel choice-block '+group.kind+'" '+(n===selected?'':'hidden')+'>'+(lead!==undefined?'<div class="tab-lead">'+button(buttons[lead],lead)+'</div>':'')+(group.intro||'')+(group.note?'<p class="tab-note">'+group.note+'</p>':'')+'<div class="choice-grid">' +(markup|| (lead===undefined?'<p class="tab-empty">Nothing here yet.</p>':''))+'</div></div>')
   }
   const other=buttons.map((b,i)=>used.has(i)?'':button(b,i)).join('')
   if(other)dock.push(other)
@@ -1550,7 +1551,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 4.22 · LIGHTER LIGHT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 4.23 · REST IN REACH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -9474,7 +9475,7 @@ function dinerRestReadout(b=g.free){
  const vals=[['Fatigue',b.fatigue],['Hunger',g.hunger],['Thirst',g.thirst],['Field tension',fieldTension(b)]]
  const cards='<div class="base-summary">'+vals.map(([label,n])=>'<div><small>'+label+'</small><strong>'+Math.round(strainLevel(n))+'%</strong></div>').join('')+'</div>'
  const record=b.homeSleepLog?.diner,current=validHomeRestRecord(record),next=homeNextEvent(b)
- return '<p class="tab-note">Current personal condition</p>'+cards+'<p class="base-context">'+(current?'Last sleep · '+Math.round(record.end-record.start)+' min · Day '+(1+Math.floor(record.end/1440))+' at '+clockLabel(record.end):'No sleep recorded here yet.')+'<br><small>Actual current needs and stored wake outcomes are separate.</small></p>'+(next?'<p class="base-context"><strong>Next scheduled · '+safe(next.title)+'</strong><br>Day '+(1+Math.floor(next.at/1440))+' · '+clockLabel(next.at)+' · '+Math.ceil(next.delta)+' min. '+(next.slot?(next.reason?safe(next.reason)+'.':'Review the same guarded awake event below.'):'Beyond the four-hour awake choice.')+'</p>':'')
+ return (next?'<p class="base-context"><strong>Next scheduled · '+safe(next.title)+'</strong><br>Day '+(1+Math.floor(next.at/1440))+' · '+clockLabel(next.at)+' · '+Math.ceil(next.delta)+' min'+(next.slot?(next.reason?' · '+safe(next.reason):''):' · Beyond four-hour awake choice')+'</p>':'')+cards+'<p class="tab-note">'+(current?'Last sleep · '+Math.round(record.end-record.start)+' min · D'+(1+Math.floor(record.end/1440))+' '+clockLabel(record.end):'No sleep recorded here yet.')+'</p>'
 }
 function diner(){
  if(mode==='play')panelTabs['base-shell']=0
@@ -9483,7 +9484,7 @@ function diner(){
  const ready=!b.trip&&b.lastRun!==dayNumber()
  const safeRest=shelterQuiet()
  const canRest=safeRest&&canAffordRest(480)
- const layout=isCountySandbox()?{...baseLayout,groups:baseLayout.groups.map(q=>q.kind==='rest-tab'?{...q,intro:dinerRestReadout(b)}:q)}:baseLayout
+ const layout=isCountySandbox()?{...baseLayout,groups:baseLayout.groups.map(q=>q.kind==='rest-tab'?{...q,intro:dinerRestReadout(b),lead:s=>s.startsWith('Review next event')}:q)}:baseLayout
  const people=1+Number(!!b.len&&!b.len.arrives)+Number(!!b.dee&&!b.dee.arrives)+Number(!!b.rhea&&!b.rhea.arrives)+(isCountySandbox()?Number(!!b.noel&&!b.noel.arrives)+Number(!!b.inez&&!b.inez.arrives):0),perimeter=b.security?.condition
  const cards='<div class="base-summary"><div><small>Residents</small><strong>'+people+'</strong></div><div><small>Meals</small><strong>'+s.food+'</strong></div><div><small>Water</small><strong>'+s.water+'</strong></div><div><small>Perimeter</small><strong>'+(Number.isFinite(perimeter)?perimeter+'/3':'—')+'</strong></div></div>'
  show('diner','<small>Day '+dayNumber()+' · '+time()+' / Red Pine</small><h2>The diner</h2>'+cards+'<details class="base-context'+(isCountySandbox()?' county-base-status':'')+'"><summary>Diner status · '+dinerStatusHeadline(b,ready)+'</summary><p>'+line+'</p><p>Locker · '+inventory(s)+(b.filter?'<br>Rain filter · '+filterStatus(b)+' · Rain at 18:00.':'')+'</p></details>',[

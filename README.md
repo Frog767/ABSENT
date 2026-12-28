@@ -2170,3 +2170,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.22 · Lighter Light
 
 - The existing full-detail outdoor character vertex lighting now normalizes finite Float32 surface normals using direct square-and-root arithmetic in JavaScript double precision. This retains the same mesh positions, lighting direction, reduced/roofed gates and effectively identical Float32 colours. A local actual-browser CPU replay compares the original calculation with the new one; this is not a measured physical-phone FPS claim.
+
+
+## 4.23 · Rest in Reach
+
+- The county diner Rest tab now gives its existing next-event review a full-width first action, rather than letting the two-column buttons fall under the fixed footer on a phone. The next event, four personal condition cards and last sleep summary are compact, with other rest options below. This is a display-order and layout improvement only; the same guarded action, time preview, ordinary sleep limits, actual resources and original dock remain.

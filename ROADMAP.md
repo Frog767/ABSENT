@@ -2085,3 +2085,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.22 Lighter Light
 - [x] Original finite Float32 surface normalization hot loop simplification; native posed colour parity and actual browser CPU replay.
+
+
+### 4.23 Rest in Reach
+- [x] Compact Rest tab with the existing next-event review first and easy to reach on portrait mobile; no behavior change.

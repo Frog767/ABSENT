@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 796505,
-  "emittedBytes": 740653,
+  "canonicalBytes": 796580,
+  "emittedBytes": 740725,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
@@ -265,12 +265,12 @@
       "column": 0
     }
   ],
-  "indexBytes": 63739,
+  "indexBytes": 64182,
   "topLevelStatements": 1430,
   "verifiedMappings": [
     {
       "name": "start",
-      "line": 1600,
+      "line": 1601,
       "column": 0
     },
     {
@@ -280,22 +280,22 @@
     },
     {
       "name": "play",
-      "line": 2037,
+      "line": 2038,
       "column": 0
     },
     {
       "name": "frame",
-      "line": 3188,
+      "line": 3189,
       "column": 0
     },
     {
       "name": "clear",
-      "line": 2147,
+      "line": 2148,
       "column": 0
     },
     {
       "name": "fieldNotes",
-      "line": 5233,
+      "line": 5234,
       "column": 0
     }
   ],

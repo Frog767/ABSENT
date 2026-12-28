@@ -1084,3 +1084,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 648 | Direct finite Float32 normal length in existing outdoor hero colour calculation, unchanged posed geometry and effectively identical colour | `src/actor-render.js` | Native multiple actual poses and original shading gates; actual browser CPU replay and WebGL parity | Original native rendering optimization, 4.22 |
+
+
+| 649 | First full-width actual next-event Rest action and compact current condition/last sleep, fixed dock visible | `src/game-core.js`, `index.html` | Native unique original action and no state change, actual phone and small portrait visible tap/confirmation | Original native phone UX polish from actual screenshot, 4.23 |
