@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='4200-1'
+const ABSENT_BUILD_ID='4210-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1550,7 +1550,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 4.20 · SHARED DISPATCH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 4.21 · COMPLETED SHIFT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -10279,7 +10279,7 @@ function inviteLen(){
   ['Invite Len to Red Pine',()=>{
    if(g.free!==b||!canInviteLen(b)||!g.deals[8]||here().site!==8||!canTalk()||!shelterQuiet())return play()
    if(quote&&JSON.stringify(residentInvitationForecast('len',90,b))!==JSON.stringify(quote))return inviteLen()
-   b.len={arrives:b.minutes+90,work:true};delete b.lenLeft;if(b.watch?.site===8)delete b.watch
+   b.len={arrives:b.minutes+90,work:true};if(isCountySandbox()&&b.security)delete b.security.guardDay;delete b.lenLeft;if(b.watch?.site===8)delete b.watch
    fieldLog('Len set out for a bed at Red Pine.');save();play()
   }],['Not now',trade]])
 }
@@ -10509,6 +10509,7 @@ function residentMorning(){
   if(l.missed>=4){
    b.lenLeft={day:dayNumber(),arrives:b.minutes+90}
    delete b.len
+   if(isCountySandbox()&&b.security)delete b.security.guardDay
    if(b.hold?.site===8)b.hold=null
    fieldLog('Len left Red Pine after four incomplete breakfasts. He is walking back to Coldwater.')
   }
@@ -10695,7 +10696,7 @@ function communityMenu(){
    show('rounds','<small>Red Pine · Community</small><h2>Say goodbye?</h2><p>Len will return to the Coldwater visitor rotation. His original trade and cache remain. No more locker rations will be reserved for him.</p>',[
     ['Let Len stay',communityMenu],['Say goodbye',()=>{
      if(!atHome()||b.len!==l)return communityMenu()
-     delete b.len;if(b.hold?.site===8)b.hold=null
+     delete b.len;if(isCountySandbox()&&b.security)delete b.security.guardDay;if(b.hold?.site===8)b.hold=null
      fieldLog('Len left Red Pine for Coldwater.');save();communityMenu()
     }]])
   }:null])
@@ -10722,7 +10723,7 @@ function communityMenu(){
  if(isCountySandbox()){rows.push(['Medical support',medicalSupport],['Mechanic support',mechanicSupport],['Pantry support',pantrySupport],['Rest planning',residentRestPlanning]);for(const key of ['len','dee'])if(b[key]&&!b[key].arrives)rows.push(['Care for '+careResidents[key][0],()=>residentCareMenu(key)])}
  rows.push(['Breakfast forecast',tableForecastMenu],['Spare cot · '+(b.dee?.arrives?'Dee en route':b.dee?'Dee at home':b.deeCot?'Ready':'Not fitted'),deeMenu],[mapText('history'),resourceHistoryMenu],['Resident shift notes',shiftNotesMenu],['Optional work reserves',workReserveMenu])
  const roster='<div class="resident-overview"><p>'+runStatus(b)+'<br>'+rationStatus(b)+'</p><p>'+residentStatus(b)+(l?'<br>Assignment · '+(l.auto?'Self-directed':l.maintenance?'Maintenance':l.guard?'Perimeter watch':l.work?'Garden':'Rest')+(l.restRota?'<br>Rest rota · '+residentWorkStreak(l)+'/2 completed shifts'+(residentWorkStreak(l)>=2?' · Next full breakfast is followed by scheduled rest':''):'')+(l.maintenance&&!l.auto&&!(l.restRota&&residentWorkStreak(l)>=2)?'<br>Next maintenance, if breakfast is complete: '+safe(maintenancePlan(b).label):''):'<br>Help Len at Coldwater, then offer him a spare bed.')+'</p><p>'+deeStatus(b)+'</p>'+(isCountySandbox()?'<p>'+rheaStatus(b)+'</p><p>'+noelStatus(b)+'</p><p>'+inezStatus(b)+'</p>':'')+'<p>Locker · '+inventory(b.store)+'<br>Fresh meals at next 08:00 · '+freshMeals(nextBreakfast())+'</p></div>'
- const guide='<details class="resident-guide"><summary>How community routines work</summary><p>'+('One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using one captured irrigation portion (or a spare clean bottle), or seal two ripe portions using spare scrap. One job per day; respects the optional work reserve floors. The optional rest rota schedules one rest day after two completed work shifts; breakfast is still owed and no other job occurs that morning. Incomplete breakfast or an idle day resets the streak. Maintenance is optional: clean a nearly clogged filter, repair a damaged diner entrance, treat stored rain water, carry out a safe grounds task, repair the reinforced fence using spare locker scrap, or clear a sufficiently full refuse station, in that order. It never also grants a watch or garden job. Self-directed work is optional: Len chooses among watch, garden and rest, prioritising a damaged perimeter or ripe food. It spends no extra breakfast; disabling it restores his manual assignment. Four incomplete breakfasts in a row cause him to leave, with a warning after the third.')+'</p></details>'
+ const guide='<details class="resident-guide"><summary>How community routines work</summary><p>'+('One meal and one bottle at 08:00. A full breakfast lets Len plant cress, water dry soil using one captured irrigation portion (or a spare clean bottle), or seal two ripe portions using spare scrap. One job per day; respects the optional work reserve floors. In county survival, changing the next assignment does not cancel today’s recorded completed watch while Len remains at Red Pine. The optional rest rota schedules one rest day after two completed work shifts; breakfast is still owed and no other job occurs that morning. Incomplete breakfast or an idle day resets the streak. Maintenance is optional: clean a nearly clogged filter, repair a damaged diner entrance, treat stored rain water, carry out a safe grounds task, repair the reinforced fence using spare locker scrap, or clear a sufficiently full refuse station, in that order. It never also grants a watch or garden job. Self-directed work is optional: Len chooses among watch, garden and rest, prioritising a damaged perimeter or ripe food. It spends no extra breakfast; disabling it restores his manual assignment. Four incomplete breakfasts in a row cause him to leave, with a warning after the third.')+'</p></details>'
  if(!isCountySandbox())return show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2>'+roster+guide,rows,'',residentLayout)
  const facts=communityDashFacts(b),summary='<div class="base-summary"><div><small>At home</small><strong>'+facts.home+'</strong></div><div><small>On road</small><strong>'+facts.road+'</strong></div><div><small>Next meals</small><strong>'+facts.need+'</strong></div><div><small>Missing meals / water</small><strong>'+facts.shortFood+'/'+facts.shortWater+'</strong></div></div>'
  const duties='<div class="resident-overview">'+(l?'<p><strong>Len</strong> · '+safe(l.auto?'Self-directed':l.maintenance?'Maintenance':l.guard?'Perimeter watch':l.work?'Garden':'Rest')+(l.maintenance&&!l.auto?'<br>Conditional next task: '+safe(specialistRotaDue(l)?'Scheduled rest after two completed shifts':maintenancePlan(b).label):'')+'</p>':'')+(b.dee?'<p><strong>Dee</strong> · '+(b.dee.maintenance?'Maintenance':'Rest')+'</p>':'')+(b.rhea?'<p><strong>Rhea</strong> · '+(b.rhea.work?'Medical support':'Rest')+'</p>':'')+(b.noel?'<p><strong>Noel</strong> · '+(b.noel.work?'Mechanic support':'Rest')+'<br>Current work check: '+safe(noelPlan(b).label)+'</p>':'')+(b.inez?'<p><strong>Inez</strong> · '+(b.inez.work?'Pantry support':'Rest')+'<br>Current work check: '+safe(inezPlan(b).label)+'</p>':'')+'</div>'

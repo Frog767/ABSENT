@@ -1078,3 +1078,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 646 | Optional direct shared dispatch with actual reserve-protection review and exact original manual outing equivalence; no personal transfer or automatic last ration use | `src/game-core.js`, `src/survival-clock.js` | Native exact pay/plan/return/trust/finite/auto/legacy and actual mobile explicit payment/reload | Original native community navigation, 4.20 |
+
+
+| 647 | Correct completed same-day guard credit when next breakfast assignment changes; actual presence, departure/reinvite and visual parity | `src/game-core.js`, `src/shelter-runtime.js` | Native recorded guard/night/next duty/leave/legacy; actual mobile change and next real night | Original native community state correctness, 4.21 |

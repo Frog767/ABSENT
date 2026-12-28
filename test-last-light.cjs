@@ -8,7 +8,8 @@ const test=String.raw`{
  b.security.door.closed=true;for(let h=1200;h<1335;h+=.5){b.minutes=h;const t=lenAtHome();if(t.p[1]>=redPineDoorPoint[1]||!clear(...t.p))throw Error('Crossed latched door '+h)}
  b.minutes=1260;if(lenAtHome().p.join(',')!=='-8,-6.07'||lenAtHome().animation!=='watch-lookout')throw Error('Latched post missing')
  b.len.done='Repaired perimeter';if(!lenAtHome().onDuty)throw Error('Actual repaired watch ignored')
- for(const [key,val] of [['food',false],['water',false],['done','Scheduled rest'],['day',0],['guard',false]]){const old=b.len[key];b.len[key]=val;if(lenAtHome()?.onDuty)throw Error('Uncompleted shift shown '+key);b.len[key]=old}
+ for(const [key,val] of [['food',false],['water',false],['done','Scheduled rest'],['day',0]]){const old=b.len[key];b.len[key]=val;if(lenAtHome()?.onDuty)throw Error('Uncompleted shift shown '+key);b.len[key]=old}
+ b.len.guard=false;if(!lenAtHome().onDuty)throw Error('Next assignment revoked completed present guard');b.len.guard=true
  b.security.guardDay=0;if(lenAtHome().onDuty)throw Error('Guard not recorded');b.security.guardDay=1
  b.minutes=1335;if(lenAtHome().onDuty)throw Error('Stayed at post after shift')
  b.minutes=500;if(!lenAtHome().onDuty)throw Error('Original morning duty removed')

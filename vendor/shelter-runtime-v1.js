@@ -350,12 +350,20 @@ function redPineGrounds(){
 
 function securityStatus(b){return b.security?'Condition '+b.security.condition+'/3':'Unbuilt'}
 
-function guardReady(b){return !!((b.len?.guard||b.len?.auto)&&!b.len.arrives&&b.security?.guardDay===Math.floor(b.minutes/1440)+1)}
+// A new assignment chooses the next eligible breakfast. Do not revoke
+// today's actually recorded completed perimeter check by changing that
+// preference later. The old flag path is retained for older save records.
+function guardRecorded(b,day){
+ const l=b.len
+ if(!l||l.arrives||b.security?.guardDay!==day)return false
+ return !!(l.guard||l.auto||isCountySandbox()&&l.day===day&&l.food&&l.water&&['Checked perimeter','Repaired perimeter'].includes(l.done))
+}
+function guardReady(b){return guardRecorded(b,Math.floor(b.minutes/1440)+1)}
 
 function securityNightProjection(b,at=b.minutes){
  const sec=b.security,day=Math.floor(at/1440)+1
  if(!sec)return null
- const rain=rainfall(at)>.70?1:0,guard=(b.len?.guard||b.len?.auto)&&!b.len?.arrives&&sec.guardDay===day?1:0,tidy=tidyBonus(b,day)
+ const rain=rainfall(at)>.70?1:0,guard=guardRecorded(b,day)?1:0,tidy=tidyBonus(b,day)
  const bodyCount=redPineGroundBodies(b).length,bodyPressure=bodyCount>0?1:0
  const pressure=Math.max(0,1+rain+bodyPressure-guard-tidy),absorbed=pressure>0&&sec.fence?.condition>0?1:0,loss=pressure-absorbed
  const condition=Math.max(0,sec.condition-loss),plan={day,at,rain,guard,tidy,pressure,absorbed,loss,condition,fence:sec.fence?Math.max(0,sec.fence.condition-absorbed):null}
@@ -566,12 +574,12 @@ function lenWatchDutyQuote(b=g.free){
   const needed=Math.max(0,loss+1-watch)
   return {guard,pressure,loss,after:Math.max(0,watch-loss),repair:needed<=3-watch?needed:null}
  }
- return {at,night,day,watch,food:!!meal?.food,water:!!meal?.water,rota,assignment:residentAssignment(b.len),without:scenario(0),with:scenario(1),garden:lenGardenDutyQuote(b,at,table)}
+ return {at,night,day,watch,food:!!meal?.food,water:!!meal?.water,rota,assignment:residentAssignment(b.len),without:scenario(0),with:scenario(1),garden:lenGardenDutyQuote(b,at,table),completedToday:guardReady(b)}
 }
 function lenWatchDutyMarkup(q){
  if(!q)return ''
  const repair=s=>s.repair===null?'Cannot retain one level with watch repair alone':s.repair+' scrap to retain one level'
- return '<section class="base-context"><h3>Next breakfast and watch</h3><p>Current duty · '+safe(q.assignment)+'<br>Day '+q.day+' · '+clockLabel(q.at)+' breakfast · '+(q.food?'meal covered':'meal missing')+' / '+(q.water?'water covered':'water missing')+'. '+(q.rota?'Current two-shift rest rota may require rest instead of work. ':'')+'</p><div class="base-summary"><div><small>Current watch</small><strong>'+q.watch+'/3</strong></div><div><small>Without guard</small><strong>'+q.without.after+'/3</strong></div><div><small>If guard completed</small><strong>'+q.with.after+'/3</strong></div></div><p>Next duty-night, if current wear and recorded conditions were unchanged: without completed guard, '+repair(q.without)+'. With one actual completed guard, '+repair(q.with)+'.</p><p>Len needs a complete breakfast and the actual duty to reduce one point of pressure; choosing watch does not complete it now. A garden shift is forgone. No future meal, repair, spare shared scrap, weather or completed work is assumed.</p></section>'+ (q.garden?'<section class="base-context"><h3>Garden instead</h3><div class="base-summary"><div><small>Tray at breakfast</small><strong>'+safe(q.garden.state)+'</strong></div><div><small>Irrigation catch</small><strong>'+q.garden.catchNow+' → '+q.garden.catchAfter+'</strong></div><div><small>Locker after table</small><strong>'+q.garden.water+' / '+q.garden.reserve+' reserved</strong></div></div><p>If Len completes a garden shift: '+safe(q.garden.job)+'. '+(q.garden.rota?'Rest rota may prevent work. ':'')+(!q.garden.meal||!q.garden.drank?'The current shared table does not cover his full breakfast. ':'')+(q.garden.juneTend?'June’s optional crop preserving may change the tray first. ':'')+'The tray includes only recorded growth and scheduled rain, then the current table’s eligible garden portions. Drinking water and food are current locker/shelf stock only; future clean rain, trips, manual care and other work are not assumed. No planting or watering occurs here.</p></section>':'')
+ return '<section class="base-context"><h3>Next breakfast and watch</h3><p>Current assignment · '+safe(q.assignment)+'<br>'+(q.completedToday?'Today’s completed watch is still recorded. New assignments apply at the next eligible breakfast. <br>':'')+'Day '+q.day+' · '+clockLabel(q.at)+' breakfast · '+(q.food?'meal covered':'meal missing')+' / '+(q.water?'water covered':'water missing')+'. '+(q.rota?'Current two-shift rest rota may require rest instead of work. ':'')+'</p><div class="base-summary"><div><small>Current watch</small><strong>'+q.watch+'/3</strong></div><div><small>Without guard</small><strong>'+q.without.after+'/3</strong></div><div><small>If guard completed</small><strong>'+q.with.after+'/3</strong></div></div><p>Next duty-night, if current wear and recorded conditions were unchanged: without completed guard, '+repair(q.without)+'. With one actual completed guard, '+repair(q.with)+'.</p><p>Len needs a complete breakfast and the actual duty to reduce one point of pressure; choosing watch does not complete it now. A garden shift is forgone. No future meal, repair, spare shared scrap, weather or completed work is assumed.</p></section>'+ (q.garden?'<section class="base-context"><h3>Garden instead</h3><div class="base-summary"><div><small>Tray at breakfast</small><strong>'+safe(q.garden.state)+'</strong></div><div><small>Irrigation catch</small><strong>'+q.garden.catchNow+' → '+q.garden.catchAfter+'</strong></div><div><small>Locker after table</small><strong>'+q.garden.water+' / '+q.garden.reserve+' reserved</strong></div></div><p>If Len completes a garden shift: '+safe(q.garden.job)+'. '+(q.garden.rota?'Rest rota may prevent work. ':'')+(!q.garden.meal||!q.garden.drank?'The current shared table does not cover his full breakfast. ':'')+(q.garden.juneTend?'June’s optional crop preserving may change the tray first. ':'')+'The tray includes only recorded growth and scheduled rain, then the current table’s eligible garden portions. Drinking water and food are current locker/shelf stock only; future clean rain, trips, manual care and other work are not assumed. No planting or watering occurs here.</p></section>':'')
 }
 // One more existing original assignment in the same duty conversation.
 function lenMaintenanceDutyQuote(b=g.free){
@@ -604,9 +612,9 @@ function dutyConversation(){
   show('rounds','<small>Red Pine · Len</small><h2>Assignment agreed</h2><p>'+escapedLine(script.ContinueMaximally())+'</p>',[['Back to community',communityMenu]])
  }:null]),...(isCountySandbox()?[[(l.maintenance&&!l.auto?'Maintenance selected':'Assign Len to maintenance'),l.maintenance&&!l.auto?null:()=>{
   if(!setLenMaintenance(b,l,true))return communityMenu()
-  show('rounds','<small>Red Pine · Len</small><h2>Assignment agreed</h2><p>Len will handle one eligible upkeep job after a full breakfast, if the rest rota permits. No guard or garden duty is scheduled.</p>',[['Back to community',communityMenu]])
+  show('rounds','<small>Red Pine · Len</small><h2>Assignment agreed</h2><p>Len will handle one eligible upkeep job after a full breakfast, if the rest rota permits. No new guard or garden duty is scheduled for that breakfast. Today’s actually completed work remains recorded.</p>',[['Back to community',communityMenu]])
  }]]:[]),['Back',communityMenu]])
 }
 
-const ABSENT_SHELTER_BUILD="4200-1"
+const ABSENT_SHELTER_BUILD="4210-1"
 //# sourceMappingURL=../tools/toolchain/shelter-runtime-v1.js.map

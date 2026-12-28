@@ -2077,3 +2077,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.20 Shared Dispatch
 - [x] Explicit direct shared ration payment for original ordinary and mixed June runs, exact protection review and unchanged automatic reserve floor.
+
+
+### 4.21 Completed Shift
+- [x] Same-day completed guard credit survives a next-day assignment choice only while actual resident remains, no phantom return or future work.
