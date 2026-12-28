@@ -1,4 +1,4 @@
-# ABSENT 2.89 · A Chosen Objective
+# ABSENT 2.90 · Scarce Medicine
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1514,3 +1514,7 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 2.89 · A Chosen Objective
 
 - An ordinary player-directed county June supply run may use the original suggested objective or explicitly seek meals, clean water, or dressings. The same actual carried ration cost and authoritative ordinary-run amount/time rules apply; switching or cancelling the objective does not spend anything. Actual departure is still confirmed and physical/danger/availability guards remain. Legacy and automatic community routines keep their prior behavior.
+
+## 2.90 · Scarce Medicine
+
+- New ordinary county medical supply runs now draw from a separate finite twelve-dressing route reserve. The existing explicit objective quote shows the remaining reserve and caps expected delivery; the real return deducts only the delivered amount, including any porch bonus within that cap. Exhausted ordinary medical routes cannot waste a player or morning ration; physical searched caches and their existing logistics retain independent stock. Old saves do not retroactively lose supplies or invent past usage, and any pre-update in-flight route completes under its old rules. Legacy, ordinary food/water and actual cache collection are unchanged.

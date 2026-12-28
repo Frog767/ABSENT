@@ -1,13 +1,13 @@
 {
-  "canonicalBytes": 835670,
-  "emittedBytes": 787408,
+  "canonicalBytes": 836842,
+  "emittedBytes": 788421,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21203,
   "identicalShaderTemplates": true,
   "actorBytes": 28448,
   "identicalActorDeclarations": true,
-  "survivalBytes": 26282,
+  "survivalBytes": 26492,
   "identicalSurvivalDeclarations": true,
   "survivalMappings": [
     {
@@ -32,12 +32,12 @@
     },
     {
       "name": "thermalAfter",
-      "line": 355,
+      "line": 357,
       "column": 0
     },
     {
       "name": "softGroundFooting",
-      "line": 293,
+      "line": 295,
       "column": 0
     }
   ],
@@ -90,7 +90,7 @@
     }
   ],
   "indexBytes": 58574,
-  "topLevelStatements": 1525,
+  "topLevelStatements": 1527,
   "verifiedMappings": [
     {
       "name": "start",

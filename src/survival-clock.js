@@ -252,8 +252,10 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
  if(b.trip&&b.minutes>=b.trip.back){
   const t=b.trip,{item}=t
   const cache=t.kind==='county-cache',lit=!cache&&porchOn(b,t.back)
-  const n=t.n+(lit?1:0)
-  if(lit)fieldLog('The porch light helped June bring back an extra '+goods[item].toLowerCase()+'.')
+  const limited=isCountySandbox()&&t.medicalRoute===true&&item==='kits',available=limited?countyMedicalRouteLeft(b):Infinity
+  const n=Math.min(t.n+(lit?1:0),available)
+  if(limited)b.juneMedicalReserve=Math.max(0,available-n)
+  if(lit&&n>t.n)fieldLog('The porch light helped June bring back an extra '+goods[item].toLowerCase()+'.')
   s[item]+=n
   b.note=n?'I left '+n+' × '+goods[item].toLowerCase()+' in the locker. Check the bottom shelf.':'I came back empty. The cache was unavailable.'
   fieldLog('June returned with '+n+' × '+goods[item].toLowerCase()+'.')

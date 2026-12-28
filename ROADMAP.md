@@ -1570,3 +1570,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.89 A Chosen Objective
 - [x] County ordinary player-directed June logistics optionally choose meals, water or medical objective, using existing finite cost/guarded actual run and default planner.
+
+### 2.90 Scarce Medicine
+- [x] Finite new ordinary medical route reserve with actual capped deliveries, no wasted ration on exhausted route, explicit quote and old-save/in-flight compatibility.
