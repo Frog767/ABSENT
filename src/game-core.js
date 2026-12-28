@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2810-1'
+const ABSENT_BUILD_ID='2820-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1408,7 +1408,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.81 · HOMEWARD<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.82 · RED PINE AT A GLANCE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -9968,6 +9968,17 @@ function junePauseQuote(){
    show('rounds','<small>Red Pine · June</small><h2>A moment of quiet</h2><p>“We’re still here.” June returns to her work.</p><p>Field tension '+Math.round(before)+'% → '+Math.round(b.tension)+'% · '+junePauseMinutes+' min passed.</p>',[['Back to diner',diner],['Resume',play]])
   }]])
 }
+function dinerStatusHeadline(b,ready){
+ if(!isCountySandbox())return b.trip?'Supply run underway':ready?'June available':'June resting'
+ if(b.trip&&Number.isFinite(b.trip.back)){
+  const t=b.trip.back,day=1+Math.floor(t/1440)
+  return 'June away · home '+(day!==dayNumber()?'D'+day+' ':'')+clockLabel(t)+' · '+Math.max(0,Math.ceil(t-b.minutes))+' min'
+ }
+ const r=b.juneLastReturn,valid=r&&Number.isFinite(r.at)&&Math.floor(r.at/1440)===Math.floor(b.minutes/1440)&&Object.hasOwn(goods,r.item)&&Number.isInteger(r.n)&&r.n>=0
+ if(!valid)return ready?'June available':'June home · run complete'
+ const labels={food:['meal','meals'],water:['bottle','bottles'],kits:['dressing','dressings'],scrap:['scrap','scrap'],parts:['fuse','fuses']}
+ return (ready?'June available':'June home')+' · '+(r.n?'+'+r.n+' '+labels[r.item][r.n===1?0:1]:'empty run')
+}
 function diner(){
  if(mode==='play')panelTabs['base-shell']=0
  const b=g.free,s=b.store
@@ -9977,7 +9988,7 @@ function diner(){
  const canRest=safeRest&&canAffordRest(480)
  const people=1+Number(!!b.len&&!b.len.arrives)+Number(!!b.dee&&!b.dee.arrives)+Number(!!b.rhea&&!b.rhea.arrives),perimeter=b.security?.condition
  const cards='<div class="base-summary"><div><small>Residents</small><strong>'+people+'</strong></div><div><small>Meals</small><strong>'+s.food+'</strong></div><div><small>Water</small><strong>'+s.water+'</strong></div><div><small>Perimeter</small><strong>'+(Number.isFinite(perimeter)?perimeter+'/3':'—')+'</strong></div></div>'
- show('diner','<small>Day '+dayNumber()+' · '+time()+' / Red Pine</small><h2>The diner</h2>'+cards+'<details class="base-context"><summary>Diner status · '+(b.trip?'Supply run underway':ready?'June available':'June resting')+'</summary><p>'+line+'</p><p>Locker · '+inventory(s)+(b.filter?'<br>Rain filter · '+filterStatus(b)+' · Rain at 18:00.':'')+'</p></details>',[
+ show('diner','<small>Day '+dayNumber()+' · '+time()+' / Red Pine</small><h2>The diner</h2>'+cards+'<details class="base-context'+(isCountySandbox()?' county-base-status':'')+'"><summary>Diner status · '+dinerStatusHeadline(b,ready)+'</summary><p>'+line+'</p><p>Locker · '+inventory(s)+(b.filter?'<br>Rain filter · '+filterStatus(b)+' · Rain at 18:00.':'')+'</p></details>',[
  ['Step away',play],['Search pantry',()=>rummage(0)],['Shared locker',locker],
  ...(ready?[['Give June a meal',g.food?()=>juneRun('food'):null],['Give June water',g.water?()=>juneRun('water'):null]]:[]),
  ...(isCountySandbox()&&fieldTension(b)>=1?[['Sit with June · '+(junePauseReason(b)||'15 min'),junePauseReason(b)?null:junePauseQuote]]:[]),

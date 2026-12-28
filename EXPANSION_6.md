@@ -757,3 +757,7 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 503 | Actual responsive fixed county pack footprint preserves tab bar, heading and Resume position switching long/short sections, with only the content body scrolling | `index.html` | Actual mobile portrait and landscape geometry and functional pack interaction | Original native implementation, 2.80 |
 
 | 504 | Actual direct optional home approach mark/clear and current home distance on the Field pack beyond day one, reusing physical walking guide and actual claimed shelter state | `src/game-core.js` | Native and actual mobile route choice and physical navigation | Original native implementation, 2.81 |
+
+| 505 | Actual stable county diner responsive layout keeps the tab bar and Step away/Open pack dock predictably positioned across long and short base sections | `index.html`, `src/game-core.js` | Actual mobile real fresh base navigation and geometry | Original native implementation, 2.82 |
+
+| 506 | Actual active June supply-run arrival clock and remaining minutes shown in collapsed diner status, followed by a real saved delivery count from the authoritative event; no invented old receipts | `src/game-core.js`, `src/survival-clock.js` | Native real time/receipt and unmodified fresh mobile supply run, alarm, and offline | Original native implementation, 2.82 |

@@ -257,6 +257,7 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
   s[item]+=n
   b.note=n?'I left '+n+' × '+goods[item].toLowerCase()+' in the locker. Check the bottom shelf.':'I came back empty. The cache was unavailable.'
   fieldLog('June returned with '+n+' × '+goods[item].toLowerCase()+'.')
+  if(isCountySandbox())b.juneLastReturn={at:t.back,item,n}
   if(cache&&isCountySandbox())recordCollection(b,t,n)
   b.trip=null
  }
@@ -394,5 +395,5 @@ function outdoorVisibilityAt(minutes,lit=false){
  return (lit?1:1-.28*dusk)*(1-.20*storm)
 }
 
-const ABSENT_SURVIVAL_BUILD="2810-1"
+const ABSENT_SURVIVAL_BUILD="2820-1"
 //# sourceMappingURL=../tools/toolchain/survival-clock-v1.js.map

@@ -1,4 +1,4 @@
-# ABSENT 2.81 · Homeward
+# ABSENT 2.82 · Red Pine at a Glance
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1472,3 +1472,7 @@ Two alternating-order local CPU replay measurements on four actual props (9,360 
 ## 2.81 · Homeward
 
 - The Field pack tab now shows the actual remembered local home approach and direct distance when away, with a one-tap optional Mark home route / Clear home route using the existing physical walking guide. This works beyond the first-day plan, never walks automatically, never claims a shelter and does not disclose new locations.
+
+## 2.82 · Red Pine at a Glance
+
+- The county diner keeps a stable tab bar and action dock across Supplies, People, Upgrades and Rest. An actual active June supply run exposes the expected world-clock arrival in the collapsed status row; actual returned supplies are recorded at the delivery event and shown when relevant on the same day. Older saves do not receive fabricated receipts. The original resource ledger is unchanged.

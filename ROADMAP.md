@@ -1545,3 +1545,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.81 Homeward
 - [x] Direct actual home approach mark and clear in Field pack at any day, same physical route and ownership rules.
+
+### 2.82 Red Pine at a Glance
+- [x] Stable county diner responsive geometry and exact active trip arrival/actual returned-supply status with saved real receipt, validated on unmodified day-one flow.
