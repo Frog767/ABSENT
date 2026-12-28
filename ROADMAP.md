@@ -1557,3 +1557,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.85 County Homeward
 - [x] Actual remote home district distance and one direct county return planning action in Field pack, existing physical world and guarded route quote unchanged.
+
+### 2.86 Ready to Leave
+- [x] Direct guarded Field pack resupply quote with same-context return; existing reserves and inventory ownership unchanged.
+- [x] Add reusable actual same-origin historical 2.19 multi-slot update regression guidance.

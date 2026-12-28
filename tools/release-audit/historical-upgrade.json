@@ -1,0 +1,29 @@
+{
+  "baseline": {
+    "commit": "6f128bb9bee0ef0f01cbdf0ed9977461d2c07f36",
+    "build": "2190-1"
+  },
+  "candidate": {
+    "build": "2860-1"
+  },
+  "observed": {
+    "county": {
+      "food": 2,
+      "locker": {
+        "water": 0,
+        "food": 2,
+        "kits": 0,
+        "parts": 0,
+        "scrap": 0
+      },
+      "helped": true
+    },
+    "legacySurvival": {
+      "food": 3,
+      "water": 1
+    }
+  },
+  "method": "Actual same-origin local mobile Chromium, unmodified gameplay-created separate saves, real service worker, user-visible explicit save and refresh, both offline resumes.",
+  "limitations": "Synthetic test checkpoints only; no physical iPhone download/performance claim, not all possible saves.",
+  "result": "passed"
+}

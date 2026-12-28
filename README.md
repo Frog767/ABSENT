@@ -1,4 +1,4 @@
-# ABSENT 2.85 · County Homeward
+# ABSENT 2.86 · Ready to Leave
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1490,3 +1490,15 @@ Ordinary supply-run confirmation cards also use all three columns on phone and p
 ## 2.85 · County Homeward
 
 - Away from Four Corners, the Field pack now shows the actual remembered home district and straight-line distance, with a direct Plan county return action opening the existing real walking quote. Check pace, time, weather, food/water and whether a companion joins before making an explicit departure. It never moves you, creates a shelter or spends provisions by itself.
+
+## 2.86 · Ready to Leave
+
+- With actual unmet carried goals and physical safe access to the Red Pine locker, the Field pack offers a direct Resupply from locker shortcut. It uses the authoritative capacity, next breakfast and work-reserve quote and explicit finite transfer; users can return straight to the Field tab without another menu. No remote collection or automatic stock changes.
+
+For important progress, Title → Save backups → Portable recovery file → Export the relevant mode checkpoint. Continue your existing mode after a game update. A portable file is separate from the automatic local mirror; it does not prove a physical iPhone download without testing on that device.
+
+The unmodified fresh County sandbox prepared-scavenging regression (actual mobile joystick, no fixture writes) completed a real pantry/ready-chair-leg, garage tool-drawer and home return loop, with no health loss, conserved carried provisions, finite tools and offline checkpoint. The exact 2.84 playtest ran for about 50.6 in-game minutes; it is a specific observed scenario, not a difficulty guarantee. Run the reusable regression with `test-prepared-scavenge-return-browser.cjs`.
+
+For cross-release regression, supply an authorized exact 2.19 checkout (commit `6f128bb9bee0ef0f01cbdf0ed9977461d2c07f36`) via `ABSENT_BASELINE_DIR` or argument 1 to `test-cross-release-upgrade-browser.cjs`. Argument 2 is the tested candidate checkout. The test creates separate County and Survival checkpoints through ordinary mobile UI and stages the exact newer tree on the same origin before explicit save/update and offline continuation.
+
+The real same-origin historical upgrade regression passed on 2.86 (2.19 build 2190-1 → 2860-1). It used actual, distinct County sandbox and legacy Survival saves created through normal mobile actions, with the real service worker update and explicit Save & update game. The County checkpoint retained 2 carried meals, 2 locker meals and June trust; Survival retained 3 carried meals and 1 bottle. Both resumed offline independently. This verifies the observed browser migration path, not physical iPhone downloads or every possible older checkpoint.
