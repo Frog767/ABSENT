@@ -2089,3 +2089,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.23 Rest in Reach
 - [x] Compact Rest tab with the existing next-event review first and easy to reach on portrait mobile; no behavior change.
+
+
+### 4.24 Weathered Watch
+- [x] Native actual-condition reclaimed watch wood and hardware, existing physical footprint and reduced detail.

@@ -2175,3 +2175,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.23 · Rest in Reach
 
 - The county diner Rest tab now gives its existing next-event review a full-width first action, rather than letting the two-column buttons fall under the fixed footer on a phone. The next event, four personal condition cards and last sleep summary are compact, with other rest options below. This is a display-order and layout improvement only; the same guarded action, time preview, ordinary sleep limits, actual resources and original dock remain.
+
+
+## 4.24 · Weathered Watch
+
+- Red Pine's existing improvised watch now appears as reclaimed, clipped wood slats with worn metal supports, fasteners and shallow grain detail. Each actual remaining watch condition contributes precisely one intact slat; bare posts remain when the watch is exhausted. Reduced graphics keep the textured original silhouette without optional fine geometry. This does not change the collision, watch condition, protection, material cost or world random sequence.

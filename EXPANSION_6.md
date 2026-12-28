@@ -1087,3 +1087,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 649 | First full-width actual next-event Rest action and compact current condition/last sleep, fixed dock visible | `src/game-core.js`, `index.html` | Native unique original action and no state change, actual phone and small portrait visible tap/confirmation | Original native phone UX polish from actual screenshot, 4.23 |
+
+
+| 650 | Actual watch-condition visible reclaimed slats and worn supports, original footprint/condition and reduced cap | `src/game-core.js` | Native exact condition count, finite original footprint/no RNG; actual mobile WebGL and original repair | Original native grounded environment art, 4.24 |

@@ -387,5 +387,5 @@ function travel(i,room=false){
  }],['Cancel',county]])
 }
 
-const ABSENT_ROUTE_BUILD="4230-1"
+const ABSENT_ROUTE_BUILD="4240-1"
 //# sourceMappingURL=../tools/toolchain/route-runtime-v1.js.map
