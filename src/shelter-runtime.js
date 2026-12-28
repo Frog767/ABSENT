@@ -134,16 +134,18 @@ function homeWaitReason(b=g.free){
  const door=redPineDoorState(b)
  return !door?.closed||door.broken?'Shut an intact diner entrance first':''
 }
-function homeWaitSlots(b=g.free){
+function homeWaitSlots(b=g.free,extended=false){
  if(!isCountySandbox()||g.free!==b)return []
- const now=b.minutes,slots=[{title:'Wait 15 minutes',delta:15},{title:'Wait 30 minutes',delta:30},{title:'Wait 60 minutes',delta:60}]
+ const now=b.minutes,limit=extended?240:60,slots=[{title:'Wait 15 minutes',delta:15},{title:'Wait 30 minutes',delta:30},{title:'Wait 60 minutes',delta:60}]
+ if(extended)slots.push({title:'Wait 120 minutes',delta:120},{title:'Wait 240 minutes',delta:240})
  const add=(title,at)=>{
   const delta=at-now
-  if(!Number.isFinite(delta)||delta<=0||delta>60)return
+  if(!Number.isFinite(delta)||delta<=0||delta>limit)return
   const minutes=Math.max(1,delta),existing=slots.find(q=>Math.abs(q.delta-minutes)<1e-8)
   if(existing)existing.title+=' / '+title;else slots.push({title,delta:minutes})
  }
  add('Evening rain',b.nextRain)
+ if(extended&&b.security)add('Perimeter night check',(Math.floor((now-1320)/1440)+1)*1440+1320)
  if(b.trip)add('June home',b.trip.back)
  if(b.bed?.due)add(b.bed.portions?'Crop expiry':b.bed.stage+1===seeds[b.bed.crop]?.stages?'Greens ready':'Check soil',b.bed.due)
  if(b.len?.arrives)add('Len arrives',b.len.arrives)
@@ -154,19 +156,35 @@ function homeWaitSlots(b=g.free){
  if(b.len||b.dee||b.rhea||b.noel||b.inez||b.rations?.enabled||b.roundsOn)add('Morning check',nextBreakfast())
  return slots.sort((a,c)=>a.delta-c.delta)
 }
+// Longer awake pauses replay the existing hourly operation, including
+// its patrol refresh and local entrance check, rather than jumping time.
+function homeWaitAdvance(b,delta){
+ if(!Number.isFinite(delta)||delta<1||delta>240||homeWaitReason(b))return {elapsed:0,reason:homeWaitReason(b)||'Invalid wait'}
+ const start=b.minutes,end=start+delta
+ let reason=''
+ for(let i=0;i<4&&end-b.minutes>1e-7;i++){
+  const remaining=end-b.minutes,part=remaining>60&&remaining<61?remaining-1:Math.min(60,remaining)
+  if((reason=homeWaitReason(b)))break
+  advanceField(part,1,false,false);g.grace=Math.max(0,(g.grace||0)-part);patrolRefresh()
+  if((reason=homeWaitReason(b)))break
+ }
+ return {elapsed:b.minutes-start,reason}
+}
 function homeWaitMenu(){
- const b=g.free,owner=g,started=b.minutes,reason=homeWaitReason(b),slots=homeWaitSlots(b)
+ const b=g.free,owner=g,started=b.minutes,reason=homeWaitReason(b),slots=homeWaitSlots(b,true)
  const same=()=>g===owner&&g.free===b&&b.minutes===started&&!homeWaitReason(b)
- show('alarm','<small>Red Pine · Awake time</small><h2>Stay awake and wait</h2><p>Pass up to one hour inside the shut diner. This is not sleep: fatigue and deprivation continue normally, even at severe need levels. No stamina refill, injury treatment or extra supplies. The world clock, resident duties, rain and patrols still advance.</p>'+(reason?'<p>'+safe(reason)+'</p>':'')+'<p>Review the current condition and recheck the entrance after each wait.</p>',[
+ show('alarm','<small>Red Pine · Awake time</small><h2>Stay awake and wait</h2><p>Pass 15 minutes to four hours inside the shut diner, or wait for a recorded event. This is not sleep: fatigue and deprivation continue normally, even at severe need levels. No stamina refill, injury treatment or extra supplies. The world clock, resident duties, rain and patrols still advance.</p>'+(reason?'<p>'+safe(reason)+'</p>':'')+'<p>Long waits recheck the actual entrance and nearby danger at most every 60 game minutes and stop if unsafe. Review current condition before continuing.</p>',[
   ['Back to diner',diner],...slots.map(q=>[q.title+' · '+clockLabel(started+q.delta),reason?null:()=>{
-   if(!same()||!homeWaitSlots(b).some(s=>s.title===q.title&&Math.abs(s.delta-q.delta)<1e-8))return homeWaitMenu()
+   if(!same()||!homeWaitSlots(b,true).some(s=>s.title===q.title&&Math.abs(s.delta-q.delta)<1e-8))return homeWaitMenu()
    const limit=previewNeedStrain(b,q.delta,1,false)
    const critical=g.hunger+q.delta*hungerRate>=98||g.thirst+q.delta*thirstRate>=95
-   show('alarm','<small>Red Pine · '+Math.ceil(q.delta)+' min awake</small><h2>'+safe(q.title)+'</h2><p>'+timePreview(q.delta,false,false,1)+'</p><p>Projected water-shortage strain '+Math.round(strainLevel(b.needStrain?.water))+'% → '+Math.round(limit.water)+'%; food-shortage strain '+Math.round(strainLevel(b.needStrain?.food))+'% → '+Math.round(limit.food)+'%.</p>'+(critical?'<p>Serious deprivation is projected. Waiting does not restore these needs.</p>':'')+'<p>Patrols can change. No new protection or supply is guaranteed.</p>',[
+   show('alarm','<small>Red Pine · '+Math.ceil(q.delta)+' min awake</small><h2>'+safe(q.title)+'</h2><p>'+timePreview(q.delta,false,false,1)+'</p><p>Projected water-shortage strain '+Math.round(strainLevel(b.needStrain?.water))+'% → '+Math.round(limit.water)+'%; food-shortage strain '+Math.round(strainLevel(b.needStrain?.food))+'% → '+Math.round(limit.food)+'%.</p>'+(critical?'<p>Serious deprivation is projected. Waiting does not restore these needs.</p>':'')+'<p>Patrols can change. No new protection or supply is guaranteed.</p>'+(q.delta>60?'<p>Hourly safety rechecks may end this wait early. The preview assumes the full time elapses.</p>':'') ,[
     ['Change wait time',homeWaitMenu],['Wait awake until '+clockLabel(started+q.delta),()=>{
-     if(!same()||!homeWaitSlots(b).some(s=>s.title===q.title&&Math.abs(s.delta-q.delta)<1e-8))return homeWaitMenu()
-     advanceField(q.delta,1,false,false);g.grace=Math.max(0,(g.grace||0)-q.delta);patrolRefresh()
-     fieldLog('Waited awake at Red Pine for '+Math.round(q.delta)+' min.');save();diner()
+     if(!same()||!homeWaitSlots(b,true).some(s=>s.title===q.title&&Math.abs(s.delta-q.delta)<1e-8))return homeWaitMenu()
+     const result=homeWaitAdvance(b,q.delta),elapsed=Math.round(result.elapsed)
+     fieldLog('Waited awake at Red Pine for '+elapsed+' min.'+(result.reason&&q.delta>60?(result.elapsed<q.delta-1e-7?' Stopped: ':' At end: ')+result.reason+'.':''));save()
+     if(q.delta>60&&result.reason)return show('alarm','<small>Red Pine · Awake time</small><h2>'+(result.elapsed<q.delta-1e-7?'Wait interrupted':'Wait complete · check surroundings')+'</h2><p>'+elapsed+' of '+Math.round(q.delta)+' minutes passed. '+safe(result.reason)+'. Check your surroundings.</p>',[['Resume',play]])
+     diner()
     }],['Back to diner',diner]])
   }])])
 }

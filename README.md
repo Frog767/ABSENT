@@ -2115,3 +2115,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.11 · Last Light
 
 - Len now visibly takes an evening lookout only after actually eating, drinking and completing the current day's perimeter duty. He follows the existing clear doorway route, holds inside a latched door, looks around at the post and returns to his usual spot. This is an original visual continuation of the recorded shift, not extra detection, guard pressure or a new simulation. Morning work, other residents and legacy stories are unchanged.
+
+
+## 4.12 · Watch the Hours
+
+- A quiet survivor inside the actual shut Red Pine diner can now explicitly choose two or four hours awake, or a recorded event up to four hours ahead, with the original need-cost and shortage preview. The longer action repeats the ordinary awake clock, grace reduction and patrol refresh in blocks no longer than an hour, checking the actual entrance and local danger after every block. An interrupted wait reports time elapsed and returns to the world. It never heals or restores stamina, pays rations or bypasses the original sleep requirements. The existing short choices remain.

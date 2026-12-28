@@ -1051,3 +1051,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 637 | Actual current completed guard visible on evening lookout through original safe route and native head scan | `src/game-core.js`, `src/actor-render.js` | Native exact shift/door/route/rig/no mutation, actual mobile WebGL and prior duty | Original native resident presence, 4.11 |
+
+
+| 638 | Optional two/four-hour awake intervals in the actual shut diner, exact original hourly patrol/safety breaks and recorded events | `src/shelter-runtime.js` | Native repeated clock parity, explicit stale/unsafe/interruption, existing short path and actual mobile wait/reload | Original native phone-first time management, 4.12 |

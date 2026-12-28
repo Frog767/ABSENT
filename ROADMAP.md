@@ -2041,3 +2041,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.11 Last Light
 - [x] Visible actual completed guard at dusk, safe doorway/return route and native lookout head motion; no new protection or saved state.
+
+
+### 4.12 Watch the Hours
+- [x] Bounded deliberate two/four-hour awake choice and local recorded events, actual hourly patrol and entrance interruption with ordinary costs.
