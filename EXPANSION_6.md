@@ -1123,3 +1123,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 661 | Urgent mobile field brief shows actual currently accessible local provisions and preserves original guarded actions | `src/field-planning.js` | Native actual unknown/remote/unsafe/zero stock, guarded prior action, full toggle and mobile genuine shortage | Original phone survival usability, 4.35 |
+
+
+| 662 | Per-save shortage pressure preference changes only actual stamina/movement effects, original Standard exact | `src/survival-clock.js` | Native threshold parity/forecast/wounds/cold/guard/save; actual mobile preview and no free stamina | Original survival difficulty accessibility, 4.36 |

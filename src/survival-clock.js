@@ -58,12 +58,26 @@ function bloodHint(b=g.free){
  return n?'Bleeding · '+n+' untreated wound'+(n===1?'':'s')+' · Blood-loss strain '+loss+'%'+wrap:wrapped?'Temporarily controlled · Blood-loss strain '+loss+'%'+wrap:loss?'Blood-loss recovery · '+loss+'%':''
 }
 
-function needLimits(hunger=g.hunger,thirst=g.thirst,strain=g.free?.needStrain,blood=g.free?.bloodLoss,cold=g.free?.coldStrain){
+// A per-save opt-in preference changes shortage consequences only. The
+// original default is exact; injury, cold, hunger/ thirst rates, timing,
+ // resource quantities and action costs retain their original rules.
+function shortagePressureProfile(b=g?.free){
+ return isCountySandbox()&&['standard','harsh','accessible'].includes(b?.shortagePressure)?b.shortagePressure:'standard'
+}
+function shortagePressureAdjustment(q,profile){
+ if(profile!=='harsh'&&profile!=='accessible')return q
+ const harsh={70:[60,.88],45:[35,.74],83:[76,.93],58:[45,.81],36:[25,.68]}
+ const accessible={70:[82,.96],45:[60,.87],83:[90,.98],58:[70,.92],36:[50,.84]}
+ const values=(profile==='harsh'?harsh:accessible)[q.cap]
+ return values?{cap:values[0],pace:values[1],name:q.name}:q
+}
+function needLimits(hunger=g.hunger,thirst=g.thirst,strain=g.free?.needStrain,blood=g.free?.bloodLoss,cold=g.free?.coldStrain,pressure=shortagePressureProfile()){
  if(!g.free)return {cap:100,pace:1,name:''}
- const base=thirst>=95||hunger>=98?{cap:45,pace:.8,name:'Severely depleted'}:thirst>=85||hunger>=90?{cap:70,pace:.92,name:'Depleted'}:{cap:100,pace:1,name:''}
- if(!isCountySandbox())return base
+ const ordinaryBase=thirst>=95||hunger>=98?{cap:45,pace:.8,name:'Severely depleted'}:thirst>=85||hunger>=90?{cap:70,pace:.92,name:'Depleted'}:{cap:100,pace:1,name:''}
+ if(!isCountySandbox())return ordinaryBase
+ const base=shortagePressureAdjustment(ordinaryBase,pressure)
  const water=strainLevel(strain?.water),food=strainLevel(strain?.food),severity=Math.max(water,food)
- const persistent=severity>=80?{cap:36,pace:.76,name:'Severe shortage strain'}:severity>=50?{cap:58,pace:.86,name:water>=food?'Dehydration strain':'Hunger strain'}:severity>=20?{cap:83,pace:.96,name:'Recovering from shortage'}:{cap:100,pace:1,name:''}
+ const persistent=shortagePressureAdjustment(severity>=80?{cap:36,pace:.76,name:'Severe shortage strain'}:severity>=50?{cap:58,pace:.86,name:water>=food?'Dehydration strain':'Hunger strain'}:severity>=20?{cap:83,pace:.96,name:'Recovering from shortage'}:{cap:100,pace:1,name:''},pressure)
  const loss=strainLevel(blood),wound=loss>=75?{cap:40,pace:.78,name:'Severe blood-loss strain'}:loss>=45?{cap:64,pace:.9,name:'Blood-loss strain'}:loss>=20?{cap:86,pace:.96,name:'Blood-loss recovery'}:{cap:100,pace:1,name:''}
  const chill=strainLevel(cold),thermal=chill>=75?{cap:60,pace:.88,name:'Severe cold strain'}:chill>=45?{cap:78,pace:.94,name:'Cold strain'}:chill>=20?{cap:90,pace:.98,name:'Cold recovery'}:{cap:100,pace:1,name:''}
  const strongest=[base,persistent,wound,thermal].reduce((a,b)=>a.cap<=b.cap?a:b)
@@ -794,4 +808,23 @@ function recordResourceHistory(){
  const b=g.free,day=dayNumber(),last=resourceHistoryRows(b).filter(r=>r.day<day)
  const n=k=>Math.max(0,Number(b.store?.[k])||0)
  b.resourceHistory=[...last,{day,food:n('food'),water:n('water'),scrap:n('scrap')}].slice(-14)
+}
+
+function shortagePressureName(profile){return profile==='harsh'?'Harsh':profile==='accessible'?'Accessible':'Standard'}
+function shortagePressureMenu(){
+ if(!isCountySandbox())return settings()
+ const owner=g,b=g.free,current=shortagePressureProfile(b)
+ const safe=()=>g===owner&&g.free===b&&isCountySandbox()&&shelterQuiet()&&weatherSheltered()
+ const rows=[['Back to settings',settings]]
+ const descriptions={standard:'Original shortage stamina and movement effects.',harsh:'Stronger sustained shortage limits; no extra resource loss or injury damage.',accessible:'Less restrictive shortage effects; the actual hunger, thirst and survival economy are unchanged.'}
+ const cards=['standard','harsh','accessible'].map(key=>{
+  const q=needLimits(g.hunger,g.thirst,b.needStrain,b.bloodLoss,b.coldStrain,key),chosen=current===key
+  rows.push([shortagePressureName(key)+(chosen?' · Selected':''),!chosen&&safe()?()=>{
+   if(!safe()||shortagePressureProfile(b)!==current)return shortagePressureMenu()
+   if(key==='standard')delete b.shortagePressure;else b.shortagePressure=key
+   g.stam=Math.min(g.stam,needLimits().cap);save();shortagePressureMenu()
+  }:null])
+  return '<section class="field-report-card"><h3>'+shortagePressureName(key)+(chosen?' · Current':'')+'</h3><p class="field-report-hint">'+descriptions[key]+'</p><div class="field-report-grid two">'+fieldReportMetric('Current maximum',q.cap,'%')+fieldReportMetric('Current movement factor',Math.round(q.pace*100),'%')+'</div></section>'
+ }).join('')
+ show('settings',fieldReportHead('Blackwater County · Per-save survival','Shortage pressure','Original Standard remains default')+'<div class="field-report-body">'+cards+'<section class="field-report-card"><p class="field-report-hint">'+(safe()?'Choose only from this quiet covered place. A higher maximum does not refill stamina.':'Find a quiet covered place before changing pressure.')+' Hunger and thirst rates, wound/cold rules, inventory, action costs and time are unchanged. The estimate includes the actual current wound and cold limits.</p></section></div>',rows,'',fieldReportLayout)
 }

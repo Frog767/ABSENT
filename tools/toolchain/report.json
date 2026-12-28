@@ -1,68 +1,68 @@
 {
-  "canonicalBytes": 727095,
-  "emittedBytes": 673048,
+  "canonicalBytes": 727236,
+  "emittedBytes": 673189,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
   "identicalShaderTemplates": true,
   "actorBytes": 35699,
   "identicalActorDeclarations": true,
-  "survivalBytes": 59436,
+  "survivalBytes": 62455,
   "identicalSurvivalDeclarations": true,
   "survivalMappings": [
     {
       "name": "fieldSlice",
-      "line": 191,
+      "line": 205,
       "column": 0
     },
     {
       "name": "advanceField",
-      "line": 163,
+      "line": 177,
       "column": 0
     },
     {
       "name": "needLimits",
-      "line": 61,
+      "line": 74,
       "column": 0
     },
     {
       "name": "timePreview",
-      "line": 149,
+      "line": 163,
       "column": 0
     },
     {
       "name": "thermalAfter",
-      "line": 370,
+      "line": 384,
       "column": 0
     },
     {
       "name": "softGroundFooting",
-      "line": 308,
+      "line": 322,
       "column": 0
     },
     {
       "name": "morningRound",
-      "line": 724,
+      "line": 738,
       "column": 0
     },
     {
       "name": "tableForecast",
-      "line": 618,
+      "line": 632,
       "column": 0
     },
     {
       "name": "rainReserveQuote",
-      "line": 600,
+      "line": 614,
       "column": 0
     },
     {
       "name": "gardenOutlook",
-      "line": 506,
+      "line": 520,
       "column": 0
     },
     {
       "name": "countyWaterOutlook",
-      "line": 416,
+      "line": 430,
       "column": 0
     }
   ],

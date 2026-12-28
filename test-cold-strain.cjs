@@ -14,7 +14,7 @@ const test=String.raw`{
  advanceField(60,1,false,true);if(!close(b.coldStrain,47.2)||needLimits().cap!==78||g.stam>78)throw Error('Actual persistent cold strain or cap wrong')
  g.p=[-8,-8];advanceField(60);if(!close(b.coldStrain,35.2)||needLimits().cap!==90)throw Error('Sheltered cold recovery wrong')
  advanceField(60,1,false,false,1,2);if(!close(b.coldStrain,13.6)||needLimits().cap!==100)throw Error('Warm drying recovery wrong')
- save();menu();const e=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith('Continue sandbox'));actions[e[1]]()
+ save();menu();const e=[...ui.innerHTML.matchAll(/data-i="([0-9]+)"[^>]*>([^<]+)/g)].find(r=>r[2].startsWith('Continue sandbox'));actions[e[1]]()
  if(!close(g.free.coldStrain,13.6))throw Error('Saved exposure missing')
  create(true);start(true);g.free.coldStrain=100;if(needLimits().cap!==100)throw Error('Legacy cold penalty leaked')
  console.log('Cold Strain: fixed weather/actual clothing, exact partial-slot integration, quote/actual stamina, shelter and heated recovery, saved legacy isolation passed.')

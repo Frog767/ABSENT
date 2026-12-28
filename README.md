@@ -2235,3 +2235,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.35 · Pocket Provisions
 
 - The existing critical-needs HUD shortcut opens the compact field brief by default, retaining its original guarded provision actions and the full field plan switch. At a quiet local Red Pine diner, if a relevant need has no carried provision, the brief now names only current known shared stock, inspected pantry stock or its unsearched status, actual fresh shared items and actual ripe garden portions. Remote/unsafe/unopened stock and future rain or crops are not treated as available. No supply or time changes while reviewing.
+
+
+## 4.36 · Shortage Pressure
+
+- County saves can explicitly choose Standard (the exact original default), Harsh (stronger stamina and movement consequences during actual depletion/shortage strain), or Accessible (less restrictive shortage effects). The menu compares the actual current stamina maximum and movement factor, including existing wounds/cold. Changes require a quiet covered place, persist per save, reduce stamina only if needed and never refill it. Original need rates, health, resource economy, injury/cold behavior, action costs and legacy saves remain unchanged.

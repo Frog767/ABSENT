@@ -2137,3 +2137,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.35 Pocket Provisions
 - [x] Critical HUD opens compact plan and current known accessible local provisions; original full plan/action and no hidden supplies.
+
+
+### 4.36 Shortage Pressure
+- [x] Per-save optional Standard/Harsh/Accessible shortage consequences, exact original defaults and live preview.
