@@ -709,3 +709,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 481 | Actual garage shutter operation produces original metallic sound and a bounded wall-muffled threshold cue for real infected hearing, independent of audio mute and without a player-position reveal | `src/game-core.js`, `src/audio-runtime.js` | Native actual hearing and actual mobile shutter/audio | Original native implementation, 2.63 |
 
 | 482 | Actual fitted garage shutter remains operable at its real latch during nearby danger, preventing an unnecessary escape soft lock while retaining occupied threshold, combat action, construction, noise and time rules | `src/game-core.js` | Native pressure guards, actual mobile latch interaction | Original native correction, 2.64 |
+
+| 483 | Actual first-day field plan names current known local return destination, direct distance and optional explicit obstacle-aware walking guide, preferring a claimed town house over Diner, with no automatic movement or safety promise | `src/game-core.js`, `index.html` | Native guards and actual fresh physical short outing and return | Original native implementation, 2.65 |

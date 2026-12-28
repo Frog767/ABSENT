@@ -1494,3 +1494,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.64 Close Behind
 - [x] Actual fitted garage barrier usable during nearby danger, guarded against bodily obstruction and current combat actions; construction still safe.
+
+### 2.65 A Way Back
+- [x] Actual optional local return guide prefers current claimed home or Diner, explicit planning only with real distance and guarded destination.

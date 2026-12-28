@@ -1,4 +1,4 @@
-# ABSENT 2.64 · Close Behind
+# ABSENT 2.65 · A Way Back
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1402,3 +1402,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.64 · Close Behind
 
 - A fitted garage shutter can be operated from its real reachable latch while nearby infected threaten the area, rather than trapping a player behind a disabled menu. It still refuses an occupied closing threshold, interrupted combat action or distant operation. Installation requires a quiet site and all original costs; operation keeps its time, noise and physical consequences. Legacy behavior is unchanged.
+
+## 2.65 · A Way Back
+
+- The optional field plan now names the known local return destination, direct distance and whether a return walking guide is already marked. A deliberate Mark return walk action chooses the actually claimed town home or the Diner, resumes without movement and uses the existing obstacle-aware route. The destination is never represented as a safe guarantee, and nothing is changed merely by viewing the plan. Remote locations still use the ordinary county map.
