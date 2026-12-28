@@ -2093,3 +2093,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.24 Weathered Watch
 - [x] Native actual-condition reclaimed watch wood and hardware, existing physical footprint and reduced detail.
+
+
+### 4.25 Red Pine Module
+- [x] Exact declarative Red Pine subsystem extraction into existing shelter runtime, coherent offline build and test parity.

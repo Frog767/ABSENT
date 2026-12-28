@@ -1090,3 +1090,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 650 | Actual watch-condition visible reclaimed slats and worn supports, original footprint/condition and reduced cap | `src/game-core.js` | Native exact condition count, finite original footprint/no RNG; actual mobile WebGL and original repair | Original native grounded environment art, 4.24 |
+
+
+| 651 | Exact existing community/garden/diner declaration relocation to shelter runtime; proof of unchanged bytes and source maps | `src/game-core.js`, `src/shelter-runtime.js`, `tools/toolchain/` | Exact extraction SHA/old-source verification, native full/offline and actual mobile broad parity | Original native maintainability and core headroom, 4.25 |

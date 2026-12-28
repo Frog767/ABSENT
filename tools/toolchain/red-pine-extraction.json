@@ -1,0 +1,262 @@
+{
+  "baseline": "4.24",
+  "release": "4.25",
+  "moved": 50,
+  "coreBytesBefore": 798113,
+  "coreBytesAfter": 744997,
+  "shelterBytesBefore": 47009,
+  "shelterBytesAfter": 100321,
+  "declarations": [
+    {
+      "name": "gardenAccess",
+      "bytes": 105,
+      "sha256": "eed00f012bb41c9d26bf7fda1ea51a99d2b2e4394efbe2bcddc6eca724891c41"
+    },
+    {
+      "name": "gardenCan",
+      "bytes": 105,
+      "sha256": "1cb5e553da9ffbc24545ae923e129487cbc1df6323b9c29480e55c86fbbdd1ee"
+    },
+    {
+      "name": "gardenGloves",
+      "bytes": 113,
+      "sha256": "b632301dd3d659219e56575af87f6356ba86f0a54828d4e1eaee4d0adba36d9c"
+    },
+    {
+      "name": "gardenHoseQuote",
+      "bytes": 271,
+      "sha256": "413f356b09f8382fd5957e7757cccb5e0ca5e76fbdc85c29855c4402bc66761d"
+    },
+    {
+      "name": "gardenHoseUse",
+      "bytes": 1411,
+      "sha256": "252b8f24dd929edf37ef0ba99844f37136788e4b85c34f62f4a28a9b65d64efb"
+    },
+    {
+      "name": "gardenDirectCatchQuote",
+      "bytes": 374,
+      "sha256": "43a8ae146ca1c6c89dd33314baa29062e7c37d5120861a0c52c2f7929fbaa501"
+    },
+    {
+      "name": "gardenDirectCatch",
+      "bytes": 564,
+      "sha256": "cb24674b6ee7a66529be39928652a1cc083cd7215c92bcfeb8cf6ddd56439c97"
+    },
+    {
+      "name": "gardenWaterMenu",
+      "bytes": 3099,
+      "sha256": "baaa1a63f88807f1f091cb8ceadbfd632c3672098073abdbad044d4e8d9a3d3d"
+    },
+    {
+      "name": "harvestCarry",
+      "bytes": 707,
+      "sha256": "194edfc36fe13413841277d18ba33e56deb62cd4491dd7125812a0eb7334ecd5"
+    },
+    {
+      "name": "plantGardenCrop",
+      "bytes": 207,
+      "sha256": "3ffc13c2eb313c9d506f44cd64cca517ac6d7323e7e8d781c6619c7eac77d811"
+    },
+    {
+      "name": "kitchen",
+      "bytes": 3551,
+      "sha256": "201b57e75ddcb2c20e141363bb6b5ddd1170b46815e109864154f746519c8b1e"
+    },
+    {
+      "name": "dinerStatusHeadline",
+      "bytes": 964,
+      "sha256": "8ee2caa4474430ce64587b11f2e04e24f4f0f0d158d35df3292ad86d8dd60afc"
+    },
+    {
+      "name": "dinerRestReadout",
+      "bytes": 953,
+      "sha256": "539780bd329f05e4994fe267ac6f86a8f6aa61a67de83ef519724276126c7389"
+    },
+    {
+      "name": "diner",
+      "bytes": 4204,
+      "sha256": "7aecffc1649a2272ca6ea96e3d3d2b49625c2ccc8aef0a6eefec87e5c856d065"
+    },
+    {
+      "name": "canInviteLen",
+      "bytes": 83,
+      "sha256": "f7e7dadd6341ebdac51a235ab28ecb9bea5fbfdac7cc0c51d3ffcd5f04c1de0e"
+    },
+    {
+      "name": "inviteLen",
+      "bytes": 1388,
+      "sha256": "8ea0ef11dc87ec81c0450d93737d78227eb0394e7e814294e4719ffb91e6c9a7"
+    },
+    {
+      "name": "lenAtHome",
+      "bytes": 2344,
+      "sha256": "0db139c79c11e83e9774bba13d301bca04bb1aa9cb1d74250c37f8fb8bbc3506"
+    },
+    {
+      "name": "canInviteDee",
+      "bytes": 128,
+      "sha256": "f3bb10bafd46971546ac5677a2e9d65aceb02169673dc8163cd65257cad00c58"
+    },
+    {
+      "name": "inviteDee",
+      "bytes": 1279,
+      "sha256": "2016a2daffc723a57d7004971abe31d16af9a61ec60253ffc595c7266b1953c3"
+    },
+    {
+      "name": "deeAtHome",
+      "bytes": 1242,
+      "sha256": "f790202d48da7f79f3899e82355595149d9dc786e603c6580c6cb7f14feeeb71"
+    },
+    {
+      "name": "deeStatus",
+      "bytes": 801,
+      "sha256": "2a2c533dad25724b43f65ee25212cbed16add46e67f48abcde246006b4cf1a67"
+    },
+    {
+      "name": "deeDeparture",
+      "bytes": 272,
+      "sha256": "e572e95d89989127e97b07d85abf584a5b90c3223cc198b513ac0d902de4d7ce"
+    },
+    {
+      "name": "deeBreakfast",
+      "bytes": 677,
+      "sha256": "59f666d4dd5df264387e57b53dd788ddb855300ec246b4263bcbb250a165230b"
+    },
+    {
+      "name": "deeWork",
+      "bytes": 1456,
+      "sha256": "9c90ab13ed7585123a44acf991c8160c1e2d80f6eac96cea89e13baf92f1f13c"
+    },
+    {
+      "name": "deeMenu",
+      "bytes": 1786,
+      "sha256": "42f3e882800ca81bbfb1b141d47a73807e7d52ac8ece985a14fde168b6a52f2a"
+    },
+    {
+      "name": "residentStatus",
+      "bytes": 761,
+      "sha256": "fc8364408655e76feec528823a5621b49e7d47fca6472dbd4b5d93b2089cb92a"
+    },
+    {
+      "name": "optionalWorkReserve",
+      "bytes": 121,
+      "sha256": "61b578717063a80283bf3decdb05cf37e9922e868543fdf9dd74a7d73c7e04fd"
+    },
+    {
+      "name": "spareWorkStock",
+      "bytes": 85,
+      "sha256": "243377f0f1e369a40abc0caac372d6a4312b9281834ad05a64e6afcaeab18410"
+    },
+    {
+      "name": "irrigationAvailable",
+      "bytes": 87,
+      "sha256": "872a7018d73b2ff900c8d0ffc477da5b2fdc8fcc2379d878bf5fcd583b1dd328"
+    },
+    {
+      "name": "residentWaterAvailable",
+      "bytes": 92,
+      "sha256": "f4b244fcec59a0c99b95e3a393fc70574da1532ded5b836cb57be8f514ee73ac"
+    },
+    {
+      "name": "workReserveMenu",
+      "bytes": 1150,
+      "sha256": "1b0216c671f58ab2c8d1d086ba7ea8fad4780262cfd3fb845c0ed2d82d23fd54"
+    },
+    {
+      "name": "redPineDoorMaintenancePlan",
+      "bytes": 481,
+      "sha256": "a0642d22f0945b949f4ba6667454e6b0ac8748acfeae054005bf09277a390113"
+    },
+    {
+      "name": "repairResidentDoor",
+      "bytes": 265,
+      "sha256": "7ab566d23239c92cbad8f1f9886fa5c68aea926af3ccaf9767b5ad929b397524"
+    },
+    {
+      "name": "maintenancePlan",
+      "bytes": 1331,
+      "sha256": "14651874e7c306883cc55d26f505b17a35c012f4ef8ddf805e32a8a7bce38d2c"
+    },
+    {
+      "name": "shiftRows",
+      "bytes": 181,
+      "sha256": "4b683dcfaa77c10c96f0d519d29e6e2a235da4bcc71fc53e1283c489e5b8a5ad"
+    },
+    {
+      "name": "residentWorkStreak",
+      "bytes": 108,
+      "sha256": "d3a656db0118a5af429fb7a286568d56d58662f3de0ac420cd153416921a8b5a"
+    },
+    {
+      "name": "specialistRotaDue",
+      "bytes": 95,
+      "sha256": "5f81bc20c57fc554c25ba5487591fa011da5f3d6aeb50e0e07eaef67be0765c5"
+    },
+    {
+      "name": "specialistRotaFinish",
+      "bytes": 169,
+      "sha256": "610eb0e835c0dacf7abae56bcf93917d96b8cd3b56e63c1ec3defbd8216493d6"
+    },
+    {
+      "name": "residentRestPlanning",
+      "bytes": 1575,
+      "sha256": "6f0bf9548bd962e4e484006342dedcaf662b2a68ca9ef3cd94445fa86c99d935"
+    },
+    {
+      "name": "residentAssignment",
+      "bytes": 138,
+      "sha256": "2dbb0ee166a08687e9f8768287cf5b69b8ce69a200a518f415fef004858ff16c"
+    },
+    {
+      "name": "recordResidentShift",
+      "bytes": 753,
+      "sha256": "cef1e974acf7026646c2060f3d678e2fc2e7c8c67ff55aa719cfef102c721aa0"
+    },
+    {
+      "name": "shiftNotesMenu",
+      "bytes": 864,
+      "sha256": "4cbc4af72ca9fed7358172eff2f9077972a1fe253594c6384f089384569dc18a"
+    },
+    {
+      "name": "residentMorning",
+      "bytes": 4942,
+      "sha256": "63b8eb264b800244adab3727fc2a88c766ade299402cf3ec383d6b7b43437183"
+    },
+    {
+      "name": "communityDashFacts",
+      "bytes": 341,
+      "sha256": "06bc62cf470f4aa74c2e4304f3b1c3e9e9cae58858ddf41e3a523225f05d60a7"
+    },
+    {
+      "name": "residentCareBoardRows",
+      "bytes": 620,
+      "sha256": "a3947f8c05a55893c245fec086e9d158c3597d40709f5500e324d8ed6c77542f"
+    },
+    {
+      "name": "residentCarePriority",
+      "bytes": 108,
+      "sha256": "3191c06c9888aae04349a650b8c06987de0bb57137215411f6966278e6b66ea4"
+    },
+    {
+      "name": "residentCareBoard",
+      "bytes": 1494,
+      "sha256": "6a0f176aa08171d7051e2d285295c8b1e0580ea440d4fd66ff8f94eb1618a9a4"
+    },
+    {
+      "name": "specialistReadinessRows",
+      "bytes": 908,
+      "sha256": "a552c7a6fc9462371a0836547d36cce5c9516a9fe8d8a70369bca063e429e980"
+    },
+    {
+      "name": "specialistReadinessMenu",
+      "bytes": 1295,
+      "sha256": "c3465e852444c88f1ee11a10c3d168879cba4bb275b28897d5bab608b4ea812f"
+    },
+    {
+      "name": "communityMenu",
+      "bytes": 7068,
+      "sha256": "798e435e49e9f7bf03ab6290cc6ce849d052068cc667bf8b8e66adca9f5f153d"
+    }
+  ],
+  "notes": "Exact source declaration bytes relocated. Build-ID/menu changes intentionally excluded from the extraction measurement."
+}

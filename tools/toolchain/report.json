@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 798113,
-  "emittedBytes": 742071,
+  "canonicalBytes": 744997,
+  "emittedBytes": 690894,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
@@ -187,7 +187,7 @@
       "column": 0
     }
   ],
-  "shelterBytes": 47112,
+  "shelterBytes": 100424,
   "identicalShelterDeclarations": true,
   "shelterMappings": [
     {
@@ -223,6 +223,26 @@
     {
       "name": "groundDutyStep",
       "line": 297,
+      "column": 0
+    },
+    {
+      "name": "diner",
+      "line": 773,
+      "column": 0
+    },
+    {
+      "name": "gardenWaterMenu",
+      "line": 665,
+      "column": 0
+    },
+    {
+      "name": "residentMorning",
+      "line": 1028,
+      "column": 0
+    },
+    {
+      "name": "communityMenu",
+      "line": 1162,
       "column": 0
     }
   ],
@@ -266,7 +286,7 @@
     }
   ],
   "indexBytes": 64182,
-  "topLevelStatements": 1431,
+  "topLevelStatements": 1381,
   "verifiedMappings": [
     {
       "name": "start",

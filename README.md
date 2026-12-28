@@ -2180,3 +2180,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.24 · Weathered Watch
 
 - Red Pine's existing improvised watch now appears as reclaimed, clipped wood slats with worn metal supports, fasteners and shallow grain detail. Each actual remaining watch condition contributes precisely one intact slat; bare posts remain when the watch is exhausted. Reduced graphics keep the textured original silhouette without optional fine geometry. This does not change the collision, watch condition, protection, material cost or world random sequence.
+
+
+## 4.25 · Red Pine Module
+
+- Fifty existing diner, garden, resident community and morning-maintenance declarations moved byte-for-byte from the large native core into the already loaded shelter runtime. No gameplay, interaction, state, save format, asset or new runtime dependency changes. The build verifies exact declaration source, single ownership and source-map locations, with the extraction report and reproducible verifier in the existing toolchain. This gives the central core more headroom for future work.
