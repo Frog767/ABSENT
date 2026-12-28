@@ -1,4 +1,4 @@
-# ABSENT 3.40 · Search What Is Here
+# ABSENT 3.41 · Shelter Foundations
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1760,3 +1760,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.40 · Search What Is Here
 
 - The optional quiet County nearby-interaction menu also exposes the actual reachable local supply point, county fixture, house furniture or crate when another eligible overlapping action is the field default. Every search starts through the original physical search system with its actual costs, proximity, interruption and inventory rules. No search marker, remote loot or automatic collection is added.
+
+
+## 3.41 · Shelter Foundations
+
+- Isolate the existing rest, grounds duties, watch and entrance security into a version-checked shelter runtime. Exact original declaration and retained-core AST proof, no changes to quantities, time, collision, survival rules or existing saves. The offline installer and startup reject mismatched shelter versions rather than risk loading an inconsistent save.

@@ -20,3 +20,7 @@ Actor rendering declarations are authored in src/actor-render.js and emitted to 
 ### 3.06 field planning extraction
 
 `verify-field-planning-extraction.mjs <previous-3.05-game-core.js>` verifies the exact 27 moved declarations and retained core, with only the explicit version/title/new build guard changes. The generated field-planning bundle is declaration-only and versioned with the same offline install/startup guard.
+
+### 3.41 shelter runtime extraction
+
+`verify-shelter-extraction.mjs <previous-3.40-game-core.js>` verifies 38 exact original declarations (28,737 authored bytes), the retained core and only the explicit release identifier, menu title and new build guard. Source map and cached startup version checks cover the new declaration-only module.

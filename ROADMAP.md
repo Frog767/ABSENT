@@ -1757,3 +1757,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.40 Search What Is Here
 - [x] Actual nearby overlapping town/fixture/furniture/crate search alternatives using the original physical search workflow.
+
+
+### 3.41 Shelter Foundations
+- [x] Exact original shelter runtime extraction, independent source map and atomic offline/startup release guard.

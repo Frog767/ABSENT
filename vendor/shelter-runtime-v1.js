@@ -1,0 +1,431 @@
+'use strict'
+// Original shelter rest, Red Pine grounds, entrance and perimeter security declarations.
+function shelterQuiet(){
+ return !underPressure()&&!g.foes.some(f=>f.hp&&dist(f.p,g.p)<6)
+}
+
+function canAffordRest(delta){
+ return delta>=1&&delta<=480&&g.hunger+delta*hungerRate<=100&&g.thirst+delta*thirstRate<=100
+}
+
+function restPrepRows(valid,back,allowLocker=false){
+ if(!isCountySandbox())return []
+ const owner=g,b=g.free
+ const row=(key,need,label)=>[label+' · '+g[key]+' carried · '+Math.floor(g[need])+'% '+need,valid()&&g[key]>0&&g[need]>=1?()=>{
+  if(g!==owner||!isCountySandbox()||!valid()||g[key]<1||g[need]<1)return back()
+  g[key]--;trackIntake(key==='food'?'tin':'water');g[need]=Math.max(0,g[need]-65);save();back()
+ }:null]
+ const rows=[row('food','hunger','Eat before sleep'),row('water','thirst','Drink before sleep')]
+ // Only when the pack lacks the provision, at the actual safe Red Pine
+ // locker. Protect the same breakfast/work stock as planned restocking.
+ if(allowLocker&&restockAccess(b))for(const [key,need,label] of [['food','hunger','Eat spare locker meal'],['water','thirst','Drink spare locker water']]){
+  if(g[key]>0||g[need]<1||!(b.store[key]>0))continue
+  const reserve=restockReserves(b).reserves[key],spare=Math.max(0,b.store[key]-reserve)
+  rows.push([spare?label+' · '+spare+' spare':(key==='food'?'Locker meals':'Locker water')+' reserved · '+Math.min(b.store[key],reserve)+' protected',spare&&valid()?()=>{
+   if(g!==owner||g.free!==b||!valid()||!restockAccess(b)||g[key]>0||g[need]<1||b.store[key]<=restockReserves(b).reserves[key])return back()
+   b.store[key]--;trackIntake(key==='food'?'tin':'water');g[need]=Math.max(0,g[need]-65);fieldLog((key==='food'?'Ate one spare meal':'Drank one spare bottle')+' from the shared locker before resting.');save();back()
+  }:null])
+ }
+ return rows
+}
+
+function restPrepAllowed(reason){return !reason||reason==='Eat or drink first'}
+
+function homeRestKey(h){return h?'house-'+h.id:'diner'}
+
+function homeRestReason(h,delta){
+ // The county sleep screen must never allow remote or cellar rest.
+ if(isCountySandbox()&&(g.free.cellarSession||(h?firInside(g.p)!==h:nearby()!==0)))return 'Return to the sleeping shelter'
+ if(h&&(!claimed(h)||firRisk(h)))return 'Too dangerous to sleep'
+ if(!h&&!shelterQuiet())return 'Too dangerous to sleep'
+ return canAffordRest(delta)?'':'Eat or drink first'
+}
+
+function validHomeRestRecord(record){
+ return !!(record&&Number.isFinite(record.start)&&Number.isFinite(record.end)&&record.end>=record.start&&record.before&&record.after)
+}
+
+function homeRestSummary(h,record,backOverride=null){
+ const back=backOverride||(()=>alarm(h)),place=h?h.name:'Red Pine'
+ if(!validHomeRestRecord(record))return back()
+ const row=(key,label,suffix='%')=>'<div><small>'+label+'</small><strong>'+Math.round(Number(record.before[key])||0)+suffix+' → '+Math.round(Number(record.after[key])||0)+suffix+'</strong></div>'
+ show('alarm','<small>'+place+' · Last sleep</small><h2>How you woke</h2><p>Day '+(1+Math.floor(record.end/1440))+' · '+clockLabel(record.end%1440)+' · '+Math.round(record.end-record.start)+' min slept</p><div class="base-summary sleep-summary">'+row('fatigue','Fatigue')+row('stamina','Stamina','')+row('cold','Cold strain')+row('wet','Wetness')+row('hunger','Hunger')+row('thirst','Thirst')+(record.before.tension>0||record.after.tension>0?row('tension','Field tension'):'')+'</div><p>Actual outcomes at waking, not your current condition. The world clock and local patrols advanced.</p>',[[backOverride?'Back to diner':'Back to alarms',back],['Resume',play]])
+}
+
+function homeRestVitals(){return {...countySleepVitals(),stamina:g.stam}}
+
+function takeRest(delta,h){
+ const blocked=homeRestReason(h,delta)
+ if(blocked==='Return to the sleeping shelter')return play()
+ if(blocked)return h?houseMenu(h):diner()
+ resetMotion()
+ const rate=houseRestRate(h),b=g.free,record=isCountySandbox()?{start:b.minutes,before:homeRestVitals()}:null
+ advanceField(delta,1,true,false,rate)
+ g.stam=needLimits().cap;g.tired=0;g.grace=5
+ patrolRefresh()
+ if(record){record.end=b.minutes;record.after=homeRestVitals();(b.homeSleepLog??={})[homeRestKey(h)]=record}
+ fieldLog(h?'You woke at '+h.name+'.':'You woke to fresh tracks outside.')
+ save();if(h)houseMenu(h);else diner()
+}
+
+function alarm(h){
+ const back=h?()=>houseMenu(h):diner,backLabel=h?'Back to safehouse':'Back to diner',name=h?h.name:'Red Pine'
+ const b=g.free,now=b.minutes,r=b.bed,rate=houseRestRate(h)
+ const slots=[]
+ function add(title,at){
+  const delta=at-now
+  if(delta<1||delta>480)return
+  const old=slots.find(o=>Math.abs(o.delta-delta)<.00001)
+  if(old)old.title+=' / '+title
+  else slots.push({title,delta})
+ }
+ const next=t=>Math.floor((now-t)/1440+1)*1440+t
+ add('Daybreak',next(360))
+ add('Evening rain',b.nextRain)
+ if(b.roundsOn||b.rations?.enabled||b.len||b.dee||b.rhea||b.noel||b.inez)add('Morning check',next(480))
+ if(b.len?.arrives)add('Len arrives',b.len.arrives)
+ if(b.dee?.arrives)add('Dee arrives',b.dee.arrives)
+ if(b.rhea?.arrives)add('Rhea arrives',b.rhea.arrives)
+ if(b.noel?.arrives)add('Noel arrives',b.noel.arrives)
+ if(b.inez?.arrives)add('Inez arrives',b.inez.arrives)
+ if(b.security)add('Perimeter night check',next(1320))
+ if(b.trip)add('June home',b.trip.back)
+ if(r?.due&&!r.portions)add(r.stage+1===seeds[r.crop].stages?'Greens ready':'Check soil',r.due)
+ if(r?.portions)add('Before spoilage',r.due-30)
+ if(rate>1)add('Prepared-bed power nap',now+30)
+ add('Short nap',now+60);add('Four hours',now+240);add('Eight hours',now+480)
+ slots.sort((a,b)=>a.delta-b.delta)
+ show('alarm','<small>'+name+' · '+time()+'</small><h2>Set an alarm</h2><p>Rest up to eight hours. Patrols change while you sleep. Check the cost before you settle in.</p>'+(rate>1?'<p>Prepared bed · 30% faster fatigue recovery; food and water costs unchanged.</p>':''),[
+  [backLabel,back],...slots.map(({title,delta})=>[title+' · '+clockLabel(now+delta)+(isCountySandbox()?' · '+Math.ceil(delta)+' min'+(homeRestReason(h,delta)?' · '+homeRestReason(h,delta):'') : ''),()=>{
+   const reason=homeRestReason(h,delta),owner=g
+   show('alarm','<small>'+name+' · '+Math.ceil(delta)+' min</small><h2>'+title+'</h2><p>'+timePreview(delta,true,false,1,false,houseRestRate(h))+'</p>',[
+    ['Change time',()=>alarm(h)],[reason||'Sleep until '+clockLabel(now+delta),reason?null:()=>{
+     if(isCountySandbox()&&(g!==owner||g.free!==b||b.minutes!==now||houseRestRate(h)!==rate))return alarm(h)
+     takeRest(delta,h)
+    }],[backLabel,back],...restPrepRows(()=>g===owner&&g.free===b&&b.minutes===now&&restPrepAllowed(homeRestReason(h,delta)),()=>alarm(h),!h)])
+  }]),...(isCountySandbox()&&b.homeSleepLog?.[homeRestKey(h)]?[['Last sleep summary',()=>homeRestSummary(h,b.homeSleepLog[homeRestKey(h)])]]:[]),...restPrepRows(()=>g.free===b&&b.minutes===now&&restPrepAllowed(homeRestReason(h,1)),()=>alarm(h),!h)])
+}
+
+function redPinePatrolBodies(b=g?.free){
+ const key=patrolKey([-8,-8])
+ const list=b===g.free&&b.patrolKey===key&&Array.isArray(g.foes)&&!b.cellarSession?g.foes:b.patrols?.[key]?.foes
+ return Array.isArray(list)?list:[]
+}
+
+function redPineGroundBodies(b=g?.free){
+ if(!isCountySandbox()||!b)return []
+ const key=patrolKey([-8,-8])
+ // Use the actual active patrol only when it is the Red Pine sector.
+ // While away, the same physical body positions are in its saved ledger.
+ const list=redPinePatrolBodies(b)
+ return (Array.isArray(list)?list:[]).filter(f=>f&&!f.hp&&safeCorpseRecord(f.corpse)&&patrolPoint(f.p)&&dist(f.p,[-8,-8])<redPineGroundRadius).map(f=>({id:f.corpse.id,p:f.p.slice(),d:dist(f.p,[-8,-8])})).sort((a,c)=>a.d-c.d||a.id.localeCompare(c.id))
+}
+
+function groundDutySegment(a,z,b){
+ const n=Math.max(1,Math.ceil(dist(a,z)/.25)),foes=redPinePatrolBodies(b).filter(f=>f.hp>0&&patrolPoint(f.p))
+ for(let i=0;i<=n;i++){
+  const p=[a[0]+(z[0]-a[0])*i/n,a[1]+(z[1]-a[1])*i/n]
+  if(!clear(...p)||foes.some(f=>dist(f.p,p)<3.3))return false
+ }
+ return true
+}
+
+function groundDutyPath(a,z,b){
+ const nodes=[a,z,...groundsRouteNodes],cost=nodes.map(()=>Infinity),last=nodes.map(()=>-1),pending=new Set(nodes.map((_,i)=>i))
+ cost[0]=0
+ while(pending.size){
+  const i=[...pending].reduce((x,y)=>cost[x]<=cost[y]?x:y);pending.delete(i)
+  if(!Number.isFinite(cost[i]))break
+  if(i===1){const route=[];for(let j=i;j>=0;j=last[j])route.unshift(nodes[j].slice());return {route,length:cost[i]}}
+  for(const j of pending){const step=dist(nodes[i],nodes[j]);if(cost[i]+step<cost[j]&&groundDutySegment(nodes[i],nodes[j],b)){cost[j]=cost[i]+step;last[j]=i}}
+ }
+ return null
+}
+
+function groundDutyPlan(b=g?.free,worker='Len'){
+ if(!isCountySandbox()||!b?.security||b.groundsTask||b.cellarSession)return null
+ const home=worker==='Dee'?[-8.55,-8.2]:[-7.24,-8.2]
+ for(const body of redPineGroundBodies(b)){
+  if(bodyDrag?.c?.id===body.id||redPineDoorState(b)?.closed&&(Math.abs(body.p[0]+8)>2.4||Math.abs(body.p[1]+8)>3.1))continue
+  const approach=groundDutyPath(home,body.p,b);if(!approach)continue
+  const angle=Math.atan2(body.p[1]+8,body.p[0]+8)
+  const candidates=[0,1,-1,2,-2,3,-3,4,-4].map(i=>[-8+14.3*Math.cos(angle+i*Math.PI/8),-8+14.3*Math.sin(angle+i*Math.PI/8)])
+  for(const drop of candidates){
+   const haul=groundDutyPath(body.p,drop,b);if(!haul||haul.length>32)continue
+   return {kind:'grounds',label:'Clear one recorded body · '+(Math.ceil(approach.length)+2+Math.max(1,Math.ceil(haul.length*2)))+' min',bodyId:body.id,source:body.p.slice(),approach:approach.route,approachLength:approach.length,route:haul.route,haulLength:haul.length}
+  }
+ }
+ return null
+}
+
+function routeProgress(route,distance){
+ let remain=Math.max(0,distance)
+ for(let i=1;i<route.length;i++){
+  const a=route[i-1],z=route[i],length=dist(a,z)
+  if(remain<=length){const t=length?remain/length:1;return {p:[a[0]+(z[0]-a[0])*t,a[1]+(z[1]-a[1])*t],angle:Math.atan2(a[0]-z[0],a[1]-z[1]),segment:i}}
+  remain-=length
+ }
+ return {p:route.at(-1).slice(),angle:0,segment:route.length-1}
+}
+
+function beginGroundDuty(b,worker){
+ const plan=groundDutyPlan(b,worker);if(!plan)return false
+ const start=b.minutes,haulAt=start+Math.ceil(plan.approachLength)+2
+ b.groundsTask={...plan,worker,start,haulAt,finish:haulAt+Math.max(1,Math.ceil(plan.haulLength*2)),last:plan.source.slice(),progress:0,approachProgress:0}
+ b.groundsReport=worker+' started grounds duty.';fieldLog(b.groundsReport);return true
+}
+
+function endGroundDuty(b,ok,reason){
+ const task=b.groundsTask;if(!task)return
+ const worker=task.worker,resident=worker==='Dee'?b.dee:b.len
+ b.groundsReport=worker+(ok?' cleared one recorded body from the grounds.':' stopped grounds duty · '+reason+'.')
+ if(resident&&resident.day===dayNumber()){
+  resident.done=ok?'Cleared one body':'Grounds duty interrupted'
+  if(resident.rotaPendingDay===resident.day)specialistRotaFinish(resident,ok)
+ }
+ delete b.groundsTask;fieldLog(b.groundsReport)
+ if(b.patrolKey===patrolKey([-8,-8])&&!b.cellarSession)rememberPatrol()
+ save()
+}
+
+function groundDutyStep(b,end){
+ const t=b.groundsTask;if(!t||!isCountySandbox())return
+ const resident=t.worker==='Dee'?b.dee:b.len
+ if(!resident||resident.arrives||!resident.maintenance||resident.auto)return endGroundDuty(b,false,'worker unavailable')
+ const body=redPinePatrolBodies(b).find(f=>!f.hp&&f.corpse?.id===t.bodyId)
+ if(!body||!patrolPoint(body.p)||!patrolPoint(t.last)||dist(body.p,t.last)>.15||bodyDrag?.c?.id===t.bodyId)return endGroundDuty(b,false,'body no longer available')
+ if(!Array.isArray(t.route)||!Array.isArray(t.approach)||t.route.length<2||t.approach.length<2||t.route.length>16||t.approach.length>16||!t.route.every(patrolPoint)||!t.approach.every(patrolPoint)||![t.start,t.haulAt,t.finish,t.haulLength,t.approachLength,t.progress,t.approachProgress].every(Number.isFinite)||t.finish<=t.haulAt)return endGroundDuty(b,false,'invalid route')
+ const approachDistance=Math.max(t.approachProgress,Math.min(t.approachLength,(end-t.start)*t.approachLength/Math.max(1,t.haulAt-t.start)))
+ for(let d=t.approachProgress;d<approachDistance-1e-7;){
+  const nd=Math.min(approachDistance,d+.2),a=routeProgress(t.approach,d).p,z=routeProgress(t.approach,nd).p
+  if(!groundDutySegment(a,z,b))return endGroundDuty(b,false,'route to body obstructed')
+  t.approachProgress=nd;d=nd
+ }
+ if(end<=t.haulAt)return
+ const nextDistance=Math.max(t.progress,Math.min(t.haulLength,(end-t.haulAt)*t.haulLength/(t.finish-t.haulAt)))
+ // Advance every traversed short interval, so a large sleep/time skip
+ // follows precisely the same checked polyline as live play.
+ for(let d=t.progress;d<nextDistance-1e-7;){
+  const nd=Math.min(nextDistance,d+.2),next=routeProgress(t.route,nd)
+  if(!groundDutySegment(body.p,next.p,b))return endGroundDuty(b,false,'route obstructed')
+  body.p=next.p;body.angle=next.angle;body.bodyAngle=next.angle;t.last=next.p.slice();t.progress=nd;d=nd
+ }
+ // During travel advanceField may run before the new district spawns.
+ // Mirror only this exact body position into the current patrol record so
+ // an in-progress grounds job remains coherent when crossing districts.
+ if(b.patrolKey===patrolKey([-8,-8])&&!b.cellarSession&&g.foes?.includes(body)){
+  const stored=b.patrols?.[b.patrolKey]?.foes?.find(f=>!f.hp&&f.corpse?.id===t.bodyId)
+  if(stored){stored.p=body.p.slice();stored.angle=body.angle}else rememberPatrol()
+ }
+ if(end>=t.finish-1e-7)endGroundDuty(b,dist(body.p,[-8,-8])>=redPineGroundRadius,'route incomplete')
+}
+
+function groundDutyActor(b,name){
+ const t=b.groundsTask
+ if(!t||t.worker!==name||!Array.isArray(t.route)||!Array.isArray(t.approach)||t.route.length<2||t.approach.length<2||!t.route.every(patrolPoint)||!t.approach.every(patrolPoint)||![t.progress,t.approachProgress,t.haulAt,t.start].every(Number.isFinite))return null
+ const p=b.minutes<t.haulAt?routeProgress(t.approach,t.approachProgress):routeProgress(t.route,t.progress)
+ if(!clear(...p.p))return null
+ return {p:p.p,angle:p.angle,walk:.65,stride:(b.minutes-t.start)*.6,animation:b.minutes>=t.haulAt?'maintenance':null,onDuty:true}
+}
+
+function redPineGrounds(){
+ if(!isCountySandbox())return securityMenu()
+ const bodies=redPineGroundBodies(),direction=p=>{
+  const a=p[0]+8,z=p[1]+8
+  if(Math.hypot(a,z)<1)return 'Beside the diner'
+  if(Math.abs(a)>Math.abs(z)*1.6)return a>0?'East':'West'
+  if(Math.abs(z)>Math.abs(a)*1.6)return z>0?'South':'North'
+  return (z>0?'South':'North')+'-'+(a>0?'east':'west')
+ }
+ const lines=bodies.map(f=>'<p>'+direction(f.p)+' · '+Math.round(f.d)+' m from diner</p>').join('')
+ const task=g.free.groundsTask,report=task?task.worker+' clearing one body · '+Math.max(0,Math.ceil(task.finish-g.free.minutes))+' min remaining':g.free.groundsReport||'No grounds duty recorded.'
+ show('rounds','<small>Red Pine · Grounds</small><h2>Clear the grounds</h2><div class="resource-stack"><strong>'+bodies.length+'</strong><span>Recorded fallen infected within '+redPineGroundRadius+' m</span></div><p>'+(bodies.length?'The recorded bodies add one point of simulated night pressure until moved beyond the grounds.':'No recorded bodies are within the grounds; no extra pressure from them.')+'</p><p>'+safe(report)+'</p>'+(lines||'')+'<p>Approach a body and use its context action to drag it clear. This list is only from the active or saved patrol, not a live map of threats.</p>',[['Back to perimeter',securityMenu],['Resume',play]])
+}
+
+function securityStatus(b){return b.security?'Condition '+b.security.condition+'/3':'Unbuilt'}
+
+function guardReady(b){return !!((b.len?.guard||b.len?.auto)&&!b.len.arrives&&b.security?.guardDay===Math.floor(b.minutes/1440)+1)}
+
+function securityNightProjection(b,at=b.minutes){
+ const sec=b.security,day=Math.floor(at/1440)+1
+ if(!sec)return null
+ const rain=rainfall(at)>.70?1:0,guard=(b.len?.guard||b.len?.auto)&&!b.len?.arrives&&sec.guardDay===day?1:0,tidy=tidyBonus(b,day)
+ const bodyCount=redPineGroundBodies(b).length,bodyPressure=bodyCount>0?1:0
+ const pressure=Math.max(0,1+rain+bodyPressure-guard-tidy),absorbed=pressure>0&&sec.fence?.condition>0?1:0,loss=pressure-absorbed
+ const condition=Math.max(0,sec.condition-loss),plan={day,at,rain,guard,tidy,pressure,absorbed,loss,condition,fence:sec.fence?Math.max(0,sec.fence.condition-absorbed):null}
+ // Abstract offscreen pressure can reach an existing shut entrance only
+ // after the outer watch condition is exhausted. Physical active attacks
+ // remain the sole source of impacts while the player is at Red Pine.
+ if(isCountySandbox()){plan.bodyCount=bodyCount;plan.bodyPressure=bodyPressure}
+ const door=redPineDoorState(b)
+ if(door){plan.doorWear=door.wear;plan.doorExposed=!!door.closed&&loss>0&&condition===0;plan.doorAwayWear=Math.min(redPineDoorMax,door.wear+Number(plan.doorExposed))}
+ return plan
+}
+
+function securityNight(away=dist(g.p,[-8,-8])>38){
+ const b=g.free,sec=b.security,day=dayNumber()
+ if(!sec||sec.lastNight===day)return
+ const plan=securityNightProjection(b);sec.lastNight=day
+ if(plan.absorbed){sec.fence.condition=plan.fence;fieldLog('The reinforced fence absorbed one level of night pressure.')}
+ sec.condition=plan.condition
+ sec.report=plan.loss?'Night pressure wore the perimeter down to '+sec.condition+'/3.':'The watch held. No perimeter wear tonight.'
+ if(plan.bodyPressure)sec.report+=' Recorded bodies near the diner added one level of pressure.'
+ if(away&&plan.doorExposed){
+  redPineDoorWrite(plan.doorAwayWear<redPineDoorMax,plan.doorAwayWear)
+  const doorReport=plan.doorAwayWear>=redPineDoorMax?'Away check · The diner entrance failed after the outer perimeter gave way.':'Away check · The exposed diner door lost one impact of condition.'
+  sec.report+=' '+doorReport;fieldLog(doorReport)
+ }
+ fieldLog(sec.report)
+}
+
+function securityForecast(){
+ const b=g.free;if(!b.security)return securityMenu()
+ const next=(Math.floor((b.minutes-1320)/1440)+1)*1440+1320,p=securityNightProjection(b,next),sec=b.security
+ show('rounds','<small>Red Pine · Planning</small><h2>Next perimeter check</h2><p>Day '+p.day+' · '+clockLabel(next)+' · '+Math.ceil(next-b.minutes)+' min away</p><p>Base pressure · 1<br>Heavy rain · +'+p.rain+'<br>Completed watch · −'+p.guard+'<br>Cleared refuse · −'+p.tidy+(p.bodyCount==null?'':'<br>Grounds · '+p.bodyCount+' recorded bodies · +'+p.bodyPressure)+'</p><p>Projected pressure · '+p.pressure+'<br>Fence absorbs · '+p.absorbed+'<br>Perimeter wear · '+p.loss+'<br>Perimeter condition · '+sec.condition+'/3 → '+p.condition+'/3'+(p.fence==null?'':'<br>Fence condition · '+sec.fence.condition+'/2 → '+p.fence+'/2')+(p.doorWear==null?'':'<br>Diner door · '+(redPineDoorMax-p.doorWear)+'/4 → '+(redPineDoorMax-p.doorAwayWear)+'/4 if away at check'+(p.doorExposed?' · Outer perimeter exhausted':' · No extra away damage'))+'</p><p>Conditional on current installed projects and completed tasks. Tomorrow’s breakfast, assignments and maintenance are not assumed complete. The forecast spends nothing and does not advance the clock.</p>',[['Back',securityMenu]])
+}
+
+function redPineDoorState(b=g?.free){
+ const d=b?.security?.door;if(!d||!isCountySandbox())return null
+ const wear=Math.max(0,Math.min(redPineDoorMax,Math.floor(Number(d.wear)||0)))
+ return {wear,closed:!!d.closed&&wear<redPineDoorMax,broken:wear>=redPineDoorMax}
+}
+
+function redPineDoorNear(p=g?.p){
+ if(!p||!redPineDoorState()||g.free.cellarSession)return false
+ return Math.abs(p[0]+8)<1.45&&Math.abs(p[1]+5.07)<1.58
+}
+
+function redPineDoorOccupied(close=true){
+ const [x,z]=redPineDoorPoint
+ // Check the entire threshold as well as the inward swing arc before
+ // moving the door. Living bodies cannot be enclosed in the jamb.
+ return [g,...(g.foes||[])].some(o=>o?.hp&&(Math.abs(o.p[0]-x)<1.14&&Math.abs(o.p[1]-z)<.54||!close&&Math.abs(o.p[0]-(x-.75))<.50&&Math.abs(o.p[1]-(z-.73))<1.0))
+}
+
+function redPineDoorNoise(radius){
+ fx('rustle')
+ const p=redPineDoorPoint
+ for(const f of g.foes||[])if(f.hp&&dist(f.p,p)<radius){
+  f.sound=[p[0],p[1]+Math.sign(f.p[1]-p[1])*.62];f.way=null
+ }
+}
+
+function redPineDoorWrite(closed,wear){
+ const d=g.free.security.door
+ d.wear=Math.max(0,Math.min(redPineDoorMax,wear));d.closed=!!closed&&d.wear<redPineDoorMax
+}
+
+function redPineDoorMenu(){
+ if(!redPineDoorNear())return play()
+ const owner=g,d=g.free.security.door,state=redPineDoorState(),inside=g.p[1]<redPineDoorPoint[1]-.52
+ const current=()=>g===owner&&g.free.security?.door===d&&redPineDoorNear()
+ const workSafe=()=>current()&&g.p[1]<redPineDoorPoint[1]-.52&&shelterQuiet()&&!redPineDoorOccupied()&&!redPineDoorOccupied(false)
+ const rows=[['Step away',play]]
+ if(!state.broken){
+  const close=!state.closed,occupied=redPineDoorOccupied(close)
+  rows.push([occupied?(close?'Step clear to close':'Step clear to open'):close?'Close diner door':'Open diner door',!occupied?()=>{
+   const next=redPineDoorState()
+   if(!current()||next.broken||next.closed===close||redPineDoorOccupied(close))return redPineDoorMenu()
+   redPineDoorWrite(close,next.wear);uiClip('door-creak','mp3');redPineDoorNoise(close?4:3);fieldLog('Red Pine · '+(close?'Closed':'Opened')+' the diner door.');save();play()
+  }:null])
+ }
+ if(inside&&state.wear>0){
+  const cost=state.broken?2:1,mins=state.broken?30:15,restore=state.broken
+  rows.push([(restore?'Restore diner door':'Repair diner door')+' · '+cost+' scrap · '+mins+' min',workSafe()&&g.scrap>=cost?()=>{
+   const next=redPineDoorState()
+   if(!workSafe()||!next.wear||next.broken!==restore||g.scrap<cost)return redPineDoorMenu()
+   g.scrap-=cost;advanceField(mins);redPineDoorWrite(restore?false:next.closed,0);redPineDoorNoise(12);fieldLog('Red Pine · '+(restore?'Restored':'Repaired')+' the diner door.');save();play()
+  }:null])
+ }
+ if(inside&&nearby()===0)rows.push(['Diner',diner])
+ const status=state.broken?'Broken · entrance open':(state.closed?'Shut':'Open')+' · '+(redPineDoorMax-state.wear)+'/'+redPineDoorMax+' impacts remaining'
+ show('house','<small>Red Pine · Entrance</small><h2>Diner door</h2><p>'+status+'</p><p>Opening or closing makes a little noise. A closed door breaks line of sight and blocks bodies, but infected who observed a survivor can damage it. Work from inside when the threshold is clear and the area quiet.</p>',rows)
+}
+
+function redPineDoorBreach(f,dt){
+ const d=redPineDoorState(),[x,z]=redPineDoorPoint
+ if(!d?.closed||g.free.cellarSession||!f.hp||!f.alert||!f.seen||Math.abs(f.p[0]-x)>1.04||Math.abs(f.p[1]-z)>1.33||((f.seen[1]-z)*(f.p[1]-z)>0&&dist(f.seen,[x,z])>1.1)){
+  delete f.dinerPound;return false
+ }
+ f.angle=Math.atan2(f.p[0]-x,f.p[1]-z);f.dinerPound=(f.dinerPound||0)+dt;f.uncoil=Math.max(0,1-Math.abs(.7-f.dinerPound)*4)
+ if(f.dinerPound>=.85){
+  f.dinerPound=0;fx('impact',f);const wear=d.wear+1;redPineDoorWrite(wear<redPineDoorMax,wear)
+  if(wear>=redPineDoorMax){f.way=null;f.seen=[x,z+Math.sign(z-f.p[1])*1.1];f.checking=false;fieldLog('Red Pine · The diner door gave way.')}
+  save()
+ }
+ return true
+}
+
+function securityAccess(){return nearby()===0&&shelterQuiet()}
+
+function securityMenu(){
+ const b=g.free,sec=b.security,rows=[['Back to diner',diner]]
+ const access=securityAccess()
+ if(!sec)rows.push(['Build watch post · 2 scrap · 30 min',access&&g.scrap>=2?()=>{
+  if(!securityAccess()||g.scrap<2||b.security)return securityMenu()
+  g.scrap-=2;advanceField(30);b.security={condition:3};fieldLog('You established a watch post at Red Pine.');save();if(isCountySandbox())panelTabs['security-shell']=1;securityMenu()
+ }:null])
+ else{
+  rows.push(['Repair perimeter · 1 scrap · 15 min',access&&sec.condition<3&&g.scrap?()=>{
+   if(!securityAccess()||sec.condition>=3||!g.scrap)return securityMenu()
+   g.scrap--;advanceField(15);sec.condition=Math.min(3,sec.condition+1);fieldLog('You repaired one level of perimeter condition.');save();securityMenu()
+  }:null],['Inspect perimeter',access?securityInspect:null],['Next perimeter check',securityForecast])
+  if(b.len&&!b.len.arrives)rows.push(['Discuss watch duty',access?dutyConversation:null])
+  if(!sec.fence)rows.push(['Fit reinforced fence panel · 2 scrap · 30 min',access&&g.scrap>=2?()=>{
+   if(!securityAccess()||sec.fence||g.scrap<2)return securityMenu()
+   g.scrap-=2;advanceField(30);sec.fence={condition:2};save();securityMenu()
+  }:null])
+  else rows.push(['Repair fence · 1 scrap · 15 min · '+sec.fence.condition+'/2',access&&g.scrap&&sec.fence.condition<2?()=>{
+   if(!securityAccess()||g.scrap<1||sec.fence.condition>=2)return securityMenu()
+   g.scrap--;advanceField(15);sec.fence.condition=Math.min(2,sec.fence.condition+1);save();securityMenu()
+  }:null])
+  if(isCountySandbox()&&!sec.door)rows.push(['Fit diner door · 2 scrap + 1 fuse · 35 min',access&&g.scrap>=2&&g.parts>0?()=>{
+   if(!securityAccess()||sec.door||g.scrap<2||g.parts<1)return securityMenu()
+   g.scrap-=2;g.parts--;advanceField(35);sec.door={closed:false,wear:0};fieldLog('Fitted the diner entrance door. It is open.');save();securityMenu()
+  }:null])
+  else if(isCountySandbox()&&sec.door){const door=redPineDoorState();rows.push(['Diner door · '+(door.broken?'broken':door.closed?'shut':'open')+' · '+(redPineDoorMax-door.wear)+'/'+redPineDoorMax,redPineDoorNear()?redPineDoorMenu:null])}
+  if(toolInPack('workHammer'))rows.push(['Work hammer perimeter repair · 1 scrap · 5 min',access&&sec.condition<3&&g.scrap?()=>{
+   const tool=toolInPack('workHammer');if(!securityAccess()||!tool||g.scrap<1||sec.condition>=3)return securityMenu()
+   g.scrap--;tool.left--;advanceField(5);sec.condition=Math.min(3,sec.condition+1);save();securityMenu()
+  }:null])
+ }
+ const guide='A maintained watch post keeps newly arriving patrols farther from the diner. The post itself does not block entry; a fitted door does. At 22:00 weather and pressure wear it down; a fed resident assigned to the watch counters one level of wear and repairs with spare shared scrap at breakfast.'
+ if(isCountySandbox()){
+  const bodies=redPineGroundBodies(),door=redPineDoorState(b)
+  rows.push(['Grounds · '+bodies.length+' recorded '+(bodies.length===1?'body':'bodies'),redPineGrounds])
+  const cards='<div class="base-summary"><div><small>Watch</small><strong>'+(sec?sec.condition+'/3':'—')+'</strong></div><div><small>Fence</small><strong>'+(sec?.fence?sec.fence.condition+'/2':'—')+'</strong></div><div><small>Door</small><strong>'+(door?(redPineDoorMax-door.wear)+'/4':'—')+'</strong></div><div><small>Grounds</small><strong>'+bodies.length+'</strong></div></div>'
+  show('rounds','<small>Red Pine · Safety</small><h2>Perimeter watch</h2>'+cards+'<details class="base-context"><summary>Safety status · '+(sec?'Watch established':'Unbuilt')+'</summary><p>'+(sec?.report?sec.report+'<br>':'')+guide+' Recorded fallen infected within '+redPineGroundRadius+' m add one point of night pressure until moved away.</p><p>Pack '+g.scrap+' scrap · Locker '+b.store.scrap+' scrap</p></details>',rows,'',defenseLayout)
+ }else show('rounds','<small>Red Pine · Safety</small><h2>Perimeter watch</h2><p>'+securityStatus(b)+(sec?.report?'<br>'+sec.report:'')+'</p><p>'+guide+'</p><p>Pack '+g.scrap+' scrap · Locker '+b.store.scrap+' scrap</p>',rows)
+}
+
+function securityInspect(){
+ if(!securityAccess()||!g.free.security)return securityMenu()
+ const owner=g,sec=g.free.security,token=()=>securityMenu()
+ const facts={condition:sec.condition,nearThreat:g.foes.some(f=>f.hp&&dist(f.p,[-8,-8])<14),guardReady:guardReady(g.free),spareScrap:g.free.store.scrap||0}
+ show('rounds','<small>Red Pine</small><h2>Checking perimeter</h2><p>Looking for damage, supplies and a resident on duty.</p>',[['Back',token]])
+ ABSENTLib.inspectPerimeter(facts).then(lines=>{
+  if(g!==owner||g.free.security!==sec||mode!=='rounds'||actions[0]!==token)return
+  const report=lines.length?lines:['Perimeter in working order; keep checking for threats.']
+  sec.inspected=dayNumber()
+  // Report records observations, not invented attacks or new loot.
+  fieldLog('Watch inspection · '+report.join(' '));save()
+  show('rounds','<small>Red Pine · Inspection</small><h2>Watch report</h2><p>'+report.join('<br>')+'</p>',[['Back',securityMenu]])
+ }).catch(()=>{if(g===owner&&mode==='rounds'&&actions[0]===token)show('rounds','<h2>Inspection unavailable</h2><p>Perimeter condition remains unchanged.</p>',[['Back',securityMenu]])})
+}
+
+function dutyConversation(){
+ const b=g.free,l=b.len
+ if(!l||l.arrives||!securityAccess())return communityMenu()
+ const script=ABSENTLib.dutyStory(ABSENTDuty),line=script.ContinueMaximally()
+ show('rounds','<small>Red Pine · Len</small><h2>Share the work</h2><p>'+escapedLine(line)+'</p>',[
+ ...script.currentChoices.map((c,i)=>[c.text,(i!==1||b.security)?()=>{
+  if(g.free!==b||b.len!==l||l.arrives||!securityAccess()||(i===1&&!b.security))return communityMenu()
+  script.ChooseChoiceIndex(i)
+  l.work=i===0;l.guard=i===1;delete l.maintenance;delete l.auto
+  fieldLog('Len assignment · '+(l.guard?'Perimeter watch':l.work?'Garden':'Rest')+'.');save()
+  show('rounds','<small>Red Pine · Len</small><h2>Assignment agreed</h2><p>'+escapedLine(script.ContinueMaximally())+'</p>',[['Back to community',communityMenu]])
+ }:null]),['Back',communityMenu]])
+}
+
+const ABSENT_SHELTER_BUILD="3410-1"
+//# sourceMappingURL=../tools/toolchain/shelter-runtime-v1.js.map

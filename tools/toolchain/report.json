@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 792268,
-  "emittedBytes": 741319,
+  "canonicalBytes": 763520,
+  "emittedBytes": 714117,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
@@ -187,8 +187,47 @@
       "column": 0
     }
   ],
-  "indexBytes": 60382,
-  "topLevelStatements": 1450,
+  "shelterBytes": 29109,
+  "identicalShelterDeclarations": true,
+  "shelterMappings": [
+    {
+      "name": "homeRestReason",
+      "line": 36,
+      "column": 0
+    },
+    {
+      "name": "takeRest",
+      "line": 57,
+      "column": 0
+    },
+    {
+      "name": "alarm",
+      "line": 71,
+      "column": 0
+    },
+    {
+      "name": "securityNightProjection",
+      "line": 249,
+      "column": 0
+    },
+    {
+      "name": "redPineDoorMenu",
+      "line": 318,
+      "column": 0
+    },
+    {
+      "name": "securityMenu",
+      "line": 361,
+      "column": 0
+    },
+    {
+      "name": "groundDutyStep",
+      "line": 191,
+      "column": 0
+    }
+  ],
+  "indexBytes": 60441,
+  "topLevelStatements": 1412,
   "verifiedMappings": [
     {
       "name": "start",
@@ -221,6 +260,6 @@
       "column": 0
     }
   ],
-  "offlineChunks": 76,
+  "offlineChunks": 77,
   "externalImports": []
 }

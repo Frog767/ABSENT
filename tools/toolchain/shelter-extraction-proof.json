@@ -1,0 +1,204 @@
+{
+  "previousCommit": "bf31a224efeaf5c0742cfa624aba7dedbecee06d",
+  "previousCoreSha256": "f1adbd8f679b60c7cd60d513bf05f2e88d647173dc0ade75dfefc757857d1dfa",
+  "retainedOriginalCoreAst": true,
+  "extractedExactAst": true,
+  "explicitChanges": [
+    "release build identifier",
+    "menu release title",
+    "shelter build guard"
+  ],
+  "moved": [
+    {
+      "name": "shelterQuiet",
+      "bytes": 91,
+      "sha256": "98fbc00d9cc08e7bee04865f2379af8ae967ce18a867aa3a3cac57a57f096b31"
+    },
+    {
+      "name": "canAffordRest",
+      "bytes": 125,
+      "sha256": "befb8c304ea8bec1b57a2a4bb9fcea6a28a73759a5b429654b61cf3842fa79cc"
+    },
+    {
+      "name": "restPrepRows",
+      "bytes": 1518,
+      "sha256": "6bddc5cf37633874194761430c1a8640f8aabd9a6d18aa7543a34d1cbd149d31"
+    },
+    {
+      "name": "restPrepAllowed",
+      "bytes": 79,
+      "sha256": "6ff0eb8c27518f1363a1eb809462b4cc7e15ab582b45fe2b0a712f2158496d8f"
+    },
+    {
+      "name": "homeRestKey",
+      "bytes": 55,
+      "sha256": "b0e9f14d89a01b5d2a6026e1a4459b0f749e054e454fcd26da6afd128d7a2f05"
+    },
+    {
+      "name": "homeRestReason",
+      "bytes": 400,
+      "sha256": "41d4dcab51e891591c95a8df34aee78d57f615a182fc68a5f9613b59737efe58"
+    },
+    {
+      "name": "validHomeRestRecord",
+      "bytes": 173,
+      "sha256": "70748c65d53cd393d8253860836ea3001a22a7bb29321a79ca33a3ba73442fab"
+    },
+    {
+      "name": "homeRestSummary",
+      "bytes": 1028,
+      "sha256": "3fd4abb3952d587694d2edaf8dd8ec878a5f26ce432da8f45f66a3a1c357dfef"
+    },
+    {
+      "name": "homeRestVitals",
+      "bytes": 73,
+      "sha256": "aba4ebc53af249820ac0a9990325fb8b868dafb9db49a166d2b952891a122b87"
+    },
+    {
+      "name": "takeRest",
+      "bytes": 620,
+      "sha256": "967ddab51b258c133f97a7ac807704426f363a550be527a995e47c6e7fe5dbc2"
+    },
+    {
+      "name": "alarm",
+      "bytes": 2592,
+      "sha256": "0c85af6ab77538c9430c83b2f1112892dff276f6d979fbbe970ccba1067628d6"
+    },
+    {
+      "name": "redPinePatrolBodies",
+      "bytes": 221,
+      "sha256": "4dffa4052a58c56e660af246f4ee2ef945114d09cf2fba8cbbb5683e85c80441"
+    },
+    {
+      "name": "redPineGroundBodies",
+      "bytes": 539,
+      "sha256": "f971443372ad9bcd47abf4599246c23fa865c717ce0ecf62f63a87bbb625c9be"
+    },
+    {
+      "name": "groundDutySegment",
+      "bytes": 302,
+      "sha256": "df53ccc9dbac8da038390c01aaa272f90289aa38b76de042299b71452c168adb"
+    },
+    {
+      "name": "groundDutyPath",
+      "bytes": 601,
+      "sha256": "bf6c2283311328c4fc01295fac74c379674c3c0e81da2dddcb2b6604ba47f581"
+    },
+    {
+      "name": "groundDutyPlan",
+      "bytes": 997,
+      "sha256": "00c1a5c1c2a1375189bd56c02a2b63cd74c67656c1d7be33b884be004d92a09b"
+    },
+    {
+      "name": "routeProgress",
+      "bytes": 393,
+      "sha256": "8a99178a211fcf9da59f4fef96cd63e37dde0004817340f82bcf824ce3c8cee6"
+    },
+    {
+      "name": "beginGroundDuty",
+      "bytes": 407,
+      "sha256": "b86932047bbeed7ae682d2c34937c1b8f403362b9b262b94ea9804799efc324c"
+    },
+    {
+      "name": "endGroundDuty",
+      "bytes": 573,
+      "sha256": "5d1b41794ba5d895cf86b32b3f152fdf5205f76d6eb211ed43f16008a5e0ba66"
+    },
+    {
+      "name": "groundDutyStep",
+      "bytes": 2452,
+      "sha256": "00047a14cc74d7bf49c33a2099d44ef8825359be264cac8373c2c03661019794"
+    },
+    {
+      "name": "groundDutyActor",
+      "bytes": 589,
+      "sha256": "2b26253d80f7f19c042917e5b0ab1213d9c92d3f3c7c16ba9c11765838020e7e"
+    },
+    {
+      "name": "redPineGrounds",
+      "bytes": 1319,
+      "sha256": "b0eb412eb68ef97f296011b09ce28402c44ed00fdbb7e0cece0cd07893e621e8"
+    },
+    {
+      "name": "securityStatus",
+      "bytes": 94,
+      "sha256": "2ef6601a14dc93a7db8f49296cc6d972ccf6a093e9961443c1cf99aec133862d"
+    },
+    {
+      "name": "guardReady",
+      "bytes": 131,
+      "sha256": "e8c9affc72ff84d902bb77054879792aefad96b9470ad25537add458b5485d71"
+    },
+    {
+      "name": "securityNightProjection",
+      "bytes": 1139,
+      "sha256": "de8c6d75d5bed380988fe0158ddf86695e574dd4f1b4e8f7b3435027718eca27"
+    },
+    {
+      "name": "securityNight",
+      "bytes": 947,
+      "sha256": "416cf801845b7d50329528e57ec0c205d23090136b1519681b2f6f68ba33331f"
+    },
+    {
+      "name": "securityForecast",
+      "bytes": 1260,
+      "sha256": "1f2cfa403be0f3a1e924f3297e12a076c969d8acddf29b6bb11016be9336f932"
+    },
+    {
+      "name": "redPineDoorState",
+      "bytes": 265,
+      "sha256": "797c6757fdeaaf9006c32ada7a6741293904e54c85522d6f067af91d98ab4f8c"
+    },
+    {
+      "name": "redPineDoorNear",
+      "bytes": 154,
+      "sha256": "ca236881dbc7cc591ad59a199bbab8bae130340b2a8dc86f98a1bfa4ca13733e"
+    },
+    {
+      "name": "redPineDoorOccupied",
+      "bytes": 372,
+      "sha256": "5c2f1c8dad2015ae6d822fe42bec5de2f6989daa2e76975d52b6c0446243d0ae"
+    },
+    {
+      "name": "redPineDoorNoise",
+      "bytes": 196,
+      "sha256": "dedc716b24ff670e79bd62deb96bd9d771d82b4475a5caf3c23ce1d28811595f"
+    },
+    {
+      "name": "redPineDoorWrite",
+      "bytes": 162,
+      "sha256": "645fce0ed89c8e5da76d8eed383a7198d864ba2c6b0a9e4a4dcd0305b9b5bdd0"
+    },
+    {
+      "name": "redPineDoorMenu",
+      "bytes": 2030,
+      "sha256": "8783c308c54202154ec15c42ca72f3af64314bfb77cd54d3e790397f4544348b"
+    },
+    {
+      "name": "redPineDoorBreach",
+      "bytes": 702,
+      "sha256": "91a7a6d17216c1f00b133dbda14b00695a93952e729da24f5c5c24b48f9ff830"
+    },
+    {
+      "name": "securityAccess",
+      "bytes": 62,
+      "sha256": "68ef25f8941479b7e661b7764703847780156fcfb47db106837eec56152b5859"
+    },
+    {
+      "name": "securityMenu",
+      "bytes": 4079,
+      "sha256": "cfd4aa3709a5af778eb9bac230b0d67ce07cd8727c004a12d494221ce83c65a2"
+    },
+    {
+      "name": "securityInspect",
+      "bytes": 1146,
+      "sha256": "885cb4d79be72f3168559d44496f4e5f089b18cdfe6711faa96866a2591904f7"
+    },
+    {
+      "name": "dutyConversation",
+      "bytes": 851,
+      "sha256": "3d7cf2fd19c4348cd6a8b1c4ef8804cc6f1021d49d907278cbed0ca31bda0bae"
+    }
+  ],
+  "bytesMoved": 28737
+}
