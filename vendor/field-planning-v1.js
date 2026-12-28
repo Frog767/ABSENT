@@ -165,19 +165,30 @@ function fieldGardenBreakfastMarkup(q){
  const timing={ripe:'Already ripe and in date at breakfast.',expires:'Current ripe crop expires before breakfast.',rain:'Current growth and scheduled rain could ripen this crop in time.',early:'Only the earlier watering estimate could ripen this crop in time.',late:'Even the earliest estimated harvest is not before breakfast.',uncertain:'No reliable full crop is projected in time.'}[q.timing]
  return '<div class="field-report-row"><strong>Next garden breakfast · '+when+'</strong><span>'+(q.enabled?'Sharing on':'Sharing off')+'</span></div><p class="field-report-hint">'+timing+' '+q.possible+' possible full garden meal'+(q.possible===1?'':'s')+'; '+q.counted+' counted now. '+(q.enabled?'Existing ripe portions feed residents only if still available.':'Enable the original garden breakfast option to let residents eat directly from the tray.')+' The current table shortfall stays '+q.shortFood+'.</p>'
 }
+// Recorded irrigation-only equipment is separate from clean drinking
+// stock. Reading the plan never fills a can or consumes a shared bottle.
+function fieldGardenIrrigation(b=g.free){
+ if(!b.bed)return null
+ const w=b.gardenWater||{},can=gardenCan(),gloves=gardenGloves()
+ return {bucket:!!w.bucket,caught:w.bucket?Math.max(0,Math.min(2,Math.floor(Number(w.caught)||0))):0,can:can?Math.max(0,Math.min(2,Math.floor(Number(can.water)||0))):null,gloves:gloves?gloves.left:null,hose:!!w.hose,filter:!!b.filter,scrap:Math.max(0,Math.floor(g.scrap||0))}
+}
+function fieldGardenIrrigationMarkup(q){
+ if(!q)return ''
+ return '<div class="field-report-row"><strong>Irrigation-only catch</strong><span>'+(q.bucket?q.caught+'/2 portions':'Bucket unbuilt · '+q.scrap+'/1 scrap')+'</span></div><div class="field-report-grid two">'+fieldReportMetric('Watering can',q.can===null?'Not carried':q.can+'/2')+fieldReportMetric('Gloves',q.gloves===null?'Not carried':q.gloves+'/6')+'</div><p class="field-report-hint">'+(q.hose?'Garden hose fitted. Existing shared water reserve rules apply.':q.filter?'Garden hose available as an optional project.':'Garden hose requires the original rain filter.')+' Captured irrigation portions are not drinking water or breakfast stock.</p>'
+}
 function fieldGardenFacts(b=g.free){
  if(!isCountySandbox()||g.free!==b||b.cellarSession)return null
  const local=nearby()===0,known=b.bed||b.len&&!b.len.arrives||local&&b.stock?.[0]&&g.scrap>=1
  if(!known)return null
  const outlook=gardenOutlook(b)
- return {outlook,breakfast:fieldGardenBreakfast(b,outlook),local,quiet:shelterQuiet(),scrap:Math.max(0,Math.floor(g.scrap||0)),water:Math.max(0,Math.floor(g.water||0))}
+ return {outlook,breakfast:fieldGardenBreakfast(b,outlook),irrigation:fieldGardenIrrigation(b),local,quiet:shelterQuiet(),scrap:Math.max(0,Math.floor(g.scrap||0)),water:Math.max(0,Math.floor(g.water||0))}
 }
 function fieldGardenCard(f){
  if(!f)return ''
  const q=f.outlook,when=n=>'D'+(1+Math.floor(n/1440))+' · '+clockLabel(n%1440)
  const note='<p class="field-report-hint">'+(f.local?'Review the original garden work at Red Pine.':'Remote record only. Return to Red Pine to work the tray.')+' No projected harvest is counted as current food.</p>'
  const info=q.state==='unbuilt'?'<div class="field-report-row"><strong>Growing tray unbuilt</strong><span>'+f.scrap+'/1 scrap carried</span></div>':q.state==='empty'?'<div class="field-report-row"><strong>Tray ready to plant</strong><span>'+f.water+' clean bottles carried</span></div>':q.state==='ripe'?'<div class="field-report-row"><strong>'+safe(q.crop)+' · '+q.portions+' ripe</strong><span>Expires '+when(q.expires)+'</span></div>':q.state==='wet'||q.state==='dry'?'<div class="field-report-row"><strong>'+safe(q.crop)+' · '+(q.state==='wet'?'Growing':'Dry')+'</strong><span>'+q.remaining+' stages left</span></div><div class="field-report-row"><strong>'+(q.state==='wet'?'Next stage':'Next scheduled rain')+'</strong><span>'+when(q.next)+'</span></div><div class="field-report-row"><strong>Earliest harvest</strong><span>'+when(q.earliest)+'</span></div><div class="field-report-row"><strong>Rain-only harvest</strong><span>'+when(q.rainOnly)+'</span></div><p class="field-report-hint">'+q.portions+' portions if ripe. Earliest assumes immediate watering; rain-only assumes scheduled rain. Future tending may change timing.</p>':'<p class="field-report-hint">Current garden record has no reliable harvest estimate.</p>'
- return '<section class="field-report-card"><h3>Renewable food · Kitchen garden</h3>'+info+fieldGardenBreakfastMarkup(f.breakfast)+note+'</section>'
+ return '<section class="field-report-card"><h3>Renewable food · Kitchen garden</h3>'+info+fieldGardenBreakfastMarkup(f.breakfast)+fieldGardenIrrigationMarkup(f.irrigation)+note+'</section>'
 }
 
 function firstDayFacts(){
@@ -332,6 +343,7 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
   rows.splice(1,0,['Review garden outlook',()=>{if(!same())return again();gardenOutlookMenu(again,'Back to field plan')}])
   if(garden.local&&f.nextLocal!=='garden')rows.splice(1,0,['Open kitchen garden',()=>{if(!same()||!gardenAccess())return again();kitchen()}])
   if(garden.local&&garden.breakfast)rows.splice(1,0,['Review garden breakfast',()=>{if(!same()||!gardenAccess())return again();gardenTableMenu(again,'Back to field plan')}])
+  if(garden.local&&garden.irrigation)rows.splice(1,0,['Review garden water',()=>{if(!same()||!gardenAccess())return again();gardenWaterMenu()}])
  }
  if(f.quiet&&fieldHomeMaterials(b))rows.splice(1,0,['Review home materials',()=>{if(!current()||!fieldHomeMaterials(b))return again();fieldHomeMaterialsMenu(again)}])
  if(e?.door&&e.near&&f.quiet)rows.splice(1,0,['Review diner door',()=>{if(!current()||JSON.stringify(fieldEntranceProject(b))!==JSON.stringify(e)||!redPineDoorNear())return again();redPineDoorMenu()}])
@@ -641,5 +653,5 @@ function supplyBoard(back=roundPlan,backLabel='Back to morning runs'){
  show('rounds','<small>Red Pine · Morning assignment</small><h2>Supply board</h2>'+cards+'<p class="base-context">'+assignment+'</p>',rows,'',layout)
 }
 
-const ABSENT_FIELD_PLANNING_BUILD="3640-1"
+const ABSENT_FIELD_PLANNING_BUILD="3650-1"
 //# sourceMappingURL=../tools/toolchain/field-planning-v1.js.map

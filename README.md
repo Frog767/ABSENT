@@ -1880,3 +1880,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.64 · Short Rest Preparation
 
 - Ordinary secure county shelter short-rest previews now include the existing explicit carried meal/water preparation options, including when a real current need blocks the selected rest. The same 15, 30 or 60-minute interval is reviewed again after preparation. A remote, damaged, open or threatened room cannot consume supplies through a stale preview; no shared or automatic provisions are used.
+
+
+## 3.65 · Irrigation Kit
+
+- The Field plan garden card reports actual irrigation-only bucket catch, carried watering-can contents and glove condition, and the existing hose/filter status. Local players may review original guarded garden-water actions directly; remote players only see records. Irrigation water is never counted as clean drinking water or resident breakfast stock.

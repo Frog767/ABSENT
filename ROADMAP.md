@@ -1853,3 +1853,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.64 Short Rest Preparation
 - [x] Original finite personal preparation on ordinary county shelter rest, exact selected time and local safety retained.
+
+
+### 3.65 Irrigation Kit
+- [x] Actual garden equipment/catch report and guarded original irrigation review; clean and irrigation stock separate.
