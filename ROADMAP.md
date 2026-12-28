@@ -1479,3 +1479,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.59 Search Under Pressure
 - [x] Actual mobile search progress with accessible values and concrete cancellation reason, no extra loot, time or enemy markers.
+
+### 2.60 First Hand
+- [x] Fresh sandbox optional finite starter tool in pantry, actual visual ownership and equipment guidance without automatic pickup/equipping or old-save refill.

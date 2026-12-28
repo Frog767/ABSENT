@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2590-1'
+const ABSENT_BUILD_ID='2600-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1404,7 +1404,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.59 · SEARCH UNDER PRESSURE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.60 · FIRST HAND<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1456,7 +1456,7 @@ if(free){
 g.p=[-8,-7.1];g.grace=6
 const worldSeed=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)
 g.free={overhead:touchDevice&&!manualView,injuries:[],worldSeed,rounds:visitorRounds(worldSeed),minutes:432,stock:{},store:{water:0,food:0,kits:0,parts:0,scrap:0},nextRain:1080}
-if(sandbox){g.free.worldMode='county-v1';g.free.career=Object.keys(countyCareers)[form.sandboxCareer]||'none';g.free.patrols={};const pick=form.sandboxStart;g.p=pick===1?[-22,-8]:pick===2?districts[1].slice(0,2):pick===3?districts[1+Math.floor(Math.random()*8)].slice(0,2):[-8,-7.1];g.grace=8;fieldLog('You began a separate county sandbox. Patrols remember each sector.') }
+if(sandbox){g.free.worldMode='county-v1';g.free.starterFinds=1;g.free.career=Object.keys(countyCareers)[form.sandboxCareer]||'none';g.free.patrols={};const pick=form.sandboxStart;g.p=pick===1?[-22,-8]:pick===2?districts[1].slice(0,2):pick===3?districts[1+Math.floor(Math.random()*8)].slice(0,2):[-8,-7.1];g.grace=8;fieldLog('You began a separate county sandbox. Patrols remember each sector.') }
 g.scrap=0;g.quiet=true;until=0
 return play()
 }
@@ -4715,6 +4715,8 @@ const b=g.free,dinerHere=nearby()===0&&!b.cellarSession,house=firInside(g.p),roo
 const place=dinerHere?'Red Pine Diner':b.cellarSession?'Underground shelter':house?house.name:room?room.name:site>0?districts[site][2]:'Blackwater County'
 const pantry=dinerHere?b.stock[0]:null,pantryOpened=!!pantry,pantryStock=pantryOpened?{food:Math.max(0,Number(pantry.food)||0),water:Math.max(0,Number(pantry.water)||0)}:null
 const readyFood=foodClockRows(b).filter(r=>!r.raw&&r.left>0).length
+const main=readyWeapon(),starter=b.kit.items.dinerChairLeg
+const equipment={held:main?patterns[main.type][0]:null,starterKnown:dinerHere&&pantryOpened&&starter?.place==='t0',starterCarried:starter?.place==='pack'&&starter.left>0&&!main}
 const needs={food:g.food,water:g.water,readyFood,hunger:Math.floor(g.hunger),thirst:Math.floor(g.thirst),fatigue:Math.floor(b.fatigue||0),bleeding:openBleeding(b),health:g.hp}
 const night=b.minutes%1440>=1080||b.minutes%1440<360
 let priority='Check supplies',advice='Look for actual containers nearby. Keep a meal and clean water for the road.'
@@ -4727,14 +4729,14 @@ else if(dinerHere&&pantryStock&&(pantryStock.food||pantryStock.water)&&(!g.food|
 else if(!g.water||(!g.food&&!readyFood)){priority='Find provisions';advice='The pack lacks a ready meal or clean bottle. Search real nearby containers or consult the supply ledger.'}
 else if(house&&!claimed(house)){priority='Inspect the house';advice='Look at the openings, then use Pack → House to inspect this location. Claiming is optional.'}
 else if(covered&&needs.fatigue>=70){priority='Rest when safe';advice='Use the shelter’s actual rest or alarm action. Time advances and patrols can change.'}
-else if(dinerHere){priority='Choose a short outing';advice='Visit the map, check what you carry and leave a route back to the diner. Skip unknown hazards.'}
+else if(dinerHere){priority='Choose a short outing';advice=equipment.starterKnown?'Your opened pantry has an optional chair leg. Take it or leave it. Check the map, avoid infected and keep a way back.':equipment.starterCarried?'The chair leg is in your pack, not your hands. Equip it in Main if you want it ready. Avoid infected and keep a way back.':'Visit the map, check what you carry and leave a route back to the diner. Avoid infected rather than fighting every one.'}
 else if(covered){priority='Check the shelter';advice='Use the local physical interaction to inspect storage and rest options. Keep enough supplies for the return route.'}
-return {place,dinerHere,house:house?.id??null,quiet,covered,pantryOpened,pantryStock,needs,night,priority,advice}
+return {place,dinerHere,house:house?.id??null,quiet,covered,pantryOpened,pantryStock,equipment,needs,night,priority,advice}
 }
 function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
 if(!isCountySandbox())return back()
 const b=g.free,f=firstDayFacts(),n=f.needs,owner=g
-const detail=f.dinerHere?'<div class="field-report-row"><strong>Pantry</strong><span>'+(f.pantryOpened?f.pantryStock.food+' meal'+(f.pantryStock.food===1?'':'s')+' · '+f.pantryStock.water+' bottle'+(f.pantryStock.water===1?'':'s')+' recorded':'Not checked')+'</span></div>':''
+const detail=(f.dinerHere?'<div class="field-report-row"><strong>Pantry</strong><span>'+(f.pantryOpened?f.pantryStock.food+' meal'+(f.pantryStock.food===1?'':'s')+' · '+f.pantryStock.water+' bottle'+(f.pantryStock.water===1?'':'s')+' recorded':'Not checked')+'</span></div>':'')+'<div class="field-report-row"><strong>Held tool</strong><span>'+safe(f.equipment.held||'None equipped')+'</span></div>'+(f.equipment.starterKnown?'<div class="field-report-row"><strong>Pantry find</strong><span>Chair leg · Optional</span></div>':f.equipment.starterCarried?'<div class="field-report-row"><strong>Carried tool</strong><span>Chair leg · Not equipped</span></div>':'')
 const report='<div class="field-report-body"><section class="field-report-card"><h3>Suggested next step</h3><p class="field-report-hint"><strong>'+safe(f.priority)+'</strong></p><p class="field-report-hint">'+safe(f.advice)+'</p></section><section class="field-report-card"><h3>What you have</h3><div class="field-report-grid three">'+fieldReportMetric('Sealed meals',n.food)+fieldReportMetric('Clean bottles',n.water)+fieldReportMetric('Fresh food',n.readyFood)+'</div><div class="field-report-row"><strong>Hunger '+n.hunger+'% · Thirst '+n.thirst+'%</strong><span>Fatigue '+n.fatigue+'%</span></div>'+detail+'</section><section class="field-report-card"><h3>Where you are</h3><div class="field-report-row"><strong>'+safe(f.place)+'</strong><span>'+(f.covered?'Under cover':'Exposed outdoors')+'</span></div><div class="field-report-row'+(!f.quiet?' caution':'')+'"><strong>'+(f.quiet?'Quiet for now':'Nearby danger')+'</strong><span>'+(f.night?'Night / low light':'Daylight')+'</span></div><p class="field-report-hint">Start small: inspect containers, carry provisions, rest when safe. This plan reads current conditions only; it does not advance time or control the game.</p></section></div>'
 const rows=[[backLabel,back],['Open map',map],['Resume',play]]
 if(f.quiet&&f.dinerHere)rows.splice(1,0,['Open local diner',()=>{if(g!==owner||g.free!==b||!firstDayFacts().quiet||!firstDayFacts().dinerHere)return firstDayPlan(back,backLabel);diner()}])
@@ -5651,6 +5653,9 @@ kit.items[id]={type,place,left:def[3],until:def[1]==='Food'?g.free.minutes+def[4
 }
  
 kit.items.frame={type:'frame',place:'c1',left:80}
+ 
+ 
+if(isCountySandbox()&&g.free.starterFinds===1)kit.items.dinerChairLeg={type:'club',place:'t0',left:patterns.club[3],until:0}
 return kit
 }
  
@@ -9674,6 +9679,12 @@ const stock=g.free.stock[i]||cupboards[i][2]
 const a=x-.78,b=z-1.97
  
 if(i===0&&kitIds('t0').some(id=>g.free.kit.items[id]?.type==='roll'&&!expired(g.free.kit.items[id])))foodShipItem('bread',x+.30,z-2.22,1.222,.21,.29,.15,.3)
+ 
+ 
+if(i===0&&g.free.kit.items.dinerChairLeg?.place==='t0'){
+beam([x+.58,z-2.18,1.265],[x+1.10,z-1.99,1.26],.037,0x6f513a)
+box(x+.59,z-2.18,1.228,.095,.082,.075,0x82664e,MAT.wornWood)
+}
 box(a,b,1.222,1.61,.62,.022,0x413f36)
 box(a,b-.26,1.244,1.6,.055,.127,0x625444)
 if(g.free.stock[i]){

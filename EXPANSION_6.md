@@ -697,3 +697,7 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 475 | Actual garage shutter now uses the correct garage doorway rather than the relay, including collision, rendered mesh, interaction, saved ownership and safe migration | `src/game-core.js` | Actual controlled garage UI build, physical local route, migrated old state | Original native correction, 2.58 |
 
 | 476 | Actual mobile search displays real elapsed progress only during the interaction, reports actual cancellation cause including hits or movement, and labels the route as no guarantee of safety | `src/game-core.js`, `index.html` | Native outcome parity and actual mobile interruption, progress, finite search | Original native implementation, 2.59 |
+
+| 477 | Actual fresh county pantry has a single optional finite chair leg with physical counter ownership and existing durable gear rules, with no old-save refill | `src/game-core.js` | Native ownership, actual mobile take/equip and offline | Original native implementation, 2.60 |
+
+| 478 | Actual optional first-day plan reports the held tool and discovered/carried-but-unequipped starter tool, with guarded existing priorities and no hidden loot reveal | `src/game-core.js` | Actual fresh touch plan and inventory guidance | Original native implementation, 2.60 |

@@ -1,4 +1,4 @@
-# ABSENT 2.59 · Search Under Pressure
+# ABSENT 2.60 · First Hand
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1382,3 +1382,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.59 · Search Under Pressure
 
 - The county HUD shows actual search progress only while a search is active. Movement, a stance or action change, a lost target or taking a hit gives the player a concrete interruption message; cancellation never grants supplies. An actual hit distinguishes a protected gear hit from an injury. The map is explicitly a walking guide, not a guarantee of safety.
+
+## 2.60 · First Hand
+
+- Fresh county survivors can optionally recover one worn chair leg from the actual Red Pine pantry. It remains physically visible on the worktop only while there, uses the existing finite inventory/durability rules, and is never automatically picked up or equipped. The optional first-day plan now shows the actually held tool and whether the discovered find is carried but unequipped. Existing saves and legacy modes do not gain a refill. Avoiding infected remains the safer default.
