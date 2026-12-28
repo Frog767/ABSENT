@@ -945,3 +945,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 597 | Current sub-minute recorded community/weather event accessible via original one-minute short rest, event summary in confirmation | `src/game-core.js` | Native exact original clock, needs, event and guard; actual mobile near-minute breakfast | Original native survival clock usability, 3.71 |
 
 | 598 | Optional mapped district road compass bearing during actual blocked travel and truthful action feedback | `src/route-runtime.js` | Native real pressure and stale/remote guards; actual mobile bearing and original denied travel | Original native navigation usability, 3.72 |
+
+| 599 | County door/hatch visible hardware and physical saved damage on both faces of actual leaf | `src/game-core.js` | Native deterministic bounded geometry and unchanged colliders; actual WebGL opening and wear screenshots | Original native environment art, 3.73 |

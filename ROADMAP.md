@@ -1885,3 +1885,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.72 Break Contact
 - [x] Truthful blocked road feedback and optional local road compass bearing without bypassing pursuit.
+
+
+### 3.73 Weathered Thresholds
+- [x] Bounded original door/hatch hardware and visible saved wear on both faces, unchanged opening collision.

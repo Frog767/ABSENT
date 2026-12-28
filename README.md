@@ -1920,3 +1920,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.72 · Break Contact
 
 - When actual pursuit blocks county travel, the road dialog now offers an optional compass bearing to the current mapped district road arrival point, explains current action versus pursuit, and provides a way back to the map. It does not move the survivor, pass time, change any enemy or reveal a safe route. The original live travel guard still applies.
+
+
+## 3.73 · Weathered Thresholds
+
+- County shelter door leaves and closed side hatches show low-poly latch plates, fasteners and actual saved wear marks on both visible faces. Open doors retain the same wear on their real swung leaf; hardware follows the existing door geometry. No new collision, supplies, state or repair behavior is introduced.

@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3720-1'
+const ABSENT_BUILD_ID='3730-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1528,7 +1528,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.72 · BREAK CONTACT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.73 · WEATHERED THRESHOLDS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -4465,6 +4465,30 @@ beam([x+a*2.54,z+b,.45],[x+a*2.61,z+b-.13,.30],.048,0x59675e)
 for(const a of [-1,1])for(const b of [-3.8,.45])B(a*2.51,b,1.61,.08,.11,.13,0x6b6557,MAT.paintedRust)
 }
 }
+ 
+ 
+function countyBarrierDetail(x,z,axis,h,wear,kind){
+const width=kind==='hatch'?1.5:1.44,metal=kind==='hatch',depth=metal?.075:axis==='x'?.065:.05
+const point=(u,n,y)=>axis==='x'?[x+u,z+n,y]:[x+n,z+u,y]
+const B=(u,n,y,w,d,hh,c,m=0)=>axis==='x'?box(x+u,z+n,y,w,d,hh,c,m):box(x+n,z+u,y,d,w,hh,c,m)
+const hardware=metal?0x69746d:0x574e42,edge=metal?0x9a9d8d:0x817761
+for(const side of [-1,1]){
+const n=side*(depth+.010),raised=side*(depth+.023)
+ 
+for(const u of [-width*.42,width*.42])for(const y of [.45,Math.min(h-.11,1.78)])B(u,n,y,.070,.020,.105,hardware,MAT.paintedRust)
+const y=Math.min(1.16,h-.17),u=width*.37
+B(u,n,y-.05,.16,.024,.20,hardware,MAT.paintedRust)
+B(u+.025,raised,y+.023,.12,.033,.045,edge,MAT.paintedRust)
+for(const v of [-.047,.047])B(u+v,raised,y-.015,.022,.012,.024,0xb0a287)
+for(let j=0;j<Math.min(2,wear);j++){
+const a=-.31+j*.50,b=.67+j*.26,ink=metal?0x404946:0x352b23,light=metal?0x9b9c8c:0x9b8264
+ 
+const p=point(a-.17,n+side*.007,b+.025),q=point(a+.04,n+side*.007,b+.10),r=point(a+.18,n+side*.007,b-.01),t=point(a-.035,n+side*.007,b-.043)
+tri(p,q,t,ink,.88);tri(q,r,t,ink,1)
+B(a+.07,raised,b-.01,.13,.012,.015,light)
+}
+}
+}
 function drawCountyRoom(r,hard){
 const {x,z,front,wall,material,floor,site}=r,cut=!r.roofed||countyRoofCutSite===site,reveal=countyRevealSite===site
 box(x,z,.11,5,9,.13,0x736c5a,floor);countyRoomFinish(r)
@@ -4476,7 +4500,7 @@ const [a,b]=hatch,state=countyHatchState(r),h=cut?1.65:2.2
 barrier(a,z-1.35,.2,6.3,h);barrier(a,z+3.90,.2,1.2,h)
 for(const side of [-1,1])box(a,b+side*.755,.24,.26,.09,h,0x594b40,MAT.wornWood)
 box(a,b,.24+h-.12,.28,1.60,.12,0x655747,MAT.corrugated)
-if(!state.open){box(a,b,.24,.15,1.50,h-.12,0x68746f,MAT.corrugated);hard(a,b,.2,1.50);box(a-.095,b+.51,.99,.058,.13,.07,0xa5956e)}
+if(!state.open){box(a,b,.24,.15,1.50,h-.12,0x68746f,MAT.corrugated);hard(a,b,.2,1.50);countyBarrierDetail(a,b,'z',.24+h-.12,state.wear,'hatch')}
 else if(state.broken)for(const side of [-1,1])box(a,b+side*.68,.24,.12,.13,.44,0x6c5e4e)
 }else barrier(x-2.4,z,.2,9,cut?1.65:2.2)
 barrier(x+2.4,z,.2,9,reveal?.54:cut?1.65:2.2);barrier(x,z+4.4,5,.2,reveal?.72:2.2)
@@ -4491,13 +4515,13 @@ for(const a of [-.82,.82])box(x+a,front,.24,.095,.18,1.94,0x4d4338,MAT.wornWood)
 box(x,front,2.16,1.73,.18,.09,0x4d4338,MAT.wornWood)
 if(d.closed){
 box(x,front,.31,1.5,.13,1.82,wood,MAT.peelingWood);hard(x,front,1.5,.13)
-box(x+.58,front-.09,1.16,.12,.06,.065,0xb3a06f)
-for(let n=0;n<d.wear;n++)box(x-.37+n*.38,front-.075,.64+n*.26,.28,.026,.06,0x302721)
+countyBarrierDetail(x,front,'x',2.13,d.wear,'door')
 for(let n=0;n<countyDoorBrace(r);n++){const y=.73+n*.62;box(x,front-.095,y,1.27,.045,.12,0x778077,MAT.paintedRust);for(const side of [-1,1])box(x+side*.54,front-.12,y+.025,.045,.025,.055,0xb0a78e)}
 }else if(!d.broken){
  
 box(x-.77,front+.77,.31,.10,1.44,1.82,wood,MAT.peelingWood)
 hard(x-.77,front+.77,.10,1.44)
+countyBarrierDetail(x-.77,front+.77,'z',2.13,d.wear,'door')
 for(let n=0;n<countyDoorBrace(r);n++){const y=.73+n*.62;box(x-.84,front+.77,y,.045,1.27,.12,0x778077,MAT.paintedRust);for(const side of [-1,1])box(x-.87,front+.77+side*.54,y+.025,.025,.045,.055,0xb0a78e)}
 }else{
 for(const a of [-.66,.66])box(x+a,front,.31,.17,.11,.52,a<0?wood:0x493a2e,MAT.wornWood)
