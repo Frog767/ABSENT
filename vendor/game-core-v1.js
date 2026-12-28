@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2820-1'
+const ABSENT_BUILD_ID='2830-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1409,7 +1409,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.82 · RED PINE AT A GLANCE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.83 · A SUPPLY DECISION<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -9149,20 +9149,38 @@ fieldLog('June took one spare '+goods[cost].toLowerCase()+' for '+name+'.');save
 }:null])
 show('rounds','<small>'+safe(name)+'</small><h2>Send a trunk collection?</h2><p>Request up to '+amount+' × '+goods[item].toLowerCase()+' · pickup in '+(road+10)+' min · returns around '+duration+' min. The source is the actual inspected trunk, not an unsearched car.</p><p>Actual pickup may be smaller or empty if stock changes or the visible route is unsafe. No extra items are generated; the last meal or bottle stays home.</p>',rows)
 }
-function startOuting(item,fromLocker=false,target=null){
-const b=g.free,s=b.store,source=fromLocker?s:g
-if(b.trip||b.lastRun===dayNumber()||!(source[item]>(fromLocker?1:0)))return
-source[item]--;b.lastRun=dayNumber()
+ 
+ 
+function ordinaryOutingPlan(item,fromLocker=false,target=null,b=g.free){
+const s=b.store,source=fromLocker?s:g
+if(b.trip||b.lastRun===dayNumber()||!(source[item]>(fromLocker?1:0)))return null
 const both=item==='food'&&b.filter||b.helped
 const need=g.hp<3&&!s.kits?'kits':fromLocker&&Object.hasOwn(runs,target)?target:item==='water'||(!fromLocker&&(b.filter||s.water>s.food))?'food':'water'
 const place={kits:'the field hospital',food:'the orchard',water:'the spring'}[need]
-b.trip={item:need,n:(both?3:2)+(wellFed(b)?1:0),back:b.minutes+90,place}
+return {item:need,n:(both?3:2)+(wellFed(b)?1:0),back:b.minutes+90,place}
+}
+function startOuting(item,fromLocker=false,target=null){
+const b=g.free,source=fromLocker?b.store:g,plan=ordinaryOutingPlan(item,fromLocker,target,b)
+if(!plan)return
+source[item]--;b.lastRun=dayNumber();b.trip=plan
 if(!fromLocker){g.trust++;b.helped=true}
 fieldLog((fromLocker?'June took a spare '+goods[item].toLowerCase()+' from the locker. ':'You shared '+goods[item].toLowerCase()+'. ')+'June set out for '+routeName(b.trip)+'.')
 }
 function juneRun(item){
 startOuting(item)
 save();diner()
+}
+function juneRunQuote(item){
+if(!isCountySandbox()||!['food','water'].includes(item))return juneRun(item)
+const owner=g,b=g.free,plan=ordinaryOutingPlan(item,false,null,b),started=b.minutes
+const reason=()=>g!==owner||g.free!==b||b.minutes!==started?'Time changed · Try again':nearby()!==0?'Return to Red Pine':!shelterQuiet()?'Clear nearby danger':!plan||JSON.stringify(ordinaryOutingPlan(item,false,null,b))!==JSON.stringify(plan)?'Supply plan changed':''
+const blocked=reason()
+if(!plan)return diner()
+const label=item==='food'?'one carried meal':'one clean bottle',expected=plan.n,arrivalDay=1+Math.floor(plan.back/1440),arrival=(arrivalDay!==dayNumber()?'D'+arrivalDay+' ':'')+clockLabel(plan.back)
+show('rounds','<small>Red Pine · Ordinary supply run</small><h2>Send June on a supply run?</h2><div class="base-summary"><div><small>Destination</small><strong>'+safe(routeName(plan))+'</strong></div><div><small>Expected item</small><strong>'+expected+' × '+goods[plan.item].toLowerCase()+'</strong></div><div><small>Expected home</small><strong>'+arrival+'</strong></div></div><p>Spend '+label+' from your pack now; the world clock advances only through play or a time-consuming action. Normal trip lasts 90 game minutes. The actual delivery is recorded only when she returns; the porch and future conditions can alter it.</p>',[['Back to diner',diner],[blocked||'Give '+label+' · Send June',blocked?null:()=>{
+if(reason())return juneRunQuote(item)
+juneRun(item)
+}]])
 }
  
 function wellFed(b){
@@ -9991,7 +10009,7 @@ const people=1+Number(!!b.len&&!b.len.arrives)+Number(!!b.dee&&!b.dee.arrives)+N
 const cards='<div class="base-summary"><div><small>Residents</small><strong>'+people+'</strong></div><div><small>Meals</small><strong>'+s.food+'</strong></div><div><small>Water</small><strong>'+s.water+'</strong></div><div><small>Perimeter</small><strong>'+(Number.isFinite(perimeter)?perimeter+'/3':'—')+'</strong></div></div>'
 show('diner','<small>Day '+dayNumber()+' · '+time()+' / Red Pine</small><h2>The diner</h2>'+cards+'<details class="base-context'+(isCountySandbox()?' county-base-status':'')+'"><summary>Diner status · '+dinerStatusHeadline(b,ready)+'</summary><p>'+line+'</p><p>Locker · '+inventory(s)+(b.filter?'<br>Rain filter · '+filterStatus(b)+' · Rain at 18:00.':'')+'</p></details>',[
 ['Step away',play],['Search pantry',()=>rummage(0)],['Shared locker',locker],
-...(ready?[['Give June a meal',g.food?()=>juneRun('food'):null],['Give June water',g.water?()=>juneRun('water'):null]]:[]),
+...(ready?[['Give June a meal',g.food?()=>isCountySandbox()?juneRunQuote('food'):juneRun('food'):null],['Give June water',g.water?()=>isCountySandbox()?juneRunQuote('water'):juneRun('water'):null]]:[]),
 ...(isCountySandbox()&&fieldTension(b)>=1?[['Sit with June · '+(junePauseReason(b)||'15 min'),junePauseReason(b)?null:junePauseQuote]]:[]),
 ...(!b.filter?[['Fit rain filter · 2 scrap + 1 fuse',g.scrap>=2&&g.parts?()=>{
 g.scrap-=2;g.parts--;b.filter=true;b.filterUsed=0;fieldLog('You wired a pump to the rain barrel.');save();diner()

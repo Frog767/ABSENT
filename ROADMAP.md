@@ -1548,3 +1548,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.82 Red Pine at a Glance
 - [x] Stable county diner responsive geometry and exact active trip arrival/actual returned-supply status with saved real receipt, validated on unmodified day-one flow.
+
+### 2.83 A Supply Decision
+- [x] Actual ordinary June player-directed supply-run preview and guarded confirmation using the same planner as real departure.

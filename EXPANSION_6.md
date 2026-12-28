@@ -761,3 +761,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 505 | Actual stable county diner responsive layout keeps the tab bar and Step away/Open pack dock predictably positioned across long and short base sections | `index.html`, `src/game-core.js` | Actual mobile real fresh base navigation and geometry | Original native implementation, 2.82 |
 
 | 506 | Actual active June supply-run arrival clock and remaining minutes shown in collapsed diner status, followed by a real saved delivery count from the authoritative event; no invented old receipts | `src/game-core.js`, `src/survival-clock.js` | Native real time/receipt and unmodified fresh mobile supply run, alarm, and offline | Original native implementation, 2.82 |
+
+| 507 | Actual ordinary county June supply-run preview uses the authoritative route/amount/time calculation, explicit finite-cost confirmation, cancellation and stale/unsafe physical access guards; legacy and morning routines unchanged | `src/game-core.js` | Native exact plan and actual unmodified fresh mobile cancel/commit/return | Original native implementation, 2.83 |
