@@ -289,7 +289,7 @@ function infected(f,dt){
  if(!f.wind&&!f.charge&&(firBreach(f,dt)||countyDoorBreach(f,dt)||countyHatchBreach(f,dt)||redPineDoorBreach(f,dt)))return
  if(f.wind>0){
   f.wind=Math.max(0,f.wind-dt)
-  if(!f.wind)f.charge=.19
+  if(!f.wind){f.charge=.19;if(isCountySandbox())fx('lunge',f)}
   return
  }
  if(f.charge>0){
@@ -400,5 +400,5 @@ function infectedSightRange(f){
  return Math.max(1.5,range*outdoorVisibilityAt(g.free.minutes,!!lamp))
 }
 
-const ABSENT_INFECTED_BUILD="3980-1"
+const ABSENT_INFECTED_BUILD="3990-1"
 //# sourceMappingURL=../tools/toolchain/infected-ai-v1.js.map

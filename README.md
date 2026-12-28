@@ -2050,3 +2050,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.98 · One Ripe Portion
 
 - The local garden and Field plan quote exactly what one actual ripe portion would do to hunger, thirst, remaining crop and the current projected shared breakfast. If there are no carried or locker clean bottles, show the earliest recorded filtered-rain or water-delivery opportunity, or a conditional ordinary spring run paid with a real carried/shared meal. Compare actual needs limits before and after eating, without assuming safety, future stock or a completed trip. The existing local garden and ordinary supply actions remain independent and explicit.
+
+
+## 3.99 · Break of Footfall
+
+- Infected feet now make a short original spatial scuff when the existing wind-up actually commits into a lunge. Covered floors, paths, dry and wet natural ground and glass use distinct procedural envelopes through the same spatial attenuation, wall muffling and effects-level controls. This is an audio-only county cue: no new markers, enemy detections, changes to lunge timing or damage, calls to the gameplay random stream, or effects while muted. The legacy modes remain unchanged.

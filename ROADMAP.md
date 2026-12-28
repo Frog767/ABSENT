@@ -1989,3 +1989,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.98 One Ripe Portion
 - [x] Quote one actual ripe crop portion and compare original needs/time limits with the next conditional water event without granting future water or eating remotely.
+
+
+### 3.99 Break of Footfall
+- [x] Distinct original audio-only spatial cue at actual infected lunge commit; no combat timing, AI hearing, legacy or save changes.

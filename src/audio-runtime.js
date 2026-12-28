@@ -88,26 +88,41 @@ function playerFootstepProfile(p=g?.p,minutes=g?.free?.minutes){
  return {surface:wet>.5?'Wet natural ground':'Dry natural ground',cutoff:mix(680,430+680*wet),tail:mix(74,90+100*wet),duration:mix(.125,.14+.045*wet),gain:base*runBoost*countyMovementSurfaceFactor(p,minutes)}
 }
 
+// Audible contact of the infected's feet at the actual wind-to-lunge
+// transition. This is an effects-only cue, not a new AI observation.
+function infectedLungeProfile(p,minutes=g?.free?.minutes){
+ if(!isCountySandbox()||!p||!Number.isFinite(minutes))return null
+ if(rainCoveredPoint(p))return {surface:'Covered floor',cutoff:560,tail:105,duration:.145,gain:.23}
+ if(countyDebrisAt(p))return {surface:'Glass debris',cutoff:1650,tail:330,duration:.185,gain:.27}
+ const natural=countyNaturalGround(p)
+ if(!natural)return {surface:'Road / path',cutoff:1050,tail:170,duration:.155,gain:.26}
+ const wet=clamp01((groundMoisture(minutes)-.2)/.65),mix=(a,b)=>a+(b-a)*natural
+ return {surface:wet>.5?'Wet natural ground':'Dry natural ground',cutoff:mix(1050,760+690*wet),tail:mix(170,190+160*wet),duration:mix(.155,.165+.022*wet),gain:.26*countyMovementSurfaceFactor(p,minutes)}
+}
+
 function fx(kind,f){
  if(!sound||!ac||!textureNoise||!mixGain('effects'))return
- const rustle=kind==='rustle',foot=kind==='tread',shutter=kind==='shutter'
- if(foot&&dist(g.p,f.p)>13)return
+ const rustle=kind==='rustle',foot=kind==='tread',shutter=kind==='shutter',lunge=kind==='lunge'
+ if((foot||lunge)&&(!f?.p||dist(g.p,f.p)>13))return
  const scuff=foot&&f.id===2&&Math.floor(((f.motion||0)+f.id)/Math.PI)%2===1
  const wetStep=foot&&g.free&&wetSurfaceStep(f.p,g.free.minutes)
- const playerStep=kind==='step'&&!f?playerFootstepProfile():null
- const t=ac.currentTime,voice=kind==='snarl',stone=kind==='stone',hit=kind==='impact',dur=playerStep?.duration??(shutter?.46:scuff?.21:foot?.135:rustle?.38:voice?.55:hit?.17:.125)
+ const playerStep=kind==='step'&&!f?playerFootstepProfile():null,launch=lunge?infectedLungeProfile(f.p):null
+ if(lunge&&!launch)return
+ const t=ac.currentTime,voice=kind==='snarl',stone=kind==='stone',hit=kind==='impact',dur=launch?.duration??playerStep?.duration??(shutter?.46:scuff?.21:foot?.135:rustle?.38:voice?.55:hit?.17:.125)
  const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain()
  src.buffer=textureNoise
  filter.type=voice||stone||rustle||shutter?'bandpass':'lowpass';filter.Q.value=shutter?3.6:stone?8:voice?4:1.8
- filter.frequency.setValueAtTime(playerStep?.cutoff??(shutter?2550:scuff?1460:foot?(wetStep?1140:650):rustle?1850:stone?3600:voice?590-47*f.id:hit?1200:nearby()>=0?330:680),t)
- filter.frequency.exponentialRampToValueAtTime(playerStep?.tail??(shutter?570:scuff?350:foot?112:rustle?540:stone?1450:voice?170:74),t+dur)
+ filter.frequency.setValueAtTime(launch?.cutoff??playerStep?.cutoff??(shutter?2550:scuff?1460:foot?(wetStep?1140:650):rustle?1850:stone?3600:voice?590-47*f.id:hit?1200:nearby()>=0?330:680),t)
+ filter.frequency.exponentialRampToValueAtTime(launch?.tail??playerStep?.tail??(shutter?570:scuff?350:foot?112:rustle?540:stone?1450:voice?170:74),t+dur)
  gain.gain.setValueAtTime(.001,t)
- gain.gain.exponentialRampToValueAtTime(playerStep?.gain??(shutter?.23:foot?(f.alert?.195:.107):rustle?(g.quiet?.055:.26):stone?.73:voice?.42:hit?.38:g.quiet?.032:.13),t+(voice?.079:.008))
+ gain.gain.exponentialRampToValueAtTime(launch?.gain??playerStep?.gain??(shutter?.23:foot?(f.alert?.195:.107):rustle?(g.quiet?.055:.26):stone?.73:voice?.42:hit?.38:g.quiet?.032:.13),t+(voice?.079:.008))
  gain.gain.exponentialRampToValueAtTime(.001,t+dur)
  src.connect(filter).connect(gain)
  if(f)spatialOutput(gain,f,t+(stone?.22:dur))
  else gain.connect(audioMixOutput('effects'))
- src.start(t,Math.random()*1.8,dur)
+ // Do not draw from gameplay randomness for the additional effect.
+ const offset=launch?((Math.abs((f.id||0)*.31+f.p[0]*.017+f.p[1]*.043+(g.free.minutes||0)*.013))%1.8):Math.random()*1.8
+ src.start(t,offset,dur)
  if(stone){
   for(const delay of [.105,.17]){
    const bounce=ac.createBufferSource()
