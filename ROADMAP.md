@@ -2097,3 +2097,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.25 Red Pine Module
 - [x] Exact declarative Red Pine subsystem extraction into existing shelter runtime, coherent offline build and test parity.
+
+
+### 4.26 Before the Fitting
+- [x] Readiness of only actually inspected fitting sources, separate ordinary gear and spent work, original local approach.

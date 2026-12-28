@@ -1093,3 +1093,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 651 | Exact existing community/garden/diner declaration relocation to shelter runtime; proof of unchanged bytes and source maps | `src/game-core.js`, `src/shelter-runtime.js`, `tools/toolchain/` | Exact extraction SHA/old-source verification, native full/offline and actual mobile broad parity | Original native maintainability and core headroom, 4.25 |
+
+
+| 652 | Actual inspected fitting readiness in original material reviews; separate occupied/gear/spent/fitted states and original local approach | `src/field-planning.js` | Native exact recorded status/read-only/no new availability/stale/route; actual mobile review/mark | Original native scarce-resource navigation, 4.26 |

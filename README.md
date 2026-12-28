@@ -2185,3 +2185,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.25 · Red Pine Module
 
 - Fifty existing diner, garden, resident community and morning-maintenance declarations moved byte-for-byte from the large native core into the already loaded shelter runtime. No gameplay, interaction, state, save format, asset or new runtime dependency changes. The build verifies exact declaration source, single ownership and source-map locations, with the extraction report and reproducible verifier in the existing toolchain. This gives the central core more headroom for future work.
+
+
+## 4.26 · Before the Fitting
+
+- The existing home material, perimeter and catchment reviews now distinguish already inspected occupied cupboards, individual gear still in an inspected pantry/garage bench, fittings already recovered, and fitted cooking stations that are not eligible. An occupied recorded cabinet can be marked via the original local guide, but it is not counted as available scrap and no new fitting is created. Unknown/unsearched places remain unknown. This explains why legitimate material leads can disappear after actual work.
