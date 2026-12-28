@@ -549,15 +549,41 @@ function gardenOutlookMenu(back=fieldPack,backLabel='Back to pack'){
 
 // A read-only comparison for the empty tray. Hypothetical dry seed
  // records use the same authoritative stage/rain outlook as planted crops.
+// Practical conditional harvest using only a carried irrigation can,
+// already caught portions and the recorded future rain. It models the
+// original stage-before-rain order and five-minute one-portion fill.
+function gardenIrrigationProjection(b,id){
+ const c=seeds[id]
+ if(!c||!b.bed||b.bed.crop||!Number.isFinite(b.minutes)||!Number.isFinite(b.nextRain)||b.nextRain<=b.minutes)return null
+ const can=g.free===b?gardenCan():null,bucket=!!b.gardenWater?.bucket
+ let now=b.minutes,rain=b.nextRain,due=null,stage=0,carried=can?Math.max(0,Math.min(2,Math.floor(Number(can.water)||0))):0,caught=bucket?Math.max(0,Math.min(2,Math.floor(Number(b.gardenWater.caught)||0))):0,used=0,rainStages=0,fillMinutes=0
+ const onRain=()=>{if(bucket)caught=Math.min(2,caught+1);if(stage<c.stages&&!due){due=rain+c.interval;rainStages++}rain+=1440}
+ for(let i=0;i<24;i++){
+  if(due){
+   const cut=Math.min(due,rain);now=cut
+   if(cut===due){stage++;due=null}
+   if(cut===rain)onRain()
+   if(stage===c.stages)return {at:now,capturedStages:used,rainStages,fillMinutes,carried,caught}
+  }else if(can&&carried>0){carried--;used++;due=now+c.interval}
+  else if(can&&bucket&&caught>0){
+   caught--;carried++;fillMinutes+=5
+   const done=now+5
+   if(rain<=done){now=rain;onRain()}
+   now=done
+   if(!due){carried--;used++;due=now+c.interval}
+  }else{now=rain;onRain()}
+ }
+ return null
+}
 function gardenCropPlan(b=g.free){
  if(!b.bed||b.bed.crop||!Number.isFinite(b.minutes)||!Number.isFinite(b.nextRain)||b.nextRain<=b.minutes)return []
- return Object.entries(seeds).map(([id,c])=>{const q=gardenOutlook({...b,bed:{crop:id,stage:0}});return {id,name:c.name,stages:c.stages,interval:c.interval,portions:c.yield,meal:c.meal,sharedMeals:Math.floor(c.yield/2),earliest:q.earliest,rainOnly:q.rainOnly}})
+ return Object.entries(seeds).map(([id,c])=>{const q=gardenOutlook({...b,bed:{crop:id,stage:0}});return {id,name:c.name,stages:c.stages,interval:c.interval,portions:c.yield,meal:c.meal,sharedMeals:Math.floor(c.yield/2),earliest:q.earliest,rainOnly:q.rainOnly,irrigation:gardenIrrigationProjection(b,id)}})
 }
 function gardenCropPlanMenu(back=kitchen,backLabel='Back to kitchen'){
  if(!isCountySandbox())return back()
  const owner=g,b=g.free,r=b.bed,opened=b.minutes,nextRain=b.nextRain,rows=gardenCropPlan(b),again=()=>gardenCropPlanMenu(back,backLabel),when=n=>'D'+(1+Math.floor(n/1440))+' · '+clockLabel(n%1440)
  const local=()=>g===owner&&g.free===b&&gardenAccess()&&b.bed===r&&!!r&&!r.crop&&b.minutes===opened&&b.nextRain===nextRain
- const cards=rows.map(q=>'<section class="field-report-card"><h3>'+safe(q.name)+'</h3><div class="field-report-grid three">'+fieldReportMetric('Wet stages',q.stages)+fieldReportMetric('Ripe portions',q.portions)+fieldReportMetric('Full shared meals',q.sharedMeals)+'</div><div class="field-report-row"><strong>Earliest harvest</strong><span>'+when(q.earliest)+'</span></div><div class="field-report-row"><strong>Scheduled rain only</strong><span>'+when(q.rainOnly)+'</span></div><p class="field-report-hint">'+q.interval/60+' hours growing per wet stage · One fresh portion relieves '+q.meal+' hunger and 12 thirst. Ripe crop expires after 24 hours.</p></section>').join('')
+ const cards=rows.map(q=>'<section class="field-report-card"><h3>'+safe(q.name)+'</h3><div class="field-report-grid three">'+fieldReportMetric('Wet stages',q.stages)+fieldReportMetric('Ripe portions',q.portions)+fieldReportMetric('Full shared meals',q.sharedMeals)+'</div><div class="field-report-row"><strong>Earliest harvest</strong><span>'+when(q.earliest)+'</span></div><div class="field-report-row"><strong>Scheduled rain only</strong><span>'+when(q.rainOnly)+'</span></div>'+(q.irrigation?'<div class="field-report-row"><strong>Rain + captured irrigation</strong><span>'+when(q.irrigation.at)+'</span></div><p class="field-report-hint">'+q.irrigation.capturedStages+' irrigation stage'+(q.irrigation.capturedStages===1?'':'s')+' · '+q.irrigation.rainStages+' directly from rain · '+q.irrigation.fillMinutes+' min filling. Uses only the actual carried can and existing/future bucket catch, if fitted; no drinking water or resident work assumed.</p>':'')+'<p class="field-report-hint">'+q.interval/60+' hours growing per wet stage · One fresh portion relieves '+q.meal+' hunger and 12 thirst. Ripe crop expires after 24 hours.</p></section>').join('')
  const can=gardenCan(),intro='<section class="field-report-card"><h3>Current irrigation</h3><p class="field-report-hint">'+g.water+' carried clean bottles · '+(b.gardenWater?.caught||0)+' irrigation-only catch · '+(can?(can.water||0)+'/2 in can':'No watering can')+' · Hose '+(b.gardenWater?.hose?'fitted':'not fitted')+'.</p><p class="field-report-hint">Earliest assumes immediate watering each time the soil dries; rain-only uses the existing 18:00 schedule. Shared meals require two actual ripe portions and the existing sharing option. Future residents, watering or harvesting can change timing. Nothing is planted until you choose.</p></section>'
  show('pack',fieldReportHead('Red Pine · Empty tray','Compare crops','Actual growth and scheduled rain')+'<div class="field-report-body">'+intro+(cards||'<section class="field-report-card"><p>The tray must be empty with a valid stored rain date.</p></section>')+'</div>',[[backLabel,back],...rows.map(q=>['Plant '+q.name.toLowerCase(),local()?()=>{if(!local())return again();if(plantGardenCrop(b,r,q.id))save();kitchen()}:null]),['Resume',play]],'',fieldReportLayout)
 }

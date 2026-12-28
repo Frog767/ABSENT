@@ -1208,5 +1208,5 @@ function communityMenu(){
  show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2>'+summary,rows,'',layout)
 }
 
-const ABSENT_SHELTER_BUILD="4260-1"
+const ABSENT_SHELTER_BUILD="4270-1"
 //# sourceMappingURL=../tools/toolchain/shelter-runtime-v1.js.map

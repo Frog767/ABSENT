@@ -1,0 +1,15 @@
+const fs=require('fs'),base=fs.readFileSync('test.cjs','utf8'),prefix=base.slice(0,base.indexOf('run(`'))
+const test=String.raw`{
+ const row=label=>{const r=[...ui.innerHTML.matchAll(/data-i="([0-9]+)"[^>]*>([^<]+)/g)].find(r=>r[2].startsWith(label));return r&&actions[r[1]]},tap=label=>{const a=row(label);if(!a)throw Error('Missing '+label);a()}
+ const prepare=(time=500,rain=1080,caught=0,carried=0,hasCan=true)=>{create(true,true);start(true,true);g.p=[-8,-8.4];g.foes=[];g.grace=90;g.cool=g.evade=0;const b=g.free;b.minutes=time;b.nextRain=rain;b.bed={};b.gardenWater={bucket:true,caught};if(hasCan)b.kit.items.testCan={type:'wateringCan',place:'pack',left:0,water:carried};recalcKit();g.water=2;return b}
+ const actual=(b,id)=>{plantGardenCrop(b,b.bed,id);for(let i=0;i<24&&!b.bed.portions;i++){if(b.bed.due){advanceField(b.bed.due-b.minutes);continue}const c=gardenCan();if(c?.water>0){gardenWaterMenu();tap('Water tray from can');continue}const q=gardenDirectCatchQuote(b);if(q){gardenDirectCatch(q);continue}advanceField(b.nextRain-b.minutes)}if(!b.bed.portions)throw Error('Actual crop not ripe');return b.minutes}
+ let b=prepare(),raw=JSON.stringify(g),q=gardenIrrigationProjection(b,'cress');if(q.at!==2045||q.capturedStages!==1||q.rainStages!==1||q.fillMinutes!==5||JSON.stringify(g)!==raw)throw Error('Conditional bucket/rain timing wrong '+JSON.stringify(q))
+ if(actual(b,'cress')!==q.at||g.water!==2)throw Error('Actual original crop/catch timing mismatch')
+ b=prepare(1078,1080,1);q=gardenIrrigationProjection(b,'cress');if(q.at!==2040||q.capturedStages!==1||q.fillMinutes!==5||q.caught!==1)throw Error('Conditional overlap wrong '+JSON.stringify(q));if(actual(b,'cress')!==q.at||b.gardenWater.caught!==q.caught||gardenCan().water!==q.carried)throw Error('Actual fill/rain overlap parity')
+ for(const id of ['cress','lettuce','pea'])for(const [caught,carried] of [[0,0],[2,0],[1,2]]){b=prepare(500,1080,caught,carried);raw=JSON.stringify(g);q=gardenIrrigationProjection(b,id);if(!q||q.capturedStages+q.rainStages!==seeds[id].stages||JSON.stringify(g)!==raw||actual(b,id)!==q.at||gardenCan().water!==q.carried||b.gardenWater.caught!==q.caught||g.water!==2)throw Error('Actual multi-stage parity '+id+' '+JSON.stringify(q))}
+ b=prepare(500,1080,0,0,false);for(const row of gardenCropPlan(b)){if(row.irrigation.at!==row.rainOnly||row.irrigation.capturedStages)throw Error('No carried can changed rain-only estimate')}
+ b=prepare();raw=JSON.stringify(g);gardenCropPlanMenu();if(!ui.innerHTML.includes('Rain + captured irrigation')||JSON.stringify(g)!==raw)throw Error('Original comparison or read-only changed')
+ create(true);start(true);gardenCropPlanMenu();if(ui.innerHTML.includes('Rain + captured irrigation'))throw Error('Legacy comparison changed')
+ console.log('Irrigation Calendar: conditional actual original crop-stage/rain/fill overlap and all three multi-stage crop timings, no clean water or state changes, legacy passed.')
+}`
+new Function('require','console',prefix+'\nrun('+JSON.stringify(test)+')')(require,console)

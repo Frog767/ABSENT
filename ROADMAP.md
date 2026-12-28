@@ -2101,3 +2101,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.26 Before the Fitting
 - [x] Readiness of only actually inspected fitting sources, separate ordinary gear and spent work, original local approach.
+
+
+### 4.27 Irrigation Calendar
+- [x] Conditional practical crop estimate using recorded rain, actual can/current catch and future fitted-bucket catch; actual original timing and no clean water.

@@ -1096,3 +1096,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 652 | Actual inspected fitting readiness in original material reviews; separate occupied/gear/spent/fitted states and original local approach | `src/field-planning.js` | Native exact recorded status/read-only/no new availability/stale/route; actual mobile review/mark | Original native scarce-resource navigation, 4.26 |
+
+
+| 653 | Practical conditional crop time using only actual can/current and recorded scheduled bucket rain; original fill/rain ordering | `src/survival-clock.js` | Native exact original rain/fill and multi-stage parity, no stock/legacy; actual mobile compare and original plant | Original native garden planning, 4.27 |

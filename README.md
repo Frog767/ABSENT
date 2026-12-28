@@ -2190,3 +2190,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.26 · Before the Fitting
 
 - The existing home material, perimeter and catchment reviews now distinguish already inspected occupied cupboards, individual gear still in an inspected pantry/garage bench, fittings already recovered, and fitted cooking stations that are not eligible. An occupied recorded cabinet can be marked via the original local guide, but it is not counted as available scrap and no new fitting is created. Unknown/unsearched places remain unknown. This explains why legitimate material leads can disappear after actual work.
+
+
+## 4.27 · Irrigation Calendar
+
+- The original crop comparison now offers a practical third timing estimate: recorded rain plus the actual carried watering can and fitted bucket's current and future captured irrigation. It models the original crop-stage-before-rain order and the five-minute fill, including keeping a portion in the can if rain waters the tray during a fill. No clean drinking bottles, shared reserves, resident work, new gear or future stock are assumed. The existing earliest and rain-only estimates remain. Nothing is planted or watered in the review.
