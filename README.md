@@ -1935,3 +1935,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.75 · Pressure at a Glance
 
 - The existing compact phone HUD now briefly distinguishes actual pursuit from finishing a current action, using the exact existing road/action guard. Status disappears when clear. The route denial mirrors the same conditions; no enemy markers, locations, counts or additional threat knowledge are revealed, and no combat or pursuit rules change.
+
+
+## 3.76 · Refuge in Pack
+
+- Inside an actual county building, the mobile Pack → Field tab now includes the current refuge and an explicit shortcut to its existing shelter menu, even when the world interaction button is occupied by nearby storage. No remote shelter action or danger exception is introduced. The existing local rest, repair and provision guards still decide what is possible.

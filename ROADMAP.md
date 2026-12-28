@@ -1897,3 +1897,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.75 Pressure at a Glance
 - [x] Concise actual pursuit/action HUD state from the original guard, no actor markers or behavior changes.
+
+
+### 3.76 Refuge in Pack
+- [x] Contextual local county shelter shortcut under the mobile Pack Field tab, original action gates.
