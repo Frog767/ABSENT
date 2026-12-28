@@ -1542,3 +1542,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.80 Steady Pack
 - [x] Actual county pack fixed responsive footprint and stable tab/footer positions, scrollable body; preserve legacy.
+
+### 2.81 Homeward
+- [x] Direct actual home approach mark and clear in Field pack at any day, same physical route and ownership rules.

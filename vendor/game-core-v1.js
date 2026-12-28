@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2800-1'
+const ABSENT_BUILD_ID='2810-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1409,7 +1409,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.80 · STEADY PACK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.81 · HOMEWARD<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -7837,20 +7837,35 @@ if(!isCountySandbox())return play()
 packUseFeedback={owner,text:(key==='food'?'Ate one meal':'Drank one bottle')+' · '+(need==='hunger'?'Hunger ':'Thirst ')+Math.floor(g[need])+'% · '+g[key]+' left'}
 save();fieldPack()
 }
+ 
+ 
+function fieldHomeRouteRows(owner=g){
+const target=fieldReturnTarget()
+if(!target)return []
+if(target.marked)return [['Clear home route',()=>{
+if(g===owner&&g.free.localWalk===target.id){clearLocalWalk();save()}fieldPack()
+}]]
+return [['Mark home route · '+target.direct+' m',()=>{
+if(g!==owner)return fieldPack()
+const now=fieldReturnTarget();if(!now||now.id!==target.id)return fieldPack()
+selectLocalWalk(now.id,...now.p,now.label)
+}]]
+}
 function fieldPack(){
 packScrollSession();if(packFilterOwner!==g)resetPackFilter()
 const b=g.free,owner=g,h=firInside(g.p),loc=pileNear(),state=kitStatus()
 const condition='<div class="field-condition"><h3>Survivor status</h3>'+(isCountySandbox()?'<p>'+staminaReviewText()+'</p><p>'+tensionHint()+'<br><small>Quiet shelter and rest help recovery. Fictional field condition.</small></p><p>Field grime '+Math.round(fieldGrime())+'%'+(fieldGrime()>=25?' · Visible clothing dirt':'')+'</p>':'')+'<p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+(conditionName()?'<br>'+conditionName()+' · Slower movement · Maximum stamina '+needLimits().cap+' / 100. '+(isCountySandbox()&&(openBleeding()||strainLevel(b.bloodLoss)>=20)?'Treat bleeding and allow recovery time; address other needs as well.':/cold/i.test(conditionName())?'Rest in shelter and warm up to recover.':'Eat and drink to recover.'):'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(footingText()?'<br>'+footingText():'')+(rawBottles().length?'<br>Untreated water · '+rawBottles().length:'')+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.len||b.lenLeft?'<br>'+residentStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p></div>'
 const groups=packLayout.groups.flatMap(group=>{
-if(group.kind==='more-tab'&&isCountySandbox())return [{title:'Field',kind:'field-tab',match:s=>/^(Penny ·|Journal$|First day plan$|Supply ledger$|Pack goals ·)/.test(s),note:'Routes, journal, supplies and companion.'},group]
+if(group.kind==='more-tab'&&isCountySandbox())return [{title:'Field',kind:'field-tab',match:s=>/^(Penny ·|Journal$|First day plan$|Supply ledger$|Pack goals ·|Mark home route ·|Clear home route$)/.test(s),note:'Routes, journal, supplies and companion.'},group]
 return [group]
 })
-const layout={...packLayout,groups:groups.map(group=>group.kind==='items-tab'?{...group,intro:(isCountySandbox()&&packUseFeedback?.owner===g?'<p class="base-context" role="status">'+packUseFeedback.text+'</p>':'')+packFilterMarkup()}:group.kind==='condition-tab'?{...group,intro:condition}:group)}
+const homeRoute=fieldReturnTarget(),fieldIntro=homeRoute?'<p class="base-context"><strong>'+safe(homeRoute.name)+'</strong> · '+homeRoute.direct+' m direct'+(homeRoute.marked?' · Marked':'')+'<br><small>Remembered return guide, not a safety guarantee.</small></p>':''
+const layout={...packLayout,groups:groups.map(group=>group.kind==='items-tab'?{...group,intro:(isCountySandbox()&&packUseFeedback?.owner===g?'<p class="base-context" role="status">'+packUseFeedback.text+'</p>':'')+packFilterMarkup()}:group.kind==='condition-tab'?{...group,intro:condition}:group.kind==='field-tab'?{...group,intro:fieldIntro}:group)}
 show('pack','<div class="pack-heading"><small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>Survivor pack</h2><span>'+kitLabel('Back')+'</span></div>'+fieldSummary(false),[
 ['Resume',play],...(b.cellarSession?[['Cellar ladder',cellarMenu]]:[]),['Detailed inventory',openGear],...(isCountySandbox()&&foodClockRows(b).length?[['Food clock · '+foodClockRows(b).length+' portions',()=>{panelTabs['food-clock-shell']=0;foodClockMenu()}]]:[]),[loc?'Ground · Pick up':'Ground · Drop',groundView],...(isCountySandbox()&&flashlightPackId()?[['Flashlight · '+(activeFlashlight()?'On':'Off')+' · '+Math.ceil(flashlightCharge(b.kit.items[flashlightPackId()]))+' min',()=>{toggleFlashlight(flashlightPackId());fieldPack()}]]:[]),...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>packConsume(owner,'food'):null],
 ['Drink',g.water&&g.thirst>=1?()=>packConsume(owner,'water'):null],
 ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],...(isCountySandbox()?[['Pack review',packReviewMenu],['Personal care',fieldCareMenu]]:[]),
-['Call out',()=>{play();call()}],...(isCountySandbox()&&b.penny?.joined?[['Penny · '+countyDogStatus(),countyPennyMenu]]:[]),['Journal',fieldNotes],...(isCountySandbox()&&dayNumber()<=2?[['First day plan',()=>firstDayPlan(fieldPack,'Back to pack')]]:[]),...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(fieldPack)],['Pack goals · '+packGoalStatus(),()=>packGoalsMenu(fieldPack)]]:[]),
+['Call out',()=>{play();call()}],...(isCountySandbox()&&b.penny?.joined?[['Penny · '+countyDogStatus(),countyPennyMenu]]:[]),['Journal',fieldNotes],...(isCountySandbox()?fieldHomeRouteRows(owner):[]),...(isCountySandbox()&&dayNumber()<=2?[['First day plan',()=>firstDayPlan(fieldPack,'Back to pack')]]:[]),...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(fieldPack)],['Pack goals · '+packGoalStatus(),()=>packGoalsMenu(fieldPack)]]:[]),
 ['Field nutrition and weather',nutritionMenu],['Field skills',fieldSkillsMenu],['Controls & settings',settings],...(updateReady?[['Save & update game',saveAndRefresh]]:[]),['Save and exit',()=>{save();menu()}],...packItemRows(),...packSlotRows()],'',layout)
 attachPackFilter();restorePackScroll()
 }

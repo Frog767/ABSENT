@@ -755,3 +755,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 502 | Actual repeated fitted third/fourth scenery props reuse exact packed triangle emission bound to existing transform-cache lifetime, with bounded batches and unchanged gameplay/render geometry | `src/game-core.js` | Native exact geometry, measured CPU loop and actual WebGL regression | Original native implementation, 2.79 |
 
 | 503 | Actual responsive fixed county pack footprint preserves tab bar, heading and Resume position switching long/short sections, with only the content body scrolling | `index.html` | Actual mobile portrait and landscape geometry and functional pack interaction | Original native implementation, 2.80 |
+
+| 504 | Actual direct optional home approach mark/clear and current home distance on the Field pack beyond day one, reusing physical walking guide and actual claimed shelter state | `src/game-core.js` | Native and actual mobile route choice and physical navigation | Original native implementation, 2.81 |

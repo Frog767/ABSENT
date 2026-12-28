@@ -1,4 +1,4 @@
-# ABSENT 2.80 · Steady Pack
+# ABSENT 2.81 · Homeward
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1468,3 +1468,7 @@ Two alternating-order local CPU replay measurements on four actual props (9,360 
 ## 2.80 · Steady Pack
 
 - Switching county pack tabs keeps the header, tab bar and Resume button at a predictable position across long and short lists. The tab body alone scrolls, the full pack stays bounded in portrait/landscape, and legacy layouts and all inventory actions are unchanged.
+
+## 2.81 · Homeward
+
+- The Field pack tab now shows the actual remembered local home approach and direct distance when away, with a one-tap optional Mark home route / Clear home route using the existing physical walking guide. This works beyond the first-day plan, never walks automatically, never claims a shelter and does not disclose new locations.
