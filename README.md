@@ -1840,3 +1840,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.56 · Wake Before Thirst
 
 - The actual home alarm can offer an optional whole-minute wake before the existing urgent personal hunger or thirst threshold, using the original per-minute rest costs and existing shelter/time guards. The original fixed alarms remain available. Nothing is automatically eaten, drunk or changed by this review.
+
+
+## 3.57 · Growing at Home
+
+- Known Red Pine gardens now appear in the Field plan with actual tray state, carried material when unbuilt, stored crop stage, original expiry and existing earliest versus scheduled-rain-only outlook. Quiet local players can use the original kitchen garden; remote players can review the current recorded outlook without transferring or changing anything. Future harvest is never counted toward present stock.

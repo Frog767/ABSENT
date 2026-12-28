@@ -1821,3 +1821,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.56 Wake Before Thirst
 - [x] Optional current personal-needs rest alarm using exact existing rates, original sleep and preparation guards.
+
+
+### 3.57 Growing at Home
+- [x] Known garden stage/timing in Field plan; guarded local original kitchen and remote recorded outlook.

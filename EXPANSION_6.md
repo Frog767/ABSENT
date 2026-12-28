@@ -913,3 +913,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 581 | Local Field plan direct original breakfast basket review when shortage and eligible supplies exist, exact pack goals and explicit transfer retained | `src/field-planning.js`, `src/game-core.js` | Native original basket and live guards, actual mobile transfer and next breakfast/offline | Original native community interface polish, 3.55 |
 
 | 582 | Optional existing home alarm before urgent hunger/thirst using original rest rates and physical guards | `src/shelter-runtime.js` | Native real clock and finite stock, stale and unsafe rejection, actual mobile alarm and offline | Original native survival planning, 3.56 |
+
+| 583 | Known Red Pine garden tray/stage/expiry and exact existing harvest outlook available in field plan, guarded local access and remote record | `src/field-planning.js` | Native original growth-time and stale/remote/safety parity; actual mobile local planting, remote outlook and offline | Original native survival interface, 3.57 |
