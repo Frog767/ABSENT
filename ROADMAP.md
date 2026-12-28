@@ -1957,3 +1957,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.90 Beyond the Town
 - [x] Empty-ledger neutral county exploration fallback with real known record status, direct distances and original guarded route review.
+
+
+### 3.91 Room for Rain
+- [x] Optional post-foundation catchment quote, real material and load accounting, actual next-rain timing boundary and original guarded water work.

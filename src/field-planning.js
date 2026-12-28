@@ -114,6 +114,34 @@ function fieldHomeMaterials(b=g.free){
  const load=loadUnits(),capacity=kitCapacity(),added=materials.reduce((n,q)=>n+q.missing*(q.key==='scrap'?2:1),0)
  return {projects,materials,load,capacity,added,projected:load+added,quiet:shelterQuiet(),local,fittings:materials[0].missing?fieldFittingSources(b):[],town:here().site===0&&Math.max(Math.abs(g.p[0]),Math.abs(g.p[1]))<51.5}
 }
+// Optional next catchment project after the initial filter and entrance
+// are finished. Separate this actual upgrade from the core project budget,
+// and distinguish the construction clock from the next scheduled rain.
+function fieldRainExpansionFacts(b=g.free){
+ if(!isCountySandbox()||g.free!==b||b.cellarSession||!b.filter||b.rainCatchment)return null
+ const minutes=45,now=b.minutes,at=b.nextRain,validRain=Number.isFinite(at)&&at>now,left=filterLeft(b),currentRate=rainCatchRate(b),futureRate=3,oldClean=Math.min(currentRate,left)
+ const finishesBeforeRain=validRain&&now+minutes<at,newClean=finishesBeforeRain?Math.min(futureRate,left):oldClean
+ const local=nearby()===0,quiet=shelterQuiet(),ledger=supplyLedgerRows(b)
+ const materials=[['scrap',3],['parts',1]].map(([key,need])=>{
+  const carried=Math.max(0,Math.floor(g[key]||0)),locker=Math.max(0,Math.floor(b.store[key]||0)),other=ledger.filter(r=>r.id!=='locker').reduce((n,r)=>n+r.amounts[key],0)
+  return {key,need,carried,locker,other,missing:Math.max(0,need-carried)}
+ })
+ const added=materials.reduce((n,o)=>n+o.missing*(o.key==='scrap'?2:1),0),load=loadUnits(),capacity=kitCapacity()
+ return {minutes,now,at,validRain,left,currentRate,futureRate,oldClean,newClean,finishesBeforeRain,local,quiet,materials,load,capacity,added,ready:local&&quiet&&materials.every(m=>!m.missing)}
+}
+function fieldRainExpansionMenu(back=firstDayPlan,backLabel='Back to field plan'){
+ const owner=g,b=g.free,q=fieldRainExpansionFacts(b),again=()=>fieldRainExpansionMenu(back,backLabel)
+ if(!q)return back()
+ const current=()=>g===owner&&g.free===b&&JSON.stringify(fieldRainExpansionFacts(b))===JSON.stringify(q)
+ const when=n=>'D'+(1+Math.floor(n/1440))+' · '+clockLabel(n%1440)
+ const cards='<div class="field-report-body"><section class="field-report-card"><h3>Original catchment upgrade</h3><div class="field-report-grid three">'+fieldReportMetric('Current rate',q.currentRate,' bottles')+fieldReportMetric('After fitting',q.futureRate,' bottles')+fieldReportMetric('Work',q.minutes,' min')+'</div><p class="field-report-hint">Future rain can collect up to one extra bottle. The same finite filter has '+q.left+'/'+filterCapacity+' remaining uses. A clogged filter will not produce more clean water until serviced.</p>'+(q.validRain?'<div class="field-report-row"><strong>Next rain · '+when(q.at)+'</strong><span>'+q.oldClean+' → '+q.newClean+' clean</span></div><p class="field-report-hint">'+(q.finishesBeforeRain?'If the existing project were fitted immediately and no other water work intervened, the next rain would use the larger catchment.':'Even if fitted immediately, rain during the 45-minute work uses the old catchment.')+' This is conditional, not collected or reserved stock.</p>':'<p class="field-report-hint">Next rain is not reliably scheduled.</p>')+'</section>'+q.materials.map(m=>'<section class="field-report-card"><h3>'+safe(goods[m.key])+'</h3><div class="field-report-grid three">'+fieldReportMetric('Need',m.need)+fieldReportMetric('Pack',m.carried)+fieldReportMetric('Missing',m.missing,'',m.missing>0)+'</div><div class="field-report-row"><strong>Shared locker '+m.locker+'</strong><span>Other recorded '+m.other+'</span></div></section>').join('')+'<section class="field-report-card"><h3>Actual carrying budget</h3><div class="field-report-row'+(q.load+q.added>q.capacity?' caution':'')+'"><strong>Load '+q.load+'/'+q.capacity+'</strong><span>With missing material '+(q.load+q.added)+'/'+q.capacity+'</span></div><p class="field-report-hint">Scrap counts double. '+(q.local?'Original local upgrade requires three carried scrap and one fuse.':'Remote record only. Return to Red Pine to fit the actual project.')+' Nothing is collected or spent by this review.</p></section></div>'
+ const rows=[[backLabel,back]]
+ if(q.local&&q.quiet)rows.push(['Open water station upgrades',()=>{if(!current())return again();panelTabs['water-shell']=2;waterStation()}])
+ if(q.local&&q.quiet&&q.materials.some(m=>m.missing&&m.locker))rows.push(['Review shared locker',()=>{if(!current())return again();locker()}])
+ if(q.quiet)for(const m of q.materials)if(m.missing)rows.push(['Find recorded '+goods[m.key].toLowerCase(),()=>{if(!current())return again();panelTabs['supply-ledger-shell']=1;supplyLedgerMenu(m.key,again)}])
+ rows.push(['Resume',play])
+ show('pack',fieldReportHead('Red Pine · Optional water project','Room for rain','Actual catchment material and clock review')+cards,rows,'',fieldReportLayout)
+}
 function fieldHomeMaterialsMenu(back=firstDayPlan){
  const owner=g,b=g.free,q=fieldHomeMaterials(b),again=()=>fieldHomeMaterialsMenu(back)
  if(!q||!q.quiet)return back()
@@ -412,6 +440,7 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
   if(landmarks.crate&&!landmarks.crate.marked&&!landmarks.crate.at){const row=['Mark local amber crate',()=>{if(!same())return again();markCountyCrate(landmarks.site,landmarks.crate.key)}];if(f.priority==='Find provisions')essentials.push(row);else rows.splice(1,0,row)}
   if(landmarks.building&&!landmarks.building.inside){const row=['Review mapped building',()=>{if(!same())return again();countyRoomBrief(landmarks.site)}];if(f.priority==='Find shelter')essentials.push(row);else rows.splice(1,0,row)}
  }
+ if(f.quiet&&fieldRainExpansionFacts(b))rows.splice(1,0,['Review catchment upgrade',()=>{if(!current()||!fieldRainExpansionFacts(b))return again();fieldRainExpansionMenu(again)}])
  if(f.quiet&&fieldHomeMaterials(b))rows.splice(1,0,['Review home materials',()=>{if(!current()||!fieldHomeMaterials(b))return again();fieldHomeMaterialsMenu(again)}])
  if(e?.door&&e.near&&f.quiet)rows.splice(1,0,['Review diner door',()=>{if(!current()||JSON.stringify(fieldEntranceProject(b))!==JSON.stringify(e)||!redPineDoorNear())return again();redPineDoorMenu()}])
  if(e&&!e.door&&f.quiet){

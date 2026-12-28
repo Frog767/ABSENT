@@ -988,3 +988,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 616 | Empty filtered ledger offers actual mapped unvisited/partially searched county buildings and original route review | `src/field-planning.js`, `src/route-runtime.js` | Native read-only record, no hidden loot, fully searched/stale/remote/unsafe and actual mobile route review | Original native navigation usability, 3.90 |
+
+
+| 617 | Optional installed collector expansion material/load/clock review via original local work and recorded ledger | `src/field-planning.js`, `src/survival-clock.js` | Native exact next-rain boundary, remaining capacity, source/stale/local/legacy guards; actual mobile original catchment fitting | Original native sustainable base planning, 3.91 |

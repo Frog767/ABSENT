@@ -1,13 +1,13 @@
 {
-  "canonicalBytes": 778509,
-  "emittedBytes": 724765,
+  "canonicalBytes": 778507,
+  "emittedBytes": 724763,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
   "identicalShaderTemplates": true,
   "actorBytes": 34248,
   "identicalActorDeclarations": true,
-  "survivalBytes": 53039,
+  "survivalBytes": 53196,
   "identicalSurvivalDeclarations": true,
   "survivalMappings": [
     {
@@ -114,37 +114,37 @@
       "column": 0
     }
   ],
-  "planningBytes": 99014,
+  "planningBytes": 103671,
   "identicalPlanningDeclarations": true,
   "planningMappings": [
     {
       "name": "firstDayFacts",
-      "line": 244,
+      "line": 272,
       "column": 0
     },
     {
       "name": "firstDayPlan",
-      "line": 332,
+      "line": 360,
       "column": 0
     },
     {
       "name": "fieldPack",
-      "line": 670,
+      "line": 699,
       "column": 0
     },
     {
       "name": "supplyBoard",
-      "line": 777,
+      "line": 806,
       "column": 0
     },
     {
       "name": "manualLockerTake",
-      "line": 698,
+      "line": 727,
       "column": 0
     },
     {
       "name": "restockQuote",
-      "line": 739,
+      "line": 768,
       "column": 0
     }
   ],

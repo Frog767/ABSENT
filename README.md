@@ -2010,3 +2010,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.90 · Beyond the Town
 
 - An empty filtered supply ledger now also offers **Unsearched mapped county buildings**. The actual known map names are sorted by direct distance and show only an unvisited or unfinished search record. Review the original building brief, local entrance or timed county route without assuming hidden loot or safety. Fully searched buildings are excluded from this inspection list; their actual remaining stock still belongs in the ordinary ledger. Reading or reviewing never moves the player, spends time or creates resources.
+
+
+## 3.91 · Room for Rain
+
+- An installed but unexpanded Red Pine collector has an optional **Review catchment upgrade** in the Field and water outlook menus. See the actual three-scrap/one-fuse budget, pack/locker/recorded sources, added load, remaining filter capacity and whether the original 45-minute job would finish before the scheduled rain. Rain during the job uses the old rate; a clogged filter does not become clean. The review opens the existing physical water station or known ledger and cannot remotely collect or build anything.
