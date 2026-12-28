@@ -1,4 +1,4 @@
-# ABSENT 3.54 · Home Approach
+# ABSENT 3.55 · Share the Surplus
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1830,3 +1830,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.54 · Home Approach
 
 - A local marked return that actually ends at the known shut diner entrance now describes that specific physical obstruction instead of a generic blocked-access hint. The route remains partial until the existing door is opened explicitly; other blocked paths retain their original generic warning. No remote door operation, hidden enemy information or movement change.
+
+
+## 3.55 · Share the Surplus
+
+- When an actual local breakfast shortage has eligible carried supplies, the Field plan now offers a guarded direct review of the existing breakfast basket. It retains current pack minimums and actual fresh-food rules. The original explicit sharing action commits the exact quoted resources; a shared basket is not automatically consumed or transferred by opening the plan.

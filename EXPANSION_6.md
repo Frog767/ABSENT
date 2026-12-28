@@ -909,3 +909,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 579 | Mobile Field plan priority/optional action tabs with fixed Back/Resume, original controls and guards retained | `src/field-planning.js`, `index.html` | Native exact grouping and actual mobile portrait/landscape navigation, original action review | Original native interface polish, 3.53 |
 
 | 580 | Actual partial Red Pine return route ending at recorded shut door now explains the physical obstruction and original open-to-continue interaction | `src/route-runtime.js`, `src/game-core.js` | Native actual geometry/route restoration and legacy, mobile physical approach/door/offline | Original native navigation usability, 3.54 |
+
+| 581 | Local Field plan direct original breakfast basket review when shortage and eligible supplies exist, exact pack goals and explicit transfer retained | `src/field-planning.js`, `src/game-core.js` | Native original basket and live guards, actual mobile transfer and next breakfast/offline | Original native community interface polish, 3.55 |

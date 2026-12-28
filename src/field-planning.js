@@ -265,6 +265,13 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
  if(table?.need&&f.dinerHere&&f.quiet){
   const row=['Review shared breakfast',()=>{if(!current()||!firstDayFacts().dinerHere||JSON.stringify(tableForecast(b))!==JSON.stringify(table))return again();tableForecastMenu()}]
   if(f.priority==='Review community supplies')essentials.push(row);else rows.splice(1,0,row)
+  if(table.shortFood||table.shortWater){
+   const basket=breakfastBasketQuote(b)
+   if(basket.items.length+basket.tins+basket.water){
+    const share=['Review breakfast basket',()=>{if(!current()||!firstDayFacts().dinerHere||JSON.stringify(breakfastBasketQuote(b))!==JSON.stringify(basket))return again();breakfastBasketMenu(again,'Back to field plan')}]
+    if(f.priority==='Review community supplies')essentials.push(share);else rows.splice(1,0,share)
+   }
+  }
  }
  // While out collecting, the recorded breakfast shortfall remains visible;
  // access only the existing known ledger, never the remote shared locker.

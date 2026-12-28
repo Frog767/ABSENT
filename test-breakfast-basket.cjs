@@ -4,7 +4,7 @@ const test=String.raw`{
  b.minutes=479;b.nextRain=999999;b.rations={enabled:true};b.len={work:false};b.dee={maintenance:false};b.store={food:0,water:0,scrap:0,parts:0,kits:0};g.food=3;g.water=4;b.packGoals={food:2,water:1}
  k.items={half:{type:'pear',place:freshShelf,until:510,left:0},apple:{type:'apple',place:'pack',until:500,left:0},roll:{type:'roll',place:'pack',until:540,left:0},belt:{type:'pear',place:'pack',until:490,left:0},stale:{type:'roll',place:'pack',until:480,left:0},raw:{type:'fishRaw',place:'pack',until:600,left:0}};k.slots={Belt:'belt'};recalcKit()
  const q=breakfastBasketQuote();if(q.items.map(x=>x.id).join()!=='apple,roll'||q.tins!==1||q.water!==3||q.afterFood||q.afterWater||q.at!==480)throw Error('Actual breakfast basket incorrect '+JSON.stringify(q))
- const row=label=>[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(label)),choose=label=>{const a=row(label);if(!a||!actions[a[1]])throw Error('Missing '+label);actions[a[1]]()}
+ const row=label=>[...ui.innerHTML.matchAll(/data-i="([0-9]+)"[^>]*>([^<]+)/g)].find(r=>r[2].startsWith(label)),choose=label=>{const a=row(label);if(!a||!actions[a[1]])throw Error('Missing '+label);actions[a[1]]()}
  tableForecastMenu();choose('Prepare breakfast basket');const stale=actions[row('Share planned breakfast')[1]]
  g.p=[0,0];stale();if(g.food!==3||g.water!==4||k.items.apple.place!=='pack')throw Error('Remote transfer')
  g.p=[-8,-7.1];breakfastBasketMenu();const changed=actions[row('Share planned breakfast')[1]];b.packGoals.water=2;changed();if(g.water!==4||b.store.water)throw Error('Stale quote applied')

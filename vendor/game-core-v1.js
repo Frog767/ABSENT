@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3540-1'
+const ABSENT_BUILD_ID='3550-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1528,7 +1528,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.54 · HOME APPROACH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.55 · SHARE THE SURPLUS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -8438,17 +8438,17 @@ const minimumFood=packGoalValue('food',b),minimumWater=packGoalValue('water',b)
 const tins=Math.min(need,Math.max(0,g.food-minimumFood)),water=Math.min(f.shortWater,Math.max(0,g.water-minimumWater))
 return {at,beforeFood:f.shortFood,beforeWater:f.shortWater,minimumFood,minimumWater,packFood:g.food,packWater:g.water,items,tins,water,afterFood:need-tins,afterWater:f.shortWater-water,storeFood:b.store.food||0,storeWater:b.store.water||0}
 }
-function breakfastBasketMenu(){
+function breakfastBasketMenu(back=tableForecastMenu,backLabel='Back to forecast'){
 if(!isCountySandbox())return tableForecastMenu()
 const owner=g,b=g.free,q=breakfastBasketQuote(b),k=b.kit,refs=q.items.map(r=>k.items[r.id]),local=()=>g===owner&&g.free===b&&nearby()===0&&shelterQuiet()
-const total=q.items.length+q.tins+q.water
+const total=q.items.length+q.tins+q.water,again=()=>breakfastBasketMenu(back,backLabel)
 const valid=()=>local()&&JSON.stringify(breakfastBasketQuote(b))===JSON.stringify(q)&&refs.every((o,i)=>k.items[q.items[i].id]===o)
 const cards='<div class="base-summary"><div><small>Meal shortage</small><strong>'+q.beforeFood+' → '+q.afterFood+'</strong></div><div><small>Bottle shortage</small><strong>'+q.beforeWater+' → '+q.afterWater+'</strong></div><div><small>Pack goals</small><strong>'+q.minimumFood+' meal · '+q.minimumWater+' water</strong></div></div>'
 show('locker','<small>Red Pine · Shared breakfast</small><h2>Prepare breakfast basket</h2>'+cards+'<p>Transfer '+q.tins+' sealed meal'+(q.tins===1?'':'s')+' and '+q.water+' clean bottle'+(q.water===1?'':'s')+' into the actual shared locker.</p>'+(q.items.length?'<p>Fresh shelf: '+q.items.map(r=>safe(patterns[r.type][0])+' ('+Math.ceil(r.until-q.at)+' min fresh after breakfast)').join(' · ')+'</p>':'<p>No eligible fresh portions required or available.</p>')+'<p>Carried tins '+q.packFood+' → '+(q.packFood-q.tins)+' · bottles '+q.packWater+' → '+(q.packWater-q.water)+'. Only food that remains fresh at the next 08:00, and no equipped belt food. Existing carried minimum goals protect sealed meals and bottles. No food is eaten until the real breakfast; future arrivals or stock changes may change the forecast.</p>',[
-['Back to forecast',tableForecastMenu],['Set pack minimums',()=>packGoalsMenu(breakfastBasketMenu)],['Share planned breakfast supplies',local()&&total?()=>{
-if(!valid())return breakfastBasketMenu()
+[backLabel,back],['Set pack minimums',()=>packGoalsMenu(again)],['Share planned breakfast supplies',local()&&total?()=>{
+if(!valid())return again()
 for(const row of q.items)k.items[row.id].place=freshShelf
-g.food-=q.tins;g.water-=q.water;b.store.food=(b.store.food||0)+q.tins;b.store.water=(b.store.water||0)+q.water;recalcKit();fieldLog('Shared '+total+' actual portions for the next breakfast, retaining the quoted pack minimums.');save();breakfastBasketMenu()
+g.food-=q.tins;g.water-=q.water;b.store.food=(b.store.food||0)+q.tins;b.store.water=(b.store.water||0)+q.water;recalcKit();fieldLog('Shared '+total+' actual portions for the next breakfast, retaining the quoted pack minimums.');save();again()
 }:null]])
 }
 function tableForecastMenu(){
