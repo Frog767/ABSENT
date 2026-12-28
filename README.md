@@ -1975,3 +1975,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.83 · Maintenance Landmark
 
 - The real surface maintenance cover is now marked as a neutral local map landmark in Four Corners and can be chosen as an original physical walking guide. It is listed among unknown inspections until actually checked; no unseen supplies or safe access are claimed. Existing finite cover search and local danger checks are unchanged. The README title is version-neutral so the complete release history can stay current.
+
+
+## 3.84 · Leave the Spare
+
+- At the actual maintenance recess, choose the original direct search or **Inspect and sort** for the same 15-minute search. The latter leaves the discovered finite salvage at the cover so you can take the scrap or fuse separately, see the actual load first, and return for the remainder. The recorded supply ledger and checked map landmark track only what's really left. Older checked covers remain empty; no duplicate material, remote collection or safety bypass.

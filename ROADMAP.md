@@ -1929,3 +1929,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.83 Maintenance Landmark
 - [x] Real mapped maintenance cover and original physical route, unknown stock remains unknown.
+
+
+### 3.84 Leave the Spare
+- [x] Optional finite maintenance salvage sorting, capacity preview and persistent actual leftover supplies; legacy direct search preserved.

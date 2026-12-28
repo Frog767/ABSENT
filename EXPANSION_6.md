@@ -967,3 +967,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 608 | Original soft roadside bag models and visual only actual searched finite contents | `src/game-core.js` | Native bounded deterministic meshes and no hidden stock; actual mobile visible closed/open/empty and original loot | Original native environmental art, 3.82 |
 
 | 609 | Actual neutral maintenance cover local map marker and original physical route, unsearched list only while unknown | `src/route-runtime.js`, `src/game-core.js`, `src/field-planning.js` | Native exact local route and finite guard; actual mobile map and walk | Original native navigation usability, 3.83 |
+
+
+| 610 | Optional finite service recess sorting with known leftover supplies, actual load preview and one-time direct search parity | `src/game-core.js` | Native exact time and finite ownership, stale/remote/unsafe/legacy guards, actual mobile selective salvage and offline | Original native survival inventory, 3.84 |

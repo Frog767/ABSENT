@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3830-1'
+const ABSENT_BUILD_ID='3840-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1528,7 +1528,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.83 · MAINTENANCE LANDMARK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.84 · LEAVE THE SPARE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -2074,7 +2074,7 @@ const plot=localWalkPlot()||pennyWaitingMapPlot()
 const pennyCaption=plot?.penny?'<div class="town-route-card"><strong>Penny’s remembered waiting place</strong><span>'+(plot.points.length?Math.ceil(plot.metres)+' m along the marked walk':plot.outside?'Outside local map · Compass only':'Local path unavailable · Compass only')+' · '+Math.round(plot.direct)+' m direct</span><small>Fixed remembered location · No live tracking or safety guarantee.</small></div>':''
 const caption=pennyCaption||(plot?'<div class="town-route-card"><strong>Walking route · '+safe(plot.target.label)+'</strong><span>'+Math.ceil(plot.metres)+' m '+(plot.partial?'to reachable approach · '+safe(plot.blockedReason||'Access may be blocked'):'along the marked walk')+' · '+Math.round(plot.direct)+' m direct</span><small>Walking guide · No safety guarantee.</small></div>':'')
 const intro='<small>Four Corners · Select a walking route</small><h2>County Road 9</h2>'+caption+chart(plot)
-const rows=[['County · 25 km²',county],...(plot?.penny?[['Clear Penny mark',()=>{clearPennyBearing();save();map()}]]:[]),...(isCountySandbox()&&g.free.localWalk?[['Clear walking route',()=>{clearLocalWalk();save();map()}]]:[]),...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(map)],['Shelter register',()=>shelterRegisterMenu(map)],['Maintenance cover · '+Math.round(dist(g.p,serviceCover))+' m'+(g.free.serviceCoverFound?' · Checked':''),()=>{const q=localWalkTarget('service-cover');if(q)selectLocalWalk(q.id,...q.p,q.label)}]]:[]),...(g.free?firHomes.map(h=>[h.name+(claimed(h)?' · Home':'')+' · '+Math.round(dist(g.p,[-20,h.z+4.5*h.dir]))+' m',()=>{
+const rows=[['County · 25 km²',county],...(plot?.penny?[['Clear Penny mark',()=>{clearPennyBearing();save();map()}]]:[]),...(isCountySandbox()&&g.free.localWalk?[['Clear walking route',()=>{clearLocalWalk();save();map()}]]:[]),...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(map)],['Shelter register',()=>shelterRegisterMenu(map)],['Maintenance cover · '+Math.round(dist(g.p,serviceCover))+' m'+(g.free.serviceCoverFound?' · Checked'+(lootSnapshot(serviceCoverStock()).total?' · Supplies left':''):''),()=>{const q=localWalkTarget('service-cover');if(q)selectLocalWalk(q.id,...q.p,q.label)}]]:[]),...(g.free?firHomes.map(h=>[h.name+(claimed(h)?' · Home':'')+' · '+Math.round(dist(g.p,[-20,h.z+4.5*h.dir]))+' m',()=>{
 g.pin=null;delete g.free.bearing;clearCountyBearing();clearSupplyBearing();selectLocalWalk('house-'+h.id,-20,h.z+4.5*h.dir,h.name)
 }]):[]),...points.map(([x,z,n],i)=>[(i===goal()?'◆ ':'')+n+' · '+Math.round(dist(g.p,[x,z]))+' m',()=>{g.pin=null;if(g.free)delete g.free.bearing;clearCountyBearing();clearSupplyBearing();selectLocalWalk('point-'+i,x,z+(i<4?1:0),n)}])]
 if(isCountySandbox()){
@@ -5267,6 +5267,7 @@ rows.push({id,label,amounts,items,p:point(p)?p.slice():null})
 }
 push('locker','Red Pine · Shared locker',b.store,null,[-8,-6.1])
 push('fresh','Red Pine · Fresh shelf',null,freshShelf,[-8,-6.1])
+if(b.serviceCoverFound)push('service-cover','Four Corners · Maintenance recess',serviceCoverStock(b),null,serviceCover)
 if(b.coldReserve)push('cold','Red Pine · '+(b.coldReserve.shared?'Shared':'Private')+' cold cabinet',null,coldShelf,[-8,-6.1])
 if(b.cellarShelf)push('cellar-fruit','17 Fir St · Private cellar fruit shelf',null,cellarShelfPlace,[-20,3.5])
 for(const [raw,stock] of Object.entries(b.stock||{})){
@@ -7528,9 +7529,30 @@ show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||
  
 const workshopRules=ABSENTWorkshopRules,serviceCover=workshopRules.cover.location
 function serviceCoverNear(){return !g.free.cellarSession&&dist(g.p,serviceCover)<workshopRules.cover.reach}
+ 
+ 
+function serviceCoverStock(b=g.free){
+if(!b?.serviceCoverFound||!b.serviceCoverStock)return {scrap:0,parts:0}
+return {scrap:b.serviceCoverStock.scrap===1?1:0,parts:b.serviceCoverStock.parts===1?1:0}
+}
 function serviceCoverMenu(){
-const b=g.free,ready=serviceCoverNear()&&shelterQuiet()&&!b.serviceCoverFound
-show('loot','<small>Blackwater · Road services</small><h2>Service cover</h2><p>'+(b.serviceCoverFound?'The small maintenance recess has been searched.':'A loose surface access cover. Check the dry recess for salvage. No new travel route.')+'</p>',[['Resume',play],['Inspect service recess · '+workshopRules.cover.searchMinutes+' min',ready?()=>{if(!serviceCoverNear()||!shelterQuiet()||b.serviceCoverFound)return serviceCoverMenu();advanceField(workshopRules.cover.searchMinutes);b.serviceCoverFound=true;g.scrap+=workshopRules.cover.scrap;g.parts+=workshopRules.cover.parts;fieldLog('Recovered one scrap and one fuse from the service recess.');save();serviceCoverMenu()}:null]])
+const owner=g,b=g.free,at=()=>g===owner&&g.free===b&&serviceCoverNear()&&shelterQuiet(),ready=at()&&!b.serviceCoverFound,stock=serviceCoverStock(b),left=stock.scrap+stock.parts
+const inspect=sort=>{
+if(!at()||b.serviceCoverFound)return serviceCoverMenu()
+advanceField(workshopRules.cover.searchMinutes);b.serviceCoverFound=true
+if(sort){b.serviceCoverStock={scrap:workshopRules.cover.scrap,parts:workshopRules.cover.parts};fieldLog('Checked the service recess; salvage left for sorting.')}
+else{g.scrap+=workshopRules.cover.scrap;g.parts+=workshopRules.cover.parts;fieldLog('Recovered one scrap and one fuse from the service recess.')}
+save();serviceCoverMenu()
+}
+const take=key=>{
+if(!at()||!Object.hasOwn(stock,key)||!stock[key]||JSON.stringify(serviceCoverStock(b))!==JSON.stringify(stock))return serviceCoverMenu()
+b.serviceCoverStock={...stock,[key]:0};g[key]=(g[key]||0)+1;fieldLog('Recovered '+goods[key].toLowerCase()+' from the service recess.');save();serviceCoverMenu()
+}
+const modern=isCountySandbox(),body='<small>Blackwater · Road services</small><h2>Service cover</h2><p>'+(b.serviceCoverFound?(left?'The small maintenance recess has been searched. Remaining salvage: '+inventory(stock)+'.':'The small maintenance recess has been searched.'):'A loose surface access cover. Check the dry recess for salvage. No new travel route.')+'</p>'+(modern&&b.serviceCoverFound&&left?lootLoadPreview(stock):'')+(modern&&!b.serviceCoverFound?'<p>Inspect and sort to leave anything you do not want to carry. The search takes the same amount of time.</p>':'')
+const rows=[['Resume',play],['Inspect service recess · '+workshopRules.cover.searchMinutes+' min',ready?()=>inspect(false):null]]
+if(modern&&!b.serviceCoverFound)rows.push(['Inspect and sort · '+workshopRules.cover.searchMinutes+' min',ready?()=>inspect(true):null])
+if(modern&&left)for(const key of ['scrap','parts'])if(stock[key])rows.push(['Take '+goods[key].toLowerCase()+' · '+stock[key],at()?()=>take(key):null])
+show('loot',body,rows)
 }
 const vehiclePoint=[-1.55,-12]
 function vehicleSite(b=g?.free){const i=Number(b?.vehicle?.site);return isCountySandbox()&&b?.vehicle?.roadReady&&Number.isInteger(i)&&i>=0&&i<districts.length?i:0}
