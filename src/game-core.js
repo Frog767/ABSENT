@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='3130-1'
+const ABSENT_BUILD_ID='3140-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1462,7 +1462,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.13 · FEED THE COMMUNITY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.14 · MEALS AHEAD<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -8981,7 +8981,7 @@ function breakfastBasketMenu(){
 }
 function tableForecastMenu(){
  const b=g.free,f=tableForecast(b),at=()=>g.free===b&&nearby()===0&&shelterQuiet()
- const rows=[['Back to community',communityMenu],['Shared locker',locker],...(isCountySandbox()?[['Prepare breakfast basket',breakfastBasketMenu]]:[]),['Garden breakfast · '+(b.gardenTable?'On':'Off'),b.bed&&at()?gardenTableMenu:null]]
+ const rows=[['Back to community',communityMenu],['Shared locker',locker],...(isCountySandbox()?[['Prepare breakfast basket',breakfastBasketMenu],['Three-breakfast food outlook',()=>countyFoodBudgetMenu(tableForecastMenu,'Back to breakfast forecast')]]:[]),['Garden breakfast · '+(b.gardenTable?'On':'Off'),b.bed&&at()?gardenTableMenu:null]]
  if(b.len&&b.dee)for(const [id,label] of [['len','Len then Dee'],['dee','Dee then Len'],['alternate','Alternate residents each day']]){
   const chosen=tablePriority(b)===id
   rows.push([label+(chosen?' · Selected':''),!chosen&&at()?()=>{if(!at()||!b.len||!b.dee)return tableForecastMenu();b.tablePriority=id;fieldLog('Shared table priority · '+label+'.');save();tableForecastMenu()}:null])

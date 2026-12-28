@@ -1648,3 +1648,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.13 Feed the Community
 - [x] Opt-in automatic next-breakfast priority using actual roster/fresh food and protected source stock; real existing finite route authority.
+
+
+### 3.14 Meals Ahead
+- [x] Actual expiry-aware three-breakfast shared food outlook with one-time virtual use, existing cold power and currently ripe permitted garden; no real stock changes.

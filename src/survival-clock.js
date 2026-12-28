@@ -451,6 +451,45 @@ function countyWaterBudgetMenu(back=fieldPack,backLabel='Back to pack'){
  show('pack',fieldReportHead('Red Pine · Shared clean water','Three-breakfast water outlook','Next three scheduled morning tables')+'<div class="field-report-body">'+summary+cards+notes+'</div>',[[backLabel,back],['Open water station',here()?()=>{if(here())waterStation();else countyWaterBudgetMenu(back,backLabel)}:null],['Resume',play]],'',fieldReportLayout)
 }
 
+// Consume only the virtual copy of individual shared portions in the same
+ // earliest-expiry ordering as breakfastFood. Future heat is not invented:
+ // coldUntil uses only the already scheduled current generator duration.
+function countyFoodBudget(b=g.free){
+ const now=b.minutes,k=b.kit,first=(Math.floor((now-480)/1440)+1)*1440+480
+ if(!Number.isFinite(now)||!k?.items)return null
+ const ids=Object.keys(k.items),items=ids.filter(id=>k.items[id].place===freshShelf&&shareableFood(k.items[id].type)).concat(b.coldReserve?.shared?ids.filter(id=>k.items[id].place===coldShelf&&shareableFood(k.items[id].type)):[])
+ const until=(id,at)=>{const o=k.items[id];return o.place===coldShelf?coldUntil(o,b,now,at):o.until}
+ let available=items.slice(),tins=Math.max(0,Math.floor(Number(b.store?.food)||0)),garden=b.gardenTable&&b.bed?.portions>0&&b.bed.due>now?b.bed.portions:0
+ const start=tins,startGarden=garden,rows=[]
+ for(let j=0;j<3;j++){
+  const at=first+j*1440,before=available.length
+  available=items.filter(id=>available.includes(id)&&until(id,at)>at).sort((a,c)=>until(a,at)-until(c,at))
+  const expired=before-available.length
+  if(garden&&b.bed.due<=at)garden=0
+  const demand=tableOrder(b,at).length,opened=tins
+  let shelfMeals=0,gardenMeals=0,shortage=0
+  for(let i=0;i<demand;i++){
+   const whole=available.find(id=>wholeMealFoods.includes(k.items[id].type)),small=available.filter(id=>smallMealFoods.includes(k.items[id].type)).slice(0,2)
+   const use=whole&&(small.length<2||until(whole,at)<=until(small[0],at))?[whole]:small.length===2?small:[]
+   if(use.length){available=available.filter(id=>!use.includes(id));shelfMeals++}
+   else if(garden>=2){garden-=2;gardenMeals++}
+   else if(tins>0)tins--
+   else shortage++
+  }
+  const remainingFresh=available.filter(id=>wholeMealFoods.includes(k.items[id].type)).length+Math.floor(available.filter(id=>smallMealFoods.includes(k.items[id].type)).length/2)
+  rows.push({at,demand,shelfMeals,gardenMeals,tinsUsed:opened-tins,shortage,tins,remainingFresh,garden,expired})
+ }
+ return {start,startGarden,rows,firstShort:rows.find(r=>r.shortage)?.at??null}
+}
+function countyFoodBudgetMenu(back=fieldPack,backLabel='Back to pack'){
+ if(!isCountySandbox())return back()
+ const owner=g,b=g.free,q=countyFoodBudget(b),when=n=>'D'+(1+Math.floor(n/1440))+' · '+clockLabel(n%1440),here=()=>g===owner&&g.free===b&&restockAccess(b)
+ const cards=q?q.rows.map(r=>'<section class="field-report-card"><h3>'+when(r.at)+'</h3><div class="field-report-grid three">'+fieldReportMetric('Shelf meals',r.shelfMeals)+fieldReportMetric('Garden meals',r.gardenMeals)+fieldReportMetric('Tins opened',r.tinsUsed)+'</div><div class="field-report-row'+(r.shortage?' caution':'')+'"><strong>'+r.demand+' expected · '+r.shortage+' missing</strong><span>'+r.tins+' tins left</span></div><p class="field-report-hint">'+r.remainingFresh+' complete shelf meals still edible at this time · '+r.garden+' shared ripe portions left'+(r.expired?' · '+r.expired+' shelf portion'+(r.expired===1?'':'s')+' no longer edible':'')+'</p></section>').join(''):'<section class="field-report-card"><p>The current food record has no reliable projection.</p></section>'
+ const start=q?'<section class="field-report-card"><h3>Starting snapshot</h3><div class="field-report-row"><strong>'+q.start+' sealed meals</strong><span>'+q.startGarden+' ripe portions enabled for breakfast</span></div><p class="field-report-hint">'+(q.firstShort?'First projected meal shortage · '+when(q.firstShort):'Currently recorded shared food covers these three breakfasts.')+'</p></section>':''
+ const notes='<section class="field-report-card"><h3>What this assumes</h3><p class="field-report-hint">Current/arriving residents remain. Existing shared shelf and shared cold cabinet food is consumed once, in the actual expiry order. Only already ripe portions enabled for breakfast count; no future harvest, new power, preserving, supplies, personal withdrawals or departures are assumed. Private pack and cold food stay excluded. Nothing is transferred.</p></section>'
+ show('pack',fieldReportHead('Red Pine · Shared meals','Three-breakfast food outlook','Next three scheduled morning tables')+'<div class="field-report-body">'+start+cards+notes+'</div>',[[backLabel,back],['Open shared locker',here()?()=>{if(here())locker();else countyFoodBudgetMenu(back,backLabel)}:null],['Resume',play]],'',fieldReportLayout)
+}
+
 // Read-only garden ETA from the same stage intervals and daily watering
 // event as the actual clock. Automatic tending/harvest may change the result.
 function gardenOutlook(b=g.free){

@@ -1,4 +1,4 @@
-# ABSENT 3.13 · Feed the Community
+# ABSENT 3.14 · Meals Ahead
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1622,3 +1622,8 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 3.13 · Feed the Community
 
 - County players can opt into the Next breakfast morning priority instead of the existing fixed stock targets. After the actual morning care and work, June recalculates the next scheduled roster and real still-edible shared food; she takes one genuinely surplus locker ration above the actual table, explicit water work reserve and original last-ration floor. Urgent available medical supplies remain first, then the largest viable genuine breakfast shortage. If no route or spare ration exists she keeps the stock. The existing finite ordinary routes, 90-minute journey, once-daily permission, legacy and other priorities are unchanged. The supply board previews current conditional choices without dispatching.
+
+
+## 3.14 · Meals Ahead
+
+- County breakfast and Supply boards offer a three-breakfast conditional food outlook. The projection consumes a virtual copy of each real shared shelf/chilled portion once in the actual expiry order, includes only already-ripe garden portions enabled for breakfast, and uses the existing finite scheduled refrigeration duration and sealed stocks. It excludes private food, future harvests, deliveries, new power and withdrawals. No actual food or time is spent.
