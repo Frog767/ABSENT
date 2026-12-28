@@ -48,10 +48,30 @@ function trimPatrols(b){
  while(Object.keys(records).length>patrolLimit&&old.length)delete records[old.shift()]
 }
 
+// Newly discovered wilderness sectors need not contain the same four
+// infected. The saved roster, rather than a new roll on each visit, owns
+// their finite population. Named stops and all pre-existing ledgers keep
+// the original four slots, including dead bodies and future replacements.
+function countyPatrolPopulation(key,prior=null){
+ const all=[0,1,2,3]
+ if(prior){
+  const given=prior.population
+  if(!Array.isArray(given)||given.length<2||given.length>4||new Set(given).size!==given.length||given.some(id=>!all.includes(id)))return all
+  const preserved=(Array.isArray(prior.foes)?prior.foes:[]).map(f=>f?.id).filter(id=>all.includes(id))
+  return [...new Set([...given,...preserved])].sort((a,b)=>a-b)
+ }
+ const parts=String(key).split(',').map(Number)
+ if(parts.length!==2||!parts.every(Number.isInteger))return all
+ const [x,z]=parts,center=[x*128,z*128]
+ if(Math.hypot(...center)<192||districts.some(q=>dist(center,q)<128))return all
+ let h=Math.imul(x^0x23a4c9,0x85ebca6b)^Math.imul(z^0x2195ba,0xc2b2ae35);h^=h>>>16
+ const roll=(h>>>0)%5
+ return roll===0?all:roll<=2?[0,3]:(h&1)?[0,1,3]:[0,2,3]
+}
 function rememberPatrol(){
  if(!isCountySandbox()||g.free.cellarSession||!g.free.patrolKey||!Array.isArray(g.foes))return
  const b=g.free,records=patrolLedger(b),key=b.patrolKey,prior=records[key]
- records[key]={seen:b.minutes,refillAt:Number.isFinite(prior?.refillAt)?prior.refillAt:b.minutes+patrolInterval,foes:recordFoes()};trimPatrols(b)
+ records[key]={seen:b.minutes,refillAt:Number.isFinite(prior?.refillAt)?prior.refillAt:b.minutes+patrolInterval,population:prior?countyPatrolPopulation(key,prior):[0,1,2,3],foes:recordFoes()};trimPatrols(b)
 }
 
 function patrolPoint(p){return Array.isArray(p)&&p.length===2&&p.every(n=>Number.isFinite(n)&&Math.abs(n)<=2500)}
@@ -59,7 +79,7 @@ function patrolPoint(p){return Array.isArray(p)&&p.length===2&&p.every(n=>Number
 function persistentSpawn(){
  const b=g.free,records=patrolLedger(b),key=patrolKey(),prior=records[key]
  spawn()
- const initial=g.foes.slice(),saved=Array.isArray(prior?.foes)?prior.foes.filter(f=>f&&Number.isInteger(f.id)&&f.id>=0&&f.id<4&&patrolPoint(f.p)&&patrolPoint(f.home)&&Number.isFinite(f.hp)&&f.hp>=0&&f.hp<=2):[]
+ const population=countyPatrolPopulation(key,prior),initial=g.foes.filter(f=>population.includes(f.id)),saved=Array.isArray(prior?.foes)?prior.foes.filter(f=>f&&Number.isInteger(f.id)&&f.id>=0&&f.id<4&&patrolPoint(f.p)&&patrolPoint(f.home)&&Number.isFinite(f.hp)&&f.hp>=0&&f.hp<=2):[]
  let refillAt=Number.isFinite(prior?.refillAt)?prior.refillAt:b.minutes+patrolInterval
  let refill=b.minutes>=refillAt?1+Math.floor((b.minutes-refillAt)/patrolInterval):0
  refillAt+=refill*patrolInterval
@@ -76,7 +96,7 @@ function persistentSpawn(){
   }
   next.push({p,home:old.home.slice(),angle:Number.isFinite(old.angle)?old.angle:seed.angle,hp:old.hp,wait:0,alert:0,seen:null,id:seed.id,...(!old.hp&&safeCorpseRecord(old.corpse)?{corpse:safeCorpseRecord(old.corpse)}:{})})
  }
- g.foes=next;b.patrolKey=key;records[key]={seen:b.minutes,refillAt,foes:recordFoes()};trimPatrols(b)
+ g.foes=next;b.patrolKey=key;records[key]={seen:b.minutes,refillAt,population,foes:recordFoes()};trimPatrols(b)
 }
 
 function patrolRefresh(){if(!isCountySandbox())return spawn();rememberPatrol();persistentSpawn()}

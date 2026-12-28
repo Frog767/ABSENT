@@ -1,4 +1,4 @@
-# ABSENT 2.87 · The Rare Scent
+# ABSENT 2.88 · Quiet Country
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1506,3 +1506,7 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 2.87 · The Rare Scent
 
 - A rare deterministic rural infected subtype uses the existing bounded blood-scent behavior with a somewhat longer outdoor downwind reach and a more cautious investigation pace. It depends on the infected’s actual persisted home sector, excludes the starting town, retains closed-wall, rain-cover, wrapped-wound, wind and coarse-observation guards, and uses a subtle muted ochre coat rather than a combat marker. Ordinary attacks, existing starting patrols and legacy modes are unchanged.
+
+## 2.88 · Quiet Country
+
+- First discovery of an unnamed rural sector now creates a deterministic two-, three- or four-infected roster rather than four everywhere. Named districts, the starting town and all older saved patrol ledgers preserve their original four slots. Each new roster is saved alongside the original corpse/patrol/refill ledger, so routes do not reroll on reload and dead infected are not silently removed.

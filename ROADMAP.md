@@ -1564,3 +1564,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.87 The Rare Scent
 - [x] Rare deterministic rural infected variation using the existing actual blood-scent and coarse investigation mechanics, no added enemy count, no markers.
+
+### 2.88 Quiet Country
+- [x] Deterministic new wilderness patrol population, roster persisted alongside real bodies and refill, older and named district patrols preserved.

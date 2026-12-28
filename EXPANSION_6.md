@@ -771,3 +771,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 510 | Actual direct Field pack resupply option for unmet goals at safe physical shared locker, authoritative finite capacity/reserves quote and direct return, no remote collection | `src/game-core.js` | Native ownership and actual fresh mobile goal/restock | Original native implementation, 2.86 |
 
 | 511 | Actual rare deterministic rural infected subtype has a distinct bounded downwind bleeding-scent reach, cautious movement and muted visual coat, retaining physical wall/wind/cover guards and no enemy markers | `src/infected-ai.js`, `src/game-core.js` | Native deterministic rarity and actual mobile behavior/appearance | Original native implementation, 2.87 |
+
+| 512 | Actual newly discovered unnamed rural sectors vary deterministic infected population between two and four, persist exact roster and refill/corpse state, preserve older and named-district patrol ledgers | `src/infected-ai.js` | Native deterministic population/save and actual mobile exploration/offline | Original native implementation, 2.88 |
