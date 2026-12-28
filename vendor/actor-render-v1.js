@@ -1,6 +1,7 @@
 'use strict'
 // Original actor mesh construction and visual pose declarations.
 function countyHeroDetail(hero,far){return !!hero&&!far&&isCountySandbox()}
+function countyInfectedWear(sick,far){return !!sick&&!far&&isCountySandbox()}
 // Preserve each selected jacket hue; weathered local fabric is less
 // saturated than a freshly painted surface, particularly sunny ochre.
 function countyJacketTone(c){
@@ -9,7 +10,7 @@ function countyJacketTone(c){
  return (mix(r)<<16)|(mix(g)<<8)|mix(b)
 }
 function costume(k,hero,sick,variant,far){
- const detail=countyHeroDetail(hero,far),points=[],indices=[],sides=far?6:detail?14:10,wear=hero?heroVisualWear():{wet:0,back:0,feet:0},wrap=hero?heroWrapMask():0
+ const detail=countyHeroDetail(hero,far),ragged=countyInfectedWear(sick,far),points=[],indices=[],sides=far?6:detail?14:10,wear=hero?heroVisualWear():{wet:0,back:0,feet:0},wrap=hero?heroWrapMask():0
  const grime=hero?heroGrimeTier():0
  const oilskin=detail&&worn('Torso')?.type==='coat',oilWear=oilskin?gearWearTier(worn('Torso')):0
  const actualFootwear=detail?worn('Feet'):null,bootType=actualFootwear?.type,bootRubber=bootType==='rubberBoots'
@@ -40,6 +41,19 @@ function costume(k,hero,sick,variant,far){
    points.push([b,x+(i&1?.5:-.5)*w,y+(i&2?.5:-.5)*l,z+(i&4?.5:-.5)*h,0,0,(c>>16)*f/255,((c>>8)&255)*f/255,(c&255)*f/255])
   }
   for(let i of [0,1,3,0,3,2,4,6,7,4,7,5,0,4,5,0,5,1,2,3,7,2,7,6,0,2,6,0,6,4,1,5,7,1,7,3])indices.push(base+i)
+ }
+ // Irregular flat weathered cloth marks replace protruding rectangular
+ // decorations on nearby County infected. The six-edge surface fan uses
+ // the actual existing bone, no new attribute, texture, rig or collision.
+ function clothMark(b,x,y,z,w,h,c,phase){
+  const n=6,base=points.length,push=(u,vv,t,shade)=>points.push([b,u,vv,t,0,0,(c>>16)*shade/255,((c>>8)&255)*shade/255,(c&255)*shade/255])
+  push(x,y-.002,z,.94)
+  for(let i=0;i<n;i++){
+   const a=phase+i*Math.PI/3,rad=.72+.27*(.5+.5*Math.sin((i+1)*4.72+phase*2.18))
+   const u=Math.cos(a)*w*rad,t=Math.sin(a)*h*rad
+   push(x+u,y+.004*Math.abs(u)/w,z+t,.74+.17*(.5+.5*Math.cos(a+phase)))
+  }
+  for(let i=0;i<n;i++)indices.push(base,base+1+i,base+1+(i+1)%n)
  }
  // Rounded fabric roll and narrow straps follow the same original spine
  // bone. This is a capped cylindrical sewn pack accessory, not collision.
@@ -156,8 +170,14 @@ function costume(k,hero,sick,variant,far){
   if(hero&&j===1&&wrapColour(wrap,2)){const c=wrapColour(wrap,2);loft(leg+1,0,[[-.085,.09,.095,.01],[-.13,.094,.096,.01],[-.17,.087,.091,.01],[-.203,.083,.086,.01]],c);patch(leg+1,.078,0,-.15,.027,.072,.043,visualTint(c,1))}
 
   if(sick&&!far){
-   for(let i=0;i<6;i++)patch(1,j*(.04+.026*(i%4)),-.177,.202-i*.031,.024+i*.007,.012,.045,0x512421)
-   patch(arm+1,0,-.071,-.102,.068,.02,.12,0x492421)
+   if(ragged){
+    const grime=[0x49372f,0x4e4838,0x3e4a45,0x444337][variant%4]||0x49372f
+    for(let i=0;i<3;i++)clothMark(1,j*(.052+.032*i),-.185,.183-i*.052,.024+.006*i,.037+.008*i,grime,variant*.87+j*.71+i*1.73)
+    clothMark(arm+1,j*.008,-.079,-.109,.028,.057,grime,variant*1.33+j*1.19)
+   }else{
+    for(let i=0;i<6;i++)patch(1,j*(.04+.026*(i%4)),-.177,.202-i*.031,.024+i*.007,.012,.045,0x512421)
+    patch(arm+1,0,-.071,-.102,.068,.02,.12,0x492421)
+   }
   }
  }
  if(sick){
@@ -400,7 +420,7 @@ function person([x,z],k,m,walker=false,angle=0,hero=false,stun=0,foe=null,localS
  if(hero&&worn('Torso'))k=0x587674
  const wear=hero?heroVisualWear():null
  const outfit=hero&&g.free?[worn('Back')?.type,!!worn('Head'),worn('Feet')?.type,wear.wet,wear.back,wear.feet,heroWrapMask(),heroGrimeTier(),countyHeroDetail(hero,false)?gearWearTier(worn('Torso')):0,!!worn('Torso')].join(':'):''
- const far=distTo>8,id=foe?.id||0,appearance=hero?heroAppearance():null,key=[k,hero,walker,id,far,outfit,appearance?.complexion,appearance?.headwear,countyHeroDetail(hero,far)].join('/')
+ const far=distTo>8,id=foe?.id||0,appearance=hero?heroAppearance():null,key=[k,hero,walker,id,far,outfit,appearance?.complexion,appearance?.headwear,countyHeroDetail(hero,far),countyInfectedWear(walker,far)].join('/')
  if(!bodies.has(key)){
   if(hero&&heroBodyKeys.size>=36){const oldest=heroBodyKeys.values().next().value;heroBodyKeys.delete(oldest);bodies.delete(oldest)}
   bodies.set(key,costume(k,hero,walker,id,far));if(hero)heroBodyKeys.add(key)
@@ -507,5 +527,5 @@ function drawMudTraces(){
  for(const m of marks)if(dist(g.p,[m.x,m.z])<12&&visible(m.x,m.z,.25))mudPrintMesh(m,mudTraceAge(m))
 }
 
-const ABSENT_ACTOR_BUILD="3160-1"
+const ABSENT_ACTOR_BUILD="3170-1"
 //# sourceMappingURL=../tools/toolchain/actor-render-v1.js.map

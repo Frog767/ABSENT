@@ -1,4 +1,4 @@
-# ABSENT 3.16 · At the Locker
+# ABSENT 3.17 · Worn Threads
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1639,3 +1639,8 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 - When urgently hungry or thirsty at a physically safe Red Pine and without the corresponding ready carried provision, the County Field plan offers one explicit shared meal or bottle directly, without a separate inventory transfer. The real locker stock, current need and existing protected breakfast/work reserve quote are rechecked; worsening a shortage requires explicit confirmation. One provision is consumed with the established 65-point need relief and actual intake accounting. No time, personal inventory or stock changes until the player chooses.
 
 For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It uses ordinary UI and joystick actions from a fresh County save through the real first three-day resource setup, then repeated crops, finite meal and renewable water routes, actual alarms and filter service through Day 7. It verifies the serialized crop, locker, equipment and route records on offline resume; no fixture writes or auto-granted supplies.
+
+
+## 3.17 · Worn Threads
+
+- Nearby County infected clothing uses restrained irregular weathered surface marks instead of the original protruding rectangular patches. Four original occupation tones remain distinct; marks conform to the existing animated bones with fewer vertices and triangles. Explicit mesh-cache separation preserves legacy and distant actors. No changed collision, attack, movement, pose, loot or save state.

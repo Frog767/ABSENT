@@ -831,3 +831,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 540 | Outdoor shelter priority includes actual cold strain and short nearest known roofed refuge list with recorded opening condition, real local mark or remote travel quote | `src/field-planning.js` | Native known-only/remote/stale guards and actual mobile shelter navigation | Original native survival navigation, 3.15 |
 
 | 541 | Actual urgent County Field plan shared meal/bottle directly at safe Red Pine, protected reserve/stale/danger checks and existing need/intake accounting | `src/field-planning.js` | Native exact stock, need, quote/cancel and actual mobile use | Original native survival quality of life, 3.16 |
+
+| 542 | Nearby County infected irregular muted fabric marks instead of block-like protruding patches; reduced geometry and explicit mode cache separation | `src/actor-render.js` | Native exact distance/legacy/hero parity and actual WebGL visual comparison | Original native visual polish, 3.17 |

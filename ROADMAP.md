@@ -1660,3 +1660,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.16 At the Locker
 - [x] Direct guarded urgent local shared provision use, actual same reserve protection with explicit override, no intermediary transfer.
+
+
+### 3.17 Worn Threads
+- [x] Original bounded near infected irregular cloth wear, reduced geometry and isolated mode cache, unchanged gameplay/distant/legacy.
