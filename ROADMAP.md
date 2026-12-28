@@ -1628,3 +1628,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.08 Underbrush
 - [x] Original bounded folded-leaf county scrub in unchanged decorative positions, same mesh triangle budget and no gameplay or legacy-world change.
+
+
+### 3.09 The Essentials
+- [x] Direct guarded current immediate survival actions in County Field plan; consistent arrived community count, no invented stock or automatic actions.

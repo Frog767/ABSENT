@@ -72,7 +72,28 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
  }else if(f.quiet&&!f.equipment.held&&f.equipment.usable.length>1)rows.splice(1,0,['Choose held tool',()=>{if(!ready())return again();slotPicker('Main',again,'Back to field plan',ready)}])
  if(f.quiet&&f.dinerHere)rows.splice(1,0,['Open local diner',()=>{if(g!==owner||g.free!==b||!firstDayFacts().quiet||!firstDayFacts().dinerHere)return firstDayPlan(back,backLabel);diner()}])
  else if(f.quiet&&f.house!=null)rows.splice(1,0,['Open local house',()=>{const fresh=firstDayFacts(),h=firInside(g.p);if(g!==owner||g.free!==b||!fresh.quiet||fresh.house!==f.house||!h)return firstDayPlan(back,backLabel);houseMenu(h)}])
- else if(f.quiet&&f.needs.health<3)rows.splice(1,0,['First aid',firstAid])
+ // Priority actions belong above the optional tool/route shortcuts, even
+ // inside the diner or a house. They never make the choice for the player.
+ const current=()=>g===owner&&g.free===b&&firstDayFacts().quiet
+ const essentials=[]
+ if(f.quiet&&f.priority==='Check your condition')essentials.push(['Open first aid',()=>{if(!current()||firstDayFacts().priority!==f.priority)return again();firstAid()}])
+ if(f.quiet&&f.priority==='Eat or drink'){
+  for(const [key,need,label] of [['water','thirst','Drink one clean bottle'],['food','hunger','Eat one sealed meal']])if(n[need]>=65&&g[key]>0)essentials.push([label+' · '+g[key]+' carried',()=>{
+   if(!current()||firstDayFacts().priority!==f.priority||g[need]<65||g[key]<1)return again();packConsume(owner,key,again)
+  }])
+  if(n.hunger>=65&&n.readyFood>0)essentials.push(['Review edible fresh food',()=>{if(!current()||g.hunger<65||!firstDayFacts().needs.readyFood)return again();panelTabs['food-clock-shell']=0;foodClockMenu()}])
+  const missing=q=>(q.needs.thirst>=65&&!q.needs.water)||(q.needs.hunger>=65&&!q.needs.food&&!q.needs.readyFood)
+  const localStock=q=>q.dinerHere&&((q.needs.thirst>=65&&!q.needs.water&&b.store.water>0)||(q.needs.hunger>=65&&!q.needs.food&&!q.needs.readyFood&&b.store.food>0))
+  if(localStock(f))essentials.push(['Review shared locker',()=>{if(!current()||!localStock(firstDayFacts()))return again();locker()}])
+  if(missing(f))essentials.push(['Review known supplies',()=>{if(!current()||firstDayFacts().priority!==f.priority||!missing(firstDayFacts()))return again();openSupplyLedger(again)}])
+ }
+ if(f.quiet&&f.priority==='Rest when safe'){
+  const h=firInside(g.p),room=countyRoomInterior()
+  if(f.dinerHere)essentials.push(['Review sleep and alarm',()=>{if(!current()||!firstDayFacts().dinerHere||firstDayFacts().priority!==f.priority)return again();alarm()}])
+  else if(h&&claimed(h))essentials.push(['Review sleep and alarm',()=>{if(!current()||firInside(g.p)!==h||!claimed(h)||firstDayFacts().priority!==f.priority)return again();alarm(h)}])
+  else if(room?.roofed&&b.countyCots?.[room.site])essentials.push(['Review local shelter rest',()=>{if(!current()||countyRoomInterior()?.site!==room.site||!b.countyCots?.[room.site]||firstDayFacts().priority!==f.priority)return again();countySleepMenu(countyRoomAt(room.site))}])
+ }
+ rows.splice(1,0,...essentials)
  show('pack',fieldReportHead('Blackwater · Day '+dayNumber(),'Field plan',clockLabel(b.minutes)+' · '+f.place)+report,rows,'',fieldReportLayout)
 }
 

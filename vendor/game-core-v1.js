@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3080-1'
+const ABSENT_BUILD_ID='3090-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1463,7 +1463,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.08 · UNDERBRUSH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.09 · THE ESSENTIALS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -7852,15 +7852,15 @@ show('gear','<small>Pack · Perishable food</small><h2>Food clock</h2>'+cards+'<
  
  
 let packUseFeedback=null
-function packConsume(owner,key){
+function packConsume(owner,key,back=fieldPack){
 if(g!==owner||!g.free||!['food','water'].includes(key))return
 const need=key==='food'?'hunger':'thirst'
-if(g[key]<1||g[need]<1)return fieldPack()
+if(g[key]<1||g[need]<1)return back()
 const before=g[need]
 g[key]--;trackIntake(key==='food'?'tin':'water');g[need]=Math.max(0,before-65)
 if(!isCountySandbox())return play()
 packUseFeedback={owner,text:(key==='food'?'Ate one meal':'Drank one bottle')+' · '+(need==='hunger'?'Hunger ':'Thirst ')+Math.floor(g[need])+'% · '+g[key]+' left'}
-save();fieldPack()
+save();back()
 }
  
  
@@ -9917,7 +9917,7 @@ const ready=!b.trip&&b.lastRun!==dayNumber()
 const safeRest=shelterQuiet()
 const canRest=safeRest&&canAffordRest(480)
 const layout=isCountySandbox()?{...baseLayout,groups:baseLayout.groups.map(q=>q.kind==='rest-tab'?{...q,intro:dinerRestReadout(b)}:q)}:baseLayout
-const people=1+Number(!!b.len&&!b.len.arrives)+Number(!!b.dee&&!b.dee.arrives)+Number(!!b.rhea&&!b.rhea.arrives),perimeter=b.security?.condition
+const people=1+Number(!!b.len&&!b.len.arrives)+Number(!!b.dee&&!b.dee.arrives)+Number(!!b.rhea&&!b.rhea.arrives)+(isCountySandbox()?Number(!!b.noel&&!b.noel.arrives)+Number(!!b.inez&&!b.inez.arrives):0),perimeter=b.security?.condition
 const cards='<div class="base-summary"><div><small>Residents</small><strong>'+people+'</strong></div><div><small>Meals</small><strong>'+s.food+'</strong></div><div><small>Water</small><strong>'+s.water+'</strong></div><div><small>Perimeter</small><strong>'+(Number.isFinite(perimeter)?perimeter+'/3':'—')+'</strong></div></div>'
 show('diner','<small>Day '+dayNumber()+' · '+time()+' / Red Pine</small><h2>The diner</h2>'+cards+'<details class="base-context'+(isCountySandbox()?' county-base-status':'')+'"><summary>Diner status · '+dinerStatusHeadline(b,ready)+'</summary><p>'+line+'</p><p>Locker · '+inventory(s)+(b.filter?'<br>Rain filter · '+filterStatus(b)+' · Rain at 18:00.':'')+'</p></details>',[
 ['Step away',play],['Search pantry',()=>rummage(0)],['Shared locker',locker],
@@ -9928,7 +9928,7 @@ g.scrap-=2;g.parts--;b.filter=true;b.filterUsed=0;fieldLog('You wired a pump to 
 }:null]]:[]),
 [canRest?'Sleep 8 h · +37 hunger / +50 thirst':safeRest?'Eat and drink before sleeping':'Too dangerous to sleep',canRest?()=>takeRest(480):null],['Open pack',fieldPack],
 ['Porch light · '+(b.porch==null?'Unwired':b.porch?porchOn(b)?'On':'Auto':'Off'),()=>porchMenu(b)],
-...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan],...(isCountySandbox()?[['Supply board',()=>supplyBoard(diner,'Back to diner')]]:[])]:[]),...(isCountySandbox()?[['Cache collection',countyCourierMenu],['Medical support',medicalSupport],['Mechanic support',mechanicSupport],['Pantry support',pantrySupport],['County radio',countyRadioMenu]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],...(isCountySandbox()&&validHomeRestRecord(b.homeSleepLog?.diner)?[['Last sleep summary',()=>homeRestSummary(null,b.homeSleepLog.diner,diner)]]:[]),['Shared table · '+rationStatus(b),rationPlan],['Water station · '+(b.filter&&!filterLeft(b)?'Clogged':rawBottles().length+' untreated'),waterStation],['Community · '+(1+Number(!!b.len&&!b.len.arrives)+Number(!!b.dee&&!b.dee.arrives)+Number(!!b.rhea&&!b.rhea.arrives)+Number(!!b.noel&&!b.noel.arrives)+Number(!!b.inez&&!b.inez.arrives))+' resident'+((b.len&&!b.len.arrives)||(b.dee&&!b.dee.arrives)||(b.rhea&&!b.rhea.arrives)||(b.noel&&!b.noel.arrives)||(b.inez&&!b.inez.arrives)?'s':'')+(b.len?.arrives?' · Len en route':'')+(b.dee?.arrives?' · Dee en route':'')+(b.noel?.arrives?' · Noel en route':'')+(b.inez?.arrives?' · Inez en route':''),communityMenu],['Workbench',()=>workbench(0)],['Workshop power · '+(powerLeft(b)?powerLeft(b)+' min':b.mech?.installed?'Off':'Not fitted'),mechMenu],['Perimeter · '+securityStatus(b),securityMenu],['Community noticeboard',bulletinMenu],['Refuse station · '+hygieneStatus(b),hygieneMenu],['Powered kitchen · '+(b.cookPower?'Fitted':'Not fitted'),poweredKitchen],['Community objectives · '+objectiveStatus(),objectiveBoard]],'',layout)
+...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan],...(isCountySandbox()?[['Supply board',()=>supplyBoard(diner,'Back to diner')]]:[])]:[]),...(isCountySandbox()?[['Cache collection',countyCourierMenu],['Medical support',medicalSupport],['Mechanic support',mechanicSupport],['Pantry support',pantrySupport],['County radio',countyRadioMenu]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],...(isCountySandbox()&&validHomeRestRecord(b.homeSleepLog?.diner)?[['Last sleep summary',()=>homeRestSummary(null,b.homeSleepLog.diner,diner)]]:[]),['Shared table · '+rationStatus(b),rationPlan],['Water station · '+(b.filter&&!filterLeft(b)?'Clogged':rawBottles().length+' untreated'),waterStation],['Community · '+(isCountySandbox()?people:people+Number(!!b.noel&&!b.noel.arrives)+Number(!!b.inez&&!b.inez.arrives))+' resident'+((b.len&&!b.len.arrives)||(b.dee&&!b.dee.arrives)||(b.rhea&&!b.rhea.arrives)||(b.noel&&!b.noel.arrives)||(b.inez&&!b.inez.arrives)?'s':'')+(b.len?.arrives?' · Len en route':'')+(b.dee?.arrives?' · Dee en route':'')+(b.noel?.arrives?' · Noel en route':'')+(b.inez?.arrives?' · Inez en route':''),communityMenu],['Workbench',()=>workbench(0)],['Workshop power · '+(powerLeft(b)?powerLeft(b)+' min':b.mech?.installed?'Off':'Not fitted'),mechMenu],['Perimeter · '+securityStatus(b),securityMenu],['Community noticeboard',bulletinMenu],['Refuse station · '+hygieneStatus(b),hygieneMenu],['Powered kitchen · '+(b.cookPower?'Fitted':'Not fitted'),poweredKitchen],['Community objectives · '+objectiveStatus(),objectiveBoard]],'',layout)
 }
  
 function cacheDetails(x,z,a){

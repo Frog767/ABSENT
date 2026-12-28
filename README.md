@@ -1,4 +1,4 @@
-# ABSENT 3.08 · Underbrush
+# ABSENT 3.09 · The Essentials
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1597,3 +1597,8 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 3.08 · Underbrush
 
 - County field scrub now has original folded broad-leaf silhouettes in muted olive tones, replacing bright solid low-poly bush shapes in the same deterministic decorative slots. The round and thicket meshes retain the previous 44/132 triangle allowance, with no new draw call, random draw, collision, loot, gathering or legacy-world change.
+
+
+## 3.09 · The Essentials
+
+- The County Field plan offers guarded direct condition, carried meal/water, edible fresh-food, known supply and existing sleep/alarm actions when those actual immediate needs take priority, including inside Red Pine. Eat and drink use the same actual one-unit pack consumption and return to the updated plan; nothing happens automatically. Red Pine’s arrived-resident count now includes Noel and Inez consistently with the Community action.
