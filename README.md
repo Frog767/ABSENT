@@ -1,4 +1,4 @@
-# ABSENT 2.53 · Keep the Route
+# ABSENT 2.54 · Find Your Way
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1355,3 +1355,8 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.53 · Keep the Route
 
 - Explicit town-map walking guides in the county sandbox now retain the actual selected destination across pack menus and save/reload. The existing route is reconstructed on resume, still requires the player to walk, and clears on arrival, explicit clearing, competing compass marks or travel. Legacy paths and older saves remain unchanged.
+
+## 2.54 · Find Your Way
+
+- A walking guide now catches missed waypoints, refreshes from your actual position after a meaningful deviation, and shows the straight-line distance and possible blocked access in the town map. Replanning is time- and displacement-bounded; it never moves a survivor or creates a route through a solid wall.
+- Ordinary open ground no longer displays a second orange Pack interaction alongside the permanent Pack button. Contextual interaction returns immediately when there is something to use or search; the keyboard fallback still opens the pack.

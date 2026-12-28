@@ -683,3 +683,7 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 468 | Actual original local audio, mixing and effects declarations extracted to independent runtime with exact AST and atomic offline version checks | `src/audio-runtime.js`, `tools/toolchain/audio-extraction-proof.json` | Actual loaded audio and native mixed-build/offline tests | Original native architecture, 2.52 |
 
 | 469 | Actual explicit town walking guide persists across menus and reload; existing geometry routes reconstitute and clear on arrival/competing marks | `src/game-core.js` | Fresh actual touch map, resume, save and no automatic movement | Original native implementation, 2.53 |
+
+| 470 | Actual local town route follows the player's real location after deviating, handles crossed waypoints and reports partial access without moving the survivor | `src/game-core.js` | Native route deviation and actual fresh touch travel | Original native implementation, 2.54 |
+
+| 471 | Actual county HUD removes its duplicate no-context Pack button, retaining physical field interactions and permanent Pack | `src/game-core.js`, `index.html` | Fresh real phone walk and unique touch target, contextual search verified | Original native implementation, 2.54 |

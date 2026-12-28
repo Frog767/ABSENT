@@ -1460,3 +1460,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.53 Keep the Route
 - [x] Explicit actual local walking destination persists across menus/reload with safe clear and arrival.
+
+### 2.54 Find Your Way
+- [x] Actual local walking guide catches nearby crossed dots and replans boundedly after deviation; physical departure, partial routes and arrival remain honest.
+- [x] Remove the duplicate no-context Pack action while preserving the permanent pack, physical context interactions and keyboard access.

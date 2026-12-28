@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2530-1'
+const ABSENT_BUILD_ID='2540-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1346,7 +1346,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.53 · KEEP THE ROUTE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.54 · FIND YOUR WAY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1576,7 +1576,7 @@ function hud(){
    <button id="toss" data-i="8" hidden>Throw stone</button>
    <button data-i="1" id="stance"></button><button data-i="2" id="pace"></button>
    <button data-i="6" id="dodge">Dodge</button><button data-i="5" id="strike">Strike</button>
-   <button data-i="7" id="shove">Shove</button><button class="primary" data-i="3"><span id="verb"></span><span class="shortcut"> [E]</span></button>
+   <button data-i="7" id="shove">Shove</button><button class="primary" id="fieldInteract" data-i="3"><span id="verb"></span><span class="shortcut"> [E]</span></button>
   </div><div id="toast" class="notice" hidden></div>`
  const compact=!!g.free&&compactHudActive()
  const watch=g.free?(compact?'D':'Day ')+dayNumber()+' · '+time():'Day 0 · '+time()+(g.blindside?' · Blindside':g.infiltrate?' · Hush':g.escape?' · Breakaway':g.night?' · Last Stop':g.stage==4?' · Aftermath':'')
@@ -1589,7 +1589,7 @@ function hud(){
   $('watch').textContent=watch;const taskNode=$('task');if(taskNode.textContent!==task)taskNode.textContent=task;taskNode.hidden=!!g.free&&!task;$('condition').textContent=status
   $('stance').textContent=g.quiet?'Stand':'Sneak';$('pace').textContent=g.run?'Walk':'Sprint'
   $('stance').setAttribute?.('data-active',g.quiet?'true':'false');$('pace').setAttribute?.('data-active',g.run?'true':'false')
-  $('verb').textContent=action;$('toast').hidden=!toast;$('toast').textContent=toast
+  $('verb').textContent=action;$('fieldInteract').hidden=isCountySandbox()&&action==='Pack';$('toast').hidden=!toast;$('toast').textContent=toast
   lastHUD=label
  }
  if(toastTween&&toast)toastTween.update(clock*1000)
@@ -1686,7 +1686,7 @@ function chart(){
  return '<svg aria-label="Town map with player heading" viewBox="'+(g.free?'-185 0 905 420':'0 0 720 420')+'" style="display:block;width:100%;margin-bottom:12px;font:18px monospace;text-anchor:middle;background:#182a29"><defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#293d39"/></pattern></defs><rect width="100%" height="100%" fill="url(#grid)"/><path d="M-185 210H720M250 0V420" stroke="#4d5d57" stroke-width="70"/><path d="M0 210H720M250 0V420" stroke="#c8bb90" fill="none" stroke-dasharray="12 10"/>'+rows+'<circle r="15" fill="#103233" stroke="#8addde" cx="'+x+'" cy="'+z+'"/><path fill="#93fbf8" transform="translate('+x+' '+z+') rotate('+angle+')" d="M0 -13L9 9L0 5L-9 9Z"/></svg>'
 }
 function map(){if(g.free?.cellarSession)return cellarMenu();if(g.drill)return pack();if(dist(g.p,[0,0])>38)return county();
- show('map','<small>Four Corners · Select a walking route</small><h2>County Road 9</h2>'+(localWalkTarget()?'<p>Walking route · '+safe(localWalkTarget().label)+' · Guide only</p>':'')+chart(),
+ show('map','<small>Four Corners · Select a walking route</small><h2>County Road 9</h2>'+(localWalkTarget()?'<p>Walking route · '+safe(localWalkTarget().label)+' · '+Math.round(dist(g.p,normalizedTownTarget(...localWalkTarget().p)))+' m · Guide only'+(localWalkGuide?.owner===g&&localWalkGuide.partial?' · Access may be blocked':'')+'</p>':'')+chart(),
  [['County · 25 km²',county],...(isCountySandbox()&&g.free.localWalk?[['Clear walking route',()=>{clearLocalWalk();save();map()}]]:[]),...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(map)],['Shelter register',()=>shelterRegisterMenu(map)]]:[]),...(g.free?firHomes.map(h=>[h.name+(claimed(h)?' · Home':'')+' · '+Math.round(dist(g.p,[-20,h.z+4.5*h.dir]))+' m',()=>{
   g.pin=null;delete g.free.bearing;clearCountyBearing();clearSupplyBearing();selectLocalWalk('house-'+h.id,-20,h.z+4.5*h.dir,h.name)
  }]):[]),...points.map(([x,z,n],i)=>[(i===goal()?'◆ ':'')+n+' · '+Math.round(dist(g.p,[x,z]))+' m',()=>{g.pin=null;if(g.free)delete g.free.bearing;clearCountyBearing();clearSupplyBearing();selectLocalWalk('point-'+i,x,z+(i<4?1:0),n)}]),['Return',play]])
@@ -1827,23 +1827,51 @@ function normalizedTownTarget(x,z){
  for(const site of sites)if(dist(site,[x,z])<3.6){x=site[0];z=site[1]+1}
  return [x,z]
 }
+// This guide cache is transient, never part of a saved survivor or route.
+// A missed dot should not point backwards forever; rebuild only after
+// meaningful movement, at most once per elapsed second of play.
+let localWalkGuide=null
 function clearLocalWalk(){
- if(isCountySandbox()){delete g.free.localWalk;path=[]}
+ if(isCountySandbox()){delete g.free.localWalk;path=[];localWalkGuide=null}
+}
+function rebuildLocalWalk(target){
+ route(...target.p)
+ const destination=normalizedTownTarget(...target.p),end=path.at(-1)
+ localWalkGuide={owner:g,id:target.id,at:g.t,position:g.p.slice(),end:end?.slice()||g.p.slice(),
+  partial:!end||dist(end,destination)>.8}
+}
+function updateLocalWalk(){
+ const target=localWalkTarget()
+ if(!target)return
+ if(Math.max(Math.abs(g.p[0]),Math.abs(g.p[1]))>=51.5){clearLocalWalk();save();return}
+ if(localWalkArrival())return
+ const guide=localWalkGuide
+ if(!guide||guide.owner!==g||guide.id!==target.id){rebuildLocalWalk(target);return}
+ // Consume missed dots when a real player crosses back onto the nearby route.
+ // Keep the check bounded: a loop further along isn't a valid shortcut.
+ let nearest=Infinity,passed=-1
+ for(let i=0;i<Math.min(path.length,12);i++){
+  const d=dist(g.p,path[i]);nearest=Math.min(nearest,d)
+  if(d<.65)passed=i
+ }
+ if(passed>=0){path.splice(0,passed+1);return}
+ if(g.t-guide.at<1||dist(g.p,guide.position)<1.25)return
+ if(path.length?nearest>1.25:dist(g.p,guide.end)>1.25)rebuildLocalWalk(target)
 }
 function restoreLocalWalk(){
  if(!isCountySandbox()||!g.free.localWalk)return
  const target=localWalkTarget()
  if(!target||g.free.cellarSession||Math.max(Math.abs(g.p[0]),Math.abs(g.p[1]))>=51.5||g.pin!=null||g.free.bearing!=null||g.free.roomBearing!=null||g.free.supplyBearing){clearLocalWalk();return}
  if(dist(g.p,normalizedTownTarget(...target.p))<.8){clearLocalWalk();return}
- route(...target.p)
+ rebuildLocalWalk(target)
 }
 function selectLocalWalk(id,x,z,label){
- if(isCountySandbox()){const target=localWalkTarget(id);if(!target)return map();g.pin=null;delete g.free.bearing;clearCountyBearing();clearSupplyBearing();g.free.localWalk=id;play();notice(target.label+' · Follow the dotted line');return}
+ if(isCountySandbox()){const target=localWalkTarget(id);if(!target)return map();g.pin=null;delete g.free.bearing;clearCountyBearing();clearSupplyBearing();g.free.localWalk=id;play();notice(target.label+(localWalkGuide?.partial?' · Nearest reachable approach':' · Follow the dotted line'));return}
  play();route(x,z);notice(label+' · Follow the dotted line')
 }
 function localWalkArrival(){
  const target=localWalkTarget()
- if(target&&dist(g.p,normalizedTownTarget(...target.p))<.8){clearLocalWalk();notice('Arrived · '+target.label);save()}
+ if(target&&dist(g.p,normalizedTownTarget(...target.p))<.8){clearLocalWalk();notice('Arrived · '+target.label);save();return true}return false
 }
 function route(x,z){if(dist(g.p,[x,z])>48&&!g.free){g.pin=0;return} [x,z]=normalizedTownTarget(x,z)
 if(Math.max(Math.abs(g.p[0]),Math.abs(g.p[1]))<51.5)return townRoute(x,z)
@@ -1896,7 +1924,7 @@ let len=Math.hypot(dx,dz),old=p.slice()
   movePlayer(dx*dt*g.speed*mobility/len,dz*dt*g.speed*mobility/len)
  }else g.speed=0
  stepBodyDrag(old,p)
- let moved=dist(p,old);walking=moved>.00001;if(walking&&isCountySandbox()&&g.free.localWalk)localWalkArrival()
+ let moved=dist(p,old);walking=moved>.00001;if(walking&&isCountySandbox()&&g.free.localWalk)updateLocalWalk()
  if(walking)g.travelAngle=Math.atan2(old[0]-p[0],old[1]-p[1])
  const strideBefore=g.stride||0
  g.jog=(g.jog||0)+((running()&&walking?clamp01((moved/dt-3)/3):0)-(g.jog||0))*(1-Math.exp(-dt*16))
