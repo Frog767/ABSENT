@@ -1,4 +1,4 @@
-# ABSENT 3.28 · County Frustum
+# ABSENT 3.29 · Shared Experience
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1699,3 +1699,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.28 · County Frustum
 
 - The streamed County renderer retains actual Float32 bounds for loaded surface cells, including the original bounded foliage movement margin. Existing cell eligibility is unchanged; a further conservative shader-exact clip test skips only cell submissions entirely outside the direct or reflected view. This changes no world layout, collision, generation, save, indoor or legacy rendering. Any vertex savings are measured by actual render submission, not represented as a physical iPhone FPS claim.
+
+
+## 3.29 · Shared Experience
+
+- County survivors can now learn existing gardening, handwork or cookery practice from arrived Len, Noel or Inez at their actual local workspaces. A resident must be physically nearby, fed, hydrated and finished with the day’s duties in a quiet location. A voluntary thirty-minute lesson adds one existing practice point at most once per subject per day, with current familiarity preview and saved last lesson. Needs and world time remain real; an interruption yields no expertise, stock, free work or extra supplies.

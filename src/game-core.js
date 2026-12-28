@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='3280-1'
+const ABSENT_BUILD_ID='3290-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1487,7 +1487,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.28 · COUNTY FRUSTUM<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.29 · SHARED EXPERIENCE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -7381,9 +7381,44 @@ function skillCount(key,b=g?.free){const n=b?.skills?.[key];return Number.isInte
 function skillRank(key){const n=skillExperience(key);return n>=12?'Competent':n>=5?'Practised':'Learning'}
 function skillMinutes(key,base){const n=skillExperience(key);return Math.max(1,base-(n>=12?Math.floor(base*.2):n>=5?Math.floor(base*.1):0))}
 function trainFieldSkill(key){if(!g?.free||!Object.prototype.hasOwnProperty.call(availableSkills(),key))return;const b=g.free,next=Math.min(20,skillCount(key,b)+1);b.skills={...Object.fromEntries(Object.keys(availableSkills()).map(k=>[k,skillCount(k,b)])),[key]:next}}
+// Learning from an actual arrived resident is optional, limited per skill
+// and day, and uses the same practice counter as successful physical tasks.
+const mentorSubjects={len:{skill:'gardening',name:'Len',place:'Red Pine diner'},noel:{skill:'workbench',name:'Noel',place:'Blackwater garage'},inez:{skill:'cooking',name:'Inez',place:'Red Pine diner'}}
+const mentorMinutes=30
+function mentorRecord(skill,b=g.free){
+ const q=b.mentorLessons?.[skill]
+ return q&&Object.hasOwn(mentorSubjects,q.key)&&mentorSubjects[q.key].skill===skill&&Number.isInteger(q.day)&&q.day>0&&q.day<=dayNumber()&&Number.isFinite(q.at)&&q.at>=0&&q.at<=b.minutes&&Math.floor(q.at/1440)+1===q.day?q:null
+}
+function mentorLessonFacts(key,b=g.free){
+ const d=mentorSubjects[key],r=b?.[key]
+ if(!isCountySandbox()||g.free!==b||!d||!r)return null
+ const skill=d.skill,at=residentCareAccess(key,b),actor=at?residentCareActor(key):null,day=dayNumber(),count=skillCount(skill,b),experience=skillExperience(skill),record=mentorRecord(skill,b)
+ const reason=r.arrives?'Still travelling':!at?'Meet '+d.name+' at '+d.place:r.day!==day||!r.food||!r.water?'Complete daily meal and water first':!r.done||actor?.onDuty?'Still on duty':record?.day===day?'Practice already recorded today':openBleeding(b)||fever()||g.hunger>=90||g.thirst>=85||b.fatigue>=85?'Address immediate condition first':count>=20?'Practice record full':Math.floor((b.minutes+mentorMinutes)/1440)!==Math.floor(b.minutes/1440)?'Return tomorrow':!canAffordRest(mentorMinutes)?'Eat or drink first':''
+ return {key,skill,name:d.name,place:d.place,day,at:b.minutes,count,experience,after:Math.min(20,count+1),reason,record:record?{...record}:null}
+}
+function mentorsMenu(){
+ if(!isCountySandbox())return fieldSkillsMenu()
+ const b=g.free,rows=Object.keys(mentorSubjects).map(key=>mentorLessonFacts(key,b)).filter(Boolean)
+ const cards='<div class="field-report-body">'+rows.map(q=>'<section class="field-report-card"><h3>'+safe(q.name)+' · '+safe(availableSkills()[q.skill])+'</h3><div class="field-report-row"><strong>'+q.count+' practice points</strong><span>'+safe(q.reason||'Available for a lesson')+'</span></div>'+(q.record?'<p class="field-report-hint">Last lesson · Day '+q.record.day+' at '+clockLabel(q.record.at)+'</p>':'<p class="field-report-hint">No completed lesson recorded.</p>')+'</section>').join('')+'<section class="field-report-card"><p class="field-report-hint">Only actual residents who have arrived, eaten and finished today’s work are eligible. A lesson takes thirty minutes and can add one existing practice point per subject per day. No meals, water, tools or extra work output are granted.</p></section></div>'
+ show('pack',fieldReportHead('Red Pine · Shared experience','Learn with a resident','Actual nearby mentors')+cards,[['Back to skills',fieldSkillsMenu],...rows.map(q=>['Review lesson · '+q.name,q.reason?null:()=>mentorLessonMenu(q.key)]),['Resume',play]],'',fieldReportLayout)
+}
+function mentorLessonMenu(key){
+ const owner=g,b=g.free,q=mentorLessonFacts(key,b),r=b[key]
+ if(!q||q.reason)return mentorsMenu()
+ const valid=()=>g===owner&&g.free===b&&b[key]===r&&JSON.stringify(mentorLessonFacts(key,b))===JSON.stringify(q)
+ const skill=availableSkills()[q.skill],rank=n=>n>=12?'Competent':n>=5?'Practised':'Learning'
+ show('pack','<small>'+safe(q.place)+' · '+safe(q.name)+'</small><h2>'+safe(skill)+' lesson</h2><p>'+safe(q.name)+' has finished today’s duties and is nearby. Spend thirty actual game minutes learning through a quiet demonstration, without producing or consuming equipment or provisions.</p><div class="base-summary"><div><small>Practice points</small><strong>'+q.count+' → '+q.after+'</strong></div><div><small>Familiarity</small><strong>'+safe(rank(q.experience+1))+'</strong></div></div><p>'+timePreview(mentorMinutes)+'</p><p>Only one successful lesson per subject per day. If you or the resident cannot finish safely, the time still passes and practice is not awarded.</p>',[['Back to mentors',mentorsMenu],['Learn together · 30 min',()=>{
+  if(!valid())return mentorsMenu()
+  advanceField(mentorMinutes)
+  if(g!==owner||g.free!==b)return mentorsMenu()
+  const actor=b[key]===r&&residentCareAccess(key,b)&&residentCareActor(key)
+  if(!actor||actor.onDuty||r.day!==q.day||!r.food||!r.water||dayNumber()!==q.day||skillCount(q.skill,b)!==q.count||mentorRecord(q.skill,b)?.day===q.day||openBleeding(b)||fever()||g.hp<=0){fieldLog('The '+skill.toLowerCase()+' lesson was interrupted.');save();return mentorsMenu()}
+  trainFieldSkill(q.skill);if(!b.mentorLessons||typeof b.mentorLessons!=='object'||Array.isArray(b.mentorLessons))b.mentorLessons={};b.mentorLessons[q.skill]={key,day:q.day,at:b.minutes};fieldLog('Practised '+skill.toLowerCase()+' with '+q.name+'.');save();mentorsMenu()
+ }]])
+}
 function fieldSkillsMenu(){
- const lines=Object.entries(availableSkills()).map(([key,name])=>'<p><strong>'+name+' · '+skillRank(key)+'</strong><br>'+skillCount(key)+' recorded tasks · '+(isCountySandbox()&&career()[1]===key?'Background familiarity · ':'')+(skillExperience(key)>=12?'20% time saving':skillExperience(key)>=5?'10% time saving':'No time saving yet')+'</p>').join('')
- show('pack','<small>Survivor · Practice</small><h2>Learn by doing</h2><p>'+(isCountySandbox()?'Background: '+career()[0]+'. Successful searches of distinct containers and actual garden harvests now build experience as well. ':'')+'Record successful workbench projects, fish catches and fish preparation. Five tasks improve familiarity; twelve improve technique. Whole-minute time savings are rounded down. Costs, outputs, stock, injuries and safety checks remain unchanged.</p>'+lines,[['Back to pack',fieldPack]])
+ const lines=Object.entries(availableSkills()).map(([key,name])=>'<p><strong>'+name+' · '+skillRank(key)+'</strong><br>'+skillCount(key)+' recorded practice points · '+(isCountySandbox()&&career()[1]===key?'Background familiarity · ':'')+(skillExperience(key)>=12?'20% time saving':skillExperience(key)>=5?'10% time saving':'No time saving yet')+'</p>').join('')
+ show('pack','<small>Survivor · Practice</small><h2>Learn by doing</h2><p>'+(isCountySandbox()?'Background: '+career()[0]+'. Successful searches of distinct containers and actual garden harvests build experience, as do completed lessons with eligible residents. ':'')+'Record successful workbench projects, fish catches and fish preparation. Five tasks improve familiarity; twelve improve technique. Whole-minute time savings are rounded down. Costs, outputs, stock, injuries and safety checks remain unchanged.</p>'+lines,[['Back to pack',fieldPack],...(isCountySandbox()&&Object.keys(mentorSubjects).some(k=>g.free[k])?[['Learn with a resident',mentorsMenu]]:[])])
 }
 let packFilterOwner=null,packFilterQuery='',packFilterKind='All'
 

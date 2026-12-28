@@ -1708,3 +1708,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.28 County Frustum
 - [x] Conservative exact loaded surface-cell clip rejection after existing gate; independent direct/reflected view, wind margin and unchanged physical geometry.
+
+
+### 3.29 Shared Experience
+- [x] Guarded actual resident mentoring for original skill counters; finite daily practice, local physical availability and saved record.
