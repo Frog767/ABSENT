@@ -1533,3 +1533,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.77 A Place Remembered
 - [x] Actual map preview of chosen fixed companion waiting-place marker; bounded route while available, compass-only fallback, no live tracker.
+
+### 2.78 Field Kit
+- [x] Dedicated mobile Field tab groups actual route planning and companion actions, preserving pack state and legacy layout.

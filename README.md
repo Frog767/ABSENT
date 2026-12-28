@@ -1,4 +1,4 @@
-# ABSENT 2.77 · A Place Remembered
+# ABSENT 2.78 · Field Kit
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1454,3 +1454,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.77 · A Place Remembered
 
 - An explicitly marked waiting-place snapshot now appears on the existing local map, with its actual bounded walking path and distance when accessible. If a path is blocked or outside the chart, the map says compass only. The marker can be cleared directly, never reveals an unmarked/moving companion, and is restored from the saved fixed location.
+
+## 2.78 · Field Kit
+
+- The county pack adds a dedicated Field tab for the journal, first-day plan, supply ledger, pack goals and bonded companion. Items, Equipment, Condition and More retain their original authoritative actions, keeping system and shelter controls separate from route planning. No inventory or simulation changes.

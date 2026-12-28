@@ -745,3 +745,9 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 499 | Actual walking and sedan departure forecasts explicitly report companion outcome, distinctly label departing without her and revalidate stale companion state before the trip commits | `src/game-core.js` | Native and actual mobile route confirmation and state changes | Original native implementation, 2.76 |
 
 | 500 | Actual explicit remembered companion waiting-place snapshot is shown on the local map with the same collision-aware guide and direct distance, blocked/outside fallback and direct clearing; no unmarked moving animal tracking | `src/game-core.js` | Native read-only geometry and actual mobile map/return/offline | Original native implementation, 2.77 |
+
+## Post-500 polish
+
+| No. | Tested improvement | Implementation | Verification | Source |
+|---:|---|---|---|---|
+| 501 | Actual dedicated county pack Field tab brings journal, first-day planning, supply ledger, pack goals and bonded companion together without changing inventory, existing actions or legacy layout | `src/game-core.js` | Native group/routing and actual portrait/landscape mobile testing | Original native implementation, 2.78 |
