@@ -1612,3 +1612,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.03 Muddy Footfalls
 - [x] Bounded transient cosmetic alternating actual wet natural-ground steps, reduced graphics cap, no AI/stock/save changes.
+
+### 3.04 Steady County Camera
+- [x] Bounded actual County isometric camera follow with stop settling and large change snap, no change to actual joystick/position or legacy camera.

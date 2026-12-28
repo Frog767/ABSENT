@@ -1,4 +1,4 @@
-# ABSENT 3.03 · Muddy Footfalls
+# ABSENT 3.04 · Steady County Camera
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1576,3 +1576,7 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 3.03 · Muddy Footfalls
 
 - Real player footstep contacts on wet natural county ground now leave subtle alternating boot sole impressions. They are transient visual-only marks, capped at 18, limited to eight on reduced graphics, and clear after twelve game minutes/seconds, after a long time jump or a different survivor. Roads, dry ground and roofed interiors do not create them. No saved footprint tracking, new sound, AI cue, random draws or movement changes.
+
+## 3.04 · Steady County Camera
+
+- The County isometric camera follows actual player movement with a small frame-time-based easing, strictly bounded to 0.28 m of render-only lag. It settles on stop and snaps for new survivors, menus, view changes and large position changes, keeping the survivor close to the existing screen position. The third-person and legacy cameras, joystick/world movement, collision, save state and targeting remain unchanged. This is a local rendering refinement, not a physical-device performance claim.

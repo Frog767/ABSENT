@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='3030-1'
+const ABSENT_BUILD_ID='3040-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1438,7 +1438,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.03 · MUDDY FOOTFALLS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.04 · STEADY COUNTY CAMERA<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1453,7 +1453,7 @@ ui.addEventListener?.('keydown',e=>{
 })
 ui.onclick=e=>{const tab=e.target.closest('[data-tab]');if(tab){selectPanelTab(tab);return}let i=e.target.closest('button')?.dataset.i;if(mode==='play'&&e.detail&&[1,2,5,6,7,8,9,10].includes(+i))return;if(i!==undefined){audio();note(332,.1,.03);actions[+i]?.()}}
 function menu(){
- bundleDrops.clear();clearMudTraces()
+ bundleDrops.clear();clearMudTraces();countyIsoCamera=null
  if(g?.free?.overhead&&!manualView)third=true
  g=null
  const sandbox=read(sandboxSlot),wild=read(wildSlot),s=read()
@@ -2955,6 +2955,24 @@ function glow(x,y,r,color){let a=c.createRadialGradient(x,y,0,x,y,r);a.addColorS
 function text(s,x,y,size,col='#fff2d5'){c.fillStyle=col;c.font='bold '+size+'px monospace';c.textAlign='center';c.fillText(s,x,y)}
 let dynamic=gl.createBuffer(),last=performance.now()
 let staging=new Float32Array(196608)
+// Subtle isometric render-only follow. Bound lag to a fraction of a
+// metre, snap for a new survivor, view, menu or discontinuous travel.
+let countyIsoCamera=null
+function countyIsoCenter(p,dt,enabled=true){
+ const target=[p[0]-.7,p[1]-.7],cellar=!!g?.free?.cellarSession
+ const active=enabled&&isCountySandbox()&&mode==='play'
+ if(!active||!countyIsoCamera||countyIsoCamera.owner!==g||countyIsoCamera.cellar!==cellar||dist(target,countyIsoCamera.target)>1.8){
+  countyIsoCamera=active?{owner:g,cellar,target:target.slice(),p:target.slice()}:null
+  return target
+ }
+ const state=countyIsoCamera,alpha=1-Math.exp(-Math.max(0,Math.min(.12,Number(dt)||0))*20)
+ state.target=target.slice()
+ for(let i=0;i<2;i++)state.p[i]+=(target[i]-state.p[i])*alpha
+ const lag=dist(state.p,target)
+ if(lag>.28)for(let i=0;i<2;i++)state.p[i]=target[i]+(state.p[i]-target[i])*.28/lag
+ else if(lag<.004)state.p=target.slice()
+ return state.p.slice()
+}
 let gaitAngle=0,followDistance=0
 // Limit the fade to the part of the player blocking a close attacker.
 // Recompute from projection so shoulder changes and zoom require no camera motion.
@@ -3079,7 +3097,7 @@ let home=!g,portrait=cw<650;
 
 const focus=indoorFocusStep(home?1:indoorFocusTarget(g.p,portrait,third),dt)
 sa=home?.39:.615;ca=Math.sqrt(1-sa*sa);scale=home?Math.min(cw/(portrait?12:19),ch/10.5):Math.min(cw/12,ch/10,78)*isoZoomFor(focus)
-if(home){cx=-1.75;cz=-1;sa=portrait?.21:.13;ca=Math.sqrt(1-sa*sa)}else{cx=g.p[0]-.7;cz=g.p[1]-.7}
+if(home){cx=-1.75;cz=-1;sa=portrait?.21:.13;ca=Math.sqrt(1-sa*sa)}else{[cx,cz]=countyIsoCenter(g.p,dt,!third)}
 let follow=third&&!home
 co=Math.cos(follow?yaw:Math.PI/4);si=Math.sin(follow?yaw:Math.PI/4);offset=0;eyeY=0
 if(home){
