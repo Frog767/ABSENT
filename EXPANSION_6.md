@@ -849,3 +849,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 549 | County critical hunger/thirst HUD opens actual guarded Field plan, acute bleeding/expiry/fever before stable injury and immediate known dressing ledger | `src/game-core.js`, `src/field-planning.js` | Native priority/stale/stock and actual mobile HUD consumption | Original native HUD quality of life, 3.24 |
 
 | 550 | County town business mesh clip rejection reuses existing exact projection per direct/reflection pass, physical unchanged and legacy preserved | `src/game-core.js` | Native actual bounded mesh checks and real identical GPU pixel/draw submission comparison | Original native performance optimization, 3.25 |
+
+| 551 | Real deferred startup script progress and explicit retry panel if core cannot open, existing build mismatch/graphics precedence, no save operation | `index.html`, `vendor/startup-panel-v1.js`, `sw.js` | Native startup/atomic cache regression and actual blocked-core recovery with existing save | Original native phone startup reliability, 3.26 |

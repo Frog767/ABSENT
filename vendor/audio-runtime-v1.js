@@ -175,5 +175,5 @@ function updateRainAudio(){
 
 function note(f,d=.4,vol=.055){if(!ac||!sound||!mixGain('effects'))return;let o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f;o.connect(a).connect(audioMixOutput('effects'));a.gain.setValueAtTime(vol,ac.currentTime);a.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}
 
-const ABSENT_AUDIO_BUILD="3250-1"
+const ABSENT_AUDIO_BUILD="3260-1"
 //# sourceMappingURL=../tools/toolchain/audio-runtime-v1.js.map

@@ -1696,3 +1696,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.25 Out of View
 - [x] Conservative exact town-business mesh bounds and clip rejection for County direct/reflection passes; unchanged meshes and legacy.
+
+
+### 3.26 Ready to Play
+- [x] Actual deferred startup-file progress and safe refresh if core fails to open; preserve existing build mismatch/offline and save protection.

@@ -1,4 +1,4 @@
-# ABSENT 3.25 · Out of View
+# ABSENT 3.26 · Ready to Play
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1684,3 +1684,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.25 · Out of View
 
 - County rendering retains conservative exact Float32 bounds for the four original Four Corners business meshes and reuses the proven shader clip-plane check independently in direct and reflection passes. Offscreen static roofs and facades are not submitted to WebGL; all existing cutaways, geometry, collision, saves and legacy/story rendering remain unchanged. This reduces actual submitted vertices at outlying districts without making a physical-phone FPS claim.
+
+
+## 3.26 · Ready to Play
+
+- The initial ABSENT screen displays real deferred game-file progress while startup runs. If the full core cannot open its menu, the still-present startup panel offers an explicit refresh and identifies failed game files when available. Existing build-mismatch, WebGL and actual game screens retain precedence; no save is read, replaced or cleared by the startup progress or retry panel.

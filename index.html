@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="absent-build" content="3250-1"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ABSENT · Blackwater County</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="absent-build" content="3260-1"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ABSENT · Blackwater County</title>
 <meta name="description" content="ABSENT, an original phone-first survival game in Blackwater County."><meta name="theme-color" content="#09171b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -508,7 +508,10 @@ body.large-touch-stick #stick{width:clamp(118px,37vw,160px)}
  .base-shell.tabbed-shell:has(.county-base-status) .tab-body{max-height:none}
 }
 .trip-preview{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.trip-preview strong{font-size:17px;line-height:1.2;overflow-wrap:anywhere}.trip-preview div{min-width:0}
-</style></head><body><main aria-label="ABSENT game"><canvas id="world" role="img" aria-label="Visual game world"></canvas><canvas id="fx" aria-hidden="true"></canvas><div id="shade" aria-hidden="true"></div><div id="stick" role="group" aria-label="Movement joystick; use W A S D or arrow keys with a keyboard" hidden><div id="nub" aria-hidden="true"></div></div><div id="ui" class="menu"><section class="brand" aria-live="polite"><h1>ABSENT</h1><p>Loading Blackwater County…</p></section></div></main>
+
+.boot-panel progress{display:block;width:min(78vw,310px);height:7px;margin:15px auto 5px;accent-color:#edb67d;border:0;border-radius:6px;overflow:hidden;background:#203637}.boot-panel progress::-webkit-progress-bar{background:#203637;border-radius:6px}.boot-panel progress::-webkit-progress-value{background:#edb67d;border-radius:6px}.boot-panel .boot-detail{font:14px/1.4 Atkinson,Arial,sans-serif;color:#c5d2ca;max-width:320px;margin:12px auto;letter-spacing:0}.boot-panel #bootRetry{width:min(78vw,310px);margin:12px auto 0}.boot-panel #bootRetry[hidden],.boot-panel progress[hidden]{display:none!important}
+</style></head><body><main aria-label="ABSENT game"><canvas id="world" role="img" aria-label="Visual game world"></canvas><canvas id="fx" aria-hidden="true"></canvas><div id="shade" aria-hidden="true"></div><div id="stick" role="group" aria-label="Movement joystick; use W A S D or arrow keys with a keyboard" hidden><div id="nub" aria-hidden="true"></div></div><div id="ui" class="menu"><section class="brand boot-panel" id="bootPanel" aria-live="polite"><h1>ABSENT</h1><p id="bootStatus">Loading Blackwater County…</p><progress id="bootProgress" max="1" value="0" aria-label="Game startup files"></progress><p id="bootDetail" class="boot-detail" aria-live="off">Preparing game files.</p><button id="bootRetry" hidden>Refresh game</button></section></div></main>
+<script src="vendor/startup-panel-v1.js"></script>
 <script src="vendor/game-libs-v8.js" defer></script>
 <script src="vendor/community-ai-v1.js" defer></script>
 <script src="vendor/field-assets-v1.js" defer></script>
