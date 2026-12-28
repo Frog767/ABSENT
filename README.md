@@ -1955,3 +1955,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.79 · Home Alarm Minute
 
 - The county home alarm now keeps known community, crop or rain events visible when less than one game minute away, using the original explicit minimum one-minute rest. Other intervals, the eight-hour cap, actual shelter/needs checks and clock integration remain unchanged. Classic survival and story retain their previous alarm behavior.
+
+
+## 3.80 · When the Ledger Is Empty
+
+- The urgent Field plan now opens the relevant clean-water or meal ledger rather than an unrelated total. If that ledger has no recorded units, the local Four Corners map offers nearby unsearched public landmarks and unvisited street approaches as possible inspections. This does not expose any unseen item, promise supplies or guarantee safety; the original physical movement and search are still required.

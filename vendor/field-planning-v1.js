@@ -414,7 +414,7 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
    }
    essentials.push(['Review shared locker',()=>{if(!current()||!localStock(firstDayFacts()))return again();locker()}])
   }
-  if(missing(f))essentials.push(['Review known supplies',()=>{if(!current()||firstDayFacts().priority!==f.priority||!missing(firstDayFacts()))return again();openSupplyLedger(again)}])
+  if(missing(f))essentials.push(['Review known supplies',()=>{const fresh=firstDayFacts();if(!current()||fresh.priority!==f.priority||!missing(fresh))return again();panelTabs['supply-ledger-shell']=1;supplyLedgerMenu(fresh.needs.thirst>=65&&!fresh.needs.water?'water':'food',again)}])
  }
  if(f.quiet&&f.priority==='Rest when safe'){
   const h=firInside(g.p),room=countyRoomInterior()
@@ -481,14 +481,40 @@ function packGoalsMenu(back=fieldPack){
  show('pack','<small>Survival pack · Planning</small><h2>Pack goals</h2><div class="base-summary"><div><small>Targets met</small><strong>'+active.filter(q=>!q.missing).length+'/'+active.length+'</strong></div><div><small>Units short</small><strong>'+missing+'</strong></div></div><p>Optional minimums for actual carried tins, bottles, dressings, scrap and fuses. Fresh individual food is separate. Nothing is reserved, collected or discarded automatically.</p>',rows,'',packGoalsLayout)
 }
 
+// When a recorded resource ledger is empty, point only to existing mapped
+// town inspections. Never read the unsearched container definitions to
+// imply a resource is there; unknown is unknown until a real search.
+function fieldUnsearchedTownLandmarks(b=g.free){
+ if(!isCountySandbox()||g.free!==b||b.cellarSession||dist(g.p,[0,0])>38)return []
+ const names=['Red Pine Diner','Clinic','Garage','Relay','Bus stop','Bus','Service panel','Post box'],rows=[]
+ for(let i=0;i<points.length;i++)if(!Object.hasOwn(b.stock||{},i)){
+  const target=localWalkTarget('point-'+i);if(target)rows.push({...target,name:names[i]||target.label,direct:Math.round(dist(g.p,target.p))})
+ }
+ for(const h of firHomes)if(!b.fir?.[h.id]?.visited){
+  const target=localWalkTarget('house-'+h.id);if(target)rows.push({...target,name:h.name,direct:Math.round(dist(g.p,target.p))})
+ }
+ return rows.sort((a,c)=>a.direct-c.direct||a.id.localeCompare(c.id))
+}
+function fieldUnsearchedTownMenu(back){
+ const rows=fieldUnsearchedTownLandmarks();if(!rows.length)return back()
+ const owner=g,b=g.free,quiet=shelterQuiet(),again=()=>fieldUnsearchedTownMenu(back)
+ show('county','<small>Four Corners · Mapped places</small><h2>Unsearched landmarks</h2><p>These are existing map locations without a recorded search or visit. No food, water, materials or safety is promised. Mark an approach and investigate physically.</p>'+(quiet?'':'<p>Nearby danger blocks these shortcuts. Resume and get clear before marking a route.</p>'),[['Back',back],['Resume',play],...rows.map(q=>['Mark '+safe(q.name)+' · '+q.direct+' m',quiet?()=>{
+  if(g!==owner||g.free!==b||!shelterQuiet())return again()
+  const fresh=fieldUnsearchedTownLandmarks(b).find(x=>x.id===q.id)
+  if(!fresh||JSON.stringify(fresh)!==JSON.stringify(q))return again()
+  selectLocalWalk(fresh.id,...fresh.p,fresh.label)
+ }:null])])
+}
 function supplyLedgerMenu(filter='all',back=county){
  if(!isCountySandbox())return back()
  if(!supplyLedgerFilters.some(q=>q[0]===filter))filter='all'
  const all=supplyLedgerRows(),matches=all.filter(q=>supplyLedgerMatch(q,filter)),total=matches.reduce((n,q)=>n+supplyLedgerCount(q,filter),0)
+ const unknown=total===0&&fieldUnsearchedTownLandmarks().length
  const rows=[['Back',back],['Pack goals',()=>packGoalsMenu(()=>supplyLedgerMenu(filter,back))],...supplyLedgerFilters.map(([id,label])=>['Filter · '+label+(id===filter?' · Selected':''),id===filter?null:()=>{panelTabs['supply-ledger-shell']=1;supplyLedgerMenu(id,back)}])]
+ if(unknown)rows.push(['Inspect · Unsearched mapped town places',()=>fieldUnsearchedTownMenu(()=>supplyLedgerMenu(filter,back))])
  for(const row of matches.slice(0,36))rows.push(['Locate · '+safe(row.label)+'<small>'+safe(filter==='all'?inventory(row.amounts)+(row.items.length?' · '+row.items.length+' items':''):(filter==='items'?row.items.length+' individual items':row.amounts[filter]+' '+goods[filter].toLowerCase()))+(row.p?' · '+Math.round(dist(g.p,row.p))+' m':'')+'</small>',()=>supplyLocationMenu(row.id,filter,back)])
  if(matches.length>36)rows.push(['Show remaining '+(matches.length-36)+' locations',()=>supplyLedgerMore(matches,filter,back)])
- show('county','<small>County · Actual storage records</small><h2>Supply ledger</h2><div class="base-summary"><div><small>Locations</small><strong>'+matches.length+'</strong></div><div><small>Recorded units</small><strong>'+total+'</strong></div></div><p>'+supplyLedgerFilters.find(q=>q[0]===filter)[1]+' · Player pack and unsearched supplies excluded. Current recorded stock, not a safety forecast.</p>'+(Object.hasOwn(goods,filter)&&packGoalValue(filter)?'<p>Pack goal · '+packGoalFacts().find(q=>q.key===filter).missing+' still needed.</p>':''),rows,'',supplyLedgerLayout)
+ show('county','<small>County · Actual storage records</small><h2>Supply ledger</h2><div class="base-summary"><div><small>Locations</small><strong>'+matches.length+'</strong></div><div><small>Recorded units</small><strong>'+total+'</strong></div></div><p>'+supplyLedgerFilters.find(q=>q[0]===filter)[1]+' · Player pack and unsearched supplies excluded. Current recorded stock, not a safety forecast.</p>'+(unknown?'<p>No recorded units here. Unsearched mapped places are available to inspect, not guaranteed supplies.</p>':'')+(Object.hasOwn(goods,filter)&&packGoalValue(filter)?'<p>Pack goal · '+packGoalFacts().find(q=>q.key===filter).missing+' still needed.</p>':''),rows,'',supplyLedgerLayout)
 }
 
 function supplyLedgerMore(matches,filter,back){
@@ -716,5 +742,5 @@ function supplyBoard(back=roundPlan,backLabel='Back to morning runs'){
  show('rounds','<small>Red Pine · Morning assignment</small><h2>Supply board</h2>'+cards+'<p class="base-context">'+assignment+'</p>',rows,'',layout)
 }
 
-const ABSENT_FIELD_PLANNING_BUILD="3790-1"
+const ABSENT_FIELD_PLANNING_BUILD="3800-1"
 //# sourceMappingURL=../tools/toolchain/field-planning-v1.js.map

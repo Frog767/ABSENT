@@ -1913,3 +1913,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.79 Home Alarm Minute
 - [x] County home alarms include imminent actual events without extending existing rest limits or bypassing needs.
+
+
+### 3.80 When the Ledger Is Empty
+- [x] Relevant urgent supply filter and mapped unsearched town inspection fallback with no hidden stock.
