@@ -1,4 +1,4 @@
-# ABSENT 2.70 · Water for Two
+# ABSENT 2.71 · The Way Back
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1426,3 +1426,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.70 · Water for Two
 
 - Penny now has separate fictional hunger and thirst tracked on the actual world clock, even while waiting away from the player. Care uses one explicitly offered carried portion and existing five-minute interaction. High needs mildly slow her physical following pace; no automatic resource consumption, injury, death, or player penalty is introduced. The companion menu and uninterrupted time preview show actual needs. Older bonded saves begin at zero needs, with no retrospective penalty.
+
+## 2.71 · The Way Back
+
+- Explicitly mark Penny’s remembered waiting place from the companion menu. The existing compass and physical local walking geometry guide the return; no automatic travel or tracking a moving animal. A fixed mark survives offline saves, yields to other waypoints and clears upon actual visible proximity or an invalidated waiting place.

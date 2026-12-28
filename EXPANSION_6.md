@@ -727,3 +727,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 490 | Actual bonded county dog has separate persistent hunger/thirst integrated into world time even when waiting remotely, with explicit finite meal/bottle care and mild physical following pace effects | `src/game-core.js`, `src/survival-clock.js` | Native time and actual mobile care, persistence and pace | Original native implementation, 2.70 |
 
 | 491 | Actual companion menu and existing uninterrupted time preview report current/future dog needs from the same simulation, with no automatic consumption or retrospective old-save penalty | `src/game-core.js`, `src/survival-clock.js` | Actual mobile readouts and exact native forecast | Original native implementation, 2.70 |
+
+| 492 | Actual explicit remembered waiting-place compass and collision-aware local return path for the waiting companion, saved marker with actual visible proximity and invalidation guards; no live tracker or automatic movement | `src/game-core.js` | Native saved state and actual mobile physical return | Original native implementation, 2.71 |

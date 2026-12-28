@@ -1512,3 +1512,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.70 Water for Two
 - [x] Actual companion needs advance deterministically; explicit finite care, actual visual following pace and forecasts, no automatic resource consumption or harm.
+
+### 2.71 The Way Back
+- [x] Actual optional remembered companion waiting-place compass and local path, persistent mark, physical proximity and invalidation guards.
