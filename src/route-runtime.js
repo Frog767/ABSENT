@@ -279,10 +279,33 @@ function countyWalkMenu(i,room=false,pace='normal'){
  talk('County routes',n,body,[[room?'Mark building entrance':'Mark on compass',()=>{if(room)return markCountyRoom(i);delete g.free.bearing;clearCountyBearing();clearSupplyBearing();g.pin=i;play()}],[countyDogJourneySeparated(q.dogStatus)?'Travel without Penny':'Travel now',!q.reason?()=>countyWalkCommit(q,room,owner,started,origin):null],['Choose walking pace · '+q.name,()=>countyWalkPaceMenu(i,room,pace)],['Prepare carried provisions',()=>countyWalkPrep(i,room,pace)],...(i>0?[['Review out-and-back budget',()=>countyOutingMenu(i,room,pace)]]:[]),['Cancel',county]])
 }
 
+// When real pursuit blocks long-distance travel, keep the normal guard.
+ // An optional compass bearing uses only the already mapped district road
+ // arrival point. It gives no enemy positions, safe corridor or free movement.
+function countyBlockedRoad(){
+ if(!isCountySandbox()||g.free.cellarSession||!underPressure())return null
+ const site=here().site,point=districts[site]
+ if(site<=0||!point)return null
+ const distance=dist(g.p,point.slice(0,2))
+ return distance>=4?{site,point:point.slice(0,2),name:point[2],distance:Math.ceil(distance)}:null
+}
+function countyBlockedTravel(i,room=false){
+ const owner=g,b=g.free,f=countyBlockedRoad(),rows=[['Return',play],['Back to county map',county]]
+ if(f)rows.splice(1,0,['Mark local road · '+f.distance+' m',()=>{
+  if(g!==owner||g.free!==b)return
+  const live=countyBlockedRoad()
+  if(!live||live.site!==f.site||live.distance!==f.distance)return travel(i,room)
+  clearLocalWalk();delete b.bearing;clearCountyBearing();clearSupplyBearing();g.pin=f.site;save();play()
+  notice(f.name+' road marked · Compass only; route safety unknown')
+ }])
+ const action=g.cool||g.evade,reason=action?'Finish your current action and break contact if needed.':'Break sight and get clear of pursuit before taking the road.'
+ talk('County routes','No time to leave',reason+(f?'<br><br>The mapped '+safe(f.name)+' road is '+f.distance+' m away. You can mark it on the compass and move yourself. It does not guarantee safety or permit travel during pursuit.':'<br><br>Return to movement; a marked road is not safe while pursued.'),rows)
+}
+
 function travel(i,room=false){
  if(g.free?.cellarSession)return cellarMenu()
  if(g.free&&underPressure())
-  return talk('County routes','No time to leave','Break sight and get clear of pursuit before taking the road.',[['Return',play]])
+  return isCountySandbox()?countyBlockedTravel(i,room):talk('County routes','No time to leave','Break sight and get clear of pursuit before taking the road.',[['Return',play]])
  if(isCountySandbox())return countyWalkMenu(i,room)
  let [x,z,n]=districts[i],p=[x,z],d=dist(g.p,p)
  talk('County routes',n,g.free?'Travel now · '+Math.ceil(d/90)+' min<br>'+timePreview(Math.ceil(d/90),false,true)+'<br><br>Mark the route instead to walk it yourself.':'Mark a walking destination or skip '+Math.ceil(d/90)+' minutes of travel. You can return to Four Corners at any time.',[[room?'Mark building entrance':'Mark on compass',()=>{if(room)return markCountyRoom(i);if(g.free)delete g.free.bearing;clearCountyBearing();clearSupplyBearing();g.pin=i;play()}],['Travel now',()=>{

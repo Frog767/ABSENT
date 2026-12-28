@@ -943,3 +943,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 596 | Actual local refuge condition and separate rest gate in the mobile Field plan | `src/field-planning.js` | Native real occlusion and live stale/remote/needs guards; actual mobile original shelter rest | Original native survival planning, 3.70 |
 
 | 597 | Current sub-minute recorded community/weather event accessible via original one-minute short rest, event summary in confirmation | `src/game-core.js` | Native exact original clock, needs, event and guard; actual mobile near-minute breakfast | Original native survival clock usability, 3.71 |
+
+| 598 | Optional mapped district road compass bearing during actual blocked travel and truthful action feedback | `src/route-runtime.js` | Native real pressure and stale/remote guards; actual mobile bearing and original denied travel | Original native navigation usability, 3.72 |

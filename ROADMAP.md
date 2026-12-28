@@ -1881,3 +1881,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.71 One Minute More
 - [x] Local road alarms include imminent recorded events using the original one-minute minimum, explicit confirmation and unchanged needs.
+
+
+### 3.72 Break Contact
+- [x] Truthful blocked road feedback and optional local road compass bearing without bypassing pursuit.

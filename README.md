@@ -1915,3 +1915,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.71 · One Minute More
 
 - A known community or weather event less than one game minute away now offers the original minimum one-minute short rest instead of disappearing from the alarm list. Other recorded events retain their exact interval and existing limits. The confirmation identifies included recorded events and rounds only the displayed duration. It advances the actual world clock; needs and all shelter checks still apply.
+
+
+## 3.72 · Break Contact
+
+- When actual pursuit blocks county travel, the road dialog now offers an optional compass bearing to the current mapped district road arrival point, explains current action versus pursuit, and provides a way back to the map. It does not move the survivor, pass time, change any enemy or reveal a safe route. The original live travel guard still applies.
