@@ -33,7 +33,7 @@ uniform float compactSolidCutaway,countyGroundTransition,countyTreeCutaway,count
 uniform float countyRainAA;
 uniform vec2 feet[4];
 uniform vec4 sightline;
-uniform vec3 seasonMist,seasonSky;
+uniform vec3 seasonMist,seasonSky,seasonGroundTone,seasonLeafTone;
 uniform float seasonAmount;
 uniform float porch;
 uniform vec4 carriedLamp;uniform vec2 carriedLampRight;
@@ -239,6 +239,12 @@ void main(){
   vec3 shared=vec3(.216,.287,.215)*mix(vec3(.79,.885,.95),vec3(.51,.54,.72),dusk)*(.98+.04*grain);
   base=mix(base,shared,transition);
  }
+ // Bounded calendar tint only for actual outdoor natural tops and
+ // tagged broad leaves/scrub; roads, actors, interiors and pine stay intact.
+ if(countyGroundTransition>.5&&scenery>.5){
+  if(h>-.04&&h<-.004&&(surfaceKind<.5||(surfaceKind>9.5&&surfaceKind<11.5)||(surfaceKind>46.5&&surfaceKind<47.5)))base*=seasonGroundTone;
+  if((surfaceKind>57.5&&surfaceKind<59.5)||(surfaceKind>63.5&&surfaceKind<64.5))base*=seasonLeafTone;
+ }
  // Retained rain visibly darkens the actual natural terrain tops. This
  // is world-anchored and uses existing cloud/grain, not another texture or
  // transparent overlay. Road decks, pavements, interiors and plants are
@@ -410,5 +416,5 @@ void main(){
  gl_FragColor=vec4(mirror<.5?readableGrade(grade):grade,opacity);
 }`})
 
-const ABSENT_SHADER_BUILD="3090-1"
+const ABSENT_SHADER_BUILD="3100-1"
 //# sourceMappingURL=../tools/toolchain/world-shaders-v1.js.map

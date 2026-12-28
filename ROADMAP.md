@@ -1632,3 +1632,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.09 The Essentials
 - [x] Direct guarded current immediate survival actions in County Field plan; consistent arrived community count, no invented stock or automatic actions.
+
+
+### 3.10 Seasonal Earth
+- [x] Original dynamic seasonal outdoor ground and broad-leaf tone, unchanged actual terrain/weather/game state and legacy.

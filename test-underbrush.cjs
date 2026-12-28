@@ -6,7 +6,7 @@ const test=String.raw`{
   if(mesh.length!==(thicket?132:44)*18||mesh.some(n=>!Number.isFinite(n)))throw Error('Fixed mesh budget')
   const colors=new Set()
   for(let i=0;i<mesh.length;i+=6){
-   if(Math.hypot(mesh[i]-642,mesh[i+1]-11)>.61||mesh[i+2]<-.04||mesh[i+2]>1.2||mesh.slice(i+3,i+6).some(c=>c<0||c>.55))throw Error('Scrub footprint/color')
+   if(Math.hypot(mesh[i]-642,mesh[i+1]-11)>.61||mesh[i+2]<-.04||mesh[i+2]>1.2||(Math.floor(mesh[i+3]/4)!==64||[mesh[i+3]-256,mesh[i+4],mesh[i+5]].some(c=>c<0||c>.55)))throw Error('Scrub footprint/color')
    colors.add(mesh.slice(i+3,i+6).join(','))
   }
   if(colors.size<12)throw Error('Flat foliage color')

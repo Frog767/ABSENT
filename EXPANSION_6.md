@@ -817,3 +817,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 533 | Original muted broad-leaf County field scrub rather than bright solid polygon bushes, unchanged fixed placement and 44/132 triangle budgets | `src/game-core.js` | Native deterministic bounds, palette, triangle counts and unchanged real cell blockers; actual County WebGL screenshots and broad mobile regression | Original native art, 3.08 |
 
 | 534 | County Field plan direct actual immediate condition, provisions and safe shelter-rest actions, including inside Red Pine; truthful arrived community count | `src/field-planning.js`, `src/game-core.js` | Native immediate-priority, stale/physical guards and exact stock plus actual mobile flow and broad regression | Original native implementation, 3.09 |
+
+| 535 | Gradual fictional-calendar seasonal natural ground and tagged broad-leaf tint with no new textures, gameplay, legacy or saved changes | `src/game-core.js`, `src/world-shaders.js` | Native bounded palette and real mobile WebGL seasonal comparisons | Original native visual polish, 3.10 |

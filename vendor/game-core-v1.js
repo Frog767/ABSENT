@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3090-1'
+const ABSENT_BUILD_ID='3100-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -213,7 +213,7 @@ const spread=width*(.075+.043*vary),midY=baseY+(tipY-baseY)*.58-height*.08
 const A=[cx+dx*baseR,cz+dz*baseR,baseY],B=[cx+dx*tipR,cz+dz*tipR,tipY]
 const L=[cx+dx*midR-dz*spread,cz+dz*midR+dx*spread,midY],R=[cx+dx*midR+dz*spread,cz+dz*midR-dx*spread,midY-height*.025]
 const k=colors[(i+Math.floor(vary*colors.length))%colors.length]
-tri(A,L,B,k,.76+.12*vary);tri(A,B,R,k,.94+.06*vary)
+tri(A,L,B,k,.76+.12*vary,64);tri(A,B,R,k,.94+.06*vary,64)
 }
 }
 if(!thicket)return crown(x,z,size,size*.89,angle)
@@ -1463,7 +1463,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.09 · THE ESSENTIALS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.10 · SEASONAL EARTH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3155,6 +3155,8 @@ gl.uniform1f(loc('shower'),shower);gl.uniform1f(loc('countyDaylight'),countyDayl
 gl.uniform1f(loc('dusk'),night);gl.uniform2f(loc('visualAid'),sceneReadability(),sceneGrain());gl.uniform1f(loc('compactSolidCutaway'),solidCutawayValue());gl.uniform1f(loc('countyGroundTransition'),countyGroundTransition());gl.uniform1f(loc('countyEarthworks'),countyEarthworks());gl.uniform1f(loc('countyRainAA'),countyRainAA());gl.uniform1f(loc('countyTreeCutaway'),countyTreeCutaway());gl.uniform1f(loc('countyCanopyReveal'),countyCanopyReveal())
 const season=g?.free?countyLight(seasonForDay(dayNumber()),g.free.minutes,shower,night):ABSENTRenderPolish.palette.autumn
 gl.uniform3f(loc('seasonMist'),...season.mist);gl.uniform3f(loc('seasonSky'),...season.sky);gl.uniform1f(loc('seasonAmount'),g?.free?1:0)
+const terrainTone=isCountySandbox()&&!g.free.cellarSession?countySeasonTerrain(dayNumber()):neutralSeasonTerrain
+gl.uniform3f(loc('seasonGroundTone'),...terrainTone.ground);gl.uniform3f(loc('seasonLeafTone'),...terrainTone.leaf)
 gl.uniform1f(loc('porch'),g?.free&&porchOn(g.free)?1:0)
 const lamp=flashlightVisual(night);gl.uniform4f(loc('carriedLamp'),lamp.x,lamp.z,lamp.ranges[0],lamp.ranges[1]);gl.uniform2f(loc('carriedLampRight'),lamp.ranges[2],lamp.strength)
 gl.uniform4f(loc('shelterHeat0'),...homeHeatInfo(firHomes[0]));gl.uniform4f(loc('shelterHeat1'),...homeHeatInfo(firHomes[1]))
@@ -5876,6 +5878,23 @@ const key=month===11||month<2?'winter':month<5?'spring':month<8?'summer':'autumn
 seasonValue=ABSENTRenderPolish.palette[key]
 }
 return seasonValue
+}
+ 
+ 
+const neutralSeasonTerrain=Object.freeze({ground:[1,1,1],leaf:[1,1,1]})
+const countySeasonTones=Object.freeze([
+[[.94,.91,.94],[1.06,.87,.82]],[[.94,.93,.95],[1.03,.91,.84]],[[.94,1.02,.94],[.96,1.02,.91]],
+[[.93,1.11,.93],[.92,1.13,.91]],[[.95,1.10,.94],[.94,1.10,.91]],[[1.05,1.02,.90],[1.00,1.02,.89]],
+[[1.12,.97,.85],[1.09,.96,.85]],[[1.13,.97,.85],[1.11,.94,.84]],[[1.10,.99,.87],[1.15,.92,.82]],
+[[1.06,.98,.88],[1.13,.91,.82]],[[1.01,.96,.91],[1.12,.87,.80]],[[.95,.91,.94],[1.08,.86,.82]]
+])
+let seasonTerrainDay=-1,seasonTerrainValue=neutralSeasonTerrain
+function countySeasonTerrain(day){
+if(day===seasonTerrainDay)return seasonTerrainValue
+const date=new Date(Date.UTC(2026,9,14+Math.max(0,day-1))),m=date.getUTCMonth(),d=date.getUTCDate(),days=new Date(Date.UTC(date.getUTCFullYear(),m+1,0)).getUTCDate(),u=(d-.5)/days
+const left=u<.5?(m+11)%12:m,right=u<.5?m:(m+1)%12,blend=u<.5?u+.5:u-.5
+const a=countySeasonTones[left],b=countySeasonTones[right],mix=i=>a[i].map((v,j)=>v+(b[i][j]-v)*blend)
+seasonTerrainDay=day;seasonTerrainValue={ground:mix(0),leaf:mix(1)};return seasonTerrainValue
 }
  
 const woundTypes={

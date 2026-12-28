@@ -1,4 +1,4 @@
-# ABSENT 3.09 · The Essentials
+# ABSENT 3.10 · Seasonal Earth
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1602,3 +1602,8 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 3.09 · The Essentials
 
 - The County Field plan offers guarded direct condition, carried meal/water, edible fresh-food, known supply and existing sleep/alarm actions when those actual immediate needs take priority, including inside Red Pine. Eat and drink use the same actual one-unit pack consumption and return to the updated plan; nothing happens automatically. Red Pine’s arrived-resident count now includes Noel and Inez consistently with the Community action.
+
+
+## 3.10 · Seasonal Earth
+
+- The existing fictional County calendar gradually changes outdoor natural-ground and tagged broad-leaf colours across the year, including the original scrub, using bounded interpolated monthly palettes. The same actual ground geometry, texture, weather, clock, roads, actors, interiors, evergreen pines, collision and saves remain unchanged. This is a visual seasonal tone, not a new snowfall or plant-growth simulation.
