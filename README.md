@@ -1850,3 +1850,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.58 · Garden Shoots
 
 - The existing Red Pine tray now renders cress and pea shoots as small curved stems with two-tone ridged leaves rather than cuboid foliage. A wet first stage has small sprouts, mature cress stays low versus taller pea shoots, and partial actual harvest leaves fewer visible clusters. The county-only authored geometry stays inside the tray and below the previous mature cube triangle budget; crop timing, supply counts, collision and legacy rendering are unchanged.
+
+
+## 3.59 · Garden to Table
+
+- The Field plan compares actual stored garden growth with the next scheduled resident breakfast. It distinguishes already ripe portions from conditional scheduled-rain or earlier watering estimates and warns when the crop would not be ready or would expire. The actual current table shortage and existing sharing policy remain authoritative; local players can directly review the original explicit garden breakfast option.

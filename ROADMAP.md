@@ -1829,3 +1829,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.58 Garden Shoots
 - [x] Bounded county cress/pea foliage, actual stages and remaining harvest; original growth and collision untouched.
+
+
+### 3.59 Garden to Table
+- [x] Conditional garden harvest timing against actual next breakfast, no unripe food counted, guarded original sharing review.

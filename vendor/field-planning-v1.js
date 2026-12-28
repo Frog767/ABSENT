@@ -135,18 +135,35 @@ function fieldDepartureHint(q){
 }
 // Expose the already-authoritative garden outlook in the same field plan
 // used for supply runs. Unknown gardens remain undisclosed; no remote work.
+// Compare the authoritative growth outlook to the actual next table,
+// without treating unripe crops as owned meals or assuming future work.
+function fieldGardenBreakfast(b,q=gardenOutlook(b)){
+ const table=tableForecast(b)
+ if(!table.need||!b.bed?.crop||!['wet','dry','ripe'].includes(q.state))return null
+ const enabled=!!b.gardenTable,possible=Math.floor(Math.max(0,q.portions||0)/2)
+ const before=at=>Number.isFinite(at)&&at<table.at&&at+1440>table.at
+ const timing=q.state==='ripe'?q.expires>table.at?'ripe':'expires':before(q.rainOnly)?'rain':before(q.earliest)?'early':Number.isFinite(q.earliest)&&q.earliest>=table.at?'late':'uncertain'
+ return {at:table.at,need:table.need,shortFood:table.shortFood,counted:table.garden,possible,enabled,timing}
+}
+function fieldGardenBreakfastMarkup(q){
+ if(!q)return ''
+ const when='D'+(1+Math.floor(q.at/1440))+' · '+clockLabel(q.at%1440)
+ const timing={ripe:'Already ripe and in date at breakfast.',expires:'Current ripe crop expires before breakfast.',rain:'Current growth and scheduled rain could ripen this crop in time.',early:'Only the earlier watering estimate could ripen this crop in time.',late:'Even the earliest estimated harvest is not before breakfast.',uncertain:'No reliable full crop is projected in time.'}[q.timing]
+ return '<div class="field-report-row"><strong>Next garden breakfast · '+when+'</strong><span>'+(q.enabled?'Sharing on':'Sharing off')+'</span></div><p class="field-report-hint">'+timing+' '+q.possible+' possible full garden meal'+(q.possible===1?'':'s')+'; '+q.counted+' counted now. '+(q.enabled?'Existing ripe portions feed residents only if still available.':'Enable the original garden breakfast option to let residents eat directly from the tray.')+' The current table shortfall stays '+q.shortFood+'.</p>'
+}
 function fieldGardenFacts(b=g.free){
  if(!isCountySandbox()||g.free!==b||b.cellarSession)return null
  const local=nearby()===0,known=b.bed||b.len&&!b.len.arrives||local&&b.stock?.[0]&&g.scrap>=1
  if(!known)return null
- return {outlook:gardenOutlook(b),local,quiet:shelterQuiet(),scrap:Math.max(0,Math.floor(g.scrap||0)),water:Math.max(0,Math.floor(g.water||0))}
+ const outlook=gardenOutlook(b)
+ return {outlook,breakfast:fieldGardenBreakfast(b,outlook),local,quiet:shelterQuiet(),scrap:Math.max(0,Math.floor(g.scrap||0)),water:Math.max(0,Math.floor(g.water||0))}
 }
 function fieldGardenCard(f){
  if(!f)return ''
  const q=f.outlook,when=n=>'D'+(1+Math.floor(n/1440))+' · '+clockLabel(n%1440)
  const note='<p class="field-report-hint">'+(f.local?'Review the original garden work at Red Pine.':'Remote record only. Return to Red Pine to work the tray.')+' No projected harvest is counted as current food.</p>'
  const info=q.state==='unbuilt'?'<div class="field-report-row"><strong>Growing tray unbuilt</strong><span>'+f.scrap+'/1 scrap carried</span></div>':q.state==='empty'?'<div class="field-report-row"><strong>Tray ready to plant</strong><span>'+f.water+' clean bottles carried</span></div>':q.state==='ripe'?'<div class="field-report-row"><strong>'+safe(q.crop)+' · '+q.portions+' ripe</strong><span>Expires '+when(q.expires)+'</span></div>':q.state==='wet'||q.state==='dry'?'<div class="field-report-row"><strong>'+safe(q.crop)+' · '+(q.state==='wet'?'Growing':'Dry')+'</strong><span>'+q.remaining+' stages left</span></div><div class="field-report-row"><strong>'+(q.state==='wet'?'Next stage':'Next scheduled rain')+'</strong><span>'+when(q.next)+'</span></div><div class="field-report-row"><strong>Earliest harvest</strong><span>'+when(q.earliest)+'</span></div><div class="field-report-row"><strong>Rain-only harvest</strong><span>'+when(q.rainOnly)+'</span></div><p class="field-report-hint">'+q.portions+' portions if ripe. Earliest assumes immediate watering; rain-only assumes scheduled rain. Future tending may change timing.</p>':'<p class="field-report-hint">Current garden record has no reliable harvest estimate.</p>'
- return '<section class="field-report-card"><h3>Renewable food · Kitchen garden</h3>'+info+note+'</section>'
+ return '<section class="field-report-card"><h3>Renewable food · Kitchen garden</h3>'+info+fieldGardenBreakfastMarkup(f.breakfast)+note+'</section>'
 }
 
 function firstDayFacts(){
@@ -300,6 +317,7 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
   const same=()=>current()&&JSON.stringify(fieldGardenFacts(b))===JSON.stringify(garden)
   rows.splice(1,0,['Review garden outlook',()=>{if(!same())return again();gardenOutlookMenu(again,'Back to field plan')}])
   if(garden.local&&f.nextLocal!=='garden')rows.splice(1,0,['Open kitchen garden',()=>{if(!same()||!gardenAccess())return again();kitchen()}])
+  if(garden.local&&garden.breakfast)rows.splice(1,0,['Review garden breakfast',()=>{if(!same()||!gardenAccess())return again();gardenTableMenu(again,'Back to field plan')}])
  }
  if(f.quiet&&fieldHomeMaterials(b))rows.splice(1,0,['Review home materials',()=>{if(!current()||!fieldHomeMaterials(b))return again();fieldHomeMaterialsMenu(again)}])
  if(e?.door&&e.near&&f.quiet)rows.splice(1,0,['Review diner door',()=>{if(!current()||JSON.stringify(fieldEntranceProject(b))!==JSON.stringify(e)||!redPineDoorNear())return again();redPineDoorMenu()}])
@@ -609,5 +627,5 @@ function supplyBoard(back=roundPlan,backLabel='Back to morning runs'){
  show('rounds','<small>Red Pine · Morning assignment</small><h2>Supply board</h2>'+cards+'<p class="base-context">'+assignment+'</p>',rows,'',layout)
 }
 
-const ABSENT_FIELD_PLANNING_BUILD="3580-1"
+const ABSENT_FIELD_PLANNING_BUILD="3590-1"
 //# sourceMappingURL=../tools/toolchain/field-planning-v1.js.map
