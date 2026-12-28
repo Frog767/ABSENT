@@ -1,4 +1,4 @@
-# ABSENT 2.93 · Another Way Home
+# ABSENT 2.94 · Roots of Tomorrow
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1530,3 +1530,7 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 2.93 · Another Way Home
 
 - When a county morning supply objective is exhausted, June now checks another genuinely unmet locker priority or a basic food/water shortage before spending a spare ration. The same ordinary route capacity and existing time/cost rules apply, including the renewable spring. She keeps the ration if no viable shortage remains, never spends it on the exhausted route, and does not override an ongoing trip. Manual objectives, normal morning decisions and legacy mode are unchanged.
+
+## 2.94 · Roots of Tomorrow
+
+- The county Field tab now offers Garden outlook when the Red Pine tray exists; the Supply board also links it. It reads the actual saved crop, next stage, remaining stages, original ripe expiry and possible earliest (immediate stage watering) or rain-only harvest time. It uses existing intervals and the daily rain event, never adds stock or advances the clock. Remote checks are read-only; actual kitchen work still requires a quiet Red Pine diner.

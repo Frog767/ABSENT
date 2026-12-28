@@ -785,3 +785,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 517 | Actual current food route reserve/exhaustion and direct known-meal filter on Supply board alongside medical reserve; no unsearched stock disclosure or transfer | `src/game-core.js` | Native and actual mobile existing ledger | Original native implementation, 2.92 |
 
 | 518 | Actual county automatic morning trips denied by exhausted food or medical reserve can choose another genuinely unmet locker priority or food/water shortage, with ordinary guarded time, cost, capacity and no pointless spending | `src/game-core.js` | Native deterministic depleted route and actual mobile alarm/receipt/offline | Original native implementation, 2.93 |
+
+| 519 | Actual read-only county Garden outlook accessible from Field and Supply board uses saved stage, crop interval, scheduled rain, portions and original expiry for conditional harvest estimates, never advances time or invents food, physical kitchen guard | `src/game-core.js` | Native exact forecast against real rain clock and mobile read-only/physical/outlook/offline | Original native implementation, 2.94 |

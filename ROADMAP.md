@@ -1582,3 +1582,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.93 Another Way Home
 - [x] Actual exhausted morning route fallback chooses only a viable genuine shortage, with the same finite cost/ETA and no needless ration use.
+
+### 2.94 Roots of Tomorrow
+- [x] Actual read-only county garden outlook from the Field tab and Supply board, next stage/expiry/earliest or rain-only harvest based on real saved crop, physical access guard.
