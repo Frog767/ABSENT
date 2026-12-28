@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2940-1'
+const ABSENT_BUILD_ID='2950-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -444,8 +444,27 @@ function garageCabinetArt(x,z){
  B(2,1,1.34,1.13,1.62,.075,frame,MAT.rust)
  B(2.58,1,.54,.035,.75,.05,0x969783)
 }
-for(let [x,z,n] of sites){box(x,z,.1,8.6,8.6,.08,0x686f69,2);box(x,z,.18,6,6,.03,0x9a8b76,n==='CLINIC'?MAT.clinic:n==='GARAGE'?MAT.damagedFloor:0);if(n==='CLINIC')box(x,z+.10,.212,2.36,2.8,.008,0x9baaa0,MAT.wornTile);for(let i=-2;i<3;i++){box(x+i,z,.214,.02,6,0,0x60594c);box(x,z+i,.214,6,.02,0,0x60594c)}
-box(x,z-2.8,.2,6,.22,2.3,0x8c988b,n==='DINER'?MAT.dinerBrick:n==='CLINIC'?MAT.clinicCrack:n==='RELAY'?MAT.weatheredBlue:MAT.blockWall);box(x-2.8,z,.2,.22,6,2.3,0x70827a,n==='DINER'?MAT.dinerBrick:n==='CLINIC'?MAT.clinicCrack:n==='RELAY'?MAT.weatheredBlue:MAT.blockWall);if(n==='GARAGE')garageBenchArt(x,z);else{if(n!=='CLINIC'||!fifthFitted('interiors','painted_wooden_cabinet_02',x-1,z-2,.2,1.86,.7,.91,0)){box(x,z-2,.2,4,.7,.91,0x5f4536)}else fifthFitted('interiors','painted_wooden_cabinet_02',x+1,z-2,.2,1.86,.7,.91,0);box(x,z-2,1.1,4.2,.85,.12,0xd2b891);box(x+1,z-2,1.22,.65,.4,.5,0x243536);box(x+1,z-1.78,1.4,.36,.04,.15,0xffbc66)}}
+// Distinct old floor finish and matte exposed wall caps on the four
+// original walk-in town rooms. Static geometry, no new bodies or RNG.
+function townInteriorSurface(name){
+ return name==='DINER'?{floor:MAT.wornTile,tint:0x948674,cap:0x63665a,trim:0x716652,mat:0x5e6250,matMaterial:MAT.carpet}:name==='CLINIC'?{floor:MAT.clinic,tint:0x9a8b76,cap:0x7b847b,trim:0x74847a,mat:0x607d75,matMaterial:MAT.wornTile}:name==='GARAGE'?{floor:MAT.damagedFloor,tint:0x9a8b76,cap:0x535b56,trim:0x655d4c,mat:0x554f43,matMaterial:MAT.denim}:{floor:MAT.wornConcrete,tint:0x78817c,cap:0x566662,trim:0x53645f,mat:0x4c5a56,matMaterial:MAT.denim}
+}
+function townInteriorFinish(x,z,name,draw=box){
+ const a=townInteriorSurface(name),B=(u,v,y,w,l,h,k,m=0)=>draw(x+u,z+v,y,w,l,h,k,m)
+ // Cap the two existing rear cutaway walls rather than projecting their
+ // upright brick texture across the horizontal sawn edge.
+ B(0,-2.8,2.501,6.04,.25,.028,a.cap)
+ B(-2.8,.1625,2.501,.25,5.675,.028,a.cap)
+ // Flush old skirting stays inside the actual rear wall footprint.
+ B(0,-2.665,.213,5.27,.055,.11,a.trim)
+ B(-2.665,.01,.213,.055,5.26,.11,a.trim)
+ // A low mat inside the existing front opening, under the character.
+ B(0,2.42,.216,1.36,.60,.008,a.mat,a.matMaterial)
+ for(const side of [-1,1])B(side*.64,2.42,.225,.048,.54,0,a.trim)
+ for(const side of [-1,1])B(0,2.42+side*.27,.225,1.28,.041,0,a.trim)
+}
+for(let [x,z,n] of sites){const finish=townInteriorSurface(n);box(x,z,.1,8.6,8.6,.08,0x686f69,2);box(x,z,.18,6,6,.03,finish.tint,finish.floor);if(n==='CLINIC')box(x,z+.10,.212,2.36,2.8,.008,0x9baaa0,MAT.wornTile);for(let i=-2;i<3;i++){box(x+i,z,.214,.02,6,0,0x60594c);box(x,z+i,.214,6,.02,0,0x60594c)}
+box(x,z-2.8,.2,6,.22,2.3,0x8c988b,n==='DINER'?MAT.dinerBrick:n==='CLINIC'?MAT.clinicCrack:n==='RELAY'?MAT.weatheredBlue:MAT.blockWall);box(x-2.8,z,.2,.22,6,2.3,0x70827a,n==='DINER'?MAT.dinerBrick:n==='CLINIC'?MAT.clinicCrack:n==='RELAY'?MAT.weatheredBlue:MAT.blockWall);townInteriorFinish(x,z,n);if(n==='GARAGE')garageBenchArt(x,z);else{if(n!=='CLINIC'||!fifthFitted('interiors','painted_wooden_cabinet_02',x-1,z-2,.2,1.86,.7,.91,0)){box(x,z-2,.2,4,.7,.91,0x5f4536)}else fifthFitted('interiors','painted_wooden_cabinet_02',x+1,z-2,.2,1.86,.7,.91,0);box(x,z-2,1.1,4.2,.85,.12,0xd2b891);box(x+1,z-2,1.22,.65,.4,.5,0x243536);box(x+1,z-1.78,1.4,.36,.04,.15,0xffbc66)}}
 for(let j of [-1,1]){box(8+j*.87,5,0,.13,.14,10,0x485959);for(let i=3;i<10;i+=2)beam([8+j*.87,5,i],[8-j*.87,5,i+2],.06,0x83483d)}
 box(8,5,10,.12,.14,2,0xd9c6ac);box(8,5,12,.2,.2,.22,0xff3827)
 for(let [x,z,n,k] of sites){
@@ -1408,7 +1427,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.94 · ROOTS OF TOMORROW<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.95 · WORN IN PLACE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return

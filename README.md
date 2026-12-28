@@ -1,4 +1,4 @@
-# ABSENT 2.94 · Roots of Tomorrow
+# ABSENT 2.95 · Worn in Place
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1534,3 +1534,7 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 2.94 · Roots of Tomorrow
 
 - The county Field tab now offers Garden outlook when the Red Pine tray exists; the Supply board also links it. It reads the actual saved crop, next stage, remaining stages, original ripe expiry and possible earliest (immediate stage watering) or rain-only harvest time. It uses existing intervals and the daily rain event, never adds stock or advances the clock. Remote checks are read-only; actual kitchen work still requires a quiet Red Pine diner.
+
+## 2.95 · Worn in Place
+
+- The four original town interiors receive distinct worn floor materials, matte wall-cutaway caps, flush skirting and low entrance mats using existing licensed textures and original static geometry. The diner tile and relay concrete replace their flat floors; the clinic and garage materials remain distinct. The small fixed additions use the existing mesh and make no changes to collision, pathfinding, stock or procedural randomness.

@@ -1585,3 +1585,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.94 Roots of Tomorrow
 - [x] Actual read-only county garden outlook from the Field tab and Supply board, next stage/expiry/earliest or rain-only harvest based on real saved crop, physical access guard.
+
+### 2.95 Worn in Place
+- [x] Distinct original town room floor/wall finishes and matte cutaway caps, low worn entrance mats with no movement, loot or collision changes.
