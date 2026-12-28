@@ -1,4 +1,4 @@
-# ABSENT 3.31 · Check Your Kit
+# ABSENT 3.32 · Grounded Lives
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1714,3 +1714,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.31 · Check Your Kit
 
 - Field plan shows the actual equipped tool’s remaining condition. Review every carried tool together by wear, load and slot, including broken tools. Explicitly choose a different usable item without losing the old one or changing time, weight, stock or wear. The comparison never automatically replaces equipment and is unavailable under immediate danger.
+
+
+## 3.32 · Grounded Lives
+
+- County outdoor and town rendering now assigns the four existing ground-contact shadow slots to the nearest actually rendered living actors, including residents, roadside survivors and Penny. Distant or culled actors and defeated infected no longer take priority over visible companions. The player’s original separate shadow, terrain geometry, gameplay, saves and legacy/underground rendering stay unchanged, with no additional draw calls or shader work.

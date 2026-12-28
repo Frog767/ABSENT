@@ -1,11 +1,11 @@
 {
-  "canonicalBytes": 788746,
-  "emittedBytes": 738593,
+  "canonicalBytes": 789841,
+  "emittedBytes": 739478,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
   "identicalShaderTemplates": true,
-  "actorBytes": 30719,
+  "actorBytes": 30771,
   "identicalActorDeclarations": true,
   "survivalBytes": 53039,
   "identicalSurvivalDeclarations": true,
@@ -188,7 +188,7 @@
     }
   ],
   "indexBytes": 60382,
-  "topLevelStatements": 1441,
+  "topLevelStatements": 1446,
   "verifiedMappings": [
     {
       "name": "start",
@@ -207,7 +207,7 @@
     },
     {
       "name": "frame",
-      "line": 3137,
+      "line": 3160,
       "column": 0
     },
     {
@@ -217,7 +217,7 @@
     },
     {
       "name": "fieldNotes",
-      "line": 5122,
+      "line": 5147,
       "column": 0
     }
   ],

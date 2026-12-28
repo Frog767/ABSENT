@@ -417,6 +417,7 @@ function actorLightShades(mesh,bones,ca,sa,strength){
 function person([x,z],k,m,walker=false,angle=0,hero=false,stun=0,foe=null,localStride,animation){
  let distTo=dist([x,z],g.p)
  if(!hero&&(distTo>24||!visible(x,z,2.5)))return
+ if(!hero&&(!foe||foe.hp>0))captureActorShadow(x,z)
  if(hero&&worn('Torso'))k=0x587674
  const wear=hero?heroVisualWear():null
  const outfit=hero&&g.free?[worn('Back')?.type,!!worn('Head'),worn('Feet')?.type,wear.wet,wear.back,wear.feet,heroWrapMask(),heroGrimeTier(),countyHeroDetail(hero,false)?gearWearTier(worn('Torso')):0,!!worn('Torso')].join(':'):''
@@ -527,5 +528,5 @@ function drawMudTraces(){
  for(const m of marks)if(dist(g.p,[m.x,m.z])<12&&visible(m.x,m.z,.25))mudPrintMesh(m,mudTraceAge(m))
 }
 
-const ABSENT_ACTOR_BUILD="3310-1"
+const ABSENT_ACTOR_BUILD="3320-1"
 //# sourceMappingURL=../tools/toolchain/actor-render-v1.js.map

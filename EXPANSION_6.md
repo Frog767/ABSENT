@@ -861,3 +861,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 555 | County Field plan actual over-capacity load and carried larger backpack, guarded direct pack/locker review and explicit existing equip action | `src/field-planning.js` | Native exact capacity/stale/priority/ownership and genuine mobile overload/storage | Original native inventory usability, 3.30 |
 
 | 556 | County Field plan held-tool condition and direct actual carried equipment comparison, including broken gear and guarded explicit equivalent equip | `src/field-planning.js` | Native exact stale/danger/ownership/time and actual mobile held tool review and swap | Original native inventory usability, 3.31 |
+
+| 557 | County living actor ground contact shadows follow actual submitted companions and infected nearest the player; same four uniform slots and legacy/underground behavior | `src/game-core.js`, `src/actor-render.js` | Native bounded actual submission guard and actual mobile rendered shadow/legacy regression | Original native visual grounding, 3.32 |

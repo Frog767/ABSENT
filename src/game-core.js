@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='3310-1'
+const ABSENT_BUILD_ID='3320-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1487,7 +1487,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.31 · CHECK YOUR KIT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.32 · GROUNDED LIVES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3134,6 +3134,29 @@ function rainLayer(amount,lean,near){
 function busShelterReadabilityActive(m=0){
  return m<.5&&isCountySandbox()&&!g.free.cellarSession&&g.p[0]>=15.35&&g.p[0]<=20.65&&g.p[1]>=2.75&&g.p[1]<=5.27
 }
+// Reuse the four existing ground contact uniforms. Only physically
+// submitted living actors close enough to the current camera can claim
+// a slot. No new shader branches, draw calls or saved state.
+const actorShadowContacts=[]
+let actorShadowGathering=false
+function beginActorShadows(){
+ actorShadowContacts.length=0
+ actorShadowGathering=isCountySandbox()&&!g.free.cellarSession
+}
+function captureActorShadow(x,z){
+ if(!actorShadowGathering||!Number.isFinite(x)||!Number.isFinite(z))return
+ const score=(x-g.p[0])**2+(z-g.p[1])**2
+ const index=actorShadowContacts.findIndex(q=>q.score>score)
+ if(index===-1){if(actorShadowContacts.length<4)actorShadowContacts.push({x,z,score})}
+ else {actorShadowContacts.splice(index,0,{x,z,score});if(actorShadowContacts.length>4)actorShadowContacts.pop()}
+}
+function finishActorShadows(){
+ if(actorShadowGathering)for(let j=0;j<4;j++){
+  const q=actorShadowContacts[j]
+  gl.uniform2f(loc('feet['+j+']'),q?.x??-9999,q?.z??-9999)
+ }
+ actorShadowGathering=false
+}
 function frame(now){const rawFrame=now-last;sampleGameplayFrame(rawFrame,now);let dt=Math.max(0,Math.min(.115,rawFrame/1000));last=now;clock+=dt
  let slices=Math.ceil(dt/.025)
  for(let n=0;n<slices&&mode==='play';n++)update(dt/slices)
@@ -3168,7 +3191,8 @@ if(home){
 }
 stream();gl.uniform1f(loc('wet'),0);gl.uniform4f(loc('sightline'),0,0,1,0);gl.uniform4f(loc('eye'),co,si,eyeY,offset);gl.uniform1f(loc('phase'),clock)
 gl.uniform4f(cam,cx,cz,2*scale/cw,2*scale/ch);gl.uniform2f(tilt,ca,sa);gl.uniform2f(loc('pixels'),W.width,W.height);gl.uniform2f(loc('hero'),...(g?g.p:[99,99]))
-for(let j=0;j<4;j++){
+beginActorShadows()
+if(!actorShadowGathering)for(let j=0;j<4;j++){
  const f=g?.foes?.[j]
  gl.uniform2f(loc('feet['+j+']'),...(f?f.p:[-9999,-9999]))
 }
@@ -3206,7 +3230,7 @@ let roof=sites.map(([x,z],i)=>{
  let hide=!home&&(follow?Math.max(Math.abs(x-cx),Math.abs(z-cz))<3.63||Math.max(Math.abs(x-cx-si*offset*ca),Math.abs(z-cz-co*offset*ca))<3.6:(Math.abs(x-cx)<4.7&&Math.abs(z-cz)<4.7||Math.abs((x-cx)-(z-cz))<6.3&&x+z-cx-cz>0&&x+z-cx-cz<8.7))
  return !hide})
 let count=0,heroCount=0;if(!home){person(g.p,paint[g.coat]??paint[0],walking&&mode=='play',false,gaitAngle,true);heroCount=v.length/6;actors();groundModels();drawMudTraces();wildlifeModels();forageModels();homeHeatModels();cellarFruitModels();if(g.camp)box(-8,-9.94,1.42,.65,.44,.4,g.camp=='Clinic'?0xe55949:0x77a49b);if(g.power)box(-8,-10,2.1,3,.1,.18,0xffc16e)
-if(isCountySandbox()){const d=countyDogPosition();if(d&&!g.free.cellarSession&&dist(g.p,d)<35&&visible(...d,1)){const pose=countyPennyVisual();countyPennyMesh(...d,g.free.penny?.joined?pose.angle:.25,pose)}}
+if(isCountySandbox()){const d=countyDogPosition();if(d&&!g.free.cellarSession&&dist(g.p,d)<35&&visible(...d,1)){const pose=countyPennyVisual();countyPennyMesh(...d,g.free.penny?.joined?pose.angle:.25,pose);captureActorShadow(...d)}}
 else if(g.dog){let d=g.dog;penny(...d,Math.atan2(d[0]-g.p[0],d[1]-g.p[1]),dist(g.p,d)>1.45)}
 else penny(18,4.98,.25,false)
 if(g.result&&g.result!=='line')for(let j=0;j<6;j++)box(15+j*2.4,3.27,.16,.51,.23,.12,0xffdf85)
@@ -3216,6 +3240,7 @@ if(!roof[0]&&g.camp){
 gl.bindBuffer(gl.ARRAY_BUFFER,dynamic);if(v.length>staging.length)staging=new Float32Array(v.length*2)
  staging.set(v)
  gl.bufferData(gl.ARRAY_BUFFER,staging.subarray(0,v.length),gl.DYNAMIC_DRAW);count=v.length/6;v.length=0}
+finishActorShadows()
 function characters(mainView=false){
  if(!count)return
  const mask=mainView&&viewOverlap()

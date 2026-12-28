@@ -1720,3 +1720,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.31 Check Your Kit
 - [x] Read-only actual carried tool condition, load and slot review with guarded explicit existing equipment swap.
+
+
+### 3.32 Grounded Lives
+- [x] Existing ground-contact shadow budget follows actual nearby visible living residents, infected and companions without additional draws.
