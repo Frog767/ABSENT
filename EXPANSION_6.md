@@ -879,3 +879,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 564 | Quiet County Field pack nearby overlapping physical interaction alternatives, rechecked original default and eligible local diner/door/shelter/visitor/bundle choices | `src/field-planning.js` | Native physical/danger/stale/legacy tests and actual mobile entrance overlap interaction | Original native mobile usability, 3.38 |
 
 | 565 | County actual searched-containers ordinary take-all load/capacity forecast on entry, exact scrap units and guarded existing bulk quote rechecks current load | `src/game-core.js` | Native exact finite preview/stale/local stock and actual mobile pantry overload/explicit take | Original native mobile inventory usability, 3.39 |
+
+| 566 | Quiet County local choice menu also exposes actual physically reachable ordinary town supply, county fixture, furniture and crate search under an overlapping default | `src/field-planning.js` | Native physical search and danger/stale guards, actual mobile Penny/stop overlap and finite loot regression | Original native field usability, 3.40 |

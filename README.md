@@ -1,4 +1,4 @@
-# ABSENT 3.39 · Before You Loot
+# ABSENT 3.40 · Search What Is Here
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1755,3 +1755,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.39 · Before You Loot
 
 - Searched County town cupboards, house furniture, county fixtures and bodies now show actual pack capacity and the projected ordinary-supply load before you take anything. Heavy scrap counts twice; equipment remains separate. The original Take all preview also rechecks actual current pack load and capacity before committing to prevent stale weight decisions. No automatic transfer, discard, ownership or save change.
+
+
+## 3.40 · Search What Is Here
+
+- The optional quiet County nearby-interaction menu also exposes the actual reachable local supply point, county fixture, house furniture or crate when another eligible overlapping action is the field default. Every search starts through the original physical search system with its actual costs, proximity, interruption and inventory rules. No search marker, remote loot or automatic collection is added.

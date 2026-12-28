@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 792264,
-  "emittedBytes": 741315,
+  "canonicalBytes": 792268,
+  "emittedBytes": 741319,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
@@ -114,7 +114,7 @@
       "column": 0
     }
   ],
-  "planningBytes": 64481,
+  "planningBytes": 65323,
   "identicalPlanningDeclarations": true,
   "planningMappings": [
     {
@@ -129,22 +129,22 @@
     },
     {
       "name": "fieldPack",
-      "line": 380,
+      "line": 385,
       "column": 0
     },
     {
       "name": "supplyBoard",
-      "line": 487,
+      "line": 492,
       "column": 0
     },
     {
       "name": "manualLockerTake",
-      "line": 408,
+      "line": 413,
       "column": 0
     },
     {
       "name": "restockQuote",
-      "line": 449,
+      "line": 454,
       "column": 0
     }
   ],

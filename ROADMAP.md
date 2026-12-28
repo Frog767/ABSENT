@@ -1753,3 +1753,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.39 Before You Loot
 - [x] Compact actual container-to-pack load preview and guarded stale bulk quote, without changing ordinary single-item transfer or legacy behavior.
+
+
+### 3.40 Search What Is Here
+- [x] Actual nearby overlapping town/fixture/furniture/crate search alternatives using the original physical search workflow.

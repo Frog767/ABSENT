@@ -352,12 +352,17 @@ function fieldLocalChoices(){
  if(!isCountySandbox()||g.free.cellarSession||bodyDrag||scouting||!shelterQuiet())return []
  const verb=fieldVerb(),rows=[]
  if(['Pack','County'].includes(verb))return rows
- rows.push({id:'default',label:verb,run:fieldAction})
+ const focusHere=countyRoomFocus(),spotHere=firFocus(),timed=verb==='Search'||verb==='Crate'||verb==='Search body'||focusHere&&verb==='Search '+focusHere.r.fixtures[focusHere.n][0].toLowerCase()||spotHere&&!spotHere.slot&&verb===spotHere.label
+ rows.push({id:'default',label:verb,run:()=>{if(timed)play();fieldAction()}})
  const add=(id,label,run)=>{if(!rows.some(x=>x.label===label))rows.push({id,label,run})}
- if(nearby()===0)add('diner','Diner',diner)
+ const siteIndex=nearby();if(siteIndex===0)add('diner','Diner',diner)
+ if(siteIndex>0&&verb!=='Search')add('local-search:'+siteIndex,'Search '+points[siteIndex][2].toLowerCase(),()=>{play();startSearch(siteIndex)})
  if(redPineDoorNear())add('diner-door','Diner door',redPineDoorMenu)
  const h=firInside(g.p);if(h)add('house:'+h.id,claimed(h)?'Safehouse':'House',()=>houseMenu(h))
  const room=countyRoomInterior();if(room)add('shelter:'+room.site,'Shelter',()=>countyRoomMenu(room))
+ const focus=countyRoomFocus();if(focus){const label='Search '+focus.r.fixtures[focus.n][0].toLowerCase();add('fixture:'+focus.id,label,()=>{play();startSearch(focus.id)})}
+ const spot=firFocus();if(spot&&!spot.slot)add('furniture:'+spot.h.id+':'+spot.i,spot.label,()=>{play();startSearch(8+spot.h.id*5+spot.i)})
+ if(atBox()&&verb!=='Crate')add('crate:'+here().key,'Crate',()=>{play();startSearch(-1)})
  if(pileNear()&&verb!=='Bundle')add('ground','Ground bundle',groundView)
  const june=juneClose(),visitor=canTalk()
  if(june&&verb!=='Talk')add('june','Talk to June',talkJune)
