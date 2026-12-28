@@ -1,4 +1,4 @@
-# ABSENT 2.55 · Map the Walk
+# ABSENT 2.56 · Workshop Stories
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1364,3 +1364,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.55 · Map the Walk
 
 - The town map plots the actual collision-aware walking guide from the current location and shows its approximate walking length separately from direct distance. A partial route stops at the nearest reachable point and is explicitly labelled; the selected building is highlighted. The preview never moves the survivor, alters the clock or locks in a route.
+
+## 2.56 · Workshop Stories
+
+- Red Pine's actual garage replaces toy-like furniture blocks with an original weathered industrial bench, framed shelves, metal drawer faces, pegboard and fixed vise within the existing physical strips. Existing finite tool models and search ownership stay independent. The new furniture uses the existing local materials and no new downloads.

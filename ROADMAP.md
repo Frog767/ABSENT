@@ -1467,3 +1467,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.55 Map the Walk
 - [x] Actual read-only town map walking route preview, walking versus direct distance, reachable approach indication and more readable labels.
+
+### 2.56 Workshop Stories
+- [x] Distinct actual garage bench, shelving, drawers and mounted fixtures within original solid footprints; real collectable tools remain independently visible.

@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2550-1'
+const ABSENT_BUILD_ID='2560-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -137,12 +137,12 @@ function importedProp(name,x,z,y,size,angle=0,material=0,light=null){
 // Main furniture is built once into static buffers, exterior pieces load only nearby.
 const fifthBounds=new Map(),fifthFitCache=new Map(),fifthUsed=new Set()
 function fifthModel(group,name){const data=group==='interiors'?(typeof ABSENTFifthInteriors==='object'?ABSENTFifthInteriors:null):group==='street'?(typeof ABSENTFifthStreet==='object'?ABSENTFifthStreet:null):(typeof ABSENTFifthItems==='object'?ABSENTFifthItems:null);return data?.[name]}
-function fifthFitted(group,name,x,z,y,w,d,h,angle=0){
+function fifthFitted(group,name,x,z,y,w,d,h,angle=0,finish=null){
  const m=fifthModel(group,name);if(!m)return false
  let a=fifthBounds.get(name);if(!a){a=[0,1,2].map(i=>{let lo=Infinity,hi=-Infinity;for(const v of m.v){lo=Math.min(lo,v[i]);hi=Math.max(hi,v[i])}return [lo,hi]});fifthBounds.set(name,a)}
  const key=[name,x,z,y,w,d,h,angle].join(':');let pts=fifthFitCache.get(key)
  if(!pts){const c=Math.cos(angle),s=Math.sin(angle),span=i=>Math.max(.0001,a[i][1]-a[i][0]);pts=m.v.map(v=>{const u=(v[0]-(a[0][0]+a[0][1])/2)*w/span(0),t=(v[1]-(a[1][0]+a[1][1])/2)*d/span(1);return [x+u*c-t*s,z+u*s+t*c,y+(v[2]-a[2][0])*h/span(2)]});if(fifthFitCache.size>=100)fifthFitCache.delete(fifthFitCache.keys().next().value);fifthFitCache.set(key,pts)}
- for(const [i,j,k,col] of m.f)tri(pts[i],pts[j],pts[k],col,.94)
+ for(const [i,j,k,col] of m.f){const shade=finish?((Math.round((col>>16)*finish[0])<<16)|(Math.round(((col>>8)&255)*finish[1])<<8)|Math.round((col&255)*finish[2])):col;tri(pts[i],pts[j],pts[k],shade,.94,finish?.[3]||0)}
  fifthUsed.add(name);return true
 }
 // Alpha-cutout crossed foliage uses the existing interleaved position/color
@@ -385,8 +385,66 @@ function streetProp(name,x,z,y,size,angle=0,paint=null){
 function car(x,z,k){if(Math.abs(x)<5&&Math.abs(z)<16){sedanArt(x,z,k);return}box(x,z,.22,1.85,3.9,.65,k);box(x,z-.18,.85,1.62,2.27,.62,0x23343b);box(x,z-.18,1.46,1.73,2.35,.11,k);for(let i of [-1,1]){for(let j of [-1,1]){box(x+.84*i,z+j*1.25,.12,.3,.62,.56,0x1c2425);box(x+i*.79,z-.18+j*1.09,.86,.1,.1,.65,k)}box(x+i*.63,z+1.96,.6,.37,.05,.2,0xf1c985)}box(x,z+1.97,.3,1.8,.09,.11,0x889090)}
 const sedanStart=v.length;car(-1.55,-12,0x914d38);const titleSedanData=new Float32Array(v.splice(sedanStart)),titleSedan={b:ABSENTTWGL.createBufferFromTypedArray(gl,titleSedanData,gl.ARRAY_BUFFER,gl.STATIC_DRAW),n:titleSedanData.length/6};car(1.65,12,0x748b8a)
 streetProp('noParking',-3.45,-10.2,.12,2.1,Math.PI/2)
+// Replace the featureless garage furniture blocks inside their original
+// solid strips. No loot or new collision is introduced by static art.
+function garageBenchArt(x,z){
+ const B=(a,b,y,w,d,h,col,mat=0)=>box(x+a,z+b,y,w,d,h,col,mat)
+ const steel=0x424a46,edge=0x71766b,drawer=0x6c5c45
+ for(const a of [-1.92,-.74,.74,1.92])for(const b of [-2.28,-1.72]){
+  B(a,b,.24,.105,.102,.86,steel,MAT.paintedRust);B(a,b,.235,.18,.17,.055,0x373a36)
+ }
+ for(const b of [-2.28,-1.72])B(0,b,.42,3.82,.075,.08,steel)
+ for(const a of [-1.92,-.74,.74,1.92])B(a,-2,.42,.09,.60,.075,steel)
+ B(-1.31,-2,.48,1.02,.58,.52,drawer,MAT.paintedRust)
+ B(1.31,-2,.48,1.02,.58,.52,steel,MAT.paintedRust)
+ for(const a of [-1.31,1.31])for(let i=0;i<3;i++){
+  B(a,-1.69,.52+i*.155,.97,.035,.137,a<0?0x82735a:0x636e65,MAT.paintedRust)
+  B(a,-1.662,.575+i*.155,.36,.035,.025,edge)
+ }
+ B(0,-2,.49,1.38,.60,.055,0x5b5341,MAT.wornWood)
+ // The working surface stays at the existing item elevation, y=1.22.
+ B(0,-2,1.1,4.2,.85,.12,0x826d50,MAT.wornWood)
+ B(0,-1.573,1.1,4.16,.025,.045,0x96917a,MAT.rust)
+ B(0,-2.404,1.22,4.10,.04,.07,0x685d47,MAT.wornWood)
+ // Pegboard, steel fittings and an original fixed bench vise (not loot).
+ B(0,-2.52,1.27,4.0,.065,.79,0x615844,MAT.plywood)
+ for(const a of [-1.98,1.98])B(a,-2.48,1.28,.055,.035,.77,0x777666)
+ for(let i=0;i<12;i++)for(let j=0;j<4;j++)B(-1.8+i*.326,-2.48,1.42+j*.145,.026,.018,.025,0x363b34)
+ B(1.46,-2,1.22,.40,.29,.07,0x444d4a,MAT.rust)
+ B(1.46,-2,1.29,.19,.17,.18,0x54665c,MAT.paintedRust)
+ for(const a of [1.31,1.61])B(a,-2,1.44,.11,.25,.10,0x7c8377,MAT.rust)
+ B(1.79,-2,1.34,.15,.055,.05,0x7e8173)
+ B(1.87,-2,1.27,.036,.036,.20,0x9b9a86)
+}
+function garageCabinetArt(x,z){
+ const B=(a,b,y,w,d,h,col,mat=0)=>box(x+a,z+b,y,w,d,h,col,mat)
+ const frame=0x3a443f,rust=0x864a3a
+ // Preserve the credited Poly Haven shelf geometry, adding a local
+ // weathered finish. Use a matching framed fallback if unavailable.
+ if(!fifthFitted('interiors','Shelf_01',x-2.15,z+.32,.24,.92,.93,1.26,0,[.57,.65,.59,MAT.paintedRust])){
+ for(const a of [-2.56,-1.75])for(const b of [-.06,.70])B(a,b,.25,.065,.065,1.29,frame,MAT.paintedRust)
+ for(let j=0;j<4;j++){
+  const y=.27+j*.38
+  B(-2.15,.32,y,.88,.90,.055,0x61695f,MAT.rust)
+  B(-2.15,.762,y,.87,.034,.09,frame)
+ }
+ }
+ // Permanently mounted shallow trays and folded workshop rags.
+ B(-2.15,.30,.65,.66,.60,.075,0x7c7259,MAT.wornWood)
+ B(-2.38,.29,1.03,.28,.49,.10,0x777368,MAT.denim)
+ B(-1.97,.27,1.03,.26,.48,.065,0x64645a,MAT.denim)
+ for(const a of [1.55,2.45])for(const b of [.32,1.68])B(a,b,.24,.12,.12,.09,frame)
+ B(2,1,.32,1.09,1.57,1.02,rust,MAT.paintedRust)
+ for(let j=0;j<4;j++){
+  const y=.37+j*.216
+  B(2,1.801,y,1.01,.032,.188,j===3?0x69564a:0x895245,MAT.paintedRust)
+  B(2,1.813,y+.124,.57,.052,.036,0xa6a18c,MAT.rust)
+ }
+ B(2,1,1.34,1.13,1.62,.075,frame,MAT.rust)
+ B(2.58,1,.54,.035,.75,.05,0x969783)
+}
 for(let [x,z,n] of sites){box(x,z,.1,8.6,8.6,.08,0x686f69,2);box(x,z,.18,6,6,.03,0x9a8b76,n==='CLINIC'?MAT.clinic:n==='GARAGE'?MAT.damagedFloor:0);if(n==='CLINIC')box(x,z+.10,.212,2.36,2.8,.008,0x9baaa0,MAT.wornTile);for(let i=-2;i<3;i++){box(x+i,z,.214,.02,6,0,0x60594c);box(x,z+i,.214,6,.02,0,0x60594c)}
-box(x,z-2.8,.2,6,.22,2.3,0x8c988b,n==='DINER'?MAT.dinerBrick:n==='CLINIC'?MAT.clinicCrack:n==='RELAY'?MAT.weatheredBlue:MAT.blockWall);box(x-2.8,z,.2,.22,6,2.3,0x70827a,n==='DINER'?MAT.dinerBrick:n==='CLINIC'?MAT.clinicCrack:n==='RELAY'?MAT.weatheredBlue:MAT.blockWall);if(n!=='CLINIC'||!fifthFitted('interiors','painted_wooden_cabinet_02',x-1,z-2,.2,1.86,.7,.91,0)){box(x,z-2,.2,4,.7,.91,0x5f4536)}else fifthFitted('interiors','painted_wooden_cabinet_02',x+1,z-2,.2,1.86,.7,.91,0);box(x,z-2,1.1,4.2,.85,.12,0xd2b891);box(x+1,z-2,1.22,.65,.4,.5,0x243536);box(x+1,z-1.78,1.4,.36,.04,.15,0xffbc66)}
+box(x,z-2.8,.2,6,.22,2.3,0x8c988b,n==='DINER'?MAT.dinerBrick:n==='CLINIC'?MAT.clinicCrack:n==='RELAY'?MAT.weatheredBlue:MAT.blockWall);box(x-2.8,z,.2,.22,6,2.3,0x70827a,n==='DINER'?MAT.dinerBrick:n==='CLINIC'?MAT.clinicCrack:n==='RELAY'?MAT.weatheredBlue:MAT.blockWall);if(n==='GARAGE')garageBenchArt(x,z);else{if(n!=='CLINIC'||!fifthFitted('interiors','painted_wooden_cabinet_02',x-1,z-2,.2,1.86,.7,.91,0)){box(x,z-2,.2,4,.7,.91,0x5f4536)}else fifthFitted('interiors','painted_wooden_cabinet_02',x+1,z-2,.2,1.86,.7,.91,0);box(x,z-2,1.1,4.2,.85,.12,0xd2b891);box(x+1,z-2,1.22,.65,.4,.5,0x243536);box(x+1,z-1.78,1.4,.36,.04,.15,0xffbc66)}}
 for(let j of [-1,1]){box(8+j*.87,5,0,.13,.14,10,0x485959);for(let i=3;i<10;i+=2)beam([8+j*.87,5,i],[8-j*.87,5,i+2],.06,0x83483d)}
 box(8,5,10,.12,.14,2,0xd9c6ac);box(8,5,12,.2,.2,.22,0xff3827)
 for(let [x,z,n,k] of sites){
@@ -395,7 +453,7 @@ for(let side of [-1,1]){
  B(side*2.93,0,.22,.14,6,.32,k);B(side*1.96,2.93,.22,2,.14,.32,k);B(side*1.03,2.93,.22,.11,.16,.84,0xffc582)
 }
 B(0,2.79,.225,1.85,.52,.02,0xe7a366)
-for(let j=-2;j<=2;j++)B(j, -2.65,1.42,.79,.09,.64,j%2?k:0xd8ceac)
+if(n!=='GARAGE')for(let j=-2;j<=2;j++)B(j, -2.65,1.42,.79,.09,.64,j%2?k:0xd8ceac)
 if(n==='DINER'){
  for(let i of [-1,1]){
   const group=i===1&&fifthFitted('interiors','outdoor_table_chair_set_01',x+1.96,z+1.12,.24,1.62,1.95,.80,0)
@@ -412,9 +470,7 @@ if(n==='DINER'){
  importedProp('dinerStove',x-1.35,z-2,1.22,.62,0)
  importedProp('dinerPot',x-1.35,z-2,1.22+.62*.159,.42,.35)
 }else if(n==='GARAGE'){
- if(!fifthFitted('interiors','Shelf_01',x-2.15,z+.32,.24,.92,.93,1.26,0))for(let i=0;i<4;i++){B(-2.15,.32,.24+i*.27,.92,.93,.23,0x212930);B(-2.15,.32,.48+i*.27,.49,.52,.03,0x55606a)}
- B(2,1,.25,1.1,1.6,1.1,0x9f3c34,MAT.rustShutter);for(let j=0;j<3;j++)B(2,1.82,.48+j*.32,.79,.04,.06,0xc2bfa1)
- for(let i=0;i<7;i++)B(-1.7+i*.52,-2.48,1.32,.2,.22,.34,i%2?0xd39137:0x495659)
+ garageCabinetArt(x,z)
  importedProp('benchWrench',x-.55,z-2,1.22,.32,.4)
 }else if(n==='CLINIC'){
  fifthFitted('interiors','WetFloorSign_01',x+2.4,z+2.08,.24,.24,.23,.56,.15)
@@ -1346,7 +1402,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.55 · MAP THE WALK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.56 · WORKSHOP STORIES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
