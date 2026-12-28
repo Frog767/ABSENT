@@ -1491,3 +1491,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.63 Metal in the Quiet
 - [x] Actual garage roller shutter has distinct original SFX and local physical sound, wall-muffled hearing, no remote player reveal or audio-setting influence.
+
+### 2.64 Close Behind
+- [x] Actual fitted garage barrier usable during nearby danger, guarded against bodily obstruction and current combat actions; construction still safe.

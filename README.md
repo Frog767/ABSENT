@@ -1,4 +1,4 @@
-# ABSENT 2.63 · Metal in the Quiet
+# ABSENT 2.64 · Close Behind
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1398,3 +1398,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.63 · Metal in the Quiet
 
 - Operating the actual garage roller shutter produces an original local metallic rasp and a bounded sound event at the garage threshold. Nearby infected can investigate that heard location, with existing physical walls muffling the event. It is not a player-position reveal, and muted audio never weakens the simulated hearing. Refused or unsafe operation and legacy modes remain unchanged.
+
+## 2.64 · Close Behind
+
+- A fitted garage shutter can be operated from its real reachable latch while nearby infected threaten the area, rather than trapping a player behind a disabled menu. It still refuses an occupied closing threshold, interrupted combat action or distant operation. Installation requires a quiet site and all original costs; operation keeps its time, noise and physical consequences. Legacy behavior is unchanged.

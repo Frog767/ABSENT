@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2630-1'
+const ABSENT_BUILD_ID='2640-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1403,7 +1403,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.63 · METAL IN THE QUIET<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.64 · CLOSE BEHIND<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -7771,18 +7771,30 @@ function garageShutterNoise(closed){
   if(dist(f.p,p)<radius*(sight(heard,f.p)?1:.52)){f.sound=heard;f.way=null}
  }
 }
+function shutterOperationAccess(b,s,closing){
+ if(g.free!==b||b.garageShutter!==s||!s.installed||!garageShutterNear()||closing&&shutterPathOccupied())return false
+ // A fitted barrier is a field interaction, not construction work. Nearby
+ // danger cannot trap a survivor by disabling an otherwise reachable latch.
+ // Actual combat animation, movement through the threshold and installation
+ // still have their own safety checks.
+ return isCountySandbox()?!g.cool&&!g.evade&&!g.impact&&!g.palms&&!bodyDrag:shelterQuiet()
+}
 function garageShutterMenu(){
  const b=g.free,s=b.garageShutter||{},near=nearby()===2||garageShutterNear(),safe=near&&shelterQuiet(),rows=[['Resume',play]]
  if(!s.installed)rows.push(['Fit garage shutter · 2 scrap + 1 fuse · 20 min',safe&&g.scrap>=2&&g.parts?()=>{
   if(!(nearby()===2||garageShutterNear())||!shelterQuiet()||g.scrap<2||g.parts<1||b.garageShutter?.installed)return garageShutterMenu()
   g.scrap-=2;g.parts--;advanceField(20);b.garageShutter={installed:true,closed:false,placement:'garage-v2'};fieldLog('Fitted a garage shutter. It is open.');save();garageShutterMenu()
  }:null])
- else rows.push([s.closed?'Raise shutter':shutterPathOccupied()?'Step clear of threshold':'Lower shutter',garageShutterNear()&&safe&&(s.closed||!shutterPathOccupied())?()=>{
-  if(!garageShutterNear()||!shelterQuiet()||!b.garageShutter?.installed||(!s.closed&&shutterPathOccupied()))return garageShutterMenu()
-  s.closed=!s.closed;advanceField(1);garageShutterNoise(s.closed);fieldLog(s.closed?'Lowered the garage shutter.':'Raised the garage shutter.');save();garageShutterMenu()
- }:null])
+ else{
+  const closing=!s.closed,occupied=closing&&shutterPathOccupied(),modern=isCountySandbox()
+  const label=modern&&!garageShutterNear()?'Approach shutter':occupied?'Step clear of threshold':modern&&(g.cool||g.evade||g.impact||g.palms||bodyDrag)?'Finish your current action':closing?'Lower shutter':'Raise shutter'
+  rows.push([label,shutterOperationAccess(b,s,closing)?()=>{
+   if(s.closed===closing||!shutterOperationAccess(b,s,closing))return garageShutterMenu()
+   s.closed=closing;advanceField(1);garageShutterNoise(s.closed);fieldLog(s.closed?'Lowered the garage shutter.':'Raised the garage shutter.');save();garageShutterMenu()
+  }:null])
+ }
  if(nearby()===2)rows.push(['Back to parts bench',()=>rummage(2)])
- show('gear','<small>Four Corners · Garage barrier</small><h2>Roller shutter</h2><p>'+(s.installed?s.closed?'Closed · blocks passage and sight':'Open':'Not installed')+'</p><p>A lowered shutter closes the existing garage doorway. Raise it from either side; never close it on an occupied threshold.'+(isCountySandbox()?' The metal makes a nearby sound; walls muffle it.':'')+'</p>',rows)
+ show('gear','<small>Four Corners · Garage barrier</small><h2>Roller shutter</h2><p>'+(s.installed?s.closed?'Closed · blocks passage and sight':'Open':'Not installed')+'</p><p>A lowered shutter closes the existing garage doorway. Raise it from either side; never close it on an occupied threshold.'+(isCountySandbox()?' The metal makes a nearby sound; walls muffle it. You may operate a fitted shutter during nearby danger if the threshold and your hands are clear.':'')+'</p>',rows)
 }
 // Named district cars already exist at these exact scenery coordinates.
 // Their optional trunk is a separate finite saved owner, never a new car.

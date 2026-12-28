@@ -370,5 +370,5 @@ function infectedSightRange(f){
  return Math.max(1.5,range*outdoorVisibilityAt(g.free.minutes,!!lamp))
 }
 
-const ABSENT_INFECTED_BUILD="2630-1"
+const ABSENT_INFECTED_BUILD="2640-1"
 //# sourceMappingURL=../tools/toolchain/infected-ai-v1.js.map
