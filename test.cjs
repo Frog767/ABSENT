@@ -8,6 +8,7 @@ ctx.SpeechSynthesisUtterance=class{constructor(text){if(!text)throw Error('empty
 ctx.window.speechSynthesis={getVoices:()=>[{name:'Samantha',lang:'en-US'},{name:'Daniel',lang:'en-US'}],speak:u=>spoken.push(u),cancel:noop}
 vm.createContext(ctx)
 vm.runInContext(fs.readFileSync('vendor/game-libs-v8.js','utf8'),ctx)
+vm.runInContext(fs.readFileSync('vendor/rain-collector-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/field-assets-v1.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/props-v2.js','utf8'),ctx)
 vm.runInContext(fs.readFileSync('vendor/annex-layout-v1.js','utf8'),ctx)

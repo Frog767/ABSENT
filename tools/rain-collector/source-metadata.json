@@ -1,0 +1,26 @@
+{
+  "Barrel_02": {
+    "source": "https://polyhaven.com/a/Barrel_02",
+    "license": "CC0-1.0",
+    "gltf": {
+      "md5": "f95584ab7cc325d8be4884ca2935e019",
+      "size": 2639,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Barrel_02/Barrel_02_1k.gltf"
+    },
+    "files": {
+      "Barrel_02.bin": {
+        "md5": "7340fa43610b7a983a1b352574427b64",
+        "size": 77440,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/Barrel_02/Barrel_02.bin"
+      },
+      "textures/Barrel_02_diff_1k.jpg": {
+        "md5": "7d879597fa5cae9ef9095b259ccaf9fb",
+        "size": 74005,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_02/Barrel_02_diff_1k.jpg"
+      }
+    },
+    "authors": {
+      "Jorge Camacho": "All"
+    }
+  }
+}

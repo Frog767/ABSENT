@@ -2215,3 +2215,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.31 · Town Collection
 
 - June's existing collection board can now request a finite ordinary item from an actually searched Four Corners cupboard, two scrap at most or five units of other supplies. One spare shared ration pays for the existing one-run-per-day system. A recorded pickup moves only remaining stock, a lowered fitted garage shutter blocks collection, and observed local danger can cancel the pickup. Only the existing exterior courier is visible near the stop; no unseen enemy or path tracking, no new fittings or equipment, and no extra generated resources. The collection notebook records the exact local source, amount and handoff/delivery.
+
+
+## 4.32 · Salvaged Drums
+
+- Near/full-quality fitted Red Pine rain collectors now use an original CC0 photo-scanned weathered plastic drum by Jorge Camacho from [Poly Haven](https://polyhaven.com/a/Barrel_02), simplified to 420 triangles from 2,688 and face-colored from the verified original diffuse image. The actual existing collector footprint, pipe, upgrade count, filter wear, resource rules and reduced/remote procedural fallback remain unchanged. The model is offline and its fitted static vertices are cached.

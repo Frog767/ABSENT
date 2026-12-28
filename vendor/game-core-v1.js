@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='4310-1'
+const ABSENT_BUILD_ID='4320-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1553,7 +1553,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 4.31 · TOWN COLLECTION<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 4.32 · SALVAGED DRUMS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -9543,9 +9543,29 @@ tri(a,L,center,leafColor,.86);tri(L,tip,center,leafColor,.96);tri(a,center,R,lea
  
  
  
+ 
+ 
+ 
+const rainCollectorFitCache=new Map()
+function rainCollectorModel(x,z,r,h){
+if(quality<.9||dist(g.p,[x,z])>18||typeof ABSENTRainCollector!=='object')return false
+const m=ABSENTRainCollector.Barrel_02;if(!m?.v?.length||!m.f?.length)return false
+const key=[x,z,r,h].join(':')
+let pts=rainCollectorFitCache.get(key)
+if(!pts){
+const bounds=[0,1,2].map(i=>{let lo=Infinity,hi=-Infinity;for(const p of m.v){lo=Math.min(lo,p[i]);hi=Math.max(hi,p[i])}return [lo,hi]})
+const span=i=>Math.max(.0001,bounds[i][1]-bounds[i][0]),fit=(p,i)=>((p[i]-(bounds[i][0]+bounds[i][1])*.5)*(2*r*1.03)/span(i))
+pts=m.v.map(p=>[x+fit(p,0),z+fit(p,1),.12+(p[2]-bounds[2][0])*(h+.04)/span(2)])
+if(rainCollectorFitCache.size>=4)rainCollectorFitCache.delete(rainCollectorFitCache.keys().next().value)
+rainCollectorFitCache.set(key,pts)
+}
+for(const [i,j,k,c] of m.f)tri(pts[i],pts[j],pts[k],c,.90)
+return true
+}
 function dinerRainCollectorArt(b=g.free){
 if(!isCountySandbox()||!b?.filter)return
 const barrel=(x,z,r,h,paint)=>{
+if(rainCollectorModel(x,z,r,h))return
 const y=.12
  
 cylinder(x,z,y,r*.94,.08,0x293c3b,12,r)

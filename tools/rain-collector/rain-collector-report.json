@@ -1,0 +1,24 @@
+{
+  "Barrel_02": {
+    "sourceMD5": "f95584ab7cc325d8be4884ca2935e019",
+    "trianglesBefore": 2688,
+    "trianglesAfter": 420,
+    "vertices": 357,
+    "maxRelativeError": 0.01169074047356844,
+    "bounds": [
+      [
+        -0.2774,
+        0.2774
+      ],
+      [
+        -0.2754,
+        0.2754
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "colors": 34
+  }
+}

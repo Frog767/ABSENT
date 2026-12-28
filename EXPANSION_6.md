@@ -1111,3 +1111,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 657 | Existing daily finite courier can collect ordinary known town stock, original spare ration and actual pickup/return records | `src/game-core.js` | Native searched-only, finite transfer, last ration, stale/door/danger, actual notebook, old regional courier; mobile local collection and offline | Original community logistics, 4.31 |
+
+
+| 658 | [Barrel 02](https://polyhaven.com/a/Barrel_02), Jorge Camacho — [CC0](https://polyhaven.com/license) | `vendor/rain-collector-v1.js` | 420 verified vertex-color triangles, exact original fitted footprint and bounded cache; native/mobile actual full/reduced/fallback and resource state | Original source integration, 4.32 |

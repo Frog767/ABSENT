@@ -2121,3 +2121,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.31 Town Collection
 - [x] Finite searched-local-cupboard community collection, spare ration, timed pickup, actual barrier/danger and notebook conservation.
+
+
+### 4.32 Salvaged Drums
+- [x] Verified CC0 weathered rain drum fitted to existing installed collector footprint, original reduced fallback and filter mechanics.

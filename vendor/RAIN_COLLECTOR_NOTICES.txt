@@ -1,0 +1,10 @@
+ABSENT / Salvaged Drums — original asset provenance
+
+Barrel 02, original model by Jorge Camacho, Poly Haven.
+Official asset: https://polyhaven.com/a/Barrel_02
+Official license: https://polyhaven.com/license (CC0 1.0).
+Official files/info: https://api.polyhaven.com/files/Barrel_02 and https://api.polyhaven.com/info/Barrel_02
+Original 1K glTF, bin, diffuse image checksums pinned in tools/rain-collector/source-metadata.json.
+The local derived 420-triangle, 357-vertex vertex-color mesh is generated with the existing-style converter. 2688 original triangles; max relative simplifier error 0.01169074047356844.
+Regenerate: install free @gltf-transform/core@4.5.1 meshoptimizer@1.3.0 sharp@0.34.5 in a temporary folder; copy converter and metadata beside those dependencies; place verified original glTF/bin/diffuse under source/Barrel_02 and run node convert-rain-collector.mjs source output.
+No original game assets or external copyrighted recording used. Original collector positions, filter state, access and resource rules are unchanged.
