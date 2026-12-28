@@ -1,4 +1,4 @@
-# ABSENT 3.01 · The Supply Desk
+# ABSENT 3.02 · A Shared Decision
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1568,3 +1568,7 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 3.01 · The Supply Desk
 
 - The county Supply board separates actual Stock & outlook from Morning priority in the existing mobile tab shell, with a stable Back dock. Shared meals, water and dressings stay visible; known meals, water and dressings have direct ledger filters, while current finite route reserves and a conditional next rain/garden snapshot stay in the stock view. The existing morning assignment rules and legacy board remain unchanged.
+
+## 3.02 · A Shared Decision
+
+- Explicit county locker withdrawals stay immediate unless taking the actual items would worsen an upcoming community breakfast shortage or a specifically selected optional work reserve. In that case, the single or batch action presents a current-stock quote showing the amount left and actual projected shortfall before any transfer. The survivor may cancel or take the provision anyway; no hidden trust penalty, invented stock or automatic withholding. Default optional stock without a chosen reserve, ordinary spare withdrawals, stores and legacy behavior remain unchanged.

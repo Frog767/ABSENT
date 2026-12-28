@@ -1606,3 +1606,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.01 The Supply Desk
 - [x] Stable county Supply board stock/priority tabs, actual known clean-water ledger and current conditional renewable snapshots; legacy and real assignments unchanged.
+
+### 3.02 A Shared Decision
+- [x] Actual single and batch shared-locker take warning only for worsened scheduled breakfast or explicit work reserve shortfall; explicit override, stale/physical guard, direct spare and legacy preserved.

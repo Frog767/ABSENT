@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3010-1'
+const ABSENT_BUILD_ID='3020-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1439,7 +1439,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.01 · THE SUPPLY DESK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.02 · A SHARED DECISION<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -9052,6 +9052,34 @@ freshShelfMenu()
 }
 show('locker','<small>Red Pine · Shared food</small><h2>Fresh shelf</h2><p>Share two fresh small portions (fruit or garden greens), one bread roll, a cooked fish or a hot pot meal for a resident breakfast. They use fresh food before tins, oldest available meal first. Shelf food keeps its original expiry. Optional shared chilled food uses its real powered expiry. One lone fruit or greens portion is not a meal. Water is still needed.</p><p>Fresh meals now · '+freshMeals()+'<br>Still fresh at next 08:00 · '+freshMeals(nextBreakfast())+'</p>',rows)
 }
+ 
+ 
+ 
+function manualLockerQuote(b,key,n){
+if(!Object.hasOwn(goods,key)||!Number.isInteger(n)||n<1)return null
+const stock=Math.max(0,Math.floor(Number(b.store?.[key])||0));if(n>stock)return null
+const f=tableForecast(b),breakfast=key==='food'?Math.max(0,f.need-f.fresh):key==='water'?f.need:0
+const work=['water','scrap'].includes(key)&&Number.isInteger(b.workReserves?.[key])?optionalWorkReserve(b,key):0
+const required=breakfast+work,after=stock-n
+return {key,n,stock,after,breakfast,work,required,shortBefore:Math.max(0,required-stock),shortAfter:Math.max(0,required-after),at:breakfast?f.at:null}
+}
+function manualLockerTake(b,key,n,back=locker,cancel=back,logMove=false){
+if(!restockAccess(b))return cancel()
+const owner=g,q=manualLockerQuote(b,key,n)
+if(!q)return cancel()
+const warning=q.shortAfter>q.shortBefore,label=goods[key].toLowerCase()
+const commit=()=>{
+if(g!==owner||g.free!==b||!restockAccess(b)||JSON.stringify(manualLockerQuote(b,key,n))!==JSON.stringify(q))return cancel()
+b.store[key]-=n;g[key]=(g[key]||0)+n
+if(warning)fieldLog('Took '+n+' '+label+' from the shared locker after reviewing the projected reserve shortage.')
+else if(logMove)fieldLog('Took '+n+' '+label+' from the shared locker.')
+save();back()
+}
+if(!warning)return commit()
+const breakfast=q.breakfast?'Next breakfast · '+q.breakfast+' needed from this stock at D'+(1+Math.floor(q.at/1440))+' · '+clockLabel(q.at%1440)+'. ':''
+const work=q.work?'Your chosen optional work reserve · '+q.work+'.':''
+show('locker','<small>Red Pine · Shared provisions</small><h2>Take protected stock?</h2><p>'+breakfast+work+'</p><div class="base-summary"><div><small>Locker now</small><strong>'+q.stock+'</strong></div><div><small>After taking</small><strong>'+q.after+'</strong></div><div><small>Required</small><strong>'+q.required+'</strong></div><div><small>Shortfall</small><strong>'+q.shortBefore+' → '+q.shortAfter+'</strong></div></div><p>This would worsen the currently projected community shortage. New supplies may change it. You can still take the provision if you need it; nothing moves until you choose.</p>',[['Back without taking',cancel],['Take anyway · '+n+' '+label,commit]])
+}
 function lockerStacks(){
 const b=g.free,at=()=>g.free===b&&nearby()===0&&shelterQuiet(),rows=[['Back to shared locker',locker]]
 for(const [key,label] of Object.entries(goods)){
@@ -9069,7 +9097,7 @@ const at=()=>g.free===b&&nearby()===0&&shelterQuiet(),change=q=>lockerQuantity(k
 const verb=store?'Store':'Take',unit=key==='scrap'?2:1,after=loadUnits()+(store?-1:1)*n*unit
 show('locker','<small>Red Pine · '+(store?'Pack to locker':'Locker to pack')+'</small><h2>'+verb+' '+label+'</h2><div class="resource-stack"><strong>'+n+'</strong><span>of '+available+' available</span></div><p>Pack load after transfer · '+Math.max(0,after)+' / '+kitCapacity()+(after>kitCapacity()?' · Heavy pack':'')+'</p><p>Selection alone changes nothing. The move button transfers exactly the displayed amount.</p>',[
 ['Back to stack list',lockerStacks],['One less',n>1?()=>change(n-1):null],['One more',n<available?()=>change(n+1):null],['Five more',n<available?()=>change(n+5):null],['Select all '+available,available>0&&n!==available?()=>change(available):null],
-[verb+' '+n+' '+label,at()&&n>0?()=>{if(!at()||from[key]<n)return lockerQuantity(key,direction,n);from[key]-=n;to[key]=(to[key]||0)+n;fieldLog((store?'Stored':'Took')+' '+n+' '+label+' '+(store?'in':'from')+' the shared locker.');save();lockerStacks()}:null]])
+[verb+' '+n+' '+label,at()&&n>0?()=>{if(!at()||from[key]<n)return lockerQuantity(key,direction,n);if(!store&&isCountySandbox())return manualLockerTake(b,key,n,lockerStacks,()=>lockerQuantity(key,direction,n),true);from[key]-=n;to[key]=(to[key]||0)+n;fieldLog((store?'Stored':'Took')+' '+n+' '+label+' '+(store?'in':'from')+' the shared locker.');save();lockerStacks()}:null]])
 }
 const restockPriority=['water','food','kits','parts','scrap']
 function restockAccess(b){return isCountySandbox()&&g.free===b&&nearby()===0&&shelterQuiet()}
@@ -9097,10 +9125,10 @@ const plan=rows.map(r=>'<p><strong>'+safe(goods[r.key])+' · '+r.carried+' → '
 show('locker','<small>Red Pine · Pack goals</small><h2>Resupply pack</h2>'+cards+(plan||'<p>No pack goals are set. Choose carried minimums first.</p>')+'<details class="base-context"><summary>'+(restockAccess(b)?'At the shared locker':'Return to the actual shared locker')+'</summary><p>One optional batch fills missing actual pack goals up to normal capacity, in order water, meals, dressings, fuses, scrap. It protects predicted next breakfast tins and bottles, plus the current optional water and scrap work reserves. It uses existing food forecasts only, not future rain or arrivals beyond the recorded roster. Already carried extras are never removed. If stock, goals, weight or reserve changes, the quote must be reviewed again.</p></details>',[[backLabel,back],['Set pack goals',()=>packGoalsMenu(()=>restockMenu(back,backLabel))],['Take '+q.total+' planned supplies',active&&q.total&&restockAccess(b)?()=>restockCommit(b,q,back,backLabel):null]])
 }
 function locker(){
-const s=g.free.store,buttons=[]
+const b=g.free,s=b.store,buttons=[]
 for(const [k,n] of Object.entries(goods)){
 if(!s[k]&&!g[k])continue
-buttons.push(['Take '+n.toLowerCase()+' · '+(s[k]||0),s[k]?()=>transfer(s,g,k,locker):null])
+buttons.push(['Take '+n.toLowerCase()+' · '+(s[k]||0),s[k]?()=>isCountySandbox()?manualLockerTake(b,k,1,locker):transfer(s,g,k,locker):null])
 buttons.push(['Store '+n.toLowerCase()+' · '+(g[k]||0),g[k]?()=>transfer(g,s,k,locker):null])
 }
 const counts=bag=>Object.entries(goods).map(([key,name])=>'<span><small>'+safe(name)+'</small><b>'+Number(bag[key]||0)+'</b></span>').join('')
