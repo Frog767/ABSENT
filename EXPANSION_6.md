@@ -1099,3 +1099,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 653 | Practical conditional crop time using only actual can/current and recorded scheduled bucket rain; original fill/rain ordering | `src/survival-clock.js` | Native exact original rain/fill and multi-stage parity, no stock/legacy; actual mobile compare and original plant | Original native garden planning, 4.27 |
+
+
+| 654 | Actual repair/home/catchment requirements can set existing carried minimum goals via explicit reviewed proposal, no changes to other goals | `src/field-planning.js` | Native exact preserve/high goals, stale project/goal/no collection/save; actual mobile goal review and ledger | Original native project planning usability, 4.28 |

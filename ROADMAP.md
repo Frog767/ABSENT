@@ -2105,3 +2105,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.27 Irrigation Calendar
 - [x] Conditional practical crop estimate using recorded rain, actual can/current catch and future fitted-bucket catch; actual original timing and no clean water.
+
+
+### 4.28 Pack for the Build
+- [x] Explicit real project requirement-to-pack-goal review, existing higher targets preserved, no automatic collection.

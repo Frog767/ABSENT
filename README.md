@@ -2195,3 +2195,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.27 · Irrigation Calendar
 
 - The original crop comparison now offers a practical third timing estimate: recorded rain plus the actual carried watering can and fitted bucket's current and future captured irrigation. It models the original crop-stage-before-rain order and the five-minute fill, including keeping a portion in the can if rain waters the tray during a fill. No clean drinking bottles, shared reserves, resident work, new gear or future stock are assumed. The existing earliest and rain-only estimates remain. Nothing is planted or watered in the review.
+
+
+## 4.28 · Pack for the Build
+
+- Current home projects, installed repair needs and the optional rain catchment can now explicitly suggest their real carried scrap/fuse requirements to the existing editable pack goals. The confirmation shows each existing target and the proposed minimum, actual carried amount and weight estimate. Higher material goals and all food/water/medical goals stay unchanged. A stale project or target requires a fresh review. This is planning only: nothing is collected, reserved, discarded or built by setting a goal.
