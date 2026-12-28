@@ -1900,3 +1900,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.68 · District Landmarks
 
 - In a current county district, the mobile Field plan now lists the already mapped local amber crate and mapped building entrance with actual distance, recorded status and existing waypoint state. Quiet players can use the original contact-clear crate guide or building review directly; an unknown building is still unknown until physically entered. No unsearched supplies or hostile locations are disclosed.
+
+
+## 3.69 · Clear the County
+
+- County door and side hatch menus now distinguish your own position from another physical obstruction. Both still use the original exact threshold/swing checks, including stale action revalidation, and reveal no identity or hidden position.

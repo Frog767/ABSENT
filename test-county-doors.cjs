@@ -1,6 +1,6 @@
 const fs=require('fs'),base=fs.readFileSync('test.cjs','utf8'),prefix=base.slice(0,base.indexOf('run(`'))
 const test=String.raw`{
- const choose=text=>{const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(text)&&actions[r[1]]);if(!row)throw Error('Missing '+text+' in '+mode);actions[row[1]]()}
+ const choose=text=>{const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)"[^>]*>([^<]+)/g)].find(r=>r[2].startsWith(text)&&actions[r[1]]);if(!row)throw Error('Missing '+text+' in '+mode);actions[row[1]]()}
  const at=(r,offset)=>{g.p=[r.x,r.front+offset];cx=g.p[0];cz=g.p[1];g.foes=[];g.cool=0;g.evade=0;g.grace=60;stream()}
  create(true,true);start(true,true);const r=countyRoomAt(1);at(r,-1)
  if(!clear(r.x,r.front)||g.free.countyDoors||fieldVerb()!=='Door')throw Error('Fresh default open / no eager mutation')
@@ -20,7 +20,7 @@ const test=String.raw`{
  g.foes=[];g.cool=0;g.evade=0;g.p=[r.x,r.front+1.2];fieldAction();if(ui.innerHTML.includes('Close door')||!ui.innerHTML.includes('Restore door'))throw Error('Broken door closes or cannot restore')
  const rest=g.free.minutes,n=g.scrap;choose('Restore door');if(countyDoorState(r).broken||!clear(r.x,r.front)||g.scrap!==n-2||g.free.minutes!==rest+30)throw Error('Restore ownership or timing wrong')
  g.p=[r.x,r.front+1.2];fieldAction();choose('Close door');save();menu()
- const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith('Continue sandbox'));actions[row[1]]();at(r,-1)
+ const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)"[^>]*>([^<]+)/g)].find(r=>r[2].startsWith('Continue sandbox'));actions[row[1]]();at(r,-1)
  if(clear(r.x,r.front)||!countyDoorState(r).closed||Object.keys(g.free.countyDoors).length!==1)throw Error('Door state not saved independently')
  const other=countyRoomAt(4);at(other,-1);if(!clear(other.x,other.front)||countyDoorState(other).closed)throw Error('Door state leaked to another district')
  create(true);start(true);if(countyDoorFocus()||g.free.countyDoors||countyDoorBreach(f,.9))throw Error('Legacy doors mutated')

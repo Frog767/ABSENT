@@ -1869,3 +1869,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.68 District Landmarks
 - [x] Current county mapped crate and building approach in Field plan, known-only records and original guarded routes.
+
+
+### 3.69 Clear the County
+- [x] Truthful current physical door and hatch obstruction labels, original collision and operation guards.

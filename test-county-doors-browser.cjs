@@ -22,6 +22,8 @@ const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req
  await tap(/^Door/);await p.getByText('Splintered frame · cannot close',{exact:true}).waitFor();await tap(/Restore door/)
  assert.deepEqual(await p.evaluate(()=>[countyDoorState(countyRoomAt(1)).broken,g.scrap]),[false,6]);assert.ok(Math.abs(await p.evaluate(()=>g.free.minutes)-before-30)<.7)
  await tap(/^Door/);await tap('Close door');await p.evaluate(()=>{save();menu()});await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:60000});await ctx.setOffline(true);await p.reload({waitUntil:'domcontentloaded',timeout:60000});await tap(/Continue sandbox/)
+ // Continue restores the logical save before the first rendered cell.
+ await p.waitForFunction(()=>{const r=countyRoomAt(1);return countyRoomInterior()?.site===1&&cells.has(Math.round(r.x/64)+','+Math.round(r.front/64))},{},{timeout:20000});
  assert.deepEqual(await p.evaluate(()=>[countyDoorState(countyRoomAt(1)).closed,countyDoorState(countyRoomAt(4)).closed,clear(countyRoomAt(1).x,countyRoomAt(1).front)]),[true,false,false]);assert.deepEqual(errors,[])
  console.log('Actual mobile county door interaction, physical obstruction and traversable opening, observed enemy breach in live simulation, timed material restoration and isolated offline save passed.')
  }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1})

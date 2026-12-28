@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3680-1'
+const ABSENT_BUILD_ID='3690-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1528,7 +1528,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.68 · DISTRICT LANDMARKS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.69 · CLEAR THE COUNTY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3342,9 +3342,14 @@ if(!p||!isCountySandbox()||g.free.cellarSession)return null
 const r=countyRoomAt(here(p).site),at=countyHatchPoint(r)
 return at&&Math.abs(p[0]-at[0])<1.25&&Math.abs(p[1]-at[1])<1.02?r:null
 }
-function countyHatchOccupied(r){
-const [x,z]=countyHatchPoint(r)
-return [g,...(g.foes||[])].some(o=>o?.hp&&Math.abs(o.p[0]-x)<.52&&Math.abs(o.p[1]-z)<1.02)
+function countyHatchObstruction(r){
+const [x,z]=countyHatchPoint(r),blocks=o=>!!(o?.hp&&Math.abs(o.p[0]-x)<.52&&Math.abs(o.p[1]-z)<1.02)
+return {self:blocks(g),other:(g.foes||[]).some(blocks)}
+}
+function countyHatchOccupied(r){const q=countyHatchObstruction(r);return q.self||q.other}
+function countyOpeningNote(q,kind){
+if(!q.self&&!q.other)return ''
+return '<p>'+(q.self?'You are in the '+kind+'; step clear of the opening.':'')+(q.self&&q.other?' ':'')+(q.other?'Another physical obstruction occupies the '+kind+'. Wait or clear the opening safely.':'')+'</p>'
 }
 function countyHatchWrite(r,open,wear){
 (g.free.countyHatches??={})[r.site]={open:!!open,wear};refreshCountyRoom(r.site)
@@ -3355,22 +3360,22 @@ for(const f of g.foes||[])if(f.hp&&dist(f.p,[x,z])<radius){f.sound=[x+(f.p[0]>x?
 }
 function countyHatchMenu(r){
 if(!r||countyHatchFocus()?.site!==r.site)return play()
-const b=g.free,s=countyHatchState(r),inside=countyRoomZone(r.site,...g.p,-.21),current=()=>g.free===b&&countyHatchFocus()?.site===r.site
+const b=g.free,s=countyHatchState(r),block=countyHatchObstruction(r),inside=countyRoomZone(r.site,...g.p,-.21),current=()=>g.free===b&&countyHatchFocus()?.site===r.site
 const available=()=>current()&&!countyHatchOccupied(r),safe=()=>available()&&shelterQuiet()
 const rows=[['Step away',play]]
 if(s.broken)rows.push(['Restore side hatch · 2 scrap · 30 min',inside&&safe()&&g.scrap>=2?()=>{
 if(!safe()||!countyRoomZone(r.site,...g.p,-.21)||!countyHatchState(r).broken||g.scrap<2)return countyHatchMenu(r)
 g.scrap-=2;advanceField(30);countyHatchWrite(r,false,0);countyHatchNoise(r,10);fieldLog(r.name+' · Restored the side hatch.');save();play()
 }:null])
-else if(s.open)rows.push(['Slide hatch shut',available()?()=>{
+else if(s.open)rows.push([block.other?'Hatch obstructed · Cannot shut':block.self?'Step clear to shut hatch':'Slide hatch shut',available()?()=>{
 const d=countyHatchState(r);if(!available()||d.broken||!d.open)return countyHatchMenu(r)
 countyHatchWrite(r,false,d.wear);countyHatchNoise(r,3);fieldLog(r.name+' · Shut side hatch.');save();play()
 }:null])
-else rows.push(['Slide hatch open from inside',inside&&available()?()=>{
+else rows.push([block.other?'Hatch obstructed · Cannot open':block.self?'Step clear to open hatch':'Slide hatch open from inside',inside&&available()?()=>{
 const d=countyHatchState(r);if(!available()||!countyRoomZone(r.site,...g.p,-.21)||d.open)return countyHatchMenu(r)
 countyHatchWrite(r,true,d.wear);countyHatchNoise(r,4);fieldLog(r.name+' · Opened side hatch.');save();play()
 }:null])
-show('house','<small>'+r.name+'</small><h2>Side service hatch</h2><p>'+(s.broken?'Splintered · opening cannot close':s.open?'Open · use the gap to enter or leave':'Shut · '+(3-s.wear)+'/3 impacts remaining')+'</p><p>Open from inside and return through the same real opening. A closed hatch is not an indestructible barrier. Keep the opening clear, and shut or repair it before using the room as shelter.</p>',rows)
+show('house','<small>'+r.name+'</small><h2>Side service hatch</h2><p>'+(s.broken?'Splintered · opening cannot close':s.open?'Open · use the gap to enter or leave':'Shut · '+(3-s.wear)+'/3 impacts remaining')+'</p><p>Open from inside and return through the same real opening. A closed hatch is not an indestructible barrier. Keep the opening clear, and shut or repair it before using the room as shelter.</p>'+countyOpeningNote(block,'hatch opening'),rows)
 }
 function countyHatchBreach(f,dt){
 if(!isCountySandbox())return false
@@ -3386,10 +3391,11 @@ if(!p||!isCountySandbox()||g.free.cellarSession)return null
 const r=countyRoomAt(here(p).site)
 return r&&Math.abs(p[0]-r.x)<1.45&&Math.abs(p[1]-r.front)<1.55?r:null
 }
-function countyDoorOccupied(r,close=true){
-const x=r.x+(close?0:-.77),z=r.front+(close?0:.77)
-return [g,...(g.foes||[])].some(o=>o?.hp&&Math.abs(o.p[0]-x)<(close?1.08:.45)&&Math.abs(o.p[1]-z)<(close?.52:1.08))
+function countyDoorObstruction(r,close=true){
+const x=r.x+(close?0:-.77),z=r.front+(close?0:.77),blocks=o=>!!(o?.hp&&Math.abs(o.p[0]-x)<(close?1.08:.45)&&Math.abs(o.p[1]-z)<(close?.52:1.08))
+return {self:blocks(g),other:(g.foes||[]).some(blocks)}
 }
+function countyDoorOccupied(r,close=true){const q=countyDoorObstruction(r,close);return q.self||q.other}
 function countyDoorBrace(r,b=g.free){return countyDoorState(r).broken?0:Math.max(0,Math.min(2,Math.floor(Number(b.countyDoorBraces?.[r.site])||0)))}
 function countyDoorBraceWrite(r,remaining){
 const b=g.free,ledger=b.countyDoorBraces??={}
@@ -3409,14 +3415,14 @@ f.sound=[p[0],p[1]+Math.sign(f.p[1]-p[1])*.58];f.way=null
 }
 function countyDoorMenu(r){
 if(!r||countyDoorFocus()?.site!==r.site)return play()
-const state=countyDoorState(r),occupied=countyDoorOccupied(r,!state.closed),inside=countyRoomZone(r.site,...g.p,-.21)
+const state=countyDoorState(r),block=countyDoorObstruction(r,!state.closed),occupied=block.self||block.other,inside=countyRoomZone(r.site,...g.p,-.21)
 const owner=g,current=()=>g===owner&&countyDoorFocus()?.site===r.site
 const workSafe=()=>current()&&countyRoomZone(r.site,...g.p,-.21)&&!countyDoorOccupied(r)&&!countyDoorOccupied(r,false)&&shelterQuiet()
 const rows=[['Step away',play]]
 const interact=(close)=>{const d=countyDoorState(r);if(!current()||d.broken||d.closed===close||countyDoorOccupied(r,close))return countyDoorMenu(r)
 countyDoorWrite(r,close,d.wear);uiClip('door-creak','mp3');countyDoorNoise(r,close?4:3);fieldLog(r.name+' · '+(close?'Closed':'Opened')+' door.');save();play()
 }
-if(!state.broken)rows.push([occupied?(state.closed?'Step clear to open':'Step clear to close'):state.closed?'Open door':'Close door',!occupied?()=>interact(!state.closed):null])
+if(!state.broken)rows.push([block.other?(state.closed?'Doorway obstructed · Cannot open':'Doorway obstructed · Cannot close'):block.self?(state.closed?'Step clear to open':'Step clear to close'):state.closed?'Open door':'Close door',!occupied?()=>interact(!state.closed):null])
 if(inside&&(state.broken||state.wear>0)){
 const restore=state.broken,cost=restore?2:1,minutes=restore?30:15,safe=workSafe()&&g.scrap>=cost
 rows.push([(restore?'Restore door':'Repair door')+' · '+cost+' scrap · '+minutes+' min',safe?()=>{
@@ -3433,7 +3439,7 @@ g.scrap--;g.parts--;advanceField(20);countyDoorBraceWrite(r,2);countyDoorNoise(r
 }:null])
 }
 const status=state.broken?'Splintered frame · cannot close':state.closed?'Shut · '+(3-state.wear)+'/3 impacts remaining':'Open · '+(3-state.wear)+'/3 impacts remaining'
-show('house','<small>'+r.name+'</small><h2>Door</h2><p>'+status+(brace?'<br>Reinforcement · '+brace+'/2 additional impacts':'')+'</p><p>'+(inside?'Repair work requires a clear opening, scrap and a quiet area.':'A weak door buys time but is not a permanent defence.')+'</p>',rows)
+show('house','<small>'+r.name+'</small><h2>Door</h2><p>'+status+(brace?'<br>Reinforcement · '+brace+'/2 additional impacts':'')+'</p><p>'+(inside?'Repair work requires a clear opening, scrap and a quiet area.':'A weak door buys time but is not a permanent defence.')+'</p>'+(!state.broken?countyOpeningNote(block,'doorway'):''),rows)
 }
  
 function countyDoorBreach(f,dt){
