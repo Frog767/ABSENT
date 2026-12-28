@@ -70,8 +70,12 @@ function fieldEntranceProject(b=g.free){
 // Optional combined material budget for the original local projects. Keep
 // pack, shared locker and other recorded supplies separate; no reservation.
 function fieldHomeMaterials(b=g.free){
- if(!isCountySandbox()||g.free!==b||b.cellarSession||nearby()!==0)return null
- const entrance=fieldEntranceProject(b),projects=[]
+ if(!isCountySandbox()||g.free!==b||b.cellarSession)return null
+ const local=nearby()===0
+ // Away from home, only an established or actually checked starting base
+ // has a recorded project budget. No remote inspection or construction.
+ if(!local&&!b.stock?.[0]&&!b.helped&&!b.filter&&!b.security)return null
+ const entrance={door:!!redPineDoorState(b),watch:!!b.security},projects=[]
  if(!b.filter)projects.push({name:'Rain filter',scrap:2,parts:1,minutes:0})
  if(entrance&&!entrance.door){
   if(!entrance.watch)projects.push({name:'Watch post',scrap:2,parts:0,minutes:30})
@@ -83,17 +87,17 @@ function fieldHomeMaterials(b=g.free){
   return {key,need,carried,locker,other,missing:Math.max(0,need-carried),afterLocker:Math.max(0,need-carried-locker)}
  })
  const load=loadUnits(),capacity=kitCapacity(),added=materials.reduce((n,q)=>n+q.missing*(q.key==='scrap'?2:1),0)
- return {projects,materials,load,capacity,added,projected:load+added,quiet:shelterQuiet()}
+ return {projects,materials,load,capacity,added,projected:load+added,quiet:shelterQuiet(),local}
 }
 function fieldHomeMaterialsMenu(back=firstDayPlan){
  const owner=g,b=g.free,q=fieldHomeMaterials(b),again=()=>fieldHomeMaterialsMenu(back)
  if(!q||!q.quiet)return back()
  const guard=()=>g===owner&&g.free===b&&JSON.stringify(fieldHomeMaterials(b))===JSON.stringify(q)
- const body='<div class="field-report-body"><section class="field-report-card"><h3>Remaining projects</h3>'+q.projects.map(p=>'<div class="field-report-row"><strong>'+safe(p.name)+'</strong><span>'+p.scrap+' scrap'+(p.parts?' · '+p.parts+' fuse':'')+'</span></div>').join('')+'<p class="field-report-hint">Combined material budget, not an automatic build order.</p></section>'+q.materials.map(m=>'<section class="field-report-card"><h3>'+safe(goods[m.key])+'</h3><div class="field-report-grid three">'+fieldReportMetric('Need',m.need)+fieldReportMetric('Pack',m.carried)+fieldReportMetric('Missing',m.missing,'',m.missing>0)+'</div><div class="field-report-row"><strong>Shared locker '+m.locker+'</strong><span>Other recorded '+m.other+'</span></div><p class="field-report-hint">'+(m.afterLocker?m.afterLocker+' still needed after shared locker stock.':'No further recorded stock needed if the locker is available.')+' Unsearched stock is excluded.</p></section>').join('')+'<section class="field-report-card"><h3>Carrying all remaining material</h3><div class="field-report-grid three">'+fieldReportMetric('Now',q.load+'/'+q.capacity)+fieldReportMetric('Added load',q.added)+fieldReportMetric('Then',q.projected+'/'+q.capacity,'',q.projected>q.capacity)+'</div><p class="field-report-hint">'+(q.projected>q.capacity?'Heavy by '+(q.projected-q.capacity)+' if carried together. Consider separate trips or building one project first.':'Within the current backpack capacity.')+' Scrap counts double. No material is collected or spent by this review.</p></section></div>'
+ const body='<div class="field-report-body"><section class="field-report-card"><h3>Remaining projects</h3>'+q.projects.map(p=>'<div class="field-report-row"><strong>'+safe(p.name)+'</strong><span>'+p.scrap+' scrap'+(p.parts?' · '+p.parts+' fuse':'')+'</span></div>').join('')+'<p class="field-report-hint">Combined material budget, not an automatic build order.</p></section>'+q.materials.map(m=>'<section class="field-report-card"><h3>'+safe(goods[m.key])+'</h3><div class="field-report-grid three">'+fieldReportMetric('Need',m.need)+fieldReportMetric('Pack',m.carried)+fieldReportMetric('Missing',m.missing,'',m.missing>0)+'</div><div class="field-report-row"><strong>Shared locker '+m.locker+'</strong><span>Other recorded '+m.other+'</span></div><p class="field-report-hint">'+(m.missing===0?'Already carried for the remaining projects.':m.afterLocker?m.afterLocker+' still needed after shared locker stock.':'The recorded locker covers the missing material.')+' Unsearched stock is excluded.</p></section>').join('')+'<section class="field-report-card"><h3>Carrying all remaining material</h3><div class="field-report-grid three">'+fieldReportMetric('Now',q.load+'/'+q.capacity)+fieldReportMetric('Added load',q.added)+fieldReportMetric('Then',q.projected+'/'+q.capacity,'',q.projected>q.capacity)+'</div><p class="field-report-hint">'+(q.projected>q.capacity?(q.added?'Heavy by '+(q.projected-q.capacity)+' if carried together. Consider separate trips or building one project first.':'Already heavy by '+(q.projected-q.capacity)+'. Consider building one project first or storing supplies.'):'Within the current backpack capacity.')+' Scrap counts double. No material is collected or spent by this review.</p></section></div>'
  const rows=[['Back to field plan',back]]
- if(q.materials.some(m=>m.missing&&m.locker))rows.push(['Review shared locker',()=>{if(!guard())return again();locker()}])
+ if(q.local&&q.materials.some(m=>m.missing&&m.locker))rows.push(['Review shared locker',()=>{if(!guard())return again();locker()}])
  for(const m of q.materials)if(m.missing)rows.push(['Find recorded '+goods[m.key].toLowerCase(),()=>{if(!guard())return again();panelTabs['supply-ledger-shell']=1;supplyLedgerMenu(m.key,again)}])
- rows.push(['Resume',play]);show('pack',fieldReportHead('Red Pine · Project budget','Materials for home','Actual pack and recorded storage')+body,rows,'',fieldReportLayout)
+ rows.push(['Resume',play]);show('pack',fieldReportHead('Red Pine · Project budget','Materials for home',q.local?'Actual pack and recorded storage':'Remote record · No collection at a distance')+body,rows,'',fieldReportLayout)
 }
 // Read actual accepted invitations, never unknown survivors or their
 // unrecorded whereabouts. The first breakfast is after the actual arrival.
@@ -240,7 +244,7 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
   if(f.priority==='Review community supplies')essentials.push(row);else rows.splice(1,0,row)
  }
 
- if(f.dinerHere&&f.quiet&&fieldHomeMaterials(b))rows.splice(1,0,['Review home materials',()=>{if(!current()||!fieldHomeMaterials(b))return again();fieldHomeMaterialsMenu(again)}])
+ if(f.quiet&&fieldHomeMaterials(b))rows.splice(1,0,['Review home materials',()=>{if(!current()||!fieldHomeMaterials(b))return again();fieldHomeMaterialsMenu(again)}])
  if(e&&!e.door&&f.quiet){
   const row=['Review entrance protection',()=>{if(!current()||JSON.stringify(fieldEntranceProject(b))!==JSON.stringify(e))return again();securityMenu()}]
   if(f.priority==='Review entrance protection')essentials.push(row);else rows.splice(1,0,row)
@@ -538,5 +542,5 @@ function supplyBoard(back=roundPlan,backLabel='Back to morning runs'){
  show('rounds','<small>Red Pine · Morning assignment</small><h2>Supply board</h2>'+cards+'<p class="base-context">'+assignment+'</p>',rows,'',layout)
 }
 
-const ABSENT_FIELD_PLANNING_BUILD="3430-1"
+const ABSENT_FIELD_PLANNING_BUILD="3440-1"
 //# sourceMappingURL=../tools/toolchain/field-planning-v1.js.map

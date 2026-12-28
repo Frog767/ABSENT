@@ -8,7 +8,7 @@ const test=String.raw`{
  const stale=action('Find recorded scrap metal');b.stock[2].scrap=2;stale();if(mode!=='pack'||!ui.innerHTML.includes('Other recorded 2')||b.supplyBearing)throw Error('Stale recorded material review')
  action('Find recorded scrap metal')();if(!ui.innerHTML.includes('Supply ledger')||!ui.innerHTML.toLowerCase().includes('garage'))throw Error('Missing actual recorded location')
  fieldHomeMaterialsMenu();const danger=action('Review shared locker');g.foes=[{p:g.p.slice(),hp:1}];danger();if(mode!=='pack'||ui.innerHTML.includes('Review home materials'))throw Error('Unsafe local material review');g.foes=[]
- g.p=[0,0];if(fieldHomeMaterials())throw Error('Remote project quote');g.p=[-8,-7.1];b.filter=true;let mid=fieldHomeMaterials();if(mid.materials[0].need!==4||mid.materials[1].need!==1)throw Error('Filter cost double counted')
+ g.p=[0,0];if(fieldHomeMaterials())throw Error('Unrecorded remote project quote');g.p=[-8,-7.1];b.filter=true;let mid=fieldHomeMaterials();if(mid.materials[0].need!==4||mid.materials[1].need!==1)throw Error('Filter cost double counted')
  b.security={condition:3};mid=fieldHomeMaterials();if(mid.materials[0].need!==2||mid.materials[1].need!==1)throw Error('Watch cost double counted');b.security.door={closed:false,wear:0};if(fieldHomeMaterials())throw Error('Complete project still shown')
  create(true);start(true);if(fieldHomeMaterials())throw Error('Legacy material quote')
  console.log('Materials for Home: exact combined original requirements, separate recorded stock, double scrap weight, read-only, live stale and danger guard, completed projects and legacy.')

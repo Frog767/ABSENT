@@ -887,3 +887,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 568 | Quiet local combined filter/watch/door materials planning, actual separate carried and recorded stock, exact double scrap load, guarded ledger review | `src/field-planning.js` | Native exact budget, danger, stale, completion and legacy tests; actual mobile review and offline persistence | Original native mobile survival planning, 3.42 |
 
 | 569 | Starting diner worn bevelled laminate counter and shaped register, within original appearance footprint and real loot worktop elevation | `src/game-core.js` | Native deterministic bounded geometry and collision/stock parity plus mobile WebGL before/after static draw comparison | Original native visual polish, 3.43 |
+
+| 570 | Actual recorded home materials budget during outings, remote record clearly distinguished, local locker remains physically guarded and stale stock rechecked | `src/field-planning.js` | Native known/unvisited, current stock, stale/danger/local and legacy tests; actual mobile/outings review | Original native field usability, 3.44 |

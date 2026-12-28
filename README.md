@@ -1,4 +1,4 @@
-# ABSENT 3.43 · Red Pine Counter
+# ABSENT 3.44 · Salvage With Purpose
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1775,3 +1775,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.43 · Red Pine Counter
 
 - Replace the starting diner’s generic block counter and register with a worn laminate bevelled worktop, recessed cupboards, handles, brushed rim and angled register. Actual supplies remain on the original worktop elevation and ownership; no collision, extra draw pass, asset download, or new interactable furniture. The static visual also applies to the shared original town presentation.
+
+
+## 3.44 · Salvage With Purpose
+
+- The combined Red Pine materials budget can now be reviewed away from an actually recorded or established starting base, to decide how much salvage to carry before returning. Remote review uses saved known stock and the exact current pack, with no remote transfer, construction, hidden supply revelation or safety guarantee. Local shared locker action remains strictly local.
