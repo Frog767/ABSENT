@@ -2109,3 +2109,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.28 Pack for the Build
 - [x] Explicit real project requirement-to-pack-goal review, existing higher targets preserved, no automatic collection.
+
+
+### 4.29 Pocket Field Plan
+- [x] Optional compact real field summary and original Next/More actions, full plan always reachable unchanged.

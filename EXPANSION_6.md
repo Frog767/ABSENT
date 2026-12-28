@@ -1102,3 +1102,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 654 | Actual repair/home/catchment requirements can set existing carried minimum goals via explicit reviewed proposal, no changes to other goals | `src/field-planning.js` | Native exact preserve/high goals, stale project/goal/no collection/save; actual mobile goal review and ledger | Original native project planning usability, 4.28 |
+
+
+| 655 | Optional compact actual Field plan summary, original guarded actions and full plan toggle | `src/field-planning.js` | Native same current facts/action/no mutation and full return; mobile compact and original priority action | Original native phone UX polish, 4.29 |

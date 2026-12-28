@@ -2200,3 +2200,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.28 · Pack for the Build
 
 - Current home projects, installed repair needs and the optional rain catchment can now explicitly suggest their real carried scrap/fuse requirements to the existing editable pack goals. The confirmation shows each existing target and the proposed minimum, actual carried amount and weight estimate. Higher material goals and all food/water/medical goals stay unchanged. A stale project or target requires a fresh review. This is planning only: nothing is collected, reserved, discarded or built by setting a goal.
+
+
+## 4.29 · Pocket Field Plan
+
+- The Pack's Field tab now offers a compact view of the existing real field plan: the current priority, personal condition and carried provisions, local danger, and the recorded shared breakfast/watch/garden summary. Its original Next actions and More actions stay available with exactly the same guarded callbacks. Switch to the full plan for the detailed cards at any time; no advice is executed automatically, and nothing changes in the world when switching views.
