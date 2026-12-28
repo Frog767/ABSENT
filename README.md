@@ -2105,3 +2105,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.09 · One Loose Fitting
 
 - Once the actual Red Pine pantry has been inspected and emptied of its ordinary supplies and individual gear, a quiet survivor can recover one loose fitting for one scrap. The guarded review charges twenty game minutes and one actual condition from a carried hammer or crowbar, just like the existing Fir Street fitting. It is a new one-time material opportunity, not refreshed ordinary loot. The cabinet remains usable and the completed salvage flag persists. No remote collection or forced tool use.
+
+
+## 4.10 · Tomorrow’s Watch
+
+- Len's existing duty conversation now compares the next breakfast and duty-night watch loss with and without one conditional completed guard. It uses the current recorded fence, body pressure, weather projection and watch condition, and shows the minimum carried scrap needed to retain one level under either case. The next shared table and rest rota are visible; changing an assignment never grants breakfast, completes work, or assumes a future repair. Garden duty remains the explicit alternative.

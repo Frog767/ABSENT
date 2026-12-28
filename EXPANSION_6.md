@@ -1045,3 +1045,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 635 | One finite actual empty Red Pine pantry fitting opportunity with original salvage time/wear, guarded local review and persisted exhaustion | `src/game-core.js`, `src/field-planning.js` | Native exact empty pantry/finite source/tool/time/remote/unsafe/stale and save; actual mobile original pantry salvage | Original native base maintenance material, 4.09 |
+
+
+| 636 | Conditional next-breakfast Len watch choice with current recorded pressure, no-guard vs completed-guard repair comparison, food/water and rota | `src/shelter-runtime.js` | Native original guard pressure/repair/table/rota read-only; actual duty dialogue and unchanged assignment | Original native community/base planning, 4.10 |

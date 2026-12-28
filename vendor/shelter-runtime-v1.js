@@ -481,11 +481,31 @@ function securityInspect(){
  }).catch(()=>{if(g===owner&&mode==='rounds'&&actions[0]===token)show('rounds','<h2>Inspection unavailable</h2><p>Perimeter condition remains unchanged.</p>',[['Back',securityMenu]])})
 }
 
+// Illustrative next-breakfast watch choice, separate from the actual
+// completed guard-day ledger. Hold today's condition/fence/body records
+// constant so the repair budget is a comparison, not a future promise.
+function lenWatchDutyQuote(b=g.free){
+ if(!isCountySandbox()||g.free!==b||!b.security||!b.len||b.len.arrives||b.cellarSession)return null
+ const at=nextBreakfast(),day=1+Math.floor(at/1440),night=(day-1)*1440+1320,p=securityNightProjection(b,night),table=tableForecast(b,at)
+ if(!p)return null
+ const meal=table.rows.find(r=>r.name==='Len'),rota=!!b.len.restRota&&residentWorkStreak(b.len)>=2,watch=b.security.condition
+ const scenario=guard=>{
+  const pressure=Math.max(0,1+p.rain+(p.bodyPressure||0)-p.tidy-guard),absorbed=pressure>0&&b.security.fence?.condition>0?1:0,loss=pressure-absorbed
+  const needed=Math.max(0,loss+1-watch)
+  return {guard,pressure,loss,after:Math.max(0,watch-loss),repair:needed<=3-watch?needed:null}
+ }
+ return {at,night,day,watch,food:!!meal?.food,water:!!meal?.water,rota,assignment:residentAssignment(b.len),without:scenario(0),with:scenario(1)}
+}
+function lenWatchDutyMarkup(q){
+ if(!q)return ''
+ const repair=s=>s.repair===null?'Cannot retain one level with watch repair alone':s.repair+' scrap to retain one level'
+ return '<section class="base-context"><h3>Next breakfast and watch</h3><p>Current duty · '+safe(q.assignment)+'<br>Day '+q.day+' · '+clockLabel(q.at)+' breakfast · '+(q.food?'meal covered':'meal missing')+' / '+(q.water?'water covered':'water missing')+'. '+(q.rota?'Current two-shift rest rota may require rest instead of work. ':'')+'</p><div class="base-summary"><div><small>Current watch</small><strong>'+q.watch+'/3</strong></div><div><small>Without guard</small><strong>'+q.without.after+'/3</strong></div><div><small>If guard completed</small><strong>'+q.with.after+'/3</strong></div></div><p>Next duty-night, if current wear and recorded conditions were unchanged: without completed guard, '+repair(q.without)+'. With one actual completed guard, '+repair(q.with)+'.</p><p>Len needs a complete breakfast and the actual duty to reduce one point of pressure; choosing watch does not complete it now. A garden shift is forgone. No future meal, repair, spare shared scrap, weather or completed work is assumed.</p></section>'
+}
 function dutyConversation(){
  const b=g.free,l=b.len
  if(!l||l.arrives||!securityAccess())return communityMenu()
  const script=ABSENTLib.dutyStory(ABSENTDuty),line=script.ContinueMaximally()
- show('rounds','<small>Red Pine · Len</small><h2>Share the work</h2><p>'+escapedLine(line)+'</p>',[
+ show('rounds','<small>Red Pine · Len</small><h2>Share the work</h2><p>'+escapedLine(line)+'</p>'+lenWatchDutyMarkup(lenWatchDutyQuote(b)),[
  ...script.currentChoices.map((c,i)=>[c.text,(i!==1||b.security)?()=>{
   if(g.free!==b||b.len!==l||l.arrives||!securityAccess()||(i===1&&!b.security))return communityMenu()
   script.ChooseChoiceIndex(i)
@@ -495,5 +515,5 @@ function dutyConversation(){
  }:null]),['Back',communityMenu]])
 }
 
-const ABSENT_SHELTER_BUILD="4090-1"
+const ABSENT_SHELTER_BUILD="4100-1"
 //# sourceMappingURL=../tools/toolchain/shelter-runtime-v1.js.map
