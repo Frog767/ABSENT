@@ -1476,3 +1476,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.58 Right Door
 - [x] Correct actual garage shutter location across physical geometry, interaction, vision, walking route and older saved ownership.
+
+### 2.59 Search Under Pressure
+- [x] Actual mobile search progress with accessible values and concrete cancellation reason, no extra loot, time or enemy markers.

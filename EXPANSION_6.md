@@ -695,3 +695,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 474 | Actual county town-map route chart and Return stay in view independently from scrollable destination targets, including short mobile landscape | `src/game-core.js`, `index.html` | Real portrait and landscape layout, touch selection and route preservation | Original native implementation, 2.57 |
 
 | 475 | Actual garage shutter now uses the correct garage doorway rather than the relay, including collision, rendered mesh, interaction, saved ownership and safe migration | `src/game-core.js` | Actual controlled garage UI build, physical local route, migrated old state | Original native correction, 2.58 |
+
+| 476 | Actual mobile search displays real elapsed progress only during the interaction, reports actual cancellation cause including hits or movement, and labels the route as no guarantee of safety | `src/game-core.js`, `index.html` | Native outcome parity and actual mobile interruption, progress, finite search | Original native implementation, 2.59 |

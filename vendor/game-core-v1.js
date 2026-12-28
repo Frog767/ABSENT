@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2580-1'
+const ABSENT_BUILD_ID='2590-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1404,7 +1404,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.58 · RIGHT DOOR<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.59 · SEARCH UNDER PRESSURE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1481,7 +1481,7 @@ const settingsLayout={shell:'settings-shell',tabs:true,groups:[
 function quickFieldGuide(){
 const sections=[
 ['Move and look','Drag the movement stick to move (left by default). Push farther for speed and release to stop. In survival tap View to change cameras. Pinch the isometric scene with two fingers to zoom, or swipe to look around. County isometric interiors gently zoom closer; disable Camera indoor focus in settings if desired. Map marks routes and building entrances.'],
-['Search and survive','Gold crates and furniture hold real supplies. Stand still while searching. Sneaking is slower but quieter; move or fight to cancel. Pack contains food, water, tools, clothing and first aid. Clean or dress wounds in First aid. Ground lets you drop or collect bundles. Visit the garage for tools and the Orchard for a larger pack.'],
+['Search and survive','Gold crates and furniture hold real supplies. Stand still while searching. Sneaking is slower but quieter; moving, fighting or taking a hit interrupts a search. Get clear before trying again. Pack contains food, water, tools, clothing and first aid. Clean or dress wounds in First aid. Ground lets you drop or collect bundles. Visit the garage for tools and the Orchard for a larger pack.'],
 ['Defend or escape','Use Sneak, Sprint, Dodge, Strike and Shove on the action side (right by default). A carried flashlight adds a Lamp switch near View; the remaining charge is shown when on. Aim a strike or shove with the stick. When infected plant their feet and lean in, dodge sideways and strike only if there is an opening; sprint away if you need to escape. While sneaking, throw a stone using the camera or stick. Make distance before using a menu.'],
 ['Keyboard','WASD or arrows move; E interacts; C toggles quiet steps; Shift sprints; F strikes; G shoves; X dodges; T throws a stone; L switches a carried flashlight; Space calls out; Esc pauses. Q/R turn, V changes view, Z changes shoulder, and +/− zoom.']
 ]
@@ -1628,14 +1628,14 @@ return fieldPack()
 function hud(){
  
 if(!lastHUD)ui.innerHTML=`
-  <div class="hud${g.free&&compactHudActive()?' compact-hud':''}"><small id="watch"></small><br><span id="task" role="status"></span><div id="condition"></div><div class="breath" role="meter" aria-label="Stamina" aria-valuemin="0" aria-valuemax="100"><i id="stamina"></i><b id="staminaLimit" hidden aria-hidden="true"></b></div>${isCountySandbox()&&compactHudActive()?'<div class="need-readout"><div><span>Hunger <b id="hudHungerText"></b></span><div class="need-meter" role="meter" aria-label="Hunger" aria-valuemin="0" aria-valuemax="100"><i id="hudHunger"></i></div></div><div><span>Thirst <b id="hudThirstText"></b></span><div class="need-meter" role="meter" aria-label="Thirst" aria-valuemin="0" aria-valuemax="100"><i id="hudThirst"></i></div></div></div>':''}${isCountySandbox()?'<button type="button" id="urgentCondition" class="urgent-condition" data-i="11" hidden aria-live="polite"></button>':''}</div>
+  <div class="hud${g.free&&compactHudActive()?' compact-hud':''}"><small id="watch"></small><br><span id="task" role="status"></span><div id="condition"></div><div class="breath" role="meter" aria-label="Stamina" aria-valuemin="0" aria-valuemax="100"><i id="stamina"></i><b id="staminaLimit" hidden aria-hidden="true"></b></div>${isCountySandbox()&&compactHudActive()?'<div class="need-readout"><div><span>Hunger <b id="hudHungerText"></b></span><div class="need-meter" role="meter" aria-label="Hunger" aria-valuemin="0" aria-valuemax="100"><i id="hudHunger"></i></div></div><div><span>Thirst <b id="hudThirstText"></b></span><div class="need-meter" role="meter" aria-label="Thirst" aria-valuemin="0" aria-valuemax="100"><i id="hudThirst"></i></div></div></div>':''}${isCountySandbox()?'<button type="button" id="urgentCondition" class="urgent-condition" data-i="11" hidden aria-live="polite"></button><div id="searchReadout" class="search-readout" hidden><span>Searching <b id="searchPct">0%</b></span><div class="search-meter" role="progressbar" aria-label="Search progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="searchFill"></i></div></div>':''}</div>
   <div class="pause"><button data-i="0">Pack</button><br><button data-i="4">Map</button>${g.free?'<button data-i="9" id="swapView">View</button>':''}${flashlightPackId()?'<button data-i="10" id="quickLamp">Lamp</button>':''}</div>
   <div class="bar${lowProfileActive()&&g.free?' low-profile':''}">
    <button id="toss" data-i="8" hidden>Throw stone</button>
    <button data-i="1" id="stance"></button><button data-i="2" id="pace"></button>
    <button data-i="6" id="dodge">Dodge</button><button data-i="5" id="strike">Strike</button>
    <button data-i="7" id="shove">Shove</button><button class="primary" id="fieldInteract" data-i="3"><span id="verb"></span><span class="shortcut"> [E]</span></button>
-  </div><div id="toast" class="notice" hidden></div>`
+  </div><div id="toast" class="notice" role="status" aria-live="polite" hidden></div>`
 const compact=!!g.free&&compactHudActive()
 const watch=g.free?(compact?'D':'Day ')+dayNumber()+' · '+time():'Day 0 · '+time()+(g.blindside?' · Blindside':g.infiltrate?' · Hush':g.escape?' · Breakaway':g.night?' · Last Stop':g.stage==4?' · Aftermath':'')
 const hearts='♥'.repeat(g.hp)+'♡'.repeat(3-g.hp)
@@ -1661,6 +1661,13 @@ if(limit){limit.hidden=cap>=100;limit.style.left=cap+'%';limit.title='Maximum st
 if(meter?.setAttribute&&meter.getAttribute?.('aria-label')!==(cap<100?'Stamina · maximum '+cap+'%':'Stamina'))meter.setAttribute('aria-label',cap<100?'Stamina · maximum '+cap+'%':'Stamina')
 const urgent=$('urgentCondition'),alertStatus=hudUrgentStatus()
 if(urgent){urgent.hidden=!alertStatus;if(alertStatus&&urgent.textContent!==alertStatus.name)urgent.textContent=alertStatus.name}
+const searching=$('searchReadout')
+if(searching){
+const value=searchProgressValue();searching.hidden=value===null
+if(value!==null){const label=$('searchPct'),fill=$('searchFill'),meter=fill.parentNode
+if(label.textContent!==value+'%'){label.textContent=value+'%';fill.style.transform='scaleX('+value/100+')';meter?.setAttribute?.('aria-valuenow',String(value))}
+}
+}
 if(isCountySandbox()&&compact){
  
  
@@ -1748,7 +1755,7 @@ return '<svg role="img" aria-label="Town map with player heading'+(plot?' and pl
 }
 function map(){if(g.free?.cellarSession)return cellarMenu();if(g.drill)return pack();if(dist(g.p,[0,0])>38)return county();
 const plot=localWalkPlot()
-const caption=plot?'<div class="town-route-card"><strong>Walking route · '+safe(plot.target.label)+'</strong><span>'+Math.ceil(plot.metres)+' m '+(plot.partial?'to reachable approach · Access may be blocked':'along the marked walk')+' · '+Math.round(plot.direct)+' m direct</span><small>Gold dots guide your own movement.</small></div>':''
+const caption=plot?'<div class="town-route-card"><strong>Walking route · '+safe(plot.target.label)+'</strong><span>'+Math.ceil(plot.metres)+' m '+(plot.partial?'to reachable approach · Access may be blocked':'along the marked walk')+' · '+Math.round(plot.direct)+' m direct</span><small>Walking guide · No safety guarantee.</small></div>':''
 const intro='<small>Four Corners · Select a walking route</small><h2>County Road 9</h2>'+caption+chart(plot)
 const rows=[['County · 25 km²',county],...(isCountySandbox()&&g.free.localWalk?[['Clear walking route',()=>{clearLocalWalk();save();map()}]]:[]),...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(map)],['Shelter register',()=>shelterRegisterMenu(map)]]:[]),...(g.free?firHomes.map(h=>[h.name+(claimed(h)?' · Home':'')+' · '+Math.round(dist(g.p,[-20,h.z+4.5*h.dir]))+' m',()=>{
 g.pin=null;delete g.free.bearing;clearCountyBearing();clearSupplyBearing();selectLocalWalk('house-'+h.id,-20,h.z+4.5*h.dir,h.name)
@@ -1781,10 +1788,10 @@ function ending(){let text=g.open?'Ellis has reached dispatch. His wife plays a 
 talk('07:11 · Recorded message',g.open?'The wrong words':'The porch light',text+(g.legacy?' Robin recognises the voice from the clinic.':'')+' The recording is dated tomorrow.'+(g.tape?' June reads the slip twice. “That’s my handwriting.”':''),[['Share the recording over the radio',()=>finish(true)],['Keep it in the family',()=>finish(false)]])}
 function finish(b){g.broadcast=b;g.stage=4;g.events.push(g.open?'Ellis made contact with dispatch because you let him inside.':'June traced the call while you were away because you stood by her.',b?'You broadcast the message. Other families heard it too.':'The recording stayed inside the diner.');save();note(146,3);note(220,3);talk('Chapter one complete · '+(g.legacy?'Legacy':'Day zero'),b?'An open frequency':'Just us',b?'One by one, voices crackle through the speaker. Six people recognise the voice. Each gives a different name.':'You pull the plug. For a while there’s only rain. Then the disconnected phone rings.',[['Continue exploring',play],['Review the consequences',review],['Return to title',menu]])}
 function hurt(attacker){
-releaseBodyDrag(false);scouting=null
-if(attacker&&g.free&&kitHit())return
+const interrupted=!!scouting&&isCountySandbox();releaseBodyDrag(false);scouting=null
+if(attacker&&g.free&&kitHit()){if(interrupted)notice('Search interrupted · Your gear took the hit');return}
 g.run=false;g.hp--;g.grace=g.foes.filter(f=>f.hp&&dist(f.p,g.p)<2.75).length>1?.84:1.45;g.noise=0;g.wound=.42;note(57,.47,.11)
-if(g.hp){if(g.free)recordWound(attacker);save();return}
+if(g.hp){if(g.free)recordWound(attacker);if(interrupted)notice(attacker?'Search interrupted · Hit. Get clear first.':'Search interrupted · Injured');save();return}
 if(g.drill)return score(false)
 g.grace=4;resetMotion();g.stam=100
 if(!g.hard){g.hp=3;g.p=[-8,-6];spawn();g.e=[4,0];save();return talk('Story mode','Try again','Resume at the diner with your choices intact.',[['Retry',play]])}
@@ -6257,8 +6264,17 @@ if(g.events.length>100)g.events.shift()
  
  
 let scouting=null,bodyDrag=null
+function searchProgressValue(){
+if(!isCountySandbox()||!scouting||mode!=='play')return null
+return Math.min(100,Math.max(0,Math.floor(100*(g.t-scouting.start)/scouting.seconds)))
+}
+function stopFieldSearch(reason){
+if(!scouting)return false
+scouting=null;if(isCountySandbox()&&reason)notice(reason);return true
+}
 function startSearch(i){
-if(scouting||g.cool||g.evade||g.stone&&!g.stone.landed)return
+if(scouting)return
+if(g.cool||g.evade||g.stone&&!g.stone.landed){if(isCountySandbox())notice('Finish your current action before searching');return}
 if(i<200&&(i<0?g.found[here().key]&&!redBag(here()):g.free.stock[i]&&!Object.values(g.free.stock[i]).some(Boolean)))
 return i<0?searchBox():rummage(i)
 const quiet=g.quiet
@@ -6269,8 +6285,13 @@ function sameFirSearch(i){const a=firFocus();return a&&!a.slot&&8+a.h.id*5+a.i==
 function checkSearch(){
 if(!scouting)return
 const {i,origin,start,seconds,quiet}=scouting
-if(walking||g.cool||g.evade||g.quiet!==quiet||g.stone&&!g.stone.landed||dist(g.p,origin)>.08||
-(i>=200?!corpseHere(scouting.body,scouting.body?.corpse)||!shelterQuiet():i>=100?!sameCountySearch(i):i>=8?!sameFirSearch(i):i<0?!atBox():nearby()!==i)){scouting=null;return}
+ 
+ 
+if(g.cool||g.evade||g.stone&&!g.stone.landed)return stopFieldSearch('Search stopped · Action interrupted')
+if(walking||dist(g.p,origin)>.08)return stopFieldSearch('Search stopped · Stand still')
+if(g.quiet!==quiet)return stopFieldSearch('Search stopped · Stance changed')
+if(i>=200&&!shelterQuiet())return stopFieldSearch('Search stopped · Area no longer safe')
+if(i>=200?!corpseHere(scouting.body,scouting.body?.corpse):i>=100?!sameCountySearch(i):i>=8?!sameFirSearch(i):i<0?!atBox():nearby()!==i)return stopFieldSearch('Search stopped · Move back into reach')
 const elapsed=g.t-start
 if(!scouting.heard&&elapsed>=seconds*.24){
 scouting.heard=true
@@ -7288,7 +7309,7 @@ return i===0?'Diner':i>0?'Search':pileNear()?'Bundle':dist(g.p,[0,0])>38?'County
 function fieldAction(){
 if(g.free?.cellarSession)return cellarMenu()
 if(bodyDrag){releaseBodyDrag(true);return}
-if(scouting){scouting=null;return}
+if(scouting){stopFieldSearch('Search cancelled');return}
 const spot=firFocus()
 if(spot?.slot)return firEntry(spot)
 if(redPineDoorNear())return redPineDoorMenu()

@@ -1,4 +1,4 @@
-# ABSENT 2.58 · Right Door
+# ABSENT 2.59 · Search Under Pressure
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1378,3 +1378,7 @@ The existing three specialist residents now have independent selectable work pri
 - The garage's fitted roller shutter now closes the actual west-side garage doorway, not the unrelated relay. Collision, sight, interaction, visuals and the walking guide use the same real location. Existing paid-for shutters keep their ownership and state, opening safely only if the corrected threshold is occupied.
 
 - Playtest note: unmodified first-day walks reached the garage, but a roaming infected followed and interrupted two searches. The shutter regression isolates the garage without changing inventory or clock; the earlier actual first-day outing remains a separate passing journey.
+
+## 2.59 · Search Under Pressure
+
+- The county HUD shows actual search progress only while a search is active. Movement, a stance or action change, a lost target or taking a hit gives the player a concrete interruption message; cancellation never grants supplies. An actual hit distinguishes a protected gear hit from an injury. The map is explicitly a walking guide, not a guarantee of safety.
