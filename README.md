@@ -1,4 +1,4 @@
-# ABSENT 3.00 · Community Foundations
+# ABSENT 3.01 · The Supply Desk
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1564,3 +1564,7 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 3.00 · Community Foundations
 
 - Consolidated 24 original timed community resource functions (June trips, breakfast/stock forecasts, rain/filter treatment, crop stages and resource history) into the existing survival-clock module. The retained and moved declaration ASTs and original source bytes are verified by `tools/toolchain/verify-community-resource-extraction.mjs`; source maps also verify these gameplay anchors. This reduces the emitted main script from 796,136 to 788,482 bytes, without raising the 800 KB budget, adding a runtime dependency or changing behavior, saves, resources or time. The existing survival module grows correspondingly; this is a modularity change, not a device-speed claim.
+
+## 3.01 · The Supply Desk
+
+- The county Supply board separates actual Stock & outlook from Morning priority in the existing mobile tab shell, with a stable Back dock. Shared meals, water and dressings stay visible; known meals, water and dressings have direct ledger filters, while current finite route reserves and a conditional next rain/garden snapshot stay in the stock view. The existing morning assignment rules and legacy board remain unchanged.

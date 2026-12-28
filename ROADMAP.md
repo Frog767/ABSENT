@@ -1603,3 +1603,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.00 Community Foundations
 - [x] Consolidate exact original timed community resource declarations into the existing survival module, preserving gameplay and source maps with unchanged runtime budget.
+
+### 3.01 The Supply Desk
+- [x] Stable county Supply board stock/priority tabs, actual known clean-water ledger and current conditional renewable snapshots; legacy and real assignments unchanged.

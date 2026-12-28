@@ -609,5 +609,5 @@ function recordResourceHistory(){
  b.resourceHistory=[...last,{day,food:n('food'),water:n('water'),scrap:n('scrap')}].slice(-14)
 }
 
-const ABSENT_SURVIVAL_BUILD="3000-1"
+const ABSENT_SURVIVAL_BUILD="3010-1"
 //# sourceMappingURL=../tools/toolchain/survival-clock-v1.js.map
