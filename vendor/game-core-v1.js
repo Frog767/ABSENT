@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2970-1'
+const ABSENT_BUILD_ID='2980-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1439,7 +1439,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.97 · A FIRST WATER PROJECT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.98 · REST WITH RESERVES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -5008,6 +5008,7 @@ else if(dinerHere&&pantryStock&&(pantryStock.food||pantryStock.water)&&(!g.food|
 else if(!g.water||(!g.food&&!readyFood)){priority='Find provisions';advice='The pack lacks a ready meal or clean bottle. Search real nearby containers or consult the supply ledger.'}
 else if(house&&!claimed(house)){priority='Inspect the house';advice='Look at the openings, then use Pack → House to inspect this location. Claiming is optional.'}
 else if(covered&&needs.fatigue>=70){priority='Rest when safe';advice='Use the shelter’s actual rest or alarm action. Time advances and patrols can change.'}
+else if(dinerHere&&!b.filter&&g.scrap>=2&&g.parts>=1){priority='Fit the rain filter';advice='You carry the actual materials. Open the existing diner upgrade to choose whether to use two scrap and one fuse.'}
 else if(dinerHere){priority='Choose a short outing';advice=equipment.starterKnown?'Your opened pantry has an optional chair leg. Take it or leave it. Check the map, avoid infected and keep a way back.':equipment.starterCarried?'The chair leg is in your pack, not your hands. Use the ready-tool option if you want it equipped. Avoid infected and keep a way back.':'Visit the map, check what you carry and leave a route back to the diner. Avoid infected rather than fighting every one.'}
 else if(covered){priority='Check the shelter';advice='Use the local physical interaction to inspect storage and rest options. Keep enough supplies for the return route.'}
 const waterProject=(dinerHere||b.stock?.[0]||b.helped||b.filter)?{installed:!!b.filter,scrap:Math.max(0,Math.floor(g.scrap||0)),fuse:Math.max(0,Math.floor(g.parts||0)),ready:g.scrap>=2&&g.parts>=1,garageMarked:b.localWalk==='point-2'}:null
@@ -9096,8 +9097,12 @@ show('locker','<small>Red Pine · '+(store?'Pack to locker':'Locker to pack')+'<
 }
 const restockPriority=['water','food','kits','parts','scrap']
 function restockAccess(b){return isCountySandbox()&&g.free===b&&nearby()===0&&shelterQuiet()}
-function restockQuote(b=g.free){
+function restockReserves(b=g.free){
 const forecast=tableForecast(b),reserves={water:forecast.need+optionalWorkReserve(b,'water'),food:Math.max(0,forecast.need-forecast.fresh),scrap:optionalWorkReserve(b,'scrap'),kits:0,parts:0}
+return {forecast,reserves}
+}
+function restockQuote(b=g.free){
+const {forecast,reserves}=restockReserves(b)
 const facts=packGoalFacts(b),load=loadUnits(),capacity=kitCapacity(),rows=[];let remaining=Math.max(0,capacity-load)
 for(const key of restockPriority){
 const q=facts.find(r=>r.key===key),stock=Math.max(0,Math.floor(Number(b.store?.[key])||0)),reserve=reserves[key],unit=key==='scrap'?2:1
@@ -9630,14 +9635,25 @@ return !underPressure()&&!g.foes.some(f=>f.hp&&dist(f.p,g.p)<6)
 function canAffordRest(delta){
 return delta>=1&&delta<=480&&g.hunger+delta*hungerRate<=100&&g.thirst+delta*thirstRate<=100
 }
-function restPrepRows(valid,back){
+function restPrepRows(valid,back,allowLocker=false){
 if(!isCountySandbox())return []
-const owner=g
+const owner=g,b=g.free
 const row=(key,need,label)=>[label+' · '+g[key]+' carried · '+Math.floor(g[need])+'% '+need,valid()&&g[key]>0&&g[need]>=1?()=>{
 if(g!==owner||!isCountySandbox()||!valid()||g[key]<1||g[need]<1)return back()
 g[key]--;trackIntake(key==='food'?'tin':'water');g[need]=Math.max(0,g[need]-65);save();back()
 }:null]
-return [row('food','hunger','Eat before sleep'),row('water','thirst','Drink before sleep')]
+const rows=[row('food','hunger','Eat before sleep'),row('water','thirst','Drink before sleep')]
+ 
+ 
+if(allowLocker&&restockAccess(b))for(const [key,need,label] of [['food','hunger','Eat spare locker meal'],['water','thirst','Drink spare locker water']]){
+if(g[key]>0||g[need]<1||!(b.store[key]>0))continue
+const reserve=restockReserves(b).reserves[key],spare=Math.max(0,b.store[key]-reserve)
+rows.push([spare?label+' · '+spare+' spare':(key==='food'?'Locker meals':'Locker water')+' reserved · '+Math.min(b.store[key],reserve)+' protected',spare&&valid()?()=>{
+if(g!==owner||g.free!==b||!valid()||!restockAccess(b)||g[key]>0||g[need]<1||b.store[key]<=restockReserves(b).reserves[key])return back()
+b.store[key]--;trackIntake(key==='food'?'tin':'water');g[need]=Math.max(0,g[need]-65);fieldLog((key==='food'?'Ate one spare meal':'Drank one spare bottle')+' from the shared locker before resting.');save();back()
+}:null])
+}
+return rows
 }
 function restPrepAllowed(reason){return !reason||reason==='Eat or drink first'}
 function homeRestKey(h){return h?'house-'+h.id:'diner'}
@@ -9705,8 +9721,8 @@ show('alarm','<small>'+name+' · '+Math.ceil(delta)+' min</small><h2>'+title+'</
 ['Change time',()=>alarm(h)],[reason||'Sleep until '+clockLabel(now+delta),reason?null:()=>{
 if(isCountySandbox()&&(g!==owner||g.free!==b||b.minutes!==now||houseRestRate(h)!==rate))return alarm(h)
 takeRest(delta,h)
-}],[backLabel,back],...restPrepRows(()=>g===owner&&g.free===b&&b.minutes===now&&restPrepAllowed(homeRestReason(h,delta)),()=>alarm(h))])
-}]),...(isCountySandbox()&&b.homeSleepLog?.[homeRestKey(h)]?[['Last sleep summary',()=>homeRestSummary(h,b.homeSleepLog[homeRestKey(h)])]]:[]),...restPrepRows(()=>g.free===b&&b.minutes===now&&restPrepAllowed(homeRestReason(h,1)),()=>alarm(h))])
+}],[backLabel,back],...restPrepRows(()=>g===owner&&g.free===b&&b.minutes===now&&restPrepAllowed(homeRestReason(h,delta)),()=>alarm(h),!h)])
+}]),...(isCountySandbox()&&b.homeSleepLog?.[homeRestKey(h)]?[['Last sleep summary',()=>homeRestSummary(h,b.homeSleepLog[homeRestKey(h)])]]:[]),...restPrepRows(()=>g.free===b&&b.minutes===now&&restPrepAllowed(homeRestReason(h,1)),()=>alarm(h),!h)])
 }
  
  

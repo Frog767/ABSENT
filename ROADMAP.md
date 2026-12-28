@@ -1594,3 +1594,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.97 A First Water Project
 - [x] Field plan shows actual carried water-project materials and a guarded known-garage route or existing physical upgrade shortcut; no invented stock or cost.
+
+### 2.98 Rest with Reserves
+- [x] Direct actual spare locker provisions from safe Red Pine alarms, same breakfast/work reserve, no remote or protected consumption.

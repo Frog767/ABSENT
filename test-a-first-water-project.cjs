@@ -7,8 +7,8 @@ const test=String.raw`{
  const mark=pick('Mark garage walk'),pos=g.p.slice(),before=b.minutes;mark()
  if(b.localWalk!=='point-2'||String(g.p)!==String(pos)||g.scrap||g.parts||b.minutes!==before)throw Error('Route moved/paid before play')
  firstDayPlan();if(ui.innerHTML.includes('Mark garage walk'))throw Error('Already marked duplicate')
- g.scrap=2;g.parts=1;firstDayPlan();const ready=firstDayFacts().waterProject
- if(!ready.ready||!ui.innerHTML.includes('Open filter upgrade'))throw Error('Ready project not shown')
+ b.stock[0]={food:0,water:0};g.scrap=2;g.parts=1;firstDayPlan();const ready=firstDayFacts().waterProject
+ if(!ready.ready||firstDayFacts().priority!=='Fit the rain filter'||!ui.innerHTML.includes('Open filter upgrade'))throw Error('Ready project not shown')
  const upgrade=pick('Open filter upgrade');upgrade();if(panelTabs['base-shell']!==2||!ui.innerHTML.includes('Fit rain filter')||b.filter||g.scrap!==2||g.parts!==1)throw Error('Upgrade navigation paid or missing')
  pick('Fit rain filter')();if(!b.filter||g.scrap||g.parts)throw Error('Actual installation failed')
  firstDayPlan();if(!ui.innerHTML.includes('Rain filter fitted')||ui.innerHTML.includes('Open filter upgrade'))throw Error('Installed status wrong')

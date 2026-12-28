@@ -485,5 +485,5 @@ function countyPennyMesh(x,z,angle,pose){
  turnMesh(start,x,z,angle,.166)
 }
 
-const ABSENT_ACTOR_BUILD="2970-1"
+const ABSENT_ACTOR_BUILD="2980-1"
 //# sourceMappingURL=../tools/toolchain/actor-render-v1.js.map

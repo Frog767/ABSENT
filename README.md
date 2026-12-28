@@ -1,4 +1,4 @@
-# ABSENT 2.97 · A First Water Project
+# ABSENT 2.98 · Rest with Reserves
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1548,3 +1548,9 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 - The county Field plan now shows actual carried metal/fuse progress toward the Red Pine rain filter, with a direct marked garage walk when safe and provisioned, or direct access to the existing filter upgrade when the necessary materials are carried at the diner. It does not reveal unsearched stock, move the survivor automatically or spend anything before the existing upgrade is accepted. Once fitted, it reports the real collection schedule.
 
 - Verified on the real headless mobile WebGL client: an unmodified new County save took actual pantry supplies, armed the chair leg, sent June on an ordinary food route, physically walked to the garage and back with scrap/fuse and three finite drawer tools, fitted the filter, planted cress, collected four bottles across two rain events, reached Day 3 at 02:00 with full health, two locker meals, two locker bottles and two ripe portions, then resumed offline with the same supplies and crop deadline. Reproduce with `test-a-first-water-project-browser.cjs`; this is a browser playtest, not a physical iPhone performance measurement.
+
+## 2.98 · Rest with Reserves
+
+- When the player is physically safe at Red Pine, has an actual hunger or thirst need and no corresponding carried food/water, the alarm can explicitly consume one spare shared locker meal or bottle before sleep. It applies the same breakfast and work reserves as planned restocking, explains when stock is protected, and deducts only the real consumed provision. Other shelters, normal pack consumption and explicit locker transfers remain unchanged.
+
+- The Field plan also prioritizes the rain filter when the actual materials are carried at a safe diner, rather than suggesting another outing.
