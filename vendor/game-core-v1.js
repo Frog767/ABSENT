@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3380-1'
+const ABSENT_BUILD_ID='3390-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1488,7 +1488,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.38 · NEARBY CHOICES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.39 · BEFORE YOU LOOT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -4214,7 +4214,7 @@ if(lootSnapshot(stock).total)rows.push(['Take all supplies',current()?()=>quickL
 for(const [key,name] of Object.entries(goods))if(g[key]>0){const available=countyStoreLimit(focus,key,stock)
 rows.push(['Store '+name.toLowerCase()+' · '+(available?available+' fit':'No space'),current()&&available?()=>countyStoreQuote(focus,key,stock):null])
 }
-save();show('loot','<small>'+focus.r.name+' · '+loadText()+'</small><h2>'+label+'</h2><p>'+inventory(stock)+'</p><p>Ordinary fixture load · '+lootSnapshot(stock).weight+'/'+countyFixtureCapacity(focus)+' · County supplies and separate equipment finds remain here until taken.</p>'+(kitIds(place).length?'<p>Equipment finds · '+kitIds(place).length+'</p>':''),rows,'',countyCacheLayout)
+save();show('loot','<small>'+focus.r.name+' · '+loadText()+'</small><h2>'+label+'</h2><p>'+inventory(stock)+'</p><p>Ordinary fixture load · '+lootSnapshot(stock).weight+'/'+countyFixtureCapacity(focus)+' · County supplies and separate equipment finds remain here until taken.</p>'+(kitIds(place).length?'<p>Equipment finds · '+kitIds(place).length+'</p>':'')+lootLoadPreview(stock),rows,'',countyCacheLayout)
 }
  
 const countyFurniture=[
@@ -5509,7 +5509,7 @@ if(g!==owner||!corpseHere(f,c)||!shelterQuiet()||f.corpse.stock!==stock||!stock[
 stock[key]=0;g[key]=(g[key]||0)+1;rememberPatrol();save();corpseLootMenu(f)
 }])
 const found=lootSnapshot(stock).total
-show('loot','<small>Blackwater · Personal effects</small><h2>Search the body</h2><p>'+(found?'One salvageable supply remains.':'Nothing usable remains.')+'</p>'+(c.clue==null?'':'<p>'+corpseClues[c.clue]+'</p>')+'<p>Most bodies carry nothing useful. The patrol and its belongings are finite; searching again does not replenish them.</p>',rows)
+show('loot','<small>Blackwater · Personal effects</small><h2>Search the body</h2><p>'+(found?'One salvageable supply remains.':'Nothing usable remains.')+'</p>'+(c.clue==null?'':'<p>'+corpseClues[c.clue]+'</p>')+'<p>Most bodies carry nothing useful. The patrol and its belongings are finite; searching again does not replenish them.</p>'+lootLoadPreview(stock),rows)
 }
 
 const patrolLimit=64,patrolInterval=2880
@@ -7078,12 +7078,23 @@ const counts=Object.fromEntries(Object.keys(goods).map(k=>[k,Math.max(0,Math.flo
 const total=Object.values(counts).reduce((a,b)=>a+b,0),weight=Object.entries(counts).reduce((a,[key,n])=>a+n*(key==='scrap'?2:1),0)
 return {counts,total,weight}
 }
+ 
+ 
+function lootLoadFacts(stock){
+const f=lootSnapshot(stock),load=loadUnits(),capacity=kitCapacity(),after=load+f.weight
+return {load,capacity,space:Math.max(0,capacity-load),weight:f.weight,after,excess:Math.max(0,after-capacity),counts:f.counts}
+}
+function lootLoadPreview(stock){
+if(!isCountySandbox())return ''
+const q=lootLoadFacts(stock)
+return '<div class="base-context"><div class="field-report-row'+(q.load>q.capacity?' caution':'')+'"><strong>Pack load '+q.load+'/'+q.capacity+'</strong><span>'+q.space+' free</span></div>'+(q.weight?'<div class="field-report-row'+(q.excess?' caution':'')+'"><strong>All ordinary supplies +'+q.weight+'</strong><span>'+q.after+'/'+q.capacity+(q.excess?' · Heavy by '+q.excess:'')+'</span></div><small>Scrap counts two load. Equipment is separate. Take only what you want.</small>':'')+'</div>'
+}
 function quickLoot(stock,title,at,back,changed=()=>{}){
-const owner=g,f=lootSnapshot(stock),ready=()=>g===owner&&at()&&shelterQuiet()
+const owner=g,f=lootSnapshot(stock),quote=isCountySandbox()?lootLoadFacts(stock):null,ready=()=>g===owner&&at()&&shelterQuiet()
 if(!f.total||!ready())return back()
 const after=loadUnits()+f.weight
 show('loot','<small>Scavenged supplies · '+safe(title)+'</small><h2>Take all supplies?</h2><p>'+inventory(f.counts)+'</p><div class="resource-stack"><strong>'+after+'</strong><span>Projected pack load / '+kitCapacity()+(after>kitCapacity()?' · Heavy pack':'')+'</span></div><p>This moves only the available ordinary supply counters. Special equipment stays in the container for separate inspection. The search has already been completed.</p>',[['Back to container',back],['Take all '+f.total+' supplies',()=>{
-if(!ready()||Object.keys(goods).some(k=>(stock[k]||0)!==f.counts[k]))return back()
+if(!ready()||Object.keys(goods).some(k=>(stock[k]||0)!==f.counts[k])||quote&&JSON.stringify(lootLoadFacts(stock))!==JSON.stringify(quote))return back()
 for(const [k,n] of Object.entries(f.counts))if(n){stock[k]-=n;g[k]=(g[k]||0)+n}
 changed();fieldLog('Recovered '+f.total+' loose supplies from '+safe(title)+'.');save();back()
 }]])
@@ -7093,7 +7104,7 @@ const s=firState(h),stock=(s.stock??={})[i]??={...firLoot[h.id][i]}
 const actions=Object.keys(stock).filter(k=>stock[k]).map(k=>['Take '+goods[k].toLowerCase()+' · '+stock[k],()=>firTransfer(h,i,stock,g,k,()=>firSearch({h,i}))])
 if(!s.visited){s.visited=true;fieldLog(h.name+' · '+h.story)}
 save()
-show('loot','<small>'+h.name+' · Load '+loadUnits()+'/'+kitCapacity()+'</small><h2>'+firFurniture[i][4]+'</h2><p>'+(actions.length||kitIds('f'+h.id+i).length?h.story:'Picked clean.')+'</p>',[...actions,['Leave',play],
+show('loot','<small>'+h.name+' · Load '+loadUnits()+'/'+kitCapacity()+'</small><h2>'+firFurniture[i][4]+'</h2><p>'+(actions.length||kitIds('f'+h.id+i).length?h.story:'Picked clean.')+'</p>'+lootLoadPreview(stock),[...actions,['Leave',play],
 ...findRows('f'+h.id+i,()=>firSearch({h,i})),
 ['Store supplies',()=>firStorage(h,i,stock)],
 ...(isCountySandbox()&&i===4&&(claimed(h)||s.worktable)?[['Work table · '+(s.worktable?'Ready':'Not fitted'),()=>houseWorkbenchMenu(h)]]:[]),
@@ -7502,7 +7513,7 @@ back()
 function rummage(i){
 const [name,line,initial]=cupboards[i],box=g.free.stock[i]??={...initial}
 const take=Object.keys(box).filter(k=>box[k]).map(k=>['Take '+goods[k].toLowerCase()+' · '+box[k],()=>transfer(box,g,k,()=>rummage(i))])
-show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>',[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,()=>rummage(i)),...fuelSearchRows(i),...flashlightFindRows(i),...storageFindRows(i),...garageFindRows(i),...(i===0||i===2?[['Workbench',()=>workbench(i)]]:[]),...(i===1&&isCountySandbox()?[['Medical support',medicalSupport]]:[]),...(i===2&&isCountySandbox()?[['Mechanic support',mechanicSupport]]:[]),...(i===3&&isCountySandbox()?[['County relay',countyRelayMenu]]:[]),...(lootSnapshot(box).total?[['Take all supplies',nearby()===i&&shelterQuiet()?()=>quickLoot(box,name,()=>nearby()===i&&g.free.stock[i]===box,()=>rummage(i)):null]]:[])],'',lootLayout)
+show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>'+lootLoadPreview(box),[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,()=>rummage(i)),...fuelSearchRows(i),...flashlightFindRows(i),...storageFindRows(i),...garageFindRows(i),...(i===0||i===2?[['Workbench',()=>workbench(i)]]:[]),...(i===1&&isCountySandbox()?[['Medical support',medicalSupport]]:[]),...(i===2&&isCountySandbox()?[['Mechanic support',mechanicSupport]]:[]),...(i===3&&isCountySandbox()?[['County relay',countyRelayMenu]]:[]),...(lootSnapshot(box).total?[['Take all supplies',nearby()===i&&shelterQuiet()?()=>quickLoot(box,name,()=>nearby()===i&&g.free.stock[i]===box,()=>rummage(i)):null]]:[])],'',lootLayout)
 }
  
  

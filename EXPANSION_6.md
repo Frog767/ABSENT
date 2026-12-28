@@ -877,3 +877,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 563 | Nearby County hero curved trouser pocket/flap and tapered knee cloth panel instead of protruding blocks, actual grime/condition and original bones/ownership | `src/actor-render.js` | Native mesh/rig/legacy parity and actual mobile WebGL render comparison | Original native visual tailoring, 3.37 |
 
 | 564 | Quiet County Field pack nearby overlapping physical interaction alternatives, rechecked original default and eligible local diner/door/shelter/visitor/bundle choices | `src/field-planning.js` | Native physical/danger/stale/legacy tests and actual mobile entrance overlap interaction | Original native mobile usability, 3.38 |
+
+| 565 | County actual searched-containers ordinary take-all load/capacity forecast on entry, exact scrap units and guarded existing bulk quote rechecks current load | `src/game-core.js` | Native exact finite preview/stale/local stock and actual mobile pantry overload/explicit take | Original native mobile inventory usability, 3.39 |

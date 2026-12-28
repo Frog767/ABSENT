@@ -1749,3 +1749,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.38 Nearby Choices
 - [x] Optional local overlap choice from Pack Field, actual reachable alternatives only, with original default and guarded existing interactions.
+
+
+### 3.39 Before You Loot
+- [x] Compact actual container-to-pack load preview and guarded stale bulk quote, without changing ordinary single-item transfer or legacy behavior.

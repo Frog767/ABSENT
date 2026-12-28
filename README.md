@@ -1,4 +1,4 @@
-# ABSENT 3.38 · Nearby Choices
+# ABSENT 3.39 · Before You Loot
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1750,3 +1750,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.38 · Nearby Choices
 
 - When physically overlapping interactions are present in a quiet County location, Pack → Field offers a short list of the current default and actual reachable alternatives, such as the diner entrance versus the diner, a shelter versus its local fixture, or a nearby resident and ground bundle. The field HUD and combat controls keep their original defaults. Each explicit choice rechecks its current proximity, availability and existing interaction guard. Reviewing the list never moves the survivor or collects anything.
+
+
+## 3.39 · Before You Loot
+
+- Searched County town cupboards, house furniture, county fixtures and bodies now show actual pack capacity and the projected ordinary-supply load before you take anything. Heavy scrap counts twice; equipment remains separate. The original Take all preview also rechecks actual current pack load and capacity before committing to prevent stale weight decisions. No automatic transfer, discard, ownership or save change.

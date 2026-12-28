@@ -1,6 +1,6 @@
 {
-  "version": "3.38.0",
-  "cache": "3380",
+  "version": "3.39.0",
+  "cache": "3390",
   "images": [
     {
       "file": "app-180.png",
@@ -331,7 +331,7 @@
     "vendor/audio-runtime-v1.js": 10969,
     "vendor/field-planning-v1.js": 64481,
     "vendor/inventory-runtime-v1.js": 47118,
-    "vendor/game-core-v1.js": 740262,
+    "vendor/game-core-v1.js": 741315,
     "vendor/recovery-v1.js": 10141,
     "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,
