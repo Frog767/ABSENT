@@ -1,4 +1,4 @@
-# ABSENT 2.99 · The Next Rain
+# ABSENT 3.00 · Community Foundations
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1560,3 +1560,7 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 - After fitting the Red Pine filter, the county Field tab and Supply board offer a read-only Water outlook. It shows the actual next scheduled rain, current filter capacity, shared clean water and expected clean/raw/runoff amounts from the same existing collector quote. It never creates or transfers supplies; changing the filter or storage changes the actual outcome. A direct water station action is available only at a quiet Red Pine diner. The first Field plan also summarizes the current filter yield once fitted.
 
 - Consolidated the garden and water outlook declarations in the existing survival-clock module so the main runtime stays within its established 800 KB script budget. No budget increase or new runtime dependency.
+
+## 3.00 · Community Foundations
+
+- Consolidated 24 original timed community resource functions (June trips, breakfast/stock forecasts, rain/filter treatment, crop stages and resource history) into the existing survival-clock module. The retained and moved declaration ASTs and original source bytes are verified by `tools/toolchain/verify-community-resource-extraction.mjs`; source maps also verify these gameplay anchors. This reduces the emitted main script from 796,136 to 788,482 bytes, without raising the 800 KB budget, adding a runtime dependency or changing behavior, saves, resources or time. The existing survival module grows correspondingly; this is a modularity change, not a device-speed claim.

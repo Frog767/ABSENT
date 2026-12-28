@@ -1,0 +1,131 @@
+{
+  "previousCommit": "d1225d38095dd3344aade9a5b323cb592e5e2ff1",
+  "previousCoreSha256": "d0af2f53c8dc1ee01c88e2cdb8255eb6184f6fad45a5f55aeb38080da8a3ff69",
+  "previousSurvivalSha256": "29adae7d125312f88329f25ed10a5c48f8c8222e8e4f41098225d07228b3685e",
+  "retainedOriginalCoreAst": true,
+  "retainedOriginalSurvivalAst": true,
+  "extractedExactAst": true,
+  "moved": [
+    {
+      "name": "rainCatchRate",
+      "bytes": 53,
+      "sha256": "6afeb8742191e838dfb0e53de80d7b9c78b94dd5cccd6d3286a8c37c3de4d212"
+    },
+    {
+      "name": "filterLeft",
+      "bytes": 75,
+      "sha256": "876c46e11b3d8bffe479c2b82befaa1f44f048bdbc9344f17b84bb209d378a14"
+    },
+    {
+      "name": "filterStatus",
+      "bytes": 154,
+      "sha256": "72bf144eb56eba8938dde81e4b8394ad40f1eeac739a6a000746e60aa44fbfdd"
+    },
+    {
+      "name": "rainReserveCount",
+      "bytes": 126,
+      "sha256": "666ce2544cf69cfa013050f38edfd9644aca09fac79b46d5dbac210c44a14dbf"
+    },
+    {
+      "name": "rainReserveQuote",
+      "bytes": 299,
+      "sha256": "30202b902a001eb68f7b4652a0fd2093687a751c46f4462d3ab79327e83dee7d"
+    },
+    {
+      "name": "treatReservePortion",
+      "bytes": 240,
+      "sha256": "c86c5445babe176aa90d4de52c39ea3bb970a9cf1107c1d95d436ee2ffd9e774"
+    },
+    {
+      "name": "nextBreakfast",
+      "bytes": 97,
+      "sha256": "6797a62171e6d7679bb473c3f2d51a448404b1a58f4a68e4bb6d7a3dbe303e3d"
+    },
+    {
+      "name": "gardenMealCount",
+      "bytes": 127,
+      "sha256": "feb62fca09fc91fec3d339746492a2eb31e91b31fccb763f626387e0eeedac15"
+    },
+    {
+      "name": "tableForecast",
+      "bytes": 432,
+      "sha256": "8d19f7096d06290fe03397ed50e8fedc396a17351a4bfb4138912cbe79e66f92"
+    },
+    {
+      "name": "breakfastFood",
+      "bytes": 622,
+      "sha256": "c4a1c8d03e1faa4250a14a1779e4740dbba1b45c4bef3b25c7729cfd187aedfa"
+    },
+    {
+      "name": "restockReserves",
+      "bytes": 258,
+      "sha256": "b0eff004f00f5ec04b41e0a4ac049bcdbaf358362afc2f97555af6d1bc01f175"
+    },
+    {
+      "name": "countyMedicalRouteLeft",
+      "bytes": 198,
+      "sha256": "9bad2190246132870670ed69e2fb16ac162a4b546015e93a7e6eba5aa794d9b3"
+    },
+    {
+      "name": "countyFoodRouteLeft",
+      "bytes": 186,
+      "sha256": "eef1d0865c4672de080f0c1be5b01b340ff48aedbed240fe64f1e92063e2c019"
+    },
+    {
+      "name": "ordinaryOutingPlan",
+      "bytes": 996,
+      "sha256": "3284d44cbab8aaf139ce4b1bf24d8a864dee9fd620152aada552b76da1311d48"
+    },
+    {
+      "name": "startOuting",
+      "bytes": 676,
+      "sha256": "1f09fc2f2c1e82afa64cf569e8f0043b52cb4ff091ea9ad05db73ac944d7efdc"
+    },
+    {
+      "name": "wellFed",
+      "bytes": 102,
+      "sha256": "5a56493f7dfd38a548da08e11cfbac1d63a855544ced431014686cd7d417aab6"
+    },
+    {
+      "name": "shareBreakfast",
+      "bytes": 471,
+      "sha256": "f0a0f4a7a3b1666f9df75c4ae190bf008b655a9d6323aa2dcef50d6e05e2386f"
+    },
+    {
+      "name": "morningRound",
+      "bytes": 1309,
+      "sha256": "9ac79ca43b7e3f8cd66912e6b3656dc80429c77de3d81ed72485289220490995"
+    },
+    {
+      "name": "wetBed",
+      "bytes": 276,
+      "sha256": "bd0afa7c599f4692af670953f6ead7e22534a5cc12eaa172172af2b04a7cd5fe"
+    },
+    {
+      "name": "clearBed",
+      "bytes": 63,
+      "sha256": "2c72c817859b4db71601798959e5c77bfa18511acab097bcb5f38d523fd0ed4f"
+    },
+    {
+      "name": "growBed",
+      "bytes": 362,
+      "sha256": "342a07b78c48bd5b6862d7afc0079209fb2993e4ac425aa9070bcaefd4f6dacc"
+    },
+    {
+      "name": "preserveCrop",
+      "bytes": 413,
+      "sha256": "a706d7922a3af8dfea2b4eb0c8165834230d9029e03cf26a43021e0e5e20d7e8"
+    },
+    {
+      "name": "resourceHistoryRows",
+      "bytes": 224,
+      "sha256": "dbbc950747a1ad420e0e4fc4239341f7aa02ba8e93d919ceeb7f4207c48aceb6"
+    },
+    {
+      "name": "recordResourceHistory",
+      "bytes": 259,
+      "sha256": "e424205bf30067b8d3b19790271968f752974b1e2e0437727e04f3b7db627d3b"
+    }
+  ],
+  "bytesMoved": 8018
+}

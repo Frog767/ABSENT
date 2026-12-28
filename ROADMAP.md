@@ -1600,3 +1600,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.99 The Next Rain
 - [x] Actual county water outlook from Field and Supply board with existing clean/raw/runoff forecast, filter capacity, locker stock and guarded station access.
+
+### 3.00 Community Foundations
+- [x] Consolidate exact original timed community resource declarations into the existing survival module, preserving gameplay and source maps with unchanged runtime budget.

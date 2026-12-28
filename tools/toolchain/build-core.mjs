@@ -72,7 +72,7 @@ const survivalAst=acorn.parse(survivalSource,{ecmaVersion:'latest',sourceType:'s
 assert.deepEqual(rawTokens(survivalCode).slice(0,rawTokens(survivalSource).length),rawTokens(survivalSource),'survival tokens changed')
 assert.equal(semantic(survivalEmitted.body.slice(0,survivalAst.body.length)),semantic(survivalAst.body),'survival AST changed')
 assert(survivalAst.body.slice(1).every(n=>n.type==='FunctionDeclaration'),'survival module must contain declarations only')
-const survivalTM=new trace.TraceMap(survivalMap),survivalPoints=['fieldSlice','advanceField','needLimits','timePreview','thermalAfter','softGroundFooting'].map(name=>{
+const survivalTM=new trace.TraceMap(survivalMap),survivalPoints=['fieldSlice','advanceField','needLimits','timePreview','thermalAfter','softGroundFooting','morningRound','tableForecast','rainReserveQuote','gardenOutlook','countyWaterOutlook'].map(name=>{
  const n=survivalAst.body.find(n=>n.type==='FunctionDeclaration'&&n.id.name===name),m=survivalEmitted.body.find(n=>n.type==='FunctionDeclaration'&&n.id.name===name);assert(n&&m,name)
  const got=trace.originalPositionFor(survivalTM,{line:m.loc.start.line,column:m.loc.start.column});assert.equal(got.line,n.loc.start.line,name);assert.equal(got.column,n.loc.start.column,name);assert(got.source.endsWith('src/survival-clock.js'));return {name,line:n.loc.start.line,column:n.loc.start.column}
 })

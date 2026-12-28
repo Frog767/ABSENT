@@ -439,5 +439,175 @@ function gardenOutlookMenu(back=fieldPack,backLabel='Back to pack'){
  show('rounds','<small>Red Pine · Renewable food</small><h2>Garden outlook</h2><p><strong>'+bedState()+'</strong></p>'+summary+(safeNow()?'<p>At Red Pine · Garden work is available.</p>':'<p>Return to Red Pine and clear nearby danger before working the tray.</p>'),[[backLabel,back],['Open kitchen garden',safeNow()?()=>{if(safeNow())kitchen();else gardenOutlookMenu(back,backLabel)}:null]])
 }
 
-const ABSENT_SURVIVAL_BUILD="2990-1"
+// Original timed community resources, forecast and garden declarations, consolidated without behavior changes.
+function rainCatchRate(b){return b.rainCatchment?3:2}
+
+function filterLeft(b){return Math.max(0,filterCapacity-(b.filterUsed||0))}
+
+function filterStatus(b){return b.filter?(filterLeft(b)?filterLeft(b)+' / '+filterCapacity+' bottles before cleaning':'Clogged · Clean filter'):'Unbuilt'}
+
+function rainReserveCount(b=g?.free){return Math.max(0,Math.min(rainReserveCap,Math.floor(Number(b?.rainReserve?.count)||0)))}
+
+function rainReserveQuote(b=g?.free){
+ const clean=b.filter?Math.min(rainCatchRate(b),filterLeft(b)):0
+ const raw=b.filter&&b.rainReserve?Math.max(0,Math.min(rainCatchRate(b)-clean,rainReserveCap-rainReserveCount(b))):0
+ return {clean,raw,lost:b.filter?rainCatchRate(b)-clean-raw:rainCatchRate(b)}
+}
+
+function treatReservePortion(b){
+ if(!isCountySandbox()||!b.filter||!b.rainReserve||rainReserveCount(b)<1||!filterLeft(b))return false
+ b.rainReserve.count=rainReserveCount(b)-1;b.filterUsed=(b.filterUsed||0)+1;b.store.water++;return true
+}
+
+function nextBreakfast(){
+ const b=g.free
+ return (Math.floor((b.minutes-480)/1440)+1)*1440+480
+}
+
+function gardenMealCount(b,at=b.minutes){return b.gardenTable&&b.bed?.portions>=2&&b.bed.due>at?Math.floor(b.bed.portions/2):0}
+
+function tableForecast(b,at=nextBreakfast()){
+ const order=tableOrder(b,at),shelf=freshMeals(at),garden=gardenMealCount(b,at),fresh=shelf+garden,tins=Math.max(0,b.store.food||0),water=Math.max(0,b.store.water||0),need=order.length
+ const rows=order.map((row,i)=>({...row,food:i<fresh+tins,water:i<water}))
+ return {at,need,fresh,shelf,garden,tins,water,shortFood:Math.max(0,need-fresh-tins),shortWater:Math.max(0,need-water),rows}
+}
+
+function breakfastFood(){
+ const b=g.free,k=b.kit,ids=sharedFresh(),roll=ids.find(id=>wholeMealFoods.includes(k.items[id].type)),pears=ids.filter(id=>smallMealFoods.includes(k.items[id].type)).slice(0,2)
+ const meal=roll&&(pears.length<2||k.items[roll].until<=k.items[pears[0]].until)?[roll]:pears.length===2?pears:[]
+ if(meal.length){
+  for(const id of meal)delete k.items[id]
+  return 'fresh food'
+ }
+ if(gardenMealCount(b)>0){const r=b.bed,crop=r.crop;r.portions-=2;if(!r.portions)clearBed();return 'two fresh portions of '+seeds[crop].name.toLowerCase()}
+ if(b.store.food>0){b.store.food--;return 'a tin'}
+ return ''
+}
+
+function restockReserves(b=g.free){
+ const forecast=tableForecast(b),reserves={water:forecast.need+optionalWorkReserve(b,'water'),food:Math.max(0,forecast.need-forecast.fresh),scrap:optionalWorkReserve(b,'scrap'),kits:0,parts:0}
+ return {forecast,reserves}
+}
+
+function countyMedicalRouteLeft(b=g.free){
+ const raw=b?.juneMedicalReserve
+ return raw==null?countyMedicalRouteCapacity:Math.max(0,Math.min(countyMedicalRouteCapacity,Math.floor(Number(raw)||0)))
+}
+
+function countyFoodRouteLeft(b=g.free){
+ const raw=b?.juneFoodReserve
+ return raw==null?countyFoodRouteCapacity:Math.max(0,Math.min(countyFoodRouteCapacity,Math.floor(Number(raw)||0)))
+}
+
+function ordinaryOutingPlan(item,fromLocker=false,target=null,b=g.free,exhaustedFallback=false){
+ const s=b.store,source=fromLocker?s:g
+ if(b.trip||b.lastRun===dayNumber()||!(source[item]>(fromLocker?1:0)))return null
+ const both=item==='food'&&b.filter||b.helped
+ const requested=(!fromLocker||exhaustedFallback)&&isCountySandbox()&&Object.hasOwn(runs,target)?target:null
+ const need=requested||(g.hp<3&&!s.kits?'kits':fromLocker&&Object.hasOwn(runs,target)?target:item==='water'||(!fromLocker&&(b.filter||s.water>s.food))?'food':'water')
+ const place={kits:'the field hospital',food:'the orchard',water:'the spring'}[need]
+ const medicalRoute=isCountySandbox()&&need==='kits',foodRoute=isCountySandbox()&&need==='food',normal=(both?3:2)+(wellFed(b)?1:0)
+ const available=medicalRoute?countyMedicalRouteLeft(b):foodRoute?countyFoodRouteLeft(b):Infinity
+ return {item:need,n:Math.min(normal,available),back:b.minutes+90,place,...(medicalRoute?{medicalRoute:true}:foodRoute?{foodRoute:true}:{})}
+}
+
+function startOuting(item,fromLocker=false,target=null,exhaustedFallback=false){
+ const b=g.free,source=fromLocker?b.store:g,plan=ordinaryOutingPlan(item,fromLocker,target,b,exhaustedFallback)
+ if(!plan||(plan.medicalRoute||plan.foodRoute)&&!plan.n)return false
+ if(plan.medicalRoute)b.juneMedicalReserve=countyMedicalRouteLeft(b)
+ if(plan.foodRoute)b.juneFoodReserve=countyFoodRouteLeft(b)
+ source[item]--;b.lastRun=dayNumber();b.trip=plan
+ if(!fromLocker){g.trust++;b.helped=true}
+ fieldLog((fromLocker?'June took a spare '+goods[item].toLowerCase()+' from the locker. ':'You shared '+goods[item].toLowerCase()+'. ')+'June set out for '+routeName(b.trip)+'.')
+ return true
+}
+
+function wellFed(b){
+ const r=b.rations
+ return !!(r?.enabled&&r.day===dayNumber()&&r.food&&r.water)
+}
+
+function shareBreakfast(){
+ const b=g.free,r=b.rations,s=b.store
+ if(!r?.enabled||r.day===dayNumber())return
+ r.day=dayNumber()
+ const meal=breakfastFood()
+ r.food=!!meal;r.water=s.water>0
+ if(r.food)refuseAfterMeal(b)
+ if(r.water)s.water--
+ r.missed=r.food&&r.water?0:(r.missed||0)+1
+ fieldLog(r.food&&r.water?'June ate '+meal+' and drank clean water from the locker.':'Red Pine breakfast was short of '+(!r.food&&!r.water?'food and water':!r.food?'food':'water')+'.')
+}
+
+function morningRound(){
+ const b=g.free,s=b.store
+ if(!b.roundsOn||!b.helped||b.trip||b.lastRun===dayNumber())return
+ // Only trade a surplus for a shortage. Leave the last ration untouched.
+ const order=supplyOrder(b),target=order[1]&&s[b.order]<order[1]?b.order:null
+ if(!target&&s.food>=2&&s.water>=2&&!(g.hp<3&&!s.kits))return
+ if(Math.max(s.food,s.water)>=2){
+  const item=s.food>s.water?'food':'water',plan=ordinaryOutingPlan(item,true,target,b)
+  if((plan?.medicalRoute||plan?.foodRoute)&&!plan.n){
+   // An exhausted dangerous route is never paid for. When another genuine
+   // shortage exists, choose that available objective before keeping the ration.
+   const alternatives=[target,...(s.water<2?['water']:[]),...(s.food<2?['food']:[])]
+     .filter((key,i,list)=>key&&key!==plan.item&&list.indexOf(key)===i)
+   for(const key of alternatives){
+    const alternate=ordinaryOutingPlan(item,true,key,b,true)
+    if(alternate?.n>0&&startOuting(item,true,key,true)){
+     fieldLog('June’s ordinary '+(plan.medicalRoute?'medical':'food')+' route is exhausted; she chose '+routeName(alternate)+' for another shortage.');return
+    }
+   }
+   fieldLog('June’s ordinary '+(plan.medicalRoute?'medical':'food')+' route is exhausted; she kept the spare ration.');return
+  }
+  startOuting(item,true,target)
+ }
+}
+
+function wetBed(rain=false,label=null){
+ const b=g.free,r=b.bed
+ if(!r?.crop||r.due||(!rain&&g.water<1))return
+ if(!rain)g.water--
+ r.due=b.minutes+seeds[r.crop].interval
+ fieldLog((label|| (rain?'Rain watered the ':'You watered the '))+seeds[r.crop].name.toLowerCase()+'.')
+}
+
+function clearBed(){
+ const b=g.free
+ b.bed={tend:b.bed.tend}
+}
+
+function growBed(){
+ const r=g.free.bed,c=seeds[r.crop]
+ if(r.portions){
+  fieldLog(c.name+' spoiled at Red Pine. The tray is ready to replant.')
+  clearBed()
+ }else if(++r.stage===c.stages){
+  r.portions=c.yield;r.due+=1440
+  fieldLog(c.name+' ready at Red Pine. Eat or preserve within a day.')
+ }else{
+  r.due=null
+  fieldLog(c.name+' needs water again.')
+ }
+}
+
+function preserveCrop(auto=false){
+ const b=g.free,r=b.bed,source=auto?b.store:g
+ if(!(r?.portions>=2&&source.scrap>(auto?optionalWorkReserve(b,'scrap'):0)))return
+ source.scrap--;r.portions-=2;b.store.food++
+ fieldLog((auto?'June used spare locker scrap':'You used scrap from your pack')+' to seal two portions of '+seeds[r.crop].name.toLowerCase()+'. One tin went into the locker.')
+ if(!r.portions)clearBed()
+}
+
+function resourceHistoryRows(b){
+ return (Array.isArray(b.resourceHistory)?b.resourceHistory:[]).filter(r=>r&&Number.isInteger(r.day)&&r.day>=1&&['food','water','scrap'].every(k=>Number.isFinite(r[k])&&r[k]>=0)).slice(-14)
+}
+
+function recordResourceHistory(){
+ const b=g.free,day=dayNumber(),last=resourceHistoryRows(b).filter(r=>r.day<day)
+ const n=k=>Math.max(0,Number(b.store?.[k])||0)
+ b.resourceHistory=[...last,{day,food:n('food'),water:n('water'),scrap:n('scrap')}].slice(-14)
+}
+
+const ABSENT_SURVIVAL_BUILD="3000-1"
 //# sourceMappingURL=../tools/toolchain/survival-clock-v1.js.map

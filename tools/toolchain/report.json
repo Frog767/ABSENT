@@ -1,13 +1,13 @@
 {
-  "canonicalBytes": 845472,
-  "emittedBytes": 796136,
+  "canonicalBytes": 837457,
+  "emittedBytes": 788482,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21203,
   "identicalShaderTemplates": true,
   "actorBytes": 28448,
   "identicalActorDeclarations": true,
-  "survivalBytes": 31522,
+  "survivalBytes": 39705,
   "identicalSurvivalDeclarations": true,
   "survivalMappings": [
     {
@@ -38,6 +38,31 @@
     {
       "name": "softGroundFooting",
       "line": 297,
+      "column": 0
+    },
+    {
+      "name": "morningRound",
+      "line": 542,
+      "column": 0
+    },
+    {
+      "name": "tableForecast",
+      "line": 469,
+      "column": 0
+    },
+    {
+      "name": "rainReserveQuote",
+      "line": 451,
+      "column": 0
+    },
+    {
+      "name": "gardenOutlook",
+      "line": 418,
+      "column": 0
+    },
+    {
+      "name": "countyWaterOutlook",
+      "line": 405,
       "column": 0
     }
   ],
@@ -90,7 +115,7 @@
     }
   ],
   "indexBytes": 59018,
-  "topLevelStatements": 1534,
+  "topLevelStatements": 1510,
   "verifiedMappings": [
     {
       "name": "start",

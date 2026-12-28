@@ -12,3 +12,7 @@ The 2.05 build also compacts indentation and other horizontal whitespace only in
 The 2.10 build emits the original WebGL vertex and fragment templates as a local versioned shader chunk, preserving exact shader tokens/AST and build identity. The service worker rejects mixed HTML, core or shader versions at install. The canonical shader source and generated source map stay separately maintained.
 
 Actor rendering declarations are authored in src/actor-render.js and emitted to vendor/actor-render-v1.js with a source map and the same release ID. This classic script contains only the original function declarations, referencing the later gameplay global lexical state only when invoked. It must precede game-core; build checks declaration tokens/AST and worker/startup verify release coherence. See actor-extraction.json for the 2.16 exact extraction proof.
+
+### 3.00 timed community resources extraction
+
+`verify-community-resource-extraction.mjs <previous-2.99-game-core.js> <previous-2.99-survival-clock.js>` verifies the retained original core, prior survival-clock AST, exact 24 moved declarations and expected version/title changes. The proof records the original canonical SHA-256 values and per-function source hashes. The established main script budget remains 800,000 bytes.
