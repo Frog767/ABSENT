@@ -1857,3 +1857,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.65 Irrigation Kit
 - [x] Actual garden equipment/catch report and guarded original irrigation review; clean and irrigation stock separate.
+
+
+### 3.66 Behind Closed Walls
+- [x] Actual secured county room occlusion in rest gate, unchanged active threat and opening defenses.

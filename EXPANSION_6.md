@@ -931,3 +931,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 590 | Existing finite personal meal/water prep inside ordinary 15/30/60-minute county short rest, selected interval and local guard preserved | `src/game-core.js` | Native actual no-time prep, exact original rest and stale/remote/door guards; actual mobile shelter prep/offline | Original native survival interface, 3.64 |
 
 | 591 | Actual irrigation-only catch/can/glove and hose/filter state in garden Field plan, original guarded local actions | `src/field-planning.js` | Native exact stock, stale/remote/danger guards; actual mobile bucket/can transfer/consumption and offline | Original native gardening interface, 3.65 |
+
+| 592 | Secured county refuge rest distinguishes unaware occluded outside nearby patrol from actual visible/interior/opening or investigating threat | `src/game-core.js` | Native real wall, active threat/door/hatch and original time parity; actual mobile closed room rest and blocked alert | Original native survival simulation, 3.66 |

@@ -1885,3 +1885,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.65 · Irrigation Kit
 
 - The Field plan garden card reports actual irrigation-only bucket catch, carried watering-can contents and glove condition, and the existing hose/filter status. Local players may review original guarded garden-water actions directly; remote players only see records. Irrigation water is never counted as clean drinking water or resident breakfast stock.
+
+
+## 3.66 · Behind Closed Walls
+
+- Ordinary county refuge rest and fitted road-cot sleep respect the already secured walls: a nearby unaware infected fully outside and occluded by the building is not, by itself, a rest interruption. Active pursuit, visible danger, an interior infected, investigating patrols, bodies at openings, damaged roofs, open doors/hatches and insufficient needs still block rest. The actual time, costs, patrol refresh and risk are unchanged.

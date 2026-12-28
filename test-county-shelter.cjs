@@ -1,6 +1,6 @@
 const fs=require('fs'),base=fs.readFileSync('test.cjs','utf8'),prefix=base.slice(0,base.indexOf('run(`'))
 const test=String.raw`{
- const choose=text=>{const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(text)&&actions[r[1]]);if(!row)throw Error('Missing '+text+' in '+mode);actions[row[1]]()}
+ const choose=text=>{const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)"[^>]*>([^<]+)/g)].find(r=>r[2].startsWith(text)&&actions[r[1]]);if(!row)throw Error('Missing '+text+' in '+mode);actions[row[1]]()}
  const at=(r,offset)=>{g.p=[r.x,r.z+offset];cx=g.p[0];cz=g.p[1];g.foes=[];g.cool=0;g.evade=0;g.grace=60;stream()}
  create(true,true);start(true,true)
  for(let i=1;i<=8;i++){const r=countyRoomAt(i);at(r,0);if(weatherSheltered()!==[1,2,4,6,8].includes(i))throw Error('Wrong roof condition '+i)}
@@ -17,7 +17,7 @@ const test=String.raw`{
  g.foes=[{p:g.p.slice(),hp:2,alert:0}];if(!countyRestReason(r,15).includes('danger'))throw Error('Rest allowed with nearby infected')
  g.foes=[];g.hunger=99;if(!countyRestReason(r,60).includes('Eat or drink'))throw Error('Starved player allowed to rest')
  const ruined=countyRoomAt(3);at(ruined,0);fieldAction();if(weatherSheltered()||!ui.innerHTML.includes('Damaged roof')||ui.innerHTML.includes('Rest 30 min'))throw Error('Ruined room falsely sheltered/restable')
- save();menu();const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith('Continue sandbox'));actions[row[1]]();at(r,0)
+ save();menu();const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)"[^>]*>([^<]+)/g)].find(r=>r[2].startsWith('Continue sandbox'));actions[row[1]]();at(r,0)
  if(!countyDoorState(r).closed||!weatherSheltered())throw Error('Roof or door state lost after reload')
  create(true);start(true);g.p=[r.x,r.z];if(countyWeatherCovered()||countyRoomInterior())throw Error('Legacy room weather altered')
  console.log('County shelter: five distinct intact roofs, three exposed ruins, local cutaway, life needs/time/drying, security and hunger checks, independent reload and legacy isolation passed.')
