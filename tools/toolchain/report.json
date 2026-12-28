@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 727236,
-  "emittedBytes": 673189,
+  "canonicalBytes": 727237,
+  "emittedBytes": 673190,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
@@ -90,7 +90,7 @@
       "column": 0
     }
   ],
-  "audioBytes": 13708,
+  "audioBytes": 14400,
   "identicalAudioDeclarations": true,
   "audioMappings": [
     {

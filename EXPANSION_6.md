@@ -1126,3 +1126,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 662 | Per-save shortage pressure preference changes only actual stamina/movement effects, original Standard exact | `src/survival-clock.js` | Native threshold parity/forecast/wounds/cold/guard/save; actual mobile preview and no free stamina | Original survival difficulty accessibility, 4.36 |
+
+
+| 663 | Actual town roof bounds and fitted entrance/shutter state affect existing rain and wind level | `src/audio-runtime.js` | Native exact roof/outside/open/shut/legacy and no state, actual mobile rain and original door action | Original acoustic immersion, 4.37 |

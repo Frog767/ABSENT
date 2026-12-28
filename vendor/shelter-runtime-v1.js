@@ -1493,5 +1493,5 @@ function talkJune(){
   }]]:[]),['Leave',play]])
 }
 
-const ABSENT_SHELTER_BUILD="4360-1"
+const ABSENT_SHELTER_BUILD="4370-1"
 //# sourceMappingURL=../tools/toolchain/shelter-runtime-v1.js.map

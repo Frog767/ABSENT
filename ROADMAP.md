@@ -2141,3 +2141,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.36 Shortage Pressure
 - [x] Per-save optional Standard/Harsh/Accessible shortage consequences, exact original defaults and live preview.
+
+
+### 4.37 Town Shelter Audio
+- [x] Original local town roof and real door/shutter state affect existing rain/wind ambience only.

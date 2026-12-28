@@ -171,7 +171,14 @@ function countyAcousticProfile(){
   return sealed?{rain:.46,wind:.33,kind:'Secured roof'}:{rain:.68,wind:.55,kind:'Open shelter'}
  }
  const h=firInside(g.p),s=h&&firState(h)
- return h?(s&&!s.door&&!s.window?{rain:.46,wind:.33,kind:'Secured house'}:{rain:.68,wind:.55,kind:'Open house'}):normal
+ if(h)return s&&!s.door&&!s.window?{rain:.46,wind:.33,kind:'Secured house'}:{rain:.68,wind:.55,kind:'Open house'}
+ // The original Four Corners roofs already shelter the player from
+ // weather. Use that exact physical roof footprint for ambience too;
+ // a real shut entrance or shutter reduces leakage, never to silence.
+ const local=sites.findIndex(([x,z])=>Math.abs(g.p[0]-x)<2.84&&Math.abs(g.p[1]-z)<2.84)
+ if(local===0)return redPineDoorState()?.closed?{rain:.58,wind:.43,kind:'Red Pine · Shut entrance'}:{rain:.72,wind:.55,kind:'Red Pine · Open entrance'}
+ if(local===2)return g.free.garageShutter?.installed&&g.free.garageShutter.closed?{rain:.56,wind:.42,kind:'Garage · Lowered shutter'}:{rain:.72,wind:.55,kind:'Garage · Open entrance'}
+ return local>=0?{rain:.72,wind:.55,kind:'Town roof'}:normal
 }
 
 function countyStoveAudioSource(){
@@ -210,5 +217,5 @@ function updateRainAudio(){
 
 function note(f,d=.4,vol=.055){if(!ac||!sound||!mixGain('effects'))return;let o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f;o.connect(a).connect(audioMixOutput('effects'));a.gain.setValueAtTime(vol,ac.currentTime);a.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}
 
-const ABSENT_AUDIO_BUILD="4360-1"
+const ABSENT_AUDIO_BUILD="4370-1"
 //# sourceMappingURL=../tools/toolchain/audio-runtime-v1.js.map

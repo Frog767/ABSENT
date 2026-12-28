@@ -829,5 +829,5 @@ function shortagePressureMenu(){
  show('settings',fieldReportHead('Blackwater County · Per-save survival','Shortage pressure','Original Standard remains default')+'<div class="field-report-body">'+cards+'<section class="field-report-card"><p class="field-report-hint">'+(safe()?'Choose only from this quiet covered place. A higher maximum does not refill stamina.':'Find a quiet covered place before changing pressure.')+' Hunger and thirst rates, wound/cold rules, inventory, action costs and time are unchanged. The estimate includes the actual current wound and cold limits.</p></section></div>',rows,'',fieldReportLayout)
 }
 
-const ABSENT_SURVIVAL_BUILD="4360-1"
+const ABSENT_SURVIVAL_BUILD="4370-1"
 //# sourceMappingURL=../tools/toolchain/survival-clock-v1.js.map

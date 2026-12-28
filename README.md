@@ -2240,3 +2240,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.36 · Shortage Pressure
 
 - County saves can explicitly choose Standard (the exact original default), Harsh (stronger stamina and movement consequences during actual depletion/shortage strain), or Accessible (less restrictive shortage effects). The menu compares the actual current stamina maximum and movement factor, including existing wounds/cold. Changes require a quiet covered place, persist per save, reduce stamina only if needed and never refill it. Original need rates, health, resource economy, injury/cold behavior, action costs and legacy saves remain unchanged.
+
+
+## 4.37 · Town Shelter Audio
+
+- The original roof footprint of the four Four Corners buildings now also changes the existing rain and wind ambience. Red Pine's actual fitted shut entrance and the garage's actual lowered shutter admit less sound than open entrances; outside or beyond the original roof bounds restores normal ambience. Existing county rooms, houses, spatial effects, sound mix and all weather, AI, resources and safety rules remain unchanged.
