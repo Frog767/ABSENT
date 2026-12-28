@@ -1977,3 +1977,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.95 Before the Watch Falls
 - [x] Conditional minimum watch repair and actual one-time fitting leads in the original safety plan, no hidden stock or automated repair.
+
+
+### 3.96 The Soil Clock
+- [x] Explicit actual rain-vs-soil stage order and guarded original alarm review; no earlier harvest or automatic watering.

@@ -2035,3 +2035,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.95 · Before the Watch Falls
 
 - The Red Pine perimeter review distinguishes the minimum original watch repair needed to retain one condition level at tonight's currently projected check from the full installed-perimeter repair budget. If carried scrap is missing, it also shows already-recorded empty Fir Street cupboards eligible for one finite loose fitting, with the actual carried tool and wear. A quiet local survivor can mark an original house approach, never salvage remotely. Forecasted pressure, repairs, future duties and safety are not guaranteed.
+
+
+## 3.96 · The Soil Clock
+
+- Fixed an important planning ambiguity revealed by the genuine fourth-cress playtest: today's rain may arrive while the soil is still wet and therefore cannot start another stage. The Field and garden outlook now explain the actual order of the next rain and soil check, including the original same-minute stage-before-rain rule and the final wet stage. When local, quiet and affordable, review the original soil or rain alarm directly. No forecast harvest or irrigation is granted; the original timing and water rules remain unchanged.

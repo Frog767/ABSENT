@@ -1,0 +1,19 @@
+const dep=n=>require(require.resolve(n,{paths:[process.env.ABSENT_BROWSER_DEPS||__dirname]}))
+const chromium=dep('@sparticuz/chromium').default,{chromium:pw}=dep('playwright-core')
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),root=path.resolve(process.argv[2]||__dirname)
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2','.webmanifest':'application/manifest+json'}
+const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req.url,'http://localhost').pathname.replace(/^\/ABSENT\//,'')||'index.html');if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)})
+;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
+ b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
+ const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message))
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=async n=>{const opts={name:n,exact:typeof n==='string'},target=p.getByRole('button',opts);if(!await target.count()){const hidden=p.getByRole('button',{...opts,includeHidden:true});if(await hidden.count()){const i=await hidden.first().evaluate(e=>e.closest('[data-tab-panel]')?.dataset.tabPanel);if(i!=null)await p.locator('[data-tab="'+i+'"]').tap({timeout:20000})}}await target.tap({timeout:20000})}
+ await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New county sandbox');await tap('Move in')
+ // Fixture mirrors the genuine fourth-cress timing: rain arrives while
+ // wet, leaving an actual subsequent dry stage. Use original touch alarms.
+ await p.evaluate(()=>{g.p=[-8,-8.4];cx=g.p[0];cz=g.p[1];stream();g.foes=[];g.grace=90;g.cool=g.evade=0;g.food=2;g.water=2;g.hunger=5;g.thirst=5;const b=g.free;b.minutes=9300;b.nextRain=9720;b.filter=true;b.filterUsed=0;b.bed={crop:'cress',stage:0,due:9740};b.store.water=0;b.stock[0]={food:0,water:0};play()})
+ const read=()=>p.evaluate(()=>({at:g.free.minutes,weather:gardenWeatherWindow(),bed:{...g.free.bed},water:g.water,locker:g.free.store.water}))
+ await tap('Pack');await p.getByRole('tab',{name:'Field',exact:true}).tap();await tap(/^(First day plan|Field plan)$/);await tap('Review garden outlook');const before=await read();assert.equal(before.weather.kind,'rain-too-early');await p.getByText(/arrives while the soil is still wet/).waitFor();await p.screenshot({path:'/tmp/absent-396-soil-clock.png'});await tap('Review soil check alarm');await p.getByRole('heading',{name:'Set an alarm',exact:true}).waitFor();assert.deepEqual(await read(),before)
+ await tap(/^Evening rain/);await tap(/^Sleep until/);const rain=await read();assert.equal(rain.at,9720);assert.equal(rain.bed.stage,0);assert.equal(rain.bed.due,9740);assert.equal(rain.locker,2)
+ await tap('Set alarm');await tap(/^Check soil/);await tap(/^Sleep until/);const dry=await read();assert.equal(dry.at,9740);assert.equal(dry.bed.stage,1);assert.ok(!dry.bed.due);await tap(/^Kitchen garden/);await tap('Water tray · 1 bottle');const wet=await read();assert.equal(wet.bed.due,10220);assert.equal(wet.water,before.water-1);assert.equal(wet.locker,2);await p.screenshot({path:'/tmp/absent-396-actual-second-water.png'});assert.deepEqual(errors,[])
+ console.log('Fixture-assisted actual mobile rain-before-soil warning, original alarm review, actual rain misses wet stage and manual second irrigation passed.')
+ }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1})

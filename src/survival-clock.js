@@ -508,12 +508,32 @@ function gardenOutlook(b=g.free){
  }
  return {state:wet?'wet':'dry',crop:c.name,remaining,portions:c.yield,next:wet?r.due:firstRain,earliest,rainOnly}
 }
+// The stage cut runs before rain at an identical minute. Explain that
+// ordering explicitly, particularly when a wet tray misses today's rain
+// by only a few minutes. This never schedules watering or changes the ETA.
+function gardenWeatherWindow(b=g.free,q=gardenOutlook(b)){
+ if(!isCountySandbox()||g.free!==b||b.cellarSession||!['wet','dry'].includes(q.state)||!Number.isFinite(b.nextRain)||b.nextRain<=b.minutes)return null
+ const rain=b.nextRain,wet=q.state==='wet',next=q.next,remaining=q.remaining
+ if(!Number.isFinite(next)||next<=b.minutes)return null
+ const kind=!wet?'dry':remaining===1?'final':rain<next?'rain-too-early':rain===next?'same-cut':'soil-first'
+ const delta=Math.max(1,next-b.minutes),local=gardenAccess(),alarm=local&&delta<=480&&!homeRestReason(null,delta)
+ return {kind,rain,next,remaining,local,alarm:!!alarm}
+}
+function gardenWeatherWindowText(q){
+ if(!q)return ''
+ const when=n=>'D'+(1+Math.floor(n/1440))+' · '+clockLabel(n%1440)
+ if(q.kind==='rain-too-early')return 'Rain at '+when(q.rain)+' arrives while the soil is still wet. It cannot start the next stage. Check soil at '+when(q.next)+' and choose another watering then if needed.'
+ if(q.kind==='same-cut')return 'Soil dries at the same minute as rain ('+when(q.next)+'). The original stage check happens first, so scheduled rain can water the next stage if the crop is still there.'
+ if(q.kind==='soil-first')return 'Soil dries at '+when(q.next)+', before rain at '+when(q.rain)+'. You can water earlier or let that rain start the next stage.'
+ if(q.kind==='final')return 'The final wet stage is due at '+when(q.next)+'. No further watering is needed for this crop if it remains unchanged.'
+ return 'Today’s scheduled rain at '+when(q.rain)+' can start the dry stage if the crop remains. You may also choose to water it now.'
+}
 function gardenOutlookMenu(back=fieldPack,backLabel='Back to pack'){
  if(!isCountySandbox())return back()
- const owner=g,b=g.free,q=gardenOutlook(b),when=n=>'D'+(1+Math.floor(n/1440))+' · '+clockLabel(n%1440)
+ const owner=g,b=g.free,q=gardenOutlook(b),window=gardenWeatherWindow(b,q),when=n=>'D'+(1+Math.floor(n/1440))+' · '+clockLabel(n%1440)
  const summary=q.state==='unbuilt'?'Build the growing tray at Red Pine with one scrap.':q.state==='empty'?'The tray is ready to plant. Choose a crop at the diner.':q.state==='ripe'?'<div class="base-summary"><div><small>Ready now</small><strong>'+q.portions+' portions</strong></div><div><small>Original expiry</small><strong>'+when(q.expires)+'</strong></div></div><p>Eat, share or preserve before the original deadline. Two portions can serve one shared breakfast when enabled.</p>':q.state==='wet'||q.state==='dry'?'<div class="base-summary"><div><small>'+(q.state==='wet'?'Next stage':'Next rain')+'</small><strong>'+when(q.next)+'</strong></div><div><small>Stages left</small><strong>'+q.remaining+'</strong></div><div><small>Earliest harvest</small><strong>'+when(q.earliest)+'</strong></div><div><small>Rain only</small><strong>'+when(q.rainOnly)+'</strong></div></div><p>'+q.portions+' portions when ripe. '+(q.state==='wet'?'The soil is damp; wait for the next stage.':'Water the dry tray or leave it for the daily rain.')+'</p><p>Earliest assumes watering as soon as each stage dries. Rain only uses the scheduled daily rain; neither forecast creates food. Future tending, harvest or crop changes can alter the result.</p>':'The current garden record has no reliable harvest estimate.'
  const safeNow=()=>g===owner&&g.free===b&&gardenAccess()
- show('rounds','<small>Red Pine · Renewable food</small><h2>Garden outlook</h2><p><strong>'+bedState()+'</strong></p>'+summary+(safeNow()?'<p>At Red Pine · Garden work is available.</p>':'<p>Return to Red Pine and clear nearby danger before working the tray.</p>'),[[backLabel,back],...(q.state==='empty'?[['Compare crops',()=>gardenCropPlanMenu(()=>gardenOutlookMenu(back,backLabel),'Back to garden outlook')]]:[]),['Open kitchen garden',safeNow()?()=>{if(safeNow())kitchen();else gardenOutlookMenu(back,backLabel)}:null]])
+ show('rounds','<small>Red Pine · Renewable food</small><h2>Garden outlook</h2><p><strong>'+bedState()+'</strong></p>'+summary+(window?'<p class="base-context">'+safe(gardenWeatherWindowText(window))+'</p>':'')+(safeNow()?'<p>At Red Pine · Garden work is available.</p>':'<p>Return to Red Pine and clear nearby danger before working the tray.</p>'),[[backLabel,back],...(window?.alarm?[[q.state==='dry'?'Review rain alarm':'Review soil check alarm',()=>{if(!safeNow()||JSON.stringify(gardenWeatherWindow(b))!==JSON.stringify(window))return gardenOutlookMenu(back,backLabel);alarm()}]]:[]),...(q.state==='empty'?[['Compare crops',()=>gardenCropPlanMenu(()=>gardenOutlookMenu(back,backLabel),'Back to garden outlook')]]:[]),['Open kitchen garden',safeNow()?()=>{if(safeNow())kitchen();else gardenOutlookMenu(back,backLabel)}:null]])
 }
 
 // A read-only comparison for the empty tray. Hypothetical dry seed

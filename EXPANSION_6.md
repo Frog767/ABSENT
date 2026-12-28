@@ -1003,3 +1003,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 621 | Conditional minimum watch repair and actual known finite cupboard salvage leads in safety plan | `src/field-planning.js` | Native current pressure/full budget distinction, finite known sources, stale/unsafe/remote; actual mobile original mark and repair | Original native survival/base planning, 3.95 |
+
+
+| 622 | Actual stage/rain timing window, explicit missed watering when rain arrives too early, original guarded soil/rain alarms | `src/survival-clock.js`, `src/field-planning.js` | Native exact same-cut/early/late/final/remote/stale, actual mobile rain before soil and manual watering | Original native sustainable garden usability, 3.96 |
