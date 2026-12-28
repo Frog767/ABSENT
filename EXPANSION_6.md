@@ -873,3 +873,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 561 | County Field plan actual scheduled local shared breakfast coverage and shortages, current fresh expiry and no assumed personal stock or future returns, guarded existing forecast | `src/field-planning.js` | Native exact coverage/expiry/stale/danger guards and actual mobile breakfast preview regression | Original native shared-table usability, 3.36 |
 
 | 562 | Genuine playtest fix: fed Len's actual completed idle morning shift recorded as Rested (no work action) qualifies for original local teaching; no invented duties or stock | `src/game-core.js` | Native real breakfast/idle shift, stale/danger and missing record guards plus actual saved genuine resident lesson | Original native gameplay bug fix, 3.36 |
+
+| 563 | Nearby County hero curved trouser pocket/flap and tapered knee cloth panel instead of protruding blocks, actual grime/condition and original bones/ownership | `src/actor-render.js` | Native mesh/rig/legacy parity and actual mobile WebGL render comparison | Original native visual tailoring, 3.37 |

@@ -1,4 +1,4 @@
-# ABSENT 3.36 · Count Every Breakfast
+# ABSENT 3.37 · Field Tailoring
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1740,3 +1740,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 
 - The local County Field plan now shows the next scheduled shared breakfast and exactly how many expected meals and clean bottles are currently covered, including actual fresh food still edible at the scheduled time. Existing shortage priorities directly open the established breakfast forecast. Personal pack resources, future returns, crops and rain are not counted as current shared stock; no food is transferred, eaten or reserved by opening the report.
 - A real fed idle morning recorded as “Rested” now makes Len eligible to teach when he is physically nearby, safe and not on duty, even if the garden tray is not built. Other lesson conditions, the exact 30-minute cost and daily practice cap remain unchanged. Old or absent shift records do not invent a completed duty.
+
+
+## 3.37 · Field Tailoring
+
+- The nearby County survivor’s trouser pockets, flap and knee wear now follow the original curved thigh surface with tapered low-profile cloth geometry rather than chunky protruding boxes. The saved clothing grime, original body rig, equipment, movement, collision, distant and other actor models remain unchanged. No additional texture, asset request or draw pass is required.

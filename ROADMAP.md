@@ -1741,3 +1741,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 3.36 Count Every Breakfast
 - [x] Local next-breakfast coverage and shortage in Field plan, guarded direct existing forecast review.
 - [x] Honor Len's actual completed fed idle shift for the original mentorship, without inventing duties or bypassing availability.
+
+
+### 3.37 Field Tailoring
+- [x] Curved near-player cargo pockets and knee fabric details on the existing animated thigh, unchanged far/legacy/other actor mesh.

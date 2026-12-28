@@ -1,6 +1,6 @@
 {
-  "version": "3.36.0",
-  "cache": "3360",
+  "version": "3.37.0",
+  "cache": "3370",
   "images": [
     {
       "file": "app-180.png",
@@ -325,13 +325,13 @@
     "vendor/motion-math-v1.js": 2475,
     "vendor/nearest-pile-v1.js": 2435,
     "vendor/world-shaders-v1.js": 21667,
-    "vendor/actor-render-v1.js": 30771,
+    "vendor/actor-render-v1.js": 32152,
     "vendor/survival-clock-v1.js": 53039,
     "vendor/infected-ai-v1.js": 18790,
     "vendor/audio-runtime-v1.js": 10969,
     "vendor/field-planning-v1.js": 61951,
     "vendor/inventory-runtime-v1.js": 47118,
-    "vendor/game-core-v1.js": 740269,
+    "vendor/game-core-v1.js": 740263,
     "vendor/recovery-v1.js": 10141,
     "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,

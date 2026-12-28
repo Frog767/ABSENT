@@ -2,6 +2,7 @@
 // Original actor mesh construction and visual pose declarations.
 function countyHeroDetail(hero,far){return !!hero&&!far&&isCountySandbox()}
 function countyInfectedWear(sick,far){return !!sick&&!far&&isCountySandbox()}
+function countyHeroTailoring(hero,far){return !!hero&&!far&&isCountySandbox()}
 // Preserve each selected jacket hue; weathered local fabric is less
 // saturated than a freshly painted surface, particularly sunny ochre.
 function countyJacketTone(c){
@@ -10,7 +11,7 @@ function countyJacketTone(c){
  return (mix(r)<<16)|(mix(g)<<8)|mix(b)
 }
 function costume(k,hero,sick,variant,far){
- const detail=countyHeroDetail(hero,far),ragged=countyInfectedWear(sick,far),points=[],indices=[],sides=far?6:detail?14:10,wear=hero?heroVisualWear():{wet:0,back:0,feet:0},wrap=hero?heroWrapMask():0
+ const detail=countyHeroDetail(hero,far),tailoring=countyHeroTailoring(hero,far),ragged=countyInfectedWear(sick,far),points=[],indices=[],sides=far?6:detail?14:10,wear=hero?heroVisualWear():{wet:0,back:0,feet:0},wrap=hero?heroWrapMask():0
  const grime=hero?heroGrimeTier():0
  const oilskin=detail&&worn('Torso')?.type==='coat',oilWear=oilskin?gearWearTier(worn('Torso')):0
  const actualFootwear=detail?worn('Feet'):null,bootType=actualFootwear?.type,bootRubber=bootType==='rubberBoots'
@@ -67,6 +68,22 @@ function costume(k,hero,sick,variant,far){
     points.push([b,x+width*dx,y+depth*co*scale,z+height*si*scale,0,0,(c>>16)*shade/255,((c>>8)&255)*shade/255,(c&255)*shade/255])
     if(prev>=0){const j=(i+1)%n;indices.push(prev+i,base+i,base+j,prev+i,base+j,prev+j)}
    }prev=base
+  }
+ }
+ // A low raised trouser panel follows the same curved thigh surface.
+ // Five samples across each tapered row map to the original bone. The
+ // panel, flap and knee wear stay within the old cargo-box silhouette.
+ function trouserPanel(b,side,rows,c,front=false,n=5){
+  let previous=-1
+  for(const [z,r,depth,sweep,lift] of rows){
+   const base=points.length
+   for(let i=0;i<n;i++){
+    const u=2*i/(n-1)-1,angle=u*sweep,co=Math.cos(angle),si=Math.sin(angle),raise=lift*(.36+.64*Math.cos(u*Math.PI/2)),shade=.91+.06*co-.05*Math.abs(u)
+    const x=front?r*si:side*(r*co+raise),y=front?-(depth*co+raise):depth*si
+    points.push([b,x,y,z,0,0,(c>>16)*shade/255,((c>>8)&255)*shade/255,(c&255)*shade/255])
+   }
+   if(previous>=0)for(let i=0;i<n-1;i++)indices.push(previous+i,base+i,base+i+1,previous+i,base+i+1,previous+i+1)
+   previous=base
   }
  }
  // Pelvis, chest, collar and neck
@@ -156,7 +173,12 @@ function costume(k,hero,sick,variant,far){
    // Low rounded outsole stays within the existing foot silhouette.
    loft(leg+2,0,[[-.083,.088,.157,-.055],[-.106,.089,.155,-.056]],0x242a28,12)
   }
-  if(!far){patch(leg,.094*j,0,-.19,.055,.139,.145,0x454d48);patch(leg,.097*j,0,-.128,.059,.151,.038,0x576057)}
+  if(tailoring){
+   const fabric=visualTint(pants,wear.wet,true),trim=visualTint(fabric,1),seam=visualTint(fabric,2)
+   trouserPanel(leg,j,[[-.108,.109,.116,.42,.003],[-.185,.105,.109,.66,.013],[-.264,.098,.101,.44,.003]],trim)
+   trouserPanel(leg,j,[[-.112,.109,.116,.49,.013],[-.142,.108,.113,.62,.006]],seam,false,3)
+   trouserPanel(leg,j,[[-.255,.098,.102,.39,.003],[-.315,.093,.097,.36,.003]],trim,true,3)
+  }else if(!far){patch(leg,.094*j,0,-.19,.055,.139,.145,0x454d48);patch(leg,.097*j,0,-.128,.059,.151,.038,0x576057)}
   let sleeve=sick&&(j>0||variant===2)?skin:k
   const armRows=[[.103,0,0],[.074,.075,.073],[.018,.103,.11],[-.063,.096,.101],...(detail?[[-.125,.092,.091]]:[]),[-.198,.083,.079],...(detail?[[-.234,.080,.077]]:[]),[-.27,.077,.075,0,arm,.45,.025],[-.032,.079,.083,0,arm+1,0,0,sleeve],[-.127,.072,.071,0,arm+1,0,0,sleeve],...(detail?[[-.180,.063,.064,0,arm+1,0,0,sleeve]]:[]),[-.235,.052,.054,0,arm+1,0,0,sleeve],[-.26,.059,.062,0,arm+1,0,0,dark],[-.292,.046,.051,0,arm+1,0,0,dark]]
   loft(arm,0,armRows,k)
@@ -528,5 +550,5 @@ function drawMudTraces(){
  for(const m of marks)if(dist(g.p,[m.x,m.z])<12&&visible(m.x,m.z,.25))mudPrintMesh(m,mudTraceAge(m))
 }
 
-const ABSENT_ACTOR_BUILD="3360-1"
+const ABSENT_ACTOR_BUILD="3370-1"
 //# sourceMappingURL=../tools/toolchain/actor-render-v1.js.map
