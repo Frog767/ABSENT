@@ -1870,3 +1870,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.62 · Salvage Leads
 
 - The existing home materials budget can show optional fitting salvage at previously searched, recorded empty cupboards, with actual carried tool condition and work time. These potential materials are explicitly separate from currently owned or loose recorded scrap. Local players may mark the original house approach; remote players can review records but cannot collect at a distance.
+
+
+## 3.63 · Clear the Doorway
+
+- Red Pine’s fitted door now distinguishes the player standing in the original threshold or swing arc from another actual obstruction. The original open/close collision guard remains identical; the other obstruction is described generically, without a position or identity. The local Field plan uses the real intended opening or closing sweep.

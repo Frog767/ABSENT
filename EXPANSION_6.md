@@ -925,3 +925,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 587 | One finite loose-fittings scrap per searched empty Fir cupboard, explicit physical work and actual tool wear, storage unaffected | `src/game-core.js` | Native independent ownership, exact clock/wear, stale/remote/unsafe protections and actual mobile finite action/offline | Original native survival material recovery, 3.61 |
 
 | 588 | Previously searched empty cupboard fitting leads in actual home project budget, original stock untouched and physical local guide only | `src/field-planning.js` | Native actual stock separation, one-time feature and stale/remote guards; actual mobile review/route and offline | Original native survival planning, 3.62 |
+
+| 589 | Distinguish self versus other actual fitted diner door obstruction, local correct swing advice and original occupancy preserved | `src/shelter-runtime.js`, `src/field-planning.js` | Native exact occupancy parity and stale/remote, actual mobile blocked/clear original door interaction | Original native survival interface, 3.63 |

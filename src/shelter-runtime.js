@@ -307,12 +307,15 @@ function redPineDoorNear(p=g?.p){
  return Math.abs(p[0]+8)<1.45&&Math.abs(p[1]+5.07)<1.58
 }
 
-function redPineDoorOccupied(close=true){
+function redPineDoorObstruction(close=true){
  const [x,z]=redPineDoorPoint
- // Check the entire threshold as well as the inward swing arc before
- // moving the door. Living bodies cannot be enclosed in the jamb.
- return [g,...(g.foes||[])].some(o=>o?.hp&&(Math.abs(o.p[0]-x)<1.14&&Math.abs(o.p[1]-z)<.54||!close&&Math.abs(o.p[0]-(x-.75))<.50&&Math.abs(o.p[1]-(z-.73))<1.0))
+ // Preserve the exact original threshold and inward swing envelope.
+ // Distinguish only your occupancy from another physical obstruction;
+ // no position or identity is revealed through the door.
+ const blocks=o=>!!(o?.hp&&(Math.abs(o.p[0]-x)<1.14&&Math.abs(o.p[1]-z)<.54||!close&&Math.abs(o.p[0]-(x-.75))<.50&&Math.abs(o.p[1]-(z-.73))<1.0))
+ return {self:blocks(g),other:(g.foes||[]).some(blocks)}
 }
+function redPineDoorOccupied(close=true){const q=redPineDoorObstruction(close);return q.self||q.other}
 
 function redPineDoorNoise(radius){
  fx('rustle')
@@ -332,10 +335,11 @@ function redPineDoorMenu(){
  const owner=g,d=g.free.security.door,state=redPineDoorState(),inside=g.p[1]<redPineDoorPoint[1]-.52
  const current=()=>g===owner&&g.free.security?.door===d&&redPineDoorNear()
  const workSafe=()=>current()&&g.p[1]<redPineDoorPoint[1]-.52&&shelterQuiet()&&!redPineDoorOccupied()&&!redPineDoorOccupied(false)
- const rows=[['Step away',play]]
+ const rows=[['Step away',play]],block=state.broken?null:redPineDoorObstruction(!state.closed)
  if(!state.broken){
-  const close=!state.closed,occupied=redPineDoorOccupied(close)
-  rows.push([occupied?(close?'Step clear to close':'Step clear to open'):close?'Close diner door':'Open diner door',!occupied?()=>{
+  const close=!state.closed,occupied=block.self||block.other
+  const blocked=block.self?(close?'Step clear to close':'Step clear to open'):(close?'Doorway obstructed · Cannot close':'Doorway obstructed · Cannot open')
+  rows.push([occupied?blocked:close?'Close diner door':'Open diner door',!occupied?()=>{
    const next=redPineDoorState()
    if(!current()||next.broken||next.closed===close||redPineDoorOccupied(close))return redPineDoorMenu()
    redPineDoorWrite(close,next.wear);uiClip('door-creak','mp3');redPineDoorNoise(close?4:3);fieldLog('Red Pine · '+(close?'Closed':'Opened')+' the diner door.');save();play()
@@ -351,7 +355,7 @@ function redPineDoorMenu(){
  }
  if(inside&&nearby()===0)rows.push(['Diner',diner])
  const status=state.broken?'Broken · entrance open':(state.closed?'Shut':'Open')+' · '+(redPineDoorMax-state.wear)+'/'+redPineDoorMax+' impacts remaining'
- show('house','<small>Red Pine · Entrance</small><h2>Diner door</h2><p>'+status+'</p><p>Opening or closing makes a little noise. A closed door breaks line of sight and blocks bodies, but infected who observed a survivor can damage it. Work from inside when the threshold is clear and the area quiet.</p>',rows)
+ show('house','<small>Red Pine · Entrance</small><h2>Diner door</h2><p>'+status+'</p><p>Opening or closing makes a little noise. A closed door breaks line of sight and blocks bodies, but infected who observed a survivor can damage it. Work from inside when the threshold is clear and the area quiet.</p>'+(block?.self?'<p>You are in the doorway or swing arc. Step clear first.</p>':'')+(block?.other?'<p>Another physical obstruction occupies the doorway or swing arc. The door cannot move until it is clear.</p>':''),rows)
 }
 
 function redPineDoorBreach(f,dt){

@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 754198,
-  "emittedBytes": 703914,
+  "canonicalBytes": 754202,
+  "emittedBytes": 703918,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
@@ -114,7 +114,7 @@
       "column": 0
     }
   ],
-  "planningBytes": 83222,
+  "planningBytes": 83365,
   "identicalPlanningDeclarations": true,
   "planningMappings": [
     {
@@ -187,7 +187,7 @@
       "column": 0
     }
   ],
-  "shelterBytes": 30076,
+  "shelterBytes": 30671,
   "identicalShelterDeclarations": true,
   "shelterMappings": [
     {
@@ -212,12 +212,12 @@
     },
     {
       "name": "redPineDoorMenu",
-      "line": 330,
+      "line": 333,
       "column": 0
     },
     {
       "name": "securityMenu",
-      "line": 373,
+      "line": 377,
       "column": 0
     },
     {
