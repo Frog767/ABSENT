@@ -705,3 +705,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 479 | Actual first-day field plan gives one explicit ready action for a single owned usable tool, or a guarded chooser for multiple, without replacing equipped tools or changing stock/time | `src/game-core.js`, `index.html` | Actual fresh mobile tap, multiple-choice and native safety guard | Original native implementation, 2.61 |
 
 | 480 | Actual near county casual jacket uses hue-preserving weathered fabric color and authored seam, pocket and cuff details on the original imported garment and rig, with wetness/grime and oilskin isolation | `src/actor-render.js` | Native bounded mesh and actual phone render | Original native geometry, 2.62 |
+
+| 481 | Actual garage shutter operation produces original metallic sound and a bounded wall-muffled threshold cue for real infected hearing, independent of audio mute and without a player-position reveal | `src/game-core.js`, `src/audio-runtime.js` | Native actual hearing and actual mobile shutter/audio | Original native implementation, 2.63 |

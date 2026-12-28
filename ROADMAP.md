@@ -1488,3 +1488,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.62 Weathered Threads
 - [x] Actual near county casual apparel weathered hue-preserving palette and original garment seams/cuffs on existing rig, independent oilskin and legacy.
+
+### 2.63 Metal in the Quiet
+- [x] Actual garage roller shutter has distinct original SFX and local physical sound, wall-muffled hearing, no remote player reveal or audio-setting influence.

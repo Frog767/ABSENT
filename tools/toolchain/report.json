@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 804736,
-  "emittedBytes": 759781,
+  "canonicalBytes": 805309,
+  "emittedBytes": 760199,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21203,
@@ -65,7 +65,7 @@
       "column": 0
     }
   ],
-  "audioBytes": 10874,
+  "audioBytes": 10969,
   "identicalAudioDeclarations": true,
   "audioMappings": [
     {
@@ -90,7 +90,7 @@
     }
   ],
   "indexBytes": 56648,
-  "topLevelStatements": 1478,
+  "topLevelStatements": 1479,
   "verifiedMappings": [
     {
       "name": "start",

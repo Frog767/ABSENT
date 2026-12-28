@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2620-1'
+const ABSENT_BUILD_ID='2630-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1404,7 +1404,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.62 · WEATHERED THREADS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.63 · METAL IN THE QUIET<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -7760,6 +7760,18 @@ if(!s?.installed||s.placement==='garage-v2')return
 s.placement='garage-v2'
 if(s.closed&&shutterPathOccupied()){s.closed=false;fieldLog('The garage shutter was left open because the corrected threshold was occupied.')}
 }
+ 
+ 
+function garageShutterNoise(closed){
+if(!isCountySandbox())return
+fx('shutter')
+const p=garageShutterPoint,radius=closed?10:8
+for(const f of g.foes||[]){
+if(!f.hp)continue
+const heard=[p[0],p[1]+(Math.sign(f.p[1]-p[1])||1)*.62]
+if(dist(f.p,p)<radius*(sight(heard,f.p)?1:.52)){f.sound=heard;f.way=null}
+}
+}
 function garageShutterMenu(){
 const b=g.free,s=b.garageShutter||{},near=nearby()===2||garageShutterNear(),safe=near&&shelterQuiet(),rows=[['Resume',play]]
 if(!s.installed)rows.push(['Fit garage shutter · 2 scrap + 1 fuse · 20 min',safe&&g.scrap>=2&&g.parts?()=>{
@@ -7768,10 +7780,10 @@ g.scrap-=2;g.parts--;advanceField(20);b.garageShutter={installed:true,closed:fal
 }:null])
 else rows.push([s.closed?'Raise shutter':shutterPathOccupied()?'Step clear of threshold':'Lower shutter',garageShutterNear()&&safe&&(s.closed||!shutterPathOccupied())?()=>{
 if(!garageShutterNear()||!shelterQuiet()||!b.garageShutter?.installed||(!s.closed&&shutterPathOccupied()))return garageShutterMenu()
-s.closed=!s.closed;advanceField(1);fieldLog(s.closed?'Lowered the garage shutter.':'Raised the garage shutter.');save();garageShutterMenu()
+s.closed=!s.closed;advanceField(1);garageShutterNoise(s.closed);fieldLog(s.closed?'Lowered the garage shutter.':'Raised the garage shutter.');save();garageShutterMenu()
 }:null])
 if(nearby()===2)rows.push(['Back to parts bench',()=>rummage(2)])
-show('gear','<small>Four Corners · Garage barrier</small><h2>Roller shutter</h2><p>'+(s.installed?s.closed?'Closed · blocks passage and sight':'Open':'Not installed')+'</p><p>A lowered shutter closes the existing garage doorway. Raise it from either side; never close it on an occupied threshold.</p>',rows)
+show('gear','<small>Four Corners · Garage barrier</small><h2>Roller shutter</h2><p>'+(s.installed?s.closed?'Closed · blocks passage and sight':'Open':'Not installed')+'</p><p>A lowered shutter closes the existing garage doorway. Raise it from either side; never close it on an occupied threshold.'+(isCountySandbox()?' The metal makes a nearby sound; walls muffle it.':'')+'</p>',rows)
 }
  
  

@@ -1,4 +1,4 @@
-# ABSENT 2.62 · Weathered Threads
+# ABSENT 2.63 · Metal in the Quiet
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1394,3 +1394,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.62 · Weathered Threads
 
 - Near county survivors' original casual jacket colors keep their hues but use a subdued weathered fabric palette, fine stitched fronts, pockets, shoulder panels and rounded cuffs on the same credited imported torso and existing rig. Actual wetness and grime still tint the garment; worn oilskin, other characters, legacy modes and combat protection remain independent.
+
+## 2.63 · Metal in the Quiet
+
+- Operating the actual garage roller shutter produces an original local metallic rasp and a bounded sound event at the garage threshold. Nearby infected can investigate that heard location, with existing physical walls muffling the event. It is not a player-position reveal, and muted audio never weakens the simulated hearing. Refused or unsafe operation and legacy modes remain unchanged.
