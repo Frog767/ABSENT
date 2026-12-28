@@ -133,6 +133,19 @@ function weatherOutlookMenu(){
  show('pack',fieldReportHead('Blackwater · Next three hours','Weather window',layers)+'<div class="field-report-body forecast-body">'+body+'<section class="field-report-card"><details><summary>How the forecast works</summary><p>Fictional in-game conditions at existing quarter-hour intervals. Outdoor estimates assume continuous exposure; sheltered estimates assume normal shelter without extra heat. No time or supplies move when reading this. Actual future movement and changed clothing affect conditions.</p></details></section></div>',[['Back to weather',nutritionMenu],['Resume',play]],'',fieldReportLayout)
 }
 
+// Fictional companion needs run on the same saved world clock, even
+// while the player is away. They never consume supplies automatically.
+function countyDogNeeds(b=g?.free){
+ return {hunger:strainLevel(b?.penny?.needs?.hunger),thirst:strainLevel(b?.penny?.needs?.thirst)}
+}
+function countyDogNeedsAfter(b,minutes){
+ const n=countyDogNeeds(b),dt=Math.max(0,Number(minutes)||0)
+ return {hunger:strainLevel(n.hunger+dt*.045),thirst:strainLevel(n.thirst+dt*.075)}
+}
+function countyDogPace(b=g.free){
+ const n=countyDogNeeds(b),v=Math.max(n.hunger,n.thirst)
+ return v>=80?3.4:v>=60?4.1:4.9
+}
 function timePreview(delta,resting=false,exposedRoute=false,effort=1,roadSheltered=false,restRate=1,dryRate=.45,extraTensionRecovery=0){
  const b=g.free,end=b.minutes+delta,h=end%1440
  const hunger=Math.min(100,Math.floor(g.hunger+delta*hungerRate*effort+1e-8))
@@ -142,8 +155,9 @@ function timePreview(delta,resting=false,exposedRoute=false,effort=1,roadShelter
  const watchDue=b.security&&Math.floor((b.minutes-1320)/1440)<Math.floor((end-1320)/1440)
  const sheltered=roadSheltered||!exposedRoute&&weatherSheltered(),oilskin=!!worn('Torso')?.left,cap=worn('Head')?.type==='hat',wetness=wetnessAfter(b.wetness,b.minutes,end,sheltered,oilskin,dryRate)
  const predictedTension=isCountySandbox()?Math.max(0,tensionAfter(b.tension,delta,false,!exposedRoute&&weatherSheltered(),resting)-Math.max(0,Number(extraTensionRecovery)||0)):0
+ const dog=isCountySandbox()&&b.penny?.joined?countyDogNeedsAfter(b,delta):null
  const comfort=exposedComfort(end,wetness,cap,oilskin),strain=isCountySandbox()?previewNeedStrain(b,delta,effort,resting):null,blood=isCountySandbox()?bloodForecast(b,delta,effort,resting):0,cold=isCountySandbox()?thermalAfter(b.coldStrain,b.wetness,b.minutes,end,sheltered,cap,oilskin,resting,dryRate,sheltered&&!roadSheltered&&!exposedRoute?shelterHeatUntil(b):0):0,limits=needLimits(hunger,thirst,strain,blood,cold)
- return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,effort,resting,restRate))+'% · Clothing wetness '+Math.round(wetness)+'%'+(!sheltered?' · Air '+Math.round(comfort.temperature)+'°C'+(comfort.wind>.05?' · Wind cooling '+comfort.wind.toFixed(1)+'°':'')+(comfort.cold?' · Cold exposure':''):'')+(isCountySandbox()&&(b.coldStrain>0||cold>0)?'<br>Cold strain '+Math.round(cold)+'%':'')+(limits.name?' · '+limits.name+' · Max stamina '+limits.cap:'')+(isCountySandbox()&&(openBleeding(b)||wrappedBleeding(b)||blood>0)?'<br>Blood-loss strain '+Math.round(blood)+'%'+(openBleeding(b,end)?' · Untreated bleeding continues or resumes':' · Recovering'):'')+(isCountySandbox()&&fieldTension(b)>0?'<br>Field tension '+Math.round(predictedTension)+'% if uninterrupted':'')+risk+(watchDue?' · Perimeter night check due':'')+(isCountySandbox()&&exposedRoute&&!roadSheltered&&delta>=15?routeWeatherLine(b.minutes,delta):'')
+ return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,effort,resting,restRate))+'% · Clothing wetness '+Math.round(wetness)+'%'+(!sheltered?' · Air '+Math.round(comfort.temperature)+'°C'+(comfort.wind>.05?' · Wind cooling '+comfort.wind.toFixed(1)+'°':'')+(comfort.cold?' · Cold exposure':''):'')+(isCountySandbox()&&(b.coldStrain>0||cold>0)?'<br>Cold strain '+Math.round(cold)+'%':'')+(limits.name?' · '+limits.name+' · Max stamina '+limits.cap:'')+(isCountySandbox()&&(openBleeding(b)||wrappedBleeding(b)||blood>0)?'<br>Blood-loss strain '+Math.round(blood)+'%'+(openBleeding(b,end)?' · Untreated bleeding continues or resumes':' · Recovering'):'')+(isCountySandbox()&&fieldTension(b)>0?'<br>Field tension '+Math.round(predictedTension)+'% if uninterrupted':'')+(dog?'<br>Penny · Hunger '+Math.round(dog.hunger)+'% · Thirst '+Math.round(dog.thirst)+'% if not offered supplies':'')+risk+(watchDue?' · Perimeter night check due':'')+(isCountySandbox()&&exposedRoute&&!roadSheltered&&delta>=15?routeWeatherLine(b.minutes,delta):'')
 }
 
 function advanceField(minutes,effort=1,resting=false,exposedRoute=false,restRate=1,dryRate=.45){
@@ -193,6 +207,7 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
   b.wetness=wetnessAfter(b.wetness,b.minutes,end,sheltered,oilskin,dryRate)
   countyMudStep(b,minutes,effort,walkingTime,resting,exposedRoute)
  }
+ if(minutes>0&&isCountySandbox()&&b.penny?.joined)b.penny.needs=countyDogNeedsAfter(b,minutes)
  if(minutes>0&&b.coldReserve)coldStorageStep(b,b.minutes,end)
  if(minutes>0&&b.cellarShelf)cellarShelfStep(b,b.minutes,end)
  b.minutes=end;kitTime(minutes);flashlightStep(b,minutes);if(minutes>0&&b.countyContacts)countyPromiseTick(b);if(minutes>0&&b.groundsTask)groundDutyStep(b,end)
@@ -379,5 +394,5 @@ function outdoorVisibilityAt(minutes,lit=false){
  return (lit?1:1-.28*dusk)*(1-.20*storm)
 }
 
-const ABSENT_SURVIVAL_BUILD="2690-1"
+const ABSENT_SURVIVAL_BUILD="2700-1"
 //# sourceMappingURL=../tools/toolchain/survival-clock-v1.js.map

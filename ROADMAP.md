@@ -1509,3 +1509,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.69 Blue Collar
 - [x] Actual optional county dog bond through finite physical offers, saved follow/wait and local collision-aware movement, travel only with a nearby companion; no story changes.
+
+### 2.70 Water for Two
+- [x] Actual companion needs advance deterministically; explicit finite care, actual visual following pace and forecasts, no automatic resource consumption or harm.

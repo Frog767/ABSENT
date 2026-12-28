@@ -723,3 +723,7 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 488 | Actual county bus-stop dog becomes an optional physical trust encounter, with finite carried meal/bottle offers, real elapsed time, saved bond and explicit invite | `src/game-core.js` | Native ownership and actual mobile physical interaction | Original native implementation, 2.69 |
 
 | 489 | Actual county companion follows with bounded collision-aware local walking, can wait and resume from saved position, and only joins explicit county travel when actually nearby, preserving existing story dog | `src/game-core.js` | Native route, wait and travel guard; actual mobile follow and offline | Original native implementation, 2.69 |
+
+| 490 | Actual bonded county dog has separate persistent hunger/thirst integrated into world time even when waiting remotely, with explicit finite meal/bottle care and mild physical following pace effects | `src/game-core.js`, `src/survival-clock.js` | Native time and actual mobile care, persistence and pace | Original native implementation, 2.70 |
+
+| 491 | Actual companion menu and existing uninterrupted time preview report current/future dog needs from the same simulation, with no automatic consumption or retrospective old-save penalty | `src/game-core.js`, `src/survival-clock.js` | Actual mobile readouts and exact native forecast | Original native implementation, 2.70 |

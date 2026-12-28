@@ -1,4 +1,4 @@
-# ABSENT 2.69 · Blue Collar
+# ABSENT 2.70 · Water for Two
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1422,3 +1422,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.69 · Blue Collar
 
 - The previously decorative bus-stop dog Penny is now an optional physical county encounter. A survivor can offer actual carried food and water, then invite her to follow. The companion walks with existing collision and bounded detour navigation rather than teleporting across local walls; the player can ask her to wait and return later. Only a nearby following dog joins abstract county travel. Food and water offers are finite with a real time interval; her position, bond and follow/wait state persist. She does not yet fight, suffer injury, or automatically use supplies. The original story dog remains unchanged.
+
+## 2.70 · Water for Two
+
+- Penny now has separate fictional hunger and thirst tracked on the actual world clock, even while waiting away from the player. Care uses one explicitly offered carried portion and existing five-minute interaction. High needs mildly slow her physical following pace; no automatic resource consumption, injury, death, or player penalty is introduced. The companion menu and uninterrupted time preview show actual needs. Older bonded saves begin at zero needs, with no retrospective penalty.
