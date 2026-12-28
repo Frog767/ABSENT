@@ -1,4 +1,4 @@
-# ABSENT 2.65 · A Way Back
+# ABSENT 2.66 · At the Threshold
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1406,3 +1406,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.65 · A Way Back
 
 - The optional field plan now names the known local return destination, direct distance and whether a return walking guide is already marked. A deliberate Mark return walk action chooses the actually claimed town home or the Diner, resumes without movement and uses the existing obstacle-aware route. The destination is never represented as a safe guarantee, and nothing is changed merely by viewing the plan. Remote locations still use the ordinary county map.
+
+## 2.66 · At the Threshold
+
+- Reaching the end of an actual partially blocked town route is now explicitly distinguished from reaching its destination. A single local notice explains that access may be blocked, keeps the chosen guide, and lets opening the physical entrance or walking around recalculate it. Successful arrival still clears the route. No time, resources, safety or movement are manufactured.

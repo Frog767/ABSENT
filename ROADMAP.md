@@ -1497,3 +1497,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.65 A Way Back
 - [x] Actual optional local return guide prefers current claimed home or Diner, explicit planning only with real distance and guarded destination.
+
+### 2.66 At the Threshold
+- [x] Actual partial walking guide provides one reached-approach notice without treating it as arrival; reopen access or continue manually.

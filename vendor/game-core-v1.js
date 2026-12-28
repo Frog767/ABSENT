@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2650-1'
+const ABSENT_BUILD_ID='2660-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1404,7 +1404,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.65 · A WAY BACK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.66 · AT THE THRESHOLD<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1924,6 +1924,14 @@ const destination=normalizedTownTarget(...target.p),end=path.at(-1)
 localWalkGuide={owner:g,id:target.id,at:g.t,position:g.p.slice(),end:end?.slice()||g.p.slice(),
 partial:!end||dist(end,destination)>.8}
 }
+ 
+ 
+ 
+function localWalkPartialNotice(guide){
+if(!guide?.partial||path.length||dist(g.p,guide.end)>.72)return false
+if(!guide.approachNoted){guide.approachNoted=true;notice('Route stops here · Access may be blocked')}
+return true
+}
 function updateLocalWalk(){
 const target=localWalkTarget()
 if(!target)return
@@ -1938,7 +1946,8 @@ for(let i=0;i<Math.min(path.length,12);i++){
 const d=dist(g.p,path[i]);nearest=Math.min(nearest,d)
 if(d<.65)passed=i
 }
-if(passed>=0){path.splice(0,passed+1);return}
+if(passed>=0){path.splice(0,passed+1);localWalkPartialNotice(guide);return}
+if(localWalkPartialNotice(guide))return
 if(g.t-guide.at<1||dist(g.p,guide.position)<1.25)return
 if(path.length?nearest>1.25:dist(g.p,guide.end)>1.25)rebuildLocalWalk(target)
 }
