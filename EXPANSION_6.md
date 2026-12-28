@@ -821,3 +821,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 535 | Gradual fictional-calendar seasonal natural ground and tagged broad-leaf tint with no new textures, gameplay, legacy or saved changes | `src/game-core.js`, `src/world-shaders.js` | Native bounded palette and real mobile WebGL seasonal comparisons | Original native visual polish, 3.10 |
 
 | 536 | Actual County garden work guards and shared hose breakfast/work shortage preview, explicit override only above final-bottle floor, unchanged crops and legacy | `src/game-core.js` | Native stale/danger/cancel/finite stock and actual mobile garden tests | Original native system, 3.11 |
+
+| 537 | Read-only three scheduled breakfast water budget and actual 30-minute cleaning comparison, based on real filter/rain/current roster | `src/survival-clock.js`, `src/field-planning.js`, `src/game-core.js` | Native exact timed-event comparisons plus real mobile forecast/navigation | Original native planning, 3.12 |

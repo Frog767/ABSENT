@@ -410,7 +410,45 @@ function waterOutlookMenu(back=fieldPack,backLabel='Back to pack'){
  if(!isCountySandbox()||!g.free?.filter)return back()
  const owner=g,b=g.free,q=countyWaterOutlook(b),at=Number.isFinite(q.at)?'D'+(1+Math.floor(q.at/1440))+' · '+clockLabel(q.at%1440):'Not scheduled'
  const here=()=>g===owner&&g.free===b&&!b.cellarSession&&restockAccess(b)&&b.filter
- show('rounds','<small>Red Pine · Renewable water</small><h2>Water outlook</h2><div class="base-summary"><div><small>Next rain</small><strong>'+at+'</strong></div><div><small>Clean bottles</small><strong>'+q.clean+'</strong></div><div><small>Raw reserve capture</small><strong>'+q.raw+'</strong></div><div><small>Lost to runoff</small><strong>'+q.lost+'</strong></div></div><p>Filter · '+q.remaining+' / '+filterCapacity+' portions before cleaning.<br>Shared locker · '+q.locker+' clean bottles.<br>Untreated rain reserve · '+(q.reserve===null?'Not fitted':q.reserve+' / '+rainReserveCap)+'</p><p>Current stock and capacity only. At the scheduled rain, the real collector uses its remaining capacity; treatment, cleaning, upgrades or other withdrawals can change this result.</p>'+(here()?'<p>At Red Pine · Water work is available.</p>':'<p>Return to a quiet Red Pine diner to work on the collector.</p>'),[[backLabel,back],['Open water station',here()?()=>{if(here())waterStation();else waterOutlookMenu(back,backLabel)}:null]])
+ show('rounds','<small>Red Pine · Renewable water</small><h2>Water outlook</h2><div class="base-summary"><div><small>Next rain</small><strong>'+at+'</strong></div><div><small>Clean bottles</small><strong>'+q.clean+'</strong></div><div><small>Raw reserve capture</small><strong>'+q.raw+'</strong></div><div><small>Lost to runoff</small><strong>'+q.lost+'</strong></div></div><p>Filter · '+q.remaining+' / '+filterCapacity+' portions before cleaning.<br>Shared locker · '+q.locker+' clean bottles.<br>Untreated rain reserve · '+(q.reserve===null?'Not fitted':q.reserve+' / '+rainReserveCap)+'</p><p>Current stock and capacity only. At the scheduled rain, the real collector uses its remaining capacity; treatment, cleaning, upgrades or other withdrawals can change this result.</p>'+(here()?'<p>At Red Pine · Water work is available.</p>':'<p>Return to a quiet Red Pine diner to work on the collector.</p>'),[[backLabel,back],['Three-breakfast water outlook',()=>countyWaterBudgetMenu(()=>waterOutlookMenu(back,backLabel),'Back to water outlook')],['Open water station',here()?()=>{if(here())waterStation();else waterOutlookMenu(back,backLabel)}:null]])
+}
+
+// Compare three scheduled breakfast cuts using only the existing clean
+ // water, rain filter and current/arriving roster. No future work, field
+ // trips or departures are assumed. Optional cleaning resolves the real
+ // 30-minute action: any rain during that action uses the old capacity.
+function countyWaterBudget(b=g.free,clean=false){
+ const now=b.minutes
+ if(!Number.isFinite(now)||!Number.isFinite(b.nextRain)||b.nextRain<=now)return null
+ const first=(Math.floor((now-480)/1440)+1)*1440+480,rate=b.filter?rainCatchRate(b):0
+ let water=Math.max(0,Math.floor(Number(b.store?.water)||0)),left=b.filter?filterLeft(b):0,rain=b.nextRain,cleanAt=clean&&b.filter?now+30:Infinity
+ const rows=[]
+ for(let i=0;i<3;i++){
+  const at=first+i*1440
+  let collected=0,rains=0
+  while(rain<=at){
+   if(cleanAt<rain){left=filterCapacity;cleanAt=Infinity}
+   const n=Math.min(rate,left);water+=n;left-=n;collected+=n;rains++
+   if(cleanAt===rain){left=filterCapacity;cleanAt=Infinity}
+   rain+=1440
+  }
+  if(cleanAt<=at){left=filterCapacity;cleanAt=Infinity}
+  const demand=tableOrder(b,at).length,before=water,served=Math.min(water,demand)
+  water-=served;rows.push({at,rains,collected,demand,before,after:water,shortage:demand-served,left})
+ }
+ return {start:Math.max(0,Math.floor(Number(b.store?.water)||0)),rate,rows,clean:!!(clean&&b.filter),firstShort:rows.find(r=>r.shortage)?.at??null}
+}
+function countyWaterBudgetMenu(back=fieldPack,backLabel='Back to pack'){
+ if(!isCountySandbox())return back()
+ const owner=g,b=g.free,q=countyWaterBudget(b),compare=b.filter&&filterLeft(b)<filterCapacity?countyWaterBudget(b,true):null
+ const when=n=>'D'+(1+Math.floor(n/1440))+' · '+clockLabel(n%1440),here=()=>g===owner&&g.free===b&&restockAccess(b)&&b.filter
+ const cards=q?q.rows.map((r,i)=>{
+  const other=compare?.rows[i]
+  return '<section class="field-report-card"><h3>'+when(r.at)+'</h3><div class="field-report-grid three">'+fieldReportMetric('Rain collected',r.collected)+fieldReportMetric('Breakfast demand',r.demand)+fieldReportMetric('Before breakfast',r.before)+'</div><div class="field-report-row'+(r.shortage?' caution':'')+'"><strong>After breakfast · '+r.after+' clean</strong><span>'+r.shortage+' missing</span></div><p class="field-report-hint">Filter uses remaining · '+r.left+(other?'<br>If cleaned now · '+other.after+' clean left, '+other.shortage+' missing, '+other.left+' filter uses remaining':'')+'</p></section>'
+ }).join(''):'<section class="field-report-card"><p>The stored rain date is not reliable enough for a projection.</p></section>'
+ const summary=q?'<section class="field-report-card"><h3>Starting snapshot</h3><div class="field-report-row"><strong>'+q.start+' clean in locker</strong><span>'+q.rate+' possible per rain</span></div><p class="field-report-hint">'+(q.firstShort?'First projected shortage · '+when(q.firstShort):'Current stock and scheduled rain cover these three breakfasts.')+'</p>'+(compare?'<p class="field-report-hint">Comparison: clean once now (30 game minutes). Rain during that time still uses the old filter.</p>':'')+'</section>':''
+ const notes='<section class="field-report-card"><h3>What this assumes</h3><p class="field-report-hint">Current residents and already scheduled arrivals stay in the community. Only actual scheduled rain and breakfasts are counted. No personal withdrawals, optional work, new supplies, June returns, raw reserve treatment or future departures are assumed. This is a conditional planning view; nothing is spent or reserved.</p></section>'
+ show('pack',fieldReportHead('Red Pine · Shared clean water','Three-breakfast water outlook','Next three scheduled morning tables')+'<div class="field-report-body">'+summary+cards+notes+'</div>',[[backLabel,back],['Open water station',here()?()=>{if(here())waterStation();else countyWaterBudgetMenu(back,backLabel)}:null],['Resume',play]],'',fieldReportLayout)
 }
 
 // Read-only garden ETA from the same stage intervals and daily watering

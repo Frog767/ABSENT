@@ -1,0 +1,23 @@
+const dep=n=>require(require.resolve(n,{paths:[process.env.ABSENT_BROWSER_DEPS||__dirname]}))
+const chromium=dep('@sparticuz/chromium').default,{chromium:pw}=dep('playwright-core')
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),root=path.resolve(process.argv[2]||__dirname)
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2','.webmanifest':'application/manifest+json'}
+const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req.url,'http://localhost').pathname.replace(/^\/ABSENT\//,'')||'index.html');if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)})
+;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
+ b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
+ const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message))
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=async n=>{const opts={name:n,exact:typeof n==='string'},button=p.getByRole('button',opts);if(!await button.count()){const hidden=p.getByRole('button',{...opts,includeHidden:true});if(await hidden.count()){const i=await hidden.first().evaluate(e=>e.closest('[data-tab-panel]')?.dataset.tabPanel);if(i!=null)await p.locator('[data-tab="'+i+'"]').tap({timeout:45000})}}await button.tap({timeout:45000})}
+ await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New county sandbox');await tap('Move in')
+ // Controlled real roster, nearly clogged filter and imminent rain.
+ // All planning, cleaning and waiting use the production mobile controls.
+ await p.evaluate(()=>{const b=g.free;g.p=[-8,-7.1];g.foes=[];g.hunger=0;g.thirst=0;b.minutes=1000;b.nextRain=1080;b.filter=true;b.filterUsed=11;b.store.food=30;b.store.water=2;b.rations={enabled:true};b.len={work:false};b.dee={maintenance:false};b.rhea={arrives:2000,work:false};b.roundsOn=false;b.helped=true;diner()})
+ const state=()=>p.evaluate(()=>({minute:g.free.minutes,water:g.free.store.water,filter:g.free.filterUsed,actual:countyWaterBudget(g.free),clean:countyWaterBudget(g.free,true)}))
+ const initial=await state();await tap(/^Water station/);await tap('Three-breakfast water outlook');await p.getByRole('heading',{name:'Three-breakfast water outlook',exact:true}).waitFor()
+ await p.getByText(/If cleaned now · 1 clean left, 0 missing, 10 filter uses remaining/).waitFor();assert.deepEqual(await state(),initial);await p.screenshot({path:'/tmp/absent-312-water-budget.png'})
+ await p.setViewportSize({width:844,height:390});await p.waitForTimeout(350);await p.screenshot({path:'/tmp/absent-312-water-budget-landscape.png'});const dock=await p.getByRole('button',{name:'Open water station',exact:true}).boundingBox();assert.ok(dock&&dock.y>=0&&dock.y+dock.height<=390)
+ await p.setViewportSize({width:390,height:844});await tap('Open water station');await tap('Clean filter · 30 min');const cleaned=await state();assert.equal(cleaned.minute,1030);assert.equal(cleaned.water,initial.water);assert.equal(cleaned.filter,0);assert.deepEqual(cleaned.actual.rows,initial.clean.rows)
+ await tap('Back to diner');await tap('Set alarm');await tap(/^Evening rain/);await tap(/^Sleep until/);const rained=await state();assert.equal(rained.minute,1080);assert.equal(rained.water,4);assert.equal(rained.filter,2)
+ await tap('Supply board');await tap('Three-breakfast water outlook');await p.getByRole('heading',{name:'Three-breakfast water outlook',exact:true}).waitFor();assert.deepEqual(await state(),rained);await tap('Back to supply board');await tap('Back to diner')
+ await tap('Open pack');await tap('Save and exit');await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:60000});await ctx.setOffline(true);await p.reload({waitUntil:'domcontentloaded',timeout:60000});await tap(/Continue sandbox/);const resumed=await state();assert.equal(resumed.water,4);assert.equal(resumed.filter,2);assert.deepEqual(resumed.actual.rows,rained.actual.rows);assert.deepEqual(errors,[])
+ console.log('Actual mobile three-morning read-only comparison, both orientations, real 30-minute filter cleaning and scheduled rain, supply board shortcut and offline forecast passed.')
+ }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1})

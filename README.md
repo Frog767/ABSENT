@@ -1,4 +1,4 @@
-# ABSENT 3.11 · Water for the Table
+# ABSENT 3.12 · Three Mornings
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1612,3 +1612,8 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 3.11 · Water for the Table
 
 - County manual garden operations now recheck the actual quiet Red Pine location and the original tray/crop record. The hose uses the real shared breakfast and explicit work reserve snapshot. A protected withdrawal requires an explicit decision after showing the current and resulting shortages, but the final clean bottle is never available to the hose. Direct spare irrigation, one-unit water accounting, original crop stages and legacy behavior are unchanged.
+
+
+## 3.12 · Three Mornings
+
+- County water and supply boards offer a conditional three-breakfast clean-water outlook using actual current shared bottles, remaining filter capacity, existing scheduled rain and the current/arriving resident roster. Compare the unchanged filter with cleaning once now (real 30-minute duration; any rain during cleaning uses old capacity). The view deliberately excludes future returns, work, personal withdrawals, raw treatment and departures. It does not move supplies, spend time or assign work; safe local access opens the existing water station.

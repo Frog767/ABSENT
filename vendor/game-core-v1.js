@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3110-1'
+const ABSENT_BUILD_ID='3120-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1463,7 +1463,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.11 · WATER FOR THE TABLE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.12 · THREE MORNINGS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -8797,7 +8797,7 @@ const rainReserveCap=6
 
 
 const waterLayout={shell:'water-shell',tabs:true,groups:[
-{title:'Filter',kind:'water-filter',match:s=>/^(Treat one bottle|Treat carried batch|Return to Red Pine|Fit rain filter first|Too dangerous to work|Filter clogged|No untreated bottles|Clean filter|Shared locker)/.test(s)},
+{title:'Filter',kind:'water-filter',match:s=>/^(Treat one bottle|Treat carried batch|Return to Red Pine|Fit rain filter first|Too dangerous to work|Filter clogged|No untreated bottles|Clean filter|Shared locker|Three-breakfast water outlook)/.test(s)},
 {title:'Reserve',kind:'water-reserve',match:s=>s.startsWith('Treat stored')},
 {title:'Upgrades',kind:'water-upgrades',match:s=>/^(Expand rain catchment|Fit covered reserve)/.test(s)},
 {dock:true,match:()=>true}
@@ -8825,6 +8825,7 @@ if(!canExpand())return waterStation()
 show('rounds','<small>Red Pine · Water station</small><h2>Expand the catchment?</h2><p>Use three pack scrap and one fuse, and work for 45 minutes. Rain that falls during construction still uses the old catchment. The finished collector raises each future rain to three possible clean bottles but retains the existing filter wear.</p>',[['Back to water station',waterStation],['Fit expanded catchment',()=>{if(!canExpand())return waterStation();g.scrap-=3;g.parts--;advanceField(45);b.rainCatchment=true;fieldLog('You fitted extra gutters and a second rain collector at Red Pine.');save();waterStation()}]])
 }:null]]:[])]
 if(!isCountySandbox())return show('rounds',legacyIntro,rows)
+rows.push(['Three-breakfast water outlook',()=>countyWaterBudgetMenu(waterStation,'Back to water station')])
 const carriedCount=()=>Math.min(5,rawBottles().length,filterLeft(b)),ready=()=>atDiner()&&shelterQuiet()&&b.filter
 const carriedBatch=()=>{
 if(!ready())return waterStation()

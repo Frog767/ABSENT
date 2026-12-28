@@ -1640,3 +1640,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.11 Water for the Table
 - [x] Actual garden work revalidation and explicit protected shared hose decision, retaining last water and existing crop rules.
+
+
+### 3.12 Three Mornings
+- [x] Actual three-breakfast shared water outlook and clean-once comparison using current filter/rain/roster, no automatic work or invented stock.
