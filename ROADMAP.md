@@ -1777,3 +1777,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.45 Worn Webbing
 - [x] Curved actual near-hero shoulder webbing using the original triangle budget.
+
+
+### 3.46 Field Headwear
+- [x] Rounded near-player cosmetic cap and distinct actual wool-cap cuff on original head rig and triangle budget.

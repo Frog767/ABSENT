@@ -4,6 +4,7 @@ function countyHeroDetail(hero,far){return !!hero&&!far&&isCountySandbox()}
 function countyInfectedWear(sick,far){return !!sick&&!far&&isCountySandbox()}
 function countyHeroTailoring(hero,far){return !!hero&&!far&&isCountySandbox()}
 function countyHeroWebbing(hero,far){return !!hero&&!far&&isCountySandbox()}
+function countyHeroHeadwear(hero,far){return !!hero&&!far&&isCountySandbox()}
 // Preserve each selected jacket hue; weathered local fabric is less
 // saturated than a freshly painted surface, particularly sunny ochre.
 function countyJacketTone(c){
@@ -102,6 +103,17 @@ function costume(k,hero,sick,variant,far){
    if(previous>=0)indices.push(previous,base,base+1,previous,base+1,previous+1)
    previous=base
   }
+ }
+ // A rounded cap bill uses the original twelve triangles, with
+ // the outer tip gently lowered and the crown attachment unchanged.
+ function capBill(b,c){
+  const outline=[[-.103,-.095,.206],[-.105,-.162,.202],[-.075,-.210,.200],[0,-.228,.199],[.075,-.210,.200],[.105,-.162,.202],[.103,-.095,.206],[0,-.078,.209]]
+  const start=points.length
+  for(const side of [1,-1])for(const [x,y,z] of outline){
+   const shade=side>0?.93+.06*(1-Math.abs(x)/.108):.70
+   points.push([b,x,y,z+side*.004,0,0,(c>>16)*shade/255,((c>>8)&255)*shade/255,(c&255)*shade/255])
+  }
+  for(let i=1;i<7;i++){indices.push(start,start+i,start+i+1);indices.push(start+8,start+9+i,start+8+i)}
  }
  // Pelvis, chest, collar and neck
  loft(0,0,[[-.105,.01,.01],[-.085,.18,.12],[.02,.21,.155],[.115,.184,.133]],pants)
@@ -267,7 +279,17 @@ function costume(k,hero,sick,variant,far){
   if(wear.feet&&!detail)for(const leg of [3,6])patch(leg+1,0,-.086,-.305,.135,.018,.045,wear.feet===2?0x8f8066:0x69604f)
   if(worn('Head'))loft(2,0,[[.165,.133,.157],[.245,.141,.158],[.32,.11,.126],[.37,0,0]],0x953921)
   else if(appearance.headwear!==1)loft(2,0,[[.182,.125,.148],[.208,.13,.151],[.254,.126,.14],[.298,.096,.1],[.32,0,0]],appearance.headwear===2?0x60664b:0x394142)
-  if(worn('Head')||appearance.headwear!==1){patch(2,0,-.153,.203,.216,.151,.018,appearance.headwear===2&&!worn('Head')?0x3d4534:0x232e30);patch(2,0,.145,.202,.097,.015,.024,0x181d20)}
+  if(worn('Head')||appearance.headwear!==1){
+   const trim=appearance.headwear===2&&!worn('Head')?0x3d4534:0x232e30
+   if(detail&&countyHeroHeadwear(hero,far)&&worn('Head')?.type==='hat'){
+    // The worn wool cap has a real rolled knit edge, not a baseball
+    // bill. Same triangle budget as the old bill and rear fastener.
+    loft(2,0,[[.165,.135,.159],[.191,.145,.163]],0x753b30,12)
+   }else{
+    if(detail&&countyHeroHeadwear(hero,far))capBill(2,trim);else patch(2,0,-.153,.203,.216,.151,.018,trim)
+    patch(2,0,.145,.202,.097,.015,.024,0x181d20)
+   }
+  }
  }else if(k===0x99a2ce)loft(2,0,[[.03,.064,.066,.141],[.15,.102,.092,.135],[.192,0,0,.13]],0x3e2c20)
  return {points,indices,verts:new Float32Array(points.length*3),...(detail?{lightNormals:new Float32Array(points.length*3),lightShade:new Float32Array(points.length)}:{})}
 }
@@ -567,5 +589,5 @@ function drawMudTraces(){
  for(const m of marks)if(dist(g.p,[m.x,m.z])<12&&visible(m.x,m.z,.25))mudPrintMesh(m,mudTraceAge(m))
 }
 
-const ABSENT_ACTOR_BUILD="3450-1"
+const ABSENT_ACTOR_BUILD="3460-1"
 //# sourceMappingURL=../tools/toolchain/actor-render-v1.js.map

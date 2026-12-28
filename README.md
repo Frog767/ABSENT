@@ -1,4 +1,4 @@
-# ABSENT 3.45 · Worn Webbing
+# ABSENT 3.46 · Field Headwear
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1785,3 +1785,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.45 · Worn Webbing
 
 - Replace the near County survivor’s thick rectangular hoodie shoulder straps with tapered woven strips following the actual torso and pack. Same existing triangle budget, rig, gear ownership and wear, distant and other actor geometry. The oilskin and unladen survivor retain their original mesh.
+
+
+## 3.46 · Field Headwear
+
+- Nearby County cosmetic baseball caps have a curved, tapered brim, and the actual worn wool cap has a rolled knitted edge instead of a baseball visor. The original selected colours, clothing effects, head rig, distant rendering and no-cap option remain unchanged. Both use the original triangle budget.
