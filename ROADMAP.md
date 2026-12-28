@@ -1817,3 +1817,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.55 Share the Surplus
 - [x] Direct local guarded breakfast basket review from Field plan, original quote and transfer behavior retained.
+
+
+### 3.56 Wake Before Thirst
+- [x] Optional current personal-needs rest alarm using exact existing rates, original sleep and preparation guards.

@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 749399,
-  "emittedBytes": 699531,
+  "canonicalBytes": 749400,
+  "emittedBytes": 699532,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
@@ -187,42 +187,42 @@
       "column": 0
     }
   ],
-  "shelterBytes": 29109,
+  "shelterBytes": 30076,
   "identicalShelterDeclarations": true,
   "shelterMappings": [
     {
       "name": "homeRestReason",
-      "line": 36,
+      "line": 45,
       "column": 0
     },
     {
       "name": "takeRest",
-      "line": 57,
+      "line": 66,
       "column": 0
     },
     {
       "name": "alarm",
-      "line": 71,
+      "line": 80,
       "column": 0
     },
     {
       "name": "securityNightProjection",
-      "line": 249,
+      "line": 261,
       "column": 0
     },
     {
       "name": "redPineDoorMenu",
-      "line": 318,
+      "line": 330,
       "column": 0
     },
     {
       "name": "securityMenu",
-      "line": 361,
+      "line": 373,
       "column": 0
     },
     {
       "name": "groundDutyStep",
-      "line": 191,
+      "line": 203,
       "column": 0
     }
   ],

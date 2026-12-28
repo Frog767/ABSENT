@@ -1835,3 +1835,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.55 · Share the Surplus
 
 - When an actual local breakfast shortage has eligible carried supplies, the Field plan now offers a guarded direct review of the existing breakfast basket. It retains current pack minimums and actual fresh-food rules. The original explicit sharing action commits the exact quoted resources; a shared basket is not automatically consumed or transferred by opening the plan.
+
+
+## 3.56 · Wake Before Thirst
+
+- The actual home alarm can offer an optional whole-minute wake before the existing urgent personal hunger or thirst threshold, using the original per-minute rest costs and existing shelter/time guards. The original fixed alarms remain available. Nothing is automatically eaten, drunk or changed by this review.

@@ -8,6 +8,15 @@ function canAffordRest(delta){
  return delta>=1&&delta<=480&&g.hunger+delta*hungerRate<=100&&g.thirst+delta*thirstRate<=100
 }
 
+// Optional alarm before the same critical needs used by the Field plan.
+// It is a conservative whole game-minute quote, not an automatic meal or safe-sleep guarantee.
+function homeRestNeedLimit(hunger=g.hunger,thirst=g.thirst){
+ if(!Number.isFinite(hunger)||!Number.isFinite(thirst))return null
+ const food=(90-hunger)/hungerRate,water=(85-thirst)/thirstRate
+ const minutes=Math.ceil(Math.min(food,water))-1
+ return minutes>=1&&minutes<480?{minutes,need:food<water?'hunger':'thirst'}:null
+}
+
 function restPrepRows(valid,back,allowLocker=false){
  if(!isCountySandbox())return []
  const owner=g,b=g.free
@@ -93,14 +102,17 @@ function alarm(h){
  if(r?.due&&!r.portions)add(r.stage+1===seeds[r.crop].stages?'Greens ready':'Check soil',r.due)
  if(r?.portions)add('Before spoilage',r.due-30)
  if(rate>1)add('Prepared-bed power nap',now+30)
+ const needLimit=isCountySandbox()?homeRestNeedLimit():null
+ if(needLimit)add('Before urgent '+needLimit.need,now+needLimit.minutes)
  add('Short nap',now+60);add('Four hours',now+240);add('Eight hours',now+480)
  slots.sort((a,b)=>a.delta-b.delta)
- show('alarm','<small>'+name+' · '+time()+'</small><h2>Set an alarm</h2><p>Rest up to eight hours. Patrols change while you sleep. Check the cost before you settle in.</p>'+(rate>1?'<p>Prepared bed · 30% faster fatigue recovery; food and water costs unchanged.</p>':''),[
+ show('alarm','<small>'+name+' · '+time()+'</small><h2>Set an alarm</h2><p>Rest up to eight hours. Patrols change while you sleep. Check the cost before you settle in.</p>'+(needLimit?'<p>Current personal needs limit a lower-risk rest to '+needLimit.minutes+' min before urgent '+needLimit.need+'. This is an optional alarm, not a safety guarantee.</p>':'')+(rate>1?'<p>Prepared bed · 30% faster fatigue recovery; food and water costs unchanged.</p>':''),[
   [backLabel,back],...slots.map(({title,delta})=>[title+' · '+clockLabel(now+delta)+(isCountySandbox()?' · '+Math.ceil(delta)+' min'+(homeRestReason(h,delta)?' · '+homeRestReason(h,delta):'') : ''),()=>{
    const reason=homeRestReason(h,delta),owner=g
    show('alarm','<small>'+name+' · '+Math.ceil(delta)+' min</small><h2>'+title+'</h2><p>'+timePreview(delta,true,false,1,false,houseRestRate(h))+'</p>',[
     ['Change time',()=>alarm(h)],[reason||'Sleep until '+clockLabel(now+delta),reason?null:()=>{
      if(isCountySandbox()&&(g!==owner||g.free!==b||b.minutes!==now||houseRestRate(h)!==rate))return alarm(h)
+     if(title.includes('Before urgent ')&&(homeRestNeedLimit()?.minutes!==needLimit?.minutes||homeRestNeedLimit()?.need!==needLimit?.need))return alarm(h)
      takeRest(delta,h)
     }],[backLabel,back],...restPrepRows(()=>g===owner&&g.free===b&&b.minutes===now&&restPrepAllowed(homeRestReason(h,delta)),()=>alarm(h),!h)])
   }]),...(isCountySandbox()&&b.homeSleepLog?.[homeRestKey(h)]?[['Last sleep summary',()=>homeRestSummary(h,b.homeSleepLog[homeRestKey(h)])]]:[]),...restPrepRows(()=>g.free===b&&b.minutes===now&&restPrepAllowed(homeRestReason(h,1)),()=>alarm(h),!h)])
@@ -427,5 +439,5 @@ function dutyConversation(){
  }:null]),['Back',communityMenu]])
 }
 
-const ABSENT_SHELTER_BUILD="3550-1"
+const ABSENT_SHELTER_BUILD="3560-1"
 //# sourceMappingURL=../tools/toolchain/shelter-runtime-v1.js.map
