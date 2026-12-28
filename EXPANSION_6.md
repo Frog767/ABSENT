@@ -893,3 +893,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 571 | Near County hoodie shoulder strap follows curved chest and shoulder to existing backpack, same 12 triangles per strap | `src/actor-render.js` | Native exact indices, unchanged rig/far/NPC/no-pack and actual mobile WebGL fixed pose | Original native visual tailoring, 3.45 |
 
 | 572 | Near County cosmetic cap rounded bill and actual wool cap rolled cuff rather than baseball visor, exact original triangle budget | `src/actor-render.js` | Native exact indices, no cap/far/rig/legacy and actual mobile WebGL fixed pose | Original native visual tailoring, 3.46 |
+
+| 573 | Original local walk, county approach, supply bearing and outing runtime separated in versioned local declaration-only module | `src/route-runtime.js` | Exact original AST proof, route regression, native and offline mixed release plus actual mobile physical route | Original native architecture, 3.47 |

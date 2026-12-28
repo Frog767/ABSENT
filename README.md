@@ -1,4 +1,4 @@
-# ABSENT 3.46 · Field Headwear
+# ABSENT 3.47 · Route Foundations
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1790,3 +1790,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.46 · Field Headwear
 
 - Nearby County cosmetic baseball caps have a curved, tapered brim, and the actual worn wool cap has a rolled knitted edge instead of a baseball visor. The original selected colours, clothing effects, head rig, distant rendering and no-cap option remain unchanged. Both use the original triangle budget.
+
+
+## 3.47 · Route Foundations
+
+- Isolate the exact existing local walk, county approach, supply bearing and outing declarations into an independently versioned route runtime. Original route costs, markers, actual movement and save behavior remain unchanged. Startup and offline cache reject a mixed route bundle before loading a checkpoint.

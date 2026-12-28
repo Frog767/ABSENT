@@ -1,0 +1,159 @@
+{
+  "previousCommit": "5e014cf9b6ec571191fdbcdd8b1024bc93efd42c",
+  "previousCoreSha256": "6cc2e96043dd55927cd44e2d1adf8a60ccae9d15739b8071e2a409f02cd838ac",
+  "retainedOriginalCoreAst": true,
+  "extractedExactAst": true,
+  "explicitChanges": [
+    "release build identifier",
+    "menu release title",
+    "route build guard"
+  ],
+  "moved": [
+    {
+      "name": "localWalkTarget",
+      "bytes": 400,
+      "sha256": "e5be716cddf820161fe1d9ff9cd7ad2b3bd0901ece2da6f0cd3a5ce2aab3f65e"
+    },
+    {
+      "name": "localWalkPlot",
+      "bytes": 502,
+      "sha256": "f55d3c453431dc8b1a1bcbe4b295556f3c229d04f14f7f0ef2a2ae9ae37deb36"
+    },
+    {
+      "name": "pennyWaitingMapPlot",
+      "bytes": 549,
+      "sha256": "1c03df7c6e48739ab6e8794c30cf82f7de17c9b2c4881994049b48a099ccb407"
+    },
+    {
+      "name": "normalizedTownTarget",
+      "bytes": 124,
+      "sha256": "9c4267435c4ae2f13fad29836c04b0c70adadc8700606c1a210d0b931b660ddf"
+    },
+    {
+      "name": "clearLocalWalk",
+      "bytes": 104,
+      "sha256": "2e80ea47a9ef8699712421e4337a70bf3632c5c139b3ee15c9b96878997bc33b"
+    },
+    {
+      "name": "rebuildLocalWalk",
+      "bytes": 264,
+      "sha256": "ea5125e83b51a48a9d9b251e0d5a028a5cdf87677edf9f88ed2bdb3dbf7b81c3"
+    },
+    {
+      "name": "localWalkPartialNotice",
+      "bytes": 228,
+      "sha256": "7edc21d12c2900539f3cc79ef371dd6c7835c957da71b68299ef2326e297ae9c"
+    },
+    {
+      "name": "updateLocalWalk",
+      "bytes": 872,
+      "sha256": "d51ebc22a52bd73d50b0676f45c58e94b9799a470fb60a462482d288f6e06a44"
+    },
+    {
+      "name": "restoreLocalWalk",
+      "bytes": 408,
+      "sha256": "6ae4b17fa8a328c658125797fb73e7ffe1e76c8f7678e2a24fd0188bc46c9be8"
+    },
+    {
+      "name": "selectLocalWalk",
+      "bytes": 399,
+      "sha256": "12746dcd1a6f90ef30c0408683443cd0f9ba62dc0afe81e878a2514a0e0ee2aa"
+    },
+    {
+      "name": "localWalkArrival",
+      "bytes": 205,
+      "sha256": "5d8f7e8d53909057e497b08f3dd5f7f24a29d0982a5a4dce477aef8ca13e88d7"
+    },
+    {
+      "name": "route",
+      "bytes": 635,
+      "sha256": "694e2cec7db5550b436a28e559727dc3a87de0baa0c348bba3f288af997dc98b"
+    },
+    {
+      "name": "countyRoomEntrance",
+      "bytes": 107,
+      "sha256": "97ada8d80ef37fc240e19257fe6e7b6a07ba8ff15a91fec06a4efe1f0a6230a4"
+    },
+    {
+      "name": "countyRoomBearing",
+      "bytes": 100,
+      "sha256": "11147938ca716cf64d4bc51acc0ebea3063ee225e1ba7cbebb4e67e12a08432f"
+    },
+    {
+      "name": "countyLocalPath",
+      "bytes": 1503,
+      "sha256": "cea7335713110e72f6a02f92b2a6eba18ef947fe0cde02588de55edc5120bf7e"
+    },
+    {
+      "name": "clearCountyBearing",
+      "bytes": 67,
+      "sha256": "f48861ee2d7d61323980effd9115ce7322dff954119a11a267891a49223f3f6b"
+    },
+    {
+      "name": "markCountyRoom",
+      "bytes": 465,
+      "sha256": "6716c501844e4d0e0c5eac33ae58e0579631fe9047b48c35e0fe13dd2a9f1296"
+    },
+    {
+      "name": "countyRoomBrief",
+      "bytes": 560,
+      "sha256": "e7153ed71d00a538112abbfb932734cd17f9cb76c8adeb52bd80b8034b4dd3e1"
+    },
+    {
+      "name": "supplyWaypoint",
+      "bytes": 341,
+      "sha256": "d9e719f79ce68f260f74f389013c99ed6a431441a3bb72212c06632992571140"
+    },
+    {
+      "name": "clearSupplyBearing",
+      "bytes": 69,
+      "sha256": "f3c13a4eff71c435c01f3199dff5d3b7c04eb16cc1b36e704d3f5b6be7d1db62"
+    },
+    {
+      "name": "markSupplyLocation",
+      "bytes": 464,
+      "sha256": "48457ab82e6980e71816720bf8d92cb51da6996bd842bb39d749d93447608d20"
+    },
+    {
+      "name": "countyWalkPlan",
+      "bytes": 597,
+      "sha256": "16aab6534476db01c12d87a5d28f9504387df4db99cab95dd2a941fde6ddb6f3"
+    },
+    {
+      "name": "countyWalkCommit",
+      "bytes": 1033,
+      "sha256": "9cc4fd8b7102e3b5221800c5ec425be33da698548e9fdc2c7ff0f4481e264973"
+    },
+    {
+      "name": "countyWalkPaceMenu",
+      "bytes": 626,
+      "sha256": "31f119a3d7f7c3fbf9fa59889331b26c89cb3115547c72826d3e7e7488df24a9"
+    },
+    {
+      "name": "countyWalkPrep",
+      "bytes": 1037,
+      "sha256": "9adf2440e9eacabe0dbbfa430595668d7b885961514badedc7baf973952b2446"
+    },
+    {
+      "name": "countyOutingQuote",
+      "bytes": 915,
+      "sha256": "d86332b722daa53ee55d98dda2439e25fd01bbed33ebdc5d9fbaa6b15d550d48"
+    },
+    {
+      "name": "countyOutingMenu",
+      "bytes": 2347,
+      "sha256": "490f783233b6f16b0aaf7b39d498c13c2186bd38411cebc6bee4c3da58efc601"
+    },
+    {
+      "name": "countyWalkMenu",
+      "bytes": 1300,
+      "sha256": "e6f96b96a42a87e4ada109e9c16022cf227ce740ff4f46c6d3886a27e8a40e3d"
+    },
+    {
+      "name": "travel",
+      "bytes": 1311,
+      "sha256": "fcc605850d369e54ab85740cb4caac57b9671a1ba9a7f65e9e9c06528035c06e"
+    }
+  ],
+  "bytesMoved": 17532
+}

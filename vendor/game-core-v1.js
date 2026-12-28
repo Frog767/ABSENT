@@ -1,10 +1,10 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3460-1'
+const ABSENT_BUILD_ID='3470-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
-if((pageBuild&&pageBuild!==ABSENT_BUILD_ID)||typeof ABSENT_SHADER_BUILD!=='string'||ABSENT_SHADER_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_ACTOR_BUILD!=='string'||ABSENT_ACTOR_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_MOTION_MATH_VERSION!=='string'||ABSENT_MOTION_MATH_VERSION!=='motion-v1'||typeof ABSENTMotionMath!=='object'||typeof ABSENT_NEAREST_PILE_VERSION!=='string'||ABSENT_NEAREST_PILE_VERSION!=='nearest-v1'||typeof ABSENTNearestPile!=='object'||typeof ABSENT_SURVIVAL_BUILD!=='string'||ABSENT_SURVIVAL_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_INFECTED_BUILD!=='string'||ABSENT_INFECTED_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_AUDIO_BUILD!=='string'||ABSENT_AUDIO_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_FIELD_PLANNING_BUILD!=='string'||ABSENT_FIELD_PLANNING_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_INVENTORY_BUILD!=='string'||ABSENT_INVENTORY_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_SHELTER_BUILD!=='string'||ABSENT_SHELTER_BUILD!==ABSENT_BUILD_ID){
+if((pageBuild&&pageBuild!==ABSENT_BUILD_ID)||typeof ABSENT_SHADER_BUILD!=='string'||ABSENT_SHADER_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_ACTOR_BUILD!=='string'||ABSENT_ACTOR_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_MOTION_MATH_VERSION!=='string'||ABSENT_MOTION_MATH_VERSION!=='motion-v1'||typeof ABSENTMotionMath!=='object'||typeof ABSENT_NEAREST_PILE_VERSION!=='string'||ABSENT_NEAREST_PILE_VERSION!=='nearest-v1'||typeof ABSENTNearestPile!=='object'||typeof ABSENT_SURVIVAL_BUILD!=='string'||ABSENT_SURVIVAL_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_INFECTED_BUILD!=='string'||ABSENT_INFECTED_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_AUDIO_BUILD!=='string'||ABSENT_AUDIO_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_FIELD_PLANNING_BUILD!=='string'||ABSENT_FIELD_PLANNING_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_INVENTORY_BUILD!=='string'||ABSENT_INVENTORY_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_SHELTER_BUILD!=='string'||ABSENT_SHELTER_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_ROUTE_BUILD!=='string'||ABSENT_ROUTE_BUILD!==ABSENT_BUILD_ID){
 const mount=document.getElementById('ui')
 mount.innerHTML='<section class="panel"><small>ABSENT · Game update</small><h2>Update still downloading</h2><p>These files belong to different releases. Your saved game has not changed. Refresh once the download is ready.</p><button id="buildReload">Refresh game</button></section>'
 const reload=document.getElementById('buildReload');if(reload)reload.onclick=()=>location.reload()
@@ -1528,7 +1528,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.46 · FIELD HEADWEAR<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.47 · ROUTE FOUNDATIONS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -2189,101 +2189,29 @@ result.reverse();if(!preview)path=result;return result
 }
  
  
-function localWalkTarget(id=g?.free?.localWalk){
-if(!isCountySandbox()||typeof id!=='string')return null
-const m=id.match(/^(house|point)-(\d+)$/);if(!m)return null
-const n=Number(m[2])
-if(m[1]==='house'&&firHomes[n]){const h=firHomes[n];return {id,p:[-20,h.z+4.5*h.dir],label:h.name}}
-if(m[1]==='point'&&points[n]){const [x,z,label]=points[n];return {id,p:[x,z+(n<4?1:0)],label}}
-return null
-}
+
  
  
-function localWalkPlot(){
-const target=localWalkTarget()
-if(!target||g.free.cellarSession||g.pin!=null||g.free.bearing!=null||g.free.roomBearing!=null||g.free.supplyBearing)return null
-const destination=normalizedTownTarget(...target.p),points=townRoute(...destination,true),end=points.at(-1)
-let metres=dist(g.p,points[0]||g.p)
-for(let i=1;i<points.length;i++)metres+=dist(points[i-1],points[i])
-return {target,points,metres,direct:dist(g.p,destination),partial:!end||dist(end,destination)>.8}
-}
+
  
  
-function pennyWaitingMapPlot(){
-if(!isCountySandbox()||g.free.cellarSession||!validPennyBearing())return null
-const p=g.free.supplyBearing.p.slice(),target={id:'penny:waiting',label:'Penny’s waiting place',p}
-const direct=dist(g.p,p),outside=p[0]<-27.8||p[0]>29.95||p[1]<-15||p[1]>15
-const points=outside?[]:countyLocalPath(p)
-const end=points.at(-1)
-let metres=dist(g.p,points[0]||g.p)
-for(let i=1;i<points.length;i++)metres+=dist(points[i-1],points[i])
-return {target,points,metres,direct,partial:!end||dist(end,p)>.8,penny:true,outside}
-}
-function normalizedTownTarget(x,z){
-for(const site of sites)if(dist(site,[x,z])<3.6){x=site[0];z=site[1]+1}
-return [x,z]
-}
+
+
  
  
  
 let localWalkGuide=null
-function clearLocalWalk(){
-if(isCountySandbox()){delete g.free.localWalk;path=[];localWalkGuide=null}
-}
-function rebuildLocalWalk(target){
-route(...target.p)
-const destination=normalizedTownTarget(...target.p),end=path.at(-1)
-localWalkGuide={owner:g,id:target.id,at:g.t,position:g.p.slice(),end:end?.slice()||g.p.slice(),
-partial:!end||dist(end,destination)>.8}
-}
+
+
  
  
  
-function localWalkPartialNotice(guide){
-if(!guide?.partial||path.length||dist(g.p,guide.end)>.72)return false
-if(!guide.approachNoted){guide.approachNoted=true;notice('Route stops here · Access may be blocked')}
-return true
-}
-function updateLocalWalk(){
-const target=localWalkTarget()
-if(!target)return
-if(Math.max(Math.abs(g.p[0]),Math.abs(g.p[1]))>=51.5){clearLocalWalk();save();return}
-if(localWalkArrival())return
-const guide=localWalkGuide
-if(!guide||guide.owner!==g||guide.id!==target.id){rebuildLocalWalk(target);return}
- 
- 
-let nearest=Infinity,passed=-1
-for(let i=0;i<Math.min(path.length,12);i++){
-const d=dist(g.p,path[i]);nearest=Math.min(nearest,d)
-if(d<.65)passed=i
-}
-if(passed>=0){path.splice(0,passed+1);localWalkPartialNotice(guide);return}
-if(localWalkPartialNotice(guide))return
-if(g.t-guide.at<1||dist(g.p,guide.position)<1.25)return
-if(path.length?nearest>1.25:dist(g.p,guide.end)>1.25)rebuildLocalWalk(target)
-}
-function restoreLocalWalk(){
-if(!isCountySandbox()||!g.free.localWalk)return
-const target=localWalkTarget()
-if(!target||g.free.cellarSession||Math.max(Math.abs(g.p[0]),Math.abs(g.p[1]))>=51.5||g.pin!=null||g.free.bearing!=null||g.free.roomBearing!=null||g.free.supplyBearing){clearLocalWalk();return}
-if(dist(g.p,normalizedTownTarget(...target.p))<.8){clearLocalWalk();return}
-rebuildLocalWalk(target)
-}
-function selectLocalWalk(id,x,z,label){
-if(isCountySandbox()){const target=localWalkTarget(id);if(!target)return map();g.pin=null;delete g.free.bearing;clearCountyBearing();clearSupplyBearing();g.free.localWalk=id;play();notice(target.label+(localWalkGuide?.partial?' · Nearest reachable approach':' · Follow the dotted line'));return}
-play();route(x,z);notice(label+' · Follow the dotted line')
-}
-function localWalkArrival(){
-const target=localWalkTarget()
-if(target&&dist(g.p,normalizedTownTarget(...target.p))<.8){clearLocalWalk();notice('Arrived · '+target.label);save();return true}return false
-}
-function route(x,z){if(dist(g.p,[x,z])>48&&!g.free){g.pin=0;return} [x,z]=normalizedTownTarget(x,z)
-if(Math.max(Math.abs(g.p[0]),Math.abs(g.p[1]))<51.5)return townRoute(x,z)
-let point=p=>p.map(n=>Math.round(n*2)/2),id=p=>p.join(),q=[point(g.p)],from=new Map([[id(q[0]),null]]),best=q[0]
-for(let i=0;i<q.length;i++){let a=q[i];if(dist(a,[x,z])<dist(best,[x,z]))best=a;if(dist(best,[x,z])<.3)break
-for(let [u,w] of [[.5,0],[0,.5],[-.5,0],[0,-.5]]){let b=[a[0]+u,a[1]+w];if(Math.abs(b[0])<52&&Math.abs(b[1])<52&&!from.has(id(b))&&clear(...b)){from.set(id(b),a);q.push(b)}}}
-path=[];while(best){path.unshift(best);best=from.get(id(best))}}
+
+
+
+
+
+
 function readDirection(){let p=g.p,x=+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),z=+(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0),dx=z+x,dz=z-x
 let speed=1
 if(!x&&!z){dx=stick.y+stick.x;dz=stick.y-stick.x;speed=Math.min(1,Math.hypot(stick.x,stick.y))}
@@ -3824,53 +3752,14 @@ const remaining=searched.reduce((n,i)=>n+lootSnapshot(stocks[i]).total,0)
 const d=countyDoorState(r),door=d.broken?'door splintered':d.closed?'door shut':'door open'
 return (r.roofed?(r.patched?'Patched roof':'Intact roof'):'Damaged roof')+' · '+door+(countyDoorBrace(r)?' · reinforcement '+countyDoorBrace(r)+'/2':'')+(countyHatchPoint(r)?(countyHatchState(r).broken?' · hatch broken':countyHatchState(r).open?' · hatch open':' · hatch shut'):'')+' · '+searched.length+'/'+r.fixtures.length+' searched'+(searched.length?' · '+remaining+' known supplies':'')+(searched.some(n=>kitIds(countyGearPlace(site,n)).length)?' · '+searched.reduce((sum,n)=>sum+kitIds(countyGearPlace(site,n)).length,0)+' equipment finds':'')+(g.free.countyNotices?.[site]?' · Notice read':'')+(g.free.countyCots?.[site]?' · Road cot fitted':'')+(g.free.countyWater?.[site]?' · Road collector '+countyWaterCount(g.free.countyWater[site])+'/3'+(g.free.countyWater[site].filter?' · Filter '+countyFilterLeft(g.free.countyWater[site])+'/3':''):'')+countyRadioSummary(site)+countyHazardSummary(site)
 }
-function countyRoomEntrance(site){
-const r=countyRoomAt(site);return r?[r.x,r.front-1.2,'ENTRANCE']:null
-}
-function countyRoomBearing(){return isCountySandbox()&&countyRoomEntrance(g.free.roomBearing)||null}
- 
- 
-function countyLocalPath(target,avoidKnown=true){
-const start=g.p.slice(),dx=target[0]-start[0],dz=target[1]-start[1]
-if(Math.hypot(dx,dz)>40)return []
-const site=here(start).site,patch=avoidKnown&&countyHazardStatus(site)==='glass'?countyDebrisPoint(site):null
- 
- 
-const onGlass=p=>patch&&((p[0]-patch[0])/.95)**2+((p[1]-patch[1])/1.16)**2<=1
 
-const loX=Math.floor(Math.min(0,dx)*2)-8,hiX=Math.ceil(Math.max(0,dx)*2)+8
-const loZ=Math.floor(Math.min(0,dz)*2)-8,hiZ=Math.ceil(Math.max(0,dz)*2)+8
-const w=hiX-loX+1,h=hiZ-loZ+1,n=w*h,from=new Int32Array(n),queue=new Int32Array(n)
-from.fill(-2);const first=-loZ*w-loX;from[first]=-1;queue[0]=first
-const point=id=>[start[0]+(id%w+loX)*.5,start[1]+(Math.floor(id/w)+loZ)*.5]
-let tail=1,best=-1
-for(let head=0;head<tail;head++){
-const id=queue[head],a=point(id),u=id%w,v=Math.floor(id/w)
-if(dist(a,target)<.43){best=id;break}
-for(const [x,z] of [[u-1,v],[u+1,v],[u,v-1],[u,v+1]]){
-if(x<0||x>=w||z<0||z>=h)continue
-const next=z*w+x;if(from[next]!==-2)continue
-const b=point(next)
-if(!clear(...b)||!clear((a[0]+b[0])*.5,(a[1]+b[1])*.5))continue
-if(!onGlass(a)&&(onGlass(b)||onGlass([(a[0]+b[0])*.5,(a[1]+b[1])*.5])))continue
-from[next]=id;queue[tail++]=next
-}
-}
-if(best<0)return []
-const steps=[];for(let id=best;id>=0;id=from[id])steps.unshift(point(id));return steps
-}
-function clearCountyBearing(){if(g?.free)delete g.free.roomBearing}
-function markCountyRoom(site){
-const target=countyRoomEntrance(site);if(!isCountySandbox()||!target)return
-g.pin=null;delete g.free.bearing;clearSupplyBearing();g.free.roomBearing=site;play()
-if(here().site===site)path=countyLocalPath(target)
-notice(here().site===site?(path.length?'Entrance · Follow the dotted walk'+(countyHazardStatus(site)==='glass'?' · Avoids known glass':''):'Entrance · Compass only; access may be blocked'):'Building entrance marked')
-}
-function countyRoomBrief(site){
-const r=countyRoomAt(site);if(!isCountySandbox()||!r)return county()
-show('county','<small>'+districts[site][2]+' · County exploration</small><h2>'+r.name+'</h2><p>'+countyRoomRecord(site)+'</p><p>Recorded conditions reflect only what you explored. Supplies and danger not yet observed are unknown. The entrance waypoint is optional and does not track infected.</p>',[
-['Back to county',county],['Mark building entrance',()=>markCountyRoom(site)],...(here().site!==site?[['Travel to district',()=>travel(site,true)]]:[])])
-}
+
+ 
+ 
+
+
+
+
 const countyMapLayout={shell:'county-map-shell',tabs:true,groups:[
 {title:'Districts',kind:'county-routes',match:s=>s.startsWith('Four Corners')||/^\d+ ·/.test(s)},
 {title:'Buildings',kind:'county-buildings',match:s=>s.startsWith('Building ·')},
@@ -5291,20 +5180,9 @@ return rows.sort((a,c)=>(a.p?dist(g.p,a.p):Infinity)-(c.p?dist(g.p,c.p):Infinity
 }
 function supplyLedgerMatch(row,filter){return filter==='all'||filter==='items'?filter==='all'||row.items.length>0:!!row.amounts[filter]}
 function supplyLedgerCount(row,filter){return filter==='all'?Object.values(row.amounts).reduce((a,c)=>a+c,0)+row.items.length:filter==='items'?row.items.length:row.amounts[filter]||0}
-function supplyWaypoint(){
-const w=g.free?.supplyBearing,p=w?.id==='vehicle'&&g.free.vehicle?.roadReady?vehiclePosition():w?.p
-return isCountySandbox()&&(!w||w.kind!=='penny'||validPennyBearing(w))&&Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)?[p[0],p[1],w?.kind==='shelter'?'SHELTER':w?.kind==='penny'?'PENNY':'SUPPLY']:null
-}
-function clearSupplyBearing(){if(g?.free)delete g.free.supplyBearing}
-function markSupplyLocation(row){
-if(!isCountySandbox()||!row?.p)return
-const current=supplyLedgerRows().find(q=>q.id===row.id)
-if(!current?.p)return notice('Recorded supplies changed.')
-const p=current.p.slice();g.pin=null;delete g.free.bearing;clearCountyBearing();g.free.supplyBearing={id:current.id,p}
-play()
-if(dist(g.p,p)<40)path=countyLocalPath(p)
-notice(path.length?'Supply location marked · Follow dotted walk':'Supply location marked · Compass')
-}
+
+
+
 const supplyLedgerLayout={shell:'supply-ledger-shell',tabs:true,groups:[
 {title:'Filters',kind:'supply-filter',match:s=>s.startsWith('Filter ·')},
 {title:'Locations',kind:'supply-locations',match:s=>s.startsWith('Locate ·')},
@@ -5362,81 +5240,18 @@ const fieldWrapDuration=90
 
 
 const countyWalkPaces={careful:{name:'Careful walk',speed:65,effort:.62},normal:{name:'Normal walk',speed:90,effort:1},hurry:{name:'Hurry',speed:120,effort:1.65}}
-function countyWalkPlan(i,pace='normal',b=g.free){
-const def=countyWalkPaces[pace]||countyWalkPaces.normal,p=districts[i].slice(0,2),distance=dist(g.p,p),minutes=Math.ceil(distance/def.speed)
-const staminaCost=pace==='hurry'&&minutes>0?Math.min(35,Math.ceil(8+minutes*.55)):0
-const reason=underPressure()?'Break sight and get clear of pursuit':pace==='hurry'&&((g.stam||0)-staminaCost<10||(b.fatigue||0)>=85)?'Too exhausted to hurry':''
-return {i,pace:countyWalkPaces[pace]?pace:'normal',name:def.name,minutes,effort:def.effort,staminaCost,distance,reason,dogStatus:countyDogJourneyStatus()}
-}
-function countyWalkCommit(plan,room,owner,started,origin){
-if(g!==owner||!isCountySandbox()||g.free.cellarSession||g.free.minutes!==started||dist(g.p,origin)>.01)return travel(plan.i,room)
-const live=countyWalkPlan(plan.i,plan.pace)
-if(live.reason||live.minutes!==plan.minutes||live.effort!==plan.effort||live.staminaCost!==plan.staminaCost||live.dogStatus!==plan.dogStatus)return countyWalkMenu(plan.i,room,plan.pace)
-const [x,z,n]=districts[plan.i],dogComes=countyDogTravelReady()
-rememberPatrol();resetMotion();g.free.hold=null;advanceField(live.minutes,live.effort,false,true)
-if(live.staminaCost)g.stam=Math.max(0,g.stam-live.staminaCost)
-g.p=[x,z];cx=x;cz=z;stream();g.pin=null;delete g.free.bearing;clearCountyBearing();clearLocalWalk();g.grace=7;g.foes=null;g.noise=0
-countyDogArrive(x,z,dogComes);yaw=gaitAngle=facing=Math.PI
-if(live.pace!=='normal')fieldLog('Reached '+n+' after '+live.minutes+' min · '+live.name.toLowerCase()+'.')
-play();if(room)markCountyRoom(plan.i);else notice(n+' · Find the amber crate')
-}
-function countyWalkPaceMenu(i,room,pace){
-const rows=Object.keys(countyWalkPaces).map(key=>{
-const q=countyWalkPlan(i,key)
-return [q.name+' · '+q.minutes+' min'+(key===pace?' · Selected':'')+(q.reason?' · '+q.reason:''),key!==pace?()=>countyWalkMenu(i,room,key):null]
-})
-show('county','<small>County routes · On foot</small><h2>Choose walking pace</h2><p>Careful walking uses less effort but takes longer in the weather. Hurrying shortens travel and consumes more needs, fatigue and stamina. Normal preserves the original route pace. No vehicle moves.</p>',[['Back to route',()=>countyWalkMenu(i,room,pace)],...rows])
-}
-function countyWalkPrep(i,room,pace){
-if(!isCountySandbox()||g.free.cellarSession||underPressure())return travel(i,room)
-const b=g.free,owner=g,back=()=>countyWalkPrep(i,room,pace),valid=()=>g===owner&&g.free===b&&!underPressure()&&!b.cellarSession
-show('county','<small>County routes · Carried provisions</small><h2>Prepare to walk</h2><p>Actual hunger '+Math.round(g.hunger)+'% · thirst '+Math.round(g.thirst)+'%<br>Carried '+g.food+' tinned meals · '+g.water+' clean bottles</p><p>Use the same carried meal and drink actions as your pack, without starting travel. The route forecast recalculates when you return.</p>',[
-['Back to route',()=>countyWalkMenu(i,room,pace)],['Eat one carried meal',g.food&&g.hunger>=1?()=>{
-if(!valid()||!g.food||g.hunger<1)return back();g.food--;trackIntake('tin');g.hunger=Math.max(0,g.hunger-65);save();back()
-}:null],['Drink one clean bottle',g.water&&g.thirst>=1?()=>{
-if(!valid()||!g.water||g.thirst<1)return back();g.water--;g.thirst=Math.max(0,g.thirst-65);save();back()
-}:null]])
-}
+
+
+
+
  
  
  
 const countyOutingStops=[0,30,60,120]
-function countyOutingQuote(i,pace='normal',stop=30){
-if(!isCountySandbox()||g.free.cellarSession||!Number.isInteger(i)||i<=0||i>=districts.length||!countyOutingStops.includes(stop))return null
-const b=g.free,out=countyWalkPlan(i,pace,b),normal=countyWalkPaces.normal,back=Math.ceil(dist(districts[i],districts[0])/normal.speed),minutes=out.minutes+stop+back,effortMinutes=out.minutes*out.effort+stop+back
-const need=(value,rate,t)=>Math.min(100,Math.max(0,value+t*rate))
-const outbound={hunger:need(g.hunger,hungerRate,out.minutes*out.effort),thirst:need(g.thirst,thirstRate,out.minutes*out.effort)}
-const final={hunger:need(g.hunger,hungerRate,effortMinutes),thirst:need(g.thirst,thirstRate,effortMinutes),fatigue:fatigueAfter(b.fatigue,effortMinutes)}
-return {i,pace:out.pace,name:out.name,out:out.minutes,stop,back,minutes,end:b.minutes+minutes,outbound,final,food:g.food,water:g.water,reason:out.reason}
-}
-function countyOutingMenu(i,room,pace,stop=30){
-const q=countyOutingQuote(i,pace,stop)
-if(!q||underPressure())return travel(i,room)
-const pct=v=>Math.floor(v+1e-8)+'%',when='D'+(1+Math.floor(q.end/1440))+' · '+clockLabel(q.end),warn=q.final.thirst>=90||q.final.hunger>=94||q.final.fatigue>=85
-const body='<div class="field-report-body"><section class="field-report-card"><h3>Time budget</h3><div class="field-report-grid three">'+fieldReportMetric('Outward',q.out,' min')+fieldReportMetric('On site',q.stop,' min')+fieldReportMetric('Return',q.back,' min')+'</div><div class="field-report-row"><strong>'+safe(when)+'</strong><span>'+q.minutes+' min total</span></div><p class="field-report-hint">Outward · '+safe(q.name)+'; return · Normal walk to Four Corners road arrival. The onward local walk to your shelter is additional.</p></section><section class="field-report-card"><h3>Body needs · No use of supplies</h3><div class="field-report-row"><strong>On arrival</strong><span>Hunger '+pct(q.outbound.hunger)+' · Thirst '+pct(q.outbound.thirst)+'</span></div><div class="field-report-grid three">'+fieldReportMetric('Return hunger',pct(q.final.hunger),'',q.final.hunger>=94)+fieldReportMetric('Return thirst',pct(q.final.thirst),'',q.final.thirst>=90)+fieldReportMetric('Return fatigue',pct(q.final.fatigue),'',q.final.fatigue>=85)+'</div><p class="field-report-hint'+(warn?' caution':'')+'">'+(warn?'Severe need or fatigue projected. Prepare provisions or shorten the outing.':'No severe hunger, thirst or fatigue projected in this estimate.')+' Carried: '+q.food+' meals · '+q.water+' clean bottles.</p></section><section class="field-report-card"><p class="field-report-hint">Planning only. On-site time uses ordinary effort, not combat or sleep. No food or water is used, no loot is assumed, and no safety, weather, wound, stamina or return capability is promised. Nothing moves until you separately choose travel.</p></section></div>'
-show('pack',fieldReportHead('County routes · Leave a way back','Out and back',districts[i][2]+' → Four Corners')+body,[['Back to route',()=>countyWalkMenu(i,room,pace)],...countyOutingStops.map(n=>[(n===0?'No stop':n+' min on site')+(n===stop?' · Selected':''),n===stop?null:()=>countyOutingMenu(i,room,pace,n)]),['Prepare carried provisions',()=>countyWalkPrep(i,room,pace)]],'',fieldReportLayout)
-}
-function countyWalkMenu(i,room=false,pace='normal'){
-if(!isCountySandbox()||g.free.cellarSession||underPressure())return travel(i,room)
-const owner=g,started=g.free.minutes,origin=g.p.slice(),q=countyWalkPlan(i,pace),n=districts[i][2]
-const body='Travel now · '+q.minutes+' min · '+q.name+'<br>'+timePreview(q.minutes,false,true,q.effort)+(q.staminaCost?'<br>Additional stamina cost '+q.staminaCost:'')+(q.reason?'<br>'+q.reason:'')+(q.dogStatus!=='none'?'<br><strong>'+countyDogJourneyLine(q.dogStatus)+'</strong>':'')+(countyHazardStatus(i)?'<br>Recorded local hazard'+countyHazardSummary(i)+'. Applies when walking in the actual district, not a new travel cost.':'')+'<br><br>Mark the route instead to walk it yourself.'
-talk('County routes',n,body,[[room?'Mark building entrance':'Mark on compass',()=>{if(room)return markCountyRoom(i);delete g.free.bearing;clearCountyBearing();clearSupplyBearing();g.pin=i;play()}],[countyDogJourneySeparated(q.dogStatus)?'Travel without Penny':'Travel now',!q.reason?()=>countyWalkCommit(q,room,owner,started,origin):null],['Choose walking pace · '+q.name,()=>countyWalkPaceMenu(i,room,pace)],['Prepare carried provisions',()=>countyWalkPrep(i,room,pace)],...(i>0?[['Review out-and-back budget',()=>countyOutingMenu(i,room,pace)]]:[]),['Cancel',county]])
-}
-function travel(i,room=false){
-if(g.free?.cellarSession)return cellarMenu()
-if(g.free&&underPressure())
-return talk('County routes','No time to leave','Break sight and get clear of pursuit before taking the road.',[['Return',play]])
-if(isCountySandbox())return countyWalkMenu(i,room)
-let [x,z,n]=districts[i],p=[x,z],d=dist(g.p,p)
-talk('County routes',n,g.free?'Travel now · '+Math.ceil(d/90)+' min<br>'+timePreview(Math.ceil(d/90),false,true)+'<br><br>Mark the route instead to walk it yourself.':'Mark a walking destination or skip '+Math.ceil(d/90)+' minutes of travel. You can return to Four Corners at any time.',[[room?'Mark building entrance':'Mark on compass',()=>{if(room)return markCountyRoom(i);if(g.free)delete g.free.bearing;clearCountyBearing();clearSupplyBearing();g.pin=i;play()}],['Travel now',()=>{
-if(isCountySandbox())rememberPatrol()
-resetMotion()
-if(g.free){g.free.hold=null;advanceField(Math.ceil(d/90),1,false,true)}
-else{g.t+=Math.ceil(d/90)*6;g.thirst=Math.min(100,g.thirst+d*.008)}
-g.p=p;cx=x;cz=z;stream();g.pin=null;if(g.free)delete g.free.bearing;clearCountyBearing();clearLocalWalk();g.grace=7;g.foes=null;g.noise=0
-if(g.dog)g.dog=[x+1,z];yaw=gaitAngle=facing=Math.PI;play();if(room)markCountyRoom(i);else notice(n+' · Find the amber crate')
-}],['Cancel',county]])
-}
+
+
+
+
 let boom=4.1,breath=0
 try{boom=Math.max(2.8,Math.min(7,Number(localStorage.getItem('absent-boom'))||4.1))}catch{}
 function zoom(d){

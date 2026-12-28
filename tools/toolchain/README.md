@@ -24,3 +24,7 @@ Actor rendering declarations are authored in src/actor-render.js and emitted to 
 ### 3.41 shelter runtime extraction
 
 `verify-shelter-extraction.mjs <previous-3.40-game-core.js>` verifies 38 exact original declarations (28,737 authored bytes), the retained core and only the explicit release identifier, menu title and new build guard. Source map and cached startup version checks cover the new declaration-only module.
+
+### 3.47 route runtime extraction
+
+`verify-route-extraction.mjs <previous-3.46-game-core.js>` verifies 29 exact original declarations (17,532 authored bytes), retained core and only explicit release identifier, menu title and new build guard. Source map and cache/startup version checks cover the declaration-only module.
