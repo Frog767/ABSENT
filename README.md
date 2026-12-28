@@ -2000,3 +2000,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.88 · Before the Rain
 
 - The mobile Field plan now distinguishes **current clean stock** from conditional upcoming rain. When a genuinely secured, quiet Red Pine survivor has a fitted filter, no personal or shared clean water, food carried, low projected needs and a rain that could leave a bottle above the existing breakfast and work reserves, it offers the original rain/shorter home alarm and water outlook instead of reflexively suggesting another supply trip. It neither advances time nor grants, reserves or assumes future water; urgent needs, unsafe shelter, exhausted capacity and competing reserves retain their original priorities.
+
+
+## 3.89 · A Working Collector
+
+- A fitted Red Pine filter has original rounded salvaged-drum art, rolled rims, bands, scuffed paint, bent copper feed and an outlet instead of a rectangular block. The actual remaining filter capacity changes the visible cartridge's grime, with a clogged housing at zero. The original optional expanded catchment adds a matching second drum; the untreated reserve remains separate. No fake water level, hidden locker stock, collision, rain timing or filter rules have changed.

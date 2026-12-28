@@ -1949,3 +1949,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.88 Before the Rain
 - [x] Current-vs-conditional rain plan through existing physical home alarm, actual reserve math and personal needs guard; no forecast stock or automated rest.
+
+
+### 3.89 A Working Collector
+- [x] Native bounded rounded collector and actual capacity-dependent filter wear; original expanded catchment, reserve and physical rules retained.

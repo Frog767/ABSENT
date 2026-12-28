@@ -982,3 +982,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 614 | Conditional safe-home rain wait recommendation and direct original alarm review, with actual breakfast/work reserves | `src/field-planning.js` | Native exact rate/stock/late/unsafe/remote parity; actual mobile genuine-like before-rain local plan and original alarm | Original native survival planning, 3.88 |
+
+
+| 615 | Original rounded installed rain collector, real wear-dependent cartridge and matching expanded drum | `src/game-core.js` | Native deterministic bounded geometry, capacity/stock/collision invariance; actual mobile WebGL installed clean and worn collector | Original native environment art and state readability, 3.89 |

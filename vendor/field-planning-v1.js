@@ -771,5 +771,5 @@ function supplyBoard(back=roundPlan,backLabel='Back to morning runs'){
  show('rounds','<small>Red Pine · Morning assignment</small><h2>Supply board</h2>'+cards+'<p class="base-context">'+assignment+'</p>',rows,'',layout)
 }
 
-const ABSENT_FIELD_PLANNING_BUILD="3880-1"
+const ABSENT_FIELD_PLANNING_BUILD="3890-1"
 //# sourceMappingURL=../tools/toolchain/field-planning-v1.js.map

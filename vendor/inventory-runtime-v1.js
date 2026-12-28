@@ -701,5 +701,5 @@ function packConsume(owner,key,back=fieldPack){
  save();back()
 }
 
-const ABSENT_INVENTORY_BUILD="3880-1"
+const ABSENT_INVENTORY_BUILD="3890-1"
 //# sourceMappingURL=../tools/toolchain/inventory-runtime-v1.js.map

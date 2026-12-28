@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3880-1'
+const ABSENT_BUILD_ID='3890-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1551,7 +1551,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.88 · BEFORE THE RAIN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.89 · A WORKING COLLECTOR<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -9513,6 +9513,47 @@ tri(a,L,center,leafColor,.86);tri(L,tip,center,leafColor,.96);tri(a,center,R,lea
 }
 }
 }
+ 
+ 
+ 
+function dinerRainCollectorArt(b=g.free){
+if(!isCountySandbox()||!b?.filter)return
+const barrel=(x,z,r,h,paint)=>{
+const y=.12
+ 
+cylinder(x,z,y,r*.94,.08,0x293c3b,12,r)
+cylinder(x,z,y+.07,r,h-.13,paint,12,r*.96)
+cylinder(x,z,y+h-.07,r*.96,.08,0x253d3c,12,r*1.03)
+cylinder(x,z,y+h+.005,r*1.01,.035,0x51665e,12)
+for(const k of [.24,.68])cylinder(x,z,y+h*k,r*1.025,.045,0x344946,12,r*1.025)
+ 
+for(let j=0;j<5;j++){const a=j*1.256+.29,u=x+Math.sin(a)*r*.985,v=z+Math.cos(a)*r*.985
+beam([u,v,y+h*(.31+j*.045)],[u,v,y+h*(.38+j*.05)],.018,j%2?0x88745e:0x647970)}
+}
+const x=-10.15,z=-4.59
+barrel(x,z,.35,.94,0x426465)
+ 
+cylinder(x,z-.26,1.03,.06,.10,0x96774e,8)
+beam([x,z-.26,1.12],[x,z-.28,2.58],.044,0x86563d)
+beam([x,z-.28,2.58],[x+.14,z-.29,2.79],.044,0x98704c)
+beam([x+.14,z-.29,2.79],[x+.32,z-.29,2.83],.045,0x78766b)
+beam([x,z+.32,.36],[x,z+.43,.36],.041,0x946438)
+beam([x,z+.43,.36],[x,z+.43,.28],.035,0x8b6e4c)
+beam([x-.085,z+.39,.40],[x+.085,z+.39,.40],.025,0x646a5b)
+ 
+ 
+const left=Math.max(0,Math.min(filterCapacity,filterLeft(b))),wear=filterCapacity-left,fx=x+.25,fz=z-.05,shade=left===0?0x3d4036:wear>=8?0x766b53:0x9d9b81
+cylinder(fx,fz,1.06,.10,.26,shade,10,.086)
+cylinder(fx,fz,1.32,.108,.05,0x5b6358,10)
+for(let j=0;j<Math.min(4,Math.ceil(wear/3));j++)cylinder(fx,fz,1.09+j*.052,.103,.026,0x49483e,10,.103)
+beam([fx,fz,1.35],[x,z-.24,1.42],.025,0x8b6849)
+if(b.rainCatchment){
+const a=-10.58,c=-5.24
+barrel(a,c,.28,.86,0x596d67)
+beam([a,c,1.01],[x,z-.22,1.14],.04,0x86563d)
+beam([a,c-.05,2.10],[x,z-.24,2.79],.043,0x797c70)
+}
+}
 function dinerProps(){
 const b=g.free
 if(b.pantryCot){for(const x of [-10.84,-10.62])for(const z of [-7.47,-6.49])box(x,z,.67,.04,.04,.77,0x5c6360);for(const y of [.71,1.38])for(const x of [-10.84,-10.62])box(x,-6.98,y,.04,1.02,.04,0x7b8076);box(-10.73,-6.98,.75,.12,.88,.57,0x6f8391,MAT.wornConcrete)}
@@ -9586,7 +9627,8 @@ for(const side of [-1,1])box(px+.047*side,z+side*.054,.88+h+.037*side,.107,.132,
 }
  
 if(b.filter){
-if(b.rainCatchment){
+if(isCountySandbox())dinerRainCollectorArt(b)
+else if(b.rainCatchment){
  
 box(-10.58,-5.24,.12,.61,.48,.86,0x566a66,MAT.wornConcrete)
 box(-10.58,-5.24,.98,.65,.52,.07,0x33433d)
@@ -9602,10 +9644,12 @@ const fill=rainReserveCount(b)/rainReserveCap
 if(fill>0)box(x+.34,z,y+.20,.025,.068,.57*fill,0x5b979f)
 beam([x,z,y+h],[x+.04,z+.19,1.62],.045,0x8b684f)
 }
+if(!isCountySandbox()){
 box(-10.15,-4.59,0,.72,.66,.94,0x375a5c)
 box(-10.15,-4.59,.94,.78,.7,.08,0x1c2a2a)
 box(-10.15,-4.87,1,.09,.09,1.88,0x86563d)
 box(-10.15,-4.2,.24,.1,.2,.1,0x946438)
+}
 }
 }
 
