@@ -1,4 +1,4 @@
-# ABSENT 2.56 · Workshop Stories
+# ABSENT 2.57 · Map in Hand
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1368,3 +1368,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.56 · Workshop Stories
 
 - Red Pine's actual garage replaces toy-like furniture blocks with an original weathered industrial bench, framed shelves, metal drawer faces, pegboard and fixed vise within the existing physical strips. Existing finite tool models and search ownership stay independent. The new furniture uses the existing local materials and no new downloads.
+
+## 2.57 · Map in Hand
+
+- The actual county town map now keeps the entire route chart and Return control on screen, while only the destinations scroll. Landscape uses a side-by-side chart and destination list. Portrait retains a compact vertical layout. Legacy maps and selection rules stay unchanged.

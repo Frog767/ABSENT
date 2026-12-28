@@ -1470,3 +1470,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.56 Workshop Stories
 - [x] Distinct actual garage bench, shelving, drawers and mounted fixtures within original solid footprints; real collectable tools remain independently visible.
+
+### 2.57 Map in Hand
+- [x] Actual phone town-map keeps chart and Return stable with independent destination scrolling in portrait and landscape.

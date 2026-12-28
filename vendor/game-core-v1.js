@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2560-1'
+const ABSENT_BUILD_ID='2570-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1403,7 +1403,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.56 · WORKSHOP STORIES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.57 · MAP IN HAND<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1748,10 +1748,14 @@ return '<svg role="img" aria-label="Town map with player heading'+(plot?' and pl
 function map(){if(g.free?.cellarSession)return cellarMenu();if(g.drill)return pack();if(dist(g.p,[0,0])>38)return county();
 const plot=localWalkPlot()
 const caption=plot?'<div class="town-route-card"><strong>Walking route · '+safe(plot.target.label)+'</strong><span>'+Math.ceil(plot.metres)+' m '+(plot.partial?'to reachable approach · Access may be blocked':'along the marked walk')+' · '+Math.round(plot.direct)+' m direct</span><small>Gold dots guide your own movement.</small></div>':''
-show('map','<small>Four Corners · Select a walking route</small><h2>County Road 9</h2>'+caption+chart(plot),
-[['County · 25 km²',county],...(isCountySandbox()&&g.free.localWalk?[['Clear walking route',()=>{clearLocalWalk();save();map()}]]:[]),...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(map)],['Shelter register',()=>shelterRegisterMenu(map)]]:[]),...(g.free?firHomes.map(h=>[h.name+(claimed(h)?' · Home':'')+' · '+Math.round(dist(g.p,[-20,h.z+4.5*h.dir]))+' m',()=>{
+const intro='<small>Four Corners · Select a walking route</small><h2>County Road 9</h2>'+caption+chart(plot)
+const rows=[['County · 25 km²',county],...(isCountySandbox()&&g.free.localWalk?[['Clear walking route',()=>{clearLocalWalk();save();map()}]]:[]),...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(map)],['Shelter register',()=>shelterRegisterMenu(map)]]:[]),...(g.free?firHomes.map(h=>[h.name+(claimed(h)?' · Home':'')+' · '+Math.round(dist(g.p,[-20,h.z+4.5*h.dir]))+' m',()=>{
 g.pin=null;delete g.free.bearing;clearCountyBearing();clearSupplyBearing();selectLocalWalk('house-'+h.id,-20,h.z+4.5*h.dir,h.name)
-}]):[]),...points.map(([x,z,n],i)=>[(i===goal()?'◆ ':'')+n+' · '+Math.round(dist(g.p,[x,z]))+' m',()=>{g.pin=null;if(g.free)delete g.free.bearing;clearCountyBearing();clearSupplyBearing();selectLocalWalk('point-'+i,x,z+(i<4?1:0),n)}]),['Return',play]])
+}]):[]),...points.map(([x,z,n],i)=>[(i===goal()?'◆ ':'')+n+' · '+Math.round(dist(g.p,[x,z]))+' m',()=>{g.pin=null;if(g.free)delete g.free.bearing;clearCountyBearing();clearSupplyBearing();selectLocalWalk('point-'+i,x,z+(i<4?1:0),n)}])]
+if(isCountySandbox()){
+ 
+show('map','<div class="town-map-intro">'+intro+'</div>',rows,'<div class="town-map-dock"><button data-i="'+rows.length+'">Return</button></div>');actions.push(play)
+}else show('map',intro,[...rows,['Return',play]])
 }
 
 function pack(){if(g.free){packScrollSession();if(mode==='play'||packFilterOwner!==g){panelTabs['pack-shell']=0;resetPackFilter();packScrollByTab.clear()}return fieldPack()}if(g.drill)return show('pack','<h2>Street drills</h2>',[['Resume',play],['Restart',()=>training(g.drill)],['Controls & settings',settings],['Title',menu]]);show('pack','<small>'+g.name+' · '+(g.hard?'Survival':'Story')+'</small><h2>'+objective()+'</h2><p>Health '+g.hp+'/3 · Dressings '+g.kits+' · Fuses '+g.parts+'<br>Diner power '+(g.camp||(g.power?'on':'off'))+' · '+(g.legacy?'Carrying the previous shift’s pack':'June is '+(g.trust>0?'close to you':g.trust<0?'guarded':'uncertain'))+'</p>',[['Resume',play],['Use dressing',g.hp<3&&g.kits?()=>{g.hp++;g.kits--;play()}:null],['Review choices',review],['Controls & settings',settings],['Provisions & call',supplies],['County map',county],['Save and exit',()=>{save();menu()}]])}
