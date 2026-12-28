@@ -1,0 +1,13 @@
+const fs=require('fs'),base=fs.readFileSync('test.cjs','utf8'),prefix=base.slice(0,base.indexOf('run(`'))
+const test=String.raw`{
+ const row=label=>{const r=[...ui.innerHTML.matchAll(/data-i="([0-9]+)"[^>]*>([^<]+)/g)].find(r=>r[2].startsWith(label));return r&&actions[r[1]]},tap=label=>{const a=row(label);if(!a)throw Error('Missing '+label);a()}
+ create(true,true);start(true,true);const b=g.free,r=countyRoomAt(1);g.p=[r.x,r.z];cx=r.x;cz=r.z;stream();g.foes=[];g.grace=90;g.hunger=10;g.thirst=20;g.stam=50;g.food=g.water=1;countyDoorWrite(r,true,0);b.minutes=477;b.nextRain=1080;b.len={work:true};b.store.food=b.store.water=1
+ const cot={start:200,end:320,before:{fatigue:90},after:{fatigue:20}};b.countySleepLog={1:cot};const before=homeRestVitals();countyRoomMenu(r);tap('Rest until Red Pine breakfast');if(b.countyShortRestLog)throw Error('Uncommitted state changed');tap('Rest here')
+ const rec=b.countyShortRestLog?.[1];if(!validCountyShortRestRecord(rec)||rec.start!==477||rec.end!==480||JSON.stringify(rec.before)!==JSON.stringify(before)||rec.after.hunger!==g.hunger||rec.after.stamina!==g.stam||JSON.stringify(rec.events)!==JSON.stringify(['Red Pine breakfast'])||rec.breakfast.length!==1||rec.breakfast[0].name!=='Len'||!rec.breakfast[0].food||!rec.breakfast[0].water||b.countySleepLog[1]!==cot||g.food!==1||g.water!==1)throw Error('Actual separate short rest journal wrong '+JSON.stringify(rec))
+ g.hunger=99;tap('Last short rest summary');if(!ui.innerHTML.includes('Actual breakfast results · Len · Meal / Water')||!ui.innerHTML.includes('not your current condition')||ui.innerHTML.includes('10% → 99%'))throw Error('Summary inaccurate');tap('Back to shelter')
+ let stale=row('Last short rest summary');g.p=[0,0];stale();if(ui.innerHTML.includes('After the rest'))throw Error('Remote summary shortcut allowed')
+ g.p=[r.x,r.z];g.hunger=g.thirst=10;countyRoomMenu(r);tap('Rest 15 min');tap('Rest here');if(Object.keys(b.countyShortRestLog).length!==1||b.countyShortRestLog[1].breakfast.length||b.countyShortRestLog[1].events.length||b.countySleepLog[1]!==cot)throw Error('History not bounded or fabricated outcome')
+ save();menu();const next=row('Continue sandbox');if(!next)throw Error('Save missing');next();if(!validCountyShortRestRecord(g.free.countyShortRestLog[1])||g.free.countyShortRestLog[1].end!==495)throw Error('Rest record save failed')
+ console.log('After the Rest: exact original time, actual resident outcome, snapshot not current, one local record separate from cot, stale/remote and save guards passed.')
+}`
+new Function('require','console',prefix+'\nrun('+JSON.stringify(test)+')')(require,console)

@@ -1,5 +1,5 @@
 // Keep the cache inside ABSENT. Other projects can share this Pages origin.
-const prefix='absent-blackwater-',version=prefix+'3760-1'
+const prefix='absent-blackwater-',version=prefix+'3770-1'
 const local=path=>new URL(path,self.registration.scope).href
 const root=local('./'),shell=local('index.html'),core=local('vendor/game-core-v1.js'),shaders=local('vendor/world-shaders-v1.js'),actors=local('vendor/actor-render-v1.js'),motion=local('vendor/motion-math-v1.js'),nearest=local('vendor/nearest-pile-v1.js'),survival=local('vendor/survival-clock-v1.js'),infected=local('vendor/infected-ai-v1.js'),audioRuntime=local('vendor/audio-runtime-v1.js'),fieldPlanning=local('vendor/field-planning-v1.js'),inventoryRuntime=local('vendor/inventory-runtime-v1.js'),shelterRuntime=local('vendor/shelter-runtime-v1.js'),routeRuntime=local('vendor/route-runtime-v1.js'),build=version.slice(prefix.length)
 const htmlBuild=text=>text.match(/<meta name="absent-build" content="([^"]+)">/)?.[1]

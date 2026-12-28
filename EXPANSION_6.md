@@ -953,3 +953,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 601 | Concise live pursuit/action HUD and route denial from unchanged original pressure predicate | `src/game-core.js`, `src/route-runtime.js` | Native exact old predicate, real visible/occluded/action/legacy and actual mobile HUD | Original native phone survival usability, 3.75 |
 
 | 602 | Contextual local refuge access from mobile Pack Field tab even beside a physical fixture | `src/field-planning.js` | Native local stale/remote/pressure original gates; actual mobile pack shortcut and shelter interaction | Original native phone menu usability, 3.76 |
+
+| 603 | Bounded local short-rest history with actual before/after needs, crossed event times and recorded breakfast results | `src/game-core.js` | Native exact time, current vs snapshot, actual breakfast and independent cot/remote guards; actual mobile summary and offline | Original native survival simulation readout, 3.77 |

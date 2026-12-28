@@ -1901,3 +1901,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.76 Refuge in Pack
 - [x] Contextual local county shelter shortcut under the mobile Pack Field tab, original action gates.
+
+
+### 3.77 After the Rest
+- [x] Last actual local short-rest summary, true resident breakfast outcomes and separate recorded event times, unchanged simulation.

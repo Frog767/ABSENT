@@ -1940,3 +1940,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.76 · Refuge in Pack
 
 - Inside an actual county building, the mobile Pack → Field tab now includes the current refuge and an explicit shortcut to its existing shelter menu, even when the world interaction button is occupied by nearby storage. No remote shelter action or danger exception is introduced. The existing local rest, repair and provision guards still decide what is possible.
+
+
+## 3.77 · After the Rest
+
+- Every actual county short rest records one bounded local summary of real body needs and stamina before/after, recorded event times that were crossed, and genuine new resident breakfast results when applicable. It is separate from fitted-cot sleep history and never assumes a scheduled event succeeded. The original rest timing, costs, patrols, and explicit confirmation remain unchanged.
