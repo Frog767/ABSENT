@@ -829,3 +829,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 539 | Read-only three scheduled breakfast meals projection using individual actual shared food expiry, existing cold power, ripe enabled garden and tins; no double-counting | `src/survival-clock.js`, `src/field-planning.js`, `src/game-core.js` | Native actual timed breakfast parity and actual mobile overview | Original native planning, 3.14 |
 
 | 540 | Outdoor shelter priority includes actual cold strain and short nearest known roofed refuge list with recorded opening condition, real local mark or remote travel quote | `src/field-planning.js` | Native known-only/remote/stale guards and actual mobile shelter navigation | Original native survival navigation, 3.15 |
+
+| 541 | Actual urgent County Field plan shared meal/bottle directly at safe Red Pine, protected reserve/stale/danger checks and existing need/intake accounting | `src/field-planning.js` | Native exact stock, need, quote/cancel and actual mobile use | Original native survival quality of life, 3.16 |

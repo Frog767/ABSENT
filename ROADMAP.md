@@ -1656,3 +1656,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.15 Find Cover
 - [x] Immediate outdoor shelter priority and nearest genuinely known refuge shortlist, guarded local marks and remote route quotes.
+
+
+### 3.16 At the Locker
+- [x] Direct guarded urgent local shared provision use, actual same reserve protection with explicit override, no intermediary transfer.

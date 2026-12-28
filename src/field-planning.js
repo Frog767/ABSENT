@@ -69,6 +69,30 @@ function firstDayFacts(){
  return {place,dinerHere,house:house?.id??null,quiet,covered,pantryOpened,pantryStock,equipment,needs,night,priority,advice,nextLocal,waterProject,returnTarget:fieldReturnTarget()}
 }
 
+// One explicit local shared provision can address an urgent need without
+ // a separate inventory transfer. The same scheduled stock protection
+ // as manual locker taking applies; current body need is part of the quote.
+function fieldSharedProvisionQuote(b,key){
+ if(!restockAccess(b)||!['food','water'].includes(key)||g[key]>0)return null
+ const need=key==='food'?'hunger':'thirst'
+ if(g[need]<65||key==='food'&&firstDayFacts().needs.readyFood>0)return null
+ const q=manualLockerQuote(b,key,1)
+ return q?{...q,need,value:g[need],afterNeed:Math.max(0,g[need]-65),minute:b.minutes}:null
+}
+function fieldSharedProvisionUse(b,key,back,expected=null){
+ const owner=g,q=fieldSharedProvisionQuote(b,key)
+ if(!q||expected&&JSON.stringify(q)!==JSON.stringify(expected))return back()
+ const verb=key==='food'?'Eat':'Drink',label=key==='food'?'one shared meal':'one shared bottle'
+ const commit=()=>{
+  if(g!==owner||g.free!==b||JSON.stringify(fieldSharedProvisionQuote(b,key))!==JSON.stringify(q))return back()
+  b.store[key]--;trackIntake(key==='food'?'tin':'water');g[q.need]=q.afterNeed
+  fieldLog((key==='food'?'Ate':'Drank')+' '+label+' at Red Pine'+(q.shortAfter>q.shortBefore?' after reviewing the protected reserve shortfall.':'.'));save();back()
+ }
+ if(q.shortAfter<=q.shortBefore)return commit()
+ const when=q.at===null?'No automatic breakfast requirement':'D'+(1+Math.floor(q.at/1440))+' · '+clockLabel(q.at%1440)
+ show('locker','<small>Red Pine · Shared provisions</small><h2>'+verb+' protected stock?</h2><div class="base-summary"><div><small>Locker now</small><strong>'+q.stock+'</strong></div><div><small>After using</small><strong>'+q.after+'</strong></div><div><small>Projected shortfall</small><strong>'+q.shortBefore+' → '+q.shortAfter+'</strong></div><div><small>'+safe(q.need)+'</small><strong>'+Math.floor(q.value)+'% → '+Math.floor(q.afterNeed)+'%</strong></div></div><p>Breakfast '+q.breakfast+' · Explicit work reserve '+q.work+' · '+when+'. Current stock only. You may decide your immediate need comes first. Nothing is used or moved until you choose.</p>',[['Back without consuming',back],[verb+' '+label+' anyway',commit]])
+}
+
 function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
  if(!isCountySandbox())return back()
  const b=g.free,f=firstDayFacts(),n=f.needs,owner=g,w=f.waterProject,rain=w?.installed?countyWaterOutlook(b):null
@@ -111,7 +135,13 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
   if(n.hunger>=65&&n.readyFood>0)essentials.push(['Review edible fresh food',()=>{if(!current()||g.hunger<65||!firstDayFacts().needs.readyFood)return again();panelTabs['food-clock-shell']=0;foodClockMenu()}])
   const missing=q=>(q.needs.thirst>=65&&!q.needs.water)||(q.needs.hunger>=65&&!q.needs.food&&!q.needs.readyFood)
   const localStock=q=>q.dinerHere&&((q.needs.thirst>=65&&!q.needs.water&&b.store.water>0)||(q.needs.hunger>=65&&!q.needs.food&&!q.needs.readyFood&&b.store.food>0))
-  if(localStock(f))essentials.push(['Review shared locker',()=>{if(!current()||!localStock(firstDayFacts()))return again();locker()}])
+  if(localStock(f)){
+   for(const [key,verb,label] of [['water','Drink','one shared bottle'],['food','Eat','one shared meal']]){
+    const q=fieldSharedProvisionQuote(b,key)
+    if(q)essentials.push([(q.shortAfter>q.shortBefore?'Review protected · '+label:verb+' '+label)+' · '+q.stock+' in locker',()=>{if(!current())return again();fieldSharedProvisionUse(b,key,again,q)}])
+   }
+   essentials.push(['Review shared locker',()=>{if(!current()||!localStock(firstDayFacts()))return again();locker()}])
+  }
   if(missing(f))essentials.push(['Review known supplies',()=>{if(!current()||firstDayFacts().priority!==f.priority||!missing(firstDayFacts()))return again();openSupplyLedger(again)}])
  }
  if(f.quiet&&f.priority==='Rest when safe'){

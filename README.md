@@ -1,4 +1,4 @@
-# ABSENT 3.15 · Find Cover
+# ABSENT 3.16 · At the Locker
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1632,3 +1632,10 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 3.15 · Find Cover
 
 - County Field plan now prioritizes actual outdoor cold strain as well as darkness/fatigue and opens a short list of the nearest known roofed shelters. Red Pine and genuinely recorded private/regional refuges only, with direct distances and recorded opening condition. Local options mark existing physical approach guides; remote options open the original county route quote, never move the survivor automatically. Recorded shelter state is not a safety or warmth guarantee.
+
+
+## 3.16 · At the Locker
+
+- When urgently hungry or thirsty at a physically safe Red Pine and without the corresponding ready carried provision, the County Field plan offers one explicit shared meal or bottle directly, without a separate inventory transfer. The real locker stock, current need and existing protected breakfast/work reserve quote are rechecked; worsening a shortage requires explicit confirmation. One provision is consumed with the established 65-point need relief and actual intake accounting. No time, personal inventory or stock changes until the player chooses.
+
+For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It uses ordinary UI and joystick actions from a fresh County save through the real first three-day resource setup, then repeated crops, finite meal and renewable water routes, actual alarms and filter service through Day 7. It verifies the serialized crop, locker, equipment and route records on offline resume; no fixture writes or auto-granted supplies.
