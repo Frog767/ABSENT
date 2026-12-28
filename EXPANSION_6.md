@@ -835,3 +835,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 542 | Nearby County infected irregular muted fabric marks instead of block-like protruding patches; reduced geometry and explicit mode cache separation | `src/actor-render.js` | Native exact distance/legacy/hero parity and actual WebGL visual comparison | Original native visual polish, 3.17 |
 
 | 543 | Actual empty-tray crop comparison of stages, yields and existing earliest/rain-only harvest dates; remote read-only and guarded existing local plant action | `src/survival-clock.js`, `src/game-core.js` | Native actual rain-only growth parity and actual mobile garden navigation | Original native survival planning, 3.18 |
+
+| 544 | Actual County roadside visitor conversation records and ordinary deal snapshot merged into existing rare Survivor meetings journal, route review without live tracking | `src/game-core.js` | Native physical/no-passive record, prior rare journal, fresh mobile Cal deal and fixture-assisted Len/Dee recruitment | Original native narrative memory, 3.19 |

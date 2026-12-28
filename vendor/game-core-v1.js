@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3180-1'
+const ABSENT_BUILD_ID='3190-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1463,7 +1463,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.18 · WHAT TO PLANT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.19 · ROADSIDE MEMORIES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3958,7 +3958,8 @@ const details=m?'<p>Last spoken · '+countyMeetingTime(m)+'<br>Stated stay throu
 show('journal','<small>'+safe(room.name)+' · Recorded meeting</small><h2>'+safe(def.name)+'</h2>'+details+'<p>'+(rec.recruited?'Joined or left community. ':rec.departed?'Recorded departure. ':'')+'This is a last-known meeting place, not a current position or promise of safety.</p>',[['Back to meetings',countyMeetingsMenu],['Mark last meeting entrance',!b.cellarSession?()=>{if(g.free!==b||!countyMeetings(b).some(q=>q.site===site))return countyMeetingsMenu();markCountyRoom(site);save()}:null]])
 }
 function countyMeetingsMenu(){
-const rows=countyMeetings();show('journal','<small>Field notes · Actual conversations</small><h2>Survivor meetings</h2><p>'+rows.length+' recorded · Only people you actually spoke with or helped. No live tracking or unknown contacts.</p>',[['Back to field notes',fieldNotes],...rows.map(q=>[q.def.name+' · '+countyMeetingTime(q.meeting),()=>countyMeetingBrief(q.site)])])
+const rare=countyMeetings(),road=roadsideMeetings(),entries=[...rare.map(q=>({at:q.meeting?.at??-1,label:q.def.name+' · '+countyMeetingTime(q.meeting),open:()=>countyMeetingBrief(q.site)})),...road.map(q=>({at:q.meeting?.at??-1,label:q.name+' · Roadside · '+countyMeetingTime(q.meeting),open:()=>roadsideMeetingBrief(q.site)}))].sort((a,c)=>c.at-a.at)
+show('journal','<small>Field notes · Actual conversations</small><h2>Survivor meetings</h2><p>'+entries.length+' recorded · Only people you actually spoke with or helped. No live tracking or unknown contacts.</p>',[['Back to field notes',fieldNotes],...entries.map(q=>[q.label,q.open])])
 }
  
  
@@ -5079,7 +5080,7 @@ const buttons=[['Back',pack]]
 if(g.free.bearing!=null||g.pin!=null||g.free.roomBearing!=null||g.free.supplyBearing||g.free.localWalk)buttons.push(['Clear compass',()=>{delete g.free.bearing;clearCountyBearing();clearSupplyBearing();clearLocalWalk();g.pin=null;save();fieldNotes()}])
 for(const t of leads)buttons.push([t.title+' · '+Math.round(dist(g.p,t.target))+' m',()=>show('journal','<small>'+districts[t.i][2]+'</small><h2>'+t.title+'</h2><p>'+t.hint+' The red bag is strapped to a roadside crate.</p>',[
 ['Mark bag on compass',()=>{g.pin=null;clearCountyBearing();clearSupplyBearing();g.free.bearing=t.i;play()}],['Back',fieldNotes]])])
-buttons.push(['Field notebook · '+notebookNotes().length+' notes',()=>notebookMenu()]);if(isCountySandbox())buttons.push(['Field plan',()=>firstDayPlan(fieldNotes,'Back to journal')],['Shelter register',()=>shelterRegisterMenu(fieldNotes)],['Recovered notices · '+knownCountyNotices().length,countyNoticesMenu],['Supply promises · '+countyPromiseRows().filter(q=>countyPromisePending(q.rec,g.free)).length+' active',countyPromisesMenu],['Survivor meetings · '+countyMeetings().length,countyMeetingsMenu],['Survivor care records · '+countyContactCareRows().length,countyContactCareJournal],['Road hazards · '+countyHazardRows().length,countyHazardJournal])
+buttons.push(['Field notebook · '+notebookNotes().length+' notes',()=>notebookMenu()]);if(isCountySandbox())buttons.push(['Field plan',()=>firstDayPlan(fieldNotes,'Back to journal')],['Shelter register',()=>shelterRegisterMenu(fieldNotes)],['Recovered notices · '+knownCountyNotices().length,countyNoticesMenu],['Supply promises · '+countyPromiseRows().filter(q=>countyPromisePending(q.rec,g.free)).length+' active',countyPromisesMenu],['Survivor meetings · '+(countyMeetings().length+roadsideMeetings().length),countyMeetingsMenu],['Survivor care records · '+countyContactCareRows().length,countyContactCareJournal],['Road hazards · '+countyHazardRows().length,countyHazardJournal])
  
 show('journal','<small>Last 100 entries</small><h2>Field notes</h2>'+(leads.length?'<p>Red bags · Select a route for directions.</p>':'')+cacheNotes(),buttons,'<p>'+(g.events.slice().reverse().join('<br><br>')||'No entries yet.')+'</p>')
 }
@@ -10255,9 +10256,34 @@ function canTalk(){
 let p=traveler()
 return !!p&&!onGuard(here().site)&&dist(g.p,p)<2.05&&sight(g.p,p)&&nearby()<0
 }
+ 
+ 
+ 
+function recordRoadsideMeeting(site,b=g.free){
+if(!isCountySandbox()||g.free!==b||!Number.isInteger(site)||!visitors[site]||here().site!==site||!canTalk())return
+const entry={at:Math.floor(b.minutes),dealt:!!g.deals[site]}
+if(!b.roadsideMeetings||typeof b.roadsideMeetings!=='object'||Array.isArray(b.roadsideMeetings))b.roadsideMeetings={}
+if(JSON.stringify(b.roadsideMeetings[site])!==JSON.stringify(entry)){b.roadsideMeetings[site]=entry;save()}
+}
+function roadsideMeetings(b=g?.free){
+if(!isCountySandbox()||g.free!==b)return []
+return visitors.flatMap(([name],site)=>{
+const m=b.roadsideMeetings?.[site],valid=Number.isInteger(m?.at)&&m.at>=0&&m.at<=b.minutes&&typeof m.dealt==='boolean'
+return valid||g.deals[site]?[{site,name,meeting:valid?{at:m.at,dealt:m.dealt}:null}]:[]
+}).sort((a,c)=>(c.meeting?.at??-1)-(a.meeting?.at??-1)||a.site-c.site)
+}
+function roadsideMeetingBrief(site){
+const row=roadsideMeetings().find(q=>q.site===site),b=g.free
+if(!row)return countyMeetingsMenu()
+const home=site===7?b.dee:site===8?b.len:null,left=site===7?b.deeLeft:site===8?b.lenLeft:null
+const snapshot=row.meeting?'Last spoken · '+countyMeetingTime(row.meeting)+'<br>'+(row.meeting.dealt?'Completed deal recorded at that meeting':'No completed deal recorded at that meeting'):'Earlier completed deal · Conversation time not recorded.'
+const status=home?'Joined the community'+(home.arrives?' · Arrival pending':''):left?'Community departure recorded':'No current location recorded'
+show('journal','<small>'+safe(districts[site][2])+' · Last roadside contact</small><h2>'+safe(row.name)+'</h2><p>'+snapshot+'</p><p>'+status+'. This is a recorded district, not a live visitor position, route or promise of safety.</p>',[['Back to meetings',countyMeetingsMenu],['Review recorded district route',!b.cellarSession?()=>{if(g.free!==b||g.free.cellarSession||!roadsideMeetings().some(q=>q.site===site))return countyMeetingsMenu();travel(site)}:null]])
+}
 function trade(){
 if(!visiting(here().site)||onGuard(here().site))return
 let i=here().site,[name,line]=visitors[i],a=g.deals
+if(isCountySandbox())recordRoadsideMeeting(i,g.free)
 let [cost,n,label,item,amount]=[
 ['water',1,'Send water to South Mill','trust',1],
 ['kits',1,'Trade for three meals','food',3],

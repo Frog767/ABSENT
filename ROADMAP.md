@@ -1668,3 +1668,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.18 What to Plant
 - [x] Empty-tray actual crop comparison with conditional harvest dates and guarded explicit plant choice.
+
+
+### 3.19 Roadside Memories
+- [x] Actual ordinary roadside conversations and deal snapshots in the existing Survivor meetings journal, no unseen location or date fabrication.

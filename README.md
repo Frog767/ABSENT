@@ -1,4 +1,4 @@
-# ABSENT 3.18 · What to Plant
+# ABSENT 3.19 · Roadside Memories
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1649,3 +1649,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.18 · What to Plant
 
 - County empty garden trays offer a conditional crop comparison for cress, pea shoots and lettuce: actual stage intervals, ripe portions, full shared meals, earliest watering and existing scheduled rain-only harvest dates. The same garden outlook is available remotely without planting; local explicit choices use the original plant action, no automatic water, seeds or food.
+
+
+## 3.19 · Roadside Memories
+
+- The existing County Survivor meetings journal now also records actual local roadside conversations with ordinary rotating visitors, including Len and Dee. The last spoken game-clock and completed-deal snapshot are saved only after physical contact; earlier confirmed deals without dates remain historical records without invented timing. Existing rare contact records remain in the same list. Review the recorded district route without exposing any current whereabouts, visitor schedules or unknown people.
