@@ -513,6 +513,7 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
  if(landmarks&&f.quiet){
   const same=()=>current()&&JSON.stringify(fieldDistrictLandmarks(b))===JSON.stringify(landmarks)
   if(landmarks.crate&&!landmarks.crate.marked&&!landmarks.crate.at){const row=['Mark local amber crate',()=>{if(!same())return again();markCountyCrate(landmarks.site,landmarks.crate.key)}];if(f.priority==='Find provisions')essentials.push(row);else rows.splice(1,0,row)}
+  if(landmarks.crate&&!landmarks.crate.at){const row=['Review crate approaches',()=>{if(!same())return again();countyCrateApproachMenu(landmarks.site,landmarks.crate.key,again,'Back to field plan')}];if(f.priority==='Find provisions'||f.priority==='Eat or drink')essentials.push(row);else rows.splice(1,0,row)}
   if(landmarks.building&&!landmarks.building.inside){const row=['Review mapped building',()=>{if(!same())return again();countyRoomBrief(landmarks.site)}];if(f.priority==='Find shelter')essentials.push(row);else rows.splice(1,0,row)}
  }
  if(f.quiet&&fieldRainExpansionFacts(b))rows.splice(1,0,['Review catchment upgrade',()=>{if(!current()||!fieldRainExpansionFacts(b))return again();fieldRainExpansionMenu(again)}])

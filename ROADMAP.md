@@ -2005,3 +2005,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.02 Water at the Stove
 - [x] Actual guarded stove water preparation consumes one carried untreated portion and finite stove heat; new local resource choice without free supply.
+
+
+### 4.03 Another Way In
+- [x] Optional actual crate approach sides from current mapped geometry; preserve original default and all physical access/pursuit rules.

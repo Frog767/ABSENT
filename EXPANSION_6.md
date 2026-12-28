@@ -1024,3 +1024,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 628 | Existing finite Fir Street and secured road stove can prepare one actual carried raw portion with 20 minutes of heat, guarded confirmation | `src/game-core.js` | Native actual road/house heat, finite source, time, stale/unsafe/remote/expired rejection; actual mobile stove treatment and offline | Original native survival resource alternative, 4.02 |
+
+
+| 629 | Optional actual local amber-crate approach side selection on original route geometry with default parity and stale/pursuit guard | `src/route-runtime.js`, `src/game-core.js`, `src/field-planning.js` | Native actual alternate path/default/geometry/stale and remote; actual mobile original map review and chosen bearing | Original native phone-first exploration usability, 4.03 |

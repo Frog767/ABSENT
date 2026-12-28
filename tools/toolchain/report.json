@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 783266,
-  "emittedBytes": 728761,
+  "canonicalBytes": 783391,
+  "emittedBytes": 728886,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
@@ -114,7 +114,7 @@
       "column": 0
     }
   ],
-  "planningBytes": 112956,
+  "planningBytes": 113267,
   "identicalPlanningDeclarations": true,
   "planningMappings": [
     {
@@ -129,22 +129,22 @@
     },
     {
       "name": "fieldPack",
-      "line": 774,
+      "line": 775,
       "column": 0
     },
     {
       "name": "supplyBoard",
-      "line": 881,
+      "line": 882,
       "column": 0
     },
     {
       "name": "manualLockerTake",
-      "line": 802,
+      "line": 803,
       "column": 0
     },
     {
       "name": "restockQuote",
-      "line": 843,
+      "line": 844,
       "column": 0
     }
   ],
@@ -226,7 +226,7 @@
       "column": 0
     }
   ],
-  "routeBytes": 26806,
+  "routeBytes": 29188,
   "identicalRouteDeclarations": true,
   "routeMappings": [
     {
@@ -251,17 +251,17 @@
     },
     {
       "name": "markSupplyLocation",
-      "line": 211,
+      "line": 235,
       "column": 0
     },
     {
       "name": "countyWalkPlan",
-      "line": 221,
+      "line": 245,
       "column": 0
     },
     {
       "name": "travel",
-      "line": 326,
+      "line": 350,
       "column": 0
     }
   ],

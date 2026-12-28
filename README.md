@@ -2070,3 +2070,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.02 · Water at the Stove
 
 - A fitted, active Fir Street or secure road kitchen can now prepare one actual carried untreated portion using twenty game minutes of its existing finite stove heat. A local guarded confirmation shows the real raw and clean counts and elapsed time; it rejects a moved portion, changed clock, unsafe access or insufficient active heat. Existing filters and Red Pine electric kettle are unchanged. This is a fictional game recipe, not real-world water-treatment guidance.
+
+
+## 4.03 · Another Way In
+
+- The local amber-crate map and Field plan now offer an explicit choice of actual reachable approach sides, with distances from the original grid path and known glass avoidance. The original preferred approach remains the default; exact chosen side is recorded through the existing crate bearing and rechecked if conditions change. This is an optional route choice, not a hidden infected tracker or safety forecast. Physical movement, finite crate access and pursuit rules remain unchanged.

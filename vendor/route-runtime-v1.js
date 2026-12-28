@@ -171,9 +171,10 @@ function validCountyCrateBearing(w=g.free?.supplyBearing){
  const q=currentCountyCrate()
  return !!(w?.kind==='crate'&&q&&w.site===q.site&&w.key===q.key&&Array.isArray(w.p)&&w.p.length===2&&w.p.every(Number.isFinite)&&dist(w.p,q.p)>=1.1&&dist(w.p,q.p)<2.35)
 }
-function countyCrateApproach(q=currentCountyCrate()){
- if(!q||dist(g.p,q.p)>40)return null
- let best=null
+function countyCrateSide(side){return ['East','South-east','South','South-west','West','North-west','North','North-east'][side]}
+function countyCrateApproaches(q=currentCountyCrate()){
+ if(!q||dist(g.p,q.p)>40)return []
+ const routes=[]
  // A roadside contact shares the crate's vicinity. Prefer the free side,
  // otherwise the existing Talk action can mask Crate even inside its radius.
  // This is local interaction clearance, not a visitor or stock marker.
@@ -183,19 +184,42 @@ function countyCrateApproach(q=currentCountyCrate()){
   if(!clear(...p)||dist(g.p,p)>40||people.some(person=>dist(person,p)<1.85))continue
   const steps=countyLocalPath(p)
   const sidePenalty=(visitor&&p[0]>q.p[0]+.05?1000:0)+(june&&p[0]<q.p[0]-.05?1000:0),score=steps.length+sidePenalty
-  if(steps.length&&(!best||score<best.score))best={p,steps,score}
+  if(steps.length)routes.push({side:i,p,steps,score,distance:(steps.length-1)*.5})
  }
- return best
+ return routes.sort((a,b)=>a.score-b.score||a.side-b.side)
+}
+function countyCrateApproach(q=currentCountyCrate()){
+ const best=countyCrateApproaches(q)[0]
+ return best?{p:best.p,steps:best.steps,score:best.score}:null
+}
+function countyCrateApproachMenu(site,key,back=county,backLabel='Back to county'){
+ const owner=g,b=g.free,q=currentCountyCrate()
+ if(!q||q.site!==site||q.key!==key||underPressure()||atBox())return back()
+ const origin=g.p.slice(),started=b.minutes,routes=countyCrateApproaches(q)
+ const same=()=>g===owner&&g.free===b&&b.minutes===started&&dist(g.p,origin)<.01&&!underPressure()&&!atBox()&&currentCountyCrate()?.site===site&&currentCountyCrate()?.key===key
+ const rows=[[backLabel,back]]
+ if(!routes.length)rows.push(['Mark local amber crate',()=>{if(same())markCountyCrate(site,key);else back()}])
+ // Choose an actual geometric approach rather than a supposed safe one.
+ // The original path search accounts for physical obstacles and known glass,
+ // not infected positions. Every option keeps the same physical interaction.
+ for(const route of routes)rows.push(['Mark '+countyCrateSide(route.side)+' approach · '+Math.ceil(route.distance)+' m'+(route===routes[0]?' · Default':''),()=>{
+  if(!same())return back()
+  const live=countyCrateApproaches(currentCountyCrate()).find(r=>r.side===route.side)
+  if(!live||JSON.stringify(live)!==JSON.stringify(route))return countyCrateApproachMenu(site,key,back,backLabel)
+  markCountyCrate(site,key,route.side)
+ }])
+ show('county','<small>'+safe(districts[site][2])+' · Local amber crate</small><h2>Choose crate approach</h2><p>'+(routes.length?'Choose a side around the actual crate. Distances use the original grid path, including known glass avoidance. The default is the original interaction approach.':'No local grid approach could be plotted from here. Approach within 40 m or use the compass.')+'</p><p>These are physical route estimates, not a danger map. Another approach may still contain infected or become blocked. No stock, remote collection, automatic movement or safe access is promised.</p>',rows)
 }
 function restoreCountyCrateBearing(){
  const w=g.free?.supplyBearing;if(w?.kind!=='crate')return
  if(!validCountyCrateBearing(w)||atBox()){clearSupplyBearing();return}
  if(dist(g.p,w.p)<40)path=countyLocalPath(w.p)
 }
-function markCountyCrate(site,key){
- const q=currentCountyCrate();if(!q||q.site!==site||q.key!==key)return county()
+function markCountyCrate(site,key,side=null){
+ const q=currentCountyCrate();if(!q||q.site!==site||q.key!==key||side!==null&&underPressure())return county()
+ const route=side===null?countyCrateApproach(q):countyCrateApproaches(q).find(r=>r.side===side)
+ if(side!==null&&!route)return countyCrateApproachMenu(site,key)
  g.pin=null;delete g.free.bearing;clearCountyBearing();clearSupplyBearing();clearLocalWalk()
- const route=countyCrateApproach(q)
  if(route)g.free.supplyBearing={id:'crate:'+site,kind:'crate',site,key,p:route.p.slice()}
  play();notice(route&&path.length?'Amber crate · Follow the dotted walk':'Amber crate · Compass only; safety unknown')
 }
@@ -339,5 +363,5 @@ function travel(i,room=false){
  }],['Cancel',county]])
 }
 
-const ABSENT_ROUTE_BUILD="4020-1"
+const ABSENT_ROUTE_BUILD="4030-1"
 //# sourceMappingURL=../tools/toolchain/route-runtime-v1.js.map
