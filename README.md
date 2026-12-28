@@ -2140,3 +2140,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.16 · Cautious Walk
 
 - A marked Four Corners walk can now be set to an optional cautious guide from the town map. The same half-metre collision grid avoids a small planning buffer around only currently rendered, directly visible nearby infected. A player already inside a buffer can leave it; a blocked destination shows its real reachable approach. The guide can warn when visible danger has moved across its near path and ask for a map recheck. It never reveals hidden patrols, displays enemy markers, moves the survivor automatically or guarantees safety. Ordinary guides are unchanged, and only the chosen guide mode (not actor locations) is saved.
+
+
+## 4.17 · Next at Home
+
+- The diner Rest tab now shows the next actual recorded rain, garden, resident arrival/return, breakfast or perimeter event at a glance, including simultaneous events and the true remaining time. When within the existing four-hour awake limit and the entrance is actually shut and quiet, its single Review next event button opens the original guarded consequence confirmation directly. It never advances time on selection, bypasses sleep/needs, or skips hourly patrol checks. Later and blocked events stay informational, and all existing rest controls remain.

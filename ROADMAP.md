@@ -2061,3 +2061,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.16 Cautious Walk
 - [x] Optional current visible threat-aware local walking guide, existing collision and save, no hidden tracking or automated movement.
+
+
+### 4.17 Next at Home
+- [x] Compact next-home-event Rest card and direct original guarded awake review; no additional automatic actions.

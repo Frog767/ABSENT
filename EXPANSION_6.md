@@ -1066,3 +1066,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 642 | Optional cautious local guide around actually visible nearby infected, original grid and safe outward departure, snapshot-only warning | `src/game-core.js`, `src/route-runtime.js` | Native ordinary/visible/occluded/blocked/inside and persisted mode; actual mobile map/guide/reload | Original native phone-first navigation, 4.16 |
+
+
+| 643 | Visible next recorded home event with simultaneous events and direct original awake quote from Rest tab | `src/game-core.js`, `src/shelter-runtime.js` | Native exact event order/stale/safe/remote and existing wait parity; actual mobile shortcut/reload | Original native mobile base navigation, 4.17 |
