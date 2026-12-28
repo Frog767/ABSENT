@@ -1615,3 +1615,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.04 Steady County Camera
 - [x] Bounded actual County isometric camera follow with stop settling and large change snap, no change to actual joystick/position or legacy camera.
+
+### 3.05 The Road After Dawn
+- [x] Ongoing County Field plan beyond Day 2, actual guarded shared locker, garden, filter and community shortage priorities with no automatic costs.

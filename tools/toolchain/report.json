@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 843794,
-  "emittedBytes": 794278,
+  "canonicalBytes": 845627,
+  "emittedBytes": 796099,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21203,
@@ -144,7 +144,7 @@
     },
     {
       "name": "fieldNotes",
-      "line": 5081,
+      "line": 5091,
       "column": 0
     }
   ],

@@ -807,3 +807,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 528 | Actual player shoe contacts on wet natural ground create bounded short-lived alternating boot prints, reduced graphics cap and saved-state/RNG/AI/road/dry guards | `src/game-core.js`, `src/actor-render.js` | Native exact visual-only bounds and actual mobile walking WebGL | Original native implementation, 3.03 |
 
 | 529 | Actual County isometric render center uses bounded frame-time easing with 0.28 m maximum lag and snap on new survivor/view/menus/teleport; third person, movement and legacy unchanged | `src/game-core.js` | Native frame/lag/teleport guards and actual mobile joystick/view/stop | Original native implementation, 3.04 |
+
+| 530 | Ongoing actual county Field plan beyond Day 2 prioritizes real local missing provisions, crop expiry, insufficient next-rain filter capacity and projected breakfast shortages after safety/needs, with guarded existing local actions | `src/game-core.js` | Native real priority/stale guards and actual mobile Day 3 maintenance navigation | Original native implementation, 3.05 |

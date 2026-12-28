@@ -1,4 +1,4 @@
-# ABSENT 3.04 · Steady County Camera
+# ABSENT 3.05 · The Road After Dawn
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1580,3 +1580,7 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 3.04 · Steady County Camera
 
 - The County isometric camera follows actual player movement with a small frame-time-based easing, strictly bounded to 0.28 m of render-only lag. It settles on stop and snaps for new survivors, menus, view changes and large position changes, keeping the survivor close to the existing screen position. The third-person and legacy cameras, joystick/world movement, collision, save state and targeting remain unchanged. This is a local rendering refinement, not a physical-device performance claim.
+
+## 3.05 · The Road After Dawn
+
+- County players retain direct access to Field plan after Day 2. It now prioritizes real missing carried provisions in a known shared locker, imminent crop spoilage, a filter unable to handle the next rain, other ripe produce and currently projected breakfast shortages after immediate safety and personal needs. Guarded shortcuts open the existing local menus; they do not harvest, clean, transfer or assign anything automatically, and the player can ignore the suggestions.
