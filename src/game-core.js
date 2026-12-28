@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2980-1'
+const ABSENT_BUILD_ID='2990-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1438,7 +1438,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.98 · REST WITH RESERVES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.99 · THE NEXT RAIN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -5015,8 +5015,8 @@ function firstDayFacts(){
 }
 function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
  if(!isCountySandbox())return back()
- const b=g.free,f=firstDayFacts(),n=f.needs,owner=g,w=f.waterProject
- const waterCard=w?'<section class="field-report-card"><h3>Red Pine water project</h3>'+(w.installed?'<p class="field-report-hint">Rain filter fitted. The barrel collects at 18:00 while capacity remains.</p>':'<div class="field-report-grid three">'+fieldReportMetric('Pack scrap',w.scrap+'/2')+fieldReportMetric('Pack fuse',w.fuse+'/1')+fieldReportMetric('Filter',w.ready?'Ready':'Unbuilt')+'</div><p class="field-report-hint">'+(w.ready?'Bring these actual materials to the diner upgrade. Nothing is spent before you choose to fit it.':'The garage is one known town building to inspect for useful salvage. Unsearched stock and route safety are not guaranteed.')+'</p>')+'</section>':''
+ const b=g.free,f=firstDayFacts(),n=f.needs,owner=g,w=f.waterProject,rain=w?.installed?countyWaterOutlook(b):null
+ const waterCard=w?'<section class="field-report-card"><h3>Red Pine water project</h3>'+(w.installed?'<p class="field-report-hint">Rain filter fitted. The barrel collects at 18:00 while capacity remains. Next rain: '+rain.clean+' clean bottle'+(rain.clean===1?'':'s')+' if conditions are unchanged; '+rain.remaining+' filter portion'+(rain.remaining===1?'':'s')+' left.</p>':'<div class="field-report-grid three">'+fieldReportMetric('Pack scrap',w.scrap+'/2')+fieldReportMetric('Pack fuse',w.fuse+'/1')+fieldReportMetric('Filter',w.ready?'Ready':'Unbuilt')+'</div><p class="field-report-hint">'+(w.ready?'Bring these actual materials to the diner upgrade. Nothing is spent before you choose to fit it.':'The garage is one known town building to inspect for useful salvage. Unsearched stock and route safety are not guaranteed.')+'</p>')+'</section>':''
  const detail=(f.dinerHere?'<div class="field-report-row"><strong>Pantry</strong><span>'+(f.pantryOpened?f.pantryStock.food+' meal'+(f.pantryStock.food===1?'':'s')+' · '+f.pantryStock.water+' bottle'+(f.pantryStock.water===1?'':'s')+' recorded':'Not checked')+'</span></div>':'')+'<div class="field-report-row"><strong>Held tool</strong><span>'+safe(f.equipment.held||'None equipped')+'</span></div>'+(f.equipment.starterKnown?'<div class="field-report-row"><strong>Pantry find</strong><span>Chair leg · Optional</span></div>':f.equipment.starterCarried?'<div class="field-report-row"><strong>Carried tool</strong><span>Chair leg · Not equipped</span></div>':'')
  const report='<div class="field-report-body"><section class="field-report-card"><h3>Suggested next step</h3><p class="field-report-hint"><strong>'+safe(f.priority)+'</strong></p><p class="field-report-hint">'+safe(f.advice)+'</p></section><section class="field-report-card"><h3>What you have</h3><div class="field-report-grid three">'+fieldReportMetric('Sealed meals',n.food)+fieldReportMetric('Clean bottles',n.water)+fieldReportMetric('Fresh food',n.readyFood)+'</div><div class="field-report-row"><strong>Hunger '+n.hunger+'% · Thirst '+n.thirst+'%</strong><span>Fatigue '+n.fatigue+'%</span></div>'+detail+'</section>'+waterCard+'<section class="field-report-card"><h3>Where you are</h3><div class="field-report-row"><strong>'+safe(f.place)+'</strong><span>'+(f.covered?'Under cover':'Exposed outdoors')+'</span></div><div class="field-report-row'+(!f.quiet?' caution':'')+'"><strong>'+(f.quiet?'Quiet for now':'Nearby danger')+'</strong><span>'+(f.night?'Night / low light':'Daylight')+'</span></div>'+(f.returnTarget?'<div class="field-report-row"><strong>Return guide'+(f.returnTarget.marked?' · Marked':'')+'</strong><span>'+safe(f.returnTarget.name)+' · '+f.returnTarget.direct+' m direct</span></div><p class="field-report-hint">A marked walk is not proof of safety.</p>':'')+'<p class="field-report-hint">Start small: inspect containers, carry provisions, rest when safe. This plan reads current conditions only; it does not advance time or control the game.</p></section></div>'
  const rows=[[backLabel,back],['Open map',map],['Resume',play]]
@@ -7912,7 +7912,7 @@ function fieldPack(){
  const b=g.free,owner=g,h=firInside(g.p),loc=pileNear(),state=kitStatus()
  const condition='<div class="field-condition"><h3>Survivor status</h3>'+(isCountySandbox()?'<p>'+staminaReviewText()+'</p><p>'+tensionHint()+'<br><small>Quiet shelter and rest help recovery. Fictional field condition.</small></p><p>Field grime '+Math.round(fieldGrime())+'%'+(fieldGrime()>=25?' · Visible clothing dirt':'')+'</p>':'')+'<p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+(conditionName()?'<br>'+conditionName()+' · Slower movement · Maximum stamina '+needLimits().cap+' / 100. '+(isCountySandbox()&&(openBleeding()||strainLevel(b.bloodLoss)>=20)?'Treat bleeding and allow recovery time; address other needs as well.':/cold/i.test(conditionName())?'Rest in shelter and warm up to recover.':'Eat and drink to recover.'):'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(footingText()?'<br>'+footingText():'')+(rawBottles().length?'<br>Untreated water · '+rawBottles().length:'')+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.len||b.lenLeft?'<br>'+residentStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p></div>'
  const groups=packLayout.groups.flatMap(group=>{
-  if(group.kind==='more-tab'&&isCountySandbox())return [{title:'Field',kind:'field-tab',match:s=>/^(Penny ·|Journal$|First day plan$|Supply ledger$|Pack goals ·|Mark home route ·|Clear home route$|Plan county return ·|Resupply from locker$|Garden outlook$)/.test(s),note:'Routes, journal, supplies and companion.'},group]
+  if(group.kind==='more-tab'&&isCountySandbox())return [{title:'Field',kind:'field-tab',match:s=>/^(Penny ·|Journal$|First day plan$|Supply ledger$|Pack goals ·|Mark home route ·|Clear home route$|Plan county return ·|Resupply from locker$|Garden outlook$|Water outlook$)/.test(s),note:'Routes, journal, supplies and companion.'},group]
   return [group]
  })
  const homeRoute=fieldReturnTarget(),countyReturn=fieldCountyReturnTarget(),fieldIntro=homeRoute?'<p class="base-context"><strong>'+safe(homeRoute.name)+'</strong> · '+homeRoute.direct+' m direct'+(homeRoute.marked?' · Marked':'')+'<br><small>Remembered return guide, not a safety guarantee.</small></p>':countyReturn?'<p class="base-context"><strong>'+safe(countyReturn.name)+'</strong> · '+safe(countyReturn.district)+' '+(countyReturn.direct/1000).toFixed(2)+' km direct<br><small>Open the county return quote to check time, needs and companion before departure.</small></p>':''
@@ -7921,7 +7921,7 @@ function fieldPack(){
  ['Resume',play],...(b.cellarSession?[['Cellar ladder',cellarMenu]]:[]),['Detailed inventory',openGear],...(isCountySandbox()&&foodClockRows(b).length?[['Food clock · '+foodClockRows(b).length+' portions',()=>{panelTabs['food-clock-shell']=0;foodClockMenu()}]]:[]),[loc?'Ground · Pick up':'Ground · Drop',groundView],...(isCountySandbox()&&flashlightPackId()?[['Flashlight · '+(activeFlashlight()?'On':'Off')+' · '+Math.ceil(flashlightCharge(b.kit.items[flashlightPackId()]))+' min',()=>{toggleFlashlight(flashlightPackId());fieldPack()}]]:[]),...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>packConsume(owner,'food'):null],
  ['Drink',g.water&&g.thirst>=1?()=>packConsume(owner,'water'):null],
  ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],...(isCountySandbox()?[['Pack review',packReviewMenu],['Personal care',fieldCareMenu]]:[]),
- ['Call out',()=>{play();call()}],...(isCountySandbox()&&b.penny?.joined?[['Penny · '+countyDogStatus(),countyPennyMenu]]:[]),['Journal',fieldNotes],...(isCountySandbox()?[...fieldHomeRouteRows(owner),...fieldCountyReturnRows(owner),...fieldResupplyRows(owner)]:[]),...(isCountySandbox()&&dayNumber()<=2?[['First day plan',()=>firstDayPlan(fieldPack,'Back to pack')]]:[]),...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(fieldPack)],['Pack goals · '+packGoalStatus(),()=>packGoalsMenu(fieldPack)],...(b.bed?[['Garden outlook',()=>gardenOutlookMenu(fieldPack,'Back to pack')]]:[])]:[]),
+ ['Call out',()=>{play();call()}],...(isCountySandbox()&&b.penny?.joined?[['Penny · '+countyDogStatus(),countyPennyMenu]]:[]),['Journal',fieldNotes],...(isCountySandbox()?[...fieldHomeRouteRows(owner),...fieldCountyReturnRows(owner),...fieldResupplyRows(owner)]:[]),...(isCountySandbox()&&dayNumber()<=2?[['First day plan',()=>firstDayPlan(fieldPack,'Back to pack')]]:[]),...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(fieldPack)],['Pack goals · '+packGoalStatus(),()=>packGoalsMenu(fieldPack)],...(b.bed?[['Garden outlook',()=>gardenOutlookMenu(fieldPack,'Back to pack')]]:[]),...(b.filter?[['Water outlook',()=>waterOutlookMenu(fieldPack,'Back to pack')]]:[])]:[]),
  ['Field nutrition and weather',nutritionMenu],['Field skills',fieldSkillsMenu],['Controls & settings',settings],...(updateReady?[['Save & update game',saveAndRefresh]]:[]),['Save and exit',()=>{save();menu()}],...packItemRows(),...packSlotRows()],'',layout)
  attachPackFilter();restorePackScroll()
 }
@@ -9313,7 +9313,7 @@ function supplyOrder(b){return Object.hasOwn(supplyOrders,b.order)?supplyOrders[
 function supplyBoard(back=roundPlan,backLabel='Back to morning runs'){
  const b=g.free,s=b.store,order=supplyOrder(b)
  const rows=[[backLabel,back]]
- if(isCountySandbox())rows.push(['Find known dressings',()=>{panelTabs['supply-ledger-shell']=1;supplyLedgerMenu('kits',()=>supplyBoard(back,backLabel))}],['Find known meals',()=>{panelTabs['supply-ledger-shell']=1;supplyLedgerMenu('food',()=>supplyBoard(back,backLabel))}],['Garden outlook',()=>gardenOutlookMenu(()=>supplyBoard(back,backLabel),'Back to supply board')])
+ if(isCountySandbox())rows.push(['Find known dressings',()=>{panelTabs['supply-ledger-shell']=1;supplyLedgerMenu('kits',()=>supplyBoard(back,backLabel))}],['Find known meals',()=>{panelTabs['supply-ledger-shell']=1;supplyLedgerMenu('food',()=>supplyBoard(back,backLabel))}],['Garden outlook',()=>gardenOutlookMenu(()=>supplyBoard(back,backLabel),'Back to supply board')],...(b.filter?[['Water outlook',()=>waterOutlookMenu(()=>supplyBoard(back,backLabel),'Back to supply board')]]:[]))
  for(const [id,[name,goal]] of Object.entries(supplyOrders))rows.push([name+(goal?' · '+goal+' target':'')+(order===supplyOrders[id]?' · Selected':''),order===supplyOrders[id]?null:()=>{
   b.order=id;fieldLog('June’s morning priority: '+name+'.');save();supplyBoard(back,backLabel)
  }])
@@ -9496,31 +9496,6 @@ function bedState(){
  const duration=Math.floor(left/60)+'h '+left%60+'m'
  return c.name+' · '+(r.portions?r.portions+' fresh · spoils in '+duration:
   r.due?'Growing '+(r.stage+1)+'/'+c.stages+' · '+duration:'Dry · water '+(r.stage+1)+'/'+c.stages)
-}
-// Read-only garden ETA from the same stage intervals and daily watering
-// event as the actual clock. Automatic tending/harvest may change the result.
-function gardenOutlook(b=g.free){
- const r=b.bed,c=seeds[r?.crop],now=b.minutes
- if(!r)return {state:'unbuilt'}
- if(!c)return {state:'empty'}
- if(r.portions>0&&r.due>now)return {state:'ripe',crop:c.name,portions:r.portions,expires:r.due}
- const stage=r.stage,wet=Number.isFinite(r.due)&&r.due>now
- if(!Number.isInteger(stage)||stage<0||stage>=c.stages||!Number.isFinite(b.nextRain))return {state:'unknown'}
- const remaining=c.stages-stage,firstRain=b.nextRain>now?b.nextRain:b.nextRain+(Math.floor((now-b.nextRain)/1440)+1)*1440
- const rainAt=t=>firstRain+Math.max(0,Math.ceil((t-firstRain)/1440))*1440
- let earliest=wet?r.due:now+c.interval,rainOnly=wet?r.due:rainAt(now)+c.interval
- for(let i=1;i<remaining;i++){
-  earliest+=c.interval
-  rainOnly=rainAt(rainOnly)+c.interval
- }
- return {state:wet?'wet':'dry',crop:c.name,remaining,portions:c.yield,next:wet?r.due:firstRain,earliest,rainOnly}
-}
-function gardenOutlookMenu(back=fieldPack,backLabel='Back to pack'){
- if(!isCountySandbox())return back()
- const owner=g,b=g.free,q=gardenOutlook(b),when=n=>'D'+(1+Math.floor(n/1440))+' · '+clockLabel(n%1440)
- const summary=q.state==='unbuilt'?'Build the growing tray at Red Pine with one scrap.':q.state==='empty'?'The tray is ready to plant. Choose a crop at the diner.':q.state==='ripe'?'<div class="base-summary"><div><small>Ready now</small><strong>'+q.portions+' portions</strong></div><div><small>Original expiry</small><strong>'+when(q.expires)+'</strong></div></div><p>Eat, share or preserve before the original deadline. Two portions can serve one shared breakfast when enabled.</p>':q.state==='wet'||q.state==='dry'?'<div class="base-summary"><div><small>'+(q.state==='wet'?'Next stage':'Next rain')+'</small><strong>'+when(q.next)+'</strong></div><div><small>Stages left</small><strong>'+q.remaining+'</strong></div><div><small>Earliest harvest</small><strong>'+when(q.earliest)+'</strong></div><div><small>Rain only</small><strong>'+when(q.rainOnly)+'</strong></div></div><p>'+q.portions+' portions when ripe. '+(q.state==='wet'?'The soil is damp; wait for the next stage.':'Water the dry tray or leave it for the daily rain.')+'</p><p>Earliest assumes watering as soon as each stage dries. Rain only uses the scheduled daily rain; neither forecast creates food. Future tending, harvest or crop changes can alter the result.</p>':'The current garden record has no reliable harvest estimate.'
- const safeNow=()=>g===owner&&g.free===b&&gardenAccess()
- show('rounds','<small>Red Pine · Renewable food</small><h2>Garden outlook</h2><p><strong>'+bedState()+'</strong></p>'+summary+(safeNow()?'<p>At Red Pine · Garden work is available.</p>':'<p>Return to Red Pine and clear nearby danger before working the tray.</p>'),[[backLabel,back],['Open kitchen garden',safeNow()?()=>{if(safeNow())kitchen();else gardenOutlookMenu(back,backLabel)}:null]])
 }
 function wetBed(rain=false,label=null){
  const b=g.free,r=b.bed

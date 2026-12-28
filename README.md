@@ -1,4 +1,4 @@
-# ABSENT 2.98 · Rest with Reserves
+# ABSENT 2.99 · The Next Rain
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1554,3 +1554,9 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 - When the player is physically safe at Red Pine, has an actual hunger or thirst need and no corresponding carried food/water, the alarm can explicitly consume one spare shared locker meal or bottle before sleep. It applies the same breakfast and work reserves as planned restocking, explains when stock is protected, and deducts only the real consumed provision. Other shelters, normal pack consumption and explicit locker transfers remain unchanged.
 
 - The Field plan also prioritizes the rain filter when the actual materials are carried at a safe diner, rather than suggesting another outing.
+
+## 2.99 · The Next Rain
+
+- After fitting the Red Pine filter, the county Field tab and Supply board offer a read-only Water outlook. It shows the actual next scheduled rain, current filter capacity, shared clean water and expected clean/raw/runoff amounts from the same existing collector quote. It never creates or transfers supplies; changing the filter or storage changes the actual outcome. A direct water station action is available only at a quiet Red Pine diner. The first Field plan also summarizes the current filter yield once fitted.
+
+- Consolidated the garden and water outlook declarations in the existing survival-clock module so the main runtime stays within its established 800 KB script budget. No budget increase or new runtime dependency.

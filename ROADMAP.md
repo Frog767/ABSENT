@@ -1597,3 +1597,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.98 Rest with Reserves
 - [x] Direct actual spare locker provisions from safe Red Pine alarms, same breakfast/work reserve, no remote or protected consumption.
+
+### 2.99 The Next Rain
+- [x] Actual county water outlook from Field and Supply board with existing clean/raw/runoff forecast, filter capacity, locker stock and guarded station access.

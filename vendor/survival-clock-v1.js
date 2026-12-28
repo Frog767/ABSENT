@@ -399,5 +399,45 @@ function outdoorVisibilityAt(minutes,lit=false){
  return (lit?1:1-.28*dusk)*(1-.20*storm)
 }
 
-const ABSENT_SURVIVAL_BUILD="2980-1"
+// Read-only resource outlooks share the original world clock and storage.
+// Read-only view of the same captured rain quote and scheduled event used
+// by the actual world clock. Remote inspection does not purify or transfer.
+function countyWaterOutlook(b=g.free){
+ const q=rainReserveQuote(b)
+ return {...q,at:b.nextRain,remaining:filterLeft(b),locker:Math.max(0,Number(b.store?.water)||0),reserve:b.rainReserve?rainReserveCount(b):null}
+}
+function waterOutlookMenu(back=fieldPack,backLabel='Back to pack'){
+ if(!isCountySandbox()||!g.free?.filter)return back()
+ const owner=g,b=g.free,q=countyWaterOutlook(b),at=Number.isFinite(q.at)?'D'+(1+Math.floor(q.at/1440))+' · '+clockLabel(q.at%1440):'Not scheduled'
+ const here=()=>g===owner&&g.free===b&&!b.cellarSession&&restockAccess(b)&&b.filter
+ show('rounds','<small>Red Pine · Renewable water</small><h2>Water outlook</h2><div class="base-summary"><div><small>Next rain</small><strong>'+at+'</strong></div><div><small>Clean bottles</small><strong>'+q.clean+'</strong></div><div><small>Raw reserve capture</small><strong>'+q.raw+'</strong></div><div><small>Lost to runoff</small><strong>'+q.lost+'</strong></div></div><p>Filter · '+q.remaining+' / '+filterCapacity+' portions before cleaning.<br>Shared locker · '+q.locker+' clean bottles.<br>Untreated rain reserve · '+(q.reserve===null?'Not fitted':q.reserve+' / '+rainReserveCap)+'</p><p>Current stock and capacity only. At the scheduled rain, the real collector uses its remaining capacity; treatment, cleaning, upgrades or other withdrawals can change this result.</p>'+(here()?'<p>At Red Pine · Water work is available.</p>':'<p>Return to a quiet Red Pine diner to work on the collector.</p>'),[[backLabel,back],['Open water station',here()?()=>{if(here())waterStation();else waterOutlookMenu(back,backLabel)}:null]])
+}
+
+// Read-only garden ETA from the same stage intervals and daily watering
+// event as the actual clock. Automatic tending/harvest may change the result.
+function gardenOutlook(b=g.free){
+ const r=b.bed,c=seeds[r?.crop],now=b.minutes
+ if(!r)return {state:'unbuilt'}
+ if(!c)return {state:'empty'}
+ if(r.portions>0&&r.due>now)return {state:'ripe',crop:c.name,portions:r.portions,expires:r.due}
+ const stage=r.stage,wet=Number.isFinite(r.due)&&r.due>now
+ if(!Number.isInteger(stage)||stage<0||stage>=c.stages||!Number.isFinite(b.nextRain))return {state:'unknown'}
+ const remaining=c.stages-stage,firstRain=b.nextRain>now?b.nextRain:b.nextRain+(Math.floor((now-b.nextRain)/1440)+1)*1440
+ const rainAt=t=>firstRain+Math.max(0,Math.ceil((t-firstRain)/1440))*1440
+ let earliest=wet?r.due:now+c.interval,rainOnly=wet?r.due:rainAt(now)+c.interval
+ for(let i=1;i<remaining;i++){
+  earliest+=c.interval
+  rainOnly=rainAt(rainOnly)+c.interval
+ }
+ return {state:wet?'wet':'dry',crop:c.name,remaining,portions:c.yield,next:wet?r.due:firstRain,earliest,rainOnly}
+}
+function gardenOutlookMenu(back=fieldPack,backLabel='Back to pack'){
+ if(!isCountySandbox())return back()
+ const owner=g,b=g.free,q=gardenOutlook(b),when=n=>'D'+(1+Math.floor(n/1440))+' · '+clockLabel(n%1440)
+ const summary=q.state==='unbuilt'?'Build the growing tray at Red Pine with one scrap.':q.state==='empty'?'The tray is ready to plant. Choose a crop at the diner.':q.state==='ripe'?'<div class="base-summary"><div><small>Ready now</small><strong>'+q.portions+' portions</strong></div><div><small>Original expiry</small><strong>'+when(q.expires)+'</strong></div></div><p>Eat, share or preserve before the original deadline. Two portions can serve one shared breakfast when enabled.</p>':q.state==='wet'||q.state==='dry'?'<div class="base-summary"><div><small>'+(q.state==='wet'?'Next stage':'Next rain')+'</small><strong>'+when(q.next)+'</strong></div><div><small>Stages left</small><strong>'+q.remaining+'</strong></div><div><small>Earliest harvest</small><strong>'+when(q.earliest)+'</strong></div><div><small>Rain only</small><strong>'+when(q.rainOnly)+'</strong></div></div><p>'+q.portions+' portions when ripe. '+(q.state==='wet'?'The soil is damp; wait for the next stage.':'Water the dry tray or leave it for the daily rain.')+'</p><p>Earliest assumes watering as soon as each stage dries. Rain only uses the scheduled daily rain; neither forecast creates food. Future tending, harvest or crop changes can alter the result.</p>':'The current garden record has no reliable harvest estimate.'
+ const safeNow=()=>g===owner&&g.free===b&&gardenAccess()
+ show('rounds','<small>Red Pine · Renewable food</small><h2>Garden outlook</h2><p><strong>'+bedState()+'</strong></p>'+summary+(safeNow()?'<p>At Red Pine · Garden work is available.</p>':'<p>Return to Red Pine and clear nearby danger before working the tray.</p>'),[[backLabel,back],['Open kitchen garden',safeNow()?()=>{if(safeNow())kitchen();else gardenOutlookMenu(back,backLabel)}:null]])
+}
+
+const ABSENT_SURVIVAL_BUILD="2990-1"
 //# sourceMappingURL=../tools/toolchain/survival-clock-v1.js.map
