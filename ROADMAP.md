@@ -2045,3 +2045,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.12 Watch the Hours
 - [x] Bounded deliberate two/four-hour awake choice and local recorded events, actual hourly patrol and entrance interruption with ordinary costs.
+
+
+### 4.13 Known Fittings
+- [x] Finite actual garage parts-bench fitting and unified recorded pantry/garage/Fir Street work leads in current repair and catchment reviews.

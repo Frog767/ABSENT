@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='4120-1'
+const ABSENT_BUILD_ID='4130-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1550,7 +1550,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 4.12 · WATCH THE HOURS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 4.13 · KNOWN FITTINGS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -7626,22 +7626,25 @@ function transfer(from,to,key,back){
 // One deliberately limited maintenance material from the actual empty
 // diner pantry. The existing cabinet remains usable and no normal loot
 // is refreshed. Same time and carried-tool wear as Fir Street fittings.
-function pantryFittingsQuote(b=g.free){
- if(!isCountySandbox()||g.free!==b||b.cellarSession||b.pantryFittingsSalvaged===true)return null
- const stock=b.stock?.[0]
- if(!stock||lootSnapshot(stock).total||kitIds('t0').length)return null
+function townFittingsQuote(i,b=g.free){
+ if(!isCountySandbox()||g.free!==b||b.cellarSession||![0,2].includes(i)||b[i===0?'pantryFittingsSalvaged':'garageFittingsSalvaged']===true)return null
+ const stock=b.stock?.[i]
+ if(!stock||lootSnapshot(stock).total||kitIds('t'+i).length)return null
  const types=['workHammer','bar','hammer'],id=kitIds('pack').filter(id=>types.includes(b.kit.items[id]?.type)&&b.kit.items[id].left>0).sort((a,c)=>types.indexOf(b.kit.items[a].type)-types.indexOf(b.kit.items[c].type)||a.localeCompare(c))[0],item=id&&b.kit.items[id]
- return {id:id||null,tool:item?patterns[item.type][0]:null,left:item?.left||0,load:loadUnits(),capacity:kitCapacity(),local:nearby()===0&&weatherSheltered()&&shelterQuiet(),afford:canAffordRest(firFittingsMinutes)}
+ return {id:id||null,tool:item?patterns[item.type][0]:null,left:item?.left||0,load:loadUnits(),capacity:kitCapacity(),local:nearby()===i&&weatherSheltered()&&shelterQuiet(),afford:canAffordRest(firFittingsMinutes)}
 }
-function pantryFittingsMenu(){
- const owner=g,b=g.free,opened=b.minutes,stock=b.stock?.[0],q=pantryFittingsQuote(b),back=()=>rummage(0)
+function pantryFittingsQuote(b=g.free){return townFittingsQuote(0,b)}
+function pantryFittingsMenu(){return townFittingsMenu(0)}
+function townFittingsMenu(i){
+ if(![0,2].includes(i))return play()
+ const owner=g,b=g.free,opened=b.minutes,stock=b.stock?.[i],q=townFittingsQuote(i,b),back=()=>rummage(i),pantry=i===0,place=pantry?'Red Pine':'Blackwater garage',fitting=pantry?'pantry':'parts bench',flag=pantry?'pantryFittingsSalvaged':'garageFittingsSalvaged'
  if(!q||!q.local)return play()
  const reason=!q.afford?'Eat or drink first':!q.id?'Need a usable carried tool':''
- show('loot','<small>Red Pine · Empty pantry</small><h2>Recover one loose fitting?</h2><p>One remaining fitting from the already emptied pantry. Use twenty actual game minutes and one condition of a carried crowbar or hammer for one scrap. The cabinet remains usable. No ordinary supplies or equipment are refreshed.</p><div class="base-summary"><div><small>Tool</small><strong>'+safe(q.tool||'None')+'</strong></div><div><small>Condition</small><strong>'+(q.id?q.left+' → '+(q.left-1):'—')+'</strong></div><div><small>Pack load</small><strong>'+q.load+' → '+(q.load+2)+'/'+q.capacity+'</strong></div></div><p>'+timePreview(firFittingsMinutes)+'</p>',[
-  ['Back to pantry',back],[reason||'Recover one scrap · 20 min',reason?null:()=>{
-   if(g!==owner||g.free!==b||b.minutes!==opened||b.stock?.[0]!==stock||JSON.stringify(pantryFittingsQuote(b))!==JSON.stringify(q))return pantryFittingsMenu()
-   const item=b.kit.items[q.id];if(!q.local||!q.afford||!item||item.left<1)return pantryFittingsMenu()
-   b.pantryFittingsSalvaged=true;item.left--;recalcKit();advanceField(firFittingsMinutes);g.scrap++;fieldLog('Red Pine · Recovered one scrap from empty pantry fittings.');save();back()
+ show('loot','<small>'+place+' · Empty '+fitting+'</small><h2>Recover one loose fitting?</h2><p>One remaining fitting from the already emptied '+fitting+'. Use twenty actual game minutes and one condition of a carried crowbar or hammer for one scrap. The cabinet remains usable. No ordinary supplies or equipment are refreshed.</p><div class="base-summary"><div><small>Tool</small><strong>'+safe(q.tool||'None')+'</strong></div><div><small>Condition</small><strong>'+(q.id?q.left+' → '+(q.left-1):'—')+'</strong></div><div><small>Pack load</small><strong>'+q.load+' → '+(q.load+2)+'/'+q.capacity+'</strong></div></div><p>'+timePreview(firFittingsMinutes)+'</p>',[
+  ['Back to '+fitting,back],[reason||'Recover one scrap · 20 min',reason?null:()=>{
+   if(g!==owner||g.free!==b||b.minutes!==opened||b.stock?.[i]!==stock||JSON.stringify(townFittingsQuote(i,b))!==JSON.stringify(q))return townFittingsMenu(i)
+   const item=b.kit.items[q.id];if(!q.local||!q.afford||!item||item.left<1)return townFittingsMenu(i)
+   b[flag]=true;item.left--;recalcKit();advanceField(firFittingsMinutes);g.scrap++;fieldLog(place+' · Recovered one scrap from empty '+fitting+' fittings.');save();back()
   }]])
 }
 function rummage(i){
@@ -7649,8 +7652,8 @@ function rummage(i){
  const [name,line,initial]=cupboards[i],box=g.free.stock[i]??={...initial}
  const sortOwner=g,sortCurrent=()=>g===sortOwner&&nearby()===i&&g.free.stock[i]===box,sortBack=()=>rummage(i),unitAt=()=>sortCurrent()&&!g.free.cellarSession&&!underPressure()
  const take=Object.keys(box).filter(k=>box[k]).map(k=>['Take '+goods[k].toLowerCase()+' · '+box[k],isCountySandbox()?(unitAt()?countyUnitAction(box,g,k,unitAt,sortBack):null):()=>transfer(box,g,k,sortBack)])
- const fittings=i===0?pantryFittingsQuote():null
- show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>'+lootLoadPreview(box),[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,sortBack,isCountySandbox()?unitAt:null),...fuelSearchRows(i),...flashlightFindRows(i),...storageFindRows(i),...garageFindRows(i),...(i===0&&isCountySandbox()&&g.free.pantryFittingsSalvaged===true?[['Pantry fitting · Salvaged',null]]:fittings?[[fittings.local?'Review pantry fitting · 1 scrap':'Clear nearby danger to recover fitting',fittings.local?()=>pantryFittingsMenu():null]]:[]),...(i===0||i===2?[['Workbench',()=>workbench(i)]]:[]),...(i===1&&isCountySandbox()?[['Medical support',medicalSupport]]:[]),...(i===2&&isCountySandbox()?[['Mechanic support',mechanicSupport]]:[]),...(i===3&&isCountySandbox()?[['County relay',countyRelayMenu]]:[]),...(isCountySandbox()&&lootSnapshot(box).total>1?[['Sort supplies',sortCurrent()&&shelterQuiet()?()=>openLootBasket(box,name,sortCurrent,sortBack):null]]:[]),...(lootSnapshot(box).total?[['Take all supplies',nearby()===i&&shelterQuiet()?()=>quickLoot(box,name,()=>nearby()===i&&g.free.stock[i]===box,()=>rummage(i)):null]]:[])],'',lootLayout)
+ const fittings=townFittingsQuote(i),fittingName=i===0?'Pantry':'Parts bench',fittingUsed=i===0?g.free.pantryFittingsSalvaged:i===2&&g.free.garageFittingsSalvaged
+ show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>'+lootLoadPreview(box),[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,sortBack,isCountySandbox()?unitAt:null),...fuelSearchRows(i),...flashlightFindRows(i),...storageFindRows(i),...garageFindRows(i),...(isCountySandbox()&&fittingUsed===true?[[fittingName+' fitting · Salvaged',null]]:fittings?[[fittings.local?'Review '+fittingName.toLowerCase()+' fitting · 1 scrap':'Clear nearby danger to recover fitting',fittings.local?()=>townFittingsMenu(i):null]]:[]),...(i===0||i===2?[['Workbench',()=>workbench(i)]]:[]),...(i===1&&isCountySandbox()?[['Medical support',medicalSupport]]:[]),...(i===2&&isCountySandbox()?[['Mechanic support',mechanicSupport]]:[]),...(i===3&&isCountySandbox()?[['County relay',countyRelayMenu]]:[]),...(isCountySandbox()&&lootSnapshot(box).total>1?[['Sort supplies',sortCurrent()&&shelterQuiet()?()=>openLootBasket(box,name,sortCurrent,sortBack):null]]:[]),...(lootSnapshot(box).total?[['Take all supplies',nearby()===i&&shelterQuiet()?()=>quickLoot(box,name,()=>nearby()===i&&g.free.stock[i]===box,()=>rummage(i)):null]]:[])],'',lootLayout)
 }
 // Each recipe uses actual carried inputs. The clock advances once per
 // craft and output has one owner. Existing item repairs remain available.

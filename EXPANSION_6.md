@@ -1054,3 +1054,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 638 | Optional two/four-hour awake intervals in the actual shut diner, exact original hourly patrol/safety breaks and recorded events | `src/shelter-runtime.js` | Native repeated clock parity, explicit stale/unsafe/interruption, existing short path and actual mobile wait/reload | Original native phone-first time management, 4.12 |
+
+
+| 639 | One additional finite garage parts-bench fitting, unified actual known repair/catchment sources and original walking marks | `src/game-core.js`, `src/field-planning.js` | Native exact finite gear/stock/tool/time, routes/read-only and original pantry/fittings; actual mobile local work/reload | Original native grounded maintenance and navigation, 4.13 |

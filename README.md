@@ -2120,3 +2120,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.12 · Watch the Hours
 
 - A quiet survivor inside the actual shut Red Pine diner can now explicitly choose two or four hours awake, or a recorded event up to four hours ahead, with the original need-cost and shortage preview. The longer action repeats the ordinary awake clock, grace reduction and patrol refresh in blocks no longer than an hour, checking the actual entrance and local danger after every block. An interrupted wait reports time elapsed and returns to the world. It never heals or restores stamina, pays rations or bypasses the original sleep requirements. The existing short choices remain.
+
+
+## 4.13 · Known Fittings
+
+- The already searched and fully emptied Blackwater garage parts bench now offers one finite loose fitting for one scrap, with the same actual twenty-minute and one carried tool-condition review as the pantry and Fir Street. The cabinet remains usable. All known unworked pantry/garage and Fir Street fittings appear in the existing base material and watch reviews, and in the rain catchment material review. A local mark uses the existing visible walking guide; the records never create ordinary stock or promise a safe trip.
