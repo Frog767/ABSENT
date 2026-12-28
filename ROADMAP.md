@@ -1761,3 +1761,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.41 Shelter Foundations
 - [x] Exact original shelter runtime extraction, independent source map and atomic offline/startup release guard.
+
+
+### 3.42 Materials for Home
+- [x] Compact combined unfinished home project material budget, known-stock breakdown and actual capacity forecast with guarded ledger shortcuts.

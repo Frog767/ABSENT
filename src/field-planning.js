@@ -67,6 +67,34 @@ function fieldEntranceProject(b=g.free){
  if(door)return {status:door.broken?'Broken':door.closed?'Shut':'Open',watch,door:true,wear:door.wear,scrap:0,fuse:0,minutes:0,packScrap:g.scrap,packFuse:g.parts,quiet:shelterQuiet()}
  return {status:'Unfitted',watch,door:false,wear:null,scrap:watch?2:4,fuse:1,minutes:watch?35:65,packScrap:g.scrap,packFuse:g.parts,quiet:shelterQuiet()}
 }
+// Optional combined material budget for the original local projects. Keep
+// pack, shared locker and other recorded supplies separate; no reservation.
+function fieldHomeMaterials(b=g.free){
+ if(!isCountySandbox()||g.free!==b||b.cellarSession||nearby()!==0)return null
+ const entrance=fieldEntranceProject(b),projects=[]
+ if(!b.filter)projects.push({name:'Rain filter',scrap:2,parts:1,minutes:0})
+ if(entrance&&!entrance.door){
+  if(!entrance.watch)projects.push({name:'Watch post',scrap:2,parts:0,minutes:30})
+  projects.push({name:'Fit diner door',scrap:2,parts:1,minutes:35})
+ }
+ if(!projects.length)return null
+ const ledger=supplyLedgerRows(b),materials=['scrap','parts'].map(key=>{
+  const need=projects.reduce((n,p)=>n+p[key],0),carried=Math.max(0,Math.floor(g[key]||0)),locker=Math.max(0,Math.floor(b.store[key]||0)),other=ledger.filter(r=>r.id!=='locker').reduce((n,r)=>n+r.amounts[key],0)
+  return {key,need,carried,locker,other,missing:Math.max(0,need-carried),afterLocker:Math.max(0,need-carried-locker)}
+ })
+ const load=loadUnits(),capacity=kitCapacity(),added=materials.reduce((n,q)=>n+q.missing*(q.key==='scrap'?2:1),0)
+ return {projects,materials,load,capacity,added,projected:load+added,quiet:shelterQuiet()}
+}
+function fieldHomeMaterialsMenu(back=firstDayPlan){
+ const owner=g,b=g.free,q=fieldHomeMaterials(b),again=()=>fieldHomeMaterialsMenu(back)
+ if(!q||!q.quiet)return back()
+ const guard=()=>g===owner&&g.free===b&&JSON.stringify(fieldHomeMaterials(b))===JSON.stringify(q)
+ const body='<div class="field-report-body"><section class="field-report-card"><h3>Remaining projects</h3>'+q.projects.map(p=>'<div class="field-report-row"><strong>'+safe(p.name)+'</strong><span>'+p.scrap+' scrap'+(p.parts?' · '+p.parts+' fuse':'')+'</span></div>').join('')+'<p class="field-report-hint">Combined material budget, not an automatic build order.</p></section>'+q.materials.map(m=>'<section class="field-report-card"><h3>'+safe(goods[m.key])+'</h3><div class="field-report-grid three">'+fieldReportMetric('Need',m.need)+fieldReportMetric('Pack',m.carried)+fieldReportMetric('Missing',m.missing,'',m.missing>0)+'</div><div class="field-report-row"><strong>Shared locker '+m.locker+'</strong><span>Other recorded '+m.other+'</span></div><p class="field-report-hint">'+(m.afterLocker?m.afterLocker+' still needed after shared locker stock.':'No further recorded stock needed if the locker is available.')+' Unsearched stock is excluded.</p></section>').join('')+'<section class="field-report-card"><h3>Carrying all remaining material</h3><div class="field-report-grid three">'+fieldReportMetric('Now',q.load+'/'+q.capacity)+fieldReportMetric('Added load',q.added)+fieldReportMetric('Then',q.projected+'/'+q.capacity,'',q.projected>q.capacity)+'</div><p class="field-report-hint">'+(q.projected>q.capacity?'Heavy by '+(q.projected-q.capacity)+' if carried together. Consider separate trips or building one project first.':'Within the current backpack capacity.')+' Scrap counts double. No material is collected or spent by this review.</p></section></div>'
+ const rows=[['Back to field plan',back]]
+ if(q.materials.some(m=>m.missing&&m.locker))rows.push(['Review shared locker',()=>{if(!guard())return again();locker()}])
+ for(const m of q.materials)if(m.missing)rows.push(['Find recorded '+goods[m.key].toLowerCase(),()=>{if(!guard())return again();panelTabs['supply-ledger-shell']=1;supplyLedgerMenu(m.key,again)}])
+ rows.push(['Resume',play]);show('pack',fieldReportHead('Red Pine · Project budget','Materials for home','Actual pack and recorded storage')+body,rows,'',fieldReportLayout)
+}
 // Read actual accepted invitations, never unknown survivors or their
 // unrecorded whereabouts. The first breakfast is after the actual arrival.
 function fieldArrivalFacts(b=g.free){
@@ -212,6 +240,7 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
   if(f.priority==='Review community supplies')essentials.push(row);else rows.splice(1,0,row)
  }
 
+ if(f.dinerHere&&f.quiet&&fieldHomeMaterials(b))rows.splice(1,0,['Review home materials',()=>{if(!current()||!fieldHomeMaterials(b))return again();fieldHomeMaterialsMenu(again)}])
  if(e&&!e.door&&f.quiet){
   const row=['Review entrance protection',()=>{if(!current()||JSON.stringify(fieldEntranceProject(b))!==JSON.stringify(e))return again();securityMenu()}]
   if(f.priority==='Review entrance protection')essentials.push(row);else rows.splice(1,0,row)

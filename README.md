@@ -1,4 +1,4 @@
-# ABSENT 3.41 · Shelter Foundations
+# ABSENT 3.42 · Materials for Home
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1765,3 +1765,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.41 · Shelter Foundations
 
 - Isolate the existing rest, grounds duties, watch and entrance security into a version-checked shelter runtime. Exact original declaration and retained-core AST proof, no changes to quantities, time, collision, survival rules or existing saves. The offline installer and startup reject mismatched shelter versions rather than risk loading an inconsistent save.
+
+
+## 3.42 · Materials for Home
+
+- Optional quiet Red Pine Field plan budget combines the exact unfinished rain filter, watch and entrance projects without spending their shared ingredients twice. Separately shows actual carried, shared locker and other recorded materials, plus the load of carrying all missing material. Review the existing locker or filtered supply ledger without collecting, reserving or building anything automatically.

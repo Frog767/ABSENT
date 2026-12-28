@@ -883,3 +883,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 566 | Quiet County local choice menu also exposes actual physically reachable ordinary town supply, county fixture, furniture and crate search under an overlapping default | `src/field-planning.js` | Native physical search and danger/stale guards, actual mobile Penny/stop overlap and finite loot regression | Original native field usability, 3.40 |
 
 | 567 | Original shelter/rest/grounds/perimeter runtime isolated in versioned local module with exact declaration and retained-core AST, offline/startup guard | `src/shelter-runtime.js`, `tools/toolchain/verify-shelter-extraction.mjs` | Exact extraction proof, native, offline mixed release and actual mobile construction/save | Original native architecture, 3.41 |
+
+| 568 | Quiet local combined filter/watch/door materials planning, actual separate carried and recorded stock, exact double scrap load, guarded ledger review | `src/field-planning.js` | Native exact budget, danger, stale, completion and legacy tests; actual mobile review and offline persistence | Original native mobile survival planning, 3.42 |
