@@ -1849,3 +1849,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.63 Clear the Doorway
 - [x] Truthful local occupancy feedback using original exact door geometry and unchanged collision.
+
+
+### 3.64 Short Rest Preparation
+- [x] Original finite personal preparation on ordinary county shelter rest, exact selected time and local safety retained.

@@ -1875,3 +1875,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.63 · Clear the Doorway
 
 - Red Pine’s fitted door now distinguishes the player standing in the original threshold or swing arc from another actual obstruction. The original open/close collision guard remains identical; the other obstruction is described generically, without a position or identity. The local Field plan uses the real intended opening or closing sweep.
+
+
+## 3.64 · Short Rest Preparation
+
+- Ordinary secure county shelter short-rest previews now include the existing explicit carried meal/water preparation options, including when a real current need blocks the selected rest. The same 15, 30 or 60-minute interval is reviewed again after preparation. A remote, damaged, open or threatened room cannot consume supplies through a stale preview; no shared or automatic provisions are used.

@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='3630-1'
+const ABSENT_BUILD_ID='3640-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1527,7 +1527,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.63 · CLEAR THE DOORWAY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.64 · SHORT REST PREPARATION<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3677,6 +3677,19 @@ function countyLampMenu(r){
  const charge=countyLampLeft(state,b)
  show('gear','<small>'+r.name+' · Local lighting</small><h2>Refuge wall lamp</h2><div class="base-summary"><div><small>Charge</small><strong>'+Math.ceil(charge)+'/'+countyLampCapacity+' min</strong></div><div><small>Switch</small><strong>'+(countyLampOn(state,b)?'On':'Off')+'</strong></div><div><small>Spare batteries</small><strong>'+lampBatteryIds().length+'</strong></div></div><p>'+(at()?'At the actual wall lamp':'Approach the left-front wall')+'</p><p>The lamp illuminates the actual room. While on, charge drains with the game clock even while away. Switching off preserves remaining charge. It creates no free electricity or extra equipment.</p>',rows)
 }
+// Ordinary short refuge rest uses the existing finite personal prep
+// without leaving the actual room or changing the selected clock interval.
+function countyShortRestQuote(r,minutes){
+ if(!isCountySandbox()||!r||![15,30,60].includes(minutes))return play()
+ const b=g.free,owner=g,site=r.site,opened=b.minutes,back=()=>countyRoomMenu(countyRoomAt(site)),again=()=>countyShortRestQuote(countyRoomAt(site),minutes)
+ const reason=()=>g!==owner||g.free!==b||b.minutes!==opened?'Time changed · Select a fresh rest':countyRestReason(countyRoomAt(site),minutes),blocked=reason(),rate=countyCotRate(r)
+ show('alarm','<small>'+r.name+' · '+minutes+' min</small><h2>Take shelter</h2><p>'+timePreview(minutes,true,false,1,false,rate)+'</p>',[
+  ['Back',back],[blocked||'Rest here',blocked?null:()=>{
+   if(reason()||countyCotRate(countyRoomAt(site))!==rate)return back()
+   resetMotion();advanceField(minutes,1,true,false,rate);g.stam=Math.min(needLimits().cap,g.stam+minutes*.8);g.tired=0;g.grace=3
+   patrolRefresh();fieldLog('You rested for '+minutes+' min at '+r.name+'.');save();back()
+  }],...restPrepRows(()=>restPrepAllowed(reason()),again),['Leave',play]])
+}
 function countyRoomMenu(r){
  if(!r||countyRoomInterior()?.site!==r.site)return play()
  r=countyRoomAt(r.site)
@@ -3688,16 +3701,7 @@ function countyRoomMenu(r){
  if(r.roofed&&!b.countyCots?.[r.site])rows.push(['Fit roadside cot · 2 cloth + 1 scrap · 25 min',countyCotFitReady(r,b)?()=>countyCotFit(r,b):null])
  if(r.roofed&&b.countyCots?.[r.site])rows.push(['Long sleep · road cot',()=>countySleepMenu(r)])
  if(b.countySleepLog?.[r.site])rows.push(['Last road sleep summary',()=>countySleepSummary(r,b.countySleepLog[r.site])])
- if(r.roofed)for(const minutes of [15,30,60]){
-  rows.push(['Rest '+minutes+' min',()=>{const blocked=countyRestReason(r,minutes),rate=countyCotRate(r)
-   show('alarm','<small>'+r.name+' · '+minutes+' min</small><h2>Take shelter</h2><p>'+timePreview(minutes,true,false,1,false,rate)+'</p>',[
-    ['Back',()=>countyRoomMenu(r)],[blocked||'Rest here',blocked?null:()=>{
-     if(g!==owner||countyRestReason(r,minutes)||countyCotRate(r)!==rate)return countyRoomMenu(r)
-     resetMotion();advanceField(minutes,1,true,false,rate);g.stam=Math.min(needLimits().cap,g.stam+minutes*.8);g.tired=0;g.grace=3
-     patrolRefresh();fieldLog('You rested for '+minutes+' min at '+r.name+'.');save();countyRoomMenu(r)
-    }],['Leave',play]])
-  }])
- }
+ if(r.roofed)for(const minutes of [15,30,60])rows.push(['Rest '+minutes+' min',()=>countyShortRestQuote(r,minutes)])
  show('house','<small>'+r.name+'</small><h2>County shelter</h2><p>'+status+'<br>Door: '+(state.broken?'splintered':state.closed?'shut · '+(3-state.wear)+'/3 impacts remaining':'open')+'</p><p>'+(reason?reason:'Quiet room · short rest available')+'</p>'+(r.roofed?'<p>Road cot · '+(b.countyCots?.[r.site]?(countyCotNear(r)?'Fitted · 25% faster fatigue recovery nearby':'Fitted · approach the left-wall cot'):'Not fitted · stand near the left wall to fit')+'</p>':'')+'<p>Rest spends actual time, food and water needs continue, and local threats may return. This is a temporary refuge, not a permanent safehouse.</p>',rows)
 }
 // Record only physical discoveries. Older saves with searched fixtures
