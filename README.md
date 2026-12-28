@@ -1,4 +1,4 @@
-# ABSENT 2.90 · Scarce Medicine
+# ABSENT 2.91 · Medical Route Ledger
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1518,3 +1518,7 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 2.90 · Scarce Medicine
 
 - New ordinary county medical supply runs now draw from a separate finite twelve-dressing route reserve. The existing explicit objective quote shows the remaining reserve and caps expected delivery; the real return deducts only the delivered amount, including any porch bonus within that cap. Exhausted ordinary medical routes cannot waste a player or morning ration; physical searched caches and their existing logistics retain independent stock. Old saves do not retroactively lose supplies or invent past usage, and any pre-update in-flight route completes under its old rules. Legacy, ordinary food/water and actual cache collection are unchanged.
+
+## 2.91 · Medical Route Ledger
+
+- After June has been helped, the county diner’s People tab directly opens the existing Supply board. It reports the current finite ordinary medical route reserve and explicit exhaustion status, and can open the existing ledger filtered to actually known dressings in searched stock. No new stock is invented or remotely collected, and selecting a filter does not advance time or change the existing routine priority.

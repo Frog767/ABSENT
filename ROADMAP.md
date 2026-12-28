@@ -1573,3 +1573,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.90 Scarce Medicine
 - [x] Finite new ordinary medical route reserve with actual capped deliveries, no wasted ration on exhausted route, explicit quote and old-save/in-flight compatibility.
+
+### 2.91 Medical Route Ledger
+- [x] Direct county Supply board, current actual ordinary medical reserve/exhaustion and actual known dressing ledger shortcut.
