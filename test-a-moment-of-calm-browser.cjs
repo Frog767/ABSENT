@@ -1,0 +1,20 @@
+const dep=n=>require(require.resolve(n,{paths:[process.env.ABSENT_BROWSER_DEPS||__dirname]}))
+const chromium=dep('@sparticuz/chromium').default,{chromium:pw}=dep('playwright-core')
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),root=path.resolve(process.argv[2]||__dirname)
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2','.webmanifest':'application/manifest+json'}
+const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req.url,'http://localhost').pathname.replace(/^\/ABSENT\//,'')||'index.html');if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)})
+;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
+ b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
+ const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message))
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=async n=>{const opts={name:n,exact:typeof n==='string'},button=p.getByRole('button',opts);if(!await button.count()){const hidden=p.getByRole('button',{...opts,includeHidden:true});if(await hidden.count()){const i=await hidden.first().evaluate(e=>e.closest('[data-tab-panel]')?.dataset.tabPanel);if(i!=null)await p.locator('[data-tab="'+i+'"]').tap({timeout:45000})}}await button.tap({timeout:45000})}
+ await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New county sandbox');await tap('Move in')
+ // A quiet actual bonded companion at the accessible bus stop.
+ await p.evaluate(()=>{g.p=[18,4];g.dog=[18,4.98];g.free.penny={joined:true,follow:false,needs:{hunger:25,thirst:30}};g.free.tension=40;g.foes=[];g.grace=90;cx=18;cz=4;stream();play()})
+ const state=()=>p.evaluate(()=>({p:g.p.slice(),dog:g.dog.slice(),food:g.food,water:g.water,hp:g.hp,minute:g.free.minutes,tension:fieldTension(),needs:countyDogNeeds(),next:g.free.penny.pauseNext,weather:weatherSheltered()}))
+ await tap('Penny');await tap('Sit with Penny · 10 min');const before=await state();const predicted=await p.evaluate(()=>tensionAfter(fieldTension(),10,false,weatherSheltered(),false)-4)
+ await p.getByText(new RegExp('Field tension '+Math.round(before.tension)+'% → '+Math.round(predicted)+'%')).first().waitFor();await p.screenshot({path:'/tmp/absent-275-penny-calm.png'})
+ await tap('Sit with Penny · 10 min');const after=await state();assert.equal(after.minute-before.minute,10);assert.ok(Math.abs(after.tension-predicted)<.001);assert.deepEqual([after.p,after.dog,after.food,after.water,after.hp],[before.p,before.dog,before.food,before.water,before.hp]);assert.equal(after.next,after.minute+180);assert.ok(Math.abs(after.needs.thirst-before.needs.thirst-.75)<.001)
+ await tap('Back to Penny');assert.equal(await p.getByRole('button',{name:'Sit with Penny · Penny needs space',exact:true}).isDisabled(),true)
+ await tap('Leave');await tap('Pack');await tap('Save and exit');await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:60000});await ctx.setOffline(true);await p.reload({waitUntil:'domcontentloaded',timeout:60000});await tap(/Continue sandbox/);const resumed=await state();assert.equal(resumed.next,after.next);assert.ok(Math.abs(resumed.tension-after.tension)<.1);assert.deepEqual(errors,[])
+ console.log('Actual mobile quiet companion pause, exact forecast and actual relief, 10 minutes, finite needs and unchanged stock, saved cooldown and offline passed.',{before:before.tension,after:after.tension,cooldown:after.next})
+ }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1})

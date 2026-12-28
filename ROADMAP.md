@@ -1524,3 +1524,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.74 At Your Side
 - [x] Contextual bonded-companion care interaction and close visible third-person low-target silhouette easing without moving or revealing through obstacles.
+
+### 2.75 A Moment of Calm
+- [x] Optional actual quiet companionship with nearby nourished dog; finite time, exact forecast, tension cooldown and danger guards.

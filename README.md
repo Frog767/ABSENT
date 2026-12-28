@@ -1,4 +1,4 @@
-# ABSENT 2.74 · At Your Side
+# ABSENT 2.75 · A Moment of Calm
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1442,3 +1442,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.74 · At Your Side
 
 - The existing contextual interaction now opens Penny’s actual care and wait/follow menu when a bonded dog is physically beside you. Other higher priority physical interactions still take precedence. The existing third-person low-target silhouette fade includes a physically visible companion, with attacker priority, no outline and no camera shift.
+
+## 2.75 · A Moment of Calm
+
+- Sit quietly for ten actual game minutes beside an adequately fed and watered bonded Penny. The existing field-tension simulation eases slightly; the real time forecast includes weather, needs and the dog’s needs. Physical presence, nearby danger, needs and a saved cooldown guard the interaction. No automatic ration, wound treatment or health buff.

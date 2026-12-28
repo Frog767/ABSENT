@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2740-1'
+const ABSENT_BUILD_ID='2750-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1408,7 +1408,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.74 · AT YOUR SIDE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.75 · A MOMENT OF CALM<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1623,6 +1623,34 @@ function countyDogOfferReady(kind,b=g.free){
  const needs=countyDogNeeds(b),wanted=d.joined?needs[kind==='food'?'hunger':'thirst']>=10:!Number.isFinite(last)||b.minutes-last>=countyDogFeedGap
  return ['food','water'].includes(kind)&&countyDogAccess(b)&&g[kind]>0&&wanted&&canAffordRest(countyDogOfferMinutes)
 }
+// Fictional optional companionship. A real quiet, physically nearby dog
+// and finite world time are required; it is not health or wound treatment.
+const pennyPauseMinutes=10,pennyPauseRecovery=4,pennyPauseCooldown=180
+function pennyPauseReason(b=g.free){
+ if(!isCountySandbox()||g.free!==b||!b.penny?.joined)return 'Unavailable'
+ if(!countyDogNear())return 'Approach Penny'
+ if(!shelterQuiet())return 'Clear nearby danger'
+ const needs=countyDogNeeds(b)
+ if(Math.max(needs.hunger,needs.thirst)>=75)return 'Offer supplies first'
+ if(fieldTension(b)<1)return 'Already calm'
+ if(Number.isFinite(b.penny.pauseNext)&&b.minutes<b.penny.pauseNext)return 'Penny needs space'
+ if(!canAffordRest(pennyPauseMinutes))return 'Eat or drink first'
+ return ''
+}
+function pennyPauseQuote(){
+ const owner=g,b=g.free,d=b.penny,start=b.minutes,before=fieldTension(b)
+ const reason=()=>g!==owner||g.free!==b||b.penny!==d||b.minutes!==start?'Time changed · Try again':pennyPauseReason(b)
+ const unavailable=reason(),after=Math.max(0,tensionAfter(before,pennyPauseMinutes,false,weatherSheltered(),false)-pennyPauseRecovery)
+ show('gear','<small>Blackwater · Penny</small><h2>A moment of calm</h2><p>Spend ten quiet minutes next to Penny. Field tension '+Math.round(before)+'% → '+Math.round(after)+'% if uninterrupted. Supplies are not consumed automatically, and no wounds are treated.</p><p>'+timePreview(pennyPauseMinutes,false,false,1,false,1,.45,pennyPauseRecovery)+'</p>',[
+ ['Back to Penny',countyPennyMenu],[unavailable||'Sit with Penny · 10 min',unavailable?null:()=>{
+  if(reason())return pennyPauseQuote()
+  advanceField(pennyPauseMinutes)
+  if(g!==owner||b.penny!==d||!countyDogNear()||!shelterQuiet()){save();return countyPennyMenu()}
+  b.tension=strainLevel(fieldTension(b)-pennyPauseRecovery);d.pauseNext=b.minutes+pennyPauseCooldown
+  fieldLog('Spent a quiet moment with Penny.');save()
+  show('gear','<small>Blackwater · Penny</small><h2>A quieter moment</h2><p>Field tension '+Math.round(before)+'% → '+Math.round(b.tension)+'% · '+pennyPauseMinutes+' min passed.</p>',[['Back to Penny',countyPennyMenu],['Resume',play]])
+ }]])
+}
 function countyPennyMenu(){
  if(!isCountySandbox())return play()
  const b=g.free,d=b.penny||{},owner=g,near=countyDogAccess(b),joined=!!d.joined
@@ -1651,6 +1679,7 @@ function countyPennyMenu(){
   if(validPennyBearing())rows.push(['Clear Penny’s waiting-place mark',()=>{if(g===owner){clearPennyBearing();save()}countyPennyMenu()}])
   else rows.push(['Mark Penny’s waiting place',countyDogWaitingPoint()&&!g.free.cellarSession&&!countyDogNear()?()=>{if(g===owner)markPennyWaiting()}:null])
  }
+ if(joined&&fieldTension(b)>=1){const reason=pennyPauseReason(b);rows.push(['Sit with Penny · '+(reason||'10 min'),reason?null:pennyPauseQuote])}
  if(nearby()===4)rows.push(['Search bus stop',()=>{play();if(nearby()===4)startSearch(4)}])
  const needs=countyDogNeeds(b),care=joined?'<div class="base-summary"><div><small>Hunger</small><strong>'+Math.round(needs.hunger)+'%</strong></div><div><small>Thirst</small><strong>'+Math.round(needs.thirst)+'%</strong></div></div><p>High needs slow her following pace. Nothing is consumed automatically. This is fictional companion care, not animal health advice.</p>':''
  show('gear','<small>Blackwater · Blue collar</small><h2>Penny</h2><p>'+countyDogStatus()+'</p><p>'+(joined?'Penny moves beside you or waits where you leave her. A waiting-place mark remembers the last spot, not a live tracker. She does not attack infected or supply resources.':'A dog waits beside the road. Her blue collar reads PENNY. Give her time and space; food and water are optional actual supplies.')+'</p>'+care+'<p>Meal offered · '+(Number.isFinite(d.lastFood)?'Yes':'Not yet')+'<br>Water offered · '+(Number.isFinite(d.lastWater)?'Yes':'Not yet')+(near?'':'<br>Approach Penny in a quiet area to interact.')+'</p>',rows)
