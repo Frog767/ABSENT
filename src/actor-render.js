@@ -484,3 +484,25 @@ function countyPennyMesh(x,z,angle,pose){
  limb([wag*.45,.47,tailY],[wag,.57,tailY+.09*(1-sit)],.036,.019,dark)
  turnMesh(start,x,z,angle,.166)
 }
+
+// Muted low-profile left/right boot soles. Only the bounded transient
+// recorded marks render; old traces shrink/soften before disappearing.
+function mudPrintMesh(m,age){
+ const fade=Math.max(0,Math.min(1,(12-age)/4)),scale=.72+.28*fade
+ const sa=Math.sin(m.angle),ca=Math.cos(m.angle),tone=fade>.5?0x4b4738:0x454638
+ const point=(u,w)=>[m.x+(ca*u-sa*w)*scale,m.z+(-sa*u-ca*w)*scale,.014]
+ const lobe=(x,z,w,d,shade)=>{
+  const rim=[[-.82,-.55],[.24,-1],[.92,-.36],[.73,.73],[-.24,1],[-.96,.30]].map(([u,v])=>point(x+u*w,z+v*d))
+  const c=point(x,z)
+  for(let i=0;i<rim.length;i++)tri(c,rim[i],rim[(i+1)%rim.length],tone,shade*(.94+(i%3)*.025))
+ }
+ lobe(m.side*.012,.073,.074,.091,.91)
+ lobe(-m.side*.008,-.077,.051,.056,.83)
+}
+function drawMudTraces(){
+ if(!isCountySandbox()||g.free.cellarSession){if(mudTraces.length)clearMudTraces(g);return}
+ if(!mudTraces.length){if(mudTraceOwner!==g)clearMudTraces(g);return}
+ pruneMudTraces()
+ const marks=quality===1?mudTraces:mudTraces.slice(-8)
+ for(const m of marks)if(dist(g.p,[m.x,m.z])<12&&visible(m.x,m.z,.25))mudPrintMesh(m,mudTraceAge(m))
+}

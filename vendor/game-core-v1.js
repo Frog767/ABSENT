@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3020-1'
+const ABSENT_BUILD_ID='3030-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1439,7 +1439,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.02 · A SHARED DECISION<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.03 · MUDDY FOOTFALLS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1454,7 +1454,7 @@ e.preventDefault();const next=tabs[e.key==='Home'?0:e.key==='End'?tabs.length-1:
 })
 ui.onclick=e=>{const tab=e.target.closest('[data-tab]');if(tab){selectPanelTab(tab);return}let i=e.target.closest('button')?.dataset.i;if(mode==='play'&&e.detail&&[1,2,5,6,7,8,9,10].includes(+i))return;if(i!==undefined){audio();note(332,.1,.03);actions[+i]?.()}}
 function menu(){
-bundleDrops.clear()
+bundleDrops.clear();clearMudTraces()
 if(g?.free?.overhead&&!manualView)third=true
 g=null
 const sandbox=read(sandboxSlot),wild=read(wildSlot),s=read()
@@ -2244,7 +2244,7 @@ if(walking)g.travelAngle=Math.atan2(old[0]-p[0],old[1]-p[1])
 const strideBefore=g.stride||0
 g.jog=(g.jog||0)+((running()&&walking?clamp01((moved/dt-3)/3):0)-(g.jog||0))*(1-Math.exp(-dt*16))
 g.stride=strideBefore+moved*(4.49-1.7*g.jog)
-if(Math.floor(g.stride/Math.PI)!==Math.floor(strideBefore/Math.PI)){fx('step');if(walking&&countyDebrisAt(g.p))fx('rustle')}
+if(Math.floor(g.stride/Math.PI)!==Math.floor(strideBefore/Math.PI)){if(walking)recordMudTrace(g.p,g.travelAngle,Math.floor(g.stride/Math.PI));fx('step');if(walking&&countyDebrisAt(g.p))fx('rustle')}
 g.guard=(g.guard||0)+((g.swing||g.cool||g.foes.some(f=>f.hp&&f.alert&&dist(f.p,g.p)<3.25)?1:0)-(g.guard||0))*Math.min(1,dt*12)
 g.blend=(g.blend||0)+((walking?Math.min(1,moved/(dt*1.55)):0)-(g.blend||0))*Math.min(1,dt*17)
 g.low=(g.low||0)+((g.quiet?1:0)-(g.low||0))*Math.min(1,dt*13)
@@ -2484,6 +2484,25 @@ if(isCountySandbox()&&b===g.free&&Number.isFinite(amount)&&amount>0)b.grime=Math
 }
 function countyMudStep(b,minutes,effort,walkingTime,resting,exposedRoute){
 if(walkingTime&&walking&&!resting&&!exposedRoute&&isCountySandbox())addFieldGrime(b,minutes*effort*.25*softGroundFooting(g.p,b.minutes))
+}
+ 
+ 
+let mudTraceOwner=null,mudTraces=[]
+function clearMudTraces(owner=null){mudTraceOwner=owner;mudTraces=[]}
+function mudTraceAge(m){return Math.max(g.t-m.at,g.free.minutes-m.minute)}
+function pruneMudTraces(){
+if(mudTraceOwner!==g||!isCountySandbox()||g.free.cellarSession){clearMudTraces(g);return}
+mudTraces=mudTraces.filter(m=>g.t>=m.at&&g.free.minutes>=m.minute&&mudTraceAge(m)<12)
+}
+function recordMudTrace(p,angle,phase){
+if(!isCountySandbox()||!Number.isFinite(angle)||!Number.isInteger(phase))return
+pruneMudTraces()
+const b=g.free
+if(b.cellarSession||countyNaturalGround(p)<.8||groundMoisture(b.minutes)<.60)return
+const side=phase%2?1:-1,sa=Math.sin(angle),ca=Math.cos(angle),x=p[0]+sa*.12+ca*side*.12,z=p[1]+ca*.12-sa*side*.12
+if(countyNaturalGround([x,z])<.8)return
+mudTraces.push({x,z,angle,side,at:g.t,minute:b.minutes})
+if(mudTraces.length>18)mudTraces.shift()
 }
 function heroGrimeTier(){const v=fieldGrime();return v>=65?2:v>=25?1:0}
 function grimeTint(c,tier){
@@ -3117,7 +3136,7 @@ drawFir()
 let roof=sites.map(([x,z],i)=>{
 let hide=!home&&(follow?Math.max(Math.abs(x-cx),Math.abs(z-cz))<3.63||Math.max(Math.abs(x-cx-si*offset*ca),Math.abs(z-cz-co*offset*ca))<3.6:(Math.abs(x-cx)<4.7&&Math.abs(z-cz)<4.7||Math.abs((x-cx)-(z-cz))<6.3&&x+z-cx-cz>0&&x+z-cx-cz<8.7))
 return !hide})
-let count=0,heroCount=0;if(!home){person(g.p,paint[g.coat]??paint[0],walking&&mode=='play',false,gaitAngle,true);heroCount=v.length/6;actors();groundModels();wildlifeModels();forageModels();homeHeatModels();cellarFruitModels();if(g.camp)box(-8,-9.94,1.42,.65,.44,.4,g.camp=='Clinic'?0xe55949:0x77a49b);if(g.power)box(-8,-10,2.1,3,.1,.18,0xffc16e)
+let count=0,heroCount=0;if(!home){person(g.p,paint[g.coat]??paint[0],walking&&mode=='play',false,gaitAngle,true);heroCount=v.length/6;actors();groundModels();drawMudTraces();wildlifeModels();forageModels();homeHeatModels();cellarFruitModels();if(g.camp)box(-8,-9.94,1.42,.65,.44,.4,g.camp=='Clinic'?0xe55949:0x77a49b);if(g.power)box(-8,-10,2.1,3,.1,.18,0xffc16e)
 if(isCountySandbox()){const d=countyDogPosition();if(d&&!g.free.cellarSession&&dist(g.p,d)<35&&visible(...d,1)){const pose=countyPennyVisual();countyPennyMesh(...d,g.free.penny?.joined?pose.angle:.25,pose)}}
 else if(g.dog){let d=g.dog;penny(...d,Math.atan2(d[0]-g.p[0],d[1]-g.p[1]),dist(g.p,d)>1.45)}
 else penny(18,4.98,.25,false)

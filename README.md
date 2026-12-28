@@ -1,4 +1,4 @@
-# ABSENT 3.02 · A Shared Decision
+# ABSENT 3.03 · Muddy Footfalls
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1572,3 +1572,7 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 3.02 · A Shared Decision
 
 - Explicit county locker withdrawals stay immediate unless taking the actual items would worsen an upcoming community breakfast shortage or a specifically selected optional work reserve. In that case, the single or batch action presents a current-stock quote showing the amount left and actual projected shortfall before any transfer. The survivor may cancel or take the provision anyway; no hidden trust penalty, invented stock or automatic withholding. Default optional stock without a chosen reserve, ordinary spare withdrawals, stores and legacy behavior remain unchanged.
+
+## 3.03 · Muddy Footfalls
+
+- Real player footstep contacts on wet natural county ground now leave subtle alternating boot sole impressions. They are transient visual-only marks, capped at 18, limited to eight on reduced graphics, and clear after twelve game minutes/seconds, after a long time jump or a different survivor. Roads, dry ground and roofed interiors do not create them. No saved footprint tracking, new sound, AI cue, random draws or movement changes.
