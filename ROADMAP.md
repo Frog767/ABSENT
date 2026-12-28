@@ -2149,3 +2149,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.38 Borrowed Tools
 - [x] One actual finite known garage fitting can be collected by explicitly loaning an existing tool, exact ownership/condition/return and original cost.
+
+
+### 4.39 Courier Tool Record
+- [x] Actual live loan/returned ownership in Pack and ledger, original local pantry retrieval and no remote or duplicate gear.

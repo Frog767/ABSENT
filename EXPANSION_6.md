@@ -1132,3 +1132,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 664 | Explicit community salvage uses actual existing garage fitting flag and genuinely loaned carried tool with timed pickup/condition/return | `src/shelter-runtime.js` | Native finite ownership, failure/no wear, duplicate prevention, actual return and saved loan; actual mobile original resource collection | Original community logistics, 4.38 |
+
+
+| 665 | Pack/ledger actual loaned and returned tool condition and local access, no duplicate or remote gear | `src/field-planning.js` | Native away/returned exact ledger/card, real pickup and old loan, actual mobile record | Original inventory clarity, 4.39 |

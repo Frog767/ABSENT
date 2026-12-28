@@ -1265,8 +1265,8 @@ function countyCourierMenu(){
  }
  if(b.helped&&!b.trip)for(const i of townCourierSources(b))rows.push([townCourierName(i),()=>townCourierItems(i)])
  if(b.helped&&!b.trip&&townFittingRecord(2,b))rows.push(['GARAGE · Loose fitting',townFittingCourierMenu])
- const returned=collectionRecords(b).slice().reverse().find(r=>r.source==='town-fitting'&&r.loan?.returned===true&&b.kit.items[r.loan.id]?.place==='t0'&&patterns[b.kit.items[r.loan.id].type])
- if(returned)rows.push(['Collect returned '+safe(patterns[b.kit.items[returned.loan.id].type][0]),()=>{if(restockAccess(b)&&b.kit.items[returned.loan.id]?.place==='t0')rummage(0);else countyCourierMenu()}])
+ const returned=courierToolFacts(b)
+ if(returned?.state==='returned')rows.push(['Collect returned '+safe(returned.name),()=>{if(restockAccess(b)&&courierToolFacts(b)?.id===returned.id&&courierToolFacts(b)?.state==='returned')rummage(0);else countyCourierMenu()}])
  const text=!b.helped?'First build trust by sharing a normal supply-run meal or bottle.':b.trip?runStatus(b):b.lastRun===dayNumber()?'June has already gone out today.':'Choose a known cache with supplies.'
  show('rounds','<small>Red Pine · Community logistics</small><h2>Cache collection</h2><p>'+text+'</p><p>June can make one daily trip to carry existing supplies from a searched county fixture, inspected abandoned trunk or searched town cupboard to the shared locker. One spare meal or bottle pays for the journey; the last one stays at home. The collection occurs at the site midway through the trip, not instantly. Nothing is created, and player withdrawals before pickup reduce what can be collected. An already emptied garage fitting can instead use an explicitly loaned carried tool.</p>',rows)
 }
@@ -1523,12 +1523,33 @@ function recordCollection(b,t,delivered){
  if(['food','water'].includes(t.cost)){row.cost=t.cost;if(t.protectedCost===true)row.protectedCost=true}
  b.collectionNotes=[...collectionRecords(b),row].slice(-12)
 }
-function collectionNotebook(){
- if(!isCountySandbox())return countyCourierMenu()
+function courierToolFacts(b=g.free){
+ if(!isCountySandbox()||g.free!==b||!b.kit)return null
+ const t=b.trip,l=t?.loan,o=l&&b.kit.items[l.id]
+ if(t?.kind==='county-cache'&&t.source==='town-fitting'&&o?.place==='june-tool-loan'&&patterns[o.type]&&o.type===l.type)
+  return {state:'away',id:l.id,name:patterns[o.type][0],left:o.left,max:patterns[o.type][3],before:l.before,at:t.back}
+ for(const r of collectionRecords(b).slice().reverse()){
+  if(r.source!=='town-fitting'||r.loan?.returned!==true)continue
+  const item=b.kit.items[r.loan.id]
+  if(item?.place==='t0'&&patterns[item.type]&&item.type===r.loan.type)return {state:'returned',id:r.loan.id,name:patterns[item.type][0],left:item.left,max:patterns[item.type][3],before:r.loan.before,at:r.returned}
+ }
+ return null
+}
+function courierToolReview(back=fieldPack,backLabel='Back to pack'){
+ const owner=g,b=g.free,q=courierToolFacts(b),again=()=>courierToolReview(back,backLabel)
+ if(!q)return back()
+ const current=()=>g===owner&&g.free===b&&JSON.stringify(courierToolFacts(b))===JSON.stringify(q)
+ const when='D'+(1+Math.floor(q.at/1440))+' · '+clockLabel(q.at),local=q.state==='returned'&&restockAccess(b)
+ const rows=[[backLabel,back],['Collection notebook',()=>{if(current())collectionNotebook(again,'Back to courier tool');else back()}],...(q.state==='returned'?[['Open local pantry',local?()=>{if(current()&&restockAccess(b))rummage(0);else again()}:null]]:[]),['Resume',play]]
+ const card='<section class="field-report-card"><h3>'+safe(q.name)+'</h3><div class="field-report-grid three">'+fieldReportMetric('Before loan',q.before+'/'+q.max)+fieldReportMetric('Current condition',q.left+'/'+q.max)+fieldReportMetric('Location',q.state==='away'?'With June':'Pantry')+'</div><div class="field-report-row"><strong>'+(q.state==='away'?'Scheduled home':'Actual returned')+'</strong><span>'+when+'</span></div><p class="field-report-hint">'+(q.state==='away'?'This exact tool is absent from your pack and cannot be used until it returns. No source or danger location is tracked here.':'The same actual tool is in the diner pantry. '+(local?'Open the pantry and choose to take it.':'Return to a quiet Red Pine diner to retrieve it. No remote gear transfer.'))+'</p></section>'
+ show('pack',fieldReportHead('Red Pine · Tool ownership','Courier tool',q.state==='away'?'On loan':'Returned')+'<div class="field-report-body">'+card+'</div>',rows,'',fieldReportLayout)
+}
+function collectionNotebook(back=countyCourierMenu,backLabel='Back to collection'){
+ if(!isCountySandbox())return back()
  const b=g.free,t=b.trip?.kind==='county-cache'?b.trip:null,notes=collectionRecords(b).slice().reverse()
  const active=t?'<p><strong>Current '+(t.source==='wreck'?'trunk':t.source==='town'?'town cupboard':t.source==='town-fitting'?'garage fitting':'fixture')+' run · '+routeName(t)+'</strong><br>'+t.requested+' requested · '+(t.picked?(t.n+(t.handed||0))+' collected · '+t.n+' carried by June · '+(t.handed||0)+' handed to player':'Pickup pending')+'<br>Return '+clockLabel(t.back)+(t.source==='town-fitting'&&t.loan&&patterns[t.loan.type]?'<br>Loaned '+safe(patterns[t.loan.type][0])+' · '+t.loan.before+' condition':'')+'</p>':'<p>No active collection.</p>'
  const history=notes.map(r=>'<p><strong>Day '+(1+Math.floor(r.returned/1440))+' · '+safe(r.source==='town-fitting'?'GARAGE · Loose fitting':r.source==='town'?townCourierName(r.town):districts[r.site][2])+' · '+(r.source==='wreck'?'Trunk':r.source==='town'?'Town cupboard':r.source==='town-fitting'?'Fitting':'Fixture')+'</strong><br>'+r.requested+' requested '+goods[r.item].toLowerCase()+' · '+(r.delivered+r.handed)+' collected · '+r.handed+' handed to you · '+r.delivered+' delivered'+(r.cost?'<br>Spent one '+(r.protectedCost===true?'reviewed reserved ':'spare ')+goods[r.cost].toLowerCase():'')+(r.loan&&patterns[r.loan.type]?'<br>'+safe(patterns[r.loan.type][0])+' · '+r.loan.before+(r.loan.returned?' → '+r.loan.after+' condition · Returned to pantry':' · Return not recorded'):'')+'</p>').join('')
- show('rounds','<small>Red Pine · Actual collection trips</small><h2>Collection notebook</h2>'+active+(history||'<p>No completed collection records.</p>')+'<p>Up to twelve actual completed collections, with the player handoff separately counted. No earlier unrecorded trips or private stock are reconstructed.</p>',[['Back to collection',countyCourierMenu],['Resume',play]])
+ show('rounds','<small>Red Pine · Actual collection trips</small><h2>Collection notebook</h2>'+active+(history||'<p>No completed collection records.</p>')+'<p>Up to twelve actual completed collections, with the player handoff separately counted. No earlier unrecorded trips or private stock are reconstructed.</p>',[[backLabel,back],['Resume',play]])
 }
 function talkJune(){
  const t=g.free.trip
@@ -1551,5 +1572,5 @@ function talkJune(){
   }]]:[]),['Leave',play]])
 }
 
-const ABSENT_SHELTER_BUILD="4380-1"
+const ABSENT_SHELTER_BUILD="4390-1"
 //# sourceMappingURL=../tools/toolchain/shelter-runtime-v1.js.map

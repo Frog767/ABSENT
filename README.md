@@ -2250,3 +2250,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.38 · Borrowed Tools
 
 - A trusted June can explicitly collect the one actual known empty unworked garage fitting by borrowing a usable carried crowbar or hammer. The original twenty-minute work and one condition cost are applied only at successful pickup, with the same one-scrap fitting flag as personal salvage. One live reviewed spare shared ration pays, the actual tool leaves pack/equipment while away, and blocked shutter, actual danger or a changed fitting prevents salvage. The identical tool returns to the existing diner pantry, with its condition recorded in the collection notebook; no auto-equip or duplicate tool. An orphaned saved loan is returned as the actual existing tool, never reconstructed. No unsearched resources or new fittings are generated.
+
+
+## 4.39 · Courier Tool Record
+
+- The Pack's Field tab and supply ledger now show the actual currently loaned fitting tool, its known condition and recorded return, with no invented route or enemy tracking. Once the same tool is returned to the physical pantry, the review points to that existing location and offers the normal pantry interaction only if locally accessible and quiet. An unopened pantry's unrelated supplies remain unknown, and an existing inspected pantry never duplicates the returned tool in the ledger. No automatic collection or remote transfer.
