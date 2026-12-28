@@ -2090,3 +2090,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.06 · Carrying the Weight
 
 - Actual high fatigue, thirst and persistent food/water shortage strain now appear in the survivor's understated relaxed posture: slight stoop, lowered head and less energetic stepping when standing or walking. The same original rig and geometry are used, with the layer smoothly reduced by crouching, sprinting, reaching, guarding and active combat. No change to movement, collision, reach, stamina, needs or save data. Healthy and legacy poses retain their original appearance.
+
+
+## 4.07 · Two Stops
+
+- June's manual supply objective can now choose a slower balanced two-stop route: one actual carried ration pays for a 135-minute Orchard and Coldwater run returning one sealed meal and one clean bottle to the shared locker. It uses the same finite ordinary food-route reserve, renewable spring route and one-run-per-day limit. The smaller combined return has no porch bonus or roadside handoff; the original single-objective and automated morning routes are unchanged. The actual return and scheduled trip persist with the existing save.

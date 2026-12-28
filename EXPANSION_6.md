@@ -1036,3 +1036,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 632 | Existing actual shortage/fatigue condition reflected in restrained hero neutral posture and walking foot lift, same rig/geometry and no mechanical effect | `src/actor-render.js` | Native actual condition/pose and action/legacy parity; actual mobile WebGL posed mesh and no extra geometry | Original native visual character condition, 4.06 |
+
+
+| 633 | Manual June two-stop resource tradeoff: finite one meal + renewable one clean bottle, 135-min exact return and one carried ration/one daily trip | `src/game-core.js`, `src/survival-clock.js`, `src/field-planning.js` | Native finite pool/cost/timing/save/legacy and actual two-stop route quote/return mobile | Original native community survival choice, 4.07 |

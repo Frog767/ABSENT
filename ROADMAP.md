@@ -2021,3 +2021,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.06 Carrying the Weight
 - [x] Actual fatigue/deprivation affects only neutral hero posture and walking lift; same geometry and no gameplay or combat changes.
+
+
+### 4.07 Two Stops
+- [x] Manual slower mixed meal/water supply objective, actual finite shared return, no bonus or handoff, original daily limit and morning route parity.

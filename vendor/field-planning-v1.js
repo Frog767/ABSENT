@@ -227,7 +227,7 @@ function fieldGardenPortionQuote(b=g.free){
  let water=null
  if(!g.water&&!b.store.water&&g.thirst>=65){
   const options=[]
-  if(b.trip?.item==='water'&&b.trip.back>b.minutes)options.push({kind:'June is due back with water',at:b.trip.back})
+  if((b.trip?.item==='water'||validMixedSupply(b.trip))&&b.trip.back>b.minutes)options.push({kind:'June is due back with water',at:b.trip.back})
   if(b.filter&&b.nextRain>b.minutes&&countyWaterOutlook(b).clean>0)options.push({kind:'Next filtered rain',at:b.nextRain})
   if(!b.trip&&b.lastRun!==dayNumber()&&(g.food>0||b.store.food>0))options.push({kind:'If you send June for spring water now',at:b.minutes+90,meal:g.food>0?'carried':'shared'})
   const event=options.sort((a,z)=>a.at-z.at)[0]
@@ -900,5 +900,5 @@ function supplyBoard(back=roundPlan,backLabel='Back to morning runs'){
  show('rounds','<small>Red Pine · Morning assignment</small><h2>Supply board</h2>'+cards+'<p class="base-context">'+assignment+'</p>',rows,'',layout)
 }
 
-const ABSENT_FIELD_PLANNING_BUILD="4060-1"
+const ABSENT_FIELD_PLANNING_BUILD="4070-1"
 //# sourceMappingURL=../tools/toolchain/field-planning-v1.js.map

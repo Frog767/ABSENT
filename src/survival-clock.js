@@ -249,6 +249,17 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
   t.n=amount;t.picked=true
   fieldLog(danger?'June avoided a dangerous collection at '+routeName(t)+'.':'June collected '+amount+' × '+goods[t.item].toLowerCase()+' from the recorded cache.')
  }
+ if(b.trip?.kind==='mixed-supply'&&b.minutes>=b.trip.back){
+  const t=b.trip
+  if(isCountySandbox()&&validMixedSupply(t)){
+   const available=countyFoodRouteLeft(b),food=Math.min(1,available),water=1
+   b.juneFoodReserve=Math.max(0,available-food);s.food+=food;s.water+=water
+   b.note='I made both stops. '+food+' meal'+(food===1?'':'s')+' and one clean bottle are in the shared locker.'
+   fieldLog('June returned from two stops with '+food+' sealed meal'+(food===1?'':'s')+' and one clean bottle.')
+   b.juneLastReturn={at:t.back,item:'food',n:food,mixed:true,water}
+  }
+  b.trip=null
+ }
  if(b.trip&&b.minutes>=b.trip.back){
   const t=b.trip,{item}=t
   const cache=t.kind==='county-cache',lit=!cache&&porchOn(b,t.back)
@@ -611,9 +622,20 @@ function countyFoodRouteLeft(b=g.free){
  return raw==null?countyFoodRouteCapacity:Math.max(0,Math.min(countyFoodRouteCapacity,Math.floor(Number(raw)||0)))
 }
 
+// A manual two-stop supply choice trades time and total yield for a
+// small balanced return. It uses the same finite food pool, renewable
+// spring, one carried ration and one trip per day. No porch bonus or
+// roadside handoff on a mixed trip; both actual portions go to the locker.
+function validMixedSupply(t){
+ return !!(t?.kind==='mixed-supply'&&t.item==='food'&&t.n===1&&t.water===1&&t.foodRoute===true&&Number.isFinite(t.sent)&&t.switchAt===t.sent+65&&t.back===t.sent+135)
+}
 function ordinaryOutingPlan(item,fromLocker=false,target=null,b=g.free,exhaustedFallback=false){
  const s=b.store,source=fromLocker?s:g
  if(b.trip||b.lastRun===dayNumber()||!(source[item]>(fromLocker?1:0)))return null
+ if(isCountySandbox()&&!fromLocker&&target==='mixed'&&['food','water'].includes(item)){
+  const sent=b.minutes
+  return {kind:'mixed-supply',item:'food',n:Math.min(1,countyFoodRouteLeft(b)),water:1,foodRoute:true,sent,switchAt:sent+65,back:sent+135,place:'the orchard and the spring'}
+ }
  const both=item==='food'&&b.filter||b.helped
  const requested=(!fromLocker||exhaustedFallback)&&isCountySandbox()&&Object.hasOwn(runs,target)?target:null
  const need=requested||(g.hp<3&&!s.kits?'kits':fromLocker&&Object.hasOwn(runs,target)?target:item==='water'||(!fromLocker&&(b.filter||s.water>s.food))?'food':'water')

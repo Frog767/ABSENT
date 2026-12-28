@@ -1,13 +1,13 @@
 {
-  "canonicalBytes": 784624,
-  "emittedBytes": 729940,
+  "canonicalBytes": 785504,
+  "emittedBytes": 730816,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
   "identicalShaderTemplates": true,
   "actorBytes": 35391,
   "identicalActorDeclarations": true,
-  "survivalBytes": 55355,
+  "survivalBytes": 56718,
   "identicalSurvivalDeclarations": true,
   "survivalMappings": [
     {
@@ -32,37 +32,37 @@
     },
     {
       "name": "thermalAfter",
-      "line": 359,
+      "line": 370,
       "column": 0
     },
     {
       "name": "softGroundFooting",
-      "line": 297,
+      "line": 308,
       "column": 0
     },
     {
       "name": "morningRound",
-      "line": 672,
+      "line": 694,
       "column": 0
     },
     {
       "name": "tableForecast",
-      "line": 581,
+      "line": 592,
       "column": 0
     },
     {
       "name": "rainReserveQuote",
-      "line": 563,
+      "line": 574,
       "column": 0
     },
     {
       "name": "gardenOutlook",
-      "line": 495,
+      "line": 506,
       "column": 0
     },
     {
       "name": "countyWaterOutlook",
-      "line": 405,
+      "line": 416,
       "column": 0
     }
   ],
@@ -114,7 +114,7 @@
       "column": 0
     }
   ],
-  "planningBytes": 113482,
+  "planningBytes": 113510,
   "identicalPlanningDeclarations": true,
   "planningMappings": [
     {
