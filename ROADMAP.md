@@ -2013,3 +2013,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.04 Stay Awake
 - [x] Bounded actual awake time in secured quiet diner with ordinary needs/strain instead of sleep benefits; explicit event and condition preview.
+
+
+### 4.05 What Is Left
+- [x] Actual shared sealed food and clean water visible as bounded physical tabletop items, no duplicated inventory or collision changes.

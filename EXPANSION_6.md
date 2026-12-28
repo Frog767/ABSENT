@@ -1030,3 +1030,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 630 | Explicit bounded awake waiting inside shut quiet Red Pine with ordinary deprivation, fatigue/strain, event timing and no sleep benefits | `src/shelter-runtime.js`, `src/game-core.js`, `src/field-planning.js` | Native actual time/needs/fatigue/rain and stale/danger/remote guards; actual mobile wait and genuine dry-spell play | Original native survival time choice, 4.04 |
+
+
+| 631 | Actual shared sealed meal/water samples on existing Red Pine table edges, bounded original native low-poly meshes | `src/game-core.js` | Native exact finite stock/geometry caps, original transfer and legacy; actual mobile WebGL rendering/stock change | Original native environmental stock storytelling, 4.05 |

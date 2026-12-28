@@ -1,6 +1,6 @@
 {
-  "version": "4.4.0",
-  "cache": "4040",
+  "version": "4.5.0",
+  "cache": "4050",
   "images": [
     {
       "file": "app-180.png",
@@ -333,7 +333,7 @@
     "vendor/inventory-runtime-v1.js": 47246,
     "vendor/shelter-runtime-v1.js": 35021,
     "vendor/route-runtime-v1.js": 29188,
-    "vendor/game-core-v1.js": 728973,
+    "vendor/game-core-v1.js": 729933,
     "vendor/recovery-v1.js": 10141,
     "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,

@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='4040-1'
+const ABSENT_BUILD_ID='4050-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1550,7 +1550,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 4.04 · STAY AWAKE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 4.05 · WHAT IS LEFT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -9599,8 +9599,33 @@ function dinerRainCollectorArt(b=g.free){
   beam([a,c-.05,2.10],[x,z-.24,2.79],.043,0x797c70)
  }
 }
+// Visible samples of actual shared sealed provisions, on the existing
+// booth table edges. Keep pantry loot, fresh shelf and pack stock separate.
+function dinerSharedStockArt(b=g.free){
+ if(!isCountySandbox()||g.free!==b||!b?.store)return
+ const cap=quality===1?3:2,food=Math.max(0,Math.min(cap,Math.floor(Number(b.store.food)||0))),water=Math.max(0,Math.min(cap,Math.floor(Number(b.store.water)||0)))
+ for(let n=0;n<food;n++){
+  const x=-9.35,z=-7.48+n*.24,y=1.04,r=.069
+  cylinder(x,z,y,r,.012,0x6d7164,8,r+.004)
+  cylinder(x,z,y+.012,r,.116,n%2?0x827b53:0x76634a,8)
+  cylinder(x,z,y+.030,r*1.009,.075,n%2?0x8f8d6a:0xa47c54,8)
+  cylinder(x,z,y+.128,r+.004,.014,0x8d9280,8)
+  cylinder(x,z,y+.142,r*.77,.008,0x5f6257,8)
+  box(x,z+r-.003,y+.065,.068,.007,.019,0xc1b38b)
+ }
+ for(let n=0;n<water;n++){
+  const x=-6.18,z=-7.50+n*.24,y=1.04,r=.052
+  cylinder(x,z,y,r*.95,.018,0x687d78,8,r)
+  cylinder(x,z,y+.018,r,.12,0x8ca5a1,8)
+  cylinder(x,z,y+.075,r*1.015,.042,0x607f84,8)
+  cylinder(x,z,y+.138,r,.042,0x98afaa,8,.025)
+  cylinder(x,z,y+.180,.025,.035,0x76928c,8)
+  cylinder(x,z,y+.215,.029,.025,0x476b72,8)
+ }
+}
 function dinerProps(){
  const b=g.free
+ dinerSharedStockArt(b)
  if(b.pantryCot){for(const x of [-10.84,-10.62])for(const z of [-7.47,-6.49])box(x,z,.67,.04,.04,.77,0x5c6360);for(const y of [.71,1.38])for(const x of [-10.84,-10.62])box(x,-6.98,y,.04,1.02,.04,0x7b8076);box(-10.73,-6.98,.75,.12,.88,.57,0x6f8391,MAT.wornConcrete)}
  // Folded cot in the existing booth's blocked outer strip: no new path blocker.
  if(b.deeCot){

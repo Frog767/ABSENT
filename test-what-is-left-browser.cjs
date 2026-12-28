@@ -1,0 +1,17 @@
+const dep=n=>require(require.resolve(n,{paths:[process.env.ABSENT_BROWSER_DEPS||__dirname]}))
+const chromium=dep('@sparticuz/chromium').default,{chromium:pw}=dep('playwright-core')
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),root=path.resolve(process.argv[2]||__dirname)
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2','.webmanifest':'application/manifest+json'}
+const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req.url,'http://localhost').pathname.replace(/^\/ABSENT\//,'')||'index.html');if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)})
+;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
+ b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
+ const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message))
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=async n=>{const opts={name:n,exact:typeof n==='string'},target=p.getByRole('button',opts);if(!await target.count()){const hidden=p.getByRole('button',{...opts,includeHidden:true});if(await hidden.count()){const i=await hidden.first().evaluate(e=>e.closest('[data-tab-panel]')?.dataset.tabPanel);if(i!=null)await p.locator('[data-tab="'+i+'"]').tap({timeout:20000})}}await target.tap({timeout:20000})}
+ await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New county sandbox');await tap('Move in')
+ // Actual WebGL draws the shared cupboard sample geometry. The
+ // starting inventory is a fixture; the transfer is an original action.
+ await p.evaluate(()=>{g.p=[-8,-8.4];cx=g.p[0];cz=g.p[1];stream();g.foes=[];g.grace=90;g.cool=g.evade=0;g.food=g.water=0;g.free.store.food=3;g.free.store.water=3;quality=1;const old=dinerSharedStockArt;window.__stockArt=null;dinerSharedStockArt=b=>{const before=v.length;old(b);window.__stockArt={food:b.store.food,water:b.store.water,vertices:v.length-before}};play()})
+ await p.waitForFunction(()=>window.__stockArt?.vertices>0,{},{timeout:15000});const before=await p.evaluate(()=>window.__stockArt);assert.equal(before.food,3);assert.equal(before.water,3);assert.equal(await p.evaluate(()=>gl.isContextLost()),false);await p.screenshot({path:'/tmp/absent-405-shared-provisions-before.png'})
+ await tap('Diner');await tap('Shared locker');await tap('Take clean water · 3');await tap('Back to diner');await tap('Step away');await p.waitForFunction(()=>window.__stockArt?.water===2,{},{timeout:15000});const after=await p.evaluate(()=>({art:window.__stockArt,pack:g.water,stock:g.free.store.water,lost:gl.isContextLost()}));assert.ok(after.art.vertices>0&&after.art.vertices<before.vertices);assert.equal(after.pack,1);assert.equal(after.stock,2);assert.equal(after.lost,false);await p.screenshot({path:'/tmp/absent-405-shared-provisions-after.png'});assert.deepEqual(errors,[])
+ console.log('Fixture-assisted actual mobile WebGL shared stock tabletop geometry responds to original finite water transfer without duplicating ownership.')
+ }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1})

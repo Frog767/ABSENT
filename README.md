@@ -2080,3 +2080,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.04 · Stay Awake
 
 - Inside the quiet diner behind an actual shut, intact entrance, choose a bounded awake wait of up to one hour. The world and ordinary deprivation, persistent shortage strain and fatigue advance even when under-supplied needs block sleep. The confirmation previews actual needs and near scheduled rain, returns, garden or breakfast events; no stamina refill, sleep record, new protection, or automatic provision. Each wait rechecks local safety and refreshes the original patrol ledger. The player can choose to endure scarcity rather than be forced into a risky outing just to pass time.
+
+
+## 4.05 · What Is Left
+
+- Red Pine now displays small weathered tins and clean capped bottles on the existing booth table edges using only actual sealed meals and water in the shared locker. Empty stock leaves empty space; each transfer and breakfast changes the display. The native geometry is bounded to three samples per item in full graphics and two in reduced graphics, with separate fresh shelf, pantry and pack ownership. No new collisions, loot, saved art records, or hidden stock.
