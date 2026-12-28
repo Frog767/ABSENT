@@ -1464,3 +1464,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 2.54 Find Your Way
 - [x] Actual local walking guide catches nearby crossed dots and replans boundedly after deviation; physical departure, partial routes and arrival remain honest.
 - [x] Remove the duplicate no-context Pack action while preserving the permanent pack, physical context interactions and keyboard access.
+
+### 2.55 Map the Walk
+- [x] Actual read-only town map walking route preview, walking versus direct distance, reachable approach indication and more readable labels.

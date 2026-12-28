@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2540-1'
+const ABSENT_BUILD_ID='2550-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1346,7 +1346,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.54 · FIND YOUR WAY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.55 · MAP THE WALK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1674,19 +1674,24 @@ function flyStone(){
  if(elapsed>.85)g.stone=null
 }
 function call(){pulse();g.noise=4;note(540,.8);notice('Your voice carries across the street.')}
-function chart(){
- const w=720,h=420,X=x=>Math.round((x+16)*15.65),Z=z=>Math.round((z+15)*14)
+function chart(plot=null){
+ const modern=isCountySandbox(),w=720,h=420,X=x=>Math.round((x+16)*15.65),Z=z=>Math.round((z+15)*14)
  let rows=points.map(([x,z,n],i)=>{
-  let u=X(x),v=Z(z),highlight=goal()===i,ink=highlight?'#ffc888':'#c2d3c7'
-  if(i===7) v-=24
-  return '<g fill="'+ink+'">'+(i<4?'<rect x="'+(u-46)+'" y="'+(v-42)+'" width="92" height="84" fill="#3d504b" stroke="'+ink+'" rx="3"/><path stroke="#f6bb77" stroke-width="4" d="M'+(u-10)+' '+(v+42)+'h20"/>':'<circle cx="'+u+'" cy="'+v+'" r="6"/>')+'<text font-weight="bold" x="'+u+'" y="'+(v+(i<4?6:i==7?-13:27))+'">'+n+'</text></g>'
+  let u=X(x),v=Z(z),highlight=goal()===i||plot?.target.id==='point-'+i,ink=highlight?'#ffc888':'#c2d3c7'
+  if(i===7&&!modern)v-=24
+  return '<g fill="'+ink+'">'+(i<4?'<rect x="'+(u-46)+'" y="'+(v-42)+'" width="92" height="84" fill="#3d504b" stroke="'+ink+'" rx="3"/><path stroke="#f6bb77" stroke-width="4" d="M'+(u-10)+' '+(v+42)+'h20"/>':'<circle cx="'+u+'" cy="'+v+'" r="6"/>')+'<text font-weight="bold" x="'+u+'" y="'+(v+(i<4?7:i===7&&!modern?-13:modern?29:27))+'">'+n+'</text></g>'
  }).join('')
- if(g.free)for(const h of firHomes)rows+='<rect x="-157" y="'+(Z(h.z)-48)+'" width="126" height="96" rx="4" fill="#42605a" stroke="#d1b482"/><text x="-94" y="'+(Z(h.z)+6)+'" fill="#f1d5a3">'+h.name+'</text>'
+ if(g.free)for(const h of firHomes)rows+='<rect x="-157" y="'+(Z(h.z)-48)+'" width="126" height="96" rx="4" fill="#42605a" stroke="'+(plot?.target.id==='house-'+h.id?'#ffc888':'#d1b482')+'"/><text x="-94" y="'+(Z(h.z)+6)+'" fill="#f1d5a3">'+h.name+'</text>'
  const x=X(g.p[0]),z=Z(g.p[1]),angle=-(third?yaw:Math.PI/4)*180/Math.PI
- return '<svg aria-label="Town map with player heading" viewBox="'+(g.free?'-185 0 905 420':'0 0 720 420')+'" style="display:block;width:100%;margin-bottom:12px;font:18px monospace;text-anchor:middle;background:#182a29"><defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#293d39"/></pattern></defs><rect width="100%" height="100%" fill="url(#grid)"/><path d="M-185 210H720M250 0V420" stroke="#4d5d57" stroke-width="70"/><path d="M0 210H720M250 0V420" stroke="#c8bb90" fill="none" stroke-dasharray="12 10"/>'+rows+'<circle r="15" fill="#103233" stroke="#8addde" cx="'+x+'" cy="'+z+'"/><path fill="#93fbf8" transform="translate('+x+' '+z+') rotate('+angle+')" d="M0 -13L9 9L0 5L-9 9Z"/></svg>'
+ const line=plot?.points.length>1?[g.p,...plot.points].map(([a,b])=>X(a)+','+Z(b)).join(' '):''
+ const trail=line?'<g aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round"><polyline points="'+line+'" stroke="#0b1717" stroke-width="11"/><polyline data-town-route points="'+line+'" stroke="#ffce8d" stroke-width="5" stroke-dasharray="10 8"/></g>':''
+ const end=plot?.points.at(-1),destination=end?'<circle data-town-destination cx="'+X(end[0])+'" cy="'+Z(end[1])+'" r="11" fill="#192920" stroke="#ffce8d" stroke-width="5"'+(plot.partial?' stroke-dasharray="4 5"':'')+'/>':''
+ return '<svg role="img" aria-label="Town map with player heading'+(plot?' and planned walking guide to '+safe(plot.target.label):'')+'" viewBox="'+(g.free?'-185 0 905 420':'0 0 720 420')+'" style="display:block;width:100%;margin-bottom:12px;font:'+(modern?'23':'18')+'px monospace;text-anchor:middle;background:#182a29"><defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#293d39"/></pattern></defs><rect width="100%" height="100%" fill="url(#grid)"/><path d="M-185 210H720M250 0V420" stroke="#4d5d57" stroke-width="70"/><path d="M0 210H720M250 0V420" stroke="#c8bb90" fill="none" stroke-dasharray="12 10"/>'+rows+trail+destination+'<circle r="15" fill="#103233" stroke="#8addde" cx="'+x+'" cy="'+z+'"/><path fill="#93fbf8" transform="translate('+x+' '+z+') rotate('+angle+')" d="M0 -13L9 9L0 5L-9 9Z"/></svg>'
 }
 function map(){if(g.free?.cellarSession)return cellarMenu();if(g.drill)return pack();if(dist(g.p,[0,0])>38)return county();
- show('map','<small>Four Corners · Select a walking route</small><h2>County Road 9</h2>'+(localWalkTarget()?'<p>Walking route · '+safe(localWalkTarget().label)+' · '+Math.round(dist(g.p,normalizedTownTarget(...localWalkTarget().p)))+' m · Guide only'+(localWalkGuide?.owner===g&&localWalkGuide.partial?' · Access may be blocked':'')+'</p>':'')+chart(),
+ const plot=localWalkPlot()
+ const caption=plot?'<div class="town-route-card"><strong>Walking route · '+safe(plot.target.label)+'</strong><span>'+Math.ceil(plot.metres)+' m '+(plot.partial?'to reachable approach · Access may be blocked':'along the marked walk')+' · '+Math.round(plot.direct)+' m direct</span><small>Gold dots guide your own movement.</small></div>':''
+ show('map','<small>Four Corners · Select a walking route</small><h2>County Road 9</h2>'+caption+chart(plot),
  [['County · 25 km²',county],...(isCountySandbox()&&g.free.localWalk?[['Clear walking route',()=>{clearLocalWalk();save();map()}]]:[]),...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(map)],['Shelter register',()=>shelterRegisterMenu(map)]]:[]),...(g.free?firHomes.map(h=>[h.name+(claimed(h)?' · Home':'')+' · '+Math.round(dist(g.p,[-20,h.z+4.5*h.dir]))+' m',()=>{
   g.pin=null;delete g.free.bearing;clearCountyBearing();clearSupplyBearing();selectLocalWalk('house-'+h.id,-20,h.z+4.5*h.dir,h.name)
  }]):[]),...points.map(([x,z,n],i)=>[(i===goal()?'◆ ':'')+n+' · '+Math.round(dist(g.p,[x,z]))+' m',()=>{g.pin=null;if(g.free)delete g.free.bearing;clearCountyBearing();clearSupplyBearing();selectLocalWalk('point-'+i,x,z+(i<4?1:0),n)}]),['Return',play]])
@@ -1786,7 +1791,7 @@ function reachClear(f){
 // Keep the same half-metre grid. Reuse a predecessor array and a queue
 // instead of building string keys and nested arrays for every step.
 let townGrid
-function townRoute(x,z){
+function townRoute(x,z,preview=false){
  const size=209,N=size*size
  townGrid??={from:new Uint16Array(N),queue:new Uint16Array(N)}
  const {from,queue}=townGrid
@@ -1806,12 +1811,12 @@ function townRoute(x,z){
   visit(a+1,u+.5,v,a);visit(a+size,u,v+.5,a)
   visit(a-1,u-.5,v,a);visit(a-size,u,v-.5,a)
  }
- path=[]
+ const result=[]
  for(let k=best;;k=from[k]){
-  path.push([(k%size-104)*.5,(Math.floor(k/size)-104)*.5])
+  result.push([(k%size-104)*.5,(Math.floor(k/size)-104)*.5])
   if(k===start)break
  }
- path.reverse()
+ result.reverse();if(!preview)path=result;return result
 }
 // An explicit county town-map walking destination survives ordinary menus
 // and reloads. It is only a guide; no movement ever happens automatically.
@@ -1822,6 +1827,16 @@ function localWalkTarget(id=g?.free?.localWalk){
  if(m[1]==='house'&&firHomes[n]){const h=firHomes[n];return {id,p:[-20,h.z+4.5*h.dir],label:h.name}}
  if(m[1]==='point'&&points[n]){const [x,z,label]=points[n];return {id,p:[x,z+(n<4?1:0)],label}}
  return null
+}
+// A map preview builds the same collision-aware walk, but does not alter
+// the active path, movement, guide cache, clock, or save.
+function localWalkPlot(){
+ const target=localWalkTarget()
+ if(!target||g.free.cellarSession||g.pin!=null||g.free.bearing!=null||g.free.roomBearing!=null||g.free.supplyBearing)return null
+ const destination=normalizedTownTarget(...target.p),points=townRoute(...destination,true),end=points.at(-1)
+ let metres=dist(g.p,points[0]||g.p)
+ for(let i=1;i<points.length;i++)metres+=dist(points[i-1],points[i])
+ return {target,points,metres,direct:dist(g.p,destination),partial:!end||dist(end,destination)>.8}
 }
 function normalizedTownTarget(x,z){
  for(const site of sites)if(dist(site,[x,z])<3.6){x=site[0];z=site[1]+1}

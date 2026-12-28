@@ -687,3 +687,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 470 | Actual local town route follows the player's real location after deviating, handles crossed waypoints and reports partial access without moving the survivor | `src/game-core.js` | Native route deviation and actual fresh touch travel | Original native implementation, 2.54 |
 
 | 471 | Actual county HUD removes its duplicate no-context Pack button, retaining physical field interactions and permanent Pack | `src/game-core.js`, `index.html` | Fresh real phone walk and unique touch target, contextual search verified | Original native implementation, 2.54 |
+
+| 472 | Actual map previews collision-aware planned walking geometry from the current position, distinguishes direct and walking distance, and marks partial reachable access without moving or saving | `src/game-core.js`, `index.html` | Real mobile route map, geometry and no state mutation | Original native implementation, 2.55 |
