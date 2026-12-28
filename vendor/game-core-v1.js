@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2950-1'
+const ABSENT_BUILD_ID='2960-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1359,8 +1359,19 @@ for(const tab of shell.querySelectorAll('[data-tab]')){const selected=Number(tab
 for(const panel of shell.querySelectorAll('[data-tab-panel]'))panel.hidden=Number(panel.dataset.tabPanel)!==index
 const body=shell.querySelector('.tab-body');if(body)body.scrollTop=packTab?packScrollByTab.get(index)||0:0
 }
+const menuModeHints={
+'New county sandbox':'Full open-world survival',
+'New survival':'Classic town survival',
+'Street drills':'Practice without a save',
+'New story':'Voiced original story'
+}
+function menuModeChoice(b,i){
+const hint=b[2]||menuModeHints[b[0]]
+if(!hint)return choiceButton(b,i)
+return '<button '+(b[1]?'':'disabled')+' class="mode-choice '+(!i&&b[1]?'primary':'')+'" data-i="'+i+'" aria-label="'+safe(b[0])+'" aria-describedby="mode-hint-'+i+'">'+b[0]+'<small class="mode-hint" id="mode-hint-'+i+'">'+safe(hint)+'</small></button>'
+}
 function choiceMarkup(buttons,layout){
-const button=choiceButton
+const button=layout?.shell==='menu-shell'?menuModeChoice:choiceButton
 if(!layout)return buttons.map(button).join('')
 if(layout.tabs){
 const used=new Set(),dock=[],panels=[],tabs=[],selected=currentPanelTab(layout)
@@ -1428,7 +1439,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.95 · WORN IN PLACE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.96 · CHOOSE YOUR WORLD<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1448,9 +1459,9 @@ if(g?.free?.overhead&&!manualView)third=true
 g=null
 const sandbox=read(sandboxSlot),wild=read(wildSlot),s=read()
 show('menu','<div class="menu-brand"><small>BLACKWATER COUNTY · SURVIVAL</small><h1>ABSENT</h1><p>Some things never return.</p><span>County sandbox &nbsp; / &nbsp; Survival &nbsp; / &nbsp; Story</span></div>'+(sandbox&&!sandbox.dead?'<div class="save-preview"><small>County sandbox</small><strong>'+safe(sandbox.name)+'</strong><span>Day '+(1+Math.floor((sandbox.free?.minutes||0)/1440))+' · '+clockLabel(sandbox.free?.minutes||0)+'</span></div>':'') +((!sandbox||sandbox.dead)&&wild&&!wild.dead?'<div class="save-preview"><small>Last survivor</small><strong>'+safe(wild.name)+'</strong><span>Day '+(1+Math.floor((wild.free?.minutes||0)/1440))+' · '+clockLabel(wild.free?.minutes||0)+'</span></div>':''),[
-...(sandbox&&!sandbox.dead?[['Continue sandbox · '+safe(sandbox.name),()=>{g=sandbox;play()}]]:[]),
-...(wild&&!wild.dead?[['Continue survival · '+safe(wild.name),()=>{g=wild;play()}]]:[]),
-...(s&&!s.dead?[['Continue story · '+safe(s.name),()=>{g=s;play()}]]:[]),
+...(sandbox&&!sandbox.dead?[['Continue sandbox · '+safe(sandbox.name),()=>{g=sandbox;play()},'County · Day '+(1+Math.floor((sandbox.free?.minutes||0)/1440))+' · '+clockLabel(sandbox.free?.minutes||0)]]:[]),
+...(wild&&!wild.dead?[['Continue survival · '+safe(wild.name),()=>{g=wild;play()},'Classic · Day '+(1+Math.floor((wild.free?.minutes||0)/1440))+' · '+clockLabel(wild.free?.minutes||0)]]:[]),
+...(s&&!s.dead?[['Continue story · '+safe(s.name),()=>{g=s;play()},'Original story · separate checkpoint']]:[]),
 ...(updateReady?[['Update ready · refresh game',saveAndRefresh]]:[]),['New county sandbox',()=>create(true,true)],['New survival',()=>create(true)],['Street drills',practice],['New story',()=>create()],['Controls & settings',settings],...(backupEnabled()?[['Save backups',backupMenu]]:[])],'',menuLayout)
 }
 function captureSetup(){

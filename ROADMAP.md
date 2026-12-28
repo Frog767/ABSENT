@@ -1588,3 +1588,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.95 Worn in Place
 - [x] Distinct original town room floor/wall finishes and matte cutaway caps, low worn entrance mats with no movement, loot or collision changes.
+
+### 2.96 Choose Your World
+- [x] Title mode captions distinguish full County, classic Survival, practice and Story; actual per-mode continue times, unchanged accessible actions and save ownership.
