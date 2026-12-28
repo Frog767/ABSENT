@@ -1873,3 +1873,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.69 Clear the County
 - [x] Truthful current physical door and hatch obstruction labels, original collision and operation guards.
+
+
+### 3.70 Refuge Readout
+- [x] Local county roof/openings/rest gate and truthful separate general work guidance in the Field plan.

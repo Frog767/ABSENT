@@ -1905,3 +1905,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.69 · Clear the County
 
 - County door and side hatch menus now distinguish your own position from another physical obstruction. Both still use the original exact threshold/swing checks, including stale action revalidation, and reveal no identity or hidden position.
+
+
+## 3.70 · Refuge Readout
+
+- The phone Field plan reads the actual local county refuge roof, door, hatch, and 30-minute rest gate. A secured room can allow short rest even when general work remains blocked; the plan no longer instructs a player to leave purely for that distinction. The original local shelter menu remains the only route to committing rest.

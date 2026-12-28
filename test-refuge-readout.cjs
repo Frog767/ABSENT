@@ -1,0 +1,12 @@
+const fs=require('fs'),base=fs.readFileSync('test.cjs','utf8'),prefix=base.slice(0,base.indexOf('run(`'))
+const test=String.raw`{
+ const row=label=>{const r=[...ui.innerHTML.matchAll(/data-i="([0-9]+)"[^>]*>([^<]+)/g)].find(r=>r[2].startsWith(label));return r&&actions[r[1]]},tap=label=>{const a=row(label);if(!a)throw Error('Missing '+label);a()}
+ create(true,true);start(true,true);const b=g.free,r=countyRoomAt(1);g.p=[r.x,r.z];cx=r.x;cz=r.z;stream();g.grace=90;g.cool=g.evade=0;g.hunger=g.thirst=10;g.food=g.water=1;countyDoorWrite(r,true,0);const outside=[r.x+3.1,r.z],f={p:outside,hp:2,alert:0};g.foes=[f];
+ const before=JSON.stringify(g);const q=fieldCountyRefuge(),facts=firstDayFacts();if(!q.access||q.reason||facts.quiet||facts.priority!=='Review secured refuge'||JSON.stringify(g)!==before)throw Error('Refuge planning changed original guard or state')
+ firstDayPlan();if(!ui.innerHTML.includes('Local refuge · '+r.name)||!ui.innerHTML.includes('General work blocked')||!ui.innerHTML.includes('Available now')||!row('Review local refuge')||row('Mark local amber crate'))throw Error('Field plan is misleading');
+ let stale=row('Review local refuge');f.alert=3;stale();if(!ui.innerHTML.includes('Make distance')||row('Review local refuge'))throw Error('Stale active danger accepted');f.alert=0;g.thirst=99;firstDayPlan();if(!ui.innerHTML.includes('Eat or drink first')||!row('Review local refuge'))throw Error('Needs prep inaccessible');tap('Review local refuge');tap('Rest 30 min');if(!row('Drink before sleep')||row('Rest here'))throw Error('Actual rest gate not preserved');tap('Drink before sleep');tap('Rest here');if(g.water!==0||b.minutes<=0)throw Error('Actual rest prep failed');
+ g.foes=[f];countyDoorWrite(r,false,0);firstDayPlan();if(row('Review local refuge')||!ui.innerHTML.includes('Close or restore the door first'))throw Error('Open door relaxed');
+ g.foes=[];countyDoorWrite(r,true,0);countyHatchWrite(r,true,0);firstDayPlan();if(!ui.innerHTML.includes('Close or restore the side hatch first'))throw Error('Hatch omitted');let remote=row('Review local refuge');g.p=[0,0];if(fieldCountyRefuge())throw Error('Remote building falsely shown');remote();if(ui.innerHTML.includes('County shelter'))throw Error('Remote shortcut accepted');
+ console.log('Refuge Readout: actual local roof/openings and separate rest gate, unchanged work guard, stale danger/remote action, original carried prep and rest passed.')
+}`
+new Function('require','console',prefix+'\nrun('+JSON.stringify(test)+')')(require,console)

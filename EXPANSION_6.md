@@ -939,3 +939,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 594 | Current district mapped visible crate and building entrance in phone Field plan, direct original guarded routes and known-only records | `src/field-planning.js` | Native exact current district/unknown/stale/remote guards, actual mobile route and offline | Original native navigation usability, 3.68 |
 
 | 595 | Local county door and side hatch self/other obstruction feedback, unchanged physical geometry | `src/game-core.js` | Native original occupancy geometry and stale guards; actual mobile local doorway and hatch operations | Original native survival usability, 3.69 |
+
+| 596 | Actual local refuge condition and separate rest gate in the mobile Field plan | `src/field-planning.js` | Native real occlusion and live stale/remote/needs guards; actual mobile original shelter rest | Original native survival planning, 3.70 |
