@@ -1732,3 +1732,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.34 Someone on the Way
 - [x] Accepted resident arrival and first breakfast timeline in Field plan; guarded direct local alarm review.
+
+
+### 3.35 A Roof Is Not a Lock
+- [x] Local starting entrance protection planning and exact remaining existing watch/door project costs; no automatic construction or remote access.

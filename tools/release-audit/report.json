@@ -1,6 +1,6 @@
 {
-  "version": "3.34.0",
-  "cache": "3340",
+  "version": "3.35.0",
+  "cache": "3350",
   "images": [
     {
       "file": "app-180.png",
@@ -329,9 +329,9 @@
     "vendor/survival-clock-v1.js": 53039,
     "vendor/infected-ai-v1.js": 18790,
     "vendor/audio-runtime-v1.js": 10969,
-    "vendor/field-planning-v1.js": 58517,
+    "vendor/field-planning-v1.js": 60660,
     "vendor/inventory-runtime-v1.js": 47118,
-    "vendor/game-core-v1.js": 740011,
+    "vendor/game-core-v1.js": 740013,
     "vendor/recovery-v1.js": 10141,
     "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,

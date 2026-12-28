@@ -1,4 +1,4 @@
-# ABSENT 3.34 · Someone on the Way
+# ABSENT 3.35 · A Roof Is Not a Lock
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1729,3 +1729,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.34 · Someone on the Way
 
 - The County Field plan now lists actual accepted residents still travelling, their expected arrival time and first scheduled breakfast, even while away from Red Pine. At the quiet diner, review the original arrival alarm directly. Immediate personal needs, unsafe surroundings, and critical base conditions remain higher priority. No unknown visitor, position, food, time or arrival is created by this preview.
+
+
+## 3.35 · A Roof Is Not a Lock
+
+- At the actual Red Pine diner, the County Field plan now distinguishes an unfitted entrance from an established watch. It shows the exact remaining carried-material and game-time requirements of the existing watch and door projects, and the fact that a fitted door starts open. An explicit protected local shortcut reviews the original perimeter menu without building or spending anything automatically. Immediate safety and survival needs retain priority.

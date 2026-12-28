@@ -867,3 +867,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 558 | County Len/Dee post-trade invitation displays actual unavailable reason for danger, distance/alarm, cot and cooldown without changing original recruitment | `src/game-core.js` | Native reason/legacy guard parity and actual mobile dialogue/arrival regression | Original native usability, 3.33 |
 
 | 559 | County Field plan accepted pending resident arrival and first breakfast timing, quiet local direct alarm review, existing needs/stock priority | `src/field-planning.js` | Native actual pending times/legacy/stale guards and actual mobile invite/arrival alarm workflow | Original native community planning, 3.34 |
+
+| 560 | County Field plan unprotected Red Pine entrance, exact remaining original watch and door material/time quote and guarded local project review | `src/field-planning.js` | Native exact requirements/priority/ownership and mobile real project review regression | Original native shelter planning, 3.35 |
