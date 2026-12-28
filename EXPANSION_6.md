@@ -957,3 +957,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 603 | Bounded local short-rest history with actual before/after needs, crossed event times and recorded breakfast results | `src/game-core.js` | Native exact time, current vs snapshot, actual breakfast and independent cot/remote guards; actual mobile summary and offline | Original native survival simulation readout, 3.77 |
 
 | 604 | Compact unified refuge/return context in phone Field tab, no hidden warnings or actions | `src/field-planning.js`, `index.html` | Native exact local and route state, actual mobile layout with visible actions | Original native phone navigation usability, 3.78 |
+
+| 605 | Home alarm parity for known sub-minute events, existing minimum and exact event clock | `src/shelter-runtime.js` | Native exact original home rest, needs, legacy and actual breakfast; actual mobile home alarm/offline | Original native survival clock usability, 3.79 |

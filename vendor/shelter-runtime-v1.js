@@ -82,11 +82,13 @@ function alarm(h){
  const b=g.free,now=b.minutes,r=b.bed,rate=houseRestRate(h)
  const slots=[]
  function add(title,at){
-  const delta=at-now
-  if(delta<1||delta>480)return
+  const remaining=at-now
+  if(!Number.isFinite(remaining)||remaining<=0||remaining>480||!isCountySandbox()&&remaining<1)return
+  const delta=Math.max(1,remaining),imminent=remaining<1
+  if(imminent)title+=' (within one minute)'
   const old=slots.find(o=>Math.abs(o.delta-delta)<.00001)
-  if(old)old.title+=' / '+title
-  else slots.push({title,delta})
+  if(old){old.title+=' / '+title;old.imminent||=imminent}
+  else slots.push({title,delta,imminent})
  }
  const next=t=>Math.floor((now-t)/1440+1)*1440+t
  add('Daybreak',next(360))
@@ -107,9 +109,9 @@ function alarm(h){
  add('Short nap',now+60);add('Four hours',now+240);add('Eight hours',now+480)
  slots.sort((a,b)=>a.delta-b.delta)
  show('alarm','<small>'+name+' · '+time()+'</small><h2>Set an alarm</h2><p>Rest up to eight hours. Patrols change while you sleep. Check the cost before you settle in.</p>'+(needLimit?'<p>Current personal needs limit a lower-risk rest to '+needLimit.minutes+' min before urgent '+needLimit.need+'. This is an optional alarm, not a safety guarantee.</p>':'')+(rate>1?'<p>Prepared bed · 30% faster fatigue recovery; food and water costs unchanged.</p>':''),[
-  [backLabel,back],...slots.map(({title,delta})=>[title+' · '+clockLabel(now+delta)+(isCountySandbox()?' · '+Math.ceil(delta)+' min'+(homeRestReason(h,delta)?' · '+homeRestReason(h,delta):'') : ''),()=>{
+  [backLabel,back],...slots.map(({title,delta,imminent})=>[title+' · '+clockLabel(now+delta)+(isCountySandbox()?' · '+Math.ceil(delta)+' min'+(homeRestReason(h,delta)?' · '+homeRestReason(h,delta):'') : ''),()=>{
    const reason=homeRestReason(h,delta),owner=g
-   show('alarm','<small>'+name+' · '+Math.ceil(delta)+' min</small><h2>'+title+'</h2><p>'+timePreview(delta,true,false,1,false,houseRestRate(h))+'</p>',[
+   show('alarm','<small>'+name+' · '+Math.ceil(delta)+' min</small><h2>'+title+'</h2><p>'+timePreview(delta,true,false,1,false,houseRestRate(h))+'</p>'+(imminent?'<p>Recorded event is less than one minute away. This uses the existing minimum one game minute of rest; the clock still advances normally.</p>':''),[
     ['Change time',()=>alarm(h)],[reason||'Sleep until '+clockLabel(now+delta),reason?null:()=>{
      if(isCountySandbox()&&(g!==owner||g.free!==b||b.minutes!==now||houseRestRate(h)!==rate))return alarm(h)
      if(title.includes('Before urgent ')&&(homeRestNeedLimit()?.minutes!==needLimit?.minutes||homeRestNeedLimit()?.need!==needLimit?.need))return alarm(h)
@@ -443,5 +445,5 @@ function dutyConversation(){
  }:null]),['Back',communityMenu]])
 }
 
-const ABSENT_SHELTER_BUILD="3780-1"
+const ABSENT_SHELTER_BUILD="3790-1"
 //# sourceMappingURL=../tools/toolchain/shelter-runtime-v1.js.map

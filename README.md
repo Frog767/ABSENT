@@ -1950,3 +1950,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.78 · Compact Field
 
 - The phone Pack Field tab now combines the actual local refuge status and remembered return distance into a compact, mixed-case readout rather than two tall explanatory cards. Existing refuge and route actions, exact distances, warning conditions, stable tabs and Resume remain unchanged.
+
+
+## 3.79 · Home Alarm Minute
+
+- The county home alarm now keeps known community, crop or rain events visible when less than one game minute away, using the original explicit minimum one-minute rest. Other intervals, the eight-hour cap, actual shelter/needs checks and clock integration remain unchanged. Classic survival and story retain their previous alarm behavior.

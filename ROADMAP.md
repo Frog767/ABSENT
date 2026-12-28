@@ -1909,3 +1909,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.78 Compact Field
 - [x] Bounded mixed-case phone Field tab context leaves more action space without hiding local or route status.
+
+
+### 3.79 Home Alarm Minute
+- [x] County home alarms include imminent actual events without extending existing rest limits or bypassing needs.
