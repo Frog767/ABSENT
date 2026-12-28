@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 829978,
-  "emittedBytes": 779074,
+  "canonicalBytes": 783332,
+  "emittedBytes": 733585,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
@@ -148,8 +148,47 @@
       "column": 0
     }
   ],
-  "indexBytes": 60321,
-  "topLevelStatements": 1519,
+  "inventoryBytes": 47118,
+  "identicalInventoryDeclarations": true,
+  "inventoryMappings": [
+    {
+      "name": "makeKit",
+      "line": 3,
+      "column": 0
+    },
+    {
+      "name": "kitMove",
+      "line": 251,
+      "column": 0
+    },
+    {
+      "name": "groundView",
+      "line": 288,
+      "column": 0
+    },
+    {
+      "name": "gearMenu",
+      "line": 410,
+      "column": 0
+    },
+    {
+      "name": "packReviewMenu",
+      "line": 554,
+      "column": 0
+    },
+    {
+      "name": "foodClockMenu",
+      "line": 680,
+      "column": 0
+    },
+    {
+      "name": "packConsume",
+      "line": 693,
+      "column": 0
+    }
+  ],
+  "indexBytes": 60382,
+  "topLevelStatements": 1434,
   "verifiedMappings": [
     {
       "name": "start",
@@ -182,6 +221,6 @@
       "column": 0
     }
   ],
-  "offlineChunks": 75,
+  "offlineChunks": 76,
   "externalImports": []
 }

@@ -1700,3 +1700,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.26 Ready to Play
 - [x] Actual deferred startup-file progress and safe refresh if core fails to open; preserve existing build mismatch/offline and save protection.
+
+
+### 3.27 Inventory Foundations
+- [x] Existing inventory ownership and pack/gear declaration extraction with exact retained AST, independent bundle/source maps and mixed-release save guards.

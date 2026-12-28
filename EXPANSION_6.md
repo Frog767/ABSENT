@@ -851,3 +851,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 550 | County town business mesh clip rejection reuses existing exact projection per direct/reflection pass, physical unchanged and legacy preserved | `src/game-core.js` | Native actual bounded mesh checks and real identical GPU pixel/draw submission comparison | Original native performance optimization, 3.25 |
 
 | 551 | Real deferred startup script progress and explicit retry panel if core cannot open, existing build mismatch/graphics precedence, no save operation | `index.html`, `vendor/startup-panel-v1.js`, `sw.js` | Native startup/atomic cache regression and actual blocked-core recovery with existing save | Original native phone startup reliability, 3.26 |
+
+| 552 | Exact declaration-only extraction of existing item ownership, local storage, pack/gear and food clock into versioned inventory runtime; no gameplay change | `src/inventory-runtime.js`, `src/game-core.js`, toolchain and worker | Exact retained/moved AST, native inventory and offline regressions, actual mobile pack and mixed-build checks | Original native modular foundation, 3.27 |

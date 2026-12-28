@@ -1,0 +1,439 @@
+{
+  "previousCommit": "9cc1b7ce085bd34c897d77a01c1df6c50ae608ee",
+  "previousCoreSha256": "a0eb500a8f4a3db032549abca08ad67e70d4a527a037444b5a93e0521aa6d91a",
+  "retainedOriginalCoreAst": true,
+  "extractedExactAst": true,
+  "explicitChanges": [
+    "release build identifier",
+    "menu release title",
+    "inventory build guard"
+  ],
+  "moved": [
+    {
+      "name": "makeKit",
+      "bytes": 1063,
+      "sha256": "c561614c1fcce2e5c55f8f8134414d9f827d31831979741d5bb904c1f48bbbb5"
+    },
+    {
+      "name": "ensureCraftMaterials",
+      "bytes": 216,
+      "sha256": "e20de9f8c7a962a73986be1b07c0cecebca0801234328a6fc17351e662ad96e5"
+    },
+    {
+      "name": "worn",
+      "bytes": 82,
+      "sha256": "9efc09263acc000c33d69b5751a54008260055f7c5cf3ce8d5025115e10045c1"
+    },
+    {
+      "name": "strikeCost",
+      "bytes": 87,
+      "sha256": "2c2626c0f6aa2dfb4c7643660b0956cdbacf5aa8bffb332c3cedf157ad0c201b"
+    },
+    {
+      "name": "readyWeapon",
+      "bytes": 79,
+      "sha256": "5a0fbb30063796d94e504744640eb4e74f4c8fd1948706ce6a7464713ac6d774"
+    },
+    {
+      "name": "kitCapacity",
+      "bytes": 91,
+      "sha256": "7fe2ae82265426aceb6a3092a9f95011bc5cd0d9e2fcf8e0174b51368f72b8b3"
+    },
+    {
+      "name": "recalcKit",
+      "bytes": 142,
+      "sha256": "42a8772c3cbf71ed5a37cbfb85958ce6c8a291f982a219817d68c518773fb667"
+    },
+    {
+      "name": "unclip",
+      "bytes": 106,
+      "sha256": "c8a71dfb1ba6fbad1d8ef0aba7e37deafc737e2e88d1419b565eb4995c33921e"
+    },
+    {
+      "name": "fitItem",
+      "bytes": 428,
+      "sha256": "2c13602d2569a8c732c53601783f2ca375c0405fddfc74101ba0a40057c43ce0"
+    },
+    {
+      "name": "wearDown",
+      "bytes": 121,
+      "sha256": "9b96287696a34458ab9f2422857c2a7224b9b283fa20d04c66d669149206c418"
+    },
+    {
+      "name": "kitHit",
+      "bytes": 267,
+      "sha256": "423a0517c649ba8d50290ededd2259288f5a79123c1aaa25bae4a3f0f1c266ea"
+    },
+    {
+      "name": "fever",
+      "bytes": 82,
+      "sha256": "50e31f17e149820a98a85c0db11a22337cc223acc18a1c1b9caadeea08d087a5"
+    },
+    {
+      "name": "kitStatus",
+      "bytes": 402,
+      "sha256": "714c5dbc89cd404633ad0b07f9c1cc2df46734250c00a4640dbe708ada85a9ed"
+    },
+    {
+      "name": "kitTime",
+      "bytes": 186,
+      "sha256": "a9e4ba5034af5ca7c89ff4a7f60821f60ca6682bb9ed6cadb12a429bf877f4bf"
+    },
+    {
+      "name": "kitTick",
+      "bytes": 182,
+      "sha256": "fbbbf06ae66dff34351c1cdfa2ee424417659a19d3ea538e8e508aa6fb9abc30"
+    },
+    {
+      "name": "warmFoodLeft",
+      "bytes": 236,
+      "sha256": "97a1fa744f2e494d8133663f4df4b6f578c93f3c221806d0a759ad8ac22f5fe3"
+    },
+    {
+      "name": "warmMealEffect",
+      "bytes": 293,
+      "sha256": "8eb2b8018a634e36d753c1593614ae0bd5ffa13f14fadcf12bd8ef21b9d3099c"
+    },
+    {
+      "name": "kitUse",
+      "bytes": 1034,
+      "sha256": "e90c02811c0908326217087582e134609e821952017649c754ad7c17fa2de7df"
+    },
+    {
+      "name": "kitHint",
+      "bytes": 867,
+      "sha256": "e84e145f996dcd0ceb480c5a81f747e540d6b5568463c4742864dcb59b116a78"
+    },
+    {
+      "name": "kitIds",
+      "bytes": 115,
+      "sha256": "e5e7e37def612706b0606244f371173fa70073504b8070d1af311835ff05bfe6"
+    },
+    {
+      "name": "kitLoad",
+      "bytes": 104,
+      "sha256": "1783eab5eaa68aba2b4a98157188bff5e01713ba45134804182b28a807642960"
+    },
+    {
+      "name": "ensurePileIndex",
+      "bytes": 215,
+      "sha256": "81316e4f1362d0d1a378ce58f8058ccc88c5dc9a31f7d36ba3e60825240e8266"
+    },
+    {
+      "name": "pileIdsNear",
+      "bytes": 225,
+      "sha256": "8d183adb73c9efe1c41cf53e157ca51d8bfdf990d4c022483ac835af12ea336b"
+    },
+    {
+      "name": "pileNear",
+      "bytes": 1083,
+      "sha256": "6bb67c1bcb204e6aee0e79b4a053cea89c85c41b11d04faf22292cd7247774fc"
+    },
+    {
+      "name": "groundPile",
+      "bytes": 294,
+      "sha256": "fdf700f7050bbe841e32e46f9950a42d69ddf7ca0a6970b6a80aa8054b81b7f8"
+    },
+    {
+      "name": "cleanPile",
+      "bytes": 215,
+      "sha256": "24dd6793cc258f8f126e11d51b8e39520bc12df82052c79553fe60d2cedb7892"
+    },
+    {
+      "name": "storageCap",
+      "bytes": 89,
+      "sha256": "961bd1b16f5ef9cb0705a9e31f50cd17a900778ec4c447ad0dc3440b45d98555"
+    },
+    {
+      "name": "storageLoad",
+      "bytes": 173,
+      "sha256": "3363a780b946d004f8f36a688c508ae360129fdace4105ae1720e39552d8709f"
+    },
+    {
+      "name": "canStore",
+      "bytes": 118,
+      "sha256": "ba575c379d54ad4d44b80d963f97c823df6b2da5781c008b08e3d74c7c2916d3"
+    },
+    {
+      "name": "storageLabelText",
+      "bytes": 119,
+      "sha256": "0aaab6484c42a6f8d7750a957af5b2b1a2c1c8da7dd3cc6b68cc3f855306ac38"
+    },
+    {
+      "name": "storageLabelKind",
+      "bytes": 96,
+      "sha256": "ab9d7486c319b49d64aa8a6c9cbb40d65e8ba3ac946920862935e844a74e5707"
+    },
+    {
+      "name": "storageLabelAccess",
+      "bytes": 152,
+      "sha256": "625fb8dc2b1ff1dfeeb3531c7c901b1eb2c5ae54b07e4bf31b85cb5f1422209b"
+    },
+    {
+      "name": "applyStorageLabel",
+      "bytes": 295,
+      "sha256": "2aa557c218fdcf9125edb31f0e0169683b72413e55286c64a48599bf8f2b5f45"
+    },
+    {
+      "name": "storageLabelMenu",
+      "bytes": 1215,
+      "sha256": "47d8722e903898412119801e80ba739cf246018c8216294913d82fc98669a04b"
+    },
+    {
+      "name": "putContainer",
+      "bytes": 642,
+      "sha256": "725df78e3fbc6504173a8c50bf6d0bb0dad15e5d88c1b6659585573e9a478f98"
+    },
+    {
+      "name": "takeContainer",
+      "bytes": 495,
+      "sha256": "3d94054dd8ffde5e46fdb00c75014db00c215128330535fcdb8adf69547bba50"
+    },
+    {
+      "name": "kitMove",
+      "bytes": 435,
+      "sha256": "eff7677d6cfa68d63384ced65a89a6cd69567b2d93085650c371d27daf44fdd0"
+    },
+    {
+      "name": "groundBatchInfo",
+      "bytes": 451,
+      "sha256": "0d1f4f98094971df66951583c911e184515cf75df0c0e23a80443876fc930cc7"
+    },
+    {
+      "name": "groundBatchQuote",
+      "bytes": 1465,
+      "sha256": "6cf5bee1fc5b0217114be83bca22cd298785ee9ff0418fc8a03b5739b4570cee"
+    },
+    {
+      "name": "groundView",
+      "bytes": 2158,
+      "sha256": "e752fc895e8e9513fa5f0b668dcf9766ebcfbb5e7cda67243880dd2704aedeeb"
+    },
+    {
+      "name": "findRows",
+      "bytes": 293,
+      "sha256": "f52bd624c4cf79153b27d6b762841fe84595283d5ef7242c0d2f9ec2f76bd667"
+    },
+    {
+      "name": "itemIcon",
+      "bytes": 340,
+      "sha256": "d107bd60ad5e121a013c8378d2e2e16fc8f839c9ebe1eb0223b15dd85250bd2d"
+    },
+    {
+      "name": "loadText",
+      "bytes": 91,
+      "sha256": "caaf2af21262cfe920a19cf441fe68f8484318dbcf10ba440753929bd7d85bd2"
+    },
+    {
+      "name": "kitLabel",
+      "bytes": 129,
+      "sha256": "e461b94edcc52bae073530643fdca2acf8e1488d0a7885925c3aa8e9cdfb9fb4"
+    },
+    {
+      "name": "kitSummary",
+      "bytes": 149,
+      "sha256": "4767cc2609108959a923214865bd6119f92edcd44b75f9ba4f5acdb2c5186303"
+    },
+    {
+      "name": "orderedPack",
+      "bytes": 215,
+      "sha256": "eafd741b8fb3f10441f2d07299af308f209d76a4402046d171e346a4522f1a79"
+    },
+    {
+      "name": "savePackOrder",
+      "bytes": 219,
+      "sha256": "14eaf1d926f066d797072f0ba702841b8a6c8584c14de3ac461d71cea6d941e1"
+    },
+    {
+      "name": "loadSorter",
+      "bytes": 509,
+      "sha256": "64a3de32964196c977d5f15d21cbbf875920c0fb2fb84100acdbef0f4440938a"
+    },
+    {
+      "name": "organizePack",
+      "bytes": 1808,
+      "sha256": "4020fc65b1df61ed2848b4ec8ce1edceaf0a81644ada6b88a68070fdd9b728c2"
+    },
+    {
+      "name": "itemThumbnail",
+      "bytes": 128,
+      "sha256": "c06369d2b72d26c7b9f4d88927e884497f2324b925589515955eced710cb22cc"
+    },
+    {
+      "name": "stackMenu",
+      "bytes": 1285,
+      "sha256": "7b3fbc367fc0943e0bd33892cc2526a38258182ab6fbccb0f5ad3746ded18300"
+    },
+    {
+      "name": "gearSession",
+      "bytes": 114,
+      "sha256": "078e05d5ac1168b76d0e16fdecf1a21d347a882a5ef7673723378870a892f33e"
+    },
+    {
+      "name": "saveGearScroll",
+      "bytes": 120,
+      "sha256": "5a573474dacb641fd9b1373b0b89b6bab5bb81ce823413ae2caba19c57bb4d82"
+    },
+    {
+      "name": "openGear",
+      "bytes": 58,
+      "sha256": "24493ea2c616b4cc79f23e39bd76f25a43b5effd8b3f7e0190446275e0c54ad1"
+    },
+    {
+      "name": "gearMenu",
+      "bytes": 3747,
+      "sha256": "745398f1d0d591dc10eb052bb8cf2fa1f5ffc7c28d64d7eb14d90b0241d04fb4"
+    },
+    {
+      "name": "itemMenu",
+      "bytes": 2102,
+      "sha256": "8f7a369002a3b8a5c3db560d6c117553acafe3aaedd7a2c71888424139bcb491"
+    },
+    {
+      "name": "expired",
+      "bytes": 60,
+      "sha256": "640752aa15ad8e4f7fe5ae02a0a37874cd1f8b91778c1aaa83dcb45cce902dfb"
+    },
+    {
+      "name": "useReason",
+      "bytes": 485,
+      "sha256": "9be23556989101125195d3b6c4b9817e41dcb0658255f02dac912c6f2dbac976"
+    },
+    {
+      "name": "quickRows",
+      "bytes": 339,
+      "sha256": "1362dcbe88db756e10d94e0e5d68237275deba4f9ee3bfef356155b72dc44017"
+    },
+    {
+      "name": "kitCare",
+      "bytes": 233,
+      "sha256": "fe37d20ea2678a33540bd4a2b6cf4a561b69a6e7f87c90c1130f0f6cce9f0a2a"
+    },
+    {
+      "name": "rigTool",
+      "bytes": 812,
+      "sha256": "390a3e8ea925efd46e11d8281470491d0034bdfb49b522372ede03afd1a89c85"
+    },
+    {
+      "name": "resetPackFilter",
+      "bytes": 85,
+      "sha256": "da317735729bf7f138e4dec10c017319ecc84b1bbd46a44789a47ec4f5c86701"
+    },
+    {
+      "name": "packKind",
+      "bytes": 160,
+      "sha256": "79e24260d454c6c14183711905b2bc1d92c199078afedb6667825dc7b8eb381e"
+    },
+    {
+      "name": "packStackArt",
+      "bytes": 547,
+      "sha256": "68a133e6e5e15a0797e47baaf8a5e7fe0dfeb93f2405223ba6879971d3975369"
+    },
+    {
+      "name": "packWeightRows",
+      "bytes": 576,
+      "sha256": "840a1dba12b85d2ccd8cb4b123378845a34d80db946a368b247813d6b5274d77"
+    },
+    {
+      "name": "packMaintenanceRows",
+      "bytes": 495,
+      "sha256": "a68b23fec6202adb4049d4c2fe55bb43cbc817f905f80ca47a9930aa3a4194c9"
+    },
+    {
+      "name": "packCapacityOptions",
+      "bytes": 442,
+      "sha256": "546cd95456b02676f1b9c4a7bd4184630d7fd14a59f2d00d5db4aebf31f4a732"
+    },
+    {
+      "name": "packReviewCapacityQuote",
+      "bytes": 1082,
+      "sha256": "10b81525cc1b2bee811bf03ee8bdaa0ea085294fd259d5d73c59ebe905f60b18"
+    },
+    {
+      "name": "packReviewMenu",
+      "bytes": 2334,
+      "sha256": "bf86ebace09aae915dab4458026963ad482b2efd1635225202b331d66c9ea784"
+    },
+    {
+      "name": "packItemRows",
+      "bytes": 765,
+      "sha256": "403f1d7a576c948b3bd3be1c9a3831fcdbe1ff3b2052c61cd87018775047b8a0"
+    },
+    {
+      "name": "packFilterMarkup",
+      "bytes": 583,
+      "sha256": "2f7090d691a8f523594c41be87d50d20d308b990279d5abf06f1534056768b7e"
+    },
+    {
+      "name": "attachPackFilter",
+      "bytes": 1426,
+      "sha256": "19ee50657bc4245fa1b6eba6016bdbc4d64fe8b0acb7d856784e362216045c55"
+    },
+    {
+      "name": "slotEligible",
+      "bytes": 274,
+      "sha256": "d45b76e15268a0f1ea9af2c53cb4490607bbd409109992838917036189a5dbb7"
+    },
+    {
+      "name": "slotPicker",
+      "bytes": 809,
+      "sha256": "58c52c8e76470a0d7405db8010ef90ed1b145b8bb466f20b4517aac3c1e8cdff"
+    },
+    {
+      "name": "packSlotRows",
+      "bytes": 380,
+      "sha256": "de5abd7e8f8e262df79c760054bf1b8dfb2495273bd40af896c517689370cca3"
+    },
+    {
+      "name": "foodClockRows",
+      "bytes": 394,
+      "sha256": "5096f896c50817c30a39d242380671cf9fc728dc8ad0eafaaf04af9ec192206e"
+    },
+    {
+      "name": "foodClockReady",
+      "bytes": 149,
+      "sha256": "b31335e05ca6f427a46fdc6eaf4b1ef5227e31ab6eaa8607f43bdfe9f51858d5"
+    },
+    {
+      "name": "foodClockEat",
+      "bytes": 89,
+      "sha256": "133ea07783488b40bacb979ed3fa1fca3c5e36ae4a87842141133d40df465d68"
+    },
+    {
+      "name": "foodClockDiscard",
+      "bytes": 389,
+      "sha256": "2e858b74a25eab92dd979e3c4709bd5c045392bb79e6a2c0c50a3f91af24b76f"
+    },
+    {
+      "name": "foodClockDiscardQuote",
+      "bytes": 528,
+      "sha256": "4d1674ddb68109a0346aa5d2295353f2189a4bb157934ce4a312e7c8ce9a2654"
+    },
+    {
+      "name": "localFishStation",
+      "bytes": 1169,
+      "sha256": "5a09d61aadda1e149e940536e621bbe759596975b35aef591f9d7a12e6f95517"
+    },
+    {
+      "name": "fishPackDetail",
+      "bytes": 1614,
+      "sha256": "0cc1041c1d9a6d72019e0ed4257a8cd54ba2aec79303674d9c57c01a08dc7eb5"
+    },
+    {
+      "name": "foodClockRawInfo",
+      "bytes": 205,
+      "sha256": "22f75734bd379e3990e579b9acff1dc6e3504265a08aa5d268e5085aa726e571"
+    },
+    {
+      "name": "foodClockMenu",
+      "bytes": 2297,
+      "sha256": "cd3ec5f022647c33bcd5ae3769c5b907fa4906ff6fc54a264eee99751be30f3a"
+    },
+    {
+      "name": "packConsume",
+      "bytes": 512,
+      "sha256": "f6f95ebeb5ae2e1fd5c48f1cefc69a4c25769f2f247dd7bf6705e8cb219df1fe"
+    }
+  ],
+  "bytesMoved": 46658
+}

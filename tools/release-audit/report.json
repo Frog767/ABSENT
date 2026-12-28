@@ -1,6 +1,6 @@
 {
-  "version": "3.26.0",
-  "cache": "3260",
+  "version": "3.27.0",
+  "cache": "3270",
   "images": [
     {
       "file": "app-180.png",
@@ -330,7 +330,8 @@
     "vendor/infected-ai-v1.js": 18790,
     "vendor/audio-runtime-v1.js": 10969,
     "vendor/field-planning-v1.js": 52229,
-    "vendor/game-core-v1.js": 779074,
+    "vendor/inventory-runtime-v1.js": 47118,
+    "vendor/game-core-v1.js": 733585,
     "vendor/recovery-v1.js": 10141,
     "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,
@@ -343,7 +344,7 @@
     "vendor/garden-props-v1.js": 102031,
     "vendor/mechanics-v1.js": 300678,
     "vendor/wildlife-v1.js": 154351,
-    "vendor/sortable-1.15.7.min.js": 45478,
-    "vendor/community-csv-v1.js": 33315
+    "vendor/community-csv-v1.js": 33315,
+    "vendor/sortable-1.15.7.min.js": 45478
   }
 }

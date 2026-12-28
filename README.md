@@ -1,4 +1,4 @@
-# ABSENT 3.26 · Ready to Play
+# ABSENT 3.27 · Inventory Foundations
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1689,3 +1689,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.26 · Ready to Play
 
 - The initial ABSENT screen displays real deferred game-file progress while startup runs. If the full core cannot open its menu, the still-present startup panel offers an explicit refresh and identifies failed game files when available. Existing build-mismatch, WebGL and actual game screens retain precedence; no save is read, replaced or cleared by the startup progress or retry panel.
+
+
+## 3.27 · Inventory Foundations
+
+- The original item ownership, finite storage, gear/pack actions and food-clock declarations now live in their own local versioned inventory runtime. Existing gameplay, saved ownership, defaults and core declaration order are unchanged. Exact AST/declaration/source-map and atomic service-worker guards verify the extraction; missing or mixed inventory files fail closed before save access. The extraction moves 46,658 bytes of original declarations; the emitted core shrinks from 779,074 to 733,585 bytes, with the moved code in its own local bundle, not deleted. This gives the maintainable mobile core additional headroom without adding a dependency.
