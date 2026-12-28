@@ -1910,3 +1910,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.70 · Refuge Readout
 
 - The phone Field plan reads the actual local county refuge roof, door, hatch, and 30-minute rest gate. A secured room can allow short rest even when general work remains blocked; the plan no longer instructs a player to leave purely for that distinction. The original local shelter menu remains the only route to committing rest.
+
+
+## 3.71 · One Minute More
+
+- A known community or weather event less than one game minute away now offers the original minimum one-minute short rest instead of disappearing from the alarm list. Other recorded events retain their exact interval and existing limits. The confirmation identifies included recorded events and rounds only the displayed duration. It advances the actual world clock; needs and all shelter checks still apply.

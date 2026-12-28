@@ -1877,3 +1877,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.70 Refuge Readout
 - [x] Local county roof/openings/rest gate and truthful separate general work guidance in the Field plan.
+
+
+### 3.71 One Minute More
+- [x] Local road alarms include imminent recorded events using the original one-minute minimum, explicit confirmation and unchanged needs.

@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='3700-1'
+const ABSENT_BUILD_ID='3710-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1527,7 +1527,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.70 · REFUGE READOUT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.71 · ONE MINUTE MORE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3609,7 +3609,7 @@ function countyStoveMenu(r){
 // refuge too. This does not extend either the short-rest or fitted-cot limit.
 function countyKnownRestEvents(b=g.free){
  const rows=[],now=b.minutes,next=t=>(Math.floor((now-t)/1440)+1)*1440+t
- const add=(at,label)=>{if(Number.isFinite(at)&&at-now>=1)rows.push({at,label})}
+ const add=(at,label)=>{if(Number.isFinite(at)&&at>now)rows.push({at,label})}
  if(b.roundsOn||b.rations?.enabled||b.len||b.dee||b.rhea||b.noel||b.inez)add(next(480),'Red Pine breakfast')
  if(b.security)add(next(1320),'Perimeter night check')
  add(b.nextRain,'Evening rain');add(b.trip?.back,'June home')
@@ -3620,8 +3620,10 @@ function countyKnownRestEvents(b=g.free){
 function countyShortRestOptions(b=g.free){
  const rows=[15,30,60].map(minutes=>({minutes,label:'Rest '+minutes+' min'}))
  for(const o of countyKnownRestEvents(b)){
-  const minutes=o.at-b.minutes;if(minutes>60||rows.some(q=>Math.abs(q.minutes-minutes)<1e-7))continue
-  rows.push({minutes,label:'Rest until '+o.label+' · '+Math.ceil(minutes)+' min'})
+  const delta=o.at-b.minutes,minutes=Math.max(1,delta);if(minutes>60)continue
+  const same=rows.find(q=>Math.abs(q.minutes-minutes)<1e-7)
+  if(same){same.events??=[];same.events.push(o.label);continue}
+  rows.push({minutes,label:(delta<1?'Rest through ':'Rest until ')+o.label+' · '+Math.ceil(minutes)+' min',events:[o.label]})
  }
  return rows.sort((a,c)=>a.minutes-c.minutes)
 }
@@ -3722,8 +3724,9 @@ function countyLampMenu(r){
 function countyShortRestQuote(r,minutes){
  if(!isCountySandbox()||!r||!countyShortRestOptions().some(q=>Math.abs(q.minutes-minutes)<1e-7))return play()
  const b=g.free,owner=g,site=r.site,opened=b.minutes,back=()=>countyRoomMenu(countyRoomAt(site)),again=()=>countyShortRestQuote(countyRoomAt(site),minutes)
- const reason=()=>g!==owner||g.free!==b||b.minutes!==opened||!countyShortRestOptions(b).some(q=>Math.abs(q.minutes-minutes)<1e-7)?'Time changed · Select a fresh rest':countyRestReason(countyRoomAt(site),minutes),blocked=reason(),rate=countyCotRate(r)
- show('alarm','<small>'+r.name+' · '+minutes+' min</small><h2>Take shelter</h2><p>'+timePreview(minutes,true,false,1,false,rate)+'</p>',[
+ const chosen=countyShortRestOptions(b).find(q=>Math.abs(q.minutes-minutes)<1e-7),events=JSON.stringify(chosen?.events||[])
+ const reason=()=>g!==owner||g.free!==b||b.minutes!==opened||!countyShortRestOptions(b).some(q=>Math.abs(q.minutes-minutes)<1e-7&&JSON.stringify(q.events||[])===events)?'Time changed · Select a fresh rest':countyRestReason(countyRoomAt(site),minutes),blocked=reason(),rate=countyCotRate(r)
+ show('alarm','<small>'+r.name+' · '+Math.ceil(minutes)+' min</small><h2>Take shelter</h2><p>'+timePreview(minutes,true,false,1,false,rate)+'</p>'+(chosen?.events?.length?'<p>Recorded during this rest · '+chosen.events.map(safe).join(' · ')+'. Minimum rest is one game minute.</p>':''),[
   ['Back',back],[blocked||'Rest here',blocked?null:()=>{
    if(reason()||countyCotRate(countyRoomAt(site))!==rate)return back()
    resetMotion();advanceField(minutes,1,true,false,rate);g.stam=Math.min(needLimits().cap,g.stam+minutes*.8);g.tired=0;g.grace=3
