@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='4180-1'
+const ABSENT_BUILD_ID='4190-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1550,7 +1550,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 4.18 · KEEP IT RUNNING<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 4.19 · ONE WATERING<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -9153,6 +9153,23 @@ function gardenHoseUse(b){
  const when=q.at===null?'Not scheduled':'D'+(1+Math.floor(q.at/1440))+' · '+clockLabel(q.at%1440)
  show('gear','<small>Red Pine · Shared irrigation</small><h2>Water the garden from protected stock?</h2><div class="base-summary"><div><small>Clean bottles now</small><strong>'+q.stock+'</strong></div><div><small>After watering</small><strong>'+q.after+'</strong></div><div><small>Breakfast / work reserve</small><strong>'+q.breakfast+' / '+q.work+'</strong></div><div><small>Projected shortage</small><strong>'+q.shortBefore+' → '+q.shortAfter+'</strong></div></div><p>Next breakfast · '+when+'. Current stock only: rain and returns can change it. Watering starts this actual dry crop stage and consumes one clean shared bottle. The last bottle always stays. Nothing moves until you choose.</p>',[['Back without watering',gardenWaterMenu],['Water garden anyway · 1 locker bottle',commit]])
 }
+// One explicit combined action uses exactly the original fill delay and
+// one irrigation portion. A rain/work event during the fill never wastes it.
+function gardenDirectCatchQuote(b=g.free){
+ if(!isCountySandbox()||g.free!==b||!gardenAccess())return null
+ const r=b.bed,w=b.gardenWater,c=gardenCan(),id=c&&kitIds('pack').find(i=>b.kit.items[i]===c)
+ if(!r?.crop||r.due||r.portions||!w?.bucket||!(w.caught>0)||!id||(c.water||0)!==0)return null
+ return {id,crop:r.crop,stage:r.stage,at:b.minutes,caught:w.caught,minutes:5}
+}
+function gardenDirectCatch(q){
+ const b=g.free,r=b.bed,w=b.gardenWater,id=q?.id,c=id&&b.kit.items[id]
+ if(!q||JSON.stringify(gardenDirectCatchQuote(b))!==JSON.stringify(q)||!c)return gardenWaterMenu()
+ w.caught--;c.water=1;advanceField(q.minutes)
+ if(g.free===b&&b.kit.items[id]===c&&c.place==='pack'&&c.water===1&&b.bed===r&&r.crop===q.crop&&!r.due&&!r.portions&&gardenAccess()){
+  c.water--;wetBed(true,'You watered with the can: ')
+ }else fieldLog('Kept the captured irrigation portion in the can; the tray changed during the fill.')
+ save();gardenWaterMenu()
+}
 function gardenWaterMenu(){
  const b=g.free,owner=g,w=b.gardenWater||{},can=gardenCan(),r=b.bed,ready=gardenAccess()&&!!r,rows=[['Back to kitchen',kitchen]]
  const cropState=JSON.stringify(r||null),openedAt=b.minutes,current=()=>g===owner&&g.free===b&&gardenAccess()&&(!isCountySandbox()||b.minutes===openedAt&&b.bed===r&&JSON.stringify(b.bed||null)===cropState)
@@ -9165,6 +9182,8 @@ function gardenWaterMenu(){
   if(!current()||!b.bed||!b.filter||g.scrap<1||b.gardenWater?.hose)return gardenWaterMenu()
   g.scrap--;advanceField(10);own().hose=true;fieldLog('Fitted an optional garden hose to the shared water station.');save();gardenWaterMenu()
  }:null])
+ const direct= gardenDirectCatchQuote(b)
+ if(direct)rows.push(['Fill one & water tray from catch · 5 min',()=>{if(!current())return gardenWaterMenu();gardenDirectCatch(direct)}])
  if(w.bucket&&can)rows.push(['Fill watering can from catch',ready&&(w.caught||0)>0&&(can.water||0)<2?()=>{
   const c=gardenCan();if(!current()||!c||!b.gardenWater?.bucket)return gardenWaterMenu()
   const n=Math.min(2-(c.water||0),b.gardenWater.caught||0);if(n<=0)return gardenWaterMenu()

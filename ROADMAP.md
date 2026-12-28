@@ -2069,3 +2069,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.18 Keep it Running
 - [x] Original manual maintenance selection in unified Len conversation; conditional existing upkeep and recorded filter timing, no extra work.
+
+
+### 4.19 One Watering
+- [x] Guarded one-tap captured irrigation from actual empty carried can, exact original fill cost and rain-overlap retention.

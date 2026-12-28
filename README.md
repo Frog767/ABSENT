@@ -2150,3 +2150,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.18 · Keep it Running
 
 - The existing Len discussion now includes the original maintenance assignment alongside garden, guard and rest. Its read-only check shows the actual current upkeep priority, current filter capacity and the known scheduled rain before next breakfast. If that rain would make cleaning due, the conditional job reflects the original priority and explains that earlier rain still uses the old filter. Selection changes only the existing single assignment; a full breakfast, actual rest rota and real current safety/stock still determine the work. No supplies, clean water or guard completion are granted by the review.
+
+
+## 4.19 · One Watering
+
+- When the actual quiet diner tray is dry, the carried watering can is empty and the fitted bucket holds captured rain, one new explicit action fills one irrigation portion and immediately waters the tray after the original five-minute fill cost. It uses no clean drinking bottle. If scheduled rain or another original event waters or changes the tray during those five minutes, the transferred portion stays in the actual can. The original separate fill and watering options, ownership, time and safety checks remain.
