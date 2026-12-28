@@ -783,3 +783,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 516 | Actual finite new ordinary food-scavenging route caps expected and delivered meals including porch bonus, prevents exhausted ration waste, preserves renewable spring, actual crops, caches and pre-update trips | `src/game-core.js`, `src/survival-clock.js` | Native actual accounting and unmodified fresh mobile food delivery/offline | Original native implementation, 2.92 |
 
 | 517 | Actual current food route reserve/exhaustion and direct known-meal filter on Supply board alongside medical reserve; no unsearched stock disclosure or transfer | `src/game-core.js` | Native and actual mobile existing ledger | Original native implementation, 2.92 |
+
+| 518 | Actual county automatic morning trips denied by exhausted food or medical reserve can choose another genuinely unmet locker priority or food/water shortage, with ordinary guarded time, cost, capacity and no pointless spending | `src/game-core.js` | Native deterministic depleted route and actual mobile alarm/receipt/offline | Original native implementation, 2.93 |

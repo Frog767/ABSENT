@@ -1579,3 +1579,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.92 A Finite Pantry
 - [x] Finite ordinary meal-scavenging reserve, exact actual delivery including porch, no exhausted ration waste, separate renewable spring and physical crops/cache preserved; Supply board report and known meal shortcut.
+
+### 2.93 Another Way Home
+- [x] Actual exhausted morning route fallback chooses only a viable genuine shortage, with the same finite cost/ETA and no needless ration use.

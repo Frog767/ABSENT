@@ -1,4 +1,4 @@
-# ABSENT 2.92 · A Finite Pantry
+# ABSENT 2.93 · Another Way Home
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1526,3 +1526,7 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 2.92 · A Finite Pantry
 
 - New ordinary county meal-scavenging runs draw from a separate finite 36-meal route reserve, with actual capped delivery and no wasted ration if exhausted. The renewable spring route, actual crops and searched caches retain their independent rules. The existing Supply board displays real food and medical route reserves, exhaustion and known-meal/dressing ledger links. Older saves and pre-update in-flight trips keep their already promised resources, and legacy mode remains unchanged.
+
+## 2.93 · Another Way Home
+
+- When a county morning supply objective is exhausted, June now checks another genuinely unmet locker priority or a basic food/water shortage before spending a spare ration. The same ordinary route capacity and existing time/cost rules apply, including the renewable spring. She keeps the ration if no viable shortage remains, never spends it on the exhausted route, and does not override an ongoing trip. Manual objectives, normal morning decisions and legacy mode are unchanged.
