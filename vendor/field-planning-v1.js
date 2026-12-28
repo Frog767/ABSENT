@@ -534,16 +534,39 @@ function fieldUnsearchedTownMenu(back){
   selectLocalWalk(fresh.id,...fresh.p,fresh.label)
  }:null])])
 }
+// The existing county map identifies buildings, not their hidden loot.
+// A depleted filtered ledger can offer alternative mapped inspections
+// without pretending a water bottle or meal is waiting there.
+function fieldUnsearchedCountyLandmarks(b=g.free){
+ if(!isCountySandbox()||g.free!==b||b.cellarSession)return []
+ const rows=[]
+ for(const raw of Object.keys(countyRooms)){
+  const site=Number(raw),r=countyRoomAt(site),p=countyRoomEntrance(site)
+  if(!r||!p)continue
+  const known=countyRoomKnown(site),stock=b.countyInteriors?.[site]||{},searched=r.fixtures.filter((_,i)=>Object.hasOwn(stock,i)).length
+  if(known&&searched>=r.fixtures.length)continue
+  rows.push({site,name:r.name,direct:dist(g.p,p),local:here().site===site,known,record:known?searched+'/'+r.fixtures.length+' searched':'Not explored'})
+ }
+ return rows.sort((a,b)=>a.direct-b.direct||a.site-b.site)
+}
+function fieldUnsearchedCountyMenu(back){
+ const owner=g,b=g.free,rows=fieldUnsearchedCountyLandmarks(b),quiet=shelterQuiet(),again=()=>fieldUnsearchedCountyMenu(back)
+ if(!rows.length)return back()
+ const access=q=>g===owner&&g.free===b&&shelterQuiet()&&JSON.stringify(fieldUnsearchedCountyLandmarks(b).find(x=>x.site===q.site))===JSON.stringify(q)
+ show('county','<small>Blackwater · Existing mapped buildings</small><h2>Further inspections</h2><p>These mapped buildings are unvisited or have unfinished search records. They are sorted by direct distance, not by a guess at loot or route safety. No food, water, equipment or safe access is promised.</p>'+(quiet?'':'<p>Nearby danger blocks reviewing these routes. Make distance first.</p>'),[['Back to ledger',back],['Resume',play],...rows.map(q=>['Review '+safe(q.name)+' · '+fieldShelterDistance(q.direct)+'<small>'+safe(q.record)+(q.local?' · This district':'')+'</small>',quiet?()=>{if(!access(q))return again();countyRoomBrief(q.site,again,'Back to inspections',()=>access(q))}:null])])
+}
 function supplyLedgerMenu(filter='all',back=county){
  if(!isCountySandbox())return back()
  if(!supplyLedgerFilters.some(q=>q[0]===filter))filter='all'
  const all=supplyLedgerRows(),matches=all.filter(q=>supplyLedgerMatch(q,filter)),total=matches.reduce((n,q)=>n+supplyLedgerCount(q,filter),0)
  const unknown=total===0&&fieldUnsearchedTownLandmarks().length
+ const moreUnknown=total===0&&fieldUnsearchedCountyLandmarks().length
  const rows=[['Back',back],['Pack goals',()=>packGoalsMenu(()=>supplyLedgerMenu(filter,back))],...supplyLedgerFilters.map(([id,label])=>['Filter · '+label+(id===filter?' · Selected':''),id===filter?null:()=>{panelTabs['supply-ledger-shell']=1;supplyLedgerMenu(id,back)}])]
  if(unknown)rows.push(['Inspect · Unsearched mapped town places',()=>fieldUnsearchedTownMenu(()=>supplyLedgerMenu(filter,back))])
+ if(moreUnknown)rows.push(['Inspect · Unsearched mapped county buildings',()=>fieldUnsearchedCountyMenu(()=>supplyLedgerMenu(filter,back))])
  for(const row of matches.slice(0,36))rows.push(['Locate · '+safe(row.label)+'<small>'+safe(filter==='all'?inventory(row.amounts)+(row.items.length?' · '+row.items.length+' items':''):(filter==='items'?row.items.length+' individual items':row.amounts[filter]+' '+goods[filter].toLowerCase()))+(row.p?' · '+Math.round(dist(g.p,row.p))+' m':'')+'</small>',()=>supplyLocationMenu(row.id,filter,back)])
  if(matches.length>36)rows.push(['Show remaining '+(matches.length-36)+' locations',()=>supplyLedgerMore(matches,filter,back)])
- show('county','<small>County · Actual storage records</small><h2>Supply ledger</h2><div class="base-summary"><div><small>Locations</small><strong>'+matches.length+'</strong></div><div><small>Recorded units</small><strong>'+total+'</strong></div></div><p>'+supplyLedgerFilters.find(q=>q[0]===filter)[1]+' · Player pack and unsearched supplies excluded. Current recorded stock, not a safety forecast.</p>'+(unknown?'<p>No recorded units here. Unsearched mapped places are available to inspect, not guaranteed supplies.</p>':'')+(Object.hasOwn(goods,filter)&&packGoalValue(filter)?'<p>Pack goal · '+packGoalFacts().find(q=>q.key===filter).missing+' still needed.</p>':''),rows,'',supplyLedgerLayout)
+ show('county','<small>County · Actual storage records</small><h2>Supply ledger</h2><div class="base-summary"><div><small>Locations</small><strong>'+matches.length+'</strong></div><div><small>Recorded units</small><strong>'+total+'</strong></div></div><p>'+supplyLedgerFilters.find(q=>q[0]===filter)[1]+' · Player pack and unsearched supplies excluded. Current recorded stock, not a safety forecast.</p>'+(unknown||moreUnknown?'<p>No recorded units here. Unsearched mapped places are available to inspect, not guaranteed supplies.</p>':'')+(Object.hasOwn(goods,filter)&&packGoalValue(filter)?'<p>Pack goal · '+packGoalFacts().find(q=>q.key===filter).missing+' still needed.</p>':''),rows,'',supplyLedgerLayout)
 }
 
 function supplyLedgerMore(matches,filter,back){
@@ -771,5 +794,5 @@ function supplyBoard(back=roundPlan,backLabel='Back to morning runs'){
  show('rounds','<small>Red Pine · Morning assignment</small><h2>Supply board</h2>'+cards+'<p class="base-context">'+assignment+'</p>',rows,'',layout)
 }
 
-const ABSENT_FIELD_PLANNING_BUILD="3890-1"
+const ABSENT_FIELD_PLANNING_BUILD="3900-1"
 //# sourceMappingURL=../tools/toolchain/field-planning-v1.js.map

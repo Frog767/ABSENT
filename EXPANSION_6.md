@@ -985,3 +985,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 615 | Original rounded installed rain collector, real wear-dependent cartridge and matching expanded drum | `src/game-core.js` | Native deterministic bounded geometry, capacity/stock/collision invariance; actual mobile WebGL installed clean and worn collector | Original native environment art and state readability, 3.89 |
+
+
+| 616 | Empty filtered ledger offers actual mapped unvisited/partially searched county buildings and original route review | `src/field-planning.js`, `src/route-runtime.js` | Native read-only record, no hidden loot, fully searched/stale/remote/unsafe and actual mobile route review | Original native navigation usability, 3.90 |

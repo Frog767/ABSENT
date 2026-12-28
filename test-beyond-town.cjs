@@ -1,0 +1,14 @@
+const fs=require('fs'),base=fs.readFileSync('test.cjs','utf8'),prefix=base.slice(0,base.indexOf('run(`'))
+const test=String.raw`{
+ const row=label=>{const r=[...ui.innerHTML.matchAll(/data-i="([0-9]+)"[^>]*>([^<]+)/g)].find(r=>r[2].startsWith(label));return r&&actions[r[1]]},tap=label=>{const a=row(label);if(!a)throw Error('Missing '+label);a()}
+ create(true,true);start(true,true);g.p=[-8,-8.4];g.foes=[];g.cool=0;g.evade=0;g.grace=90;const b=g.free;b.stock={0:{food:0,water:0}};b.store.water=0;b.countyVisits={1:true,6:true};b.countyInteriors={1:{0:{food:0,water:0}},6:{0:{food:0,water:0},1:{scrap:0}}}
+ const before=JSON.stringify(g),q=fieldUnsearchedCountyLandmarks(b);if(q.length!==7||q.some(r=>r.site===6)||q.find(r=>r.site===1)?.record!=='1/2 searched'||q.find(r=>r.site===8)?.record!=='Not explored'||q.some((r,i)=>i&&r.direct<q[i-1].direct)||JSON.stringify(g)!==before)throw Error('Known vs unknown record failed')
+ supplyLedgerMenu('water',play);tap('Inspect · Unsearched mapped county buildings');if(ui.innerHTML.includes('Dry cabinet')||ui.innerHTML.includes('Tool cupboard')||!ui.innerHTML.includes('Coldwater boathouse')||!ui.innerHTML.includes('No food, water, equipment or safe access is promised'))throw Error('Unknown stock leaked or map missing')
+ const p=g.p.slice(),t=b.minutes,stock=JSON.stringify(b.countyInteriors);tap('Review Coldwater boathouse');if(!ui.innerHTML.includes('Not explored')||!row('Back to inspections'))throw Error('Original briefing not available');tap('Travel to district');if(JSON.stringify(g.p)!==JSON.stringify(p)||b.minutes!==t||JSON.stringify(b.countyInteriors)!==stock||!ui.innerHTML.includes('Travel now'))throw Error('Route review moved or initialized supplies')
+ fieldUnsearchedCountyMenu(play);const stale=row('Review Orchard packing shed');b.countyInteriors[1][1]={scrap:0,parts:0};stale();if(ui.innerHTML.includes('Review Orchard packing shed'))throw Error('Fully searched stale action not withdrawn')
+ fieldUnsearchedCountyMenu(play);tap('Review Coldwater boathouse');const staleMark=row('Mark building entrance');g.cool=1;staleMark();if(b.roomBearing===8)throw Error('Unsafe local review became route')
+ g.cool=0;g.p=districts[8].slice(0,2);g.foes=[];cx=g.p[0];cz=g.p[1];stream();fieldUnsearchedCountyMenu(play);tap('Review Coldwater boathouse');if(row('Travel to district'))throw Error('Local inspection offered remote trip');tap('Mark building entrance');if(b.roomBearing!==8||!path.length)throw Error('Original local route not marked')
+ create(true);start(true);if(fieldUnsearchedCountyLandmarks().length)throw Error('Legacy changed')
+ console.log('Beyond the Town: exact neutral mapped records, no stock/time grant, fully searched/stale/unsafe and original local/remote route guard passed.')
+}`
+new Function('require','console',prefix+'\nrun('+JSON.stringify(test)+')')(require,console)

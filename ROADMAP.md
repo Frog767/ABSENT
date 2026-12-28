@@ -1953,3 +1953,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.89 A Working Collector
 - [x] Native bounded rounded collector and actual capacity-dependent filter wear; original expanded catchment, reserve and physical rules retained.
+
+
+### 3.90 Beyond the Town
+- [x] Empty-ledger neutral county exploration fallback with real known record status, direct distances and original guarded route review.

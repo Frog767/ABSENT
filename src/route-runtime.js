@@ -149,10 +149,10 @@ function markCountyRoom(site){
  notice(here().site===site?(path.length?'Entrance · Follow the dotted walk'+(countyHazardStatus(site)==='glass'?' · Avoids known glass':''):'Entrance · Compass only; access may be blocked'):'Building entrance marked')
 }
 
-function countyRoomBrief(site){
- const r=countyRoomAt(site);if(!isCountySandbox()||!r)return county()
+function countyRoomBrief(site,back=county,backLabel='Back to county',access=()=>true){
+ const r=countyRoomAt(site);if(!isCountySandbox()||!r||!access())return back()
  show('county','<small>'+districts[site][2]+' · County exploration</small><h2>'+r.name+'</h2><p>'+countyRoomRecord(site)+'</p><p>Recorded conditions reflect only what you explored. Supplies and danger not yet observed are unknown. The entrance waypoint is optional and does not track infected.</p>',[
-  ['Back to county',county],['Mark building entrance',()=>markCountyRoom(site)],...(here().site!==site?[['Travel to district',()=>travel(site,true)]]:[])])
+  [backLabel,back],['Mark building entrance',()=>{if(access())markCountyRoom(site);else back()}],...(here().site!==site?[['Travel to district',()=>{if(access())travel(site,true);else back()}]]:[])])
 }
 
 // Current district amber crate is a visible world landmark, not a stock
