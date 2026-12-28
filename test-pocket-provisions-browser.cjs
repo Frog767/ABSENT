@@ -1,0 +1,19 @@
+const dep=n=>require(require.resolve(n,{paths:[process.env.ABSENT_BROWSER_DEPS||__dirname]}))
+const chromium=dep('@sparticuz/chromium').default,{chromium:pw}=dep('playwright-core')
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),root=path.resolve(process.argv[2]||__dirname)
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2','.webmanifest':'application/manifest+json'}
+const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req.url,'http://localhost').pathname.replace(/^\/ABSENT\//,'')||'index.html');if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)})
+;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
+ b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
+ const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message))
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=async n=>{const opts={name:n,exact:typeof n==='string'},target=p.getByRole('button',opts);if(!await target.count()){const hidden=p.getByRole('button',{...opts,includeHidden:true});if(await hidden.count()){const i=await hidden.first().evaluate(e=>e.closest('[data-tab-panel]')?.dataset.tabPanel);if(i!=null)await p.locator('[data-tab="'+i+'"]').tap({timeout:20000})}}await target.tap({timeout:20000})}
+ await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New county sandbox');await tap('Move in')
+
+ // Actual HUD urgency goes directly to the compact view, using only
+ // current local recorded supplies and original guarded drink action.
+ await p.evaluate(()=>{g.p=[-8,-8.4];cx=g.p[0];cz=g.p[1];stream();g.foes=[];g.grace=90;g.hunger=100;g.thirst=95;g.food=0;g.water=0;const b=g.free;b.filter=true;b.stock[0]={food:0,water:0};b.store.food=0;b.store.water=2;b.security={condition:1,door:{closed:true,wear:0}};b.len={day:1,food:true,water:true,missed:0};b.bed={crop:'cress',stage:1,due:b.minutes+480};play()})
+ await tap('Needs critical · Field plan');await p.getByRole('heading',{name:'Field brief',exact:true}).waitFor();const state=()=>p.evaluate(()=>({minute:g.free.minutes,hunger:g.hunger,thirst:g.thirst,food:g.food,water:g.water,locker:{...g.free.store},bed:{...g.free.bed}}));const before=await state()
+ await p.getByText('Known food now · shared 0 meals · pantry 0 · fresh shared 0 · ripe tray 0.',{exact:true}).waitFor();await p.getByText('Known clean bottles · shared 2 · pantry 0.',{exact:true}).waitFor();await p.screenshot({path:'/tmp/absent-435-pocket-provisions.png'});assert.deepEqual(await state(),before)
+ await tap('Full field plan');await p.getByRole('heading',{name:'Where you are',exact:true}).waitFor();assert.deepEqual(await state(),before);await tap('Brief view');await tap(/^Drink one shared bottle/);const after=await state();assert.equal(after.locker.water,1);assert.equal(after.water,0);assert.equal(after.thirst,Math.max(0,before.thirst-65));assert.equal(after.minute,before.minute);assert.equal(after.hunger,before.hunger);assert.equal(await p.getByText(/Known clean bottles/).count(),0);assert.ok(await p.getByText(/Known food now/).isVisible());assert.deepEqual(errors,[])
+ console.log('Actual mobile urgent HUD compact local provisions, original full toggle and direct guarded shared drink with exact stock/time passed.')
+ }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1})

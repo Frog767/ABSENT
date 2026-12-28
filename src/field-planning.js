@@ -482,9 +482,23 @@ function fieldToolReview(back,guard){
  }]),['Resume',play]],'',fieldReportLayout)
 }
 
+// Keep the compact urgent view grounded in currently accessible recorded
+// local provisions. An unopened pantry stays unknown; future crops/rain
+// are not counted, and this never reads a remote or unsafe container.
+function fieldBriefProvisionFacts(f,b=g.free){
+ if(!f?.dinerHere||!f.quiet||g.free!==b||!restockAccess(b))return null
+ const n=f.needs,food=n.hunger>=65&&n.food===0&&!n.readyFood,water=n.thirst>=65&&n.water===0
+ if(!food&&!water)return null
+ const pantry=f.pantryOpened?f.pantryStock:null,ripe=b.bed?.portions>0&&b.bed.due>b.minutes?Math.max(0,Math.floor(b.bed.portions)):0
+ return {food,water,pantry,sharedFood:Math.max(0,Math.floor(b.store.food||0)),sharedWater:Math.max(0,Math.floor(b.store.water||0)),fresh:sharedFresh(b.minutes).length,ripe}
+}
+function fieldBriefProvisionMarkup(f,b){
+ const q=fieldBriefProvisionFacts(f,b);if(!q)return ''
+ return (q.food?'<p class="field-report-hint">Known food now · shared '+q.sharedFood+' meals · '+(q.pantry?'pantry '+q.pantry.food:'pantry unsearched')+' · fresh shared '+q.fresh+' · ripe tray '+q.ripe+'.</p>':'')+(q.water?'<p class="field-report-hint">Known clean bottles · shared '+q.sharedWater+' · '+(q.pantry?'pantry '+q.pantry.water:'pantry unsearched')+'.</p>':'')
+}
 function fieldBriefCard(f,b,garden){
  const n=f.needs,table=f.table,safety=f.safety,outlook=garden?.outlook,when=t=>'D'+(1+Math.floor(t/1440))+' '+clockLabel(t)
- const priority='<section class="field-report-card"><h3>Suggested next step</h3><p class="field-report-hint"><strong>'+safe(f.priority)+'</strong></p><p class="field-report-hint">'+safe(f.advice)+'</p></section>'
+ const priority='<section class="field-report-card"><h3>Suggested next step</h3><p class="field-report-hint"><strong>'+safe(f.priority)+'</strong></p><p class="field-report-hint">'+safe(f.advice)+'</p>'+fieldBriefProvisionMarkup(f,b)+'</section>'
  const condition='<section class="field-report-card"><h3>Current condition & pack</h3><div class="field-report-grid three">'+fieldReportMetric('Hunger',n.hunger,'% ',n.hunger>=85)+fieldReportMetric('Thirst',n.thirst,'%',n.thirst>=85)+fieldReportMetric('Fatigue',n.fatigue,'%',n.fatigue>=70)+'</div><div class="field-report-row"><strong>'+n.food+' sealed meals · '+n.water+' clean bottles</strong><span>'+n.readyFood+' fresh</span></div><div class="field-report-row'+(!f.quiet?' caution':'')+'"><strong>'+safe(f.place)+'</strong><span>'+(f.quiet?'Quiet for now':'Nearby danger')+'</span></div></section>'
  const home=table?.need||safety||outlook?'<section class="field-report-card"><h3>Home record</h3>'+(table?.need?'<div class="field-report-row'+(table.shortFood||table.shortWater?' caution':'')+'"><strong>Breakfast · '+when(table.at)+'</strong><span>'+table.shortFood+' meal / '+table.shortWater+' bottle short</span></div>':'')+(safety?'<div class="field-report-row'+(safety.critical?' caution':'')+'"><strong>Watch · '+when(safety.at)+'</strong><span>'+safety.watch+'/3 → '+safety.watchAfter+'/3</span></div>':'')+(outlook?'<div class="field-report-row"><strong>Garden · '+safe(outlook.state)+'</strong><span>'+(Number.isFinite(outlook.next)?when(outlook.next):Number.isFinite(outlook.expires)?'Expires '+when(outlook.expires):'Current tray')+'</span></div>':'')+'<p class="field-report-hint">Current recorded stock and conditional events only. Full plan has more detail.</p></section>':''
  return '<div class="field-report-body compact-field-brief">'+priority+condition+home+'</div>'

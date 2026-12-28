@@ -2133,3 +2133,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.34 Logistics Module
 - [x] Exact original logistics and courier declarations consolidated into existing shelter runtime with source-map and offline parity.
+
+
+### 4.35 Pocket Provisions
+- [x] Critical HUD opens compact plan and current known accessible local provisions; original full plan/action and no hidden supplies.

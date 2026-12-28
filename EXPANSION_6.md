@@ -1120,3 +1120,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 660 | Original finite logistics, dispatch, visible courier and notebook declarations move into shelter runtime unchanged | `src/shelter-runtime.js` | Original declaration hashes/source-map, native current/prior/full/offline and actual mobile courier | Original architecture maintenance, 4.34 |
+
+
+| 661 | Urgent mobile field brief shows actual currently accessible local provisions and preserves original guarded actions | `src/field-planning.js` | Native actual unknown/remote/unsafe/zero stock, guarded prior action, full toggle and mobile genuine shortage | Original phone survival usability, 4.35 |

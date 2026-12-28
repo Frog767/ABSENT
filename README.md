@@ -2230,3 +2230,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.34 · Logistics Module
 
 - Original finite county/town/trunk collections, explicit ordinary supply dispatch, visible courier actor and collection notebook declarations now live in the existing shelter runtime. Their complete declaration bytes, original trip timing, payment, ownership, AI and save behavior are preserved. This shrinks the monolithic core without adding a new runtime download or changing player choices. The extraction verifier records the exact original declaration hashes and source map locations.
+
+
+## 4.35 · Pocket Provisions
+
+- The existing critical-needs HUD shortcut opens the compact field brief by default, retaining its original guarded provision actions and the full field plan switch. At a quiet local Red Pine diner, if a relevant need has no carried provision, the brief now names only current known shared stock, inspected pantry stock or its unsearched status, actual fresh shared items and actual ripe garden portions. Remote/unsafe/unopened stock and future rain or crops are not treated as available. No supply or time changes while reviewing.
