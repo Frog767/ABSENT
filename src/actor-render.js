@@ -306,6 +306,17 @@ function zombieIdleSample(foe,time,blend,run,wind,charge,load,recoil,stumble){
  return clipPose(ABSENTZombieIdle.frames,time/ABSENTZombieIdle.duration+(foe.id||0)*.217).map(v=>v*amount)
 }
 
+// The survivor's existing fatigue and persistent shortage strain also
+// show in an understated neutral posture. This never changes collision,
+// movement speed, combat reach, stamina or the stored condition itself.
+function countyHeroWeariness(b=g?.free){
+ if(!isCountySandbox()||!b||g.free!==b)return 0
+ const fatigue=clamp01((strainLevel(b.fatigue)-50)/50)
+ const water=clamp01((strainLevel(b.needStrain?.water)-20)/80)
+ const food=clamp01((strainLevel(b.needStrain?.food)-20)/80)
+ const acute=clamp01(Math.max((g.thirst-85)/15,(g.hunger-90)/10))
+ return Math.max(fatigue,water,food,.72*acute)
+}
 function poseRig(hero,foe,m,x,angle,localStride,animation){
  const time=g.t,run=hero?g.jog||0:foe?.paceBlend||0,wind=foe?.wind||0,charge=foe?.charge||0
  // Keep the loaded pose across the wind-up boundary, then ease the arms
@@ -327,13 +338,14 @@ function poseRig(hero,foe,m,x,angle,localStride,animation){
  const stumble=foe?.exposed>time?Math.sin(Math.PI*clamp01((foe.exposed-time)/.59)):0
  const idle=zombieIdleSample(foe,time,blend,run,wind,charge,load,recoil,stumble)
  const shovePose=hero?ease(Math.min((.38-(g.brace||0))/.11,(g.brace||0)/.27)):0
+ const weariness=hero&&!foe?countyHeroWeariness()*Math.max(0,1-clamp01(Math.max(run*1.5,low*2,roll,hit,shovePose,reach,castBack,releaseArm,g.guard||0))):0
  const gait=hero?angleGap(g.travelAngle??angle,angle):foe?angleGap(foe.stepAngle??angle,angle):0
  const strafe=Math.sin(gait),travel=Math.cos(gait)
  const pend=Math.sin(t)*blend,stagger=hero?g.wound||0:0,limp=hero&&(g.hp===1||hurtPart('leg'))||!hero&&!foe&&animation==='injured-contact'
  let lean=(foe?.id===1?.42:foe?.id===2?.12:foe?.id===3?.34:foe?.hp?.23:.04)+low*.44+roll*.41+run*.28+hit*.24+shovePose*.33-recoil*.5-stagger*.4
  if(foe)lean+=.4*drive-.23*load-.25*run
  if(!hero&&!foe&&animation==='injured-contact')lean+=.14
- lean+=.26*stumble+.12*heavy+.46*reach+(idle?.[0]||0)
+ lean+=.26*stumble+.12*heavy+.46*reach+(idle?.[0]||0)+.12*weariness
  const lateral=hero&&g.dash?g.dash[0]*Math.cos(angle)-g.dash[1]*Math.sin(angle):0
  const forward=hero&&g.dash?-g.dash[0]*Math.sin(angle)-g.dash[1]*Math.cos(angle):0
  let side=foe?.hp?.11*Math.sin(t*.5+foe.id):pend*.036+lateral*roll*.24-strafe*blend*.082
@@ -344,7 +356,7 @@ function poseRig(hero,foe,m,x,angle,localStride,animation){
   side-=lateral*landing*.21
   lean+=forward*roll*.15
  }
- let h=.912-.16*reach-.025*blend*Math.cos(2*t)-low*.305-.265*roll-.11*recoil-.08*stagger-.18*stumble-.05*heavy+(limp?Math.min(0,pend)*.08:0)+Math.sin(time*2.6+x)*.005
+ let h=.912-.027*weariness-.16*reach-.025*blend*Math.cos(2*t)-low*.305-.265*roll-.11*recoil-.08*stagger-.18*stumble-.05*heavy+(limp?Math.min(0,pend)*.08:0)+Math.sin(time*2.6+x)*.005
  if(foe)h-=.105*load+.06*drive+.035*blend
  let hip=rotateJoint([.032*pend,.063*load-.081*drive,h],pend*.115+strafe*blend*.19,0,side*.18)
  let spine=rotateJoint(atBone(hip,0,-lean*.088,.195),-.18*pend+(.54*hit+.16*heavy)*hand+.38*releaseArm-.33*castBack+(idle?.[4]||0),lean,side)
@@ -357,13 +369,13 @@ function poseRig(hero,foe,m,x,angle,localStride,animation){
   const to=foe.search||foe.seen
   look=foe.moving||foe.react>0?Math.max(-.63,Math.min(.63,angleGap(Math.atan2(foe.p[0]-to[0],foe.p[1]-to[1]),angle))):.54*Math.sin(time*3.25+foe.id)
  }
- let skull=rotateJoint(atBone(spine,0,-.018,.293),look,lean*.48+Math.sin(time*2.7)*.035+(idle?.[2]||0),side+(foe?.hp?.13:0)+(idle?.[3]||0))
+ let skull=rotateJoint(atBone(spine,0,-.018,.293),look,lean*.48+.055*weariness+Math.sin(time*2.7)*.035+(idle?.[2]||0),side+(foe?.hp?.13:0)+(idle?.[3]||0))
  let bones=[hip,spine,skull]
  for(let j of [-1,1]){
   let leg=j<0?3:6,arm=j<0?9:11
   let cycle=(t/(Math.PI*2)+(j<0?.5:0))%1,stance=.5-(foe?.21:.18)*run
   let swing=cycle>stance?(cycle-stance)/(1-stance):0,step=blend*(cycle<=stance?cycle/stance-.5:.5-ease(swing))
-  let lift=blend*Math.sin(swing*Math.PI)*(.144+.125*run-.062*low)
+  let lift=blend*Math.sin(swing*Math.PI)*(.144+.125*run-.062*low)*(1-.18*weariness)
   let footZ=step*(foe?.64:.7+.02*run)
   if(foe){
    const lead=(foe.lead||1)*j
@@ -394,7 +406,7 @@ function poseRig(hero,foe,m,x,angle,localStride,animation){
   let [thigh,shin,end]=solveChain(atBone(hip,.1*j,0,0),foot,[j*.19,-1,0],.437)
   bones[leg]=thigh;bones[leg+1]=shin;bones[leg+2]=rotateJoint(end,-.07*j+.21*strafe*blend,-lift*1.1*travel)
   let shoulder=atBone(spine,j*.222,0,.192)
-  let target=add3(shoulder,[j*.054,-step*.64-.082,-.55+.095*Math.abs(step)])
+  let target=add3(shoulder,[j*.054,-step*.64*(1-.22*weariness)-.082,-.55+.095*Math.abs(step)])
   if(run){target[1]-=.19*run;target[2]+=(.185+step*.35)*run}
   if(foe){
    const ready=foe.reach??.28

@@ -2017,3 +2017,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.05 What Is Left
 - [x] Actual shared sealed food and clean water visible as bounded physical tabletop items, no duplicated inventory or collision changes.
+
+
+### 4.06 Carrying the Weight
+- [x] Actual fatigue/deprivation affects only neutral hero posture and walking lift; same geometry and no gameplay or combat changes.

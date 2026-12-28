@@ -1033,3 +1033,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 631 | Actual shared sealed meal/water samples on existing Red Pine table edges, bounded original native low-poly meshes | `src/game-core.js` | Native exact finite stock/geometry caps, original transfer and legacy; actual mobile WebGL rendering/stock change | Original native environmental stock storytelling, 4.05 |
+
+
+| 632 | Existing actual shortage/fatigue condition reflected in restrained hero neutral posture and walking foot lift, same rig/geometry and no mechanical effect | `src/actor-render.js` | Native actual condition/pose and action/legacy parity; actual mobile WebGL posed mesh and no extra geometry | Original native visual character condition, 4.06 |

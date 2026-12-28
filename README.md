@@ -2085,3 +2085,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.05 · What Is Left
 
 - Red Pine now displays small weathered tins and clean capped bottles on the existing booth table edges using only actual sealed meals and water in the shared locker. Empty stock leaves empty space; each transfer and breakfast changes the display. The native geometry is bounded to three samples per item in full graphics and two in reduced graphics, with separate fresh shelf, pantry and pack ownership. No new collisions, loot, saved art records, or hidden stock.
+
+
+## 4.06 · Carrying the Weight
+
+- Actual high fatigue, thirst and persistent food/water shortage strain now appear in the survivor's understated relaxed posture: slight stoop, lowered head and less energetic stepping when standing or walking. The same original rig and geometry are used, with the layer smoothly reduced by crouching, sprinting, reaching, guarding and active combat. No change to movement, collision, reach, stamina, needs or save data. Healthy and legacy poses retain their original appearance.
