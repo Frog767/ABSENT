@@ -1809,3 +1809,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.53 Focused Field Plan
 - [x] Compact priority/optional action tabs with fixed navigation and original actions retained.
+
+
+### 3.54 Home Approach
+- [x] Specific actual shut home entrance reason on local partial route and physical approach.

@@ -1,4 +1,4 @@
-# ABSENT 3.53 · Focused Field Plan
+# ABSENT 3.54 · Home Approach
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1825,3 +1825,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.53 · Focused Field Plan
 
 - The phone Field plan separates current priority actions and optional choices into Next actions and More actions, with Back and Resume fixed. All existing actions and guards remain available, while the actual report can use more of the screen. No survival rules, ownership or save behavior change.
+
+
+## 3.54 · Home Approach
+
+- A local marked return that actually ends at the known shut diner entrance now describes that specific physical obstruction instead of a generic blocked-access hint. The route remains partial until the existing door is opened explicitly; other blocked paths retain their original generic warning. No remote door operation, hidden enemy information or movement change.

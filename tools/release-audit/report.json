@@ -1,6 +1,6 @@
 {
-  "version": "3.53.0",
-  "cache": "3530",
+  "version": "3.54.0",
+  "cache": "3540",
   "images": [
     {
       "file": "app-180.png",
@@ -332,8 +332,8 @@
     "vendor/field-planning-v1.js": 76351,
     "vendor/inventory-runtime-v1.js": 47118,
     "vendor/shelter-runtime-v1.js": 29109,
-    "vendor/route-runtime-v1.js": 18820,
-    "vendor/game-core-v1.js": 699470,
+    "vendor/route-runtime-v1.js": 19441,
+    "vendor/game-core-v1.js": 699494,
     "vendor/recovery-v1.js": 10141,
     "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,

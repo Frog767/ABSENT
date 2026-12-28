@@ -9,13 +9,20 @@ function localWalkTarget(id=g?.free?.localWalk){
  return null
 }
 
+// Identify a genuinely recorded shut home entrance only if a partial
+// path ends at the outside of that exact physical threshold.
+function localHomeApproachReason(id,end){
+ if(!isCountySandbox()||id!=='point-0'||!end||!redPineDoorState()?.closed)return ''
+ const [x,z]=redPineDoorPoint
+ return Math.abs(end[0]-x)<1.5&&end[1]>=z-.05&&end[1]<z+1.8?'Shut diner entrance':''
+}
 function localWalkPlot(){
  const target=localWalkTarget()
  if(!target||g.free.cellarSession||g.pin!=null||g.free.bearing!=null||g.free.roomBearing!=null||g.free.supplyBearing)return null
  const destination=normalizedTownTarget(...target.p),points=townRoute(...destination,true),end=points.at(-1)
  let metres=dist(g.p,points[0]||g.p)
  for(let i=1;i<points.length;i++)metres+=dist(points[i-1],points[i])
- return {target,points,metres,direct:dist(g.p,destination),partial:!end||dist(end,destination)>.8}
+ const partial=!end||dist(end,destination)>.8;return {target,points,metres,direct:dist(g.p,destination),partial,blockedReason:partial?localHomeApproachReason(target.id,end):''}
 }
 
 function pennyWaitingMapPlot(){
@@ -47,7 +54,7 @@ function rebuildLocalWalk(target){
 
 function localWalkPartialNotice(guide){
  if(!guide?.partial||path.length||dist(g.p,guide.end)>.72)return false
- if(!guide.approachNoted){guide.approachNoted=true;notice('Route stops here · Access may be blocked')}
+ if(!guide.approachNoted){guide.approachNoted=true;notice(localHomeApproachReason(guide.id,guide.end)&&redPineDoorNear()?'Shut diner entrance · Open it to continue':'Route stops here · Access may be blocked')}
  return true
 }
 
@@ -80,7 +87,7 @@ function restoreLocalWalk(){
 }
 
 function selectLocalWalk(id,x,z,label){
- if(isCountySandbox()){const target=localWalkTarget(id);if(!target)return map();g.pin=null;delete g.free.bearing;clearCountyBearing();clearSupplyBearing();g.free.localWalk=id;play();notice(target.label+(localWalkGuide?.partial?' · Nearest reachable approach':' · Follow the dotted line'));return}
+ if(isCountySandbox()){const target=localWalkTarget(id);if(!target)return map();g.pin=null;delete g.free.bearing;clearCountyBearing();clearSupplyBearing();g.free.localWalk=id;play();notice(target.label+(localWalkGuide?.partial?' · '+(localHomeApproachReason(target.id,localWalkGuide.end)||'Nearest reachable approach'):' · Follow the dotted line'));return}
  play();route(x,z);notice(label+' · Follow the dotted line')
 }
 
@@ -244,5 +251,5 @@ function travel(i,room=false){
  }],['Cancel',county]])
 }
 
-const ABSENT_ROUTE_BUILD="3530-1"
+const ABSENT_ROUTE_BUILD="3540-1"
 //# sourceMappingURL=../tools/toolchain/route-runtime-v1.js.map

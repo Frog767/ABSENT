@@ -907,3 +907,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 578 | Actual recorded Red Pine breakfast coverage remains available during outings with direct known meal/water ledger filters, no remote transfer | `src/field-planning.js` | Native exact remote record and expiry/ownership/stale/danger/local guard, actual mobile and offline | Original native community survival planning, 3.52 |
 
 | 579 | Mobile Field plan priority/optional action tabs with fixed Back/Resume, original controls and guards retained | `src/field-planning.js`, `index.html` | Native exact grouping and actual mobile portrait/landscape navigation, original action review | Original native interface polish, 3.53 |
+
+| 580 | Actual partial Red Pine return route ending at recorded shut door now explains the physical obstruction and original open-to-continue interaction | `src/route-runtime.js`, `src/game-core.js` | Native actual geometry/route restoration and legacy, mobile physical approach/door/offline | Original native navigation usability, 3.54 |
