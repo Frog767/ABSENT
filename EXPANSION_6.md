@@ -827,3 +827,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 538 | Opt-in County next-breakfast morning assignment uses actual roster, edible stock and protected spare ration, selects real available ordinary supply route | `src/survival-clock.js`, `src/game-core.js`, `src/field-planning.js` | Native exact morning dispatch/no-spare/medical exhaustion/legacy and actual mobile assignment and return | Original native system, 3.13 |
 
 | 539 | Read-only three scheduled breakfast meals projection using individual actual shared food expiry, existing cold power, ripe enabled garden and tins; no double-counting | `src/survival-clock.js`, `src/field-planning.js`, `src/game-core.js` | Native actual timed breakfast parity and actual mobile overview | Original native planning, 3.14 |
+
+| 540 | Outdoor shelter priority includes actual cold strain and short nearest known roofed refuge list with recorded opening condition, real local mark or remote travel quote | `src/field-planning.js` | Native known-only/remote/stale guards and actual mobile shelter navigation | Original native survival navigation, 3.15 |

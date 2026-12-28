@@ -11,6 +11,32 @@ function fieldReturnTarget(){
  return {...target,name:h?h.name+' approach':'Red Pine Diner',direct:Math.round(direct),marked:g.free.localWalk===target.id}
 }
 
+// Only the existing starting base and actual recorded roofed refuges
+ // enter this short emergency list. Distance is direct, never a safety map.
+function fieldShelterChoices(){
+ if(!isCountySandbox()||g.free.cellarSession)return []
+ const base=localWalkTarget('point-0'),rows=[]
+ if(base)rows.push({id:'base',site:0,kind:'base',name:'Red Pine Diner',p:base.p.slice(),status:'Shared starting base · Check actual openings and safety.'})
+ for(const q of knownShelterRows())rows.push({id:'house:'+q.id,site:0,kind:'house',name:q.name,p:q.p.slice(),status:(q.home?'Current home · ':'Recorded private shelter · ')+'Door '+q.door+' / window '+q.window,house:q.id})
+ for(const q of knownRegionalShelters())rows.push({id:'region:'+q.site,site:q.site,kind:'region',name:q.name,p:q.p.slice(),status:'Recorded '+q.roof.toLowerCase()+' roof · Door '+q.door+(q.hatch?' · Hatch '+q.hatch:'')+(q.cot?' · Fitted cot':'' )})
+ return rows.map(q=>({...q,direct:dist(g.p,q.p),local:q.site===0?dist(g.p,[0,0])<=38:here().site===q.site})).sort((a,b)=>a.direct-b.direct||a.id.localeCompare(b.id)).slice(0,4)
+}
+function fieldShelterDistance(n){return n>=1000?(n/1000).toFixed(2)+' km':Math.round(n)+' m'}
+function fieldShelterMenu(back=fieldPack,backLabel='Back to pack'){
+ if(!isCountySandbox()||g.free.cellarSession)return back()
+ const owner=g,b=g.free,list=fieldShelterChoices(),quiet=shelterQuiet(),again=()=>fieldShelterMenu(back,backLabel)
+ const body='<div class="field-report-body">'+list.map((q,i)=>'<section class="field-report-card"><h3>'+(i===0?'Nearest recorded · ':'')+safe(q.name)+'</h3><div class="field-report-row"><strong>'+fieldShelterDistance(q.direct)+' direct</strong><span>'+safe(districts[q.site][2])+'</span></div><p class="field-report-hint">'+safe(q.status)+'</p></section>').join('')+'<section class="field-report-card"><p class="field-report-hint">Only Red Pine and shelters you actually recorded appear. The nearest roof is not necessarily secure or warm. Distance is not a route length; check the actual entrances and nearby infected. A route review never moves the survivor by itself.</p>'+(quiet?'':'<p class="field-report-hint caution">Nearby danger · Make distance before reviewing a route.</p>')+'</section></div>'
+ const rows=[[backLabel,back],...list.map(q=>[(q.local?'Mark approach · ':'Review county route · ')+safe(q.name),quiet?()=>{
+  if(g!==owner||g.free!==b||g.free.cellarSession||!shelterQuiet())return again()
+  const live=fieldShelterChoices().find(r=>r.id===q.id)
+  if(!live||live.local!==q.local)return again()
+  if(!live.local)return travel(live.site,live.kind==='region')
+  if(live.kind==='region'){markCountyRoom(live.site);save();return}
+  if(live.kind==='house')return markShelter(live.house,again)
+  const target=localWalkTarget('point-0');if(target)return selectLocalWalk(target.id,...target.p,target.label)
+ }:null]),['Resume',play]]
+ show('pack',fieldReportHead('Blackwater · Recorded shelter','Find cover','Closest actual known approaches')+body,rows,'',fieldReportLayout)
+}
 function firstDayFacts(){
  const b=g.free,dinerHere=nearby()===0&&!b.cellarSession,house=firInside(g.p),room=countyRoomInterior(),site=here().site,quiet=shelterQuiet(),covered=weatherSheltered()
  const place=dinerHere?'Red Pine Diner':b.cellarSession?'Underground shelter':house?house.name:room?room.name:site>0?districts[site][2]:'Blackwater County'
@@ -18,14 +44,14 @@ function firstDayFacts(){
  const readyFood=foodClockRows(b).filter(r=>!r.raw&&r.left>0).length
  const main=readyWeapon(),starter=b.kit.items.dinerChairLeg
  const equipment={held:main?patterns[main.type][0]:null,starterKnown:dinerHere&&pantryOpened&&starter?.place==='t0',starterCarried:starter?.place==='pack'&&starter.left>0&&!main,usable:Object.keys(b.kit.items).filter(id=>slotEligible(b.kit.items[id],'Main'))}
- const needs={food:g.food,water:g.water,readyFood,hunger:Math.floor(g.hunger),thirst:Math.floor(g.thirst),fatigue:Math.floor(b.fatigue||0),bleeding:openBleeding(b),health:g.hp}
+ const needs={food:g.food,water:g.water,readyFood,hunger:Math.floor(g.hunger),thirst:Math.floor(g.thirst),fatigue:Math.floor(b.fatigue||0),cold:Math.round(strainLevel(b.coldStrain)),wet:Math.round(clothingWetness(b)),bleeding:openBleeding(b),health:g.hp}
  const night=b.minutes%1440>=1080||b.minutes%1440<360
  let priority='Check supplies',advice='Look for actual containers nearby. Keep a meal and clean water for the road.',nextLocal=null
  const ripe=!!(b.bed?.portions&&b.bed.due>b.minutes),table=dinerHere&&b.helped?tableForecast(b):null
  if(!quiet){priority='Make distance';advice='Nearby danger makes work and rest unsafe. Resume and move to a quieter position before using supplies.'}
  else if(needs.bleeding||g.hp<3||fever()){priority='Check your condition';advice='Open First aid to see your actual wounds and available treatment.'}
  else if(needs.thirst>=65||needs.hunger>=65){priority='Eat or drink';advice='Use the carried provisions in your pack if available. The need bars tell you when to replenish.'}
- else if(!covered&&(night||needs.fatigue>=70)){priority='Find shelter';advice='Use Map and the known shelter register. A recorded refuge is not proof it is safe now.'}
+ else if(!covered&&(night||needs.fatigue>=70||needs.cold>=50)){priority='Find shelter';advice='Review the closest genuinely recorded roofed shelter before choosing an approach or route. A recorded refuge is not proof it is safe or warm now.'}
  else if(dinerHere&&!pantryOpened){priority='Check the diner pantry';advice='Open the local diner and inspect its finite pantry. Nothing is granted for reading this plan.'}
  else if(dinerHere&&pantryStock&&(pantryStock.food||pantryStock.water)&&(!g.food||g.water<2)){priority='Take local provisions';advice='The opened pantry has recorded supplies. Take what you need before leaving.'}
  else if(dinerHere&&((!g.water&&b.store.water>0)||(!g.food&&!readyFood&&b.store.food>0))){priority='Check the shared locker';advice='The actual shared locker has a provision missing from your pack. Review the stock and community reserve before choosing a transfer.';nextLocal='locker'}
@@ -48,7 +74,7 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
  const b=g.free,f=firstDayFacts(),n=f.needs,owner=g,w=f.waterProject,rain=w?.installed?countyWaterOutlook(b):null
  const waterCard=w?'<section class="field-report-card"><h3>Red Pine water project</h3>'+(w.installed?'<p class="field-report-hint">Rain filter fitted. The barrel collects at 18:00 while capacity remains. Next rain: '+rain.clean+' clean bottle'+(rain.clean===1?'':'s')+' if conditions are unchanged; '+rain.remaining+' filter portion'+(rain.remaining===1?'':'s')+' left.</p>':'<div class="field-report-grid three">'+fieldReportMetric('Pack scrap',w.scrap+'/2')+fieldReportMetric('Pack fuse',w.fuse+'/1')+fieldReportMetric('Filter',w.ready?'Ready':'Unbuilt')+'</div><p class="field-report-hint">'+(w.ready?'Bring these actual materials to the diner upgrade. Nothing is spent before you choose to fit it.':'The garage is one known town building to inspect for useful salvage. Unsearched stock and route safety are not guaranteed.')+'</p>')+'</section>':''
  const detail=(f.dinerHere?'<div class="field-report-row"><strong>Pantry</strong><span>'+(f.pantryOpened?f.pantryStock.food+' meal'+(f.pantryStock.food===1?'':'s')+' · '+f.pantryStock.water+' bottle'+(f.pantryStock.water===1?'':'s')+' recorded':'Not checked')+'</span></div>':'')+'<div class="field-report-row"><strong>Held tool</strong><span>'+safe(f.equipment.held||'None equipped')+'</span></div>'+(f.equipment.starterKnown?'<div class="field-report-row"><strong>Pantry find</strong><span>Chair leg · Optional</span></div>':f.equipment.starterCarried?'<div class="field-report-row"><strong>Carried tool</strong><span>Chair leg · Not equipped</span></div>':'')
- const report='<div class="field-report-body"><section class="field-report-card"><h3>Suggested next step</h3><p class="field-report-hint"><strong>'+safe(f.priority)+'</strong></p><p class="field-report-hint">'+safe(f.advice)+'</p></section><section class="field-report-card"><h3>What you have</h3><div class="field-report-grid three">'+fieldReportMetric('Sealed meals',n.food)+fieldReportMetric('Clean bottles',n.water)+fieldReportMetric('Fresh food',n.readyFood)+'</div><div class="field-report-row"><strong>Hunger '+n.hunger+'% · Thirst '+n.thirst+'%</strong><span>Fatigue '+n.fatigue+'%</span></div>'+detail+'</section>'+waterCard+'<section class="field-report-card"><h3>Where you are</h3><div class="field-report-row"><strong>'+safe(f.place)+'</strong><span>'+(f.covered?'Under cover':'Exposed outdoors')+'</span></div><div class="field-report-row'+(!f.quiet?' caution':'')+'"><strong>'+(f.quiet?'Quiet for now':'Nearby danger')+'</strong><span>'+(f.night?'Night / low light':'Daylight')+'</span></div>'+(f.returnTarget?'<div class="field-report-row"><strong>Return guide'+(f.returnTarget.marked?' · Marked':'')+'</strong><span>'+safe(f.returnTarget.name)+' · '+f.returnTarget.direct+' m direct</span></div><p class="field-report-hint">A marked walk is not proof of safety.</p>':'')+'<p class="field-report-hint">Start small: inspect containers, carry provisions, rest when safe. This plan reads current conditions only; it does not advance time or control the game.</p></section></div>'
+ const report='<div class="field-report-body"><section class="field-report-card"><h3>Suggested next step</h3><p class="field-report-hint"><strong>'+safe(f.priority)+'</strong></p><p class="field-report-hint">'+safe(f.advice)+'</p></section><section class="field-report-card"><h3>What you have</h3><div class="field-report-grid three">'+fieldReportMetric('Sealed meals',n.food)+fieldReportMetric('Clean bottles',n.water)+fieldReportMetric('Fresh food',n.readyFood)+'</div><div class="field-report-row"><strong>Hunger '+n.hunger+'% · Thirst '+n.thirst+'%</strong><span>Fatigue '+n.fatigue+'%</span></div>'+(n.cold>=25||n.wet>=50?'<div class="field-report-row'+(n.cold>=50?' caution':'')+'"><strong>Cold strain '+n.cold+'%</strong><span>Clothing wet '+n.wet+'%</span></div>':'')+detail+'</section>'+waterCard+'<section class="field-report-card"><h3>Where you are</h3><div class="field-report-row"><strong>'+safe(f.place)+'</strong><span>'+(f.covered?'Under cover':'Exposed outdoors')+'</span></div><div class="field-report-row'+(!f.quiet?' caution':'')+'"><strong>'+(f.quiet?'Quiet for now':'Nearby danger')+'</strong><span>'+(f.night?'Night / low light':'Daylight')+'</span></div>'+(f.returnTarget?'<div class="field-report-row"><strong>Return guide'+(f.returnTarget.marked?' · Marked':'')+'</strong><span>'+safe(f.returnTarget.name)+' · '+f.returnTarget.direct+' m direct</span></div><p class="field-report-hint">A marked walk is not proof of safety.</p>':'')+'<p class="field-report-hint">Start small: inspect containers, carry provisions, rest when safe. This plan reads current conditions only; it does not advance time or control the game.</p></section></div>'
  const rows=[[backLabel,back],['Open map',map],['Resume',play]]
  // A concrete optional action from the current actual carried gear. Never
  // replace an equipped usable tool or silently change the selected loadout.
@@ -76,6 +102,7 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
  // inside the diner or a house. They never make the choice for the player.
  const current=()=>g===owner&&g.free===b&&firstDayFacts().quiet
  const essentials=[]
+ if(f.quiet&&f.priority==='Find shelter'){const closest=fieldShelterChoices()[0];if(closest)essentials.push(['Review known shelters · '+safe(closest.name),()=>{if(!current()||firstDayFacts().priority!==f.priority)return again();fieldShelterMenu(again,'Back to field plan')}])}
  if(f.quiet&&f.priority==='Check your condition')essentials.push(['Open first aid',()=>{if(!current()||firstDayFacts().priority!==f.priority)return again();firstAid()}])
  if(f.quiet&&f.priority==='Eat or drink'){
   for(const [key,need,label] of [['water','thirst','Drink one clean bottle'],['food','hunger','Eat one sealed meal']])if(n[need]>=65&&g[key]>0)essentials.push([label+' · '+g[key]+' carried',()=>{

@@ -1,4 +1,4 @@
-# ABSENT 3.14 · Meals Ahead
+# ABSENT 3.15 · Find Cover
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1627,3 +1627,8 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 3.14 · Meals Ahead
 
 - County breakfast and Supply boards offer a three-breakfast conditional food outlook. The projection consumes a virtual copy of each real shared shelf/chilled portion once in the actual expiry order, includes only already-ripe garden portions enabled for breakfast, and uses the existing finite scheduled refrigeration duration and sealed stocks. It excludes private food, future harvests, deliveries, new power and withdrawals. No actual food or time is spent.
+
+
+## 3.15 · Find Cover
+
+- County Field plan now prioritizes actual outdoor cold strain as well as darkness/fatigue and opens a short list of the nearest known roofed shelters. Red Pine and genuinely recorded private/regional refuges only, with direct distances and recorded opening condition. Local options mark existing physical approach guides; remote options open the original county route quote, never move the survivor automatically. Recorded shelter state is not a safety or warmth guarantee.

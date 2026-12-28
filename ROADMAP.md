@@ -1652,3 +1652,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.14 Meals Ahead
 - [x] Actual expiry-aware three-breakfast shared food outlook with one-time virtual use, existing cold power and currently ripe permitted garden; no real stock changes.
+
+
+### 3.15 Find Cover
+- [x] Immediate outdoor shelter priority and nearest genuinely known refuge shortlist, guarded local marks and remote route quotes.
