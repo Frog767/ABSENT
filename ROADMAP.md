@@ -1789,3 +1789,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.48 Mend What Holds
 - [x] Exact installed perimeter repair budget, finite work hammer alternative, guarded recorded scrap review.
+
+
+### 3.49 The Diner Door
+- [x] Authored original installed entrance board and hardware detail, bounded open/closed/broken mesh with actual physical door behavior.

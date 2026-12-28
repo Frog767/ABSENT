@@ -1,4 +1,4 @@
-# ABSENT 3.48 · Mend What Holds
+# ABSENT 3.49 · The Diner Door
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1800,3 +1800,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.48 · Mend What Holds
 
 - The existing Red Pine safety forecast now includes a read-only material and time budget for current wear of installed watch, fence and entrance. The original finite work hammer alternative counts only actual remaining condition. No unbuilt project, future pressure or resident work is assumed. Local original repair actions remain guarded; the optional known scrap ledger is a review, not an automatic collection.
+
+
+## 3.49 · The Diner Door
+
+- The existing fitted Red Pine entrance now has individual weathered boards, inset iron rails, rivets, hinge hardware and a shaped handle; a broken leaf has irregular remnant boards. Original closed/open interaction, actual collision and sight, installed costs and wear are unchanged. Existing textures are reused with bounded geometry and no extra asset requests.

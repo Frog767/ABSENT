@@ -897,3 +897,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 573 | Original local walk, county approach, supply bearing and outing runtime separated in versioned local declaration-only module | `src/route-runtime.js` | Exact original AST proof, route regression, native and offline mixed release plus actual mobile physical route | Original native architecture, 3.47 |
 
 | 574 | Existing Red Pine safety forecast includes actual installed wear repair budget, finite work hammer time and guarded recorded scrap review | `src/field-planning.js` | Native actual manual repair costs, stale/danger/remote, actual mobile repair and offline ownership | Original native survival planning, 3.48 |
+
+| 575 | Authored weathered board, hinge and hardware detail for the actual installed Red Pine door including broken remnants, preserved collision and wear | `src/game-core.js` | Native bounded open/closed/broken geometry, existing actual behavior and mobile physical construction/repair/offline | Original native shelter visual polish, 3.49 |

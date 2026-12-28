@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 748182,
-  "emittedBytes": 698736,
+  "canonicalBytes": 749334,
+  "emittedBytes": 699466,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
@@ -266,7 +266,7 @@
     }
   ],
   "indexBytes": 60498,
-  "topLevelStatements": 1384,
+  "topLevelStatements": 1385,
   "verifiedMappings": [
     {
       "name": "start",

@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3480-1'
+const ABSENT_BUILD_ID='3490-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1528,7 +1528,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.48 · MEND WHAT HOLDS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.49 · THE DINER DOOR<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -8944,6 +8944,45 @@ const defenseLayout={shell:'security-shell',tabs:true,groups:[
 
 
 
+ 
+ 
+ 
+function redPineDoorArt(door,draw=box){
+const [x,z]=redPineDoorPoint
+for(const side of [-1,1]){
+draw(x+side*.96,z,.22,.12,.18,2.03,0x473c31,MAT.weatheredTimber)
+ 
+for(const h of [.42,1.77])draw(x+side*.96,z+.085,h,.085,.018,.15,0x6b6c59,MAT.rust)
+}
+if(door.broken){
+for(const side of [-1,1]){
+draw(x+side*.86,z,.23,.17,.10,.64,0x67503b,MAT.weatheredTimber)
+draw(x+side*.73,z,.23,.10,.10,.41,0x76614a,MAT.weatheredTimber)
+draw(x+side*.81,z+.058,.64,.25,.014,.075,0x454741,MAT.rust)
+}
+return
+}
+const a=door.closed?x:x-.91,c=door.closed?z:z-.91
+const B=(u,v,y,w,l,h,k,m=0)=>door.closed?draw(a+u,c+v,y,w,l,h,k,m):draw(a+v,c-u,y,l,w,h,k,m)
+ 
+B(0,0,.24,1.84,.07,1.95,0x473d30,MAT.weatheredTimber)
+const boards=[0x685340,0x77604a,0x62513c,0x745c45,0x66523e]
+for(let i=0;i<5;i++){
+const u=-.736+i*.368
+B(u,0,.24,.358,.10,1.95,boards[i],MAT.weatheredTimber)
+B(u-.174,.052,.29,.014,.004,1.85,0x584638)
+}
+for(const y of [.47,1.10,1.73]){
+B(0,0,y,1.875,.135,.09,0x3c423b,MAT.rustShutter)
+for(const u of [-.80,-.38,.38,.80])B(u,.071,y+.034,.035,.009,.035,0x888778)
+}
+ 
+const handleSide=door.closed?-1:1
+B(.68,handleSide*.077,1.14,.14,.07,.12,0x6f7466,MAT.rust)
+B(.68,handleSide*.105,1.17,.095,.027,.037,0xaaa99a)
+for(const y of [.42,1.77]){B(-.872,.065,y,.090,.055,.15,0x676b5e,MAT.rust);B(-.913,.082,y+.025,.035,.054,.10,0x898b7d)}
+for(let i=0;i<door.wear;i++)B(-.48+i*.33,.062,.61+i*.18,.09,.015,.38,0x392f29)
+}
 const redPineDoorPoint=[-8,-5.07],redPineDoorMax=4
 
 
@@ -9197,20 +9236,7 @@ comfortProp('vintage_electric_kettle',-6.35,-9.94,1.25,.28,.5)
 }
 if(b.mech?.safetyCanister)garageProp('korean_fire_extinguisher_01',-10.25,-4.65,.14,.58,0)
 if(b.security?.fence)garageFitted('modular_chainlink_fence',-9.7,-4.53,.14,1.08,.08,1.15,0)
-const door=redPineDoorState()
-if(door){
-const x=-8,z=-5.07
-for(const side of [-1,1])box(x+side*.96,z,.22,.12,.18,2.03,0x473c31,MAT.weatheredTimber)
-if(door.broken){for(let side of [-1,1])box(x+side*.83,z,.23,.23,.10,.58,0x67503b,MAT.weatheredTimber)}
-else{
-const a=door.closed?x:x-.91,c=door.closed?z:z-.91
-const W=door.closed?1.84:.10,L=door.closed?.10:1.84
-box(a,c,.24,W,L,1.95,0x655441,MAT.weatheredTimber)
-for(let i=0;i<3;i++)box(a,c,.47+i*.63,W+.035,L+.035,.09,0x343b36,MAT.rustShutter)
-box(door.closed?a+.68:a+.07,door.closed?c-.07:c-.68,1.14,.14,.12,.12,0x9a9d87)
-for(let i=0;i<door.wear;i++)box(door.closed?a-.48+i*.33:a+.061,door.closed?c+.062:c-.48+i*.33,.61+i*.18,door.closed?.09:.015,door.closed?.015:.09,.38,0x392f29)
-}
-}
+const door=redPineDoorState();if(door)redPineDoorArt(door)
 if(toolInPack('workHammer')&&dist(g.p,[-8,-8])<4)garageProp('cross_pein_hammer',-6.50,-9.91,1.25,.31,.3)
 if(b.mech?.installed){
  
