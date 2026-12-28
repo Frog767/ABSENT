@@ -1,4 +1,4 @@
-# ABSENT 2.88 · Quiet Country
+# ABSENT 2.89 · A Chosen Objective
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1510,3 +1510,7 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 2.88 · Quiet Country
 
 - First discovery of an unnamed rural sector now creates a deterministic two-, three- or four-infected roster rather than four everywhere. Named districts, the starting town and all older saved patrol ledgers preserve their original four slots. Each new roster is saved alongside the original corpse/patrol/refill ledger, so routes do not reroll on reload and dead infected are not silently removed.
+
+## 2.89 · A Chosen Objective
+
+- An ordinary player-directed county June supply run may use the original suggested objective or explicitly seek meals, clean water, or dressings. The same actual carried ration cost and authoritative ordinary-run amount/time rules apply; switching or cancelling the objective does not spend anything. Actual departure is still confirmed and physical/danger/availability guards remain. Legacy and automatic community routines keep their prior behavior.

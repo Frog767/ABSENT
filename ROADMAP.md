@@ -1567,3 +1567,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.88 Quiet Country
 - [x] Deterministic new wilderness patrol population, roster persisted alongside real bodies and refill, older and named district patrols preserved.
+
+### 2.89 A Chosen Objective
+- [x] County ordinary player-directed June logistics optionally choose meals, water or medical objective, using existing finite cost/guarded actual run and default planner.
