@@ -1009,3 +1009,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 623 | Original home alarm confirmation retains fixed wake time after explicit guarded finite preparation; needs alarms recalculate | `src/shelter-runtime.js` | Native exact time, actual carried and protected locker prep, stale/remote/unsafe and needs alarm, actual mobile sleep and original prior regression | Original native mobile survival UX, 3.97 |
+
+
+| 624 | Exact one-portion personal and shared-breakfast tradeoff plus conditional next water interval in actual local garden / urgent Field plan | `src/field-planning.js`, `src/game-core.js` | Native current and projected needs, actual crop/meal reserve, remote/unsafe/expired guards; actual mobile original crop consumption | Original native survival resource planning from genuine Day8, 3.98 |

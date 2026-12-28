@@ -1985,3 +1985,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.97 Keep the Alarm
 - [x] Retain a chosen fixed shelter wake time through safe explicit provision preparation; recalculate dynamic needs alarms and preserve shared stock reserves.
+
+
+### 3.98 One Ripe Portion
+- [x] Quote one actual ripe crop portion and compare original needs/time limits with the next conditional water event without granting future water or eating remotely.

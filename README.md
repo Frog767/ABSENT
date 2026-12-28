@@ -2045,3 +2045,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.97 · Keep the Alarm
 
 - When explicitly eating or drinking before a fixed Red Pine or Fir Street alarm, retain the selected wake time and immediately recalculate the actual cost and available sleep action. Needs-based alarms instead return to the recalculated choices, since food or water changes their target. The shared locker still protects breakfast and work reserves. No provision is consumed automatically, no sleep occurs during preparation, and remote, changed-clock, or dangerous actions remain guarded.
+
+
+## 3.98 · One Ripe Portion
+
+- The local garden and Field plan quote exactly what one actual ripe portion would do to hunger, thirst, remaining crop and the current projected shared breakfast. If there are no carried or locker clean bottles, show the earliest recorded filtered-rain or water-delivery opportunity, or a conditional ordinary spring run paid with a real carried/shared meal. Compare actual needs limits before and after eating, without assuming safety, future stock or a completed trip. The existing local garden and ordinary supply actions remain independent and explicit.

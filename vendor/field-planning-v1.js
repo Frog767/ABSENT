@@ -214,6 +214,33 @@ function fieldGardenBreakfastMarkup(q){
  const timing={ripe:'Already ripe and in date at breakfast.',expires:'Current ripe crop expires before breakfast.',rain:'Current growth and scheduled rain could ripen this crop in time.',early:'Only the earlier watering estimate could ripen this crop in time.',late:'Even the earliest estimated harvest is not before breakfast.',uncertain:'No reliable full crop is projected in time.'}[q.timing]
  return '<div class="field-report-row"><strong>Next garden breakfast · '+when+'</strong><span>'+(q.enabled?'Sharing on':'Sharing off')+'</span></div><p class="field-report-hint">'+timing+' '+q.possible+' possible full garden meal'+(q.possible===1?'':'s')+'; '+q.counted+' counted now. '+(q.enabled?'Existing ripe portions feed residents only if still available.':'Enable the original garden breakfast option to let residents eat directly from the tray.')+' The current table shortfall stays '+q.shortFood+'.</p>'
 }
+// One real ripe portion can buy time during a dry spell, but is not
+// equivalent to a clean bottle. Quote the actual personal and table effects.
+function fieldGardenPortionQuote(b=g.free){
+ if(!isCountySandbox()||g.free!==b||!gardenAccess())return null
+ const r=b.bed,c=r&&seeds[r.crop]
+ if(!c||!Number.isInteger(r.portions)||r.portions<1||!Number.isFinite(r.due)||r.due<=b.minutes||g.hunger<1&&g.thirst<1)return null
+ const table=tableForecast(b),gardenAfter=table.garden>0?Math.floor((r.portions-1)/2):0
+ const hungerAfter=Math.max(0,g.hunger-c.meal),thirstAfter=Math.max(0,g.thirst-12)
+ const beforeLimit=Math.max(0,Math.floor(Math.min((100-g.hunger)/hungerRate,(100-g.thirst)/thirstRate)))
+ const afterLimit=Math.max(0,Math.floor(Math.min((100-hungerAfter)/hungerRate,(100-thirstAfter)/thirstRate)))
+ let water=null
+ if(!g.water&&!b.store.water&&g.thirst>=65){
+  const options=[]
+  if(b.trip?.item==='water'&&b.trip.back>b.minutes)options.push({kind:'June is due back with water',at:b.trip.back})
+  if(b.filter&&b.nextRain>b.minutes&&countyWaterOutlook(b).clean>0)options.push({kind:'Next filtered rain',at:b.nextRain})
+  if(!b.trip&&b.lastRun!==dayNumber()&&(g.food>0||b.store.food>0))options.push({kind:'If you send June for spring water now',at:b.minutes+90,meal:g.food>0?'carried':'shared'})
+  const event=options.sort((a,z)=>a.at-z.at)[0]
+  if(event){const delta=event.at-b.minutes;water={...event,minutes:Math.ceil(delta),affordable:hungerAfter+delta*hungerRate<=100&&thirstAfter+delta*thirstRate<=100}}
+ }
+ return {crop:r.crop,portions:r.portions,expiry:r.due,at:b.minutes,hunger:g.hunger,thirst:g.thirst,hungerAfter,thirstAfter,beforeLimit,afterLimit,gardenBefore:table.garden,gardenAfter,shortBefore:table.shortFood,shortAfter:Math.max(0,table.need-table.shelf-gardenAfter-table.tins),water}
+}
+function fieldGardenPortionMarkup(q){
+ if(!q)return ''
+ const pct=n=>Math.floor(n)+'%',water=q.water
+ const usage='<p class="field-report-hint"><strong>One ripe portion:</strong> hunger '+pct(q.hunger)+' → '+pct(q.hungerAfter)+'; thirst '+pct(q.thirst)+' → '+pct(q.thirstAfter)+'. '+(q.gardenBefore!==q.gardenAfter?'Shared garden meals at next breakfast '+q.gardenBefore+' → '+q.gardenAfter+'. ':'')+(q.shortAfter>q.shortBefore?'Projected breakfast meal shortage '+q.shortBefore+' → '+q.shortAfter+'. ':'')+'Leaves '+(q.portions-1)+' ripe portion'+(q.portions-1===1?'':'s')+'.</p>'
+ return usage+(water?'<p class="field-report-hint'+(water.affordable?'':' caution')+'">'+safe(water.kind)+' · '+water.minutes+' min. '+(water.meal==='shared'?'Requires taking one real shared meal and choosing the spring objective; check breakfast reserves. ':water.meal==='carried'?'Requires giving one carried meal and choosing the spring objective. ':'')+(water.affordable?'One portion would bring needs within the original time-advance limit for that interval.':'One portion alone would not bring needs within the original time-advance limit for that interval.')+' Current maximum by needs '+q.beforeLimit+' → '+q.afterLimit+' min. No return, rain or safety is guaranteed; no water is owned yet.</p>':'')
+}
 // Recorded irrigation-only equipment is separate from clean drinking
 // stock. Reading the plan never fills a can or consumes a shared bottle.
 function fieldGardenIrrigation(b=g.free){
@@ -230,14 +257,14 @@ function fieldGardenFacts(b=g.free){
  const local=nearby()===0,known=b.bed||b.len&&!b.len.arrives||local&&b.stock?.[0]&&g.scrap>=1
  if(!known)return null
  const outlook=gardenOutlook(b)
- return {outlook,weatherWindow:gardenWeatherWindow(b,outlook),breakfast:fieldGardenBreakfast(b,outlook),irrigation:fieldGardenIrrigation(b),local,quiet:shelterQuiet(),scrap:Math.max(0,Math.floor(g.scrap||0)),water:Math.max(0,Math.floor(g.water||0))}
+ return {outlook,portion:fieldGardenPortionQuote(b),weatherWindow:gardenWeatherWindow(b,outlook),breakfast:fieldGardenBreakfast(b,outlook),irrigation:fieldGardenIrrigation(b),local,quiet:shelterQuiet(),scrap:Math.max(0,Math.floor(g.scrap||0)),water:Math.max(0,Math.floor(g.water||0))}
 }
 function fieldGardenCard(f){
  if(!f)return ''
  const q=f.outlook,when=n=>'D'+(1+Math.floor(n/1440))+' · '+clockLabel(n%1440)
  const note='<p class="field-report-hint">'+(f.local?'Review the original garden work at Red Pine.':'Remote record only. Return to Red Pine to work the tray.')+' No projected harvest is counted as current food.</p>'
  const info=q.state==='unbuilt'?'<div class="field-report-row"><strong>Growing tray unbuilt</strong><span>'+f.scrap+'/1 scrap carried</span></div>':q.state==='empty'?'<div class="field-report-row"><strong>Tray ready to plant</strong><span>'+f.water+' clean bottles carried</span></div>':q.state==='ripe'?'<div class="field-report-row"><strong>'+safe(q.crop)+' · '+q.portions+' ripe</strong><span>Expires '+when(q.expires)+'</span></div>':q.state==='wet'||q.state==='dry'?'<div class="field-report-row"><strong>'+safe(q.crop)+' · '+(q.state==='wet'?'Growing':'Dry')+'</strong><span>'+q.remaining+' stages left</span></div><div class="field-report-row"><strong>'+(q.state==='wet'?'Next stage':'Next scheduled rain')+'</strong><span>'+when(q.next)+'</span></div><div class="field-report-row"><strong>Earliest harvest</strong><span>'+when(q.earliest)+'</span></div><div class="field-report-row"><strong>Rain-only harvest</strong><span>'+when(q.rainOnly)+'</span></div><p class="field-report-hint">'+q.portions+' portions if ripe. Earliest assumes immediate watering; rain-only assumes scheduled rain. Future tending may change timing.</p>':'<p class="field-report-hint">Current garden record has no reliable harvest estimate.</p>'
- return '<section class="field-report-card"><h3>Renewable food · Kitchen garden</h3>'+info+(f.weatherWindow?'<p class="field-report-hint">'+safe(gardenWeatherWindowText(f.weatherWindow))+'</p>':'')+fieldGardenBreakfastMarkup(f.breakfast)+fieldGardenIrrigationMarkup(f.irrigation)+note+'</section>'
+ return '<section class="field-report-card"><h3>Renewable food · Kitchen garden</h3>'+info+(f.weatherWindow?'<p class="field-report-hint">'+safe(gardenWeatherWindowText(f.weatherWindow))+'</p>':'')+fieldGardenPortionMarkup(f.portion)+fieldGardenBreakfastMarkup(f.breakfast)+fieldGardenIrrigationMarkup(f.irrigation)+note+'</section>'
 }
 
 // The current district map already names its local landmarks. Bring the
@@ -326,13 +353,13 @@ function firstDayFacts(){
  const needs={food:g.food,water:g.water,readyFood,hunger:Math.floor(g.hunger),thirst:Math.floor(g.thirst),fatigue:Math.floor(b.fatigue||0),cold:Math.round(strainLevel(b.coldStrain)),wet:Math.round(clothingWetness(b)),bleeding:openBleeding(b),health:g.hp}
  const night=b.minutes%1440>=1080||b.minutes%1440<360
  let priority='Check supplies',advice='Look for actual containers nearby. Keep a meal and clean water for the road.',nextLocal=null
- const rainWait=fieldRainWaitFacts(b),refuge=fieldCountyRefuge(b),safety=fieldBaseSafetyFacts(b),ripe=!!(b.bed?.portions&&b.bed.due>b.minutes),arrivals=fieldArrivalFacts(b),entrance=fieldEntranceProject(b),table=!b.cellarSession&&(b.helped||b.len||b.dee||b.rhea||b.noel||b.inez)?tableForecast(b):null
+ const portion=fieldGardenPortionQuote(b),rainWait=fieldRainWaitFacts(b),refuge=fieldCountyRefuge(b),safety=fieldBaseSafetyFacts(b),ripe=!!(b.bed?.portions&&b.bed.due>b.minutes),arrivals=fieldArrivalFacts(b),entrance=fieldEntranceProject(b),table=!b.cellarSession&&(b.helped||b.len||b.dee||b.rhea||b.noel||b.inez)?tableForecast(b):null
  if(!quiet&&refuge?.access){priority='Review secured refuge';advice=refuge.reason?'The current refuge permits personal rest preparation, but your needs block a 30-minute rest. Review carried food and water. Other work still requires quiet.':'The local rest check permits a short rest behind secured openings. Other work still requires quiet. Review the actual shelter before choosing.'}
  else if(!quiet){priority='Make distance';advice='Nearby danger makes work and rest unsafe. Resume and move to a quieter position before using supplies.'}
  else if(needs.bleeding||fever()||b.bleedOpen?.some((open,i)=>open&&wrapLeft(b,i)>0&&wrapLeft(b,i)<=10)){priority='Check your condition';advice='Open First aid to see your actual wounds, expiring wraps and available treatment.'}
- else if(needs.thirst>=85||needs.hunger>=90){priority='Eat or drink';advice='A critical need is the immediate concern. Review the actual carried or local provisions before choosing one. A stable wound can be reviewed after this.'}
+ else if(needs.thirst>=85||needs.hunger>=90){priority='Eat or drink';advice='A critical need is the immediate concern. Review the actual carried or local provisions before choosing one. A stable wound can be reviewed after this.';if(portion&&needs.thirst>=85&&!g.water&&!b.store.water){advice='No clean bottle in pack or locker. One actual ripe garden portion can relieve 12 thirst; compare the time gained and shared breakfast before choosing.';nextLocal='garden'}}
  else if(g.hp<3){priority='Check your condition';advice='Open First aid to see your actual wounds and available treatment.'}
- else if(needs.thirst>=65||needs.hunger>=65){priority='Eat or drink';advice='Use the carried provisions in your pack if available. The need bars tell you when to replenish.'}
+ else if(needs.thirst>=65||needs.hunger>=65){priority='Eat or drink';advice='Use the carried provisions in your pack if available. The need bars tell you when to replenish.';if(portion&&needs.thirst>=65&&!g.water&&!b.store.water){advice='A ripe garden portion gives partial thirst relief without a clean bottle. Review the actual garden and the next water opportunity.';nextLocal='garden'}}
  else if(!covered&&(night||needs.fatigue>=70||needs.cold>=50)){priority='Find shelter';advice='Review the closest genuinely recorded roofed shelter before choosing an approach or route. A recorded refuge is not proof it is safe or warm now.'}
  else if(dinerHere&&!pantryOpened){priority='Check the diner pantry';advice='Open the local diner and inspect its finite pantry. Nothing is granted for reading this plan.'}
  else if(dinerHere&&pantryStock&&(pantryStock.food||pantryStock.water)&&(!g.food||g.water<2)){priority='Take local provisions';advice='The opened pantry has recorded supplies. Take what you need before leaving.'}
@@ -871,5 +898,5 @@ function supplyBoard(back=roundPlan,backLabel='Back to morning runs'){
  show('rounds','<small>Red Pine · Morning assignment</small><h2>Supply board</h2>'+cards+'<p class="base-context">'+assignment+'</p>',rows,'',layout)
 }
 
-const ABSENT_FIELD_PLANNING_BUILD="3970-1"
+const ABSENT_FIELD_PLANNING_BUILD="3980-1"
 //# sourceMappingURL=../tools/toolchain/field-planning-v1.js.map
