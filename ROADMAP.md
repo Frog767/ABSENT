@@ -1728,3 +1728,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.33 A Safe Invitation
 - [x] Distinct actual local invitation reason after completed roadside deal, with existing recruitment guards preserved.
+
+
+### 3.34 Someone on the Way
+- [x] Accepted resident arrival and first breakfast timeline in Field plan; guarded direct local alarm review.

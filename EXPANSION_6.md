@@ -865,3 +865,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 557 | County living actor ground contact shadows follow actual submitted companions and infected nearest the player; same four uniform slots and legacy/underground behavior | `src/game-core.js`, `src/actor-render.js` | Native bounded actual submission guard and actual mobile rendered shadow/legacy regression | Original native visual grounding, 3.32 |
 
 | 558 | County Len/Dee post-trade invitation displays actual unavailable reason for danger, distance/alarm, cot and cooldown without changing original recruitment | `src/game-core.js` | Native reason/legacy guard parity and actual mobile dialogue/arrival regression | Original native usability, 3.33 |
+
+| 559 | County Field plan accepted pending resident arrival and first breakfast timing, quiet local direct alarm review, existing needs/stock priority | `src/field-planning.js` | Native actual pending times/legacy/stale guards and actual mobile invite/arrival alarm workflow | Original native community planning, 3.34 |
