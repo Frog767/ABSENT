@@ -2129,3 +2129,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.33 Courier Rations
 - [x] Shared exact reserve review for all three finite couriers, original last ration protection, guarded explicit reserved cost and notebook.
+
+
+### 4.34 Logistics Module
+- [x] Exact original logistics and courier declarations consolidated into existing shelter runtime with source-map and offline parity.

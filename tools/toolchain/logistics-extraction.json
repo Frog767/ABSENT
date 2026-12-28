@@ -1,0 +1,181 @@
+{
+  "baseline": "4.33",
+  "release": "4.34",
+  "moved": 34,
+  "coreBytesBefore": 751299,
+  "coreBytesAfter": 727088,
+  "shelterBytesBefore": 102664,
+  "shelterBytesAfter": 126985,
+  "declarations": [
+    {
+      "name": "routeName",
+      "bytes": 242,
+      "sha256": "67f0924701bc4ba2eff96d7249f8b7102936d8c423439dddfa8c6f049ac86192"
+    },
+    {
+      "name": "runStatus",
+      "bytes": 446,
+      "sha256": "44c5b91a2d3f191f3b022d126d8261fb4833da191766f618797ab4218db814a3"
+    },
+    {
+      "name": "countyCourierReady",
+      "bytes": 144,
+      "sha256": "0af348d81cd8e960ec99ec55a9b840be80dfa3128193e066354c7a4d7fa709f6"
+    },
+    {
+      "name": "countyCourierStock",
+      "bytes": 92,
+      "sha256": "9b80fc8561d64a71e591e2f085d2d99b1e70a251245ce41995645f11a28d0aae"
+    },
+    {
+      "name": "countyCourierLimit",
+      "bytes": 202,
+      "sha256": "6aa33b0fb145b10739f6e0e08ab33cccfbc221f55975b858d8819f03d6799342"
+    },
+    {
+      "name": "countyCourierMenu",
+      "bytes": 1536,
+      "sha256": "6355c25ee3e6e315aa69e21aaf9a51d9de2deff49ebd4315409a146a40300f71"
+    },
+    {
+      "name": "townCourierValid",
+      "bytes": 90,
+      "sha256": "59e03e3a5d6ca55ee6f09bf7dba759d44143ce728854853483d40047d32393fa"
+    },
+    {
+      "name": "townCourierName",
+      "bytes": 107,
+      "sha256": "215d6dc7d0aca06d331d4dcca3fbe51bfcd08e4a9decd967bd3efda04589da77"
+    },
+    {
+      "name": "townCourierStock",
+      "bytes": 83,
+      "sha256": "81b5b746117d4fe1974d3f92d174463c33079b3b546f3838850ff8d8d64a578e"
+    },
+    {
+      "name": "townCourierLimit",
+      "bytes": 187,
+      "sha256": "5d787f044e2dc85ba4a3171d59e161756aa67eeefc4dd43f3e6d89f510b5aa66"
+    },
+    {
+      "name": "townCourierSources",
+      "bytes": 190,
+      "sha256": "e891245139a47e3942f6efc98d2ae9e4316bb53bf1c085473081f57c2cd21326"
+    },
+    {
+      "name": "townCourierAccess",
+      "bytes": 200,
+      "sha256": "a2a45c85e373fd0377883687db0b8e1109f5df0c51ed04390cd0e21438431d1b"
+    },
+    {
+      "name": "townCourierTiming",
+      "bytes": 177,
+      "sha256": "d1edb97cd94508ba0a51799afdbb3edc8a9f4d182369cb64f72f0aad399e5e4b"
+    },
+    {
+      "name": "townCourierItems",
+      "bytes": 790,
+      "sha256": "c8fd0a13fd312320b76dec984aa5a511ae3e47aed1774f96b03f7c595ab4f33a"
+    },
+    {
+      "name": "townCourierQuote",
+      "bytes": 1522,
+      "sha256": "79cf6ec89638364dbabe9146d7a90ca81471de0d3de47511e2b72ac6c2681706"
+    },
+    {
+      "name": "townCourierActor",
+      "bytes": 704,
+      "sha256": "08e8713e748354207438904476b883818216125ca1b35de682d9575373d264f7"
+    },
+    {
+      "name": "countyCourierItems",
+      "bytes": 637,
+      "sha256": "e062f72d3322ee0a78cfe0064e1f1e24aedc66ceac0547c0f075819a5bfc4cf4"
+    },
+    {
+      "name": "countyCourierQuote",
+      "bytes": 1495,
+      "sha256": "06dbd8955b4c29266bc60920bc46510ffd482c86c21c974f2cd23b009cc9ddf2"
+    },
+    {
+      "name": "wreckCourierLimit",
+      "bytes": 217,
+      "sha256": "00199aef1fb3f90bbe2cdc76df690ee4e58dd116a1c2d9a976249058e1df9d90"
+    },
+    {
+      "name": "wreckCourierItems",
+      "bytes": 769,
+      "sha256": "a906894d3c9f45ac2e904b8fcb19e773c549cbb90ad2d4863010b43efb55ecfd"
+    },
+    {
+      "name": "wreckCourierQuote",
+      "bytes": 1429,
+      "sha256": "5ec5795a7ca7b243cfab232269dd86f40e45072590b81b85a4e12704962ca9fd"
+    },
+    {
+      "name": "juneRun",
+      "bytes": 85,
+      "sha256": "199d32c20daa49716fd31b4728e1acb9ca46ae4f277b60e582c7779c4283bc92"
+    },
+    {
+      "name": "sharedJuneRunMenu",
+      "bytes": 781,
+      "sha256": "332505d45af15c7901f632de7c9b7929d8f871bb8b4c512123f019069d7b9ae7"
+    },
+    {
+      "name": "juneRunQuote",
+      "bytes": 3864,
+      "sha256": "d843fb586f4efd7fd13f4b2d60cffe5d29627bf70c230cae0b09e26107cd817b"
+    },
+    {
+      "name": "juneRunObjectiveMenu",
+      "bytes": 1147,
+      "sha256": "81862d6a08eb72c1f78343e268ac12dc3aac0e6117e82ac5daec46f848674838"
+    },
+    {
+      "name": "meetJune",
+      "bytes": 1008,
+      "sha256": "3f310528c185af46e4d8e7c532b7a9f43149a58486d2541090d435b6fd70131e"
+    },
+    {
+      "name": "lookout",
+      "bytes": 805,
+      "sha256": "4c37dfd0aaabaf0f407b71a946162dafc55da13af8905fceafd7deee9ca45356"
+    },
+    {
+      "name": "juneClose",
+      "bytes": 229,
+      "sha256": "25625038b6d21019eb1192c14744ae5d7b7855130e754dd97cc60e3522722f5b"
+    },
+    {
+      "name": "collectionHandoffReady",
+      "bytes": 238,
+      "sha256": "34cd74e54da3ca177558564e1f3c2552a026971aba7cb681e3dacece29e40b54"
+    },
+    {
+      "name": "collectionHandoff",
+      "bytes": 257,
+      "sha256": "2adc4f881ca3e85a7ed8785df3b1c6009ff221cba7e85eabae7208cb5d0300a2"
+    },
+    {
+      "name": "collectionRecords",
+      "bytes": 434,
+      "sha256": "b4f0f17b4920f4e46e3ec4aacf8295b1c4f23a3cdf1543f90418828a99b32ddb"
+    },
+    {
+      "name": "recordCollection",
+      "bytes": 709,
+      "sha256": "a6e9183a82fd5c810dc7d4db4b3e8bcccf39e4bdc453024df9b172a9cfa40334"
+    },
+    {
+      "name": "collectionNotebook",
+      "bytes": 1475,
+      "sha256": "fbe4f1e0be9372f277c799e74362597f44e214123aa727e558afe49faef6c4ce"
+    },
+    {
+      "name": "talkJune",
+      "bytes": 1379,
+      "sha256": "d53c87491f325ddf8e53931b7c0996d365cc04f116a20458477dadf248e2fb83"
+    }
+  ]
+}

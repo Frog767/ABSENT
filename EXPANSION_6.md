@@ -1117,3 +1117,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 659 | All three finite courier source quotes use exact existing table/work reserve facts and explicitly reviewed reserved payment | `src/shelter-runtime.js` | Native exact stale/last/ordinary/three sources/save, original pickup and actual mobile review | Original community ration logistics, 4.33 |
+
+
+| 660 | Original finite logistics, dispatch, visible courier and notebook declarations move into shelter runtime unchanged | `src/shelter-runtime.js` | Original declaration hashes/source-map, native current/prior/full/offline and actual mobile courier | Original architecture maintenance, 4.34 |

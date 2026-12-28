@@ -2225,3 +2225,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.33 · Courier Rations
 
 - The existing town cupboard, county fixture and inspected trunk collection quotes share one live ration review. It shows actual stock before and after paying, keeps the last ration protected, and labels an explicit reserved payment if it increases the current projected breakfast or work-reserve shortfall. If stock, the table or work reserve changes before departure, the quote refreshes. The actual notebook distinguishes reviewed reserved payment from a genuine spare ration; no source supply or original pickup timing is changed.
+
+
+## 4.34 · Logistics Module
+
+- Original finite county/town/trunk collections, explicit ordinary supply dispatch, visible courier actor and collection notebook declarations now live in the existing shelter runtime. Their complete declaration bytes, original trip timing, payment, ownership, AI and save behavior are preserved. This shrinks the monolithic core without adding a new runtime download or changing player choices. The extraction verifier records the exact original declaration hashes and source map locations.

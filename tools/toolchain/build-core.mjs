@@ -137,7 +137,7 @@ const shelterAst=acorn.parse(shelterSource,{ecmaVersion:'latest',sourceType:'scr
 assert.deepEqual(rawTokens(shelterCode).slice(0,rawTokens(shelterSource).length),rawTokens(shelterSource),'shelter runtime tokens changed')
 assert.equal(semantic(shelterEmitted.body.slice(0,shelterAst.body.length)),semantic(shelterAst.body),'shelter runtime AST changed')
 assert(shelterAst.body.slice(1).every(n=>n.type==='FunctionDeclaration'),'shelter runtime module must contain declarations only')
-const shelterTM=new trace.TraceMap(shelterMap),shelterPoints=['homeRestReason','takeRest','alarm','securityNightProjection','redPineDoorMenu','securityMenu','groundDutyStep','diner','gardenWaterMenu','residentMorning','communityMenu'].map(name=>{
+const shelterTM=new trace.TraceMap(shelterMap),shelterPoints=['homeRestReason','takeRest','alarm','securityNightProjection','redPineDoorMenu','securityMenu','groundDutyStep','diner','gardenWaterMenu','residentMorning','communityMenu','routeName','townCourierQuote','collectionNotebook','juneRunQuote','meetJune'].map(name=>{
  const n=shelterAst.body.find(n=>n.type==='FunctionDeclaration'&&n.id.name===name),m=shelterEmitted.body.find(n=>n.type==='FunctionDeclaration'&&n.id.name===name);assert(n&&m,name)
  const got=trace.originalPositionFor(shelterTM,{line:m.loc.start.line,column:m.loc.start.column});assert.equal(got.line,n.loc.start.line,name);assert.equal(got.column,n.loc.start.column,name);assert(got.source.endsWith('src/shelter-runtime.js'));return {name,line:n.loc.start.line,column:n.loc.start.column}
 })

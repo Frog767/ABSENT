@@ -1237,3 +1237,258 @@ function collectionPaymentReview(b){
  }).join('')
  return '<section class="base-context"><h3>Shared ration review</h3>'+rows+'<p class="field-report-hint">Only one actual locker ration is spent. Personal pack and the last shared ration are protected. Forecast uses current recorded supplies and reserves only.</p></section>'
 }
+
+// Original finite community logistics, dispatch and courier actor declarations. Exact original bodies.
+function routeName(trip){return trip.kind==='mixed-supply'?'Orchard & Coldwater':trip.kind==='county-cache'&&trip.source==='town'?townCourierName(trip.town):districts[trip.kind==='county-cache'?trip.site:runs[trip.item]]?.[2]||'County route'}
+function runStatus(b){
+ const trip=b.trip
+ if(!trip)return 'June is at the diner.'
+ return 'June · '+routeName(trip)+' · '+(trip.kind==='mixed-supply'?'Two-stop run · ':trip.kind==='county-cache'?(trip.picked?'Returning with '+trip.n+' '+goods[trip.item].toLowerCase()+' · ':trip.source==='wreck'?'Trunk collection · ':trip.source==='town'?'Town collection · ':'Cache collection · '):'')+Math.ceil(trip.back-b.minutes)+' min until home.'
+}
+// A cache collection moves existing player-owned county stock, never the
+// generated ordinary-run bonus. Pickup and arrival are separate saved events.
+function countyCourierReady(){const b=g.free;return isCountySandbox()&&nearby()===0&&shelterQuiet()&&b.helped&&!b.trip&&b.lastRun!==dayNumber()}
+function countyCourierStock(site,fixture){return g.free?.countyInteriors?.[site]?.[fixture]}
+function countyCourierLimit(site,fixture,item){
+ if(!Object.hasOwn(goods,item))return 0
+ return Math.max(0,Math.min(item==='scrap'?2:5,Math.floor(Number(countyCourierStock(site,fixture)?.[item])||0)))
+}
+function countyCourierMenu(){
+ if(!isCountySandbox())return diner()
+ const b=g.free,rows=[['Back to diner',diner],['Collection notebook',collectionNotebook]]
+ if(b.helped&&!b.trip)for(const [site,r] of Object.entries(countyRooms))for(const [n,entry] of r.fixtures.entries()){
+  const stock=countyCourierStock(site,n);if(stock&&lootSnapshot(stock).total)rows.push([r.name+' · '+entry[0],()=>countyCourierItems(Number(site),n)])
+ }
+ if(b.helped&&!b.trip)for(const [raw,record] of Object.entries(b.wreckTrunks||{})){
+  const site=Number(raw),p=wreckPoint(site)
+  if(p&&record?.stock&&lootSnapshot(record.stock).total)rows.push([districts[site][2]+' · Abandoned trunk',()=>wreckCourierItems(site)])
+ }
+ if(b.helped&&!b.trip)for(const i of townCourierSources(b))rows.push([townCourierName(i),()=>townCourierItems(i)])
+ const text=!b.helped?'First build trust by sharing a normal supply-run meal or bottle.':b.trip?runStatus(b):b.lastRun===dayNumber()?'June has already gone out today.':'Choose a known cache with supplies.'
+ show('rounds','<small>Red Pine · Community logistics</small><h2>Cache collection</h2><p>'+text+'</p><p>June can make one daily trip to carry existing supplies from a searched county fixture, inspected abandoned trunk or searched town cupboard to the shared locker. One spare meal or bottle pays for the journey; the last one stays at home. The collection occurs at the site midway through the trip, not instantly. Nothing is created, and player withdrawals before pickup reduce what can be collected.</p>',rows)
+}
+// Known local ordinary stock uses the same one-run-per-day collection
+// event and ownership ledger. No unsearched cupboard is initialized.
+function townCourierValid(i){return Number.isInteger(i)&&i>0&&!!points[i]&&!!cupboards[i]}
+function townCourierName(i){return townCourierValid(i)?points[i][2]+' · '+cupboards[i][0]:'Town cupboard'}
+function townCourierStock(i,b=g.free){return townCourierValid(i)?b.stock?.[i]:null}
+function townCourierLimit(i,item,b=g.free){
+ if(!Object.hasOwn(goods,item))return 0
+ return Math.max(0,Math.min(item==='scrap'?2:5,Math.floor(Number(townCourierStock(i,b)?.[item])||0)))
+}
+function townCourierSources(b=g.free){
+ return Object.keys(b.stock||{}).map(Number).filter(i=>townCourierValid(i)&&Object.keys(goods).some(key=>townCourierLimit(i,key,b))).sort((a,c)=>a-c)
+}
+function townCourierAccess(i,b=g.free){
+ // A manually lowered fitted shutter is an actual blocked entrance.
+ return townCourierValid(i)&&!(i===2&&b.garageShutter?.installed&&b.garageShutter.closed)
+}
+function townCourierTiming(i){
+ if(!townCourierValid(i))return null
+ const p=points[i],road=15+Math.ceil(dist(sites[0],p)*1.1)
+ return {road,pickup:road+10,duration:road*2+20}
+}
+function townCourierItems(i){
+ const b=g.free,stock=townCourierStock(i,b)
+ if(!isCountySandbox()||!stock)return countyCourierMenu()
+ const rows=[['Back to collection',countyCourierMenu]]
+ for(const [item,name] of Object.entries(goods))if(townCourierLimit(i,item,b))rows.push(['Request '+name.toLowerCase()+' · '+townCourierLimit(i,item,b),()=>townCourierQuote(i,item)])
+ show('rounds','<small>Four Corners · Searched local stock</small><h2>'+safe(townCourierName(i))+'</h2><p>Actual recorded ordinary stock · '+inventory(stock)+'</p><p>One collection moves existing items after the pickup. Individual gear and unworked fittings are not collected; they need your own visit.</p>'+(!townCourierAccess(i,b)?'<p>The fitted garage shutter is shut. The collection cannot enter.</p>':''),rows)
+}
+function townCourierQuote(i,item){
+ const owner=g,b=g.free,stock=townCourierStock(i,b),amount=townCourierLimit(i,item,b),timing=townCourierTiming(i),started=b.minutes
+ if(!stock||!amount||!timing)return townCourierItems(i)
+ const {pickup,duration}=timing,ready=()=>g===owner&&g.free===b&&b.minutes===started&&countyCourierReady()&&townCourierAccess(i,b)&&townCourierStock(i,b)===stock&&townCourierLimit(i,item,b)===amount
+ const rows=[['Back to town cupboard',()=>townCourierItems(i)],...collectionPaymentRows(b,ready,()=>townCourierQuote(i,item),(cost,reserved)=>{
+  b.trip={kind:'county-cache',source:'town',site:0,town:i,item,cost,sent:b.minutes,requested:amount,n:0,picked:false,pickup:b.minutes+pickup,back:b.minutes+duration,duration,place:townCourierName(i),...(reserved?{protectedCost:true}:{})}
+  fieldLog('June took one '+(reserved?'reviewed reserved ':'spare ')+goods[cost].toLowerCase()+' for '+townCourierName(i)+'.');save();diner()
+ })]
+ show('rounds','<small>Red Pine · Town logistics</small><h2>Send a town collection?</h2><p>'+safe(townCourierName(i))+' · Request up to '+amount+' × '+goods[item].toLowerCase()+' · pickup in '+pickup+' min · returns in '+duration+' min.</p><p>'+(townCourierAccess(i,b)?'Existing stock may be reduced before pickup; actual observed danger can prevent collection.':'The garage shutter is shut. Open it in person before sending June.')+' One shared ration pays; the last ration stays home. No extra items or fittings are created.</p>'+collectionPaymentReview(b),rows)
+}
+// An actual visible courier near the exterior of the known collection
+// location during the pickup window; no tracked route or enemy positions
+// appear on the map. Use only existing physically clear local points.
+function townCourierActor(t,b=g.free){
+ if(!townCourierValid(t.town)||t.site!==0||g.free.cellarSession||!Number.isFinite(t.pickup))return null
+ const elapsed=b.minutes-(t.pickup-8),left=t.pickup+8-b.minutes
+ if(elapsed<0||left<=0)return null
+ const [x,z]=points[t.town],base=[x,z+(t.town<4?4.4:0)]
+ if(dist(g.p,base)>32)return null
+ const candidates=[base,[base[0]-.85,base[1]],[base[0]+.85,base[1]],[base[0],base[1]+.85],[base[0],base[1]-.85],[base[0],base[1]+1.7]]
+ const fixed=candidates.find(p=>clear(...p));if(!fixed)return null
+ const alert=t.retreat||0,offset=alert>0?1.2*alert:.22*Math.sin(elapsed*.65),moved=[fixed[0],fixed[1]+offset]
+ return {p:clear(...moved)?moved:fixed,left,elapsed,alert}
+}
+function countyCourierItems(site,fixture){
+ const r=countyRooms[site],stock=countyCourierStock(site,fixture)
+ if(!r||!stock)return countyCourierMenu()
+ const rows=[['Back',countyCourierMenu]]
+ for(const [item,name] of Object.entries(goods))if(stock[item]>0)rows.push(['Request '+name.toLowerCase()+' · '+countyCourierLimit(site,fixture,item),()=>countyCourierQuote(site,fixture,item)])
+ show('rounds','<small>'+r.name+'</small><h2>'+r.fixtures[fixture][0]+'</h2><p>Known supplies · '+inventory(stock)+'</p><p>June can carry up to five load units per journey (two scrap maximum). Only ordinary cache stock can be collected.</p>',rows)
+}
+function countyCourierQuote(site,fixture,item){
+ const b=g.free,stock=countyCourierStock(site,fixture),r=countyRooms[site],amount=countyCourierLimit(site,fixture,item)
+ if(!r||!stock||!amount)return countyCourierMenu()
+ const road=Math.ceil(Math.hypot(...districts[site].slice(0,2))/90),duration=road*2+20
+ const ready=()=>countyCourierReady()&&g.free===b&&countyCourierStock(site,fixture)===stock&&countyCourierLimit(site,fixture,item)>=amount
+ const rows=[['Back',()=>countyCourierItems(site,fixture)],...collectionPaymentRows(b,ready,()=>countyCourierQuote(site,fixture,item),(cost,reserved)=>{
+  b.trip={kind:'county-cache',site,fixture,item,cost,sent:b.minutes,requested:amount,n:0,picked:false,pickup:b.minutes+road+10,back:b.minutes+duration,duration,place:r.name,...(reserved?{protectedCost:true}:{})}
+  fieldLog('June took one '+(reserved?'reviewed reserved ':'spare ')+goods[cost].toLowerCase()+' for '+r.name+'.');save();diner()
+ })]
+ show('rounds','<small>'+r.name+' · '+r.fixtures[fixture][0]+'</small><h2>Send a collection run?</h2><p>Request up to '+amount+' × '+goods[item].toLowerCase()+' · pickup in '+(road+10)+' min · home around '+Math.ceil(duration)+' min later. The locker must have a spare ration; another trip cannot run today.</p><p>'+(!countyCourierReady()?'June is unavailable or the diner is unsafe.':'Actual pickup may be smaller if you remove supplies beforehand. No extra porch-light or breakfast items are created.')+'</p>'+collectionPaymentReview(b),rows)
+}
+function wreckCourierLimit(site,item,b=g.free){
+ if(!wreckPoint(site)||!Object.hasOwn(goods,item))return 0
+ return Math.max(0,Math.min(item==='scrap'?2:5,Math.floor(Number(b.wreckTrunks?.[site]?.stock?.[item])||0)))
+}
+function wreckCourierItems(site){
+ const b=g.free,p=wreckPoint(site),stock=b.wreckTrunks?.[site]?.stock
+ if(!isCountySandbox()||!p||!stock)return countyCourierMenu()
+ const rows=[['Back to collection',countyCourierMenu]]
+ for(const [item,name] of Object.entries(goods))if(wreckCourierLimit(site,item,b))rows.push(['Request '+name.toLowerCase()+' · '+wreckCourierLimit(site,item,b),()=>wreckCourierQuote(site,item)])
+ show('rounds','<small>'+districts[site][2]+' · Inspected trunk</small><h2>Abandoned trunk collection</h2><p>Actual recorded stock · '+inventory(stock)+'</p><p>June can transport up to five load units in one daily run, two scrap at most. The sealed fuel can and individual gear are not ordinary supplies and cannot be collected this way.</p>',rows)
+}
+function wreckCourierQuote(site,item){
+ const b=g.free,p=wreckPoint(site),record=b.wreckTrunks?.[site],stock=record?.stock,amount=wreckCourierLimit(site,item,b)
+ if(!p||!stock||!amount)return wreckCourierItems(site)
+ const road=Math.ceil(Math.hypot(...p)/90),duration=road*2+20,name=districts[site][2]+' abandoned trunk'
+ const ready=()=>countyCourierReady()&&g.free===b&&b.wreckTrunks?.[site]===record&&record.stock===stock&&wreckCourierLimit(site,item,b)===amount
+ const rows=[['Back to trunk',()=>wreckCourierItems(site)],...collectionPaymentRows(b,ready,()=>wreckCourierQuote(site,item),(cost,reserved)=>{
+  b.trip={kind:'county-cache',source:'wreck',site,item,cost,sent:b.minutes,requested:amount,n:0,picked:false,pickup:b.minutes+road+10,back:b.minutes+duration,duration,place:name,...(reserved?{protectedCost:true}:{})}
+  fieldLog('June took one '+(reserved?'reviewed reserved ':'spare ')+goods[cost].toLowerCase()+' for '+name+'.');save();diner()
+ })]
+ show('rounds','<small>'+safe(name)+'</small><h2>Send a trunk collection?</h2><p>Request up to '+amount+' × '+goods[item].toLowerCase()+' · pickup in '+(road+10)+' min · returns around '+duration+' min. The source is the actual inspected trunk, not an unsearched car.</p><p>Actual pickup may be smaller or empty if stock changes or the visible route is unsafe. No extra items are generated; the last meal or bottle stays home.</p>'+collectionPaymentReview(b),rows)
+}
+
+function juneRun(item,target=null){
+ startOuting(item,false,target)
+ save();diner()
+}
+function sharedJuneRunMenu(){
+ const b=g.free,owner=g,at=()=>g===owner&&g.free===b&&nearby()===0&&shelterQuiet()&&!b.trip&&b.lastRun!==dayNumber()
+ if(!isCountySandbox()||!at())return diner()
+ const rows=[['Back to diner',diner]]
+ for(const key of ['food','water'])if(b.store[key]>0)rows.push(['Review shared '+(key==='food'?'meal':'clean bottle')+' · '+b.store[key]+' in locker',()=>{if(!at())return diner();juneRunQuote(key,null,true)}])
+ show('rounds','<small>Red Pine · Shared supply dispatch</small><h2>Send June from shared stock</h2><p>Choose one actual locker ration. The next shared table and any selected work reserve will be reviewed before the trip. Your personal pack stays untouched. This is an explicit manual choice, not automatic morning permission.</p>',rows)
+}
+function juneRunQuote(item,target=null,shared=false){
+ if(!isCountySandbox()||!['food','water'].includes(item))return shared?diner():juneRun(item)
+ const owner=g,b=g.free,started=b.minutes,plan=ordinaryOutingPlan(item,shared,target,b,false,shared),allocation=shared?manualLockerQuote(b,item,1):null
+ const reason=()=>g!==owner||g.free!==b||b.minutes!==started?'Time changed · Try again':nearby()!==0?'Return to Red Pine':!shelterQuiet()?'Clear nearby danger':!plan||JSON.stringify(ordinaryOutingPlan(item,shared,target,b,false,shared))!==JSON.stringify(plan)?'Supply plan changed':shared&&(!allocation||JSON.stringify(manualLockerQuote(b,item,1))!==JSON.stringify(allocation))?'Shared stock changed':plan.medicalRoute&&!plan.n?'Medical route exhausted · choose another objective':plan.foodRoute&&!plan.n?'Food route exhausted · choose another objective':''
+ const blocked=reason()
+ if(!plan||shared&&!allocation)return diner()
+ const label=shared?(item==='food'?'one shared meal':'one shared clean bottle'):item==='food'?'one carried meal':'one clean bottle',expected=plan.kind==='mixed-supply'?plan.n+' meal / 1 bottle':plan.n+' × '+goods[plan.item].toLowerCase(),arrivalDay=1+Math.floor(plan.back/1440),arrival=(arrivalDay!==dayNumber()?'D'+arrivalDay+' ':'')+clockLabel(plan.back)
+ const warning=!!allocation&&allocation.shortAfter>allocation.shortBefore,stock=allocation?'<section class="base-context"><h3>Shared ration review</h3><div class="base-summary"><div><small>Locker now</small><strong>'+allocation.stock+'</strong></div><div><small>After payment</small><strong>'+allocation.after+'</strong></div><div><small>Protected now</small><strong>'+allocation.required+'</strong></div></div><p>Current breakfast / work reserve · '+allocation.breakfast+' / '+allocation.work+'. Projected shortage '+allocation.shortBefore+' → '+allocation.shortAfter+'. '+(warning?'This spends protected stock; choose deliberately. ':'')+'A future return may change the table, but nothing has arrived yet.</p></section>':''
+ show('rounds','<small>Red Pine · '+(target?'Chosen objective':'Suggested objective')+'</small><h2>Send June on a supply run?</h2><div class="base-summary trip-preview"><div><small>Destination</small><strong>'+safe(routeName(plan))+'</strong></div><div><small>Expected item</small><strong>'+expected+'</strong></div><div><small>Expected home</small><strong>'+arrival+'</strong></div></div><p>Spend '+label+(shared?' from the locker now; your pack is untouched':' from your pack now')+'; the world clock advances only through play or a time-consuming action. '+(plan.kind==='mixed-supply'?'Two stops take 135 game minutes and return one meal plus one clean bottle, if the ordinary food reserve remains. No porch bonus or roadside handoff.':'Normal trip lasts 90 game minutes. The actual delivery is recorded only when she returns; the porch and future conditions can alter it.')+'</p>'+stock+(plan.medicalRoute?'<p class="base-context">Ordinary medical route reserve · '+countyMedicalRouteLeft(b)+' dressings remaining. Actual searched caches have their own stock.</p>':plan.foodRoute?'<p class="base-context">Ordinary food route reserve · '+countyFoodRouteLeft(b)+' sealed meals remaining. Actual crops and searched caches have their own stock; the spring route remains renewable.</p>':''),[[blocked||(shared?(warning?'Use protected '+(item==='food'?'shared meal':'shared clean bottle'):'Use '+label):'Give '+label)+' · Send June',blocked?null:()=>{
+  if(reason())return juneRunQuote(item,target,shared)
+  if(shared){if(!startOuting(item,true,target,false,true))return juneRunQuote(item,target,true);if(warning)fieldLog('Explicit shared dispatch used protected stock after the reserve review.');save();diner()}
+  else juneRun(item,target)
+ }],['Choose supply objective',()=>juneRunObjectiveMenu(item,target,shared)],['Back to diner',diner]])
+}
+function juneRunObjectiveMenu(item,target=null,shared=false){
+ if(!isCountySandbox()||!ordinaryOutingPlan(item,shared,null,g.free,false,shared))return diner()
+ const owner=g,b=g.free,rows=[['Back to run quote',()=>juneRunQuote(item,target,shared)]]
+ for(const key of ['food','water','kits','mixed']){
+  const plan=ordinaryOutingPlan(item,shared,key,b,false,shared)
+  if(!plan)continue
+  const name={food:'Find meals',water:'Find clean water',kits:'Find dressings',mixed:'Find one meal and one bottle'}[key]
+  rows.push([name+' · '+routeName(plan)+((plan.medicalRoute||plan.foodRoute)&&!plan.n?' · Exhausted':'')+(target===key?' · Selected':''),target===key?null:()=>{if(g===owner&&g.free===b)juneRunQuote(item,key,shared);else diner()}])
+ }
+ if(target)rows.push(['Use suggested objective',()=>juneRunQuote(item,null,shared)])
+ show('rounds','<small>Red Pine · Ordinary supply run</small><h2>Choose a supply objective</h2><p>The same one '+(shared?'shared':'carried')+' ration pays for any ordinary route. Choose what your community actually needs, or let the original rule suggest an objective. No supplies move until you confirm.</p>',rows)
+}
+
+function meetJune(){
+ const b=g.free,t=b?.trip
+ if(!t)return null
+ if(t.kind==='county-cache'&&t.source==='town')return townCourierActor(t,b)
+ const mixed=t.kind==='mixed-supply'&&validMixedSupply(t),first=mixed&&b.minutes<t.switchAt
+ const i=mixed?(first?1:8):t.kind==='county-cache'?t.site:runs[t.item],d=districts[i]
+ if(!d||Math.abs(g.p[0]-d[0])>32||Math.abs(g.p[1]-d[1])>32)return null
+ const target=t.source==='wreck'?wreckPoint(i):null,road=Math.ceil(Math.hypot(...(target||d.slice(0,2)))/90)
+ const start=mixed?(first?t.sent:t.switchAt):null,end=mixed?(first?t.switchAt:t.back):t.back
+ const elapsed=mixed?b.minutes-start-road:b.minutes-t.back+(t.duration||90)-road,left=end-b.minutes-road
+ if(elapsed<0||left<=0)return null
+ const [x,z]=target||crate(here(d))
+ const phase=elapsed*.53
+ const u=clamp01(Math.min(elapsed,left)/6),alert=t.retreat||0
+ const lane=-1.42+1.85*Math.sin(phase)
+ const depth=-6.9+(lane+6.9)*ease(u)
+ const p=[x-1.84,z+depth-(depth+5.8)*alert]
+ return {p,left,elapsed,alert}
+}
+function lookout(dt){
+ const t=g.free?.trip
+ if(!t)return
+ const june=meetJune()
+ if(!june){if(t.retreat)delete t.retreat;if(t.lastZ!=null)delete t.lastZ;return}
+ const danger=g.foes.some(f=>f.hp&&dist(june.p,f.p)<5.6&&sight(june.p,f.p))
+ if(danger)t.calm=g.free.minutes+4
+ const movingOut=t.calm>g.free.minutes
+ const old=t.lastZ??june.p[1]
+ t.retreat=clamp01(june.alert+(movingOut?.37:-.18)*dt)
+ const next=meetJune().p
+ const dz=Math.max(-dt*3,Math.min(dt*3,next[1]-old))
+ t.lastZ=next[1]
+ const speed=Math.abs(dz)/dt
+ const target=speed>.08?(dz>0?Math.PI:0):Math.atan2(next[0]-g.p[0],next[1]-g.p[1])
+ t.turn=(t.turn??target)+angleGap(target,t.turn??target)*(1-Math.exp(-dt*10))
+ t.stride=(t.stride||0)+Math.abs(dz)*Math.PI/.64
+ t.walk=(t.walk||0)+(Math.min(1,speed)-(t.walk||0))*(1-Math.exp(-dt*12))
+}
+function juneClose(){
+ const j=meetJune()
+ if(!j||j.alert>.06||g.free.trip.calm>g.free.minutes||dist(g.p,j.p)>1.87||!sight(g.p,j.p))return null
+ if(g.foes.some(f=>f.hp&&dist(f.p,g.p)<4.5&&sight(f.p,g.p)))return null
+ return j.p
+}
+function collectionHandoffReady(t,b=g.free){
+ return isCountySandbox()&&g.free===b&&b.trip===t&&t.kind==='county-cache'&&t.picked===true&&!t.taken&&Number.isInteger(t.n)&&t.n>1&&Object.hasOwn(goods,t.item)&&!!juneClose()&&shelterQuiet()
+}
+function collectionHandoff(t,b){
+ if(collectionHandoffReady(t,b)){
+  t.n--;t.taken=true;t.handed=1;g[t.item]++;fieldLog('June handed you one actual '+goods[t.item].toLowerCase()+' from the recorded collection. The rest is for Red Pine.');save()
+ }
+ play()
+}
+function collectionRecords(b=g.free){
+ if(!Array.isArray(b?.collectionNotes))return []
+ return b.collectionNotes.filter(r=>r&&['fixture','wreck','town'].includes(r.source)&&districts[r.site]&&(r.source!=='town'||r.site===0&&townCourierValid(r.town))&&Object.hasOwn(goods,r.item)&&Number.isFinite(r.returned)&&['requested','delivered','handed'].every(k=>Number.isInteger(r[k])&&r[k]>=0)&&r.delivered+r.handed<=r.requested).slice(-12)
+}
+function recordCollection(b,t,delivered){
+ if(!districts[t.site]||!Object.hasOwn(goods,t.item)||!Number.isInteger(t.requested)||!Number.isInteger(delivered)||delivered<0)return
+ const handed=t.handed===1?1:0
+ if(delivered+handed>t.requested)return
+ const row={source:t.source==='wreck'?'wreck':t.source==='town'?'town':'fixture',site:t.site,item:t.item,requested:t.requested,delivered,handed,returned:t.back}
+ if(row.source==='town'){if(t.site!==0||!townCourierValid(t.town))return;row.town=t.town}
+ if(Number.isFinite(t.sent))row.sent=t.sent
+ if(['food','water'].includes(t.cost)){row.cost=t.cost;if(t.protectedCost===true)row.protectedCost=true}
+ b.collectionNotes=[...collectionRecords(b),row].slice(-12)
+}
+function collectionNotebook(){
+ if(!isCountySandbox())return countyCourierMenu()
+ const b=g.free,t=b.trip?.kind==='county-cache'?b.trip:null,notes=collectionRecords(b).slice().reverse()
+ const active=t?'<p><strong>Current '+(t.source==='wreck'?'trunk':t.source==='town'?'town cupboard':'fixture')+' run · '+routeName(t)+'</strong><br>'+t.requested+' requested · '+(t.picked?(t.n+(t.handed||0))+' collected · '+t.n+' carried by June · '+(t.handed||0)+' handed to player':'Pickup pending')+'<br>Return '+clockLabel(t.back)+'</p>':'<p>No active collection.</p>'
+ const history=notes.map(r=>'<p><strong>Day '+(1+Math.floor(r.returned/1440))+' · '+safe(r.source==='town'?townCourierName(r.town):districts[r.site][2])+' · '+(r.source==='wreck'?'Trunk':r.source==='town'?'Town cupboard':'Fixture')+'</strong><br>'+r.requested+' requested '+goods[r.item].toLowerCase()+' · '+(r.delivered+r.handed)+' collected · '+r.handed+' handed to you · '+r.delivered+' delivered'+(r.cost?'<br>Spent one '+(r.protectedCost===true?'reviewed reserved ':'spare ')+goods[r.cost].toLowerCase():'')+'</p>').join('')
+ show('rounds','<small>Red Pine · Actual collection trips</small><h2>Collection notebook</h2>'+active+(history||'<p>No completed collection records.</p>')+'<p>Up to twelve actual completed collections, with the player handoff separately counted. No earlier unrecorded trips or private stock are reconstructed.</p>',[['Back to collection',countyCourierMenu],['Resume',play]])
+}
+function talkJune(){
+ const t=g.free.trip
+ if(!t||!juneClose())return play()
+ if(t.kind==='mixed-supply')return talk(routeName(t),'June','“I’m making two stops today. Both portions need to go back to the shared locker.”',[['Leave',play]])
+ if(t.kind==='county-cache'){
+  const b=g.free,source=t.source==='wreck'?'trunk':t.source==='town'?'town cupboard':'cache',name=goods[t.item].toLowerCase()
+  return talk(routeName(t),'June',t.picked?'“I collected '+(t.n+(t.handed||0))+' from the '+source+'. '+(t.handed?'You have one; ':'')+'I’ll put '+t.n+' in the locker when I get home.”':'“I’m heading to the recorded '+source+'. I’ll only take what is actually there.”',[...(t.picked&&t.n>1&&!t.taken?[['Take one '+name+' · Rest goes home',collectionHandoffReady(t,b)?()=>collectionHandoff(t,b):null]]:[]),['Leave',play]])
+ }
+
+ const name=goods[t.item].toLowerCase()
+ talk(routeName(t),'June',t.taken?'“That one’s yours. I’ll leave the rest at Red Pine.”':'“Here. You can carry one '+name+' now, or I’ll take the lot home. I’ll be back in '+Math.ceil(t.back-g.free.minutes)+' minutes.”',[
+  ...(!t.taken?[['Take one '+name,()=>{
+   if(!t.taken&&t.n>1&&g.free.trip===t){
+    t.taken=true;t.n--;g[t.item]++
+    fieldLog('June handed you a '+name+' at '+routeName(t)+'. One less for the locker.')
+    save()
+   }
+   play()
+  }]]:[]),['Leave',play]])
+}
