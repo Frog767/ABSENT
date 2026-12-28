@@ -1518,3 +1518,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.72 Four Paws
 - [x] County-only articulated companion mesh, distance-driven foot animation, smooth facing and actual waiting posture; no physical simulation changes.
+
+### 2.73 Clear the Shelter
+- [x] Actual local bus shelter camera cutaway, isolated overhead upper mesh, original physical barriers preserved.

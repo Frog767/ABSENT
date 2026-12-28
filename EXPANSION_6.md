@@ -731,3 +731,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 492 | Actual explicit remembered waiting-place compass and collision-aware local return path for the waiting companion, saved marker with actual visible proximity and invalidation guards; no live tracker or automatic movement | `src/game-core.js` | Native saved state and actual mobile physical return | Original native implementation, 2.71 |
 
 | 493 | Actual county-only articulated dog mesh with distance-driven four-legged animation, eased facing and gradual seated waiting posture, independent of physical movement and legacy art | `src/game-core.js`, `src/actor-render.js` | Native mesh/pose and actual mobile companion render | Original native implementation, 2.72 |
+
+| 494 | Actual bus-stop canopy and upper rear cladding enter the existing bounded local camera aperture from the accessible county approach, preserving physical obstacles, geometry and old story rendering | `src/game-core.js` | Native render guard, geometry and actual mobile visual interaction | Original native implementation, 2.73 |

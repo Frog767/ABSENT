@@ -1,4 +1,4 @@
-# ABSENT 2.72 · Four Paws
+# ABSENT 2.73 · Clear the Shelter
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1434,3 +1434,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.72 · Four Paws
 
 - Penny’s county-only character model now has articulated front and rear legs, a softer tapered tail, more distinct head and collar, and a gradual seated waiting pose. Her foot cycle follows actual travelled distance, turning blends gradually, and idle stance settles without moving her actual position. Original story art and physical simulation remain unchanged.
+
+## 2.73 · Clear the Shelter
+
+- The bus-stop canopy and upper rear cladding now use the existing close-range solid camera aperture only at the accessible county approach. The post, bench and lower rear slats remain visible. The original collision, physical sight, route geometry, weather and story visual behavior remain unchanged.

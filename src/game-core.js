@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2720-1'
+const ABSENT_BUILD_ID='2730-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -532,17 +532,22 @@ function wheel(x,z,y,r){
 function marker(x,z){
  cylinder(x,z,.12,.32,.065,0x251f1e);cylinder(x,z,.18,.226,.55,0xff6332,8,.056);cylinder(x,z,.41,.159,.109,0xffeaba,8,.124)
 }
+// Keep original shelter geometry, but isolate overhead and upper rear
+// cladding in one small static draw so local camera cutaway can reach it.
 function shelter(x,z){
  for(let a of [-1.9,1.9])for(let b of [-.82,.82])cylinder(x+a,z+b,.1,.065,2.9,0x3a514e)
- box(x,z,2.84,4.6,2.28,.18,0x486562);box(x,z-.97,2.77,3.93,.065,.07,0xffcf87)
- for(let j=0;j<9;j++)box(x,z+.88,.28+j*.255,4,.1,.22,0x715746)
+ const upper=[],capture=fn=>{const start=v.length;fn();upper.push(...v.splice(start))}
+ capture(()=>{box(x,z,2.84,4.6,2.28,.18,0x486562);box(x,z-.97,2.77,3.93,.065,.07,0xffcf87)})
+ for(let j=0;j<9;j++){const plank=()=>box(x,z+.88,.28+j*.255,4,.1,.22,0x715746);if(j<3)plank();else capture(plank)}
  for(let i of [-1,1])box(x+i*1.4,z+.4,.14,.18,.64,.47,0x394747)
  for(let i=0;i<4;i++)box(x,z+.09+i*.15,.59,3.57,.13,.09,0xb88351)
- box(x+.8,z+.78,1,1.1,.04,1.45,0xded0ad)
- for(let j=0;j<10;j++)box(x+.8,z+.746,1.27+j*.1,.76,.025,.026,j==9?0xb0361f:0x475555)
+ capture(()=>{box(x+.8,z+.78,1,1.1,.04,1.45,0xded0ad)
+  for(let j=0;j<10;j++)box(x+.8,z+.746,1.27+j*.1,.76,.025,.026,j==9?0xb0361f:0x475555)})
+ const data=new Float32Array(upper)
+ return {b:ABSENTTWGL.createBufferFromTypedArray(gl,data,gl.ARRAY_BUFFER,gl.STATIC_DRAW),n:data.length/6}
 }
 box(21,0,.105,14,21,.009,0x4a5351,MAT.asphalt)
-shelter(18,5.73)
+const busShelterUpper=shelter(18,5.73)
 for(let i=0;i<6;i++){box(14.5+i*2.5,-7,.13,.075,6,0,0xcab58d);box(14.5+i*2.5,8.7,.13,.075,4.6,0,0xcab58d)}
 // County bus. Slatted grille, divided windows, stop lights, livery and mirrors.
 {
@@ -1403,7 +1408,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.72 · FOUR PAWS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.73 · CLEAR THE SHELTER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -2916,6 +2921,11 @@ function rainLayer(amount,lean,near){
  }
  c.stroke()
 }
+// Only the actual accessible front approach enables the existing
+// screen-space solid aperture. The rear obstacle and collision stay put.
+function busShelterReadabilityActive(m=0){
+ return m<.5&&isCountySandbox()&&!g.free.cellarSession&&g.p[0]>=15.35&&g.p[0]<=20.65&&g.p[1]>=2.75&&g.p[1]<=5.27
+}
 function frame(now){const rawFrame=now-last;sampleGameplayFrame(rawFrame,now);let dt=Math.max(0,Math.min(.115,rawFrame/1000));last=now;clock+=dt
  let slices=Math.ceil(dt/.025)
  for(let n=0;n<slices&&mode==='play';n++)update(dt/slices)
@@ -2975,7 +2985,7 @@ function backdrop(m){
  // The southern tree line projects over Fir Street in isometric view.
  // Give it the same foreground cutaway as the surrounding county canopy.
  gl.uniform1f(loc('scenery'),g?.free&&cx< -15&&cz>1?2:1)
- if(Math.abs(cx)<90&&Math.abs(cz)<90){drawLand(m);if(home||!isCountySandbox()||!g.free.vehicle?.roadReady)draw(titleSedan);gl.uniform1f(loc('scenery'),2);draw(townGrove);if(!g?.free)draw(oldGrove)}
+ if(Math.abs(cx)<90&&Math.abs(cz)<90){drawLand(m);gl.uniform1f(loc('scenery'),busShelterReadabilityActive(m)?2:1);draw(busShelterUpper);gl.uniform1f(loc('scenery'),g?.free&&cx< -15&&cz>1?2:1);if(home||!isCountySandbox()||!g.free.vehicle?.roadReady)draw(titleSedan);gl.uniform1f(loc('scenery'),2);draw(townGrove);if(!g?.free)draw(oldGrove)}
  gl.uniform1f(loc('scenery'),2)
  for(let tile of cells.values())if(Math.abs(tile.i*64-cx)<82&&Math.abs(tile.j*64-cz)<82&&visible(tile.i*64,tile.j*64,51))draw(tile.model)
  gl.uniform1f(loc('scenery'),0)
