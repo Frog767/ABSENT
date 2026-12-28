@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3170-1'
+const ABSENT_BUILD_ID='3180-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1463,7 +1463,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.17 · WORN THREADS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.18 · WHAT TO PLANT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -9394,6 +9394,10 @@ r.portions--;b.kit.items['produce'+ ++b.kit.serial]={type:'produce',crop,place:p
 if(!r.portions)clearBed()
 recalcKit();advanceField(mins);if(isCountySandbox())trainFieldSkill('gardening');fieldLog((place===freshShelf?'Shared one portion of ':'Packed one portion of ')+seeds[crop].name.toLowerCase()+(gloves?' with gardening gloves.':'.'));save();kitchen()
 }
+function plantGardenCrop(b,r,key){
+if(!r||r!==b.bed||r.crop||!Object.hasOwn(seeds,key))return false
+r.crop=key;r.stage=0;fieldLog('You planted '+seeds[key].name.toLowerCase()+' at Red Pine.');return true
+}
 function kitchen(){
 const b=g.free,r=b.bed,owner=g,bedStateAtOpen=JSON.stringify(r||null),openedAt=b.minutes
 const current=()=>!isCountySandbox()||g===owner&&g.free===b&&gardenAccess()&&b.minutes===openedAt&&b.bed===r&&JSON.stringify(b.bed||null)===bedStateAtOpen
@@ -9405,9 +9409,8 @@ tip='Bend a broken shelf into a growing tray. June saved seeds in the pantry. Wa
 add('Build tray · 1 scrap',g.scrap>=1,()=>{if(!b.bed&&g.scrap>=1){g.scrap--;b.bed={};fieldLog('You fitted a growing tray outside the diner.')}})
 }else if(!r.crop){
 tip='Each watering starts one stage. Dry seeds wait for rain or a bottle. Eat within 24 hours of ripening or seal two portions into a tin.'
-for(const [k,c] of Object.entries(seeds))add('Plant '+c.name.toLowerCase()+' · '+c.stages+' × '+c.interval/60+'h · '+c.yield+' portions',true,()=>{
-if(r===b.bed&&!r.crop){r.crop=k;r.stage=0;fieldLog('You planted '+c.name.toLowerCase()+' at Red Pine.')}
-})
+if(isCountySandbox())buttons.push(['Compare crops',()=>gardenCropPlanMenu(kitchen,'Back to kitchen')])
+for(const [k,c] of Object.entries(seeds))add('Plant '+c.name.toLowerCase()+' · '+c.stages+' × '+c.interval/60+'h · '+c.yield+' portions',true,()=>plantGardenCrop(b,r,k))
 }else if(r.portions){
 const c=seeds[r.crop]
 tip='Eat here, harvest directly to the fresh shelf, or put a sealed tin in the shared locker. Two fresh small portions make one breakfast without using scrap. Greens keep their original expiry, capped at twelve hours when harvested.'

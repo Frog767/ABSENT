@@ -1,13 +1,13 @@
 {
-  "canonicalBytes": 819438,
-  "emittedBytes": 769485,
+  "canonicalBytes": 819661,
+  "emittedBytes": 769709,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
   "identicalShaderTemplates": true,
   "actorBytes": 30719,
   "identicalActorDeclarations": true,
-  "survivalBytes": 50116,
+  "survivalBytes": 53039,
   "identicalSurvivalDeclarations": true,
   "survivalMappings": [
     {
@@ -42,17 +42,17 @@
     },
     {
       "name": "morningRound",
-      "line": 637,
+      "line": 652,
       "column": 0
     },
     {
       "name": "tableForecast",
-      "line": 546,
+      "line": 561,
       "column": 0
     },
     {
       "name": "rainReserveQuote",
-      "line": 528,
+      "line": 543,
       "column": 0
     },
     {
@@ -149,7 +149,7 @@
     }
   ],
   "indexBytes": 59396,
-  "topLevelStatements": 1506,
+  "topLevelStatements": 1507,
   "verifiedMappings": [
     {
       "name": "start",

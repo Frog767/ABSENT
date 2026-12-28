@@ -1,4 +1,4 @@
-# ABSENT 3.17 · Worn Threads
+# ABSENT 3.18 · What to Plant
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1644,3 +1644,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.17 · Worn Threads
 
 - Nearby County infected clothing uses restrained irregular weathered surface marks instead of the original protruding rectangular patches. Four original occupation tones remain distinct; marks conform to the existing animated bones with fewer vertices and triangles. Explicit mesh-cache separation preserves legacy and distant actors. No changed collision, attack, movement, pose, loot or save state.
+
+
+## 3.18 · What to Plant
+
+- County empty garden trays offer a conditional crop comparison for cress, pea shoots and lettuce: actual stage intervals, ripe portions, full shared meals, earliest watering and existing scheduled rain-only harvest dates. The same garden outlook is available remotely without planting; local explicit choices use the original plant action, no automatic water, seeds or food.

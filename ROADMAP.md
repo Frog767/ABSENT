@@ -1664,3 +1664,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.17 Worn Threads
 - [x] Original bounded near infected irregular cloth wear, reduced geometry and isolated mode cache, unchanged gameplay/distant/legacy.
+
+
+### 3.18 What to Plant
+- [x] Empty-tray actual crop comparison with conditional harvest dates and guarded explicit plant choice.

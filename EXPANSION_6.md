@@ -833,3 +833,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 541 | Actual urgent County Field plan shared meal/bottle directly at safe Red Pine, protected reserve/stale/danger checks and existing need/intake accounting | `src/field-planning.js` | Native exact stock, need, quote/cancel and actual mobile use | Original native survival quality of life, 3.16 |
 
 | 542 | Nearby County infected irregular muted fabric marks instead of block-like protruding patches; reduced geometry and explicit mode cache separation | `src/actor-render.js` | Native exact distance/legacy/hero parity and actual WebGL visual comparison | Original native visual polish, 3.17 |
+
+| 543 | Actual empty-tray crop comparison of stages, yields and existing earliest/rain-only harvest dates; remote read-only and guarded existing local plant action | `src/survival-clock.js`, `src/game-core.js` | Native actual rain-only growth parity and actual mobile garden navigation | Original native survival planning, 3.18 |
