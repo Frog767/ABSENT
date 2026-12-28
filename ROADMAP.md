@@ -1500,3 +1500,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.66 At the Threshold
 - [x] Actual partial walking guide provides one reached-approach notice without treating it as arrival; reopen access or continue manually.
+
+### 2.67 Keep Composure
+- [x] Actual fictional field tension responds to visible engaged infected and contact hits, calm/rest recovery, mild stamina recovery change, persistence and successor reset.

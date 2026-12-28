@@ -1,4 +1,4 @@
-# ABSENT 2.66 · At the Threshold
+# ABSENT 2.67 · Keep Composure
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1410,3 +1410,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.66 · At the Threshold
 
 - Reaching the end of an actual partially blocked town route is now explicitly distinguished from reaching its destination. A single local notice explains that access may be blocked, keeps the chosen guide, and lets opening the physical entrance or walking around recalculate it. Successful arrival still clears the route. No time, resources, safety or movement are manufactured.
+
+## 2.67 · Keep Composure
+
+- The county survivor now tracks fictional acute field tension from actual visible engaged infected and contact hits, including protected gear hits. Tension gradually eases away from danger, faster in quiet shelter or rest. High tension mildly slows stamina recovery without changing movement or stamina cap. Condition shows the actual value and recovery guidance; time forecasts assume uninterrupted conditions, and recorded sleep shows tension before/after when relevant. Personal tension survives save/reload but resets for a successor. Older saves start calm, legacy modes stay unchanged. This is a game mechanic, not a clinical model.

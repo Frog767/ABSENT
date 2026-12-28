@@ -713,3 +713,7 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 483 | Actual first-day field plan names current known local return destination, direct distance and optional explicit obstacle-aware walking guide, preferring a claimed town house over Diner, with no automatic movement or safety promise | `src/game-core.js`, `index.html` | Native guards and actual fresh physical short outing and return | Original native implementation, 2.65 |
 
 | 484 | Actual local walking route gives one reached-approach notice at a blocked physical endpoint, preserves target, and resumes the guide when access opens or the player moves elsewhere | `src/game-core.js` | Native and actual mobile closed/open threshold traversal | Original native implementation, 2.66 |
+
+| 485 | Actual persistent fictional field tension rises from visible engaged threats and real hits, eases with calm shelter and rest, and resets on succession without hidden-enemy reveal or legacy effect | `src/survival-clock.js`, `src/game-core.js` | Native deterministic time and actual mobile encounter | Original native implementation, 2.67 |
+
+| 486 | Actual high field tension mildly changes stamina recovery and is reported in the existing condition and uninterrupted time preview without changing movement or stamina capacity | `src/survival-clock.js`, `src/game-core.js` | Actual recovery rate, safe rest, displayed condition and persisted value | Original native implementation, 2.67 |

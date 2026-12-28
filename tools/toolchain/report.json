@@ -1,23 +1,23 @@
 {
-  "canonicalBytes": 807848,
-  "emittedBytes": 762093,
+  "canonicalBytes": 808222,
+  "emittedBytes": 762466,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21203,
   "identicalShaderTemplates": true,
   "actorBytes": 26790,
   "identicalActorDeclarations": true,
-  "survivalBytes": 23749,
+  "survivalBytes": 25258,
   "identicalSurvivalDeclarations": true,
   "survivalMappings": [
     {
       "name": "fieldSlice",
-      "line": 156,
+      "line": 177,
       "column": 0
     },
     {
       "name": "advanceField",
-      "line": 128,
+      "line": 149,
       "column": 0
     },
     {
@@ -27,17 +27,17 @@
     },
     {
       "name": "timePreview",
-      "line": 116,
+      "line": 136,
       "column": 0
     },
     {
       "name": "thermalAfter",
-      "line": 314,
+      "line": 339,
       "column": 0
     },
     {
       "name": "softGroundFooting",
-      "line": 252,
+      "line": 277,
       "column": 0
     }
   ],
@@ -109,17 +109,17 @@
     },
     {
       "name": "frame",
-      "line": 2794,
+      "line": 2795,
       "column": 0
     },
     {
       "name": "clear",
-      "line": 1806,
+      "line": 1807,
       "column": 0
     },
     {
       "name": "fieldNotes",
-      "line": 4778,
+      "line": 4779,
       "column": 0
     }
   ],

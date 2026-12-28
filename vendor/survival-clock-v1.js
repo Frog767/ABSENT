@@ -72,8 +72,28 @@ function needLimits(hunger=g.hunger,thirst=g.thirst,strain=g.free?.needStrain,bl
 
 function conditionName(){return needLimits().name}
 
+// Fictional acute field tension, not a clinical mental health measure.
+// Only actually visible engaged threats or a real hit can raise it.
+function fieldTension(b=g?.free){return isCountySandbox()?strainLevel(b?.tension):0}
+function visibleFieldThreat(){
+ return isCountySandbox()&&(g.foes||[]).some(f=>f.hp&&dist(f.p,g.p)<8&&(f.alert||f.wind||f.charge||f.visiblePlayer)&&sight(g.p,f.p))
+}
+function tensionAfter(value,minutes,threat=false,sheltered=false,resting=false){
+ const rate=threat?1.3:sheltered?(resting?-.42:-.13):-.05
+ return strainLevel(strainLevel(value)+Math.max(0,Number(minutes)||0)*rate)
+}
+function raiseFieldTension(amount){
+ if(isCountySandbox())g.free.tension=strainLevel(fieldTension()+Math.max(0,amount||0))
+}
+function tensionRecoveryFactor(b=g?.free){
+ const v=fieldTension(b);return v>=75?.78:v>=50?.90:1
+}
+function tensionHint(b=g.free){
+ const v=fieldTension(b)
+ return 'Field tension '+Math.round(v)+'% · '+(v>=75?'Shaken · Slower stamina recovery':v>=50?'On edge · Slower stamina recovery':v>=15?'Alert':'Calm')
+}
 function staminaRecoveryRate(){
- return (Math.max(g.hunger,g.thirst)>75?5:15)*(hurtPart('ribs')?.6:1)*(fever()?.5:1)*(kitWeather()?.83:1)*fatigueRecovery()
+ return (Math.max(g.hunger,g.thirst)>75?5:15)*(hurtPart('ribs')?.6:1)*(fever()?.5:1)*(kitWeather()?.83:1)*fatigueRecovery()*tensionRecoveryFactor()
 }
 
 function fatigueRecovery(){
@@ -121,8 +141,9 @@ function timePreview(delta,resting=false,exposedRoute=false,effort=1,roadShelter
  const risk=(b.dee&&morning?(b.dee.missed>=3?' · Dee may leave if breakfast is short':' · Dee breakfast due'):'')+(b.len&&morning?(b.len.missed>=3?' · Len may leave if breakfast is short':' · Resident breakfast due'):'')+(b.rhea&&morning&&(!b.rhea.arrives||b.rhea.arrives<=end)?' · Rhea breakfast due':'')+(b.noel&&morning&&(!b.noel.arrives||b.noel.arrives<=end)?(b.noel.missed>=3?' · Noel may leave if breakfast is short':' · Noel breakfast due'):'')+(b.inez&&morning&&(!b.inez.arrives||b.inez.arrives<=end)?(b.inez.missed>=3?' · Inez may leave if breakfast is short':' · Inez breakfast due'):'')+(b.bed?.portions&&b.bed.due<=end?' · Greens expire by then':'')+(b.rations?.enabled&&Math.floor((b.minutes-480)/1440)<Math.floor((end-480)/1440)?' · Shared breakfast due':'')
  const watchDue=b.security&&Math.floor((b.minutes-1320)/1440)<Math.floor((end-1320)/1440)
  const sheltered=roadSheltered||!exposedRoute&&weatherSheltered(),oilskin=!!worn('Torso')?.left,cap=worn('Head')?.type==='hat',wetness=wetnessAfter(b.wetness,b.minutes,end,sheltered,oilskin,dryRate)
+ const predictedTension=isCountySandbox()?tensionAfter(b.tension,delta,false,!exposedRoute&&weatherSheltered(),resting):0
  const comfort=exposedComfort(end,wetness,cap,oilskin),strain=isCountySandbox()?previewNeedStrain(b,delta,effort,resting):null,blood=isCountySandbox()?bloodForecast(b,delta,effort,resting):0,cold=isCountySandbox()?thermalAfter(b.coldStrain,b.wetness,b.minutes,end,sheltered,cap,oilskin,resting,dryRate,sheltered&&!roadSheltered&&!exposedRoute?shelterHeatUntil(b):0):0,limits=needLimits(hunger,thirst,strain,blood,cold)
- return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,effort,resting,restRate))+'% · Clothing wetness '+Math.round(wetness)+'%'+(!sheltered?' · Air '+Math.round(comfort.temperature)+'°C'+(comfort.wind>.05?' · Wind cooling '+comfort.wind.toFixed(1)+'°':'')+(comfort.cold?' · Cold exposure':''):'')+(isCountySandbox()&&(b.coldStrain>0||cold>0)?'<br>Cold strain '+Math.round(cold)+'%':'')+(limits.name?' · '+limits.name+' · Max stamina '+limits.cap:'')+(isCountySandbox()&&(openBleeding(b)||wrappedBleeding(b)||blood>0)?'<br>Blood-loss strain '+Math.round(blood)+'%'+(openBleeding(b,end)?' · Untreated bleeding continues or resumes':' · Recovering'):'')+risk+(watchDue?' · Perimeter night check due':'')+(isCountySandbox()&&exposedRoute&&!roadSheltered&&delta>=15?routeWeatherLine(b.minutes,delta):'')
+ return 'Day '+(1+Math.floor(end/1440))+' · '+clockLabel(end)+(h<360||h>=1110?' · Night':'')+'<br>Hunger '+hunger+'% · Thirst '+thirst+'% · Fatigue '+Math.round(fatigueAfter(b.fatigue,delta,effort,resting,restRate))+'% · Clothing wetness '+Math.round(wetness)+'%'+(!sheltered?' · Air '+Math.round(comfort.temperature)+'°C'+(comfort.wind>.05?' · Wind cooling '+comfort.wind.toFixed(1)+'°':'')+(comfort.cold?' · Cold exposure':''):'')+(isCountySandbox()&&(b.coldStrain>0||cold>0)?'<br>Cold strain '+Math.round(cold)+'%':'')+(limits.name?' · '+limits.name+' · Max stamina '+limits.cap:'')+(isCountySandbox()&&(openBleeding(b)||wrappedBleeding(b)||blood>0)?'<br>Blood-loss strain '+Math.round(blood)+'%'+(openBleeding(b,end)?' · Untreated bleeding continues or resumes':' · Recovering'):'')+(isCountySandbox()&&fieldTension(b)>0?'<br>Field tension '+Math.round(predictedTension)+'% if uninterrupted':'')+risk+(watchDue?' · Perimeter night check due':'')+(isCountySandbox()&&exposedRoute&&!roadSheltered&&delta>=15?routeWeatherLine(b.minutes,delta):'')
 }
 
 function advanceField(minutes,effort=1,resting=false,exposedRoute=false,restRate=1,dryRate=.45){
@@ -164,6 +185,10 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
  }
  if(minutes>0){
   const sheltered=!exposedRoute&&weatherSheltered(),oilskin=!!worn('Torso')?.left,cap=worn('Head')?.type==='hat'
+  if(isCountySandbox()){
+   const threat=walkingTime&&!resting&&!exposedRoute&&visibleFieldThreat()
+   if(threat||fieldTension(b)>0)b.tension=tensionAfter(b.tension,minutes,threat,sheltered,resting)
+  }
   if(isCountySandbox())b.coldStrain=thermalAfter(b.coldStrain,b.wetness,b.minutes,end,sheltered,cap,oilskin,resting,dryRate,sheltered?shelterHeatUntil(b):0)
   b.wetness=wetnessAfter(b.wetness,b.minutes,end,sheltered,oilskin,dryRate)
   countyMudStep(b,minutes,effort,walkingTime,resting,exposedRoute)
@@ -354,5 +379,5 @@ function outdoorVisibilityAt(minutes,lit=false){
  return (lit?1:1-.28*dusk)*(1-.20*storm)
 }
 
-const ABSENT_SURVIVAL_BUILD="2660-1"
+const ABSENT_SURVIVAL_BUILD="2670-1"
 //# sourceMappingURL=../tools/toolchain/survival-clock-v1.js.map
