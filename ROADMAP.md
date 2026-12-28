@@ -1773,3 +1773,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.44 Salvage With Purpose
 - [x] Recorded home-budget review during field outings with strict local locker boundary and live remaining stock.
+
+
+### 3.45 Worn Webbing
+- [x] Curved actual near-hero shoulder webbing using the original triangle budget.

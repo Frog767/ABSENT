@@ -889,3 +889,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 569 | Starting diner worn bevelled laminate counter and shaped register, within original appearance footprint and real loot worktop elevation | `src/game-core.js` | Native deterministic bounded geometry and collision/stock parity plus mobile WebGL before/after static draw comparison | Original native visual polish, 3.43 |
 
 | 570 | Actual recorded home materials budget during outings, remote record clearly distinguished, local locker remains physically guarded and stale stock rechecked | `src/field-planning.js` | Native known/unvisited, current stock, stale/danger/local and legacy tests; actual mobile/outings review | Original native field usability, 3.44 |
+
+| 571 | Near County hoodie shoulder strap follows curved chest and shoulder to existing backpack, same 12 triangles per strap | `src/actor-render.js` | Native exact indices, unchanged rig/far/NPC/no-pack and actual mobile WebGL fixed pose | Original native visual tailoring, 3.45 |

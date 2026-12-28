@@ -3,6 +3,7 @@
 function countyHeroDetail(hero,far){return !!hero&&!far&&isCountySandbox()}
 function countyInfectedWear(sick,far){return !!sick&&!far&&isCountySandbox()}
 function countyHeroTailoring(hero,far){return !!hero&&!far&&isCountySandbox()}
+function countyHeroWebbing(hero,far){return !!hero&&!far&&isCountySandbox()}
 // Preserve each selected jacket hue; weathered local fabric is less
 // saturated than a freshly painted surface, particularly sunny ochre.
 function countyJacketTone(c){
@@ -83,6 +84,22 @@ function costume(k,hero,sick,variant,far){
     points.push([b,x,y,z,0,0,(c>>16)*shade/255,((c>>8)&255)*shade/255,(c&255)*shade/255])
    }
    if(previous>=0)for(let i=0;i<n-1;i++)indices.push(previous+i,base+i,base+i+1,previous+i,base+i+1,previous+i+1)
+   previous=base
+  }
+ }
+ // Actual near hoodie shoulder webbing: seven tapered surface rows
+ // sweep from chest over the curved shoulder into the existing pack.
+ // Same twelve triangles as the former solid box, no new rig or draw.
+ function shoulderWebbing(b,side,c){
+  const rows=[[.131,-.155,.050,.033],[.135,-.158,.109,.041],[.143,-.156,.177,.046],[.147,-.113,.249,.048],[.144,.010,.305,.043],[.143,.103,.269,.049],[.139,.170,.191,.047]]
+  let previous=-1
+  for(const [x,y,z,w] of rows){
+   const base=points.length
+   for(const edge of [-1,1]){
+    const a=side*(x+edge*w*.5),shade=edge<0?.94:.80
+    points.push([b,a,y,z,0,0,(c>>16)*shade/255,((c>>8)&255)*shade/255,(c&255)*shade/255])
+   }
+   if(previous>=0)indices.push(previous,base,base+1,previous,base+1,previous+1)
    previous=base
   }
  }
@@ -237,7 +254,7 @@ function costume(k,hero,sick,variant,far){
   patch(1,0,.372,.027,.026,.01,.09,0xd8c6a0)
   if(detail)roundRoll(1,0,.244,.243,.413,.087,.058,visualTint(0x6a543e,wear.back));else patch(1,0,.244,.243,.413,.174,.116,0x6a543e)
   for(let j of [-1,1]){
-   patch(1,.139*j,.005,.151,.05,.313,.203,visualTint(0x39362d,wear.back))
+   if(detail&&garment==='hoodie'&&countyHeroWebbing(hero,far))shoulderWebbing(1,j,visualTint(0x39362d,wear.back));else patch(1,.139*j,.005,.151,.05,.313,.203,visualTint(0x39362d,wear.back))
    if(detail)roundRoll(1,.139*j,.244,.243,.032,.091,.062,dark,true);else patch(1,.139*j,.256,.245,.032,.19,.127,dark)
    patch(1,.139*j,.335,.048,.025,.021,.216,0x2c3029)
    patch(1,.139*j,.347,.15,.037,.017,.036,0xa89973)
