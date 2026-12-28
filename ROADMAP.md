@@ -1676,3 +1676,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.20 Leave a Way Back
 - [x] Read-only conditional out-and-back County walking budget with selectable time on site and actual normal return to Four Corners.
+
+
+### 3.21 Weathered Roofs
+- [x] Original roof-plane weathering on three existing distinct County roofs; no layout or gameplay changes.

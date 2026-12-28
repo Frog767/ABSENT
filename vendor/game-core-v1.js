@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3200-1'
+const ABSENT_BUILD_ID='3210-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1463,7 +1463,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.20 · LEAVE A WAY BACK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.21 · WEATHERED ROOFS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -4233,6 +4233,22 @@ countyGearIndicator(r,n,a,b,.79,true)
  
  
 function countyRoofStyle(site){return ({1:'packing',2:'utility',4:'clinic',6:'forester',8:'boathouse'})[site]||'damaged'}
+ 
+ 
+function countyRoofSurfaceWear(site,w,d,base,ridge,k,material){
+if(!isCountySandbox()||![1,6,8].includes(site))return []
+const out=[],mix=(a,b,t)=>[16,8,0].reduce((v,n)=>v+(Math.round(((a>>n)&255)*(1-t)+((b>>n)&255)*t)<<n),0)
+const stain=site===6?0x434b35:site===8?0x705a4a:0x624e40
+for(const side of [-1,1])for(let i=0;i<7;i++){
+const row=(i+.5)*2*d/7-d+(hash(site*11+i,side)-.5)*.35
+const t=.12+hash(site*47+side,i)*.47,len=Math.min(.96-t,.18+hash(i+83,site*3+side)*.24),half=.05+hash(site+side*31,i+17)*.09
+const point=(u,v)=>[side*w*u,v,base+(ridge-base)*(1-u)+.012]
+const a=point(t,row-half*.55),b=point(t+len*.28,row-half),c=point(t+len,row-half*.25),e=point(t+len*.83,row+half*.80),f=point(t+len*.25,row+half*.50)
+const colour=mix(k,stain,.36+hash(site*19+i,side+7)*.20)
+out.push({points:[a,b,c,e,f],colour,shade:side<0?.88:1,material})
+}
+return out
+}
 function countyRoofline(r){
 const {x,z,site,wall,material}=r,style=r.patched?'patched':countyRoofStyle(site),base=2.44,w=2.72,d=4.73
 const P=(a,b,h)=>[x+a,z+b,h],Q=(a,b,c,e,k,f=1,m=MAT.roof)=>quad(P(...a),P(...b),P(...c),P(...e),k,f,m),T=(a,b,c,k,f=1,m=material)=>tri(P(...a),P(...b),P(...c),k,f,m),B=(a,b,y,ww,dd,hh,k,m=MAT.roof)=>box(x+a,z+b,y,ww,dd,hh,k,m)
@@ -4264,6 +4280,9 @@ for(const side of [-1,1]){B(side*w,0,base-.02,.10,d*2,.13,0x6c8a82,MAT.paintedRu
 const h=style==='boathouse'?3.70:style==='forester'?3.52:3.20,k=style==='forester'?0x656a4d:style==='boathouse'?0x567479:0x8a7660,materialRoof=style==='forester'?MAT.roof:MAT.corrugated
 Q([-w,-d,base],[-w,d,base],[0,d,h],[0,-d,h],k,.88,materialRoof)
 Q([w,-d,base],[w,d,base],[0,d,h],[0,-d,h],k,1,materialRoof)
+for(const {points:[a,b,c,e,f],colour,shade,material} of countyRoofSurfaceWear(site,w,d,base,h,k,materialRoof)){
+T(a,b,c,colour,shade,material);T(a,c,e,colour,shade,material);T(a,e,f,colour,shade,material)
+}
 for(const s of [-1,1]){T([-2.5,s*4.5,base],[2.5,s*4.5,base],[0,s*4.5,h],wall,.88,material);beam(P(-w,s*d,base),P(0,s*d,h),.065,0x9c9581);beam(P(w,s*d,base),P(0,s*d,h),.065,0x9c9581)}
 B(0,0,h-.04,.13,d*2+.13,.11,0x5b625a,MAT.paintedRust)
 for(const s of [-1,1])B(s*w,0,base-.035,.11,d*2,.10,0x776e5c,MAT.paintedRust)
