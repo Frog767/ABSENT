@@ -2081,3 +2081,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.21 Completed Shift
 - [x] Same-day completed guard credit survives a next-day assignment choice only while actual resident remains, no phantom return or future work.
+
+
+### 4.22 Lighter Light
+- [x] Original finite Float32 surface normalization hot loop simplification; native posed colour parity and actual browser CPU replay.

@@ -1081,3 +1081,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 647 | Correct completed same-day guard credit when next breakfast assignment changes; actual presence, departure/reinvite and visual parity | `src/game-core.js`, `src/shelter-runtime.js` | Native recorded guard/night/next duty/leave/legacy; actual mobile change and next real night | Original native community state correctness, 4.21 |
+
+
+| 648 | Direct finite Float32 normal length in existing outdoor hero colour calculation, unchanged posed geometry and effectively identical colour | `src/actor-render.js` | Native multiple actual poses and original shading gates; actual browser CPU replay and WebGL parity | Original native rendering optimization, 4.22 |

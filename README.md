@@ -2165,3 +2165,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.21 · Completed Shift
 
 - A real completed same-day Len perimeter shift remains authoritative when you select his next breakfast assignment later that day. Its existing night-pressure credit and evening lookout do not vanish merely because tomorrow is garden, rest or maintenance. No uncompleted work is granted: a current matching recorded guard day, actual fed/hydrated completed work and resident presence are required for the reassigned case. Departure or reinvitation clears that old guard record; the next day still requires actual work. Older active-guard save behavior remains compatible. The duty conversation explains this distinction.
+
+
+## 4.22 · Lighter Light
+
+- The existing full-detail outdoor character vertex lighting now normalizes finite Float32 surface normals using direct square-and-root arithmetic in JavaScript double precision. This retains the same mesh positions, lighting direction, reduced/roofed gates and effectively identical Float32 colours. A local actual-browser CPU replay compares the original calculation with the new one; this is not a measured physical-phone FPS claim.

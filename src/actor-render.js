@@ -472,9 +472,12 @@ function actorLightShades(mesh,bones,ca,sa,strength){
   norm[c]+=nx;norm[c+1]+=ny;norm[c+2]+=nz
  }
  for(let i=0;i<points.length;i++){
-  const j=i*3,len=Math.hypot(norm[j],norm[j+1],norm[j+2])
+  // Normals are finite Float32 values. Squaring in JS double precision
+  // stays in range even at the finite Float32 extremes, so the generic
+  // arbitrary-magnitude hypot scaling is unnecessary in this hot loop.
+  const j=i*3,nx0=norm[j],ny0=norm[j+1],nz0=norm[j+2],len=Math.sqrt(nx0*nx0+ny0*ny0+nz0*nz0)
   if(len<1e-8){shade[i]=1;continue}
-  let nx=norm[j]/len,ny=norm[j+1]/len,nz=norm[j+2]/len
+  let nx=nx0/len,ny=ny0/len,nz=nz0/len
   // The authored lofts, imported garments and patches can have different
   // winding. Use the original bone radial direction to orient the normal.
   const [bone,u,w,h]=points[i],A=bones[bone]
