@@ -166,9 +166,18 @@ function countyCoarseObservation(origin){
  return base
 }
 
+// A rare, deterministic rural infected subtype. Its actual persisted home
+// determines the trait, not player location, frame randomness or a marker.
+function countyRareTracker(f){
+ if(!isCountySandbox()||g.free.cellarSession||f?.id!==3||!patrolPoint(f.home)||Math.hypot(...f.home)<192)return false
+ const x=Math.round(f.home[0]/128),z=Math.round(f.home[1]/128)
+ let h=Math.imul(x^0x6b842f,0x85ebca6b)^Math.imul(z^0x1938dc,0xc2b2ae35)
+ h^=h>>>16
+ return (h>>>0)%11===0
+}
 function countyScentObservation(f){
  if(!isCountySandbox()||g.free.cellarSession||!openBleeding(g.free)||rainCoveredPoint(g.p)||rainCoveredPoint(f.p))return null
- const w=countyWindAt(g.free.minutes),dx=f.p[0]-g.p[0],dz=f.p[1]-g.p[1],d=Math.hypot(dx,dz),range=2.4+3.8*w.strength
+ const w=countyWindAt(g.free.minutes),dx=f.p[0]-g.p[0],dz=f.p[1]-g.p[1],d=Math.hypot(dx,dz),rare=countyRareTracker(f),range=(rare?3.4:2.4)+(rare?5.4:3.8)*w.strength
  if(d<.1||d>=range||(dx*w.x+dz*w.z)/d<.72||!sight(f.p,g.p))return null
  return {estimate:countyCoarseObservation(g.p),range}
 }
@@ -336,6 +345,7 @@ function infected(f,dt){
  let heading=Math.atan2(f.p[0]-target[0],f.p[1]-target[1])
  f.angle+=angleGap(heading,f.angle)*Math.min(1,dt*(f.alert?12:4))
  let speed=dt*(f.alert?(f.search&&!sees?1.26:f.checking?2.45:[2.65,4.18,2.66,3.32][f.id]):.63)
+ if(f.scentTracking&&countyRareTracker(f))speed*=.86
  if(f.checking||f.returning){
   const turn=angleGap(heading,f.angle)
   speed*=Math.max(0,Math.cos(turn))

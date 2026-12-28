@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 834441,
-  "emittedBytes": 786194,
+  "canonicalBytes": 834471,
+  "emittedBytes": 786224,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21203,
@@ -41,12 +41,12 @@
       "column": 0
     }
   ],
-  "infectedBytes": 16958,
+  "infectedBytes": 17531,
   "identicalInfectedDeclarations": true,
   "infectedMappings": [
     {
       "name": "infected",
-      "line": 194,
+      "line": 203,
       "column": 0
     },
     {
@@ -56,7 +56,7 @@
     },
     {
       "name": "countyScentObservation",
-      "line": 169,
+      "line": 178,
       "column": 0
     },
     {

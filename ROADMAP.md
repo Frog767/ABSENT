@@ -1561,3 +1561,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 ### 2.86 Ready to Leave
 - [x] Direct guarded Field pack resupply quote with same-context return; existing reserves and inventory ownership unchanged.
 - [x] Add reusable actual same-origin historical 2.19 multi-slot update regression guidance.
+
+### 2.87 The Rare Scent
+- [x] Rare deterministic rural infected variation using the existing actual blood-scent and coarse investigation mechanics, no added enemy count, no markers.

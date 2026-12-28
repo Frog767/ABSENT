@@ -769,3 +769,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 509 | Actual remote Field pack home district and direct distance plus direct existing county return quote; preserves explicit travel, pace/needs/companion guard and no automatic movement | `src/game-core.js` | Native read-only route and actual mobile remote travel/back | Original native implementation, 2.85 |
 
 | 510 | Actual direct Field pack resupply option for unmet goals at safe physical shared locker, authoritative finite capacity/reserves quote and direct return, no remote collection | `src/game-core.js` | Native ownership and actual fresh mobile goal/restock | Original native implementation, 2.86 |
+
+| 511 | Actual rare deterministic rural infected subtype has a distinct bounded downwind bleeding-scent reach, cautious movement and muted visual coat, retaining physical wall/wind/cover guards and no enemy markers | `src/infected-ai.js`, `src/game-core.js` | Native deterministic rarity and actual mobile behavior/appearance | Original native implementation, 2.87 |

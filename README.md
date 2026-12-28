@@ -1,4 +1,4 @@
-# ABSENT 2.86 · Ready to Leave
+# ABSENT 2.87 · The Rare Scent
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1502,3 +1502,7 @@ The unmodified fresh County sandbox prepared-scavenging regression (actual mobil
 For cross-release regression, supply an authorized exact 2.19 checkout (commit `6f128bb9bee0ef0f01cbdf0ed9977461d2c07f36`) via `ABSENT_BASELINE_DIR` or argument 1 to `test-cross-release-upgrade-browser.cjs`. Argument 2 is the tested candidate checkout. The test creates separate County and Survival checkpoints through ordinary mobile UI and stages the exact newer tree on the same origin before explicit save/update and offline continuation.
 
 The real same-origin historical upgrade regression passed on 2.86 (2.19 build 2190-1 → 2860-1). It used actual, distinct County sandbox and legacy Survival saves created through normal mobile actions, with the real service worker update and explicit Save & update game. The County checkpoint retained 2 carried meals, 2 locker meals and June trust; Survival retained 3 carried meals and 1 bottle. Both resumed offline independently. This verifies the observed browser migration path, not physical iPhone downloads or every possible older checkpoint.
+
+## 2.87 · The Rare Scent
+
+- A rare deterministic rural infected subtype uses the existing bounded blood-scent behavior with a somewhat longer outdoor downwind reach and a more cautious investigation pace. It depends on the infected’s actual persisted home sector, excludes the starting town, retains closed-wall, rain-cover, wrapped-wound, wind and coarse-observation guards, and uses a subtle muted ochre coat rather than a combat marker. Ordinary attacks, existing starting patrols and legacy modes are unchanged.
