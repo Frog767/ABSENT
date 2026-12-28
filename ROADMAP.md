@@ -2025,3 +2025,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.07 Two Stops
 - [x] Manual slower mixed meal/water supply objective, actual finite shared return, no bonus or handoff, original daily limit and morning route parity.
+
+
+### 4.08 Recovery Outlook
+- [x] Explain persistent actual shortage strain and conditional recovery rates without spending time or provisions.

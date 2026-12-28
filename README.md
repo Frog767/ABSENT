@@ -2095,3 +2095,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.07 · Two Stops
 
 - June's manual supply objective can now choose a slower balanced two-stop route: one actual carried ration pays for a 135-minute Orchard and Coldwater run returning one sealed meal and one clean bottle to the shared locker. It uses the same finite ordinary food-route reserve, renewable spring route and one-run-per-day limit. The smaller combined return has no porch bonus or roadside handoff; the original single-objective and automated morning routes are unchanged. The actual return and scheduled trip persist with the existing save.
+
+
+## 4.08 · Recovery Outlook
+
+- The Condition tab now explains persistent food/water shortage strain separately from the immediately changed hunger/thirst bars. Compare sixty, 120 or 240 game minutes of awake and rest recovery using the original strain integration, including a hypothetical use of an actual carried meal or bottle. The needs-only stamina cap is distinguished from the current actual multi-condition cap. A review neither consumes a provision nor starts a rest, and the original sleep limit remains authoritative.

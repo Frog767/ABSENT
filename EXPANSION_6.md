@@ -1039,3 +1039,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 633 | Manual June two-stop resource tradeoff: finite one meal + renewable one clean bottle, 135-min exact return and one carried ration/one daily trip | `src/game-core.js`, `src/survival-clock.js`, `src/field-planning.js` | Native finite pool/cost/timing/save/legacy and actual two-stop route quote/return mobile | Original native community survival choice, 4.07 |
+
+
+| 634 | Read-only actual shortage recovery comparison for awake/rest and explicit carried provision hypotheses, separate needs-only vs actual stamina cap | `src/field-planning.js`, `src/game-core.js` | Native original strain math/limits/provision/no mutation; actual mobile Condition review and original consumption parity | Original native phone-first survival condition usability, 4.08 |

@@ -472,6 +472,7 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
  // inside the diner or a house. They never make the choice for the player.
  const current=()=>g===owner&&g.free===b&&firstDayFacts().quiet
  const essentials=[]
+ if(strainLevel(b.needStrain?.water)>=20||strainLevel(b.needStrain?.food)>=20)rows.splice(1,0,['Review shortage recovery',()=>{if(g!==owner||g.free!==b)return again();fieldRecoveryMenu(again)}])
  if(f.rainWait?.wait){
   const q=f.rainWait
   essentials.push(['Review water outlook',()=>{if(!current()||JSON.stringify(fieldRainWaitFacts(b))!==JSON.stringify(q))return again();waterOutlookMenu(again,'Back to field plan')}])
@@ -773,6 +774,37 @@ function fieldPackContextMarkup(refuge,homeRoute,countyReturn){
  if(!parts.length)return ''
  return '<div class="field-pack-context">'+parts.join('')+(homeRoute?'<span class="field-pack-context-note">Remembered return guide · Safety unknown.</span>':countyReturn?'<span class="field-pack-context-note">Review the return quote before travel.</span>':'')+'</div>'
 }
+// Use the original shortage integration to explain why a survivor can
+// remain depleted after eating or drinking. This is a conditional review,
+// not a provision action, automatic rest or prediction of a safe location.
+function fieldRecoveryChoices(b=g.free){
+ if(!isCountySandbox()||g.free!==b)return []
+ const choices=[['current','Current needs']]
+ if(g.food>0&&g.hunger>=1)choices.push(['meal','After one carried meal'])
+ if(g.water>0&&g.thirst>=1)choices.push(['water','After one carried bottle'])
+ if(g.food>0&&g.water>0&&g.hunger>=1&&g.thirst>=1)choices.push(['both','After both carried provisions'])
+ return choices
+}
+function fieldRecoveryQuote(b=g.free,minutes=60,choice='current'){
+ if(!isCountySandbox()||g.free!==b||![60,120,240].includes(minutes)||!fieldRecoveryChoices(b).some(r=>r[0]===choice))return null
+ const hunger=Math.max(0,g.hunger-(['meal','both'].includes(choice)?65:0)),thirst=Math.max(0,g.thirst-(['water','both'].includes(choice)?65:0))
+ const end={hunger:Math.min(100,hunger+minutes*hungerRate),thirst:Math.min(100,thirst+minutes*thirstRate)}
+ const calc=resting=>{
+  const strain=previewNeedStrain(b,minutes,1,resting,hunger,thirst)
+  const limits=needLimits(end.hunger,end.thirst,strain,0,0)
+  return {water:strain.water,food:strain.food,cap:limits.cap}
+ }
+ return {choice,minutes,hunger,thirst,end,water:strainLevel(b.needStrain?.water),food:strainLevel(b.needStrain?.food),actualCap:needLimits().cap,awake:calc(false),rest:calc(true),afford:hunger+minutes*hungerRate<=100&&thirst+minutes*thirstRate<=100}
+}
+function fieldRecoveryMenu(back=fieldPack,minutes=60,choice='current'){
+ const b=g.free,q=fieldRecoveryQuote(b,minutes,choice)||fieldRecoveryQuote(b,minutes,'current')
+ if(!q)return back()
+ const again=(m,c)=>fieldRecoveryMenu(back,m,c),choices=fieldRecoveryChoices(b)
+ const pct=n=>Math.floor(n)+'%',card=(title,x)=>'<section class="field-report-card"><h3>'+title+'</h3><div class="field-report-grid three">'+fieldReportMetric('Fluid strain',pct(x.water),'',x.water>=50)+fieldReportMetric('Food strain',pct(x.food),'',x.food>=50)+fieldReportMetric('Needs-only cap',x.cap+'/100')+'</div></section>'
+ const current='<section class="field-report-card"><h3>Actual current body condition</h3><div class="field-report-grid three">'+fieldReportMetric('Fluid strain',pct(q.water),'',q.water>=50)+fieldReportMetric('Food strain',pct(q.food),'',q.food>=50)+fieldReportMetric('Current stamina cap',q.actualCap+'/100')+'</div><p class="field-report-hint">Eating or drinking lowers the need bar immediately. Shortage strain improves only over time while the relevant need is below 70%. The original rest calculation recovers strain faster. Blood loss, cold and other conditions may still limit actual stamina.</p></section>'
+ const forecast='<section class="field-report-card"><h3>'+safe(choices.find(r=>r[0]===q.choice)[1])+' · '+q.minutes+' min</h3><div class="field-report-row"><strong>Starting hunger / thirst</strong><span>'+pct(q.hunger)+' / '+pct(q.thirst)+'</span></div><div class="field-report-row"><strong>Ending hunger / thirst</strong><span>'+pct(q.end.hunger)+' / '+pct(q.end.thirst)+'</span></div><p class="field-report-hint'+(q.afford?'':' caution')+'">'+(q.afford?'Needs would permit this duration under the original sleep limit.':'Needs would exceed the original sleep limit for this interval.')+' Actual rest is separately guarded by your location and nearby danger. Neither forecast consumes supplies or advances time.</p></section>'
+ show('pack',fieldReportHead('Pack · Shortage strain','Recovery outlook','Compare the original game-time rates')+'<div class="field-report-body">'+current+forecast+card('Awake · ordinary effort',q.awake)+card('Rest · original strain recovery',q.rest)+'</div>',[['Back',back],...[60,120,240].map(m=>[m+' min'+(m===q.minutes?' · Selected':''),m===q.minutes?null:()=>again(m,q.choice)]),...choices.map(([key,label])=>[label+(key===q.choice?' · Selected':''),key===q.choice?null:()=>again(q.minutes,key)]),['Resume',play]],'',fieldReportLayout)
+}
 function fieldPack(){
  packScrollSession();if(packFilterOwner!==g)resetPackFilter()
  const b=g.free,owner=g,h=firInside(g.p),loc=pileNear(),state=kitStatus()
@@ -786,7 +818,7 @@ function fieldPack(){
  show('pack','<div class="pack-heading"><small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>Survivor pack</h2><span>'+kitLabel('Back')+'</span></div>'+fieldSummary(false),[
  ['Resume',play],...(b.cellarSession?[['Cellar ladder',cellarMenu]]:[]),['Detailed inventory',openGear],...(isCountySandbox()&&foodClockRows(b).length?[['Food clock · '+foodClockRows(b).length+' portions',()=>{panelTabs['food-clock-shell']=0;foodClockMenu()}]]:[]),[loc?'Ground · Pick up':'Ground · Drop',groundView],...(isCountySandbox()&&flashlightPackId()?[['Flashlight · '+(activeFlashlight()?'On':'Off')+' · '+Math.ceil(flashlightCharge(b.kit.items[flashlightPackId()]))+' min',()=>{toggleFlashlight(flashlightPackId());fieldPack()}]]:[]),...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>packConsume(owner,'food'):null],
  ['Drink',g.water&&g.thirst>=1?()=>packConsume(owner,'water'):null],
- ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],...(isCountySandbox()?[['Pack review',packReviewMenu],['Personal care',fieldCareMenu]]:[]),
+ ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],...(isCountySandbox()?[['Pack review',packReviewMenu],['Personal care',fieldCareMenu],...(strainLevel(b.needStrain?.water)>0||strainLevel(b.needStrain?.food)>0||g.thirst>=85||g.hunger>=90?[['Shortage recovery',()=>fieldRecoveryMenu(fieldPack)]]:[])]:[]),
  ['Call out',()=>{play();call()}],...(isCountySandbox()&&fieldLocalChoices().length>1?[['Nearby choices · '+fieldLocalChoices().length,()=>fieldLocalChoiceMenu(fieldPack)]]:[]),...(isCountySandbox()?fieldPackRefugeRows(owner,b):[]),...(isCountySandbox()&&b.penny?.joined?[['Penny · '+countyDogStatus(),countyPennyMenu]]:[]),['Journal',fieldNotes],...(isCountySandbox()?[...fieldHomeRouteRows(owner),...fieldCountyReturnRows(owner),...fieldResupplyRows(owner)]:[]),...(isCountySandbox()?[[dayNumber()<=2?'First day plan':'Field plan',()=>firstDayPlan(fieldPack,'Back to pack')]]:[]),...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(fieldPack)],['Pack goals · '+packGoalStatus(),()=>packGoalsMenu(fieldPack)],...(b.bed?[['Garden outlook',()=>gardenOutlookMenu(fieldPack,'Back to pack')]]:[]),...(b.filter?[['Water outlook',()=>waterOutlookMenu(fieldPack,'Back to pack')]]:[])]:[]),
  ['Field nutrition and weather',nutritionMenu],['Field skills',fieldSkillsMenu],['Controls & settings',settings],...(updateReady?[['Save & update game',saveAndRefresh]]:[]),['Save and exit',()=>{save();menu()}],...packItemRows(),...packSlotRows()],'',layout)
  attachPackFilter();restorePackScroll()
@@ -900,5 +932,5 @@ function supplyBoard(back=roundPlan,backLabel='Back to morning runs'){
  show('rounds','<small>Red Pine · Morning assignment</small><h2>Supply board</h2>'+cards+'<p class="base-context">'+assignment+'</p>',rows,'',layout)
 }
 
-const ABSENT_FIELD_PLANNING_BUILD="4070-1"
+const ABSENT_FIELD_PLANNING_BUILD="4080-1"
 //# sourceMappingURL=../tools/toolchain/field-planning-v1.js.map
