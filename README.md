@@ -1,4 +1,4 @@
-# ABSENT 3.10 · Seasonal Earth
+# ABSENT 3.11 · Water for the Table
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1607,3 +1607,8 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 3.10 · Seasonal Earth
 
 - The existing fictional County calendar gradually changes outdoor natural-ground and tagged broad-leaf colours across the year, including the original scrub, using bounded interpolated monthly palettes. The same actual ground geometry, texture, weather, clock, roads, actors, interiors, evergreen pines, collision and saves remain unchanged. This is a visual seasonal tone, not a new snowfall or plant-growth simulation.
+
+
+## 3.11 · Water for the Table
+
+- County manual garden operations now recheck the actual quiet Red Pine location and the original tray/crop record. The hose uses the real shared breakfast and explicit work reserve snapshot. A protected withdrawal requires an explicit decision after showing the current and resulting shortages, but the final clean bottle is never available to the hose. Direct spare irrigation, one-unit water accounting, original crop stages and legacy behavior are unchanged.

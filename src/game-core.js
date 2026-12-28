@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='3100-1'
+const ABSENT_BUILD_ID='3110-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1462,7 +1462,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.10 · SEASONAL EARTH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.11 · WATER FOR THE TABLE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -8991,7 +8991,7 @@ function tableForecastMenu(){
 }
 
 function gardenTableMenu(back=tableForecastMenu,backLabel='Back to breakfast forecast'){
- const b=g.free,at=()=>g.free===b&&nearby()===0&&shelterQuiet()&&!!b.bed
+ const b=g.free,at=()=>g.free===b&&gardenAccess()&&!!b.bed
  show('rounds','<small>Red Pine · Garden</small><h2>Garden breakfast</h2><p>Allow residents to eat two already-ripe portions from the garden at 08:00 if the fresh shelf cannot provide a full meal, before any tin is opened. They still need one clean bottle. The tray’s real remaining portions and original deadline are used; no harvest or food appears from an unripe or spoiled crop. No scrap is spent.</p><p>Enabled garden breakfast serves everyone before June’s optional tin preservation; any later work may use only what’s left. You can switch back to manual harvesting at any time.</p><p>Currently '+(b.gardenTable?'enabled':'disabled')+' · '+bedState()+'</p>',[[backLabel,back],[b.gardenTable?'Disable garden breakfast':'Enable garden breakfast',at()?()=>{if(!at())return gardenTableMenu(back,backLabel);b.gardenTable=!b.gardenTable;fieldLog(b.gardenTable?'Agreed to share ripe garden portions at breakfast.':'Returned to manual garden sharing.');save();gardenTableMenu(back,backLabel)}:null]])
 }
 function freshShelfMenu(){
@@ -9327,34 +9327,60 @@ function bedState(){
 
 
 
-function gardenAccess(){return nearby()===0&&shelterQuiet()}
+function gardenAccess(){return (!isCountySandbox()||!g.free.cellarSession)&&nearby()===0&&shelterQuiet()}
 function gardenCan(){return kitIds('pack').map(id=>g.free.kit.items[id]).find(o=>o.type==='wateringCan')}
 function gardenGloves(){return kitIds('pack').map(id=>g.free.kit.items[id]).find(o=>o.type==='gloves'&&o.left>0)}
+// Optional shared irrigation uses the same actual reserve snapshot as a
+ // manual locker withdrawal. It may be overridden, but never the last bottle.
+function gardenHoseQuote(b){
+ const r=b.bed
+ if(!isCountySandbox()||g.free!==b||!gardenAccess()||!b.gardenWater?.hose||!r?.crop||r.due||b.store.water<=1)return null
+ const q=manualLockerQuote(b,'water',1)
+ return q?{...q,crop:r.crop,stage:r.stage,minute:b.minutes}:null
+}
+function gardenHoseUse(b){
+ const owner=g,r=b.bed,q=gardenHoseQuote(b)
+ if(!q)return gardenWaterMenu()
+ const commit=()=>{
+  if(g!==owner||g.free!==b||b.bed!==r||JSON.stringify(gardenHoseQuote(b))!==JSON.stringify(q))return gardenWaterMenu()
+  b.store.water--;wetBed(true,'The garden hose watered the ')
+  if(q.shortAfter>q.shortBefore)fieldLog('Used protected shared water for the garden after reviewing the breakfast/work shortfall.')
+  save();gardenWaterMenu()
+ }
+ if(q.shortAfter<=q.shortBefore)return commit()
+ const when=q.at===null?'Not scheduled':'D'+(1+Math.floor(q.at/1440))+' · '+clockLabel(q.at%1440)
+ show('gear','<small>Red Pine · Shared irrigation</small><h2>Water the garden from protected stock?</h2><div class="base-summary"><div><small>Clean bottles now</small><strong>'+q.stock+'</strong></div><div><small>After watering</small><strong>'+q.after+'</strong></div><div><small>Breakfast / work reserve</small><strong>'+q.breakfast+' / '+q.work+'</strong></div><div><small>Projected shortage</small><strong>'+q.shortBefore+' → '+q.shortAfter+'</strong></div></div><p>Next breakfast · '+when+'. Current stock only: rain and returns can change it. Watering starts this actual dry crop stage and consumes one clean shared bottle. The last bottle always stays. Nothing moves until you choose.</p>',[['Back without watering',gardenWaterMenu],['Water garden anyway · 1 locker bottle',commit]])
+}
 function gardenWaterMenu(){
- const b=g.free,w=b.gardenWater||{},can=gardenCan(),r=b.bed,ready=gardenAccess()&&!!r,rows=[['Back to kitchen',kitchen]]
+ const b=g.free,owner=g,w=b.gardenWater||{},can=gardenCan(),r=b.bed,ready=gardenAccess()&&!!r,rows=[['Back to kitchen',kitchen]]
+ const cropState=JSON.stringify(r||null),openedAt=b.minutes,current=()=>g===owner&&g.free===b&&gardenAccess()&&(!isCountySandbox()||b.minutes===openedAt&&b.bed===r&&JSON.stringify(b.bed||null)===cropState)
  const own=()=>b.gardenWater??={}
  if(!w.bucket)rows.push(['Fit irrigation catch bucket · 1 scrap',ready&&g.scrap?()=>{
-  if(!gardenAccess()||!b.bed||g.scrap<1||b.gardenWater?.bucket)return gardenWaterMenu()
+  if(!current()||!b.bed||g.scrap<1||b.gardenWater?.bucket)return gardenWaterMenu()
   g.scrap--;advanceField(10);own().bucket=true;own().caught=0;fieldLog('Fitted an irrigation-only catch bucket.');save();gardenWaterMenu()
  }:null])
  if(!w.hose)rows.push(['Fit garden hose · 1 scrap · requires rain filter',ready&&b.filter&&g.scrap?()=>{
-  if(!gardenAccess()||!b.bed||!b.filter||g.scrap<1||b.gardenWater?.hose)return gardenWaterMenu()
+  if(!current()||!b.bed||!b.filter||g.scrap<1||b.gardenWater?.hose)return gardenWaterMenu()
   g.scrap--;advanceField(10);own().hose=true;fieldLog('Fitted an optional garden hose to the shared water station.');save();gardenWaterMenu()
  }:null])
  if(w.bucket&&can)rows.push(['Fill watering can from catch',ready&&(w.caught||0)>0&&(can.water||0)<2?()=>{
-  const c=gardenCan();if(!gardenAccess()||!c||!b.gardenWater?.bucket)return gardenWaterMenu()
+  const c=gardenCan();if(!current()||!c||!b.gardenWater?.bucket)return gardenWaterMenu()
   const n=Math.min(2-(c.water||0),b.gardenWater.caught||0);if(n<=0)return gardenWaterMenu()
   b.gardenWater.caught-=n;c.water=(c.water||0)+n;advanceField(5);save();gardenWaterMenu()
  }:null])
  if(can)rows.push(['Water tray from can · 1 irrigation portion',ready&&r.crop&&!r.due&&(can.water||0)>0?()=>{
-  const c=gardenCan(),bed=b.bed;if(!gardenAccess()||!c||!c.water||!bed?.crop||bed.due)return gardenWaterMenu()
+  const c=gardenCan(),bed=b.bed;if(!current()||!c||!c.water||!bed?.crop||bed.due)return gardenWaterMenu()
   c.water--;wetBed(true,'You watered with the can: ');save();gardenWaterMenu()
  }:null])
- if(w.hose)rows.push(['Water through hose · 1 spare locker water',ready&&r.crop&&!r.due&&b.store.water>1?()=>{
-  const bed=b.bed;if(!gardenAccess()||!bed?.crop||bed.due||!b.gardenWater?.hose||b.store.water<=1)return gardenWaterMenu()
-  b.store.water--;wetBed(true,'The garden hose watered the ');save();gardenWaterMenu()
- }:null])
- show('gear','<small>Red Pine · Irrigation</small><h2>Garden water</h2><p>Rain catch: '+(w.bucket?(w.caught||0)+'/2':'Not fitted')+' · Can: '+(can?(can.water||0)+'/2':'Find one at the Orchard')+' · Hose: '+(w.hose?'Fitted':'Not fitted')+'</p><p>Captured rain in this bucket is irrigation only. Len uses one captured portion first when assigned to water a dry tray. A hose uses spare shared locker water and always keeps the last bottle. The original tray and bottle watering remain available.</p>',rows)
+ if(w.hose){
+  const q=isCountySandbox()?gardenHoseQuote(b):null,label=q&&q.shortAfter>q.shortBefore?'Review protected hose water · 1 locker bottle':'Water through hose · 1 spare locker water'
+  rows.push([label,ready&&r.crop&&!r.due&&b.store.water>1?()=>{
+   const bed=b.bed;if(!current()||!bed?.crop||bed.due||!b.gardenWater?.hose||b.store.water<=1)return gardenWaterMenu()
+   if(isCountySandbox())return gardenHoseUse(b)
+   b.store.water--;wetBed(true,'The garden hose watered the ');save();gardenWaterMenu()
+  }:null])
+ }
+ show('gear','<small>Red Pine · Irrigation</small><h2>Garden water</h2><p>Rain catch: '+(w.bucket?(w.caught||0)+'/2':'Not fitted')+' · Can: '+(can?(can.water||0)+'/2':'Find one at the Orchard')+' · Hose: '+(w.hose?'Fitted':'Not fitted')+'</p><p>Captured rain in this bucket is irrigation only. Len uses one captured portion first when assigned to water a dry tray. A hose uses shared locker water and always keeps the last bottle. '+(isCountySandbox()?'Review any worsened upcoming breakfast or explicit work-reserve shortage before deciding to water. ':'')+'The original tray and bottle watering remain available.</p>',rows)
 }
 function harvestCarry(place='pack'){
  const b=g.free,r=b.bed;if(!gardenAccess()||!r?.portions)return kitchen()
@@ -9366,9 +9392,10 @@ function harvestCarry(place='pack'){
  recalcKit();advanceField(mins);if(isCountySandbox())trainFieldSkill('gardening');fieldLog((place===freshShelf?'Shared one portion of ':'Packed one portion of ')+seeds[crop].name.toLowerCase()+(gloves?' with gardening gloves.':'.'));save();kitchen()
 }
 function kitchen(){
- const b=g.free,r=b.bed
+ const b=g.free,r=b.bed,owner=g,bedStateAtOpen=JSON.stringify(r||null),openedAt=b.minutes
+ const current=()=>!isCountySandbox()||g===owner&&g.free===b&&gardenAccess()&&b.minutes===openedAt&&b.bed===r&&JSON.stringify(b.bed||null)===bedStateAtOpen
  const buttons=[['Back to diner',diner]]
- const add=(label,allowed,act)=>buttons.push([label,allowed?()=>{act();save();kitchen()}:null])
+ const add=(label,allowed,act)=>buttons.push([label,allowed&&current()?()=>{if(!current())return kitchen();act();save();kitchen()}:null])
  let tip=''
  if(!r){
   tip='Bend a broken shelf into a growing tray. June saved seeds in the pantry. Water by hand or wait for the 18:00 rain.'
@@ -9382,12 +9409,12 @@ function kitchen(){
   const c=seeds[r.crop]
   tip='Eat here, harvest directly to the fresh shelf, or put a sealed tin in the shared locker. Two fresh small portions make one breakfast without using scrap. Greens keep their original expiry, capped at twelve hours when harvested.'
   add('Eat fresh · −'+c.meal+' hunger / −12 thirst',g.hunger>=1||g.thirst>=1,()=>{
-   if(r!==b.bed||!r.portions)return
+   if(r!==b.bed||!r.portions||isCountySandbox()&&(r.due<=b.minutes||g.hunger<1&&g.thirst<1))return
    trackIntake(r.crop);g.hunger=Math.max(0,g.hunger-c.meal);g.thirst=Math.max(0,g.thirst-12)
    if(!--r.portions)clearBed()
   })
   add('Seal 1 tin · 2 portions + 1 scrap',r.portions>=2&&g.scrap>=1,()=>preserveCrop())
-  buttons.push(['Harvest to pack · '+harvestMinutes()+' min',gardenAccess()?()=>harvestCarry():null],['Harvest to fresh shelf · '+harvestMinutes()+' min',gardenAccess()&&r.due>b.minutes+harvestMinutes()?()=>harvestCarry(freshShelf):null])
+  buttons.push(['Harvest to pack · '+harvestMinutes()+' min',gardenAccess()&&current()?()=>current()?harvestCarry():kitchen():null],['Harvest to fresh shelf · '+harvestMinutes()+' min',gardenAccess()&&current()&&r.due>b.minutes+harvestMinutes()?()=>current()?harvestCarry(freshShelf):kitchen():null])
  }else{
   tip=r.due?'Soil is damp. Check the timer in your pack.':'The 18:00 rain waters a dry tray, even without a filter.'
   if(!r.due)add('Water tray · 1 bottle',g.water>=1,()=>wetBed())
@@ -9400,7 +9427,7 @@ function kitchen(){
   })
  }
  if(kitIds('pack').some(id=>b.kit.items[id].type==='fishRaw'))buttons.push(['Prepare fish',cookFish])
- show('kitchen','<small>Red Pine · '+time()+'</small><h2>Kitchen garden</h2><p><strong>'+bedState()+'</strong></p><p>'+tip+'</p><p>Pack · '+g.water+' water · '+g.scrap+' scrap<br>Locker · Meals '+b.store.food+' · '+b.store.scrap+' scrap<br>Hunger '+Math.floor(g.hunger)+'% · Thirst '+Math.floor(g.thirst)+'%</p>',buttons)
+ show('kitchen','<small>Red Pine · '+time()+'</small><h2>Kitchen garden</h2><p><strong>'+bedState()+'</strong></p><p>'+tip+'</p>'+(isCountySandbox()&&!gardenAccess()?'<p>Return to a quiet Red Pine diner to work the tray.</p>':'')+'<p>Pack · '+g.water+' water · '+g.scrap+' scrap<br>Locker · Meals '+b.store.food+' · '+b.store.scrap+' scrap<br>Hunger '+Math.floor(g.hunger)+'% · Thirst '+Math.floor(g.thirst)+'%</p>',buttons)
 }
 function shelterQuiet(){
  return !underPressure()&&!g.foes.some(f=>f.hp&&dist(f.p,g.p)<6)

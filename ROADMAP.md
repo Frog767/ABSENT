@@ -1636,3 +1636,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.10 Seasonal Earth
 - [x] Original dynamic seasonal outdoor ground and broad-leaf tone, unchanged actual terrain/weather/game state and legacy.
+
+
+### 3.11 Water for the Table
+- [x] Actual garden work revalidation and explicit protected shared hose decision, retaining last water and existing crop rules.
