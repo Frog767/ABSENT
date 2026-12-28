@@ -1042,3 +1042,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 634 | Read-only actual shortage recovery comparison for awake/rest and explicit carried provision hypotheses, separate needs-only vs actual stamina cap | `src/field-planning.js`, `src/game-core.js` | Native original strain math/limits/provision/no mutation; actual mobile Condition review and original consumption parity | Original native phone-first survival condition usability, 4.08 |
+
+
+| 635 | One finite actual empty Red Pine pantry fitting opportunity with original salvage time/wear, guarded local review and persisted exhaustion | `src/game-core.js`, `src/field-planning.js` | Native exact empty pantry/finite source/tool/time/remote/unsafe/stale and save; actual mobile original pantry salvage | Original native base maintenance material, 4.09 |

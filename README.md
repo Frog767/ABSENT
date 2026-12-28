@@ -2100,3 +2100,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.08 · Recovery Outlook
 
 - The Condition tab now explains persistent food/water shortage strain separately from the immediately changed hunger/thirst bars. Compare sixty, 120 or 240 game minutes of awake and rest recovery using the original strain integration, including a hypothetical use of an actual carried meal or bottle. The needs-only stamina cap is distinguished from the current actual multi-condition cap. A review neither consumes a provision nor starts a rest, and the original sleep limit remains authoritative.
+
+
+## 4.09 · One Loose Fitting
+
+- Once the actual Red Pine pantry has been inspected and emptied of its ordinary supplies and individual gear, a quiet survivor can recover one loose fitting for one scrap. The guarded review charges twenty game minutes and one actual condition from a carried hammer or crowbar, just like the existing Fir Street fitting. It is a new one-time material opportunity, not refreshed ordinary loot. The cabinet remains usable and the completed salvage flag persists. No remote collection or forced tool use.

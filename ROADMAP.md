@@ -2029,3 +2029,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.08 Recovery Outlook
 - [x] Explain persistent actual shortage strain and conditional recovery rates without spending time or provisions.
+
+
+### 4.09 One Loose Fitting
+- [x] One actual empty Red Pine pantry fitting converted to scrap through guarded finite work and carried tool condition, no ordinary loot refill.

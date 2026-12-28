@@ -518,6 +518,7 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
   if(landmarks.building&&!landmarks.building.inside){const row=['Review mapped building',()=>{if(!same())return again();countyRoomBrief(landmarks.site)}];if(f.priority==='Find shelter')essentials.push(row);else rows.splice(1,0,row)}
  }
  if(f.quiet&&fieldRainExpansionFacts(b))rows.splice(1,0,['Review catchment upgrade',()=>{if(!current()||!fieldRainExpansionFacts(b))return again();fieldRainExpansionMenu(again)}])
+ if(f.dinerHere&&f.quiet&&pantryFittingsQuote(b)?.local)rows.splice(1,0,['Review pantry fitting · 1 scrap',()=>{if(!current()||!pantryFittingsQuote(b)?.local)return again();pantryFittingsMenu()}])
  if(f.quiet&&fieldHomeMaterials(b))rows.splice(1,0,['Review home materials',()=>{if(!current()||!fieldHomeMaterials(b))return again();fieldHomeMaterialsMenu(again)}])
  if(e?.door&&e.near&&f.quiet)rows.splice(1,0,['Review diner door',()=>{if(!current()||JSON.stringify(fieldEntranceProject(b))!==JSON.stringify(e)||!redPineDoorNear())return again();redPineDoorMenu()}])
  if(e&&!e.door&&f.quiet){
