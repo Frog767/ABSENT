@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3590-1'
+const ABSENT_BUILD_ID='3600-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1528,7 +1528,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.59 · GARDEN TO TABLE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.60 · FIND THE CRATE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1996,7 +1996,7 @@ if(isCountySandbox()){const desc=q.cost+' stamina'+(q.ready?' available':' · '+
 function time(){let n=g.free?Math.floor(g.free.minutes):g.night?1112+Math.floor((g.t-g.since)/6):432+Math.floor(g.t/6)+(g.rest?120:0);return clockLabel(n)}
 function clockLabel(minutes){let n=Math.floor(minutes);return String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function play(){packUseFeedback=null;closeMobileTools();closeMapUI();closeNotebookUI();followDistance=0;prepare();if(g.free?.overhead&&!manualView)third=false
-walking=false;g.speed=0;dropCameraTouches();silence();release();pad.hidden=false;mode='play';ui.className='';lastHUD='';path=[];keys={};actions=[pack,sneak,sprint,interact,map,fight,dodge,shove,toss,touchView,quickLampToggle,urgentHUDAction];restoreLocalWalk();restorePennyBearing();save();if(blocked)notice('Local saves unavailable in this browser');hud()}
+walking=false;g.speed=0;dropCameraTouches();silence();release();pad.hidden=false;mode='play';ui.className='';lastHUD='';path=[];keys={};actions=[pack,sneak,sprint,interact,map,fight,dodge,shove,toss,touchView,quickLampToggle,urgentHUDAction];restoreLocalWalk();restorePennyBearing();restoreCountyCrateBearing();save();if(blocked)notice('Local saves unavailable in this browser');hud()}
 function sneak(){if(bodyDrag)return notice('Release the body first');g.run=false;g.quiet=!g.quiet}
  
  
@@ -3263,12 +3263,13 @@ let blink=.5+.5*Math.sin(clock*4)
 let [a,b,r]=project(26,5.38,1.58);if(r>0&&r<370)glow(a,b,r*.4,'rgba(255,75,31,'+(.33+.28*blink)+')')
 }
 if(!home&&mode=='play'){if(path.length){c.fillStyle='#ffda96';for(let i=0;i<path.length;i+=2){let [x,y]=project(...path[i],.32);if(x>=0&&y>=0){c.beginPath();c.arc(x,y,3.5,0,Math.PI*2);c.fill()}}}
-let i=goal(),mark=g.infiltrate?[8,-5.9,'CLINIC']:g.escape?[-8,-5.9,'DINER']:g.pin!=null?districts[g.pin]:g.free?(countyRoomBearing()||bagRoute()||supplyWaypoint()):dist(g.p,[0,0])>38?[...crate(),g.found[here().key]?'CACHE ✓':'CACHE']:points[i]
+let i=goal(),mark=g.infiltrate?[8,-5.9,'CLINIC']:g.escape?[-8,-5.9,'DINER']:g.pin!=null?districts[g.pin]:g.free?(countyRoomBearing()||bagRoute()||supplyWaypoint()||countyCrateBearing()):dist(g.p,[0,0])>38?[...crate(),g.found[here().key]?'CACHE ✓':'CACHE']:points[i]
 if(g.pin!=null&&dist(g.p,mark)<4)g.pin=null
 if(g.free?.bearing!=null&&mark&&dist(g.p,mark)<2.1)delete g.free.bearing
 if(g.free?.roomBearing!=null&&mark&&dist(g.p,mark)<1.15){clearCountyBearing();path=[];save()}
 if(g.free?.supplyBearing&&['SUPPLY','SHELTER'].includes(mark?.[2])&&dist(g.p,mark)<1.2){clearSupplyBearing();path=[];save()}
 if(g.free?.supplyBearing?.kind==='penny'&&(!validPennyBearing()||countyDogNear())){clearPennyBearing();mark=null;save()}
+if(g.free?.supplyBearing?.kind==='crate'&&(!validCountyCrateBearing()||atBox()||dist(g.p,g.free.supplyBearing.p)<.65)){clearSupplyBearing();path=[];mark=countyCrateBearing();save()}
 if(mark&&!g.free?.cellarSession&&(!g.drill||g.escape||g.infiltrate)){
 let [x,z,n]=mark,dx=x-g.p[0],dz=z+(mark===points[i]&&i<4?3:0)-g.p[1],ang=Math.atan2(dx*co-dz*si,-dx*si-dz*co)
 let u=cw*.5,w=ch<500?124:Math.max(132,Math.min(154,ch*.18))
@@ -3761,7 +3762,7 @@ return (r.roofed?(r.patched?'Patched roof':'Intact roof'):'Damaged roof')+' · '
 
 
 const countyMapLayout={shell:'county-map-shell',tabs:true,groups:[
-{title:'Districts',kind:'county-routes',match:s=>s.startsWith('Four Corners')||/^\d+ ·/.test(s)},
+{title:'Districts',kind:'county-routes',match:s=>s.startsWith('Four Corners')||s.startsWith('Mark local amber crate')||/^\d+ ·/.test(s)},
 {title:'Buildings',kind:'county-buildings',match:s=>s.startsWith('Building ·')},
 {dock:true,match:()=>true}
 ]}
@@ -5122,13 +5123,14 @@ play()}],...(bag?[['Open red bag',()=>unpackBag(bag)]]:[]),['Leave it',play]])
 }
 function county(){
 if(g.free?.cellarSession)return cellarMenu()
+const localCrate=currentCountyCrate()
 const layer=g.free?.mapLayer||'routes',over=ABSENTMapOverlays
 const path=(name,color,opacity)=>'<path d="'+over.paths[name]+'" fill="'+color+'" opacity="'+opacity+'" fill-rule="evenodd"/>'
 const overlay=!g.free||layer==='routes'?'':layer==='terrain'?path('low','#4a90a1',.44)+path('high','#ac8a55',.42):path('reach','#5b886a',.4)+path('shared','#edc080',.5)+path('remote','#1b2223',.35)
 const legend=layer==='terrain'?'Blue · relative low ground; ochre · ridges. Fictional terrain classes, not a flood or safety forecast.':layer==='reach'?'Green · 750 m district reach; amber · overlapping reach. Proximity only, not territory ownership or guaranteed safety. Remote areas '+over.stats.remote+'%.':'Blue marks your position.'
 
 let pins=districts.map(([x,z,n],i)=>'<circle fill="#ffc381" cx="'+(150+x*.06)+'" cy="'+(150+z*.06)+'" r="9"/><text text-anchor="middle" x="'+(150+x*.06)+'" y="'+(154+z*.06)+'">'+(i+1)+'</text>').join('')
-show('county','<small>Blackwater · 5 × 5 km · North up</small><h2>County routes</h2><svg id="countyInteractive" viewBox="0 0 300 300" style="display:block;margin:auto;width:min(100%,31vh);font:bold 11px monospace;background:#213735"><defs><pattern id="roads" width="15.36" height="15.36" patternUnits="userSpaceOnUse" x="150" y="150"><path d="M0 15.36V0H15.36" fill="none" stroke="#59716a"/></pattern></defs><rect width="300" height="300" fill="url(#roads)"/>'+overlay+pins+'<circle cx="'+(150+g.p[0]*.06)+'" cy="'+(150+g.p[1]*.06)+'" r="5" fill="#64faff" stroke="black"/></svg><p>'+legend+' Travel advances the clock and increases thirst. '+(isCountySandbox()?'Choose Buildings for nearby or recorded interiors.'+(g.free.vehicle?.roadReady?' Sedan parked at '+districts[vehicleSite()][2]+'.':''):'Find the amber supply crate at each stop.')+'</p><p id="countyMapTools" hidden></p><button id="countyReset" type="button" hidden>Reset map view</button>',[['Back',play],...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(county)],['Shelter register',()=>shelterRegisterMenu(county)]]:[]),['Four Corners',()=>travel(0)],...(g.free?[[layer==='routes'?'Map layer · Routes':layer==='terrain'?'Map layer · Terrain':'Map layer · District reach',()=>{g.free.mapLayer=layer==='routes'?'terrain':layer==='terrain'?'reach':'routes';save();county()}]]:[]),...districts.map(([x,z,n],i)=>[(i+1)+' · '+n+' · '+(dist(g.p,[x,z])/1000).toFixed(2)+' km'+(g.found[here([x,z]).key]?' ✓':'')+countyHazardSummary(i)+(g.free&&layer==='terrain'?' · '+over.sites[i].terrain:g.free&&layer==='reach'?' · '+over.sites[i].nearbyDistricts.length+' nearby':''),()=>travel(i)]),...(isCountySandbox()?Object.keys(countyRooms).map(k=>{const r=countyRooms[k];return ['Building · '+r.name+'<br><small>'+countyRoomRecord(Number(k))+'</small>',()=>countyRoomBrief(Number(k))]}):[]),...(isCountySandbox()&&g.free.roomBearing!=null?[['Clear building waypoint',()=>{clearCountyBearing();save();county()}]]:[]),...(isCountySandbox()&&g.free.supplyBearing?[[(g.free.supplyBearing.kind==='shelter'?'Clear shelter waypoint':g.free.supplyBearing.kind==='penny'?'Clear Penny mark':'Clear supply waypoint'),()=>{clearSupplyBearing();save();county()}]]:[])],'',isCountySandbox()?countyMapLayout:null)
+show('county','<small>Blackwater · 5 × 5 km · North up</small><h2>County routes</h2><svg id="countyInteractive" viewBox="0 0 300 300" style="display:block;margin:auto;width:min(100%,31vh);font:bold 11px monospace;background:#213735"><defs><pattern id="roads" width="15.36" height="15.36" patternUnits="userSpaceOnUse" x="150" y="150"><path d="M0 15.36V0H15.36" fill="none" stroke="#59716a"/></pattern></defs><rect width="300" height="300" fill="url(#roads)"/>'+overlay+pins+'<circle cx="'+(150+g.p[0]*.06)+'" cy="'+(150+g.p[1]*.06)+'" r="5" fill="#64faff" stroke="black"/></svg><p>'+legend+' Travel advances the clock and increases thirst. '+(isCountySandbox()?'Choose Buildings for nearby or recorded interiors.'+(g.free.vehicle?.roadReady?' Sedan parked at '+districts[vehicleSite()][2]+'.':''):'Find the amber supply crate at each stop.')+'</p><p id="countyMapTools" hidden></p><button id="countyReset" type="button" hidden>Reset map view</button>',[['Back',play],...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(county)],['Shelter register',()=>shelterRegisterMenu(county)]]:[]),['Four Corners',()=>travel(0)],...(localCrate?[['Mark local amber crate · '+Math.round(dist(g.p,localCrate.p))+' m',()=>markCountyCrate(localCrate.site,localCrate.key)]]:[]),...(g.free?[[layer==='routes'?'Map layer · Routes':layer==='terrain'?'Map layer · Terrain':'Map layer · District reach',()=>{g.free.mapLayer=layer==='routes'?'terrain':layer==='terrain'?'reach':'routes';save();county()}]]:[]),...districts.map(([x,z,n],i)=>[(i+1)+' · '+n+' · '+(dist(g.p,[x,z])/1000).toFixed(2)+' km'+(g.found[here([x,z]).key]?' ✓':'')+countyHazardSummary(i)+(g.free&&layer==='terrain'?' · '+over.sites[i].terrain:g.free&&layer==='reach'?' · '+over.sites[i].nearbyDistricts.length+' nearby':''),()=>travel(i)]),...(isCountySandbox()?Object.keys(countyRooms).map(k=>{const r=countyRooms[k];return ['Building · '+r.name+'<br><small>'+countyRoomRecord(Number(k))+'</small>',()=>countyRoomBrief(Number(k))]}):[]),...(isCountySandbox()&&g.free.roomBearing!=null?[['Clear building waypoint',()=>{clearCountyBearing();save();county()}]]:[]),...(isCountySandbox()&&g.free.supplyBearing?[[(g.free.supplyBearing.kind==='shelter'?'Clear shelter waypoint':g.free.supplyBearing.kind==='penny'?'Clear Penny mark':g.free.supplyBearing.kind==='crate'?'Clear crate waypoint':'Clear supply waypoint'),()=>{clearSupplyBearing();save();county()}]]:[])],'',isCountySandbox()?countyMapLayout:null)
 ensureMapUI('countyInteractive',()=>{const svg=$('countyInteractive'),reset=$('countyReset'),note=$('countyMapTools');if(!svg||!reset||!note)return;reset.hidden=false;note.hidden=false;reset.textContent=mapText('reset');note.textContent=mapText('mapTools');closeMapUI();mapUiCleanup=ABSENTMapUI.attachGesture(svg,reset)})
 }
  

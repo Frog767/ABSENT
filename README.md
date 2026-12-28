@@ -1855,3 +1855,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.59 · Garden to Table
 
 - The Field plan compares actual stored garden growth with the next scheduled resident breakfast. It distinguishes already ripe portions from conditional scheduled-rain or earlier watering estimates and warns when the crop would not be ready or would expire. The actual current table shortage and existing sharing policy remain authoritative; local players can directly review the original explicit garden breakfast option.
+
+
+## 3.60 · Find the Crate
+
+- At a non-town county district, the existing amber crate has a default compass bearing when no higher-priority waypoint is active. The county map can mark a reachable local approach using the original collision-aware route grid, preferring the free side when a nearby contact could mask the crate interaction (or falling back to the compass). It never exposes supplies before a search or promises safety. The actual crate must still be reached and searched, and old waypoints, district changes and offline saves retain their original guards.

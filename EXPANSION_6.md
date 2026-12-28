@@ -919,3 +919,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 584 | Actual cress/pea tray stages rendered as native ridged foliage, lower mature triangle count and visible remaining harvest | `src/game-core.js` | Native deterministic bounded geometry, original date/portion invariance and actual mobile WebGL stage comparison | Original native garden visual polish, 3.58 |
 
 | 585 | Actual garden crop outlook compared to next resident breakfast, conditional timing and original ripe-only policy preserved | `src/field-planning.js` | Native exact clock boundary, expiry and no phantom meals; actual mobile original sharing/rain/next breakfast/offline | Original native community survival planning, 3.59 |
+
+| 586 | Current county district visible amber crate default compass and optional collision-aware contact-clear local approach, original finite search unchanged | `src/route-runtime.js`, `src/game-core.js` | Native all district routes/record invariance and actual mobile physical walk/search/offline | Original native navigation usability, 3.60 |

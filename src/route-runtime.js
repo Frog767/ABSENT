@@ -154,8 +154,52 @@ function countyRoomBrief(site){
   ['Back to county',county],['Mark building entrance',()=>markCountyRoom(site)],...(here().site!==site?[['Travel to district',()=>travel(site,true)]]:[])])
 }
 
+// Current district amber crate is a visible world landmark, not a stock
+// record. The district road arrival is distinct from the actual crate.
+function currentCountyCrate(){
+ if(!isCountySandbox()||g.free.cellarSession)return null
+ const o=here();if(o.site<=0)return null
+ return {site:o.site,key:o.key,p:crate(o),checked:!!g.found[o.key]}
+}
+function countyCrateBearing(){
+ const q=currentCountyCrate();return q&&!atBox()?[...q.p,q.checked?'CRATE ✓':'CRATE']:null
+}
+function validCountyCrateBearing(w=g.free?.supplyBearing){
+ const q=currentCountyCrate()
+ return !!(w?.kind==='crate'&&q&&w.site===q.site&&w.key===q.key&&Array.isArray(w.p)&&w.p.length===2&&w.p.every(Number.isFinite)&&dist(w.p,q.p)>=1.1&&dist(w.p,q.p)<2.35)
+}
+function countyCrateApproach(q=currentCountyCrate()){
+ if(!q||dist(g.p,q.p)>40)return null
+ let best=null
+ // A roadside contact shares the crate's vicinity. Prefer the free side,
+ // otherwise the existing Talk action can mask Crate even inside its radius.
+ // This is local interaction clearance, not a visitor or stock marker.
+ const visitor=traveler(),june=meetJune()?.p,people=[visitor,june].filter(Boolean)
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4,p=[q.p[0]+1.65*Math.cos(a),q.p[1]+1.65*Math.sin(a)]
+  if(!clear(...p)||dist(g.p,p)>40||people.some(person=>dist(person,p)<1.85))continue
+  const steps=countyLocalPath(p)
+  const sidePenalty=(visitor&&p[0]>q.p[0]+.05?1000:0)+(june&&p[0]<q.p[0]-.05?1000:0),score=steps.length+sidePenalty
+  if(steps.length&&(!best||score<best.score))best={p,steps,score}
+ }
+ return best
+}
+function restoreCountyCrateBearing(){
+ const w=g.free?.supplyBearing;if(w?.kind!=='crate')return
+ if(!validCountyCrateBearing(w)||atBox()){clearSupplyBearing();return}
+ if(dist(g.p,w.p)<40)path=countyLocalPath(w.p)
+}
+function markCountyCrate(site,key){
+ const q=currentCountyCrate();if(!q||q.site!==site||q.key!==key)return county()
+ g.pin=null;delete g.free.bearing;clearCountyBearing();clearSupplyBearing();clearLocalWalk()
+ const route=countyCrateApproach(q)
+ if(route)g.free.supplyBearing={id:'crate:'+site,kind:'crate',site,key,p:route.p.slice()}
+ play();notice(route&&path.length?'Amber crate · Follow the dotted walk':'Amber crate · Compass only; safety unknown')
+}
 function supplyWaypoint(){
- const w=g.free?.supplyBearing,p=w?.id==='vehicle'&&g.free.vehicle?.roadReady?vehiclePosition():w?.p
+ const w=g.free?.supplyBearing
+ if(w?.kind==='crate')return validCountyCrateBearing(w)?[...w.p,'CRATE']:null
+ const p=w?.id==='vehicle'&&g.free.vehicle?.roadReady?vehiclePosition():w?.p
  return isCountySandbox()&&(!w||w.kind!=='penny'||validPennyBearing(w))&&Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)?[p[0],p[1],w?.kind==='shelter'?'SHELTER':w?.kind==='penny'?'PENNY':'SUPPLY']:null
 }
 

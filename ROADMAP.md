@@ -1833,3 +1833,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.59 Garden to Table
 - [x] Conditional garden harvest timing against actual next breakfast, no unripe food counted, guarded original sharing review.
+
+
+### 3.60 Find the Crate
+- [x] County road arrival distinct from visible local crate, guarded approach, physical search only.
