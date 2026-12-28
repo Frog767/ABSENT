@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='3320-1'
+const ABSENT_BUILD_ID='3330-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1487,7 +1487,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.32 · GROUNDED LIVES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.33 · A SAFE INVITATION<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -9896,6 +9896,24 @@ function roadsideMeetingBrief(site){
  const status=home?'Joined the community'+(home.arrives?' · Arrival pending':''):left?'Community departure recorded':'No current location recorded'
  show('journal','<small>'+safe(districts[site][2])+' · Last roadside contact</small><h2>'+safe(row.name)+'</h2><p>'+snapshot+'</p><p>'+status+'. This is a recorded district, not a live visitor position, route or promise of safety.</p>',[['Back to meetings',countyMeetingsMenu],['Review recorded district route',!b.cellarSession?()=>{if(g.free!==b||g.free.cellarSession||!roadsideMeetings().some(q=>q.site===site))return countyMeetingsMenu();travel(site)}:null]])
 }
+// The invitation is a separate local choice from an established trade.
+// Keep an unavailable invitation visible with its real reason rather than
+// silently suggesting this person cannot join. No danger or cot bypass.
+function roadsideInvitationRows(site,b=g.free){
+ if(!b||!g.deals[site]||![7,8].includes(site))return []
+ const len=site===8,key=len?'len':'dee',name=len?'Len':'Dee'
+ if(b[key])return []
+ if(!isCountySandbox()){
+  if(!canTalk()||!shelterQuiet())return []
+  return [len?(canInviteLen(b)?['Offer Len a bed',inviteLen]:['Len needs time before returning',null]):(canInviteDee(b)?['Offer Dee a cot',inviteDee]:[b.deeCot?'Dee needs time before returning':'Fit a spare cot at Red Pine',null])]
+ }
+ const label=len?'Offer Len a bed':'Offer Dee a cot'
+ if(!canTalk())return [[label+' · Approach again when calm',null]]
+ if(!shelterQuiet())return [[label+' · Nearby danger',null]]
+ if(!len&&!b.deeCot)return [['Fit a spare cot at Red Pine',null]]
+ if(!(len?canInviteLen(b):canInviteDee(b)))return [[name+' needs time before returning',null]]
+ return [[label,len?inviteLen:inviteDee]]
+}
 function trade(){
  if(!visiting(here().site)||onGuard(here().site))return
  let i=here().site,[name,line]=visitors[i],a=g.deals
@@ -9913,7 +9931,7 @@ function trade(){
  let offer=!cost||g[cost]>=n
  let detail=i===6?'The signature is June’s. The date is next Thursday.':i===3&&a[0]?'Ruth recognises the dent in Cal’s flask. She empties her first-aid bag into your pack.':label+'.'
  talk(districts[i][2],name,a[i]?detail+(available(trails[i])?'<br>Red bag directions in your journal.':''):line+(offer?'':' You need '+({ledger:'the Signal Hill log',water:'water',kits:'a dressing',food:'food'})[cost]+'.'),[
- ...(!a[i]&&offer?[[label,()=>{if(cost)g[cost]-=n;g[item]=(g[item]||0)+amount;a[i]=true;g.events.push(name+' · '+detail);save();trade()}]]:[]),...(i===8&&a[i]&&g.free&&!g.free.len&&canTalk()&&shelterQuiet()?[canInviteLen(g.free)?['Offer Len a bed',inviteLen]:['Len needs time before returning',null]]:[]),...(i===7&&a[i]&&g.free&&!g.free.dee&&canTalk()&&shelterQuiet()?[canInviteDee(g.free)?['Offer Dee a cot',inviteDee]:[g.free.deeCot?'Dee needs time before returning':'Fit a spare cot at Red Pine',null]]:[]),['Leave',play]])
+ ...(!a[i]&&offer?[[label,()=>{if(cost)g[cost]-=n;g[item]=(g[item]||0)+amount;a[i]=true;g.events.push(name+' · '+detail);save();trade()}]]:[]),...roadsideInvitationRows(i),['Leave',play]])
 }
 // Len is one persistent recruit, not a duplicate of a rotating visitor.
 // Travel, ledger and work all use the same survival clock.

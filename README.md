@@ -1,4 +1,4 @@
-# ABSENT 3.32 · Grounded Lives
+# ABSENT 3.33 · A Safe Invitation
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1719,3 +1719,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.32 · Grounded Lives
 
 - County outdoor and town rendering now assigns the four existing ground-contact shadow slots to the nearest actually rendered living actors, including residents, roadside survivors and Penny. Distant or culled actors and defeated infected no longer take priority over visible companions. The player’s original separate shadow, terrain geometry, gameplay, saves and legacy/underground rendering stay unchanged, with no additional draw calls or shader work.
+
+
+## 3.33 · A Safe Invitation
+
+- After a completed roadside deal with Len or Dee, the County conversation now explains when inviting them is unavailable rather than silently hiding the option. Nearby danger, a moved or alarmed contact, the unfitted spare cot and the existing return cooldown remain distinct. No invitation, arrival, extra resources or trust is granted until the original safe local invitation is explicitly confirmed.

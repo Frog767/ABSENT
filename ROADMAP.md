@@ -1724,3 +1724,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.32 Grounded Lives
 - [x] Existing ground-contact shadow budget follows actual nearby visible living residents, infected and companions without additional draws.
+
+
+### 3.33 A Safe Invitation
+- [x] Distinct actual local invitation reason after completed roadside deal, with existing recruitment guards preserved.
