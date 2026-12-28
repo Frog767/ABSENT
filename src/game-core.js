@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='3270-1'
+const ABSENT_BUILD_ID='3280-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -280,11 +280,21 @@ function meadowVisible(r,m,view){
  }
  return false
 }
-let meadowCull=true,townBuildingCull=true
+let meadowCull=true,townBuildingCull=true,countyCellCull=true
 function drawTownBuildings(roof,m,view){
  const cull=townBuildingCull&&isCountySandbox()
  for(let i=0;i<buildings.length;i++){
   const o=buildings[i];if(roof[i]&&(!cull||!o.bounds||meadowVisible(o.bounds,m,view)))draw(o)
+ }
+}
+// Keep the existing streamed-cell candidate gate. A second, conservative
+// exact bounds test avoids submitting a cell only when its entire mesh is
+// outside the same shader clip plane. Bounds include the .10 m max wind bend.
+function drawCountyCells(m,view){
+ const cull=countyCellCull&&isCountySandbox()&&!g.free.cellarSession
+ for(const tile of cells.values())if(Math.abs(tile.i*64-cx)<82&&Math.abs(tile.j*64-cz)<82&&visible(tile.i*64,tile.j*64,51)){
+  const o=tile.model
+  if(!cull||!o.bounds||meadowVisible(o.bounds,m,view))draw(o)
  }
 }
 function drawLand(m){
@@ -1477,7 +1487,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.27 · INVENTORY FOUNDATIONS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.28 · COUNTY FRUSTUM<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3187,7 +3197,7 @@ function backdrop(m){
  gl.uniform1f(loc('scenery'),g?.free&&cx< -15&&cz>1?2:1)
  if(Math.abs(cx)<90&&Math.abs(cz)<90){drawLand(m);gl.uniform1f(loc('scenery'),busShelterReadabilityActive(m)?2:1);draw(busShelterUpper);gl.uniform1f(loc('scenery'),g?.free&&cx< -15&&cz>1?2:1);if(home||!isCountySandbox()||!g.free.vehicle?.roadReady)draw(titleSedan);gl.uniform1f(loc('scenery'),2);draw(townGrove);if(!g?.free)draw(oldGrove)}
  gl.uniform1f(loc('scenery'),2)
- for(let tile of cells.values())if(Math.abs(tile.i*64-cx)<82&&Math.abs(tile.j*64-cz)<82&&visible(tile.i*64,tile.j*64,51))draw(tile.model)
+ drawCountyCells(m,buildingView)
  gl.uniform1f(loc('scenery'),0)
  drawFir()
 }
@@ -4985,7 +4995,7 @@ function buildCell(i,j){
  // A low scenic footprint keeps prior save positions and collision unchanged.
  if(site===8)foodShipItem('boat',x+4.55,z+4.1,.09,.9,1.75,.29,Math.PI/2)
  if(isCountySandbox()&&site>0)countyDebrisMesh(site)
- seed=old;return {blocks,model:mesh(),info}
+ seed=old;return {blocks,model:mesh(isCountySandbox()),info}
 }
 function stream(){
  const layoutMode=isCountySandbox()?'county-interiors':'legacy';if(layoutMode!==countyGeometryMode||(layoutMode==='county-interiors'&&countyGeometryOwner!==g)){for(const o of cells.values())gl.deleteBuffer(o.model.b);cells.clear();countyGeometryMode=layoutMode;countyGeometryOwner=layoutMode==='county-interiors'?g:null;countyRoofCutSite=null;countyRevealSite=null}

@@ -1704,3 +1704,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.27 Inventory Foundations
 - [x] Existing inventory ownership and pack/gear declaration extraction with exact retained AST, independent bundle/source maps and mixed-release save guards.
+
+
+### 3.28 County Frustum
+- [x] Conservative exact loaded surface-cell clip rejection after existing gate; independent direct/reflected view, wind margin and unchanged physical geometry.
