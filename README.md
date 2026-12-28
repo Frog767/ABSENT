@@ -1995,3 +1995,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.87 · Clear Feet
 
 - In isometric county view, the existing town building cutaway also checks whether the actual survivor's lower silhouette is projected behind a physical roof edge. This fixes a narrow blind strip at the maintenance cover and comparable building corners, while keeping distant or opposite-facing roofs intact. Third-person and legacy view logic, world geometry, collision, line-of-sight and stock are unchanged.
+
+
+## 3.88 · Before the Rain
+
+- The mobile Field plan now distinguishes **current clean stock** from conditional upcoming rain. When a genuinely secured, quiet Red Pine survivor has a fitted filter, no personal or shared clean water, food carried, low projected needs and a rain that could leave a bottle above the existing breakfast and work reserves, it offers the original rain/shorter home alarm and water outlook instead of reflexively suggesting another supply trip. It neither advances time nor grants, reserves or assumes future water; urgent needs, unsafe shelter, exhausted capacity and competing reserves retain their original priorities.

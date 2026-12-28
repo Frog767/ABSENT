@@ -219,6 +219,28 @@ function fieldCountyRefugeCard(q){
  if(!q)return ''
  return '<section class="field-report-card"><h3>Local refuge · '+safe(q.name)+'</h3><div class="field-report-grid three">'+fieldReportMetric('Roof',q.roof,'',q.roof==='Damaged')+fieldReportMetric('Door',q.door,'',q.door!=='Shut')+(q.hatch?fieldReportMetric('Hatch',q.hatch,'',q.hatch!=='Shut'):fieldReportMetric('Cot',q.cot?'Fitted':'None'))+'</div><div class="field-report-row'+(q.reason?' caution':'')+'"><strong>30-minute rest</strong><span>'+safe(q.reason||'Available now')+'</span></div><p class="field-report-hint">The local rest check is separate from the general work and travel check. Roof, openings, current danger and needs still determine whether you can rest; time advances and patrols can change.</p></section>'
 }
+// A real forthcoming clean-water event can make a risky supply trip
+// unnecessary. Count neither the future water nor a future harvest as stock.
+// Only offer the existing home alarm when current safety, food and needs
+// allow the wait and the predicted rain leaves one bottle above reserves.
+function fieldRainWaitFacts(b=g.free){
+ if(!isCountySandbox()||g.free!==b||b.cellarSession||!b.filter||!Number.isFinite(b.nextRain)||b.nextRain<=b.minutes)return null
+ const water=countyWaterOutlook(b),table=tableForecast(b),budget=countyWaterBudget(b)?.rows?.[0],remaining=b.nextRain-b.minutes
+ const beforeTable=Number.isFinite(table.at)&&b.nextRain<=table.at
+ const work=Number.isInteger(b.workReserves?.water)?optionalWorkReserve(b,'water'):0
+ const projected=beforeTable?water.locker+water.clean:water.locker,required=table.need+work,spare=Math.max(0,projected-required)
+ const local=nearby()===0,quiet=shelterQuiet(),door=redPineDoorState(b),safety=fieldBaseSafetyFacts(b)
+ const readyFood=!!g.food||foodClockRows(b).some(r=>!r.raw&&r.left>0)
+ const hunger=g.hunger+remaining*hungerRate,thirst=g.thirst+remaining*thirstRate
+ const restMinutes=Math.min(480,Math.max(1,remaining))
+ const stable=!!door?.closed&&!door.broken&&safety?.watch>0&&(!safety.critical||safety.at>b.nextRain)
+ const wait=local&&quiet&&stable&&!g.water&&!water.locker&&readyFood&&beforeTable&&water.clean>0&&spare>=1&&g.hp===3&&!openBleeding(b)&&!fever()&&hunger<65&&thirst<65&&!homeRestReason(null,restMinutes)
+ return {at:b.nextRain,remaining:Math.ceil(remaining),clean:water.clean,locker:water.locker,tableAt:table.at,demand:table.need,work,spare,beforeTable,projectedShort:budget?.shortage??null,hunger:Math.ceil(hunger),thirst:Math.ceil(thirst),local,quiet,wait,directAlarm:wait&&remaining<=480}
+}
+function fieldRainWaitMarkup(q){
+ if(!q)return ''
+ return (q.beforeTable&&q.demand?'<p class="field-report-hint">If the current filter and stock are unchanged, scheduled rain before breakfast leaves '+q.projectedShort+' bottles missing at the table, and '+q.spare+' spare above breakfast and explicit work reserves. No future bottles are owned or reserved now.</p>':'')+(q.wait?'<p class="field-report-hint"><strong>Waiting is worth reviewing.</strong> Rain in '+q.remaining+' min. Estimated needs at rain: hunger '+q.hunger+'%, thirst '+q.thirst+'%. '+(q.directAlarm?'Review the existing Evening rain alarm.':'Rain is beyond one eight-hour alarm. Review an earlier alarm and reassess when you wake.')+' Actual patrols, needs and supplies still change.</p>':'')
+}
 function firstDayFacts(){
  const b=g.free,dinerHere=nearby()===0&&!b.cellarSession,house=firInside(g.p),room=countyRoomInterior(),site=here().site,quiet=shelterQuiet(),covered=weatherSheltered()
  const place=dinerHere?'Red Pine Diner':b.cellarSession?'Underground shelter':house?house.name:room?room.name:site>0?districts[site][2]:'Blackwater County'
@@ -232,7 +254,7 @@ function firstDayFacts(){
  const needs={food:g.food,water:g.water,readyFood,hunger:Math.floor(g.hunger),thirst:Math.floor(g.thirst),fatigue:Math.floor(b.fatigue||0),cold:Math.round(strainLevel(b.coldStrain)),wet:Math.round(clothingWetness(b)),bleeding:openBleeding(b),health:g.hp}
  const night=b.minutes%1440>=1080||b.minutes%1440<360
  let priority='Check supplies',advice='Look for actual containers nearby. Keep a meal and clean water for the road.',nextLocal=null
- const refuge=fieldCountyRefuge(b),safety=fieldBaseSafetyFacts(b),ripe=!!(b.bed?.portions&&b.bed.due>b.minutes),arrivals=fieldArrivalFacts(b),entrance=fieldEntranceProject(b),table=!b.cellarSession&&(b.helped||b.len||b.dee||b.rhea||b.noel||b.inez)?tableForecast(b):null
+ const rainWait=fieldRainWaitFacts(b),refuge=fieldCountyRefuge(b),safety=fieldBaseSafetyFacts(b),ripe=!!(b.bed?.portions&&b.bed.due>b.minutes),arrivals=fieldArrivalFacts(b),entrance=fieldEntranceProject(b),table=!b.cellarSession&&(b.helped||b.len||b.dee||b.rhea||b.noel||b.inez)?tableForecast(b):null
  if(!quiet&&refuge?.access){priority='Review secured refuge';advice=refuge.reason?'The current refuge permits personal rest preparation, but your needs block a 30-minute rest. Review carried food and water. Other work still requires quiet.':'The local rest check permits a short rest behind secured openings. Other work still requires quiet. Review the actual shelter before choosing.'}
  else if(!quiet){priority='Make distance';advice='Nearby danger makes work and rest unsafe. Resume and move to a quieter position before using supplies.'}
  else if(needs.bleeding||fever()||b.bleedOpen?.some((open,i)=>open&&wrapLeft(b,i)>0&&wrapLeft(b,i)<=10)){priority='Check your condition';advice='Open First aid to see your actual wounds, expiring wraps and available treatment.'}
@@ -243,6 +265,7 @@ function firstDayFacts(){
  else if(dinerHere&&!pantryOpened){priority='Check the diner pantry';advice='Open the local diner and inspect its finite pantry. Nothing is granted for reading this plan.'}
  else if(dinerHere&&pantryStock&&(pantryStock.food||pantryStock.water)&&(!g.food||g.water<2)){priority='Take local provisions';advice='The opened pantry has recorded supplies. Take what you need before leaving.'}
  else if(dinerHere&&((!g.water&&b.store.water>0)||(!g.food&&!readyFood&&b.store.food>0))){priority='Check the shared locker';advice='The actual shared locker has a provision missing from your pack. Review the stock and community reserve before choosing a transfer.';nextLocal='locker'}
+ else if(rainWait?.wait){priority='Review the coming rain';advice='The fitted filter could provide a clean bottle above recorded reserves before your needs become urgent. Review the existing home alarm rather than assuming another supply trip is necessary. No water is collected yet.'}
  else if(!g.water||(!g.food&&!readyFood)){priority='Find provisions';advice='The pack lacks a ready meal or clean bottle. Search real nearby containers or consult the supply ledger.'}
  else if(house&&!claimed(house)){priority='Inspect the house';advice='Look at the openings, then use Pack → House to inspect this location. Claiming is optional.'}
  else if(covered&&needs.fatigue>=70){priority='Rest when safe';advice='Use the shelter’s actual rest or alarm action. Time advances and patrols can change.'}
@@ -258,7 +281,7 @@ function firstDayFacts(){
  else if(dinerHere){priority='Choose a short outing';advice=equipment.starterKnown?'Your opened pantry has an optional chair leg. Take it or leave it. Check the map, avoid infected and keep a way back.':equipment.starterCarried?'The chair leg is in your pack, not your hands. Use the ready-tool option if you want it equipped. Avoid infected and keep a way back.':'Visit the map, check what you carry and leave a route back to the diner. Avoid infected rather than fighting every one.'}
  else if(covered){priority='Check the shelter';advice='Use the local physical interaction to inspect storage and rest options. Keep enough supplies for the return route.'}
  const waterProject=(dinerHere||b.stock?.[0]||b.helped||b.filter)?{installed:!!b.filter,scrap:Math.max(0,Math.floor(g.scrap||0)),fuse:Math.max(0,Math.floor(g.parts||0)),ready:g.scrap>=2&&g.parts>=1,garageMarked:b.localWalk==='point-2'}:null
- return {place,dinerHere,house:house?.id??null,quiet,covered,refuge,pantryOpened,pantryStock,equipment,needs,night,priority,advice,nextLocal,waterProject,safety,cargo,arrivals,entrance,table,returnTarget:fieldReturnTarget()}
+ return {place,dinerHere,house:house?.id??null,quiet,covered,refuge,pantryOpened,pantryStock,equipment,needs,night,priority,advice,nextLocal,waterProject,rainWait,safety,cargo,arrivals,entrance,table,returnTarget:fieldReturnTarget()}
 }
 
 // One explicit local shared provision can address an urgent need without
@@ -309,7 +332,7 @@ function fieldToolReview(back,guard){
 function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
  if(!isCountySandbox())return back()
  const b=g.free,f=firstDayFacts(),n=f.needs,owner=g,w=f.waterProject,rain=w?.installed?countyWaterOutlook(b):null
- const waterCard=w?'<section class="field-report-card"><h3>Red Pine water project</h3>'+(w.installed?'<p class="field-report-hint">Rain filter fitted. The barrel collects at 18:00 while capacity remains. Next rain: '+rain.clean+' clean bottle'+(rain.clean===1?'':'s')+' if conditions are unchanged; '+rain.remaining+' filter portion'+(rain.remaining===1?'':'s')+' left.</p>':'<div class="field-report-grid three">'+fieldReportMetric('Pack scrap',w.scrap+'/2')+fieldReportMetric('Pack fuse',w.fuse+'/1')+fieldReportMetric('Filter',w.ready?'Ready':'Unbuilt')+'</div><p class="field-report-hint">'+(w.ready?'Bring these actual materials to the diner upgrade. Nothing is spent before you choose to fit it.':'The garage is one known town building to inspect for useful salvage. Unsearched stock and route safety are not guaranteed.')+'</p>')+'</section>':''
+ const waterCard=w?'<section class="field-report-card"><h3>Red Pine water project</h3>'+(w.installed?'<p class="field-report-hint">Rain filter fitted. The barrel collects at 18:00 while capacity remains. Next rain: '+rain.clean+' clean bottle'+(rain.clean===1?'':'s')+' if conditions are unchanged; '+rain.remaining+' filter portion'+(rain.remaining===1?'':'s')+' left.</p>'+fieldRainWaitMarkup(f.rainWait):'<div class="field-report-grid three">'+fieldReportMetric('Pack scrap',w.scrap+'/2')+fieldReportMetric('Pack fuse',w.fuse+'/1')+fieldReportMetric('Filter',w.ready?'Ready':'Unbuilt')+'</div><p class="field-report-hint">'+(w.ready?'Bring these actual materials to the diner upgrade. Nothing is spent before you choose to fit it.':'The garage is one known town building to inspect for useful salvage. Unsearched stock and route safety are not guaranteed.')+'</p>')+'</section>':''
  const arrivalsCard=f.arrivals.length?'<section class="field-report-card"><h3>Expected arrivals</h3>'+f.arrivals.map(q=>{
   const when=t=>'D'+(1+Math.floor(t/1440))+' · '+clockLabel(t%1440)
   return '<div class="field-report-row"><strong>'+safe(q.name)+' · '+q.remaining+' min</strong><span>'+safe(when(q.at))+'</span></div><p class="field-report-hint">First breakfast · '+safe(when(q.breakfast))+'</p>'
@@ -350,6 +373,11 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
  // inside the diner or a house. They never make the choice for the player.
  const current=()=>g===owner&&g.free===b&&firstDayFacts().quiet
  const essentials=[]
+ if(f.rainWait?.wait){
+  const q=f.rainWait
+  essentials.push(['Review water outlook',()=>{if(!current()||JSON.stringify(fieldRainWaitFacts(b))!==JSON.stringify(q))return again();waterOutlookMenu(again,'Back to field plan')}])
+  essentials.push([q.directAlarm?'Review evening rain alarm':'Review a shorter home alarm',()=>{if(!current()||JSON.stringify(fieldRainWaitFacts(b))!==JSON.stringify(q)||!q.local)return again();alarm()}])
+ }
  if(f.refuge&&(f.quiet||f.refuge.access)){
   const q=f.refuge
   const row=['Review local refuge',()=>{const fresh=fieldCountyRefuge(b);if(g!==owner||g.free!==b||!fresh||JSON.stringify(fresh)!==JSON.stringify(q)||(!shelterQuiet()&&!fresh.access))return again();countyRoomMenu(countyRoomAt(q.site))}]

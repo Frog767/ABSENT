@@ -979,3 +979,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 613 | Narrow actual-player orthographic roof-edge cutaway at town blind strips | `src/game-core.js` | Native exact bounded ray/roof geometry, legacy and physical invariance; actual mobile cutaway in isometric world | Original native camera readability, 3.87 |
+
+
+| 614 | Conditional safe-home rain wait recommendation and direct original alarm review, with actual breakfast/work reserves | `src/field-planning.js` | Native exact rate/stock/late/unsafe/remote parity; actual mobile genuine-like before-rain local plan and original alarm | Original native survival planning, 3.88 |

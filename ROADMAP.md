@@ -1945,3 +1945,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.87 Clear Feet
 - [x] Bounded actual-player orthographic roof-edge cutaway for the original town building geometry; no camera-center teleport, collision or sight change.
+
+
+### 3.88 Before the Rain
+- [x] Current-vs-conditional rain plan through existing physical home alarm, actual reserve math and personal needs guard; no forecast stock or automated rest.
