@@ -6,13 +6,13 @@ const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req
 ;(async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));let b;try{
  b=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,timeout:60000})
  const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message))
- const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',btn=n=>p.getByRole('button',{name:n}),tap=n=>btn(n).tap({timeout:20000})
+ const url='http://127.0.0.1:'+server.address().port+'/ABSENT/',tap=async n=>{const opts={name:n,exact:typeof n==='string'},button=p.getByRole('button',opts);if(!await button.count()){const hidden=p.getByRole('button',{...opts,includeHidden:true});if(await hidden.count()){const i=await hidden.first().evaluate(e=>e.closest('[data-tab-panel]')?.dataset.tabPanel);if(i!=null)await p.locator('[data-tab="'+i+'"]').tap({timeout:45000})}}await button.tap({timeout:45000})}
  await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await tap('New survival');await tap('Move in')
  await p.evaluate(()=>{g.foes=[];g.scrap=8;g.parts=4;g.p=sites[2].slice(0,2);play()});await p.waitForFunction(()=>typeof ABSENTGarageProps!=='undefined'&&fenceMaskReady,{},{timeout:30000});assert(await p.evaluate(()=>ABSENTGarageProps.modular_chainlink_fence.f.some(f=>f[4]===25)));assert.equal(await p.evaluate(()=>Object.keys(ABSENTGarageProps).length),10)
  await p.evaluate(()=>rummage(2));await tap('Search small tool drawer · 12 min');await tap('Take sealed fuel can · 12 min');await tap(/Garage shutter/);await tap(/Fit garage shutter/)
- await p.evaluate(()=>{g.p=[8,12.3];play()});await tap('Shutter');await tap('Lower shutter');assert.equal(await p.evaluate(()=>clear(8,11.19)),false);assert.equal(await p.evaluate(()=>sight([8,10.2],[8,12.3])),false)
+ await p.evaluate(()=>{g.p=[-8,12.3];play()});await tap('Shutter');await tap('Lower shutter');assert.equal(await p.evaluate(()=>clear(-8,11.19)),false);assert.equal(await p.evaluate(()=>sight([-8,10.2],[-8,12.3])),false)
  await tap('Resume');if(process.env.ABSENT_SCREENSHOTS)await p.screenshot({path:path.join(process.env.ABSENT_SCREENSHOTS,'garage-shutter-closed.png')})
- await tap('Shutter');await tap('Raise shutter');assert.equal(await p.evaluate(()=>clear(8,11.19)),true)
+ await tap('Shutter');await tap('Raise shutter');assert.equal(await p.evaluate(()=>clear(-8,11.19)),true)
  await p.evaluate(()=>{g.p=[-3,-12];g.foes=[];play()});await tap('Vehicle');await tap('Inspect stranded vehicle · 10 min');await tap('Salvage loose wheel rim · 12 min');await tap('Mark tire serviced · 12 min')
  assert(await p.evaluate(()=>g.free.vehicle.rimFound&&g.free.vehicle.tireReady))
  await p.evaluate(()=>{g.p=crate(here(districts[5]));g.foes=[];trailCache(here())});await tap('Abandoned freight cart');await tap('Search freight cart · 12 min');assert(await p.evaluate(()=>g.free.freightCartFound&&toolInPack('workHammer')))

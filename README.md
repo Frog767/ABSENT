@@ -1,4 +1,4 @@
-# ABSENT 2.57 · Map in Hand
+# ABSENT 2.58 · Right Door
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1372,3 +1372,9 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.57 · Map in Hand
 
 - The actual county town map now keeps the entire route chart and Return control on screen, while only the destinations scroll. Landscape uses a side-by-side chart and destination list. Portrait retains a compact vertical layout. Legacy maps and selection rules stay unchanged.
+
+## 2.58 · Right Door
+
+- The garage's fitted roller shutter now closes the actual west-side garage doorway, not the unrelated relay. Collision, sight, interaction, visuals and the walking guide use the same real location. Existing paid-for shutters keep their ownership and state, opening safely only if the corrected threshold is occupied.
+
+- Playtest note: unmodified first-day walks reached the garage, but a roaming infected followed and interrupted two searches. The shutter regression isolates the garage without changing inventory or clock; the earlier actual first-day outing remains a separate passing journey.

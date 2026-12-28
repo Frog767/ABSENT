@@ -1473,3 +1473,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.57 Map in Hand
 - [x] Actual phone town-map keeps chart and Return stable with independent destination scrolling in portrait and landscape.
+
+### 2.58 Right Door
+- [x] Correct actual garage shutter location across physical geometry, interaction, vision, walking route and older saved ownership.

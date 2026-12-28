@@ -2834,12 +2834,12 @@ run(`{
  const b=g.free,k=b.kit
  if(!b.garageToolsFound||!toolInPack('toolPliers')||!toolInPack('toolSaw')||!toolInPack('tirePump'))throw Error('finite garage tools')
  press('Take sealed fuel can');rummage(2);press('Garage shutter');press('Fit garage shutter')
- if(!b.garageShutter.installed||b.garageShutter.closed||!clear(8,11.19))throw Error('open shutter')
- g.p=[8,12.3];if(fieldVerb()!=='Shutter')throw Error('shutter exterior reach')
- fieldAction();press('Lower shutter');if(!b.garageShutter.closed||clear(8,11.19)||sight([8,10.2],[8,12.3]))throw Error('shutter collision/sight')
- save();menu();actions[0]();if(!g.free.garageShutter.closed||clear(8,11.19))throw Error('shutter saved')
- g.p=[8,12.3];garageShutterMenu();press('Raise shutter');if(!clear(8,11.19))throw Error('shutter reopened')
- g.p=[8,11.19];garageShutterMenu();if(!ui.innerHTML.includes('Step clear of threshold'))throw Error('occupied shutter safety')
+ if(!b.garageShutter.installed||b.garageShutter.closed||!clear(-8,11.19))throw Error('open shutter')
+ g.p=[-8,12.3];if(fieldVerb()!=='Shutter')throw Error('shutter exterior reach')
+ fieldAction();press('Lower shutter');if(!b.garageShutter.closed||clear(-8,11.19)||sight([-8,10.2],[-8,12.3]))throw Error('shutter collision/sight')
+ save();menu();actions[0]();if(!g.free.garageShutter.closed||clear(-8,11.19))throw Error('shutter saved')
+ g.p=[-8,12.3];garageShutterMenu();press('Raise shutter');if(!clear(-8,11.19))throw Error('shutter reopened')
+ g.p=[-8,11.19];garageShutterMenu();if(!ui.innerHTML.includes('Step clear of threshold'))throw Error('occupied shutter safety')
  // Exact new tool ownership and condition use, original repair remains available.
  g.p=sites[2].slice(0,2);g.free.kit.items.testCloth={type:'cloth',place:'pack',left:0};g.free.kit.items.testSatchel={type:'satchel',place:'pack',left:1};g.free.kit.items.testFrame={type:'frame',place:'pack',left:1};recalcKit()
  workbench(2);const at=g.free.minutes;press('Clamp patch canvas pack');if(toolInPack('toolPliers').left!==5||g.free.minutes!==at+5||g.free.kit.items.testSatchel.left<=1)throw Error('pliers repair')

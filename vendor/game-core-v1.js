@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2570-1'
+const ABSENT_BUILD_ID='2580-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -262,6 +262,7 @@ if(land.after<land.n)add(land.after,land.n)
 if(end>first)gl.drawArrays(gl.TRIANGLES,first,end-first)
 }
 const sites=[[-8,-8,'DINER',0xb45438],[8,-8,'CLINIC',0x4e8081],[-8,8,'GARAGE',0x996843],[8,8,'RELAY',0x5d7166]],lights=[]
+const garageShutterPoint=[sites[2][0],sites[2][1]+3.19]
  
 for(let j=0;j<64;j++){
 const a=(i,h,r=35)=>[Math.cos(i*Math.PI/32)*r,Math.sin(i*Math.PI/32)*r,h]
@@ -1403,7 +1404,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.57 · MAP IN HAND<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.58 · RIGHT DOOR<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1800,7 +1801,7 @@ function clear(x,z){if(g?.free?.cellarSession?.annex)return ABSENTAnnexUtil.clea
 if(g?.free?.cellarSession&&(Math.abs(x+2432)>3.55||Math.abs(z-2432)>3.55))return false
 if(x< -17&&x> -27&&firSolid(x,z))return false
 if(Math.max(Math.abs(x),Math.abs(z))>2500)return false
-if(g?.free?.garageShutter?.closed&&Math.abs(x-8)<1.19&&Math.abs(z-11.19)<.28)return false
+if(g?.free?.garageShutter?.installed&&g.free.garageShutter.closed&&Math.abs(x-garageShutterPoint[0])<1.19&&Math.abs(z-garageShutterPoint[1])<.28)return false
 if(isCountySandbox()&&redPineDoorState()?.closed&&Math.abs(x+8)<1.12&&Math.abs(z+5.07)<.28)return false
 let tile=cells.get(Math.round(x/64)+','+Math.round(z/64))
 if(tile&&tileBlocked(tile,x,z))return false
@@ -5024,7 +5025,7 @@ g.palms=g.impact=g.counter=false
 g.queue=g.lock=g.focusId=null
 }
 function prepare(){
-if(g.free){g.free.kit??=makeKit();ensureCraftMaterials();ensureCountyFieldGear();g.free.fatigue??=0;recalcKit();wounds();settleFir()}
+if(g.free){migrateGarageShutter();g.free.kit??=makeKit();ensureCraftMaterials();ensureCountyFieldGear();g.free.fatigue??=0;recalcKit();wounds();settleFir()}
 if(g.free&&!g.free.rounds){
  
 const i=here().site
@@ -5502,7 +5503,7 @@ fifthItemDetails()
 const wreckSite=here().site,wreck=wreckPoint(wreckSite);if(isCountySandbox()&&wreck&&g.free.wreckTrunks?.[wreckSite]&&dist(g.p,wreck)<14&&visible(...wreck,1))wreckCargoModels(wreckSite,wreck)
 const sedan=vehiclePosition();if(isCountySandbox()&&g.free.vehicle?.roadReady&&!g.free?.cellarSession&&dist(g.p,sedan)<35)sedanArt(...sedan,0x914d38,vehicleWear(),0)
 if(g.free&&!g.free.cellarSession&&dist(g.p,vehiclePoint)<22&&!g.free.vehicle?.rimFound&&!g.free.vehicle?.roadReady)garageProp('rusted_wheel_rim_01',-2.92,-11.6,.12,.48,.3)
-if(g.free&&!g.free.cellarSession&&g.free.garageShutter?.installed&&dist(g.p,[8,11.19])<24)garageFitted('rollershutter_door',8,11.19,g.free.garageShutter.closed?.18:2.24,1.88,.10,g.free.garageShutter.closed?2.15:.17,0)
+if(g.free&&!g.free.cellarSession&&g.free.garageShutter?.installed&&dist(g.p,garageShutterPoint)<24)garageFitted('rollershutter_door',...garageShutterPoint,g.free.garageShutter.closed?.18:2.24,1.88,.10,g.free.garageShutter.closed?2.15:.17,0)
 if(g.free&&!g.free.cellarSession&&here().site===5){const a=crate(here());if(dist(g.p,a)<18)garageProp('industrial_storage_cart',a[0]+1.92,a[1]+.65,.14,.94,Math.PI/2)}
 if(g.free&&!g.free.cellarSession&&here().site===8&&!g.free.rubberBootsFound){const a=crate(here());if(dist(g.p,a)<15)comfortProp('rubber_boots',a[0]-.58,a[1]-.15,.12,.36,.7)}
 if(g.free&&!g.free.cellarSession&&here().site===1&&!g.free.gardenKitFound){const a=crate(here());if(dist(g.p,a)<15){gardenProp('garden_gloves_01',a[0]-.35,a[1]+.15,.805,.28,.2);gardenProp('watering_can_metal_01',a[0]+.55,a[1]+.18,.12,.58,.5)}}
@@ -7715,13 +7716,22 @@ g.scrap--;advanceField(20);m.condition=Math.min(100,vehicleWear(m)+25);fieldLog(
 const status=isCountySandbox()?(m.roadReady?'Roadworthy · Fuel range '+(vehicleFuel(m)/1000).toFixed(2)+' km · Condition '+vehicleWear(m)+'% · Parked at '+districts[vehicleSite()][2]:'Inspect, service the tire and restore the engine with real materials. Fuel is separate.'): 'This is the maintenance foundation. Vehicles are not drivable yet; existing travel is unchanged.'
 show('gear','<small>Blackwater · Sedan</small><h2>Vehicle inspection</h2><p>'+(m.checked?'Checked · tire '+(m.tireReady?'serviced':'needs work'):'Not checked')+' · Rim '+(m.rimFound?'salvaged':m.roadReady?'left behind':'present')+'</p><p>'+status+'</p>',rows)
 }
-function garageShutterNear(){return !g.free.cellarSession&&Math.hypot(g.p[0]-8,g.p[1]-11.19)<1.85}
-function shutterPathOccupied(){return [g,...g.foes].some(f=>f.hp&&Math.abs(f.p[0]-8)<1.47&&Math.abs(f.p[1]-11.19)<.48)}
+function garageShutterNear(){return !g.free.cellarSession&&dist(g.p,garageShutterPoint)<1.85}
+function shutterPathOccupied(){return [g,...(g.foes||[])].some(f=>f.hp&&Math.abs(f.p[0]-garageShutterPoint[0])<1.47&&Math.abs(f.p[1]-garageShutterPoint[1])<.48)}
+ 
+ 
+ 
+function migrateGarageShutter(){
+const s=g.free.garageShutter
+if(!s?.installed||s.placement==='garage-v2')return
+s.placement='garage-v2'
+if(s.closed&&shutterPathOccupied()){s.closed=false;fieldLog('The garage shutter was left open because the corrected threshold was occupied.')}
+}
 function garageShutterMenu(){
 const b=g.free,s=b.garageShutter||{},near=nearby()===2||garageShutterNear(),safe=near&&shelterQuiet(),rows=[['Resume',play]]
 if(!s.installed)rows.push(['Fit garage shutter · 2 scrap + 1 fuse · 20 min',safe&&g.scrap>=2&&g.parts?()=>{
 if(!(nearby()===2||garageShutterNear())||!shelterQuiet()||g.scrap<2||g.parts<1||b.garageShutter?.installed)return garageShutterMenu()
-g.scrap-=2;g.parts--;advanceField(20);b.garageShutter={installed:true,closed:false};fieldLog('Fitted a garage shutter. It is open.');save();garageShutterMenu()
+g.scrap-=2;g.parts--;advanceField(20);b.garageShutter={installed:true,closed:false,placement:'garage-v2'};fieldLog('Fitted a garage shutter. It is open.');save();garageShutterMenu()
 }:null])
 else rows.push([s.closed?'Raise shutter':shutterPathOccupied()?'Step clear of threshold':'Lower shutter',garageShutterNear()&&safe&&(s.closed||!shutterPathOccupied())?()=>{
 if(!garageShutterNear()||!shelterQuiet()||!b.garageShutter?.installed||(!s.closed&&shutterPathOccupied()))return garageShutterMenu()

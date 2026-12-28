@@ -693,3 +693,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 473 | Actual static garage workbench and storage furniture rebuilt as weathered industrial frame, drawers, pegboard and fixed vise using the existing scene materials and collision | `src/game-core.js` | Actual mobile garage render, material and finite loot ownership | Original native geometry, 2.56 |
 
 | 474 | Actual county town-map route chart and Return stay in view independently from scrollable destination targets, including short mobile landscape | `src/game-core.js`, `index.html` | Real portrait and landscape layout, touch selection and route preservation | Original native implementation, 2.57 |
+
+| 475 | Actual garage shutter now uses the correct garage doorway rather than the relay, including collision, rendered mesh, interaction, saved ownership and safe migration | `src/game-core.js` | Actual controlled garage UI build, physical local route, migrated old state | Original native correction, 2.58 |

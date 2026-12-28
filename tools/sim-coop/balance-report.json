@@ -3,9 +3,9 @@
   "sampleDefinition": "End of each existing sleep-8h checkpoint, before nightly save/reload. Established fixture has no further injected resources; local combat disabled and approach positions set by the existing test. Not live telemetric play or a forecast.",
   "seed": 29029,
   "source": {
-    "testSha256": "6d1584b0691e696c506b246fe04d5c6641a6c21edd455c3e8f51b43557efcc1a",
-    "indexSha256": "098cd840e789cea25262dc3cb1e2bfdc2003890b65258d3914d31c50998699cb",
-    "coreSha256": "2ff5a3c7f361d165a5079dfee0ae9b019fe5ab0b3136d74ec6b2caeb3f24c3dd"
+    "testSha256": "e0e2930f73926138a29d9db72e7b308b9a13bb42a81fba82fb90cb228ecb62fc",
+    "indexSha256": "75d6726de9974631f64aa564c14c41aa00e34ee0e1be2ad734feeab0b6023c13",
+    "coreSha256": "3ac1b4ba5452805f393909d672743b96d2b11f920aede2d1fc971c3afff69348"
   },
   "daily": [
     {
