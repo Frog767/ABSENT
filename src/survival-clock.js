@@ -577,9 +577,32 @@ function shareBreakfast(){
  fieldLog(r.food&&r.water?'June ate '+meal+' and drank clean water from the locker.':'Red Pine breakfast was short of '+(!r.food&&!r.water?'food and water':!r.food?'food':'water')+'.')
 }
 
+// Opt-in table-aware ordinary morning route. Existing priorities keep
+ // their exact behavior. Only pay from actual surplus above the next
+ // table, explicit water work reserve and original last-ration floor.
+function communityTableRunPlan(b=g.free){
+ const f=tableForecast(b),s=b.store,protectedStock={food:Math.max(1,f.need-f.fresh),water:Math.max(1,f.need+(Number.isInteger(b.workReserves?.water)?optionalWorkReserve(b,'water'):0))}
+ const spare={food:Math.max(0,s.food-protectedStock.food),water:Math.max(0,s.water-protectedStock.water)}
+ const result={at:f.at,need:f.need,shortFood:f.shortFood,shortWater:f.shortWater,protectedStock,spare,target:null,source:null,plan:null,reason:''}
+ if(b.trip||b.lastRun===dayNumber())return {...result,reason:'Today’s run is active or already used.'}
+ const urgent=g.hp<3&&!s.kits,targets=[...(urgent&&countyMedicalRouteLeft(b)>0?['kits']:[]),...['water','food'].filter(k=>k==='water'?f.shortWater>0:f.shortFood>0).sort((a,c)=>(c==='water'?f.shortWater:f.shortFood)-(a==='water'?f.shortWater:f.shortFood))]
+ if(!targets.length)return {...result,reason:urgent?'The ordinary medical route is exhausted and the next table is covered.':'No current shortage at the next scheduled table.'}
+ const sources=['food','water'].filter(k=>spare[k]>0).sort((a,c)=>spare[c]-spare[a])
+ for(const target of targets)for(const source of sources){
+  if(target===source)continue
+  const plan=ordinaryOutingPlan(source,true,target,b,true)
+  if(plan?.n>0)return {...result,target,source,plan,reason:'A genuine shortage and an available spare ration.'}
+ }
+ return {...result,reason:sources.length?'No viable ordinary route for the current shortage.':'No spare ration above the next table and selected reserve.'}
+}
 function morningRound(){
  const b=g.free,s=b.store
  if(!b.roundsOn||!b.helped||b.trip||b.lastRun===dayNumber())return
+ if(isCountySandbox()&&b.order==='table'){
+  const q=communityTableRunPlan(b)
+  if(q.plan&&startOuting(q.source,true,q.target,true))fieldLog('June chose '+routeName(q.plan)+' for the next table using a spare '+goods[q.source].toLowerCase()+'.')
+  return
+ }
  // Only trade a surplus for a shortage. Leave the last ration untouched.
  const order=supplyOrder(b),target=order[1]&&s[b.order]<order[1]?b.order:null
  if(!target&&s.food>=2&&s.water>=2&&!(g.hp<3&&!s.kits))return

@@ -1,4 +1,4 @@
-# ABSENT 3.12 · Three Mornings
+# ABSENT 3.13 · Feed the Community
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1617,3 +1617,8 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 3.12 · Three Mornings
 
 - County water and supply boards offer a conditional three-breakfast clean-water outlook using actual current shared bottles, remaining filter capacity, existing scheduled rain and the current/arriving resident roster. Compare the unchanged filter with cleaning once now (real 30-minute duration; any rain during cleaning uses old capacity). The view deliberately excludes future returns, work, personal withdrawals, raw treatment and departures. It does not move supplies, spend time or assign work; safe local access opens the existing water station.
+
+
+## 3.13 · Feed the Community
+
+- County players can opt into the Next breakfast morning priority instead of the existing fixed stock targets. After the actual morning care and work, June recalculates the next scheduled roster and real still-edible shared food; she takes one genuinely surplus locker ration above the actual table, explicit water work reserve and original last-ration floor. Urgent available medical supplies remain first, then the largest viable genuine breakfast shortage. If no route or spare ration exists she keeps the stock. The existing finite ordinary routes, 90-minute journey, once-daily permission, legacy and other priorities are unchanged. The supply board previews current conditional choices without dispatching.

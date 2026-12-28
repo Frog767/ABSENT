@@ -1644,3 +1644,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.12 Three Mornings
 - [x] Actual three-breakfast shared water outlook and clean-once comparison using current filter/rain/roster, no automatic work or invented stock.
+
+
+### 3.13 Feed the Community
+- [x] Opt-in automatic next-breakfast priority using actual roster/fresh food and protected source stock; real existing finite route authority.
