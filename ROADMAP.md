@@ -1551,3 +1551,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.83 A Supply Decision
 - [x] Actual ordinary June player-directed supply-run preview and guarded confirmation using the same planner as real departure.
+
+### 2.84 A Restful Shelter
+- [x] Live personal condition and actual last recorded sleep shortcut from county diner Rest tab; original simulation unchanged.

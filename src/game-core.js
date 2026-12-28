@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2830-1'
+const ABSENT_BUILD_ID='2840-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1375,7 +1375,7 @@ const baseLayout={shell:'base-shell',tabs:true,groups:[
  {title:'Supplies',kind:'supplies-tab',match:s=>/^(Search pantry|Shared locker|Water station|Kitchen garden|Shared table)/.test(s)},
  {title:'People',kind:'people-tab',match:s=>/^(Give June|Sit with June|Morning runs|Cache collection|Medical support|Mechanic support|Pantry support|County radio|Community ·|Community noticeboard|Community objectives)/.test(s)},
  {title:'Upgrades',kind:'upgrades-tab',match:s=>/^(Fit rain filter|Porch light|Workbench|Workshop power|Perimeter|Refuse station|Powered kitchen)/.test(s)},
- {title:'Rest',kind:'rest-tab',match:s=>/^(Sleep|Eat and drink before sleeping|Too dangerous to sleep|Set alarm)/.test(s)},
+ {title:'Rest',kind:'rest-tab',match:s=>/^(Sleep|Eat and drink before sleeping|Too dangerous to sleep|Set alarm|Last sleep summary)/.test(s)},
  {dock:true,match:()=>true}
 ]}
 const packLayout={shell:'pack-shell',tabs:true,groups:[
@@ -1408,7 +1408,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.83 · A SUPPLY DECISION<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.84 · A RESTFUL SHELTER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -9176,10 +9176,10 @@ function juneRunQuote(item){
  const blocked=reason()
  if(!plan)return diner()
  const label=item==='food'?'one carried meal':'one clean bottle',expected=plan.n,arrivalDay=1+Math.floor(plan.back/1440),arrival=(arrivalDay!==dayNumber()?'D'+arrivalDay+' ':'')+clockLabel(plan.back)
- show('rounds','<small>Red Pine · Ordinary supply run</small><h2>Send June on a supply run?</h2><div class="base-summary"><div><small>Destination</small><strong>'+safe(routeName(plan))+'</strong></div><div><small>Expected item</small><strong>'+expected+' × '+goods[plan.item].toLowerCase()+'</strong></div><div><small>Expected home</small><strong>'+arrival+'</strong></div></div><p>Spend '+label+' from your pack now; the world clock advances only through play or a time-consuming action. Normal trip lasts 90 game minutes. The actual delivery is recorded only when she returns; the porch and future conditions can alter it.</p>',[['Back to diner',diner],[blocked||'Give '+label+' · Send June',blocked?null:()=>{
+ show('rounds','<small>Red Pine · Ordinary supply run</small><h2>Send June on a supply run?</h2><div class="base-summary trip-preview"><div><small>Destination</small><strong>'+safe(routeName(plan))+'</strong></div><div><small>Expected item</small><strong>'+expected+' × '+goods[plan.item].toLowerCase()+'</strong></div><div><small>Expected home</small><strong>'+arrival+'</strong></div></div><p>Spend '+label+' from your pack now; the world clock advances only through play or a time-consuming action. Normal trip lasts 90 game minutes. The actual delivery is recorded only when she returns; the porch and future conditions can alter it.</p>',[[blocked||'Give '+label+' · Send June',blocked?null:()=>{
   if(reason())return juneRunQuote(item)
   juneRun(item)
- }]])
+ }],['Back to diner',diner]])
 }
 // An opt-in ration policy costs actual locker stock, never your own pack.
 function wellFed(b){
@@ -9517,11 +9517,14 @@ function homeRestReason(h,delta){
  if(!h&&!shelterQuiet())return 'Too dangerous to sleep'
  return canAffordRest(delta)?'':'Eat or drink first'
 }
-function homeRestSummary(h,record){
- const back=()=>alarm(h),place=h?h.name:'Red Pine'
- if(!record||!Number.isFinite(record.start)||!Number.isFinite(record.end)||!record.before||!record.after)return back()
+function validHomeRestRecord(record){
+ return !!(record&&Number.isFinite(record.start)&&Number.isFinite(record.end)&&record.end>=record.start&&record.before&&record.after)
+}
+function homeRestSummary(h,record,backOverride=null){
+ const back=backOverride||(()=>alarm(h)),place=h?h.name:'Red Pine'
+ if(!validHomeRestRecord(record))return back()
  const row=(key,label,suffix='%')=>'<div><small>'+label+'</small><strong>'+Math.round(Number(record.before[key])||0)+suffix+' → '+Math.round(Number(record.after[key])||0)+suffix+'</strong></div>'
- show('alarm','<small>'+place+' · Last sleep</small><h2>How you woke</h2><p>Day '+(1+Math.floor(record.end/1440))+' · '+clockLabel(record.end%1440)+' · '+Math.round(record.end-record.start)+' min slept</p><div class="base-summary sleep-summary">'+row('fatigue','Fatigue')+row('stamina','Stamina','')+row('cold','Cold strain')+row('wet','Wetness')+row('hunger','Hunger')+row('thirst','Thirst')+(record.before.tension>0||record.after.tension>0?row('tension','Field tension'):'')+'</div><p>Actual outcomes at waking, not your current condition. The world clock and local patrols advanced.</p>',[['Back to alarms',back],['Resume',play]])
+ show('alarm','<small>'+place+' · Last sleep</small><h2>How you woke</h2><p>Day '+(1+Math.floor(record.end/1440))+' · '+clockLabel(record.end%1440)+' · '+Math.round(record.end-record.start)+' min slept</p><div class="base-summary sleep-summary">'+row('fatigue','Fatigue')+row('stamina','Stamina','')+row('cold','Cold strain')+row('wet','Wetness')+row('hunger','Hunger')+row('thirst','Thirst')+(record.before.tension>0||record.after.tension>0?row('tension','Field tension'):'')+'</div><p>Actual outcomes at waking, not your current condition. The world clock and local patrols advanced.</p>',[[backOverride?'Back to diner':'Back to alarms',back],['Resume',play]])
 }
 function homeRestVitals(){return {...countySleepVitals(),stamina:g.stam}}
 function takeRest(delta,h){
@@ -9997,6 +10000,13 @@ function dinerStatusHeadline(b,ready){
  const labels={food:['meal','meals'],water:['bottle','bottles'],kits:['dressing','dressings'],scrap:['scrap','scrap'],parts:['fuse','fuses']}
  return (ready?'June available':'June home')+' · '+(r.n?'+'+r.n+' '+labels[r.item][r.n===1?0:1]:'empty run')
 }
+function dinerRestReadout(b=g.free){
+ if(!isCountySandbox()||g.free!==b)return ''
+ const vals=[['Fatigue',b.fatigue],['Hunger',g.hunger],['Thirst',g.thirst],['Field tension',fieldTension(b)]]
+ const cards='<div class="base-summary">'+vals.map(([label,n])=>'<div><small>'+label+'</small><strong>'+Math.round(strainLevel(n))+'%</strong></div>').join('')+'</div>'
+ const record=b.homeSleepLog?.diner,current=validHomeRestRecord(record)
+ return '<p class="tab-note">Current personal condition</p>'+cards+'<p class="base-context">'+(current?'Last sleep · '+Math.round(record.end-record.start)+' min · Day '+(1+Math.floor(record.end/1440))+' at '+clockLabel(record.end):'No sleep recorded here yet.')+'<br><small>Actual current needs and stored wake outcomes are separate.</small></p>'
+}
 function diner(){
  if(mode==='play')panelTabs['base-shell']=0
  const b=g.free,s=b.store
@@ -10004,6 +10014,7 @@ function diner(){
  const ready=!b.trip&&b.lastRun!==dayNumber()
  const safeRest=shelterQuiet()
  const canRest=safeRest&&canAffordRest(480)
+ const layout=isCountySandbox()?{...baseLayout,groups:baseLayout.groups.map(q=>q.kind==='rest-tab'?{...q,intro:dinerRestReadout(b)}:q)}:baseLayout
  const people=1+Number(!!b.len&&!b.len.arrives)+Number(!!b.dee&&!b.dee.arrives)+Number(!!b.rhea&&!b.rhea.arrives),perimeter=b.security?.condition
  const cards='<div class="base-summary"><div><small>Residents</small><strong>'+people+'</strong></div><div><small>Meals</small><strong>'+s.food+'</strong></div><div><small>Water</small><strong>'+s.water+'</strong></div><div><small>Perimeter</small><strong>'+(Number.isFinite(perimeter)?perimeter+'/3':'—')+'</strong></div></div>'
  show('diner','<small>Day '+dayNumber()+' · '+time()+' / Red Pine</small><h2>The diner</h2>'+cards+'<details class="base-context'+(isCountySandbox()?' county-base-status':'')+'"><summary>Diner status · '+dinerStatusHeadline(b,ready)+'</summary><p>'+line+'</p><p>Locker · '+inventory(s)+(b.filter?'<br>Rain filter · '+filterStatus(b)+' · Rain at 18:00.':'')+'</p></details>',[
@@ -10015,7 +10026,7 @@ function diner(){
  }:null]]:[]),
  [canRest?'Sleep 8 h · +37 hunger / +50 thirst':safeRest?'Eat and drink before sleeping':'Too dangerous to sleep',canRest?()=>takeRest(480):null],['Open pack',fieldPack],
  ['Porch light · '+(b.porch==null?'Unwired':b.porch?porchOn(b)?'On':'Auto':'Off'),()=>porchMenu(b)],
- ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),...(isCountySandbox()?[['Cache collection',countyCourierMenu],['Medical support',medicalSupport],['Mechanic support',mechanicSupport],['Pantry support',pantrySupport],['County radio',countyRadioMenu]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],['Shared table · '+rationStatus(b),rationPlan],['Water station · '+(b.filter&&!filterLeft(b)?'Clogged':rawBottles().length+' untreated'),waterStation],['Community · '+(1+Number(!!b.len&&!b.len.arrives)+Number(!!b.dee&&!b.dee.arrives)+Number(!!b.rhea&&!b.rhea.arrives)+Number(!!b.noel&&!b.noel.arrives)+Number(!!b.inez&&!b.inez.arrives))+' resident'+((b.len&&!b.len.arrives)||(b.dee&&!b.dee.arrives)||(b.rhea&&!b.rhea.arrives)||(b.noel&&!b.noel.arrives)||(b.inez&&!b.inez.arrives)?'s':'')+(b.len?.arrives?' · Len en route':'')+(b.dee?.arrives?' · Dee en route':'')+(b.noel?.arrives?' · Noel en route':'')+(b.inez?.arrives?' · Inez en route':''),communityMenu],['Workbench',()=>workbench(0)],['Workshop power · '+(powerLeft(b)?powerLeft(b)+' min':b.mech?.installed?'Off':'Not fitted'),mechMenu],['Perimeter · '+securityStatus(b),securityMenu],['Community noticeboard',bulletinMenu],['Refuse station · '+hygieneStatus(b),hygieneMenu],['Powered kitchen · '+(b.cookPower?'Fitted':'Not fitted'),poweredKitchen],['Community objectives · '+objectiveStatus(),objectiveBoard]],'',baseLayout)
+ ...(b.helped?[['Morning runs · '+(b.roundsOn?'08:00':'Off'),roundPlan]]:[]),...(isCountySandbox()?[['Cache collection',countyCourierMenu],['Medical support',medicalSupport],['Mechanic support',mechanicSupport],['Pantry support',pantrySupport],['County radio',countyRadioMenu]]:[]),['Kitchen garden · '+bedState(),kitchen],['Set alarm',alarm],...(isCountySandbox()&&validHomeRestRecord(b.homeSleepLog?.diner)?[['Last sleep summary',()=>homeRestSummary(null,b.homeSleepLog.diner,diner)]]:[]),['Shared table · '+rationStatus(b),rationPlan],['Water station · '+(b.filter&&!filterLeft(b)?'Clogged':rawBottles().length+' untreated'),waterStation],['Community · '+(1+Number(!!b.len&&!b.len.arrives)+Number(!!b.dee&&!b.dee.arrives)+Number(!!b.rhea&&!b.rhea.arrives)+Number(!!b.noel&&!b.noel.arrives)+Number(!!b.inez&&!b.inez.arrives))+' resident'+((b.len&&!b.len.arrives)||(b.dee&&!b.dee.arrives)||(b.rhea&&!b.rhea.arrives)||(b.noel&&!b.noel.arrives)||(b.inez&&!b.inez.arrives)?'s':'')+(b.len?.arrives?' · Len en route':'')+(b.dee?.arrives?' · Dee en route':'')+(b.noel?.arrives?' · Noel en route':'')+(b.inez?.arrives?' · Inez en route':''),communityMenu],['Workbench',()=>workbench(0)],['Workshop power · '+(powerLeft(b)?powerLeft(b)+' min':b.mech?.installed?'Off':'Not fitted'),mechMenu],['Perimeter · '+securityStatus(b),securityMenu],['Community noticeboard',bulletinMenu],['Refuse station · '+hygieneStatus(b),hygieneMenu],['Powered kitchen · '+(b.cookPower?'Fitted':'Not fitted'),poweredKitchen],['Community objectives · '+objectiveStatus(),objectiveBoard]],'',layout)
 }
 // Low-cost geometry on the existing lid. No additional draw calls or icons.
 function cacheDetails(x,z,a){

@@ -1,4 +1,4 @@
-# ABSENT 2.83 · A Supply Decision
+# ABSENT 2.84 · A Restful Shelter
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1480,3 +1480,9 @@ Two alternating-order local CPU replay measurements on four actual props (9,360 
 ## 2.83 · A Supply Decision
 
 - Ordinary player-directed June supply runs in county mode first show the actual carried cost, projected destination, normal incoming amount and arrival clock. The quote uses the same authoritative route planner as departure, permits cancellation without spending, and checks current physical diner access, safety, availability and resources before committing. Morning routines and legacy mode retain their existing behavior.
+
+## 2.84 · A Restful Shelter
+
+- Red Pine’s Rest tab now shows actual current fatigue, hunger, thirst and fictional field tension without opening the pack, and the date/duration of a real stored sleep when available. The direct Last sleep summary button opens the existing recorded wake outcomes and returns to the Rest tab. No new rest effects, time advancement or invented old-save record.
+
+Ordinary supply-run confirmation cards also use all three columns on phone and put the explicit Send June action first, following the fresh mobile preview screenshot review.
