@@ -2030,3 +2030,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.94 · In Your Hands
 
 - Hardened physical ownership in the original one-item town loot, Fir Street furniture, shared locker and county crate actions. A stale button cannot move supplies from a different or replaced container, pick the same finite original find twice, store into a now-full fixture, or take items from a remote location. County single-item field access retains the original stealth search pressure check rather than inventing a wider danger exclusion; the shared locker retains its existing quiet local work guard. Actual furniture revisions update only after a successful move. Legacy workflows remain unchanged.
+
+
+## 3.95 · Before the Watch Falls
+
+- The Red Pine perimeter review distinguishes the minimum original watch repair needed to retain one condition level at tonight's currently projected check from the full installed-perimeter repair budget. If carried scrap is missing, it also shows already-recorded empty Fir Street cupboards eligible for one finite loose fitting, with the actual carried tool and wear. A quiet local survivor can mark an original house approach, never salvage remotely. Forecasted pressure, repairs, future duties and safety are not guaranteed.

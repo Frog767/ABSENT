@@ -1000,3 +1000,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 620 | Original county individual loot and storage actions use exact finite source, physical guard and successful furniture refresh | `src/game-core.js`, `src/field-planning.js`, `src/inventory-runtime.js` | Native stale/remote/unsafe/duplicate/gear and legacy parity; actual mobile original one-item pickup and storage | Original native finite inventory safety fix, 3.94 |
+
+
+| 621 | Conditional minimum watch repair and actual known finite cupboard salvage leads in safety plan | `src/field-planning.js` | Native current pressure/full budget distinction, finite known sources, stale/unsafe/remote; actual mobile original mark and repair | Original native survival/base planning, 3.95 |

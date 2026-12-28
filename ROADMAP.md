@@ -1973,3 +1973,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.94 In Your Hands
 - [x] Guard original single-unit and individual gear movements with actual physical owner/source/target, no duplicate finite crate or stale remote stash.
+
+
+### 3.95 Before the Watch Falls
+- [x] Conditional minimum watch repair and actual one-time fitting leads in the original safety plan, no hidden stock or automated repair.
