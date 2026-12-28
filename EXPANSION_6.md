@@ -1021,3 +1021,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 627 | Coldwater original route budget distinguishes daily raw stock, filter wear, minimum road-plus-treatment time and pre-drink critical needs | `src/route-runtime.js` | Native actual quote and original route parity; actual mobile route review | Original native field hydration planning, 4.01 |
+
+
+| 628 | Existing finite Fir Street and secured road stove can prepare one actual carried raw portion with 20 minutes of heat, guarded confirmation | `src/game-core.js` | Native actual road/house heat, finite source, time, stale/unsafe/remote/expired rejection; actual mobile stove treatment and offline | Original native survival resource alternative, 4.02 |

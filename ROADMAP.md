@@ -2001,3 +2001,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.01 Water Beyond the Road
 - [x] Actual Coldwater return budget includes original filter treatment/cleaning bound without assuming raw water is clean or the local path is safe.
+
+
+### 4.02 Water at the Stove
+- [x] Actual guarded stove water preparation consumes one carried untreated portion and finite stove heat; new local resource choice without free supply.

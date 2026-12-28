@@ -2065,3 +2065,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.01 · Water Beyond the Road
 
 - Coldwater's original out-and-back budget now distinguishes its daily untreated spring stock from clean drinking water and the current Red Pine filter capacity. The existing road-return estimate is extended by the original fifteen-minute treatment and, if currently clogged, thirty-minute cleaning. It warns about potentially severe needs before drinking, scheduled rain using filter capacity, and additional real local walking and danger. No raw bottle, future collection, treatment or safety is granted by reviewing the plan.
+
+
+## 4.02 · Water at the Stove
+
+- A fitted, active Fir Street or secure road kitchen can now prepare one actual carried untreated portion using twenty game minutes of its existing finite stove heat. A local guarded confirmation shows the real raw and clean counts and elapsed time; it rejects a moved portion, changed clock, unsafe access or insufficient active heat. Existing filters and Red Pine electric kettle are unchanged. This is a fictional game recipe, not real-world water-treatment guidance.
