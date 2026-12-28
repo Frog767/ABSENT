@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='3850-1'
+const ABSENT_BUILD_ID='3860-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1527,7 +1527,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.85 · PACK A CHOICE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.86 · FIELD SORTING<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -4145,7 +4145,7 @@ function countyStoreLimit(focus,key,stock){
  return Math.max(0,Math.min(Math.floor(Number(g[key])||0),Math.floor((countyFixtureCapacity(focus)-lootSnapshot(stock).weight)/unit)))
 }
 const countyCacheLayout={shell:'county-cache-shell',tabs:true,groups:[
- {title:'Take',kind:'county-cache-take',match:s=>s.startsWith('Take ')},
+ {title:'Take',kind:'county-cache-take',match:s=>s.startsWith('Take ')||s==='Sort supplies'},
  {title:'Store',kind:'county-cache-store',match:s=>s.startsWith('Store ')||s==='Pack goal transfers'},
  {title:'Gear',kind:'county-cache-gear',match:s=>s.startsWith('Gear compartment')},
  {dock:true,match:()=>true}
@@ -4236,6 +4236,7 @@ function countyRoomSearch(focus){
  if(bench)rows.push(['Use '+bench.toLowerCase(),current()&&shelterQuiet()?()=>{if(current()&&shelterQuiet())workbench(0,focus);else back()}:null])
 
  if(lootSnapshot(stock).total)rows.push(['Take all supplies',current()?()=>quickLoot(stock,label,current,back,changed):null])
+ if(isCountySandbox()&&lootSnapshot(stock).total>1)rows.push(['Sort supplies',current()&&shelterQuiet()?()=>openLootBasket(stock,label,current,back,changed):null])
  for(const [key,name] of Object.entries(goods))if(g[key]>0){const available=countyStoreLimit(focus,key,stock)
   rows.push(['Store '+name.toLowerCase()+' · '+(available?available+' fit':'No space'),current()&&available?()=>countyStoreQuote(focus,key,stock):null])
  }
@@ -5878,7 +5879,7 @@ function actors(){
  if(g.free&&!g.free.cellarSession&&here().site===5){const a=crate(here());if(dist(g.p,a)<18)garageProp('industrial_storage_cart',a[0]+1.92,a[1]+.65,.14,.94,Math.PI/2)}
  if(g.free&&!g.free.cellarSession&&here().site===8&&!g.free.rubberBootsFound){const a=crate(here());if(dist(g.p,a)<15)comfortProp('rubber_boots',a[0]-.58,a[1]-.15,.12,.36,.7)}
  if(g.free&&!g.free.cellarSession&&here().site===1&&!g.free.gardenKitFound){const a=crate(here());if(dist(g.p,a)<15){gardenProp('garden_gloves_01',a[0]-.35,a[1]+.15,.805,.28,.2);gardenProp('watering_can_metal_01',a[0]+.55,a[1]+.18,.12,.58,.5)}}
- if(g.free&&!g.free.cellarSession&&dist(g.p,serviceCover)<20&&visible(...serviceCover,1))mechanicProp('water_manhole_cover',...serviceCover,.144,.68,.2)
+ if(g.free&&!g.free.cellarSession&&dist(g.p,serviceCover)<20&&visible(...serviceCover,1)){mechanicProp('water_manhole_cover',...serviceCover,.144,.68,.2);serviceRecessFindArt()}
  if(g.free)for(let i=0;i<4;i++){
   const [x,z]=sites[i]
   if(Math.abs(g.p[0]-x)<3.65&&Math.abs(g.p[1]-z)<3.65)counterItems(i,x,z)
@@ -7054,7 +7055,7 @@ function firEntry({h,slot,label}){
  show('entry','<small>'+h.name+' · '+state+'</small><h2>'+label+'</h2><p>'+hint+'</p><p>'+(s[slot]?'Gap open':barrierRemaining(s,slot)+'/'+barrierLimit(s,slot)+' hits remaining')+'</p><p>Scrap in pack · '+g.scrap+'</p>',options)
 }
 const lootLayout={shell:'loot-quick-shell',groups:[
- {title:'',kind:'quick-block',match:s=>s.startsWith('Take all supplies')||s==='Leave'||s==='Back to diner'},
+ {title:'',kind:'quick-block',match:s=>s.startsWith('Take all supplies')||s==='Sort supplies'||s==='Leave'||s==='Back to diner'},
  {title:'Individual supplies',kind:'near-block',match:s=>s.startsWith('Take ')},
  {title:'Other actions',kind:'secondary',match:()=>true}
 ]}
@@ -7086,17 +7087,23 @@ const lootBasketLayout={shell:'field-report-shell',tabs:true,groups:[
  {title:'Materials & care',kind:'field-more-tab',match:s=>/^(Add|Remove) (scrap metal|fuse|dressing)/.test(s)},
  {dock:true,match:()=>true}
 ]}
+function openLootBasket(stock,title,at,back,changed=()=>{}){
+ if(!isCountySandbox()||!at()||!shelterQuiet()||!lootSnapshot(stock).total)return back()
+ const quote=lootLoadFacts(stock)
+ panelTabs['field-report-shell']=quote.counts.food||quote.counts.water?0:1
+ lootBasketMenu(stock,title,at,back,changed,quote)
+}
 function lootBasketMenu(stock,title,at,back,changed,origin,selected={}){
  const owner=g,b=g.free,ready=()=>g===owner&&g.free===b&&isCountySandbox()&&at()&&shelterQuiet(),q=lootBasketQuote(stock,selected)
  const sourceCurrent=()=>ready()&&JSON.stringify(lootLoadFacts(stock))===JSON.stringify(origin),returnAction=()=>back()
  if(!sourceCurrent()||!Object.values(q.source).some(Boolean))return back()
  const same=()=>sourceCurrent()&&mode==='pack'&&actions.includes(returnAction)
  const again=values=>same()?lootBasketMenu(stock,title,at,back,changed,origin,values):back()
- const cards='<div class="field-report-body"><section class="field-report-card"><div class="field-report-grid three">'+fieldReportMetric('Current',q.load+'/'+q.capacity)+fieldReportMetric('Chosen',q.total+' units')+fieldReportMetric('Projected',q.after+'/'+q.capacity,'',q.excess>0)+'</div><p class="field-report-hint'+(q.excess?' caution':'')+'">'+(q.excess?'Heavy by '+q.excess+'. You can still choose to carry it.':'Within normal pack capacity.')+' Scrap counts two load. No supplies move until confirmed.</p>'+Object.keys(goods).filter(k=>q.source[k]).map(k=>'<div class="field-report-row"><strong>'+safe(goods[k])+'</strong><span>'+q.counts[k]+' of '+q.source[k]+' selected</span></div>').join('')+'</section></div>'
+ const cards='<div class="field-report-body loot-basket-body"><section class="field-report-card"><div class="field-report-grid three">'+fieldReportMetric('Current',q.load+'/'+q.capacity)+fieldReportMetric('Chosen',q.total+' units')+fieldReportMetric('Projected',q.after+'/'+q.capacity,'',q.excess>0)+'</div><p class="field-report-hint'+(q.excess?' caution':'')+'">'+(q.excess?'Heavy by '+q.excess+'. You can still choose to carry it.':'Within normal pack capacity.')+' Scrap counts two load. No supplies move until confirmed.</p>'+Object.keys(goods).filter(k=>q.source[k]).map(k=>'<div class="field-report-row"><strong>'+safe(goods[k])+'</strong><span>'+q.counts[k]+' of '+q.source[k]+' selected</span></div>').join('')+'</section></div>'
  const rows=[]
  for(const [key,name] of Object.entries(goods))if(q.source[key]){
   rows.push(['Add '+name.toLowerCase()+' · '+q.counts[key]+'/'+q.source[key],q.counts[key]<q.source[key]?()=>again({...q.counts,[key]:q.counts[key]+1}):null])
-  if(q.counts[key])rows.push(['Remove '+name.toLowerCase()+' · '+q.counts[key],()=>again({...q.counts,[key]:q.counts[key]-1})])
+  rows.push(['Remove '+name.toLowerCase()+' · '+q.counts[key],q.counts[key]?()=>again({...q.counts,[key]:q.counts[key]-1}):null])
  }
  rows.push(['Back to container',returnAction],['Clear selection',q.total?()=>again({}):null],['Take selected · '+q.total,q.total?()=>{
   if(!same()||JSON.stringify(lootBasketQuote(stock,q.counts))!==JSON.stringify(q))return back()
@@ -7113,7 +7120,7 @@ function quickLoot(stock,title,at,back,changed=()=>{}){
   if(!ready()||Object.keys(goods).some(k=>(stock[k]||0)!==f.counts[k])||quote&&JSON.stringify(lootLoadFacts(stock))!==JSON.stringify(quote))return back()
   for(const [k,n] of Object.entries(f.counts))if(n){stock[k]-=n;g[k]=(g[k]||0)+n}
   changed();fieldLog('Recovered '+f.total+' loose supplies from '+safe(title)+'.');save();back()
- }],...(quote?[['Choose amounts instead',()=>{if(!ready()||JSON.stringify(lootLoadFacts(stock))!==JSON.stringify(quote))return back();const food=f.counts.food||f.counts.water;panelTabs['field-report-shell']=food?0:1;lootBasketMenu(stock,title,at,back,changed,quote)}]]:[])])
+ }],...(quote?[['Choose amounts instead',()=>{if(!ready()||JSON.stringify(lootLoadFacts(stock))!==JSON.stringify(quote))return back();openLootBasket(stock,title,at,back,changed)}]]:[])])
 }
 // One small fictional salvage opportunity per already searched Fir Street
 // cupboard. Loose stock stays separate; the cabinet and collision remain.
@@ -7138,6 +7145,7 @@ function firFittingsMenu(h,i,stock){
 }
 function firSearch({h,i}){
  const s=firState(h),stock=(s.stock??={})[i]??={...firLoot[h.id][i]}
+ const sortOwner=g,sortCurrent=()=>g===sortOwner&&sameFirSearch(8+h.id*5+i)&&firState(h)?.stock?.[i]===stock,sortBack=()=>firSearch({h,i}),sortChanged=()=>{if(i===2||i===4){s.revision=(s.revision||0)+1;h.key=null}}
  const actions=Object.keys(stock).filter(k=>stock[k]).map(k=>['Take '+goods[k].toLowerCase()+' · '+stock[k],()=>firTransfer(h,i,stock,g,k,()=>firSearch({h,i}))])
  if(!s.visited){s.visited=true;fieldLog(h.name+' · '+h.story)}
  const fittings=firFittingsQuote(h,i,stock)
@@ -7150,7 +7158,7 @@ function firSearch({h,i}){
  ...(isCountySandbox()&&i===3&&(claimed(h)||s.bedding)?[['Prepared bed · '+(s.bedding?'Ready':'Not fitted'),()=>houseBeddingMenu(h)]]:[]),
  ...(isCountySandbox()&&i===1&&(claimed(h)||s.stove)?[['Cooking station · '+(s.stove?houseStoveLeft(h)+' min':'Not fitted'),()=>houseStoveMenu(h)]]:[]),
  ...([2,4].includes(i)?[['Move '+firFurniture[i][4].toLowerCase(),()=>movePiece(h,i)]]:[]),
- [claimed(h)?'Safehouse':'House',()=>houseMenu(h)],...(lootSnapshot(stock).total?[['Take all supplies',sameFirSearch(8+h.id*5+i)&&shelterQuiet()?()=>quickLoot(stock,firFurniture[i][4],()=>sameFirSearch(8+h.id*5+i)&&firState(h)?.stock?.[i]===stock,()=>firSearch({h,i}),()=>{if(i===2||i===4){s.revision=(s.revision||0)+1;h.key=null}}):null]]:[])],'',lootLayout)
+ [claimed(h)?'Safehouse':'House',()=>houseMenu(h)],...(isCountySandbox()&&lootSnapshot(stock).total>1?[['Sort supplies',sortCurrent()&&shelterQuiet()?()=>openLootBasket(stock,firFurniture[i][4],sortCurrent,sortBack,sortChanged):null]]:[]),...(lootSnapshot(stock).total?[['Take all supplies',sameFirSearch(8+h.id*5+i)&&shelterQuiet()?()=>quickLoot(stock,firFurniture[i][4],()=>sameFirSearch(8+h.id*5+i)&&firState(h)?.stock?.[i]===stock,()=>firSearch({h,i}),()=>{if(i===2||i===4){s.revision=(s.revision||0)+1;h.key=null}}):null]]:[])],'',lootLayout)
 }
 // An infected with a recent observation can batter a barrier in reach.
 // No target information is supplied by the house itself.
@@ -7551,8 +7559,9 @@ function transfer(from,to,key,back){
 }
 function rummage(i){
  const [name,line,initial]=cupboards[i],box=g.free.stock[i]??={...initial}
+ const sortOwner=g,sortCurrent=()=>g===sortOwner&&nearby()===i&&g.free.stock[i]===box,sortBack=()=>rummage(i)
  const take=Object.keys(box).filter(k=>box[k]).map(k=>['Take '+goods[k].toLowerCase()+' · '+box[k],()=>transfer(box,g,k,()=>rummage(i))])
- show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>'+lootLoadPreview(box),[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,()=>rummage(i)),...fuelSearchRows(i),...flashlightFindRows(i),...storageFindRows(i),...garageFindRows(i),...(i===0||i===2?[['Workbench',()=>workbench(i)]]:[]),...(i===1&&isCountySandbox()?[['Medical support',medicalSupport]]:[]),...(i===2&&isCountySandbox()?[['Mechanic support',mechanicSupport]]:[]),...(i===3&&isCountySandbox()?[['County relay',countyRelayMenu]]:[]),...(lootSnapshot(box).total?[['Take all supplies',nearby()===i&&shelterQuiet()?()=>quickLoot(box,name,()=>nearby()===i&&g.free.stock[i]===box,()=>rummage(i)):null]]:[])],'',lootLayout)
+ show('loot','<small>'+points[i][2]+'</small><h2>'+name+'</h2><p>'+(take.length||kitIds('t'+i).length?line:'Picked clean.')+'</p><p>Pack · '+inventory(g)+'</p>'+lootLoadPreview(box),[...take,[i?'Leave':'Back to diner',i?play:diner],...findRows('t'+i,()=>rummage(i)),...fuelSearchRows(i),...flashlightFindRows(i),...storageFindRows(i),...garageFindRows(i),...(i===0||i===2?[['Workbench',()=>workbench(i)]]:[]),...(i===1&&isCountySandbox()?[['Medical support',medicalSupport]]:[]),...(i===2&&isCountySandbox()?[['Mechanic support',mechanicSupport]]:[]),...(i===3&&isCountySandbox()?[['County relay',countyRelayMenu]]:[]),...(isCountySandbox()&&lootSnapshot(box).total>1?[['Sort supplies',sortCurrent()&&shelterQuiet()?()=>openLootBasket(box,name,sortCurrent,sortBack):null]]:[]),...(lootSnapshot(box).total?[['Take all supplies',nearby()===i&&shelterQuiet()?()=>quickLoot(box,name,()=>nearby()===i&&g.free.stock[i]===box,()=>rummage(i)):null]]:[])],'',lootLayout)
 }
 // Each recipe uses actual carried inputs. The clock advances once per
 // craft and output has one owner. Existing item repairs remain available.
@@ -7564,6 +7573,15 @@ function serviceCoverNear(){return !g.free.cellarSession&&dist(g.p,serviceCover)
 function serviceCoverStock(b=g.free){
  if(!b?.serviceCoverFound||!b.serviceCoverStock)return {scrap:0,parts:0}
  return {scrap:b.serviceCoverStock.scrap===1?1:0,parts:b.serviceCoverStock.parts===1?1:0}
+}
+function serviceRecessFindArt(){
+ if(!isCountySandbox()||g.free.cellarSession)return
+ const q=serviceCoverStock(),[x,z]=serviceCover
+ if(!q.scrap&&!q.parts)return
+ // Cloth at the edge of the original cover, not a new collision surface.
+ box(x+.43,z+.31,.151,.39,.29,.014,0x746651,MAT.denim)
+ if(q.scrap){box(x+.39,z+.28,.17,.19,.13,.025,0x9a8064,MAT.paintedRust);beam([x+.31,z+.24,.192],[x+.46,z+.30,.227],.023,0x77776e)}
+ if(q.parts){cylinder(x+.51,z+.39,.169,.035,.09,0xc8c1a7,7);cylinder(x+.51,z+.39,.252,.034,.018,0x8e7660,7)}
 }
 function serviceCoverMenu(){
  const owner=g,b=g.free,at=()=>g===owner&&g.free===b&&serviceCoverNear()&&shelterQuiet(),ready=at()&&!b.serviceCoverFound,stock=serviceCoverStock(b),left=stock.scrap+stock.parts

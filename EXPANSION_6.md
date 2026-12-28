@@ -973,3 +973,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 611 | Explicit ordinary-loot basket for existing searched town, county fixture and Fir cupboard flows | `src/game-core.js` | Native exact mixed-weight totals, cancel, stale/remote/unsafe and legacy guards; actual mobile quantity choice and offline | Original native phone inventory usability, 3.85 |
+
+
+| 612 | Direct contextual sorting access, stable paired controls and actual visible maintenance leftovers | `src/game-core.js`, `index.html` | Native exact original guard and bounded deterministic stock art; actual mobile direct sorting, portrait/landscape and finite leftovers | Original native phone inventory and environmental fidelity, 3.86 |

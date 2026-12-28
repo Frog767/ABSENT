@@ -1985,3 +1985,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.85 · Pack a Choice
 
 - In searched town containers, county fixtures and Fir Street supplies with **Take all supplies**, open **Choose amounts instead** to sort a custom ordinary-supply basket. Choose exact quantities across food, water, materials and dressings, review projected pack load and confirm once. Remaining supplies stay at their actual source; cancelling spends nothing. The original one-at-a-time and all-supplies actions still work, and changing stock, pack load, position or safety invalidates an old choice.
+
+
+## 3.86 · Field Sorting
+
+- The same exact finite basket now opens directly from **Sort supplies** at mixed or multiple ordinary finds in the existing town, Fir Street and county fixture menus. Add and remove controls keep the same position as quantities change, and the explicit final confirmation spans the action area. The service recess also renders the actual recorded leftover scrap and fuse on a small cloth beside the original cover; empty and unsearched covers display no supplies.

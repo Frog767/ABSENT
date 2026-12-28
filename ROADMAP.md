@@ -1937,3 +1937,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.85 Pack a Choice
 - [x] Explicit multi-resource ordinary-loot quantity basket, projected load, persistent finite remainder and original guarded physical transfer.
+
+
+### 3.86 Field Sorting
+- [x] One-step access to the existing choice basket, stable paired mobile controls and native visual feedback for actual maintenance leftovers.
