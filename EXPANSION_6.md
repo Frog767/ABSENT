@@ -1018,3 +1018,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 626 | Nearby visible infected wet-ground scuffed sole geometry using actual stride contact, shared bounded transient print renderer | `src/game-core.js`, `src/infected-ai.js`, `src/actor-render.js` | Native actual stride/visibility/ground/expiry and mesh budget; actual mobile WebGL wet-contact rendering | Original native visual environment detail, 4.00 |
+
+
+| 627 | Coldwater original route budget distinguishes daily raw stock, filter wear, minimum road-plus-treatment time and pre-drink critical needs | `src/route-runtime.js` | Native actual quote and original route parity; actual mobile route review | Original native field hydration planning, 4.01 |

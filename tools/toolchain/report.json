@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 781351,
-  "emittedBytes": 727005,
+  "canonicalBytes": 781354,
+  "emittedBytes": 727008,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
@@ -226,7 +226,7 @@
       "column": 0
     }
   ],
-  "routeBytes": 23878,
+  "routeBytes": 26806,
   "identicalRouteDeclarations": true,
   "routeMappings": [
     {
@@ -261,7 +261,7 @@
     },
     {
       "name": "travel",
-      "line": 308,
+      "line": 326,
       "column": 0
     }
   ],

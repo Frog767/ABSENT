@@ -1997,3 +1997,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.00 Tracks in the Rain
 - [x] Nearby visible infected actual wet-ground contacts leave short-lived irregular prints within the existing full/reduced graphics budget; no hidden tracking or markers.
+
+
+### 4.01 Water Beyond the Road
+- [x] Actual Coldwater return budget includes original filter treatment/cleaning bound without assuming raw water is clean or the local path is safe.

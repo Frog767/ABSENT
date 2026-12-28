@@ -2060,3 +2060,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.00 · Tracks in the Rain
 
 - A nearby infected whose actual foot contact is visible on wet natural ground now leaves a short-lived irregular scuffed sole impression. It shares the existing transient mud-mesh limit and the exact same vertex budget as an ordinary boot print, fades and expires with the original trace clock, and is never saved. No hidden infected tracking, HUD markers, new AI observation, extra noise or random draw. Roads, dry ground, interiors and legacy modes retain their existing behavior.
+
+
+## 4.01 · Water Beyond the Road
+
+- Coldwater's original out-and-back budget now distinguishes its daily untreated spring stock from clean drinking water and the current Red Pine filter capacity. The existing road-return estimate is extended by the original fifteen-minute treatment and, if currently clogged, thirty-minute cleaning. It warns about potentially severe needs before drinking, scheduled rain using filter capacity, and additional real local walking and danger. No raw bottle, future collection, treatment or safety is granted by reviewing the plan.
