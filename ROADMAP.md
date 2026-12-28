@@ -1841,3 +1841,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.61 Finite Fittings
 - [x] One-time cupboard salvage, actual work/condition/loading quote, physical guard and saved use.
+
+
+### 3.62 Salvage Leads
+- [x] Known empty unworked cupboard salvage in actual home materials plan, separate from ordinary stock, guarded local route.

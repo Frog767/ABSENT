@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 754200,
-  "emittedBytes": 703916,
+  "canonicalBytes": 754198,
+  "emittedBytes": 703914,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
@@ -114,37 +114,37 @@
       "column": 0
     }
   ],
-  "planningBytes": 81546,
+  "planningBytes": 83222,
   "identicalPlanningDeclarations": true,
   "planningMappings": [
     {
       "name": "firstDayFacts",
-      "line": 169,
+      "line": 183,
       "column": 0
     },
     {
       "name": "firstDayPlan",
-      "line": 255,
+      "line": 269,
       "column": 0
     },
     {
       "name": "fieldPack",
-      "line": 503,
+      "line": 517,
       "column": 0
     },
     {
       "name": "supplyBoard",
-      "line": 610,
+      "line": 624,
       "column": 0
     },
     {
       "name": "manualLockerTake",
-      "line": 531,
+      "line": 545,
       "column": 0
     },
     {
       "name": "restockQuote",
-      "line": 572,
+      "line": 586,
       "column": 0
     }
   ],

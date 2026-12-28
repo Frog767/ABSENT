@@ -1865,3 +1865,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.61 · Finite Fittings
 
 - Each already searched, empty Fir Street kitchen cupboard has one optional fictional loose-fittings salvage opportunity, using a real carried usable crowbar or hammer, one tool condition and twenty game minutes for one scrap. Actual safe physical reach and an explicit quote are required; an installed cooking station is protected and the existing storage and collision remain intact. The opportunity persists as used and never refreshes.
+
+
+## 3.62 · Salvage Leads
+
+- The existing home materials budget can show optional fitting salvage at previously searched, recorded empty cupboards, with actual carried tool condition and work time. These potential materials are explicitly separate from currently owned or loose recorded scrap. Local players may mark the original house approach; remote players can review records but cannot collect at a distance.
