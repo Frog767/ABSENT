@@ -1925,3 +1925,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.73 · Weathered Thresholds
 
 - County shelter door leaves and closed side hatches show low-poly latch plates, fasteners and actual saved wear marks on both visible faces. Open doors retain the same wear on their real swung leaf; hardware follows the existing door geometry. No new collision, supplies, state or repair behavior is introduced.
+
+
+## 3.74 · Quiet Bearings
+
+- The unrequested amber-crate discovery bearing remains visible on district roads, but steps out of the way beside the actual door or hatch, inside a county building, and during active pursuit. Explicit waypoints remain available. The compass badge now fits long names and actual distance within the phone viewport, rather than drawing text over the arrow or extending outside its background.

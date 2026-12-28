@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 760321,
-  "emittedBytes": 709130,
+  "canonicalBytes": 760985,
+  "emittedBytes": 709643,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
@@ -226,7 +226,7 @@
       "column": 0
     }
   ],
-  "routeBytes": 23375,
+  "routeBytes": 23603,
   "identicalRouteDeclarations": true,
   "routeMappings": [
     {
@@ -251,22 +251,22 @@
     },
     {
       "name": "markSupplyLocation",
-      "line": 208,
+      "line": 210,
       "column": 0
     },
     {
       "name": "countyWalkPlan",
-      "line": 218,
+      "line": 220,
       "column": 0
     },
     {
       "name": "travel",
-      "line": 305,
+      "line": 307,
       "column": 0
     }
   ],
   "indexBytes": 62287,
-  "topLevelStatements": 1397,
+  "topLevelStatements": 1398,
   "verifiedMappings": [
     {
       "name": "start",
@@ -285,7 +285,7 @@
     },
     {
       "name": "frame",
-      "line": 3128,
+      "line": 3137,
       "column": 0
     },
     {
@@ -295,7 +295,7 @@
     },
     {
       "name": "fieldNotes",
-      "line": 5148,
+      "line": 5158,
       "column": 0
     }
   ],

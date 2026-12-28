@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3730-1'
+const ABSENT_BUILD_ID='3740-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1528,7 +1528,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.73 · WEATHERED THRESHOLDS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.74 · QUIET BEARINGS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -2971,6 +2971,15 @@ fieldLog('The deer heard you and fled from the orchard.');save()
 
 
 function glow(x,y,r,color){let a=c.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,color);a.addColorStop(1,'transparent');c.fillStyle=a;c.fillRect(x-r,y-r,r*2,r*2)}
+ 
+ 
+function compassBadge(label,distance,width,measure){
+const max=Math.max(100,Math.min(246,width-118)),suffix=' '+Math.max(0,Math.round(distance))+'m'
+let name=String(label||'').trim(),out=name+suffix
+while(name.length&&measure(out)>max-49){name=name.slice(0,-1);out=name+'…'+suffix}
+if(measure(out)>max-49)out=suffix.trim()
+return {label:out,width:Math.max(92,Math.min(max,Math.ceil(measure(out)+49)))}
+}
 function text(s,x,y,size,col='#fff2d5'){c.fillStyle=col;c.font='bold '+size+'px monospace';c.textAlign='center';c.fillText(s,x,y)}
 let dynamic=gl.createBuffer(),last=performance.now()
 let staging=new Float32Array(196608)
@@ -3273,7 +3282,8 @@ if(g.free?.supplyBearing?.kind==='crate'&&(!validCountyCrateBearing()||atBox()||
 if(mark&&!g.free?.cellarSession&&(!g.drill||g.escape||g.infiltrate)){
 let [x,z,n]=mark,dx=x-g.p[0],dz=z+(mark===points[i]&&i<4?3:0)-g.p[1],ang=Math.atan2(dx*co-dz*si,-dx*si-dz*co)
 let u=cw*.5,w=ch<500?124:Math.max(132,Math.min(154,ch*.18))
-c.fillStyle='#112021ed';c.fillRect(u-82,w-18,164,28);c.save();c.translate(u-53,w-4);c.rotate(ang);text('↑',0,6,20,'#ffbd82');c.restore();text(n+' '+Math.round(Math.hypot(dx,dz))+'m',u+7,w,13,'#ffc385')
+c.font='bold 13px monospace';const badge=compassBadge(n,Math.hypot(dx,dz),cw,s=>c.measureText(s).width),left=u-badge.width/2
+c.fillStyle='#112021ed';c.fillRect(left,w-18,badge.width,28);c.save();c.translate(left+20,w-4);c.rotate(ang);text('↑',0,6,20,'#ffbd82');c.restore();text(badge.label,u+15,w,13,'#ffc385')
 }
 if(g.wound>0){c.strokeStyle='rgba(192,39,22,'+g.wound+')';c.lineWidth=38;c.strokeRect(0,0,cw,ch)}
 }

@@ -1889,3 +1889,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.73 Weathered Thresholds
 - [x] Bounded original door/hatch hardware and visible saved wear on both faces, unchanged opening collision.
+
+
+### 3.74 Quiet Bearings
+- [x] Context-aware default crate bearing and bounded mobile compass text with explicit waypoints preserved.

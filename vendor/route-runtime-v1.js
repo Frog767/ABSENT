@@ -162,7 +162,9 @@ function currentCountyCrate(){
  return {site:o.site,key:o.key,p:crate(o),checked:!!g.found[o.key]}
 }
 function countyCrateBearing(){
- const q=currentCountyCrate();return q&&!atBox()?[...q.p,q.checked?'CRATE ✓':'CRATE']:null
+ // Keep the unrequested discovery bearing off the active action space;
+ // explicit compass, building and supply marks use their original paths.
+ const q=currentCountyCrate();return q&&!atBox()&&!countyRoomInterior()&&!countyDoorFocus()&&!countyHatchFocus()&&!underPressure()?[...q.p,q.checked?'CRATE ✓':'CRATE']:null
 }
 function validCountyCrateBearing(w=g.free?.supplyBearing){
  const q=currentCountyCrate()
@@ -318,5 +320,5 @@ function travel(i,room=false){
  }],['Cancel',county]])
 }
 
-const ABSENT_ROUTE_BUILD="3730-1"
+const ABSENT_ROUTE_BUILD="3740-1"
 //# sourceMappingURL=../tools/toolchain/route-runtime-v1.js.map
