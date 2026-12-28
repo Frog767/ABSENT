@@ -1745,3 +1745,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.37 Field Tailoring
 - [x] Curved near-player cargo pockets and knee fabric details on the existing animated thigh, unchanged far/legacy/other actor mesh.
+
+
+### 3.38 Nearby Choices
+- [x] Optional local overlap choice from Pack Field, actual reachable alternatives only, with original default and guarded existing interactions.

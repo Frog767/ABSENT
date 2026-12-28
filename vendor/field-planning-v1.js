@@ -345,12 +345,44 @@ function fieldHomeRouteRows(owner=g){
  }]]
 }
 
+// Keep the HUD's original contextual default, but permit explicitly
+// selecting a physically reachable alternative when two real objects overlap.
+// No hidden destination, remote use, active search/drag or threatened action.
+function fieldLocalChoices(){
+ if(!isCountySandbox()||g.free.cellarSession||bodyDrag||scouting||!shelterQuiet())return []
+ const verb=fieldVerb(),rows=[]
+ if(['Pack','County'].includes(verb))return rows
+ rows.push({id:'default',label:verb,run:fieldAction})
+ const add=(id,label,run)=>{if(!rows.some(x=>x.label===label))rows.push({id,label,run})}
+ if(nearby()===0)add('diner','Diner',diner)
+ if(redPineDoorNear())add('diner-door','Diner door',redPineDoorMenu)
+ const h=firInside(g.p);if(h)add('house:'+h.id,claimed(h)?'Safehouse':'House',()=>houseMenu(h))
+ const room=countyRoomInterior();if(room)add('shelter:'+room.site,'Shelter',()=>countyRoomMenu(room))
+ if(pileNear()&&verb!=='Bundle')add('ground','Ground bundle',groundView)
+ const june=juneClose(),visitor=canTalk()
+ if(june&&verb!=='Talk')add('june','Talk to June',talkJune)
+ if(visitor&&(verb!=='Talk'||june)){const site=here().site,name=visitors[site]?.[0];if(name)add('visitor:'+site,'Talk to '+name,trade)}
+ return rows
+}
+function fieldLocalChoiceMenu(back=fieldPack){
+ const owner=g,b=g.free,choices=fieldLocalChoices(),again=()=>fieldLocalChoiceMenu(back)
+ if(choices.length<2)return back()
+ const snapshot=choices.map(q=>[q.id,q.label]),position=g.p.slice(),minute=b.minutes
+ const rows=[['Back to pack',back],...choices.map(q=>[safe(q.label)+(q.id==='default'?' · Current action':''),()=>{
+  if(g!==owner||g.free!==b)return back()
+  if(dist(g.p,position)>.01||b.minutes!==minute)return again()
+  const live=fieldLocalChoices();if(JSON.stringify(live.map(r=>[r.id,r.label]))!==JSON.stringify(snapshot))return again()
+  live.find(r=>r.id===q.id)?.run()
+ }]),['Resume',play]]
+ show('pack',fieldReportHead('County · Nearby physical actions','Nearby choices','Choose the object you mean')+'<div class="field-report-body"><section class="field-report-card"><p class="field-report-hint">These actions are physically available here in a quiet area. Your field button still chooses the original default. Selecting another option uses its original interaction and safety checks; nothing moves or is collected by reviewing this list.</p></section></div>',rows,'',fieldReportLayout)
+}
+
 function fieldPack(){
  packScrollSession();if(packFilterOwner!==g)resetPackFilter()
  const b=g.free,owner=g,h=firInside(g.p),loc=pileNear(),state=kitStatus()
  const condition='<div class="field-condition"><h3>Survivor status</h3>'+(isCountySandbox()?'<p>'+staminaReviewText()+'</p><p>'+tensionHint()+'<br><small>Quiet shelter and rest help recovery. Fictional field condition.</small></p><p>Field grime '+Math.round(fieldGrime())+'%'+(fieldGrime()>=25?' · Visible clothing dirt':'')+'</p>':'')+'<p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+(conditionName()?'<br>'+conditionName()+' · Slower movement · Maximum stamina '+needLimits().cap+' / 100. '+(isCountySandbox()&&(openBleeding()||strainLevel(b.bloodLoss)>=20)?'Treat bleeding and allow recovery time; address other needs as well.':/cold/i.test(conditionName())?'Rest in shelter and warm up to recover.':'Eat and drink to recover.'):'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(footingText()?'<br>'+footingText():'')+(rawBottles().length?'<br>Untreated water · '+rawBottles().length:'')+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.len||b.lenLeft?'<br>'+residentStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p></div>'
  const groups=packLayout.groups.flatMap(group=>{
-  if(group.kind==='more-tab'&&isCountySandbox())return [{title:'Field',kind:'field-tab',match:s=>/^(Penny ·|Journal$|First day plan$|Field plan$|Supply ledger$|Pack goals ·|Mark home route ·|Clear home route$|Plan county return ·|Resupply from locker$|Garden outlook$|Water outlook$)/.test(s),note:'Routes, journal, supplies and companion.'},group]
+  if(group.kind==='more-tab'&&isCountySandbox())return [{title:'Field',kind:'field-tab',match:s=>/^(Penny ·|Journal$|First day plan$|Field plan$|Nearby choices ·|Supply ledger$|Pack goals ·|Mark home route ·|Clear home route$|Plan county return ·|Resupply from locker$|Garden outlook$|Water outlook$)/.test(s),note:'Routes, journal, supplies and companion.'},group]
   return [group]
  })
  const homeRoute=fieldReturnTarget(),countyReturn=fieldCountyReturnTarget(),fieldIntro=homeRoute?'<p class="base-context"><strong>'+safe(homeRoute.name)+'</strong> · '+homeRoute.direct+' m direct'+(homeRoute.marked?' · Marked':'')+'<br><small>Remembered return guide, not a safety guarantee.</small></p>':countyReturn?'<p class="base-context"><strong>'+safe(countyReturn.name)+'</strong> · '+safe(countyReturn.district)+' '+(countyReturn.direct/1000).toFixed(2)+' km direct<br><small>Open the county return quote to check time, needs and companion before departure.</small></p>':''
@@ -359,7 +391,7 @@ function fieldPack(){
  ['Resume',play],...(b.cellarSession?[['Cellar ladder',cellarMenu]]:[]),['Detailed inventory',openGear],...(isCountySandbox()&&foodClockRows(b).length?[['Food clock · '+foodClockRows(b).length+' portions',()=>{panelTabs['food-clock-shell']=0;foodClockMenu()}]]:[]),[loc?'Ground · Pick up':'Ground · Drop',groundView],...(isCountySandbox()&&flashlightPackId()?[['Flashlight · '+(activeFlashlight()?'On':'Off')+' · '+Math.ceil(flashlightCharge(b.kit.items[flashlightPackId()]))+' min',()=>{toggleFlashlight(flashlightPackId());fieldPack()}]]:[]),...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>packConsume(owner,'food'):null],
  ['Drink',g.water&&g.thirst>=1?()=>packConsume(owner,'water'):null],
  ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],...(isCountySandbox()?[['Pack review',packReviewMenu],['Personal care',fieldCareMenu]]:[]),
- ['Call out',()=>{play();call()}],...(isCountySandbox()&&b.penny?.joined?[['Penny · '+countyDogStatus(),countyPennyMenu]]:[]),['Journal',fieldNotes],...(isCountySandbox()?[...fieldHomeRouteRows(owner),...fieldCountyReturnRows(owner),...fieldResupplyRows(owner)]:[]),...(isCountySandbox()?[[dayNumber()<=2?'First day plan':'Field plan',()=>firstDayPlan(fieldPack,'Back to pack')]]:[]),...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(fieldPack)],['Pack goals · '+packGoalStatus(),()=>packGoalsMenu(fieldPack)],...(b.bed?[['Garden outlook',()=>gardenOutlookMenu(fieldPack,'Back to pack')]]:[]),...(b.filter?[['Water outlook',()=>waterOutlookMenu(fieldPack,'Back to pack')]]:[])]:[]),
+ ['Call out',()=>{play();call()}],...(isCountySandbox()&&fieldLocalChoices().length>1?[['Nearby choices · '+fieldLocalChoices().length,()=>fieldLocalChoiceMenu(fieldPack)]]:[]),...(isCountySandbox()&&b.penny?.joined?[['Penny · '+countyDogStatus(),countyPennyMenu]]:[]),['Journal',fieldNotes],...(isCountySandbox()?[...fieldHomeRouteRows(owner),...fieldCountyReturnRows(owner),...fieldResupplyRows(owner)]:[]),...(isCountySandbox()?[[dayNumber()<=2?'First day plan':'Field plan',()=>firstDayPlan(fieldPack,'Back to pack')]]:[]),...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(fieldPack)],['Pack goals · '+packGoalStatus(),()=>packGoalsMenu(fieldPack)],...(b.bed?[['Garden outlook',()=>gardenOutlookMenu(fieldPack,'Back to pack')]]:[]),...(b.filter?[['Water outlook',()=>waterOutlookMenu(fieldPack,'Back to pack')]]:[])]:[]),
  ['Field nutrition and weather',nutritionMenu],['Field skills',fieldSkillsMenu],['Controls & settings',settings],...(updateReady?[['Save & update game',saveAndRefresh]]:[]),['Save and exit',()=>{save();menu()}],...packItemRows(),...packSlotRows()],'',layout)
  attachPackFilter();restorePackScroll()
 }
@@ -472,5 +504,5 @@ function supplyBoard(back=roundPlan,backLabel='Back to morning runs'){
  show('rounds','<small>Red Pine · Morning assignment</small><h2>Supply board</h2>'+cards+'<p class="base-context">'+assignment+'</p>',rows,'',layout)
 }
 
-const ABSENT_FIELD_PLANNING_BUILD="3370-1"
+const ABSENT_FIELD_PLANNING_BUILD="3380-1"
 //# sourceMappingURL=../tools/toolchain/field-planning-v1.js.map

@@ -875,3 +875,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 562 | Genuine playtest fix: fed Len's actual completed idle morning shift recorded as Rested (no work action) qualifies for original local teaching; no invented duties or stock | `src/game-core.js` | Native real breakfast/idle shift, stale/danger and missing record guards plus actual saved genuine resident lesson | Original native gameplay bug fix, 3.36 |
 
 | 563 | Nearby County hero curved trouser pocket/flap and tapered knee cloth panel instead of protruding blocks, actual grime/condition and original bones/ownership | `src/actor-render.js` | Native mesh/rig/legacy parity and actual mobile WebGL render comparison | Original native visual tailoring, 3.37 |
+
+| 564 | Quiet County Field pack nearby overlapping physical interaction alternatives, rechecked original default and eligible local diner/door/shelter/visitor/bundle choices | `src/field-planning.js` | Native physical/danger/stale/legacy tests and actual mobile entrance overlap interaction | Original native mobile usability, 3.38 |
