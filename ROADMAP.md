@@ -1621,3 +1621,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.06 Field Foundations
 - [x] Dedicated declaration-only field-planning bundle, exact moved and retained AST, source-map anchors, versioned atomic offline/startup mixed-release guards, no gameplay changes.
+
+### 3.07 Room at the Table
+- [x] Local actual county resident invitation preview with first post-arrival breakfast care/shortfall and explicit guarded confirmation, no invented stock or automatic resident.

@@ -1,4 +1,4 @@
-# ABSENT 3.06 · Field Foundations
+# ABSENT 3.07 · Room at the Table
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1588,3 +1588,7 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 3.06 · Field Foundations
 
 - Moved 27 exact original declaration functions for the Field plan, marked local walks, pack goals, known supply ledger, shared locker and supply board into a dedicated field-planning source bundle. It is versioned and validated with the existing atomic offline update and startup guards; exact retained and extracted declaration ASTs, source hashes and mapping anchors are recorded. Existing actions, resource ownership and saves are unchanged, with no new third-party dependency. The main emitted runtime falls from 796,099 to 760,682 bytes; the new 36,162-byte field bundle is included in the same atomic offline install. This is modularity and established-budget headroom, not a device-speed claim.
+
+## 3.07 · Room at the Table
+
+- The County invitations for Len, Dee, Rhea, Noel and Inez now show actual existing berth, travel ETA and a conditional comparison of shared breakfast needs and shortages at the first scheduled breakfast at or after arrival. The current stock/arrival forecast is read-only; no resident or food is created or reserved until the player explicitly confirms. Len and Dee retain their existing one-step invitation dialog, and the three rare specialists use a dedicated confirmation preview; legacy behavior is unchanged. A current shortage does not prevent recruitment; the existing actual morning routine and consequences remain unchanged.

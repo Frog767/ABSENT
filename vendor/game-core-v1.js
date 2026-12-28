@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3060-1'
+const ABSENT_BUILD_ID='3070-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1439,7 +1439,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.06 · FIELD FOUNDATIONS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.07 · ROOM AT THE TABLE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3934,6 +3934,37 @@ show('journal','<small>'+safe(room.name)+' · Recorded meeting</small><h2>'+safe
 function countyMeetingsMenu(){
 const rows=countyMeetings();show('journal','<small>Field notes · Actual conversations</small><h2>Survivor meetings</h2><p>'+rows.length+' recorded · Only people you actually spoke with or helped. No live tracking or unknown contacts.</p>',[['Back to field notes',fieldNotes],...rows.map(q=>[q.def.name+' · '+countyMeetingTime(q.meeting),()=>countyMeetingBrief(q.site)])])
 }
+ 
+ 
+ 
+const countyRecruitment={2:{key:'rhea',berth:'medCot',place:'Blackwater clinic',duration:90},8:{key:'noel',berth:'garageCot',place:'Blackwater garage',duration:120},4:{key:'inez',berth:'pantryCot',place:'Red Pine diner',duration:120}}
+function countyInvitationReady(site,rec,b){
+const d=countyRecruitment[site],a=countyContactNear()
+return !!(d&&isCountySandbox()&&g.free===b&&a?.r.site===site&&countyContactRecord(site)===rec&&rec.invited&&rec.trust>=2&&!rec.departed&&!rec.recruited&&!b[d.key]&&b[d.berth])
+}
+function residentInvitationForecast(key,duration,b){
+const arrival=b.minutes+duration,next=nextBreakfast(),at=next+Math.max(0,Math.ceil((arrival-next)/1440))*1440
+const before=tableForecast(b,at),after=tableForecast({...b,[key]:{arrives:arrival}},at)
+return {arrival,at,before:before.need,after:after.need,tins:before.tins,fresh:before.fresh,water:before.water,shortFoodBefore:before.shortFood,shortWaterBefore:before.shortWater,shortFoodAfter:after.shortFood,shortWaterAfter:after.shortWater}
+}
+function countyInvitationQuote(site,rec,b){
+const d=countyRecruitment[site]
+return d&&rec?{...residentInvitationForecast(d.key,d.duration,b),trust:rec.trust}:null
+}
+function invitationForecastMarkup(q){
+const when=n=>'D'+(1+Math.floor(n/1440))+' · '+clockLabel(n%1440)
+return '<p>Expected arrival '+when(q.arrival)+'.</p><div class="base-summary"><div><small>First breakfast</small><strong>'+when(q.at)+'</strong></div><div><small>People expected</small><strong>'+q.before+' → '+q.after+'</strong></div><div><small>Meal shortage</small><strong>'+q.shortFoodBefore+' → '+q.shortFoodAfter+'</strong></div><div><small>Water shortage</small><strong>'+q.shortWaterBefore+' → '+q.shortWaterAfter+'</strong></div></div><p>Current shared stock · '+q.tins+' tins, '+q.fresh+' fresh meals still edible at that breakfast, '+q.water+' bottles.</p><p>This is a conditional inventory snapshot, not a forecast of future rain, donations or supply returns. No food is spent now; you may still invite someone even if supplies are currently short.</p>'
+}
+function countyInvitationMenu(site,rec,b){
+if(!countyInvitationReady(site,rec,b))return countyContactTalk()
+const owner=g,d=countyRecruitment[site],def=countyContactDefs[site],q=countyInvitationQuote(site,rec,b)
+show('rounds','<small>Red Pine · Community invitation</small><h2>Room at the table</h2><p><strong>'+def.name+'</strong> · '+d.place+'. A real meal and bottle each morning.</p>'+invitationForecastMarkup(q),[['Back to conversation',countyContactTalk],['Confirm invitation · '+def.name,()=>{
+if(g!==owner||g.free!==b||!countyInvitationReady(site,rec,b))return countyContactTalk()
+if(JSON.stringify(countyInvitationQuote(site,rec,b))!==JSON.stringify(q))return countyInvitationMenu(site,rec,b)
+b[d.key]={arrives:q.arrival,work:true};rec.recruited=true;rec.departed=true
+fieldLog(def.name+' set out for the '+d.place+'.');save();play()
+}]])
+}
 function countyContactTalk(){
 const a=countyContactNear();if(!a)return play()
 const owner=g,b=g.free,site=a.r.site,def=a.def,rec=countyContactRecord(site,true),d=def.want,reward=def.reward
@@ -3963,8 +3994,7 @@ if(!current()||rec.trust<2||rec.invited)return play()
 show('rounds','<small>Signal Hill · Rhea</small><h2>Medical support</h2><p>“I can help prepare dressings if you have a dry place at the old clinic.” Fit a clinic berth, then return here within three days to confirm the invitation. Rhea will need a real meal and bottle every morning.</p>',[
 ['Agree to meet again',()=>{if(!current()||rec.invited)return play();rec.invited=true;rec.waitUntil=dayNumber()+3;fieldLog('Rhea agreed to wait at Signal Hill for a fitted clinic berth.');save();countyContactTalk()}],['Not now',countyContactTalk]])
 }])
-else rows.push(['Invite Rhea to clinic',g.free.medCot?()=>{if(!current()||!g.free.medCot||g.free.rhea||rec.recruited)return play()
-g.free.rhea={arrives:g.free.minutes+90,work:true};rec.recruited=true;rec.departed=true;fieldLog('Rhea set out for the Blackwater clinic.');save();play()}:null])
+else rows.push(['Invite Rhea to clinic',countyInvitationReady(site,rec,b)?()=>countyInvitationMenu(site,rec,b):null])
 }
 if(site===8&&rec.trust>=2&&!g.free.noel&&!rec.recruited){
 if(!rec.invited)rows.push(['Discuss joining Red Pine',()=>{
@@ -3972,8 +4002,7 @@ if(!current()||rec.trust<2||rec.invited)return play()
 show('rounds','<small>Coldwater · Noel</small><h2>Garage crew</h2><p>“Give me a dry cot in the garage and I can look after the sedan.” Fit a garage berth, then return within three days. Noel needs a real meal and bottle each morning.</p>',[
 ['Agree to meet again',()=>{if(!current()||rec.invited)return play();rec.invited=true;rec.waitUntil=dayNumber()+3;fieldLog('Noel agreed to wait at Coldwater for a fitted garage berth.');save();countyContactTalk()}],['Not now',countyContactTalk]])
 }])
-else rows.push(['Invite Noel to garage',g.free.garageCot?()=>{if(!current()||!g.free.garageCot||g.free.noel||rec.recruited)return play()
-g.free.noel={arrives:g.free.minutes+120,work:true};rec.recruited=true;rec.departed=true;fieldLog('Noel set out for the Blackwater garage.');save();play()}:null])
+else rows.push(['Invite Noel to garage',countyInvitationReady(site,rec,b)?()=>countyInvitationMenu(site,rec,b):null])
 }
 if(site===4&&rec.trust>=2&&!g.free.inez&&!rec.recruited){
 if(!rec.invited)rows.push(['Discuss joining Red Pine',()=>{
@@ -3981,8 +4010,7 @@ if(!current()||rec.trust<2||rec.invited)return play()
 show('rounds','<small>Mercy Field · Inez</small><h2>Pantry keeper</h2><p>“I can help keep the shared food from spoiling. Fit a dry spare berth at the diner and come back for me.” Inez needs a real breakfast every morning.</p>',[
 ['Agree to meet again',()=>{if(!current()||rec.invited)return play();rec.invited=true;rec.waitUntil=dayNumber()+3;fieldLog('Inez agreed to wait at Mercy Field for a spare pantry berth.');save();countyContactTalk()}],['Not now',countyContactTalk]])
 }])
-else rows.push(['Invite Inez to diner',g.free.pantryCot?()=>{if(!current()||!g.free.pantryCot||g.free.inez||rec.recruited)return play()
-g.free.inez={arrives:g.free.minutes+120,work:true};rec.recruited=true;rec.departed=true;fieldLog('Inez set out for Red Pine.');save();play()}:null])
+else rows.push(['Invite Inez to diner',countyInvitationReady(site,rec,b)?()=>countyInvitationMenu(site,rec,b):null])
 }
 const detail=rec.rumor?'<br><br>“Try '+countyRooms[def.lead].name+'. I cannot promise what is left there.”':''
 show('story','<small>'+a.r.name+' · Passing survivor</small><h2>'+def.name+'</h2><p>'+def.line+(rec.reassured?'<br><br>“'+safe(contactReassuranceLines[site]||'Thank you for waiting.')+'”':'')+detail+'</p><p>Travel pack · '+inventory(rec.pack)+'<br>Trust · '+rec.trust+' · here through day '+Math.max(countyContactWindow(site).last,rec.waitUntil||0)+(rec.promise?'<br>Promise · '+countyPromiseText(rec):'')+(rec.injured?'<br>Condition · Injured in witnessed danger':rec.aided?'<br>Condition · You provided help':'')+'</p>',rows)
@@ -10442,9 +10470,11 @@ function canInviteLen(b){return !b.len&&(!b.lenLeft||dayNumber()>=b.lenLeft.day+
 function inviteLen(){
 const b=g.free
 if(!b||!canInviteLen(b)||!g.deals[8]||here().site!==8||!canTalk()||!shelterQuiet())return play()
-show('rounds','<small>Coldwater · Len</small><h2>A second bed</h2><p>“If there’s a place to sleep, I can look after the garden.”</p><p>Len will walk to Red Pine in 90 minutes. Every day at 08:00 he takes a fresh meal or tin and one bottle from the shared locker (after June’s breakfast, before her run). If both are available he can tend the tray. Your pack is untouched. Four incomplete breakfasts in a row will make him leave; he warns you after the third. You can ask him to leave from the diner.</p>',[
+const quote=isCountySandbox()?residentInvitationForecast('len',90,b):null
+show('rounds','<small>Coldwater · Len</small><h2>A second bed</h2><p>“If there’s a place to sleep, I can look after the garden.”</p>'+(quote?'<p>A full breakfast lets Len tend the tray. Four incomplete breakfasts cause departure. Your pack stays private.</p>'+invitationForecastMarkup(quote):'<p>Len will walk to Red Pine in 90 minutes. Every day at 08:00 he takes a fresh meal or tin and one bottle from the shared locker (after June’s breakfast, before her run). If both are available he can tend the tray. Your pack is untouched. Four incomplete breakfasts in a row will make him leave; he warns you after the third. You can ask him to leave from the diner.</p>'),[
 ['Invite Len to Red Pine',()=>{
-if(!canInviteLen(b)||!g.deals[8]||here().site!==8||!canTalk()||!shelterQuiet())return play()
+if(g.free!==b||!canInviteLen(b)||!g.deals[8]||here().site!==8||!canTalk()||!shelterQuiet())return play()
+if(quote&&JSON.stringify(residentInvitationForecast('len',90,b))!==JSON.stringify(quote))return inviteLen()
 b.len={arrives:b.minutes+90,work:true};delete b.lenLeft;if(b.watch?.site===8)delete b.watch
 fieldLog('Len set out for a bed at Red Pine.');save();play()
 }],['Not now',trade]])
@@ -10482,7 +10512,8 @@ function canInviteDee(b){return !!b.deeCot&&!b.dee&&(!b.deeLeft||dayNumber()>=b.
 function inviteDee(){
 const b=g.free,ready=()=>g.free===b&&canInviteDee(b)&&g.deals[7]&&here().site===7&&canTalk()&&shelterQuiet()
 if(!ready())return play()
-show('rounds','<small>Red Hollow · Dee</small><h2>A place to stay</h2><p>“The radio barely works. I used to maintain the water station. I could keep things running at your place.”</p><p>Dee walks to the fitted cot at Red Pine in 120 minutes. She needs one meal and one bottle at 08:00, according to the shared table order and before optional work. If fed she can perform one maintenance task each morning, or rest. Four incomplete breakfasts in a row will cause her to leave. Your old trade and cache remain.</p>',[['Invite Dee to Red Pine',()=>{if(!ready())return play();b.dee={arrives:b.minutes+120,maintenance:true};delete b.deeLeft;if(b.watch?.site===7)delete b.watch;fieldLog('Dee set out for Red Pine.');save();play()}],['Not now',trade]])
+const quote=isCountySandbox()?residentInvitationForecast('dee',120,b):null
+show('rounds','<small>Red Hollow · Dee</small><h2>A place to stay</h2><p>“The radio barely works. I used to maintain the water station. I could keep things running at your place.”</p>'+(quote?'<p>A full breakfast lets Dee maintain the base or rest. Four incomplete breakfasts cause departure. Your old trade and cache remain.</p>'+invitationForecastMarkup(quote):'<p>Dee walks to the fitted cot at Red Pine in 120 minutes. She needs one meal and one bottle at 08:00, according to the shared table order and before optional work. If fed she can perform one maintenance task each morning, or rest. Four incomplete breakfasts in a row will cause her to leave. Your old trade and cache remain.</p>'),[['Invite Dee to Red Pine',()=>{if(!ready())return play();if(quote&&JSON.stringify(residentInvitationForecast('dee',120,b))!==JSON.stringify(quote))return inviteDee();b.dee={arrives:b.minutes+120,maintenance:true};delete b.deeLeft;if(b.watch?.site===7)delete b.watch;fieldLog('Dee set out for Red Pine.');save();play()}],['Not now',trade]])
 }
 function deeAtHome(){
 const b=g?.free,d=b?.dee;if(!d||d.arrives||dist(g.p,[-8,-8])>24)return null

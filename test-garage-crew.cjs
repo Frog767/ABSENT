@@ -1,11 +1,11 @@
 const fs=require('fs'),base=fs.readFileSync('test.cjs','utf8'),prefix=base.slice(0,base.indexOf('run(`'))
 const test=String.raw`{
- const choose=text=>{const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)">([^<]+)/g)].find(r=>r[2].startsWith(text)&&actions[r[1]]);if(!row)throw Error('Missing '+text+' in '+mode);actions[row[1]]()}
+ const choose=text=>{const row=[...ui.innerHTML.matchAll(/data-i="([0-9]+)"[^>]*>([^<]+)/g)].find(r=>r[2].startsWith(text)&&actions[r[1]]);if(!row)throw Error('Missing '+text+' in '+mode);actions[row[1]]()}
  const at=p=>{g.p=p;cx=p[0];cz=p[1];g.foes=[];g.cool=0;g.evade=0;g.grace=60;stream()}
  create(true,true);start(true,true);g.water=10;g.scrap=5;const b=g.free,d=countyContactWindow(8),room=countyRoomAt(8);b.minutes=(d.first-1)*1440+600;at([room.x+.82,room.z-2.14]);fieldAction();choose('Share 1 clean water');choose('Trade 1 clean water');choose('Discuss joining Red Pine');choose('Agree to meet again')
  const rec=b.countyContacts[8];if(!rec.invited||rec.waitUntil!==dayNumber()+3||b.noel)throw Error('Invitation prematurely creates resident')
  choose('Leave');at([-8,8.1]);b.kit.items.noelTest={type:'cloth',place:'pack',left:0};const cloth=clothIds().length;recalcKit();mechanicSupport();const t=b.minutes;choose('Fit garage berth');if(!b.garageCot||b.minutes!==t+25||g.scrap!==3||clothIds().length!==cloth-1)throw Error('Berth cost mismatch')
- at([room.x+.82,room.z-2.14]);fieldAction();choose('Invite Noel to garage')
+ at([room.x+.82,room.z-2.14]);fieldAction();choose('Invite Noel to garage');choose('Confirm invitation')
  if(!b.noel?.arrives||!rec.recruited||countyContactActor())throw Error('Recruit not real / duplicate contact')
  advanceField(119);if(!b.noel.arrives)throw Error('Early arrival');advanceField(1);if(b.noel.arrives)throw Error('Arrival not processed')
  at([-8,8]);if(!noelAtHome())throw Error('Missing home actor');at([-8,-8])
