@@ -1536,3 +1536,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.78 Field Kit
 - [x] Dedicated mobile Field tab groups actual route planning and companion actions, preserving pack state and legacy layout.
+
+### 2.79 Steady Scenery
+- [x] Exact repeated static fitted-prop triangle emission cache with weak ownership and bounded chunk sizes; real geometry comparison and CPU timing.

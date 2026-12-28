@@ -751,3 +751,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | No. | Tested improvement | Implementation | Verification | Source |
 |---:|---|---|---|---|
 | 501 | Actual dedicated county pack Field tab brings journal, first-day planning, supply ledger, pack goals and bonded companion together without changing inventory, existing actions or legacy layout | `src/game-core.js` | Native group/routing and actual portrait/landscape mobile testing | Original native implementation, 2.78 |
+
+| 502 | Actual repeated fitted third/fourth scenery props reuse exact packed triangle emission bound to existing transform-cache lifetime, with bounded batches and unchanged gameplay/render geometry | `src/game-core.js` | Native exact geometry, measured CPU loop and actual WebGL regression | Original native implementation, 2.79 |

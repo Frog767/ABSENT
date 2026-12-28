@@ -1,4 +1,4 @@
-# ABSENT 2.78 · Field Kit
+# ABSENT 2.79 · Steady Scenery
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1458,3 +1458,9 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.78 · Field Kit
 
 - The county pack adds a dedicated Field tab for the journal, first-day plan, supply ledger, pack goals and bonded companion. Items, Equipment, Condition and More retain their original authoritative actions, keeping system and shelter controls separate from route planning. No inventory or simulation changes.
+
+## 2.79 · Steady Scenery
+
+- The original fitted third/fourth expansion scene props reuse their exact packed triangles with bounded existing transform-cache lifetime instead of recalculating face colours and pushing one triangle at a time each frame. Same assets, positions, colours and game geometry; native benchmark is a CPU submission measurement, not physical iPhone FPS.
+
+Two alternating-order local CPU replay measurements on four actual props (9,360 vertices per replay, 180 repetitions) gave median 123.96 → 106.84 ms and 126.96 → 104.18 ms. Exact emitted geometry matched. See `tools/perf/fitted-emission-report.json`. No physical iPhone FPS claim.

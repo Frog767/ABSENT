@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2780-1'
+const ABSENT_BUILD_ID='2790-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1408,7 +1408,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.78 · FIELD KIT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.79 · STEADY SCENERY<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -2531,6 +2531,31 @@ function countyLight(palette,minutes,shower,night){
  if(shower){mist=lightBlend(mist,ABSENTLightSamples.storm,.32*shower);sky=lightBlend(sky,ABSENTLightSamples.storm,.30*shower)}
  return {mist,sky}
 }
+// Fitted static detail positions already have bounded transform caches.
+// Keep their exact interleaved triangles beside those cached arrays. Weak
+// ownership lets the old transform eviction release both without a
+// second unbounded cache. Chunk size stays below mobile call-stack limits.
+const fittedFaceCache=new WeakMap()
+function emitFittedFaces(pts,faces,brightness=.9){
+ let cached=fittedFaceCache.get(pts)
+ if(!cached||cached.faces!==faces||cached.brightness!==brightness){
+  const chunks=[];let out=[]
+  for(const [i,j,k,col] of faces){
+   const r=(col>>16)*brightness/255,gc=((col>>8)&255)*brightness/255,b=(col&255)*brightness/255
+   for(const p of [pts[i],pts[j],pts[k]])out.push(p[0],p[1],p[2],r,gc,b)
+   if(out.length>=4096){chunks.push(out);out=[]}
+  }
+  if(out.length)chunks.push(out)
+  cached={faces,brightness,chunks};fittedFaceCache.set(pts,cached)
+ }
+ for(const chunk of cached.chunks){
+  if(cursor<0)v.push(...chunk)
+  else{
+   while(cursor+chunk.length>terrain.length){const grow=new Float32Array(terrain.length*2);grow.set(terrain);terrain=grow}
+   terrain.set(chunk,cursor);cursor+=chunk.length
+  }
+ }
+}
 // Third expansion: compact low-polygon scene details, loaded by location.
 const thirdRequests={},thirdRetry={},thirdBounds=new Map(),thirdFitCache=new Map()
 const thirdLibrary=group=>group==='interior'?(typeof ABSENTThirdInterior==='object'?ABSENTThirdInterior:null):group==='works'?(typeof ABSENTThirdWorks==='object'?ABSENTThirdWorks:null):(typeof ABSENTThirdTown==='object'?ABSENTThirdTown:null)
@@ -2547,7 +2572,7 @@ function thirdFitted(group,name,x,z,y,w,d,h,angle=0){
  let a=thirdBounds.get(name);if(!a){a=[0,1,2].map(i=>{let lo=Infinity,hi=-Infinity;for(const v of model.v){lo=Math.min(lo,v[i]);hi=Math.max(hi,v[i])}return [lo,hi]});thirdBounds.set(name,a)}
  const key=[name,x,z,y,w,d,h,angle].join(':');let pts=thirdFitCache.get(key)
  if(!pts){const c=Math.cos(angle),s=Math.sin(angle),span=i=>Math.max(.0001,a[i][1]-a[i][0]);pts=model.v.map(v=>{const u=(v[0]-(a[0][0]+a[0][1])/2)*w/span(0),t=(v[1]-(a[1][0]+a[1][1])/2)*d/span(1);return [x+u*c-t*s,z+u*s+t*c,y+(v[2]-a[2][0])*h/span(2)]});if(thirdFitCache.size>=96)thirdFitCache.delete(thirdFitCache.keys().next().value);thirdFitCache.set(key,pts)}
- for(const [i,j,k,col] of model.f)tri(pts[i],pts[j],pts[k],col,.9)
+ emitFittedFaces(pts,model.f,.9)
  return true
 }
 function thirdProp(group,name,x,z,y,size,angle=0){
@@ -2601,7 +2626,7 @@ function fourthFitted(group,name,x,z,y,w,d,h,angle=0){
  let a=fourthBounds.get(name);if(!a){a=[0,1,2].map(i=>{let lo=Infinity,hi=-Infinity;for(const v of model.v){lo=Math.min(lo,v[i]);hi=Math.max(hi,v[i])}return [lo,hi]});fourthBounds.set(name,a)}
  const key=[name,x,z,y,w,d,h,angle].join(':');let pts=fourthFitCache.get(key)
  if(!pts){const c=Math.cos(angle),s=Math.sin(angle),span=i=>Math.max(.0001,a[i][1]-a[i][0]);pts=model.v.map(v=>{const u=(v[0]-(a[0][0]+a[0][1])/2)*w/span(0),t=(v[1]-(a[1][0]+a[1][1])/2)*d/span(1);return [x+u*c-t*s,z+u*s+t*c,y+(v[2]-a[2][0])*h/span(2)]});if(fourthFitCache.size>=80)fourthFitCache.delete(fourthFitCache.keys().next().value);fourthFitCache.set(key,pts)}
- for(const [i,j,k,col] of model.f)tri(pts[i],pts[j],pts[k],col,.9)
+ emitFittedFaces(pts,model.f,.9)
  return true
 }
 const fourthScene=[

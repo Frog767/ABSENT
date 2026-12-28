@@ -1,0 +1,26 @@
+{
+  "title": "Fitted static scenery face emission replay",
+  "environment": "Cloud Node VM, concurrent headless software-WebGL regression; not a physical iPhone or full-frame benchmark.",
+  "fixtures": [
+    "wheelchair_01",
+    "dining_chair_02",
+    "drill_press_01",
+    "hand_plane_no4"
+  ],
+  "iterations_per_sample": 180,
+  "vertices_per_iteration": 9360,
+  "samples_per_path": 7,
+  "alternating_order": true,
+  "warmup": true,
+  "runs": [
+    {
+      "legacy_median_ms": 123.963433,
+      "packed_median_ms": 106.8394
+    },
+    {
+      "legacy_median_ms": 126.964678,
+      "packed_median_ms": 104.176156
+    }
+  ],
+  "notes": "Both observed medians reduced CPU replay time, about 13.8% and 17.9%. Samples vary; no whole-game FPS or physical device performance claim. Vertex output exactly equal as JS numbers and Float32 terrain storage."
+}
