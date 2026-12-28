@@ -2025,3 +2025,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.93 · Their Morning
 
 - The mobile Field plan now distinguishes the next forecast table from the residents' **last actual recorded breakfast and duty**. See who was fed, hydrated, how many incomplete breakfasts are recorded, and the real completed job or absence of a completed job. A current-day departure appears only from its actual recorded outcome. This works while exploring, without implying a resident's current whereabouts, inventing new stock, or changing assignments. The original shift notes have a direct back-to-plan shortcut.
+
+
+## 3.94 · In Your Hands
+
+- Hardened physical ownership in the original one-item town loot, Fir Street furniture, shared locker and county crate actions. A stale button cannot move supplies from a different or replaced container, pick the same finite original find twice, store into a now-full fixture, or take items from a remote location. County single-item field access retains the original stealth search pressure check rather than inventing a wider danger exclusion; the shared locker retains its existing quiet local work guard. Actual furniture revisions update only after a successful move. Legacy workflows remain unchanged.

@@ -997,3 +997,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 619 | Actual resident morning record separate from next forecast, local or remote read-only shift notes | `src/field-planning.js`, `src/game-core.js` | Native real breakfast and duty, missed/arriving/departed, stale/legacy/read-only; actual mobile remote record and offline | Original native community readability, 3.93 |
+
+
+| 620 | Original county individual loot and storage actions use exact finite source, physical guard and successful furniture refresh | `src/game-core.js`, `src/field-planning.js`, `src/inventory-runtime.js` | Native stale/remote/unsafe/duplicate/gear and legacy parity; actual mobile original one-item pickup and storage | Original native finite inventory safety fix, 3.94 |

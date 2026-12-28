@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 778764,
-  "emittedBytes": 724804,
+  "canonicalBytes": 781029,
+  "emittedBytes": 726824,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
@@ -114,7 +114,7 @@
       "column": 0
     }
   ],
-  "planningBytes": 105987,
+  "planningBytes": 106164,
   "identicalPlanningDeclarations": true,
   "planningMappings": [
     {
@@ -148,7 +148,7 @@
       "column": 0
     }
   ],
-  "inventoryBytes": 47118,
+  "inventoryBytes": 47246,
   "identicalInventoryDeclarations": true,
   "inventoryMappings": [
     {
@@ -168,22 +168,22 @@
     },
     {
       "name": "gearMenu",
-      "line": 410,
+      "line": 412,
       "column": 0
     },
     {
       "name": "packReviewMenu",
-      "line": 554,
+      "line": 556,
       "column": 0
     },
     {
       "name": "foodClockMenu",
-      "line": 680,
+      "line": 682,
       "column": 0
     },
     {
       "name": "packConsume",
-      "line": 693,
+      "line": 695,
       "column": 0
     }
   ],
@@ -266,7 +266,7 @@
     }
   ],
   "indexBytes": 63739,
-  "topLevelStatements": 1415,
+  "topLevelStatements": 1416,
   "verifiedMappings": [
     {
       "name": "start",

@@ -818,11 +818,11 @@ function restockMenu(back=locker,backLabel='Back to shared locker'){
 }
 
 function locker(){
- const b=g.free,s=b.store,buttons=[]
+ const owner=g,b=g.free,s=b.store,buttons=[],county=isCountySandbox(),at=()=>g===owner&&g.free===b&&b.store===s&&!b.cellarSession&&restockAccess(b)
  for(const [k,n] of Object.entries(goods)){
   if(!s[k]&&!g[k])continue
-  buttons.push(['Take '+n.toLowerCase()+' · '+(s[k]||0),s[k]?()=>isCountySandbox()?manualLockerTake(b,k,1,locker):transfer(s,g,k,locker):null])
-  buttons.push(['Store '+n.toLowerCase()+' · '+(g[k]||0),g[k]?()=>transfer(g,s,k,locker):null])
+  buttons.push(['Take '+n.toLowerCase()+' · '+(s[k]||0),s[k]&&(!county||at())?()=>county?manualLockerTake(b,k,1,locker):transfer(s,g,k,locker):null])
+  buttons.push(['Store '+n.toLowerCase()+' · '+(g[k]||0),g[k]&&(!county||at())?(county?countyUnitAction(g,s,k,at,locker):()=>transfer(g,s,k,locker)):null])
  }
  const counts=bag=>Object.entries(goods).map(([key,name])=>'<span><small>'+safe(name)+'</small><b>'+Number(bag[key]||0)+'</b></span>').join('')
  const scroll=mode==='locker'?ui.querySelector?.('.tab-body')?.scrollTop:0
@@ -850,5 +850,5 @@ function supplyBoard(back=roundPlan,backLabel='Back to morning runs'){
  show('rounds','<small>Red Pine · Morning assignment</small><h2>Supply board</h2>'+cards+'<p class="base-context">'+assignment+'</p>',rows,'',layout)
 }
 
-const ABSENT_FIELD_PLANNING_BUILD="3930-1"
+const ABSENT_FIELD_PLANNING_BUILD="3940-1"
 //# sourceMappingURL=../tools/toolchain/field-planning-v1.js.map

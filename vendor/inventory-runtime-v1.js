@@ -312,11 +312,13 @@ function groundView(){
  show('gear','<small>'+loadText()+'</small><h2>'+(p?.kind?(isCountySandbox()&&storageLabelText(p)?storageLabelText(p)+' · ':'')+patterns[p.kind][0]:'On the ground')+'</h2><p>'+(p?.kind?'Stored '+storageLoad(id)+'/'+storageCap(p.kind)+' load. Empty containers remain placed.':p?isCountySandbox()?'Within reach · '+lootSnapshot(p.stock).total+' loose supplies.':'Within reach. Pick up one item at a time.':'Leave a bundle at your feet. Come back to the same spot to collect it.')+'</p>',rows,'',isCountySandbox()?groundLayout:null)
 }
 
-function findRows(place,back){
- const k=g.free.kit
+function findRows(place,back,at=null){
+ const owner=g,b=g.free,k=b.kit
  return kitIds(place).map(id=>{
   const o=k.items[id],p=patterns[o.type]
   return ['Take '+p[0].toLowerCase()+'<small>'+p[2]+' load · '+kitHint(o)+'</small>'+itemIcon(o.type),()=>{
+   if(at&&(g!==owner||g.free!==b))return play()
+   if(at&&(!at()||b.kit!==k||k.items[id]!==o))return back()
    if(o.place===place)kitMove(id,'pack')
    back()
   }]
@@ -701,5 +703,5 @@ function packConsume(owner,key,back=fieldPack){
  save();back()
 }
 
-const ABSENT_INVENTORY_BUILD="3930-1"
+const ABSENT_INVENTORY_BUILD="3940-1"
 //# sourceMappingURL=../tools/toolchain/inventory-runtime-v1.js.map

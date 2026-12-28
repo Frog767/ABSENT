@@ -1969,3 +1969,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.93 Their Morning
 - [x] Actual saved resident breakfast/work outcomes and recorded departures in Field plan, with original read-only shift history shortcut.
+
+
+### 3.94 In Your Hands
+- [x] Guard original single-unit and individual gear movements with actual physical owner/source/target, no duplicate finite crate or stale remote stash.
