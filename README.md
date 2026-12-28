@@ -2220,3 +2220,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.32 · Salvaged Drums
 
 - Near/full-quality fitted Red Pine rain collectors now use an original CC0 photo-scanned weathered plastic drum by Jorge Camacho from [Poly Haven](https://polyhaven.com/a/Barrel_02), simplified to 420 triangles from 2,688 and face-colored from the verified original diffuse image. The actual existing collector footprint, pipe, upgrade count, filter wear, resource rules and reduced/remote procedural fallback remain unchanged. The model is offline and its fitted static vertices are cached.
+
+
+## 4.33 · Courier Rations
+
+- The existing town cupboard, county fixture and inspected trunk collection quotes share one live ration review. It shows actual stock before and after paying, keeps the last ration protected, and labels an explicit reserved payment if it increases the current projected breakfast or work-reserve shortfall. If stock, the table or work reserve changes before departure, the quote refreshes. The actual notebook distinguishes reviewed reserved payment from a genuine spare ration; no source supply or original pickup timing is changed.

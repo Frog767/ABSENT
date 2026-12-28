@@ -2125,3 +2125,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.32 Salvaged Drums
 - [x] Verified CC0 weathered rain drum fitted to existing installed collector footprint, original reduced fallback and filter mechanics.
+
+
+### 4.33 Courier Rations
+- [x] Shared exact reserve review for all three finite couriers, original last ration protection, guarded explicit reserved cost and notebook.

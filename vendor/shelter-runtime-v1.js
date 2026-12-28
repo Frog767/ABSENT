@@ -1210,5 +1210,33 @@ function communityMenu(){
  show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2>'+summary,rows,'',layout)
 }
 
-const ABSENT_SHELTER_BUILD="4320-1"
+// Shared payment review for all three recorded finite courier sources.
+// Preserve the original last-ration floor; a larger protected breakfast or
+// optional work reserve requires a plainly labelled explicit choice.
+function collectionPaymentFacts(b,cost){
+ const q=manualLockerQuote(b,cost,1)
+ return q?{...q,spare:q.stock>1,protected:q.shortAfter>q.shortBefore}:null
+}
+function collectionPaymentRows(b,ready,again,depart){
+ const owner=g,started=b.minutes
+ return ['food','water'].map(cost=>{
+  const q=collectionPaymentFacts(b,cost),name=cost==='food'?'meal':'bottle',label='Send June · '+(q?.spare&&q.protected?'reserved ':'spare ')+name
+  const valid=()=>g===owner&&g.free===b&&b.minutes===started&&ready()&&q?.spare&&JSON.stringify(collectionPaymentFacts(b,cost))===JSON.stringify(q)
+  return [label,valid()?()=>{
+   if(!valid())return again()
+   b.store[cost]--;b.lastRun=dayNumber();depart(cost,q.protected)
+  }:null]
+ })
+}
+function collectionPaymentReview(b){
+ const rows=['food','water'].map(cost=>{
+  const q=collectionPaymentFacts(b,cost),label=cost==='food'?'Shared meals':'Shared bottles'
+  if(!q)return '<div class="field-report-row"><strong>'+label+'</strong><span>0 · Unavailable</span></div>'
+  if(!q.spare)return '<div class="field-report-row"><strong>'+label+'</strong><span>'+q.stock+' · Last stays home</span></div>'
+  return '<div class="field-report-row'+(q.protected?' caution':'')+'"><strong>'+label+' · '+q.stock+' → '+q.after+'</strong><span>'+(q.protected?'Reserved payment':'Spare payment')+'</span></div>'+(q.protected?'<p class="field-report-hint caution">Projected breakfast and work reserve shortage '+q.shortBefore+' → '+q.shortAfter+'. Choose the reserved payment only if you accept that shortage.</p>':'')
+ }).join('')
+ return '<section class="base-context"><h3>Shared ration review</h3>'+rows+'<p class="field-report-hint">Only one actual locker ration is spent. Personal pack and the last shared ration are protected. Forecast uses current recorded supplies and reserves only.</p></section>'
+}
+
+const ABSENT_SHELTER_BUILD="4330-1"
 //# sourceMappingURL=../tools/toolchain/shelter-runtime-v1.js.map

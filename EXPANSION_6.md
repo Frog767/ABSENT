@@ -1114,3 +1114,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 658 | [Barrel 02](https://polyhaven.com/a/Barrel_02), Jorge Camacho — [CC0](https://polyhaven.com/license) | `vendor/rain-collector-v1.js` | 420 verified vertex-color triangles, exact original fitted footprint and bounded cache; native/mobile actual full/reduced/fallback and resource state | Original source integration, 4.32 |
+
+
+| 659 | All three finite courier source quotes use exact existing table/work reserve facts and explicitly reviewed reserved payment | `src/shelter-runtime.js` | Native exact stale/last/ordinary/three sources/save, original pickup and actual mobile review | Original community ration logistics, 4.33 |
