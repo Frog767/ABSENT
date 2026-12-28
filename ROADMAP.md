@@ -1503,3 +1503,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.67 Keep Composure
 - [x] Actual fictional field tension responds to visible engaged infected and contact hits, calm/rest recovery, mild stamina recovery change, persistence and successor reset.
+
+### 2.68 A Quiet Table
+- [x] Actual nearby resident social pause with June, real time/needs, fictional tension recovery, saved availability and schedule/access guards.

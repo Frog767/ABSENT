@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2670-1'
+const ABSENT_BUILD_ID='2680-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1369,7 +1369,7 @@ const menuLayout={shell:'menu-shell',groups:[
 ]}
 const baseLayout={shell:'base-shell',tabs:true,groups:[
 {title:'Supplies',kind:'supplies-tab',match:s=>/^(Search pantry|Shared locker|Water station|Kitchen garden|Shared table)/.test(s)},
-{title:'People',kind:'people-tab',match:s=>/^(Give June|Morning runs|Cache collection|Medical support|Mechanic support|Pantry support|County radio|Community ·|Community noticeboard|Community objectives)/.test(s)},
+{title:'People',kind:'people-tab',match:s=>/^(Give June|Sit with June|Morning runs|Cache collection|Medical support|Mechanic support|Pantry support|County radio|Community ·|Community noticeboard|Community objectives)/.test(s)},
 {title:'Upgrades',kind:'upgrades-tab',match:s=>/^(Fit rain filter|Porch light|Workbench|Workshop power|Perimeter|Refuse station|Powered kitchen)/.test(s)},
 {title:'Rest',kind:'rest-tab',match:s=>/^(Sleep|Eat and drink before sleeping|Too dangerous to sleep|Set alarm)/.test(s)},
 {dock:true,match:()=>true}
@@ -1404,7 +1404,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.67 · KEEP COMPOSURE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.68 · A QUIET TABLE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -9689,6 +9689,38 @@ b.completedObjectives=next;fieldLog('Field objective recorded · '+task.title+'.
 list+='</div>'
 show('journal','<small>Red Pine · Optional direction</small><h2>Community objectives</h2><p>Record real milestones you have accomplished. Nothing grants free supplies or controls the story.</p><div class="ob-summary"><span><b>'+progress.completed+'</b>Recorded</span><span><b>'+progress.ready+'</b>Ready</span><span><b>'+progress.open+'</b>Open</span></div>',rows,list)
 }
+ 
+ 
+const junePauseMinutes=15,junePauseRecovery=6,junePauseCooldown=180
+function junePauseReason(b=g.free){
+if(!isCountySandbox()||g.free!==b)return 'Unavailable'
+if(b.trip)return 'June is away'
+const j=juneAtHome()
+if(nearby()!==0||!j||dist(g.p,j.p)>3.2||!sight(g.p,j.p))return 'Meet June at Red Pine'
+if(!shelterQuiet())return 'Clear nearby danger'
+if(fieldTension(b)<1)return 'No tension to ease'
+if(Number.isFinite(b.junePause?.next)&&b.minutes<b.junePause.next)return 'June has other work'
+const dawn=(Math.floor((b.minutes-480)/1440)+1)*1440+480
+if(b.roundsOn&&b.helped&&b.minutes+junePauseMinutes>=dawn)return 'June has the morning check'
+if(!canAffordRest(junePauseMinutes))return 'Eat or drink first'
+return ''
+}
+function junePauseQuote(){
+const owner=g,b=g.free,start=b.minutes,before=fieldTension(b),reason=()=>g!==owner||g.free!==b||b.minutes!==start?'Time changed · Try again':junePauseReason(b)
+const unavailable=reason(),after=Math.max(0,tensionAfter(before,junePauseMinutes,false,true,false)-junePauseRecovery)
+show('rounds','<small>Red Pine · June</small><h2>A quiet table</h2><p>“Sit a minute. We can watch the street from here.”</p><p>Field tension '+Math.round(before)+'% → '+Math.round(after)+'% if uninterrupted. Spend fifteen actual game minutes in company; no supplies or wound treatment are granted.</p><p>'+timePreview(junePauseMinutes,false,false,1,false,1,.45,junePauseRecovery)+'</p>',[
+['Back to diner',diner],[unavailable||'Sit together · 15 min',unavailable?null:()=>{
+if(reason())return junePauseQuote()
+advanceField(junePauseMinutes)
+ 
+ 
+if(b.trip){fieldLog('June had to leave for a supply run.');save();return diner()}
+b.tension=strainLevel(fieldTension(b)-junePauseRecovery)
+b.junePause={at:b.minutes,before,after:b.tension,next:b.minutes+junePauseCooldown}
+fieldLog('Spent a quiet moment with June at Red Pine.');save()
+show('rounds','<small>Red Pine · June</small><h2>A moment of quiet</h2><p>“We’re still here.” June returns to her work.</p><p>Field tension '+Math.round(before)+'% → '+Math.round(b.tension)+'% · '+junePauseMinutes+' min passed.</p>',[['Back to diner',diner],['Resume',play]])
+}]])
+}
 function diner(){
 if(mode==='play')panelTabs['base-shell']=0
 const b=g.free,s=b.store
@@ -9701,6 +9733,7 @@ const cards='<div class="base-summary"><div><small>Residents</small><strong>'+pe
 show('diner','<small>Day '+dayNumber()+' · '+time()+' / Red Pine</small><h2>The diner</h2>'+cards+'<details class="base-context"><summary>Diner status · '+(b.trip?'Supply run underway':ready?'June available':'June resting')+'</summary><p>'+line+'</p><p>Locker · '+inventory(s)+(b.filter?'<br>Rain filter · '+filterStatus(b)+' · Rain at 18:00.':'')+'</p></details>',[
 ['Step away',play],['Search pantry',()=>rummage(0)],['Shared locker',locker],
 ...(ready?[['Give June a meal',g.food?()=>juneRun('food'):null],['Give June water',g.water?()=>juneRun('water'):null]]:[]),
+...(isCountySandbox()&&fieldTension(b)>=1?[['Sit with June · '+(junePauseReason(b)||'15 min'),junePauseReason(b)?null:junePauseQuote]]:[]),
 ...(!b.filter?[['Fit rain filter · 2 scrap + 1 fuse',g.scrap>=2&&g.parts?()=>{
 g.scrap-=2;g.parts--;b.filter=true;b.filterUsed=0;fieldLog('You wired a pump to the rain barrel.');save();diner()
 }:null]]:[]),

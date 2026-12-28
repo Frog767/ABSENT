@@ -1,4 +1,4 @@
-# ABSENT 2.67 · Keep Composure
+# ABSENT 2.68 · A Quiet Table
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1414,3 +1414,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.67 · Keep Composure
 
 - The county survivor now tracks fictional acute field tension from actual visible engaged infected and contact hits, including protected gear hits. Tension gradually eases away from danger, faster in quiet shelter or rest. High tension mildly slows stamina recovery without changing movement or stamina cap. Condition shows the actual value and recovery guidance; time forecasts assume uninterrupted conditions, and recorded sleep shows tension before/after when relevant. Personal tension survives save/reload but resets for a successor. Older saves start calm, legacy modes stay unchanged. This is a game mechanic, not a clinical model.
+
+## 2.68 · A Quiet Table
+
+- A survivor with actual field tension can choose a brief quiet moment with June when she is physically nearby at Red Pine and not away on a supply run. It spends fifteen game minutes with ordinary needs and clock advancement, modestly eases fictional tension, and records the moment plus her next availability. Nearby danger, interrupted time, scheduled work and repeat attempts are guarded; there are no free supplies, healing or forced relationships.
