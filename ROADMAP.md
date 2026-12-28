@@ -2053,3 +2053,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.14 Kitchen Clock
 - [x] Native wall timepiece reading actual saved minutes and optional worn notice details, same wall footprint/no gameplay changes.
+
+
+### 4.15 Garden or Guard
+- [x] Conditional original garden job alternative in the existing next watch duty conversation, recorded growth/rain/current table and reserve math without granting work.

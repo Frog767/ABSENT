@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 791409,
-  "emittedBytes": 735942,
+  "canonicalBytes": 791411,
+  "emittedBytes": 735944,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
@@ -187,7 +187,7 @@
       "column": 0
     }
   ],
-  "shelterBytes": 38965,
+  "shelterBytes": 42537,
   "identicalShelterDeclarations": true,
   "shelterMappings": [
     {

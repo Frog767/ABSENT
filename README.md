@@ -2130,3 +2130,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.14 · Kitchen Clock
 
 - Red Pine has a small original bevelled mechanical wall clock with twelve marks and moving hands tied to the actual county minutes (including long waits, sleep and reload), plus a weathered notice board once June's shared base is established. Both sit against the existing interior wall and add no collision, supplies, power use or HUD marker. Reduced graphics retain the readable clock face with fewer rim segments and omit the optional paper detail.
+
+
+## 4.15 · Garden or Guard
+
+- The existing Len duty conversation now puts a conditional garden alternative beside the next watch comparison. The tray estimate advances only recorded stage cuts and scheduled rain, then deducts eligible shared garden portions using the actual current table. It identifies a possible planting, captured irrigation, spare shared water, crop preservation or waiting job and distinguishes current drinking stock from predicted irrigation catch. A full breakfast and any rest rota still govern whether Len can work; future clean rain, delivery, manual care or other duties are not assumed. No selection or material is spent by the review.

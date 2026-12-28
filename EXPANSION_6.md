@@ -1060,3 +1060,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 640 | Original Red Pine wall clock and notice-board detail; real minute/hour hands, bounded detail and same wall footprint | `src/game-core.js` | Native exact clock phase, finite geometry, no RNG/state, reduced detail; actual mobile WebGL and real clock advancement | Original native environment art and diegetic time, 4.14 |
+
+
+| 641 | Actual next duty conversation garden alternative, recorded stage/rain ordering, current table portions/work reserves and conditional actual job | `src/shelter-runtime.js` | Native original growth and breakfast/duty parity, no state changes; actual mobile choice and unchanged duties | Original native base planning, 4.15 |

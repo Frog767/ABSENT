@@ -502,6 +502,36 @@ function securityInspect(){
 // Illustrative next-breakfast watch choice, separate from the actual
 // completed guard-day ledger. Hold today's condition/fence/body records
 // constant so the repair budget is a comparison, not a future promise.
+// Conditional tray state at the next recorded breakfast, accounting for
+// only existing stage cuts and one scheduled rain. No field state is mutated.
+function gardenDutyTrayAt(b,at){
+ if(!b.bed)return {state:'unbuilt'}
+ const r={...b.bed},crop=seeds[r.crop]
+ if(!crop)return {state:'empty'}
+ if(!Number.isInteger(r.stage)||r.stage<0||r.stage>crop.stages||r.due&&(!Number.isFinite(r.due)||r.due<=b.minutes))return {state:'unknown'}
+ let now=b.minutes,rain=Number.isFinite(b.nextRain)&&b.nextRain>now?b.nextRain:Infinity
+ for(let i=0;i<6&&now<at;i++){
+  const due=r.crop&&r.due>now?r.due:Infinity,cut=Math.min(at,due,rain)
+  if(cut===due){if(r.portions){delete r.crop;delete r.portions;delete r.due}else if(++r.stage===crop.stages){r.portions=crop.yield;r.due+=1440}else r.due=null}
+  if(cut===rain){if(r.crop&&!r.due)r.due=cut+crop.interval;rain+=1440}
+  now=cut
+ }
+ if(!r.crop)return {state:'empty'}
+ return {state:r.portions?'ripe':r.due?'wet':'dry',crop:r.crop,stage:r.stage,due:r.due||null,portions:r.portions||0}
+}
+function lenGardenDutyQuote(b,at,table){
+ const tray=gardenDutyTrayAt(b,at),current=tableForecast(b,at),water=Math.max(0,current.water-current.need),reserve=optionalWorkReserve(b,'water')
+ const catchNow=b.gardenWater?.bucket?Math.max(0,Math.min(2,Math.floor(Number(b.gardenWater.caught)||0))):0
+ const catches=!!b.gardenWater?.bucket&&b.nextRain>b.minutes&&b.nextRain<=at,catchAfter=Math.min(2,catchNow+Number(catches))
+ // Only the projected tray is advanced. Locker food and drinking water
+ // stay today's recorded stock, as in the original table preview.
+ let gardenMeals=tray.state==='ripe'&&b.gardenTable?Math.floor(tray.portions/2):0
+ const taken=Math.min(gardenMeals,Math.max(0,current.need-current.shelf))
+ const portions=tray.portions-taken*2
+ let state=tray.state;if(state==='ripe'&&portions===0)state='empty'
+ let job=state==='unbuilt'?'No tray fitted':state==='unknown'?'Check soil first':state==='empty'?'Plant cress':state==='wet'?'Wait for the growing stage':state==='dry'?catchAfter?'Water from irrigation catch':water>reserve?'Water from spare shared bottle':'Dry tray · No spare water':portions>=2&&spareWorkStock(b,'scrap')?'Seal one tin with spare scrap':'Leave the ripe crop'
+ return {state,crop:tray.crop||null,due:tray.due||null,portions:Math.max(0,portions||0),catchNow,catchAfter,water,reserve,job,meal:!!table.rows.find(r=>r.name==='Len')?.food,drank:!!table.rows.find(r=>r.name==='Len')?.water,rota:!!b.len.restRota&&residentWorkStreak(b.len)>=2,juneTend:!!b.helped&&!!b.bed?.tend}
+}
 function lenWatchDutyQuote(b=g.free){
  if(!isCountySandbox()||g.free!==b||!b.security||!b.len||b.len.arrives||b.cellarSession)return null
  const at=nextBreakfast(),day=1+Math.floor(at/1440),night=(day-1)*1440+1320,p=securityNightProjection(b,night),table=tableForecast(b,at)
@@ -512,12 +542,12 @@ function lenWatchDutyQuote(b=g.free){
   const needed=Math.max(0,loss+1-watch)
   return {guard,pressure,loss,after:Math.max(0,watch-loss),repair:needed<=3-watch?needed:null}
  }
- return {at,night,day,watch,food:!!meal?.food,water:!!meal?.water,rota,assignment:residentAssignment(b.len),without:scenario(0),with:scenario(1)}
+ return {at,night,day,watch,food:!!meal?.food,water:!!meal?.water,rota,assignment:residentAssignment(b.len),without:scenario(0),with:scenario(1),garden:lenGardenDutyQuote(b,at,table)}
 }
 function lenWatchDutyMarkup(q){
  if(!q)return ''
  const repair=s=>s.repair===null?'Cannot retain one level with watch repair alone':s.repair+' scrap to retain one level'
- return '<section class="base-context"><h3>Next breakfast and watch</h3><p>Current duty · '+safe(q.assignment)+'<br>Day '+q.day+' · '+clockLabel(q.at)+' breakfast · '+(q.food?'meal covered':'meal missing')+' / '+(q.water?'water covered':'water missing')+'. '+(q.rota?'Current two-shift rest rota may require rest instead of work. ':'')+'</p><div class="base-summary"><div><small>Current watch</small><strong>'+q.watch+'/3</strong></div><div><small>Without guard</small><strong>'+q.without.after+'/3</strong></div><div><small>If guard completed</small><strong>'+q.with.after+'/3</strong></div></div><p>Next duty-night, if current wear and recorded conditions were unchanged: without completed guard, '+repair(q.without)+'. With one actual completed guard, '+repair(q.with)+'.</p><p>Len needs a complete breakfast and the actual duty to reduce one point of pressure; choosing watch does not complete it now. A garden shift is forgone. No future meal, repair, spare shared scrap, weather or completed work is assumed.</p></section>'
+ return '<section class="base-context"><h3>Next breakfast and watch</h3><p>Current duty · '+safe(q.assignment)+'<br>Day '+q.day+' · '+clockLabel(q.at)+' breakfast · '+(q.food?'meal covered':'meal missing')+' / '+(q.water?'water covered':'water missing')+'. '+(q.rota?'Current two-shift rest rota may require rest instead of work. ':'')+'</p><div class="base-summary"><div><small>Current watch</small><strong>'+q.watch+'/3</strong></div><div><small>Without guard</small><strong>'+q.without.after+'/3</strong></div><div><small>If guard completed</small><strong>'+q.with.after+'/3</strong></div></div><p>Next duty-night, if current wear and recorded conditions were unchanged: without completed guard, '+repair(q.without)+'. With one actual completed guard, '+repair(q.with)+'.</p><p>Len needs a complete breakfast and the actual duty to reduce one point of pressure; choosing watch does not complete it now. A garden shift is forgone. No future meal, repair, spare shared scrap, weather or completed work is assumed.</p></section>'+ (q.garden?'<section class="base-context"><h3>Garden instead</h3><div class="base-summary"><div><small>Tray at breakfast</small><strong>'+safe(q.garden.state)+'</strong></div><div><small>Irrigation catch</small><strong>'+q.garden.catchNow+' → '+q.garden.catchAfter+'</strong></div><div><small>Locker after table</small><strong>'+q.garden.water+' / '+q.garden.reserve+' reserved</strong></div></div><p>If Len completes a garden shift: '+safe(q.garden.job)+'. '+(q.garden.rota?'Rest rota may prevent work. ':'')+(!q.garden.meal||!q.garden.drank?'The current shared table does not cover his full breakfast. ':'')+(q.garden.juneTend?'June’s optional crop preserving may change the tray first. ':'')+'The tray includes only recorded growth and scheduled rain, then the current table’s eligible garden portions. Drinking water and food are current locker/shelf stock only; future clean rain, trips, manual care and other work are not assumed. No planting or watering occurs here.</p></section>':'')
 }
 function dutyConversation(){
  const b=g.free,l=b.len
