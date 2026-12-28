@@ -895,3 +895,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 572 | Near County cosmetic cap rounded bill and actual wool cap rolled cuff rather than baseball visor, exact original triangle budget | `src/actor-render.js` | Native exact indices, no cap/far/rig/legacy and actual mobile WebGL fixed pose | Original native visual tailoring, 3.46 |
 
 | 573 | Original local walk, county approach, supply bearing and outing runtime separated in versioned local declaration-only module | `src/route-runtime.js` | Exact original AST proof, route regression, native and offline mixed release plus actual mobile physical route | Original native architecture, 3.47 |
+
+| 574 | Existing Red Pine safety forecast includes actual installed wear repair budget, finite work hammer time and guarded recorded scrap review | `src/field-planning.js` | Native actual manual repair costs, stale/danger/remote, actual mobile repair and offline ownership | Original native survival planning, 3.48 |

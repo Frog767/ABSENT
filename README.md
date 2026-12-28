@@ -1,4 +1,4 @@
-# ABSENT 3.47 · Route Foundations
+# ABSENT 3.48 · Mend What Holds
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1795,3 +1795,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.47 · Route Foundations
 
 - Isolate the exact existing local walk, county approach, supply bearing and outing declarations into an independently versioned route runtime. Original route costs, markers, actual movement and save behavior remain unchanged. Startup and offline cache reject a mixed route bundle before loading a checkpoint.
+
+
+## 3.48 · Mend What Holds
+
+- The existing Red Pine safety forecast now includes a read-only material and time budget for current wear of installed watch, fence and entrance. The original finite work hammer alternative counts only actual remaining condition. No unbuilt project, future pressure or resident work is assumed. Local original repair actions remain guarded; the optional known scrap ledger is a review, not an automatic collection.

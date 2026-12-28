@@ -1785,3 +1785,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.47 Route Foundations
 - [x] Exact original route runtime extraction and atomic offline/startup version guard.
+
+
+### 3.48 Mend What Holds
+- [x] Exact installed perimeter repair budget, finite work hammer alternative, guarded recorded scrap review.
