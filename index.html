@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="absent-build" content="3520-1"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ABSENT · Blackwater County</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="absent-build" content="3530-1"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ABSENT · Blackwater County</title>
 <meta name="description" content="ABSENT, an original phone-first survival game in Blackwater County."><meta name="theme-color" content="#09171b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -481,6 +481,23 @@ body.large-touch-stick #stick{width:clamp(118px,37vw,160px)}
 .field-report-compare strong,.field-report-compare span{display:block}
 .field-report-compare strong{color:#e2cfad;font-weight:600}
 .field-report-compare span{color:#c5d3ca}
+/* Field plan only: preserve every action, keep the current recommendation
+   and fixed Back/Resume available without a tall wall of buttons. */
+.pack .panel.field-report-shell.tabbed-shell{display:flex!important;flex-direction:column!important;gap:7px!important}
+.field-report-shell.tabbed-shell .panel-intro{display:flex;flex:1 1 auto;flex-direction:column;gap:7px;min-height:0!important;overflow:hidden!important}
+.field-report-shell.tabbed-shell .panel-intro .field-report-body{flex:1 1 auto;min-height:0;overflow-y:auto}
+.field-report-shell.tabbed-shell .tabbed-choices{flex:0 0 auto!important;max-height:42dvh!important;gap:5px!important;overflow:hidden}
+.field-report-shell.tabbed-shell .tab-body{flex:0 1 auto;max-height:18dvh;min-height:0;overflow-y:auto}
+.field-report-shell.tabbed-shell .tab-panel .choice-grid button{min-height:44px;padding:7px 8px}
+.field-report-shell.tabbed-shell .action-dock{padding-top:5px}
+@media(min-width:620px) and (max-height:560px){
+ .pack .panel.field-report-shell.tabbed-shell{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr)!important;grid-template-rows:minmax(0,1fr);align-items:stretch!important;gap:9px!important;height:100%;max-height:100%!important}
+ .field-report-shell.tabbed-shell .panel-intro{grid-column:1;grid-row:1;max-height:100%;overflow:hidden!important}
+ .field-report-shell.tabbed-shell .panel-intro .field-report-body{grid-template-columns:minmax(0,1fr);align-content:start}
+ .field-report-shell.tabbed-shell .tabbed-choices{grid-column:2;grid-row:1;max-height:100%!important;min-height:0!important}
+ .field-report-shell.tabbed-shell .tab-body{flex:1 1 auto;max-height:none;min-height:0}
+ .field-report-shell.tabbed-shell .tab-panel .choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 .field-report-shell>.choices.grouped{flex:0 0 auto;min-width:0;gap:5px!important;border-top:1px solid #536b625e;padding-top:7px}
 .field-report-shell .field-report-actions .choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .field-report-shell .field-report-actions button{min-height:44px;padding:8px;font:600 13px/1.2 Atkinson,Arial,sans-serif;border-radius:6px;text-align:center}

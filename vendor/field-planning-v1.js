@@ -311,7 +311,16 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
   else if(room?.roofed&&b.countyCots?.[room.site])essentials.push(['Review local shelter rest',()=>{if(!current()||countyRoomInterior()?.site!==room.site||!b.countyCots?.[room.site]||firstDayFacts().priority!==f.priority)return again();countySleepMenu(countyRoomAt(room.site))}])
  }
  rows.splice(1,0,...essentials)
- show('pack',fieldReportHead('Blackwater · Day '+dayNumber(),'Field plan',clockLabel(b.minutes)+' · '+f.place)+report,rows,'',fieldReportLayout)
+ // Priority actions stay on the first tab. Everything else is available
+ // on the second tab, with Back/Resume fixed in the same location.
+ const primary=new Set(essentials.map(r=>r[0]))
+ for(const label of ['Open map',...(f.dinerHere?['Open local diner']:f.house!=null?['Open local house']:[]),...(e?.door&&e.near?['Review diner door']:[]),...(f.nextLocal==='locker'?['Open shared locker']:f.nextLocal==='garden'?['Open kitchen garden']:f.nextLocal==='water'?['Open water station']:f.nextLocal==='supply'?['Open supply board']:[]),...(w&&!w.installed&&w.ready?['Open filter upgrade']:[])])primary.add(label)
+ if(f.priority==='Check the diner pantry'||f.priority==='Take local provisions')primary.add('Open local diner')
+ if(f.priority==='Choose a short outing'&&w&&!w.installed&&!w.ready)primary.add('Mark garage walk')
+ const dock=label=>label===backLabel||label==='Resume'
+ const layout={shell:'field-report-shell',tabs:true,groups:[{title:'Next actions',kind:'field-next-tab',match:label=>!dock(label)&&primary.has(label)},{title:'More actions',kind:'field-more-tab',match:label=>!dock(label)&&!primary.has(label)},{kind:'field-plan-dock',dock:true,match:dock}]}
+ panelTabs['field-report-shell']=0
+ show('pack',fieldReportHead('Blackwater · Day '+dayNumber(),'Field plan',clockLabel(b.minutes)+' · '+f.place)+report,rows,'',layout)
 }
 
 function openSupplyLedger(back=county){panelTabs['supply-ledger-shell']=1;supplyLedgerMenu('all',back)}
@@ -571,5 +580,5 @@ function supplyBoard(back=roundPlan,backLabel='Back to morning runs'){
  show('rounds','<small>Red Pine · Morning assignment</small><h2>Supply board</h2>'+cards+'<p class="base-context">'+assignment+'</p>',rows,'',layout)
 }
 
-const ABSENT_FIELD_PLANNING_BUILD="3520-1"
+const ABSENT_FIELD_PLANNING_BUILD="3530-1"
 //# sourceMappingURL=../tools/toolchain/field-planning-v1.js.map

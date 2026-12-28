@@ -905,3 +905,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 577 | Local fitted Red Pine door status stays visible after construction, actual state/wear/occupancy and guarded in-reach original menu | `src/field-planning.js` | Native explicit original close/open, stale/danger/remote and actual mobile construction/operation/offline | Original native mobile shelter usability, 3.51 |
 
 | 578 | Actual recorded Red Pine breakfast coverage remains available during outings with direct known meal/water ledger filters, no remote transfer | `src/field-planning.js` | Native exact remote record and expiry/ownership/stale/danger/local guard, actual mobile and offline | Original native community survival planning, 3.52 |
+
+| 579 | Mobile Field plan priority/optional action tabs with fixed Back/Resume, original controls and guards retained | `src/field-planning.js`, `index.html` | Native exact grouping and actual mobile portrait/landscape navigation, original action review | Original native interface polish, 3.53 |

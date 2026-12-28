@@ -1,4 +1,4 @@
-# ABSENT 3.52 · Bring Enough Home
+# ABSENT 3.53 · Focused Field Plan
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1820,3 +1820,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.52 · Bring Enough Home
 
 - The actual next Red Pine breakfast coverage remains visible in the County Field plan when away collecting, from recorded resident schedule and existing shared food/water. Shortage shortcuts open the existing filtered known supply ledger, not the remote locker. Carried food, undiscovered stock, future rain and expected trips are not counted as present shared resources.
+
+
+## 3.53 · Focused Field Plan
+
+- The phone Field plan separates current priority actions and optional choices into Next actions and More actions, with Back and Resume fixed. All existing actions and guards remain available, while the actual report can use more of the screen. No survival rules, ownership or save behavior change.
