@@ -1539,3 +1539,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.79 Steady Scenery
 - [x] Exact repeated static fitted-prop triangle emission cache with weak ownership and bounded chunk sizes; real geometry comparison and CPU timing.
+
+### 2.80 Steady Pack
+- [x] Actual county pack fixed responsive footprint and stable tab/footer positions, scrollable body; preserve legacy.

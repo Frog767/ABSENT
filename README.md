@@ -1,4 +1,4 @@
-# ABSENT 2.79 · Steady Scenery
+# ABSENT 2.80 · Steady Pack
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1464,3 +1464,7 @@ The existing three specialist residents now have independent selectable work pri
 - The original fitted third/fourth expansion scene props reuse their exact packed triangles with bounded existing transform-cache lifetime instead of recalculating face colours and pushing one triangle at a time each frame. Same assets, positions, colours and game geometry; native benchmark is a CPU submission measurement, not physical iPhone FPS.
 
 Two alternating-order local CPU replay measurements on four actual props (9,360 vertices per replay, 180 repetitions) gave median 123.96 → 106.84 ms and 126.96 → 104.18 ms. Exact emitted geometry matched. See `tools/perf/fitted-emission-report.json`. No physical iPhone FPS claim.
+
+## 2.80 · Steady Pack
+
+- Switching county pack tabs keeps the header, tab bar and Resume button at a predictable position across long and short lists. The tab body alone scrolls, the full pack stays bounded in portrait/landscape, and legacy layouts and all inventory actions are unchanged.
