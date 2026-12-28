@@ -1,6 +1,6 @@
 {
-  "version": "3.42.0",
-  "cache": "3420",
+  "version": "3.43.0",
+  "cache": "3430",
   "images": [
     {
       "file": "app-180.png",
@@ -332,7 +332,7 @@
     "vendor/field-planning-v1.js": 69105,
     "vendor/inventory-runtime-v1.js": 47118,
     "vendor/shelter-runtime-v1.js": 29109,
-    "vendor/game-core-v1.js": 714116,
+    "vendor/game-core-v1.js": 715752,
     "vendor/recovery-v1.js": 10141,
     "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,

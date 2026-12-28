@@ -1,4 +1,4 @@
-# ABSENT 3.42 · Materials for Home
+# ABSENT 3.43 · Red Pine Counter
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1770,3 +1770,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.42 · Materials for Home
 
 - Optional quiet Red Pine Field plan budget combines the exact unfinished rain filter, watch and entrance projects without spending their shared ingredients twice. Separately shows actual carried, shared locker and other recorded materials, plus the load of carrying all missing material. Review the existing locker or filtered supply ledger without collecting, reserving or building anything automatically.
+
+
+## 3.43 · Red Pine Counter
+
+- Replace the starting diner’s generic block counter and register with a worn laminate bevelled worktop, recessed cupboards, handles, brushed rim and angled register. Actual supplies remain on the original worktop elevation and ownership; no collision, extra draw pass, asset download, or new interactable furniture. The static visual also applies to the shared original town presentation.

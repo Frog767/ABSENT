@@ -885,3 +885,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 567 | Original shelter/rest/grounds/perimeter runtime isolated in versioned local module with exact declaration and retained-core AST, offline/startup guard | `src/shelter-runtime.js`, `tools/toolchain/verify-shelter-extraction.mjs` | Exact extraction proof, native, offline mixed release and actual mobile construction/save | Original native architecture, 3.41 |
 
 | 568 | Quiet local combined filter/watch/door materials planning, actual separate carried and recorded stock, exact double scrap load, guarded ledger review | `src/field-planning.js` | Native exact budget, danger, stale, completion and legacy tests; actual mobile review and offline persistence | Original native mobile survival planning, 3.42 |
+
+| 569 | Starting diner worn bevelled laminate counter and shaped register, within original appearance footprint and real loot worktop elevation | `src/game-core.js` | Native deterministic bounded geometry and collision/stock parity plus mobile WebGL before/after static draw comparison | Original native visual polish, 3.43 |
