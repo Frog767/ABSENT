@@ -1,4 +1,4 @@
-# ABSENT 2.71 · The Way Back
+# ABSENT 2.72 · Four Paws
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1430,3 +1430,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.71 · The Way Back
 
 - Explicitly mark Penny’s remembered waiting place from the companion menu. The existing compass and physical local walking geometry guide the return; no automatic travel or tracking a moving animal. A fixed mark survives offline saves, yields to other waypoints and clears upon actual visible proximity or an invalidated waiting place.
+
+## 2.72 · Four Paws
+
+- Penny’s county-only character model now has articulated front and rear legs, a softer tapered tail, more distinct head and collar, and a gradual seated waiting pose. Her foot cycle follows actual travelled distance, turning blends gradually, and idle stance settles without moving her actual position. Original story art and physical simulation remain unchanged.

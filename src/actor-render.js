@@ -450,3 +450,37 @@ function penny(x,z,angle,m){
  limb([0,.28,.49],[.13*Math.sin(clock*6),.568,.652],.056,.024,k)
  turnMesh(start,x,z,angle,.166)
 }
+
+
+// County companion has a separate articulated pose; legacy story mesh unchanged.
+function countyPennyMesh(x,z,angle,pose){
+ const start=v.length,k=0xa96338,white=0xe5d2ba,dark=0x573526
+ const sit=Math.max(0,Math.min(1,pose.sit)),gait=pose.gait*(1-sit),phase=pose.phase
+ const back=.48-.19*sit,front=.52-.035*sit,breath=.008*Math.sin(clock*3)
+ oval(0,.07,(back+front)*.5+breath,.166,.30,.18,k)
+ oval(0,.24,back,.151,.185,.168,0x985631)
+ oval(0,-.18,front,.144,.16,.184,white)
+ oval(0,-.29,.69-.025*sit,.139,.14,.142,k)
+ oval(0,-.42,.657-.025*sit,.091,.122,.073,white)
+ oval(0,-.538,.67-.025*sit,.044,.04,.035,0x221e1a)
+ cylinder(0,-.23,.555-.025*sit,.151,.064,0x208ab9)
+ for(const side of [-1,1]){
+  limb([.104*side,-.27,.73-.025*sit],[.15*side,-.245,.595-.025*sit],.068,.043,dark)
+  oval(.073*side,-.414,.718-.025*sit,.019,.021,.021,0x241b16)
+  for(const end of [-1,1]){
+   const stepPhase=phase+(side*end===1?0:Math.PI)
+   const swing=Math.sin(stepPhase)*.105*gait, lift=Math.max(0,Math.cos(stepPhase))*.045*gait
+   const hip=end===1?back:front,baseZ=end===1?.221:-.216
+   const kneeZ=baseZ+(end===1?-.075-.07*sit:.042)+swing*.55
+   const pawZ=baseZ+(end===1?-.065*sit:-.03)+swing
+   const kneeY=end===1?.21-.085*sit:.25
+   limb([.10*side,baseZ,hip],[.113*side,kneeZ,kneeY+lift],.068,.039,k)
+   limb([.113*side,kneeZ,kneeY+lift],[.116*side,pawZ,.05+lift],.039,.029,k)
+   oval(.116*side,pawZ-.026,.039+lift,.053,.072,.036,white)
+  }
+ }
+ const wag=Math.sin(clock*(sit>0.5?3.5:6))*.13,tailY=back+.09
+ limb([0,.326,back],[wag*.45,.47,tailY],.052,.036,k)
+ limb([wag*.45,.47,tailY],[wag,.57,tailY+.09*(1-sit)],.036,.019,dark)
+ turnMesh(start,x,z,angle,.166)
+}

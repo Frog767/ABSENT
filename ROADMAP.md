@@ -1515,3 +1515,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.71 The Way Back
 - [x] Actual optional remembered companion waiting-place compass and local path, persistent mark, physical proximity and invalidation guards.
+
+### 2.72 Four Paws
+- [x] County-only articulated companion mesh, distance-driven foot animation, smooth facing and actual waiting posture; no physical simulation changes.

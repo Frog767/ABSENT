@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2710-1'
+const ABSENT_BUILD_ID='2720-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1403,7 +1403,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.71 · THE WAY BACK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.72 · FOUR PAWS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1566,7 +1566,7 @@ function returnHome(){
  scene(g.result==='both'?'The extra seat':help?'A light on the road':'The kitchen mouse',body,clips,[['End chapter two · Stay in town',()=>{g.trust+=help?1:-1;setStage(10,'June remembers the night you chose '+(help?'the road.':'the voice.'))}],['Review the connections',review]])
 }
 const countyDogStop=[18,4.98]
-let countyDogGuide=null,countyDogMoved=false,countyDogAngle=.25
+let countyDogGuide=null,countyDogMoved=false,countyDogAngle=.25,countyDogVisual=null
 function countyDogPosition(){
  if(!isCountySandbox())return null
  return g.free.penny?.joined?(Array.isArray(g.dog)?g.dog:null):countyDogStop
@@ -1642,6 +1642,21 @@ function countyPennyMenu(){
  const needs=countyDogNeeds(b),care=joined?'<div class="base-summary"><div><small>Hunger</small><strong>'+Math.round(needs.hunger)+'%</strong></div><div><small>Thirst</small><strong>'+Math.round(needs.thirst)+'%</strong></div></div><p>High needs slow her following pace. Nothing is consumed automatically. This is fictional companion care, not animal health advice.</p>':''
  show('gear','<small>Blackwater · Blue collar</small><h2>Penny</h2><p>'+countyDogStatus()+'</p><p>'+(joined?'Penny moves beside you or waits where you leave her. A waiting-place mark remembers the last spot, not a live tracker. She does not attack infected or supply resources.':'A dog waits beside the road. Her blue collar reads PENNY. Give her time and space; food and water are optional actual supplies.')+'</p>'+care+'<p>Meal offered · '+(Number.isFinite(d.lastFood)?'Yes':'Not yet')+'<br>Water offered · '+(Number.isFinite(d.lastWater)?'Yes':'Not yet')+(near?'':'<br>Approach Penny in a quiet area to interact.')+'</p>',rows)
 }
+// Cosmetic motion follows physical travel; it never moves or feeds the dog.
+function countyPennyVisual(){
+ const waiting=!!(g.free?.penny?.joined&&!g.free.penny.follow)
+ if(countyDogVisual?.owner!==g)countyDogVisual={owner:g,angle:countyDogAngle,phase:0,gait:0,sit:waiting?1:0}
+ return countyDogVisual
+}
+function updateCountyPennyVisual(dt,distance=0){
+ const q=countyPennyVisual(),waiting=!!(g.free?.penny?.joined&&!g.free.penny.follow)
+ const blend=(a,b,rate)=>a+(b-a)*Math.min(1,dt*rate)
+ q.sit=blend(q.sit,waiting?1:0,3.8)
+ q.gait=blend(q.gait,distance>.002?1:0,9)
+ q.phase=(q.phase+distance*8.2)%(Math.PI*2)
+ if(distance>.002){const turn=Math.atan2(Math.sin(countyDogAngle-q.angle),Math.cos(countyDogAngle-q.angle));q.angle+=Math.max(-dt*9,Math.min(dt*9,turn))}
+ return q
+}
 function advanceCountyDog(dt){
  countyDogMoved=false
  if(!g.free.penny?.joined||!g.free.penny.follow||g.free.cellarSession||!g.dog)return
@@ -1670,7 +1685,11 @@ function countyDogArrive(x,z,comes){
  if(!placed&&g.free.penny?.joined)g.free.penny.follow=false;countyDogGuide=null
 }
 function advanceDog(dt){
- if(isCountySandbox())return advanceCountyDog(dt)
+ if(isCountySandbox()){
+  const before=countyDogPosition()?.slice();advanceCountyDog(dt)
+  if(before)updateCountyPennyVisual(dt,dist(before,countyDogPosition()||before))
+  return
+ }
  if(!g.dog)return
  let a=g.dog,b=g.p,d=dist(a,b)
  if(d>1.45)step(a,(b[0]-a[0])*dt*4.9/d,(b[1]-a[1])*dt*4.9/d)
@@ -2967,7 +2986,7 @@ let roof=sites.map(([x,z],i)=>{
  let hide=!home&&(follow?Math.max(Math.abs(x-cx),Math.abs(z-cz))<3.63||Math.max(Math.abs(x-cx-si*offset*ca),Math.abs(z-cz-co*offset*ca))<3.6:(Math.abs(x-cx)<4.7&&Math.abs(z-cz)<4.7||Math.abs((x-cx)-(z-cz))<6.3&&x+z-cx-cz>0&&x+z-cx-cz<8.7))
  return !hide})
 let count=0,heroCount=0;if(!home){person(g.p,paint[g.coat]??paint[0],walking&&mode=='play',false,gaitAngle,true);heroCount=v.length/6;actors();groundModels();wildlifeModels();forageModels();homeHeatModels();cellarFruitModels();if(g.camp)box(-8,-9.94,1.42,.65,.44,.4,g.camp=='Clinic'?0xe55949:0x77a49b);if(g.power)box(-8,-10,2.1,3,.1,.18,0xffc16e)
-if(isCountySandbox()){const d=countyDogPosition();if(d&&!g.free.cellarSession&&dist(g.p,d)<35&&visible(...d,1))penny(...d,g.free.penny?.joined?countyDogAngle:.25,countyDogMoved&&mode==='play')}
+if(isCountySandbox()){const d=countyDogPosition();if(d&&!g.free.cellarSession&&dist(g.p,d)<35&&visible(...d,1)){const pose=countyPennyVisual();countyPennyMesh(...d,g.free.penny?.joined?pose.angle:.25,pose)}}
 else if(g.dog){let d=g.dog;penny(...d,Math.atan2(d[0]-g.p[0],d[1]-g.p[1]),dist(g.p,d)>1.45)}
 else penny(18,4.98,.25,false)
 if(g.result&&g.result!=='line')for(let j=0;j<6;j++)box(15+j*2.4,3.27,.16,.51,.23,.12,0xffdf85)

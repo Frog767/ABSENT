@@ -729,3 +729,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 491 | Actual companion menu and existing uninterrupted time preview report current/future dog needs from the same simulation, with no automatic consumption or retrospective old-save penalty | `src/game-core.js`, `src/survival-clock.js` | Actual mobile readouts and exact native forecast | Original native implementation, 2.70 |
 
 | 492 | Actual explicit remembered waiting-place compass and collision-aware local return path for the waiting companion, saved marker with actual visible proximity and invalidation guards; no live tracker or automatic movement | `src/game-core.js` | Native saved state and actual mobile physical return | Original native implementation, 2.71 |
+
+| 493 | Actual county-only articulated dog mesh with distance-driven four-legged animation, eased facing and gradual seated waiting posture, independent of physical movement and legacy art | `src/game-core.js`, `src/actor-render.js` | Native mesh/pose and actual mobile companion render | Original native implementation, 2.72 |
