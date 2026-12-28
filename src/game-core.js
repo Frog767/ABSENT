@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='4370-1'
+const ABSENT_BUILD_ID='4380-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1552,7 +1552,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 4.37 · TOWN SHELTER AUDIO<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 4.38 · BORROWED TOOLS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -5437,7 +5437,7 @@ function resetMotion(){
  g.queue=g.lock=g.focusId=null
 }
 function prepare(){
- if(g.free){migrateGarageShutter();g.free.kit??=makeKit();ensureCraftMaterials();ensureCountyFieldGear();g.free.fatigue??=0;recalcKit();wounds();settleFir()}
+ if(g.free){migrateGarageShutter();g.free.kit??=makeKit();ensureCraftMaterials();ensureCountyFieldGear();g.free.fatigue??=0;reconcileCourierLoan(g.free);recalcKit();wounds();settleFir()}
  if(g.free&&!g.free.rounds){
   // Preserve the person beside the player when upgrading an older save.
   const i=here().site
@@ -7635,10 +7635,13 @@ function transfer(from,to,key,back){
 // One deliberately limited maintenance material from the actual empty
 // diner pantry. The existing cabinet remains usable and no normal loot
 // is refreshed. Same time and carried-tool wear as Fir Street fittings.
-function townFittingsQuote(i,b=g.free){
- if(!isCountySandbox()||g.free!==b||b.cellarSession||![0,2].includes(i)||b[i===0?'pantryFittingsSalvaged':'garageFittingsSalvaged']===true)return null
+function townFittingRecord(i,b=g.free){
+ if(!isCountySandbox()||g.free!==b||![0,2].includes(i)||b[i===0?'pantryFittingsSalvaged':'garageFittingsSalvaged']===true)return null
  const stock=b.stock?.[i]
- if(!stock||lootSnapshot(stock).total||kitIds('t'+i).length)return null
+ return stock&&!lootSnapshot(stock).total&&!kitIds('t'+i).length?{stock,flag:i===0?'pantryFittingsSalvaged':'garageFittingsSalvaged'}:null
+}
+function townFittingsQuote(i,b=g.free){
+ if(b?.cellarSession||!townFittingRecord(i,b))return null
  const types=['workHammer','bar','hammer'],id=kitIds('pack').filter(id=>types.includes(b.kit.items[id]?.type)&&b.kit.items[id].left>0).sort((a,c)=>types.indexOf(b.kit.items[a].type)-types.indexOf(b.kit.items[c].type)||a.localeCompare(c))[0],item=id&&b.kit.items[id]
  return {id:id||null,tool:item?patterns[item.type][0]:null,left:item?.left||0,load:loadUnits(),capacity:kitCapacity(),local:nearby()===i&&weatherSheltered()&&shelterQuiet(),afford:canAffordRest(firFittingsMinutes)}
 }

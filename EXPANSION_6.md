@@ -1129,3 +1129,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 663 | Actual town roof bounds and fitted entrance/shutter state affect existing rain and wind level | `src/audio-runtime.js` | Native exact roof/outside/open/shut/legacy and no state, actual mobile rain and original door action | Original acoustic immersion, 4.37 |
+
+
+| 664 | Explicit community salvage uses actual existing garage fitting flag and genuinely loaned carried tool with timed pickup/condition/return | `src/shelter-runtime.js` | Native finite ownership, failure/no wear, duplicate prevention, actual return and saved loan; actual mobile original resource collection | Original community logistics, 4.38 |

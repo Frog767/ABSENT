@@ -1,13 +1,13 @@
 {
-  "canonicalBytes": 727237,
-  "emittedBytes": 673190,
+  "canonicalBytes": 727412,
+  "emittedBytes": 673364,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
   "identicalShaderTemplates": true,
   "actorBytes": 35699,
   "identicalActorDeclarations": true,
-  "survivalBytes": 62455,
+  "survivalBytes": 62738,
   "identicalSurvivalDeclarations": true,
   "survivalMappings": [
     {
@@ -32,37 +32,37 @@
     },
     {
       "name": "thermalAfter",
-      "line": 384,
+      "line": 387,
       "column": 0
     },
     {
       "name": "softGroundFooting",
-      "line": 322,
+      "line": 325,
       "column": 0
     },
     {
       "name": "morningRound",
-      "line": 738,
+      "line": 741,
       "column": 0
     },
     {
       "name": "tableForecast",
-      "line": 632,
+      "line": 635,
       "column": 0
     },
     {
       "name": "rainReserveQuote",
-      "line": 614,
+      "line": 617,
       "column": 0
     },
     {
       "name": "gardenOutlook",
-      "line": 520,
+      "line": 523,
       "column": 0
     },
     {
       "name": "countyWaterOutlook",
-      "line": 430,
+      "line": 433,
       "column": 0
     }
   ],
@@ -187,7 +187,7 @@
       "column": 0
     }
   ],
-  "shelterBytes": 127088,
+  "shelterBytes": 134114,
   "identicalShelterDeclarations": true,
   "shelterMappings": [
     {
@@ -252,22 +252,22 @@
     },
     {
       "name": "townCourierQuote",
-      "line": 1298,
+      "line": 1301,
       "column": 0
     },
     {
       "name": "collectionNotebook",
-      "line": 1468,
+      "line": 1526,
       "column": 0
     },
     {
       "name": "juneRunQuote",
-      "line": 1374,
+      "line": 1431,
       "column": 0
     },
     {
       "name": "meetJune",
-      "line": 1401,
+      "line": 1458,
       "column": 0
     }
   ],
@@ -311,7 +311,7 @@
     }
   ],
   "indexBytes": 64233,
-  "topLevelStatements": 1360,
+  "topLevelStatements": 1361,
   "verifiedMappings": [
     {
       "name": "start",

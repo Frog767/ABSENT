@@ -2145,3 +2145,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.37 Town Shelter Audio
 - [x] Original local town roof and real door/shutter state affect existing rain/wind ambience only.
+
+
+### 4.38 Borrowed Tools
+- [x] One actual finite known garage fitting can be collected by explicitly loaning an existing tool, exact ownership/condition/return and original cost.

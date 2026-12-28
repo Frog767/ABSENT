@@ -2245,3 +2245,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.37 · Town Shelter Audio
 
 - The original roof footprint of the four Four Corners buildings now also changes the existing rain and wind ambience. Red Pine's actual fitted shut entrance and the garage's actual lowered shutter admit less sound than open entrances; outside or beyond the original roof bounds restores normal ambience. Existing county rooms, houses, spatial effects, sound mix and all weather, AI, resources and safety rules remain unchanged.
+
+
+## 4.38 · Borrowed Tools
+
+- A trusted June can explicitly collect the one actual known empty unworked garage fitting by borrowing a usable carried crowbar or hammer. The original twenty-minute work and one condition cost are applied only at successful pickup, with the same one-scrap fitting flag as personal salvage. One live reviewed spare shared ration pays, the actual tool leaves pack/equipment while away, and blocked shutter, actual danger or a changed fitting prevents salvage. The identical tool returns to the existing diner pantry, with its condition recorded in the collection notebook; no auto-equip or duplicate tool. An orphaned saved loan is returned as the actual existing tool, never reconstructed. No unsearched resources or new fittings are generated.

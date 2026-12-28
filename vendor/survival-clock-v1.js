@@ -256,12 +256,15 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
   }
  }
  if(b.trip?.kind==='county-cache'&&!b.trip.picked&&b.minutes>=b.trip.pickup){
+  if(b.trip.source==='town-fitting')townFittingCourierPickup(b.trip,b)
+  else{
   const t=b.trip,stock=t.source==='wreck'?b.wreckTrunks?.[t.site]?.stock:t.source==='town'&&t.site===0?townCourierStock(t.town,b):b.countyInteriors?.[t.site]?.[t.fixture]
   const blocked=t.source==='town'&&(t.site!==0||!townCourierAccess(t.town,b)),danger=t.calm>b.minutes||blocked
   const amount=danger?0:Math.max(0,Math.min(t.requested,Math.floor(Number(stock?.[t.item])||0)))
   if(amount&&stock){stock[t.item]-=amount;if(t.source!=='wreck'&&t.source!=='town')refreshCountyRoom(t.site)}
   t.n=amount;t.picked=true
   fieldLog(blocked?'June could not enter '+routeName(t)+'.':danger?'June avoided a dangerous collection at '+routeName(t)+'.':'June collected '+amount+' × '+goods[t.item].toLowerCase()+(t.source==='town'?' from the recorded town cupboard.':' from the recorded cache.'))
+  }
  }
  if(b.trip?.kind==='mixed-supply'&&b.minutes>=b.trip.back){
   const t=b.trip
@@ -275,11 +278,11 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
   b.trip=null
  }
  if(b.trip&&b.minutes>=b.trip.back){
-  const t=b.trip,{item}=t
+  const t=b.trip,item=t.source==='town-fitting'?'scrap':t.item
   const cache=t.kind==='county-cache',lit=!cache&&porchOn(b,t.back)
   const medicalLimited=isCountySandbox()&&t.medicalRoute===true&&item==='kits',foodLimited=isCountySandbox()&&t.foodRoute===true&&item==='food'
   const available=medicalLimited?countyMedicalRouteLeft(b):foodLimited?countyFoodRouteLeft(b):Infinity
-  const n=Math.min(t.n+(lit?1:0),available)
+  const n=t.source==='town-fitting'?(t.picked&&t.n===1&&t.toolUsed===true&&b.garageFittingsSalvaged===true?1:0):Math.min(t.n+(lit?1:0),available)
   if(medicalLimited)b.juneMedicalReserve=Math.max(0,available-n)
   if(foodLimited)b.juneFoodReserve=Math.max(0,available-n)
   if(lit&&n>t.n)fieldLog('The porch light helped June bring back an extra '+goods[item].toLowerCase()+'.')
@@ -287,7 +290,7 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
   b.note=n?'I left '+n+' × '+goods[item].toLowerCase()+' in the locker. Check the bottom shelf.':'I came back empty. The cache was unavailable.'
   fieldLog('June returned with '+n+' × '+goods[item].toLowerCase()+'.')
   if(isCountySandbox())b.juneLastReturn={at:t.back,item,n}
-  if(cache&&isCountySandbox())recordCollection(b,t,n)
+  if(cache&&isCountySandbox()){if(t.source==='town-fitting')townFittingCourierReturn(t,b);recordCollection(b,t,n)}
   b.trip=null
  }
 }
@@ -829,5 +832,5 @@ function shortagePressureMenu(){
  show('settings',fieldReportHead('Blackwater County · Per-save survival','Shortage pressure','Original Standard remains default')+'<div class="field-report-body">'+cards+'<section class="field-report-card"><p class="field-report-hint">'+(safe()?'Choose only from this quiet covered place. A higher maximum does not refill stamina.':'Find a quiet covered place before changing pressure.')+' Hunger and thirst rates, wound/cold rules, inventory, action costs and time are unchanged. The estimate includes the actual current wound and cold limits.</p></section></div>',rows,'',fieldReportLayout)
 }
 
-const ABSENT_SURVIVAL_BUILD="4370-1"
+const ABSENT_SURVIVAL_BUILD="4380-1"
 //# sourceMappingURL=../tools/toolchain/survival-clock-v1.js.map
