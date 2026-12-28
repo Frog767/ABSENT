@@ -1,4 +1,4 @@
-# ABSENT 3.55 · Share the Surplus
+# ABSENT · Blackwater County
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1970,3 +1970,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.82 · Roadside Finds
 
 - The bus-stop lunch bag and driver’s bag have small original soft-sided environment props. Before the actual search, the bags are closed and no unseen supplies are shown; after the original search, only the actual recorded tins, clean bottles or dressing remaining are rendered beside the open bag. Removing an item removes its visual representation. No new collision, stock, or search mechanics.
+
+
+## 3.83 · Maintenance Landmark
+
+- The real surface maintenance cover is now marked as a neutral local map landmark in Four Corners and can be chosen as an original physical walking guide. It is listed among unknown inspections until actually checked; no unseen supplies or safe access are claimed. Existing finite cover search and local danger checks are unchanged. The README title is version-neutral so the complete release history can stay current.

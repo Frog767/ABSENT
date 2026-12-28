@@ -493,6 +493,7 @@ function fieldUnsearchedTownLandmarks(b=g.free){
  for(const h of firHomes)if(!b.fir?.[h.id]?.visited){
   const target=localWalkTarget('house-'+h.id);if(target)rows.push({...target,name:h.name,direct:Math.round(dist(g.p,target.p))})
  }
+ if(!b.serviceCoverFound){const target=localWalkTarget('service-cover');if(target)rows.push({...target,name:target.label,direct:Math.round(dist(g.p,target.p))})}
  return rows.sort((a,c)=>a.direct-c.direct||a.id.localeCompare(c.id))
 }
 function fieldUnsearchedTownMenu(back){
@@ -742,5 +743,5 @@ function supplyBoard(back=roundPlan,backLabel='Back to morning runs'){
  show('rounds','<small>Red Pine · Morning assignment</small><h2>Supply board</h2>'+cards+'<p class="base-context">'+assignment+'</p>',rows,'',layout)
 }
 
-const ABSENT_FIELD_PLANNING_BUILD="3820-1"
+const ABSENT_FIELD_PLANNING_BUILD="3830-1"
 //# sourceMappingURL=../tools/toolchain/field-planning-v1.js.map

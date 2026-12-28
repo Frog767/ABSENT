@@ -1925,3 +1925,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.82 Roadside Finds
 - [x] Original bounded roadside bag art reflects actual searched stock while closed bags conceal unknown contents.
+
+
+### 3.83 Maintenance Landmark
+- [x] Real mapped maintenance cover and original physical route, unknown stock remains unknown.

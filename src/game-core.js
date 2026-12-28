@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='3820-1'
+const ABSENT_BUILD_ID='3830-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1527,7 +1527,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.82 · ROADSIDE FINDS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.83 · MAINTENANCE LANDMARK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -2059,6 +2059,7 @@ function chart(plot=null){
   if(i===7&&!modern)v-=24
   return '<g fill="'+ink+'">'+(i<4?'<rect x="'+(u-46)+'" y="'+(v-42)+'" width="92" height="84" fill="#3d504b" stroke="'+ink+'" rx="3"/><path stroke="#f6bb77" stroke-width="4" d="M'+(u-10)+' '+(v+42)+'h20"/>':'<circle cx="'+u+'" cy="'+v+'" r="6"/>')+'<text font-weight="bold" x="'+u+'" y="'+(v+(i<4?7:i===7&&!modern?-13:modern?29:27))+'">'+n+'</text></g>'
  }).join('')
+ if(modern){const [a,b]=serviceCover,ink=plot?.target.id==='service-cover'?'#ffc888':'#c2d3c7';rows+='<g data-maintenance-mark fill="'+ink+'"><circle cx="'+X(a)+'" cy="'+Z(b)+'" r="6"/><text x="'+X(a)+'" y="'+(Z(b)+25)+'" font-size="17">COVER</text></g>'}
  if(g.free)for(const h of firHomes)rows+='<rect x="-157" y="'+(Z(h.z)-48)+'" width="126" height="96" rx="4" fill="#42605a" stroke="'+(plot?.target.id==='house-'+h.id?'#ffc888':'#d1b482')+'"/><text x="-94" y="'+(Z(h.z)+6)+'" fill="#f1d5a3">'+h.name+'</text>'
  const x=X(g.p[0]),z=Z(g.p[1]),angle=-(third?yaw:Math.PI/4)*180/Math.PI
  const line=plot?.points.length>1?[g.p,...plot.points].map(([a,b])=>X(a)+','+Z(b)).join(' '):''
@@ -2072,7 +2073,7 @@ function map(){if(g.free?.cellarSession)return cellarMenu();if(g.drill)return pa
  const pennyCaption=plot?.penny?'<div class="town-route-card"><strong>Penny’s remembered waiting place</strong><span>'+(plot.points.length?Math.ceil(plot.metres)+' m along the marked walk':plot.outside?'Outside local map · Compass only':'Local path unavailable · Compass only')+' · '+Math.round(plot.direct)+' m direct</span><small>Fixed remembered location · No live tracking or safety guarantee.</small></div>':''
  const caption=pennyCaption||(plot?'<div class="town-route-card"><strong>Walking route · '+safe(plot.target.label)+'</strong><span>'+Math.ceil(plot.metres)+' m '+(plot.partial?'to reachable approach · '+safe(plot.blockedReason||'Access may be blocked'):'along the marked walk')+' · '+Math.round(plot.direct)+' m direct</span><small>Walking guide · No safety guarantee.</small></div>':'')
  const intro='<small>Four Corners · Select a walking route</small><h2>County Road 9</h2>'+caption+chart(plot)
- const rows=[['County · 25 km²',county],...(plot?.penny?[['Clear Penny mark',()=>{clearPennyBearing();save();map()}]]:[]),...(isCountySandbox()&&g.free.localWalk?[['Clear walking route',()=>{clearLocalWalk();save();map()}]]:[]),...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(map)],['Shelter register',()=>shelterRegisterMenu(map)]]:[]),...(g.free?firHomes.map(h=>[h.name+(claimed(h)?' · Home':'')+' · '+Math.round(dist(g.p,[-20,h.z+4.5*h.dir]))+' m',()=>{
+ const rows=[['County · 25 km²',county],...(plot?.penny?[['Clear Penny mark',()=>{clearPennyBearing();save();map()}]]:[]),...(isCountySandbox()&&g.free.localWalk?[['Clear walking route',()=>{clearLocalWalk();save();map()}]]:[]),...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(map)],['Shelter register',()=>shelterRegisterMenu(map)],['Maintenance cover · '+Math.round(dist(g.p,serviceCover))+' m'+(g.free.serviceCoverFound?' · Checked':''),()=>{const q=localWalkTarget('service-cover');if(q)selectLocalWalk(q.id,...q.p,q.label)}]]:[]),...(g.free?firHomes.map(h=>[h.name+(claimed(h)?' · Home':'')+' · '+Math.round(dist(g.p,[-20,h.z+4.5*h.dir]))+' m',()=>{
   g.pin=null;delete g.free.bearing;clearCountyBearing();clearSupplyBearing();selectLocalWalk('house-'+h.id,-20,h.z+4.5*h.dir,h.name)
  }]):[]),...points.map(([x,z,n],i)=>[(i===goal()?'◆ ':'')+n+' · '+Math.round(dist(g.p,[x,z]))+' m',()=>{g.pin=null;if(g.free)delete g.free.bearing;clearCountyBearing();clearSupplyBearing();selectLocalWalk('point-'+i,x,z+(i<4?1:0),n)}])]
  if(isCountySandbox()){

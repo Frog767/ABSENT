@@ -2,6 +2,7 @@
 // Original local walk, county route, known supply bearings and outing declarations.
 function localWalkTarget(id=g?.free?.localWalk){
  if(!isCountySandbox()||typeof id!=='string')return null
+ if(id==='service-cover')return {id,p:serviceCover.slice(),label:'Maintenance cover'}
  const m=id.match(/^(house|point)-(\d+)$/);if(!m)return null
  const n=Number(m[2])
  if(m[1]==='house'&&firHomes[n]){const h=firHomes[n];return {id,p:[-20,h.z+4.5*h.dir],label:h.name}}
@@ -320,5 +321,5 @@ function travel(i,room=false){
  }],['Cancel',county]])
 }
 
-const ABSENT_ROUTE_BUILD="3820-1"
+const ABSENT_ROUTE_BUILD="3830-1"
 //# sourceMappingURL=../tools/toolchain/route-runtime-v1.js.map

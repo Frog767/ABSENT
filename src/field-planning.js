@@ -493,6 +493,7 @@ function fieldUnsearchedTownLandmarks(b=g.free){
  for(const h of firHomes)if(!b.fir?.[h.id]?.visited){
   const target=localWalkTarget('house-'+h.id);if(target)rows.push({...target,name:h.name,direct:Math.round(dist(g.p,target.p))})
  }
+ if(!b.serviceCoverFound){const target=localWalkTarget('service-cover');if(target)rows.push({...target,name:target.label,direct:Math.round(dist(g.p,target.p))})}
  return rows.sort((a,c)=>a.direct-c.direct||a.id.localeCompare(c.id))
 }
 function fieldUnsearchedTownMenu(back){

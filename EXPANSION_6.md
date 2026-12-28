@@ -965,3 +965,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 607 | Contextual count button on mobile HUD for overlapping actual nearby actions, original primary preserved | `src/game-core.js`, `src/field-planning.js`, `index.html` | Native exact choice/stale/pressure guards and actual mobile portrait/landscape | Original native phone interaction usability, 3.81 |
 
 | 608 | Original soft roadside bag models and visual only actual searched finite contents | `src/game-core.js` | Native bounded deterministic meshes and no hidden stock; actual mobile visible closed/open/empty and original loot | Original native environmental art, 3.82 |
+
+| 609 | Actual neutral maintenance cover local map marker and original physical route, unsearched list only while unknown | `src/route-runtime.js`, `src/game-core.js`, `src/field-planning.js` | Native exact local route and finite guard; actual mobile map and walk | Original native navigation usability, 3.83 |
