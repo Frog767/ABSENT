@@ -65,7 +65,8 @@ function firstDayFacts(){
  const pantry=dinerHere?b.stock[0]:null,pantryOpened=!!pantry,pantryStock=pantryOpened?{food:Math.max(0,Number(pantry.food)||0),water:Math.max(0,Number(pantry.water)||0)}:null
  const readyFood=foodClockRows(b).filter(r=>!r.raw&&r.left>0).length
  const main=readyWeapon(),starter=b.kit.items.dinerChairLeg
- const equipment={held:main?patterns[main.type][0]:null,starterKnown:dinerHere&&pantryOpened&&starter?.place==='t0',starterCarried:starter?.place==='pack'&&starter.left>0&&!main,usable:Object.keys(b.kit.items).filter(id=>slotEligible(b.kit.items[id],'Main'))}
+ const held=main?{name:patterns[main.type][0],left:main.left,max:patterns[main.type][3]}:null
+ const equipment={held:held?.name||null,condition:held,starterKnown:dinerHere&&pantryOpened&&starter?.place==='t0',starterCarried:starter?.place==='pack'&&starter.left>0&&!main,usable:Object.keys(b.kit.items).filter(id=>slotEligible(b.kit.items[id],'Main'))}
  const load=loadUnits(),capacity=kitCapacity(),excess=Math.max(0,load-capacity),larger=excess?packCapacityOptions(b).filter(q=>q.usable&&!q.current&&q.capacity>capacity).sort((a,c)=>c.capacity-a.capacity||c.left-a.left||a.id.localeCompare(c.id))[0]||null:null
  const cargo={load,capacity,excess,larger}
  const needs={food:g.food,water:g.water,readyFood,hunger:Math.floor(g.hunger),thirst:Math.floor(g.thirst),fatigue:Math.floor(b.fatigue||0),cold:Math.round(strainLevel(b.coldStrain)),wet:Math.round(clothingWetness(b)),bleeding:openBleeding(b),health:g.hp}
@@ -121,13 +122,34 @@ function fieldSharedProvisionUse(b,key,back,expected=null){
  show('locker','<small>Red Pine · Shared provisions</small><h2>'+verb+' protected stock?</h2><div class="base-summary"><div><small>Locker now</small><strong>'+q.stock+'</strong></div><div><small>After using</small><strong>'+q.after+'</strong></div><div><small>Projected shortfall</small><strong>'+q.shortBefore+' → '+q.shortAfter+'</strong></div><div><small>'+safe(q.need)+'</small><strong>'+Math.floor(q.value)+'% → '+Math.floor(q.afterNeed)+'%</strong></div></div><p>Breakfast '+q.breakfast+' · Explicit work reserve '+q.work+' · '+when+'. Current stock only. You may decide your immediate need comes first. Nothing is used or moved until you choose.</p>',[['Back without consuming',back],[verb+' '+label+' anyway',commit]])
 }
 
+// A small read-only departure check for the actual carried equipment. Never
+// recommend consuming stock or equipping a specific item automatically.
+function fieldToolFacts(b=g.free){
+ if(!isCountySandbox()||g.free!==b)return []
+ return Object.entries(b.kit.items).flatMap(([id,o])=>{
+  const p=patterns[o?.type];if(o?.place!=='pack'||p?.[1]!=='Weapon')return []
+  const slot=Object.keys(b.kit.slots).find(k=>b.kit.slots[k]===id)||null
+  return [{id,name:p[0],left:o.left,max:p[3],weight:p[2],slot,ready:slotEligible(o,'Main')}]
+ }).sort((a,c)=>Number(c.slot==='Main')-Number(a.slot==='Main')||a.name.localeCompare(c.name)||a.id.localeCompare(c.id))
+}
+function fieldToolReview(back,guard){
+ const b=g.free,owner=g,rows=fieldToolFacts(b),again=()=>fieldToolReview(back,guard)
+ if(!guard()||!rows.length)return back()
+ const cards='<div class="field-report-body">'+rows.map(q=>'<section class="field-report-card"><h3>'+safe(q.name)+'</h3><div class="field-report-grid three">'+fieldReportMetric('Condition',q.left+'/'+q.max)+fieldReportMetric('Load',q.weight)+fieldReportMetric('Location',q.slot||'Pack')+'</div><p class="field-report-hint">'+(q.ready?'Actual carried tool.':'Broken or currently unavailable; use the existing inventory repair if possible.')+'</p></section>').join('')+'<section class="field-report-card"><p class="field-report-hint">Check wear before leaving. Equipping an item does not repair it, change its load, discard the previous item or make the route safe. Avoid infected when possible.</p></section></div>'
+ show('pack',fieldReportHead('Field plan · Carried gear','Review held tools','Your actual equipment')+cards,[['Back to field plan',back],...rows.filter(q=>q.ready&&q.slot!=='Main').map(q=>['Equip '+safe(q.name)+' · '+q.left+'/'+q.max,()=>{
+  if(g!==owner||g.free!==b||!guard()||JSON.stringify(fieldToolFacts(b))!==JSON.stringify(rows))return again()
+  const item=b.kit.items[q.id];if(!slotEligible(item,'Main'))return again()
+  fitItem(q.id,'Main');again()
+ }]),['Resume',play]],'',fieldReportLayout)
+}
+
 function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
  if(!isCountySandbox())return back()
  const b=g.free,f=firstDayFacts(),n=f.needs,owner=g,w=f.waterProject,rain=w?.installed?countyWaterOutlook(b):null
  const waterCard=w?'<section class="field-report-card"><h3>Red Pine water project</h3>'+(w.installed?'<p class="field-report-hint">Rain filter fitted. The barrel collects at 18:00 while capacity remains. Next rain: '+rain.clean+' clean bottle'+(rain.clean===1?'':'s')+' if conditions are unchanged; '+rain.remaining+' filter portion'+(rain.remaining===1?'':'s')+' left.</p>':'<div class="field-report-grid three">'+fieldReportMetric('Pack scrap',w.scrap+'/2')+fieldReportMetric('Pack fuse',w.fuse+'/1')+fieldReportMetric('Filter',w.ready?'Ready':'Unbuilt')+'</div><p class="field-report-hint">'+(w.ready?'Bring these actual materials to the diner upgrade. Nothing is spent before you choose to fit it.':'The garage is one known town building to inspect for useful salvage. Unsearched stock and route safety are not guaranteed.')+'</p>')+'</section>':''
  const safetyCard=f.safety&&(f.dinerHere||f.safety.critical)?'<section class="field-report-card"><h3>Red Pine watch</h3><div class="field-report-row'+(f.safety.critical?' caution':'')+'"><strong>Next check · D'+f.safety.day+' '+clockLabel(f.safety.at)+'</strong><span>'+f.safety.watch+'/3 → '+f.safety.watchAfter+'/3</span></div><p class="field-report-hint">'+(f.safety.critical?'Exhausted watch or broken entrance · Review conditions.':'Conditional projection from existing recorded projects and duties.')+'</p></section>':''
  const cargo=f.cargo.excess?'<div class="field-report-row caution"><strong>Load '+f.cargo.load+'/'+f.cargo.capacity+'</strong><span>Heavy by '+f.cargo.excess+'</span></div>'+(f.cargo.larger?'<p class="field-report-hint">Carried '+safe(f.cargo.larger.name)+' · '+f.cargo.larger.capacity+' capacity · '+(f.cargo.larger.excess?'Still heavy by '+f.cargo.larger.excess:'Within capacity if equipped')+'.</p>':''):''
- const detail=(f.dinerHere?'<div class="field-report-row"><strong>Pantry</strong><span>'+(f.pantryOpened?f.pantryStock.food+' meal'+(f.pantryStock.food===1?'':'s')+' · '+f.pantryStock.water+' bottle'+(f.pantryStock.water===1?'':'s')+' recorded':'Not checked')+'</span></div>':'')+'<div class="field-report-row"><strong>Held tool</strong><span>'+safe(f.equipment.held||'None equipped')+'</span></div>'+(f.equipment.starterKnown?'<div class="field-report-row"><strong>Pantry find</strong><span>Chair leg · Optional</span></div>':f.equipment.starterCarried?'<div class="field-report-row"><strong>Carried tool</strong><span>Chair leg · Not equipped</span></div>':'')
+ const detail=(f.dinerHere?'<div class="field-report-row"><strong>Pantry</strong><span>'+(f.pantryOpened?f.pantryStock.food+' meal'+(f.pantryStock.food===1?'':'s')+' · '+f.pantryStock.water+' bottle'+(f.pantryStock.water===1?'':'s')+' recorded':'Not checked')+'</span></div>':'')+'<div class="field-report-row"><strong>Held tool</strong><span>'+safe(f.equipment.held||'None equipped')+(f.equipment.condition?' · '+f.equipment.condition.left+'/'+f.equipment.condition.max:'')+'</span></div>'+(f.equipment.starterKnown?'<div class="field-report-row"><strong>Pantry find</strong><span>Chair leg · Optional</span></div>':f.equipment.starterCarried?'<div class="field-report-row"><strong>Carried tool</strong><span>Chair leg · Not equipped</span></div>':'')
  const report='<div class="field-report-body"><section class="field-report-card"><h3>Suggested next step</h3><p class="field-report-hint"><strong>'+safe(f.priority)+'</strong></p><p class="field-report-hint">'+safe(f.advice)+'</p></section><section class="field-report-card"><h3>What you have</h3><div class="field-report-grid three">'+fieldReportMetric('Sealed meals',n.food)+fieldReportMetric('Clean bottles',n.water)+fieldReportMetric('Fresh food',n.readyFood)+'</div><div class="field-report-row"><strong>Hunger '+n.hunger+'% · Thirst '+n.thirst+'%</strong><span>Fatigue '+n.fatigue+'%</span></div>'+(n.cold>=25||n.wet>=50?'<div class="field-report-row'+(n.cold>=50?' caution':'')+'"><strong>Cold strain '+n.cold+'%</strong><span>Clothing wet '+n.wet+'%</span></div>':'')+detail+cargo+'</section>'+waterCard+safetyCard+'<section class="field-report-card"><h3>Where you are</h3><div class="field-report-row"><strong>'+safe(f.place)+'</strong><span>'+(f.covered?'Under cover':'Exposed outdoors')+'</span></div><div class="field-report-row'+(!f.quiet?' caution':'')+'"><strong>'+(f.quiet?'Quiet for now':'Nearby danger')+'</strong><span>'+(f.night?'Night / low light':'Daylight')+'</span></div>'+(f.returnTarget?'<div class="field-report-row"><strong>Return guide'+(f.returnTarget.marked?' · Marked':'')+'</strong><span>'+safe(f.returnTarget.name)+' · '+f.returnTarget.direct+' m direct</span></div><p class="field-report-hint">A marked walk is not proof of safety.</p>':'')+'<p class="field-report-hint">Start small: inspect containers, carry provisions, rest when safe. This plan reads current conditions only; it does not advance time or control the game.</p></section></div>'
  const rows=[[backLabel,back],['Open map',map],['Resume',play]]
  // A concrete optional action from the current actual carried gear. Never
@@ -150,6 +172,7 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
   const id=f.equipment.usable[0],o=b.kit.items[id]
   rows.splice(1,0,['Ready '+safe(patterns[o.type][0]),()=>{if(!ready()||b.kit.items[id]!==o||!slotEligible(o,'Main'))return again();fitItem(id,'Main');again()}])
  }else if(f.quiet&&!f.equipment.held&&f.equipment.usable.length>1)rows.splice(1,0,['Choose held tool',()=>{if(!ready())return again();slotPicker('Main',again,'Back to field plan',ready)}])
+ if(f.quiet&&fieldToolFacts(b).length)rows.splice(1,0,['Review held tools',()=>fieldToolReview(again,()=>g===owner&&g.free===b&&firstDayFacts().quiet)])
  if(f.quiet&&f.dinerHere)rows.splice(1,0,['Open local diner',()=>{if(g!==owner||g.free!==b||!firstDayFacts().quiet||!firstDayFacts().dinerHere)return firstDayPlan(back,backLabel);diner()}])
  else if(f.quiet&&f.house!=null)rows.splice(1,0,['Open local house',()=>{const fresh=firstDayFacts(),h=firInside(g.p);if(g!==owner||g.free!==b||!fresh.quiet||fresh.house!==f.house||!h)return firstDayPlan(back,backLabel);houseMenu(h)}])
  // Priority actions belong above the optional tool/route shortcuts, even

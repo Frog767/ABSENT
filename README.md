@@ -1,4 +1,4 @@
-# ABSENT 3.30 · Pack Light
+# ABSENT 3.31 · Check Your Kit
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1709,3 +1709,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.30 · Pack Light
 
 - County Field plan now displays actual overloaded carrying capacity and an existing larger carried backpack when one can reduce it. Before a routine outing, heavy load becomes a clear priority, with guarded direct Pack review, actual backpack comparison and safe local locker storage. Essential personal and urgent base needs remain higher priority. Nothing is automatically moved, discarded or equipped.
+
+
+## 3.31 · Check Your Kit
+
+- Field plan shows the actual equipped tool’s remaining condition. Review every carried tool together by wear, load and slot, including broken tools. Explicitly choose a different usable item without losing the old one or changing time, weight, stock or wear. The comparison never automatically replaces equipment and is unavailable under immediate danger.

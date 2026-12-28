@@ -1716,3 +1716,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.30 Pack Light
 - [x] Actual Field plan overloaded pack summary, direct weight review and guarded larger-bag/locker actions, without automatic inventory changes.
+
+
+### 3.31 Check Your Kit
+- [x] Read-only actual carried tool condition, load and slot review with guarded explicit existing equipment swap.

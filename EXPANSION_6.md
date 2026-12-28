@@ -859,3 +859,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 554 | Physical nearby fed/finished resident mentorship for actual existing gardening, handwork and cookery, finite 30-minute lesson and one point per subject per day | `src/game-core.js` | Native exact daily/time/skill/stock/physical/stale guards and real mobile mentor UI | Original native community gameplay, 3.29 |
 
 | 555 | County Field plan actual over-capacity load and carried larger backpack, guarded direct pack/locker review and explicit existing equip action | `src/field-planning.js` | Native exact capacity/stale/priority/ownership and genuine mobile overload/storage | Original native inventory usability, 3.30 |
+
+| 556 | County Field plan held-tool condition and direct actual carried equipment comparison, including broken gear and guarded explicit equivalent equip | `src/field-planning.js` | Native exact stale/danger/ownership/time and actual mobile held tool review and swap | Original native inventory usability, 3.31 |
