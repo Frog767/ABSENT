@@ -1,4 +1,4 @@
-# ABSENT 2.73 · Clear the Shelter
+# ABSENT 2.74 · At Your Side
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1438,3 +1438,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.73 · Clear the Shelter
 
 - The bus-stop canopy and upper rear cladding now use the existing close-range solid camera aperture only at the accessible county approach. The post, bench and lower rear slats remain visible. The original collision, physical sight, route geometry, weather and story visual behavior remain unchanged.
+
+## 2.74 · At Your Side
+
+- The existing contextual interaction now opens Penny’s actual care and wait/follow menu when a bonded dog is physically beside you. Other higher priority physical interactions still take precedence. The existing third-person low-target silhouette fade includes a physically visible companion, with attacker priority, no outline and no camera shift.

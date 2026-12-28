@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2730-1'
+const ABSENT_BUILD_ID='2740-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1408,7 +1408,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.73 · CLEAR THE SHELTER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.74 · AT YOUR SIDE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1608,6 +1608,14 @@ function markPennyWaiting(){
  g.free.supplyBearing={id:'penny:waiting',kind:'penny',p:p.slice()}
  play();notice(path.length?'Penny’s waiting place marked · Follow the dotted walk':'Penny’s waiting place marked · Compass')
 }
+// Preserve contextual building/search/ground-bundle actions while making
+// the bonded companion one-tap reachable in ordinary open walking space.
+function countyDogFieldReady(){
+ if(!isCountySandbox()||!countyDogNear())return false
+ if(!g.free.penny?.joined)return true
+ const i=nearby()
+ return i===4||i<0&&!pileNear()&&dist(g.p,[0,0])<=38
+}
 function countyDogAccess(b=g.free){return isCountySandbox()&&g.free===b&&countyDogNear()&&shelterQuiet()}
 const countyDogFeedGap=360,countyDogOfferMinutes=5
 function countyDogOfferReady(kind,b=g.free){
@@ -1643,7 +1651,7 @@ function countyPennyMenu(){
   if(validPennyBearing())rows.push(['Clear Penny’s waiting-place mark',()=>{if(g===owner){clearPennyBearing();save()}countyPennyMenu()}])
   else rows.push(['Mark Penny’s waiting place',countyDogWaitingPoint()&&!g.free.cellarSession&&!countyDogNear()?()=>{if(g===owner)markPennyWaiting()}:null])
  }
- if(!joined&&nearby()===4)rows.push(['Search bus stop',()=>{play();if(nearby()===4)startSearch(4)}])
+ if(nearby()===4)rows.push(['Search bus stop',()=>{play();if(nearby()===4)startSearch(4)}])
  const needs=countyDogNeeds(b),care=joined?'<div class="base-summary"><div><small>Hunger</small><strong>'+Math.round(needs.hunger)+'%</strong></div><div><small>Thirst</small><strong>'+Math.round(needs.thirst)+'%</strong></div></div><p>High needs slow her following pace. Nothing is consumed automatically. This is fictional companion care, not animal health advice.</p>':''
  show('gear','<small>Blackwater · Blue collar</small><h2>Penny</h2><p>'+countyDogStatus()+'</p><p>'+(joined?'Penny moves beside you or waits where you leave her. A waiting-place mark remembers the last spot, not a live tracker. She does not attack infected or supply resources.':'A dog waits beside the road. Her blue collar reads PENNY. Give her time and space; food and water are optional actual supplies.')+'</p>'+care+'<p>Meal offered · '+(Number.isFinite(d.lastFood)?'Yes':'Not yet')+'<br>Water offered · '+(Number.isFinite(d.lastWater)?'Yes':'Not yet')+(near?'':'<br>Approach Penny in a quiet area to interact.')+'</p>',rows)
 }
@@ -2844,18 +2852,22 @@ function threatOverlap(){
 // takes priority. Do not pan the camera or rotate movement or strike input.
 function interactionOverlap(){
  if(!g.free||!third||!offset||mode!=='play')return null
- const box=atBox()
- const p=box?crate():juneClose()||(canTalk()?traveler():null)
+ const box=atBox(),human=box?null:juneClose()||(canTalk()?traveler():null)
+ const dog=!box&&!human&&isCountySandbox()&&countyDogNear()
+ const p=box?crate():human||(dog?countyDogPosition():null)
  if(!p)return null
  const dx=p[0]-g.p[0],dz=p[1]-g.p[1],ahead=-(dx*si+dz*co)
  if(ahead<=.08||!sight(g.p,p))return null
- const [x,y,r]=project(...p,box?.79:1.43)
+ const [x,y,r]=project(...p,box?.79:dog?.48:1.43)
  if(!r||x<0||x>cw||y<0||y>ch)return null
- const [hx,hy,hs]=project(...g.p,1.12-.18*(g.low||0))
+ const [hx,hy,hs]=project(...g.p,(dog?.62:1.12)-.18*(g.low||0))
  const across=1-ease((Math.abs(x-hx)-.12*hs)/(.2*hs+.27*r))
  const vertical=1-ease((Math.abs(y-hy)-.38*hs)/(.32*hs))
  const amount=.86*across*vertical*ease((ahead-.08)/.26)*(1-ease((dist(p,g.p)-1.95)/.4))
- return amount>.015?{x,y,r,amount,box}:null
+ // A small companion is obscured by the lower silhouette; use the existing
+ // low-crate easing. There is no outline, live tracker, camera pan or reveal
+ // for a dog behind another physical barrier.
+ return amount>.015?{x,y,r,amount,box:box||dog,dog}:null
 }
 function viewOverlap(){return threatOverlap()||interactionOverlap()}
 // Continuous time keeps weather stable through reloads. The evening shower
@@ -7476,7 +7488,7 @@ function fieldVerb(){
  if(forageNear())return 'Forage'
  if(atBox())return 'Crate'
  if(juneClose()||canTalk())return 'Talk'
- if(isCountySandbox()&&!g.free.penny?.joined&&countyDogNear())return 'Penny'
+ if(countyDogFieldReady())return 'Penny'
  const i=nearby()
  return i===0?'Diner':i>0?'Search':pileNear()?'Bundle':dist(g.p,[0,0])>38?'County':'Pack'
 }
@@ -7506,7 +7518,7 @@ function fieldAction(){
  if(atBox())return startSearch(-1)
  if(juneClose())return talkJune()
  if(canTalk())return trade()
- if(isCountySandbox()&&!g.free.penny?.joined&&countyDogNear())return countyPennyMenu()
+ if(countyDogFieldReady())return countyPennyMenu()
  const i=nearby()
  if(i===0)return diner()
  if(i>0)return startSearch(i)

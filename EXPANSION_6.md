@@ -733,3 +733,7 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 493 | Actual county-only articulated dog mesh with distance-driven four-legged animation, eased facing and gradual seated waiting posture, independent of physical movement and legacy art | `src/game-core.js`, `src/actor-render.js` | Native mesh/pose and actual mobile companion render | Original native implementation, 2.72 |
 
 | 494 | Actual bus-stop canopy and upper rear cladding enter the existing bounded local camera aperture from the accessible county approach, preserving physical obstacles, geometry and old story rendering | `src/game-core.js` | Native render guard, geometry and actual mobile visual interaction | Original native implementation, 2.73 |
+
+| 495 | Actual contextual interact opens bonded dog care when physically beside the survivor; higher-priority room/loot/talk interactions remain unchanged | `src/game-core.js` | Native and actual mobile finite companion interaction | Original native implementation, 2.74 |
+
+| 496 | Actual third-person hero silhouette easing includes the small physically visible companion, keeps attack priority and does not alter camera/position, visibility or physical access | `src/game-core.js` | Native overlap geometry and actual mobile visual companion interaction | Original native implementation, 2.74 |

@@ -1521,3 +1521,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.73 Clear the Shelter
 - [x] Actual local bus shelter camera cutaway, isolated overhead upper mesh, original physical barriers preserved.
+
+### 2.74 At Your Side
+- [x] Contextual bonded-companion care interaction and close visible third-person low-target silhouette easing without moving or revealing through obstacles.
