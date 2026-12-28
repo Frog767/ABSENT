@@ -1945,3 +1945,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.77 · After the Rest
 
 - Every actual county short rest records one bounded local summary of real body needs and stamina before/after, recorded event times that were crossed, and genuine new resident breakfast results when applicable. It is separate from fitted-cot sleep history and never assumes a scheduled event succeeded. The original rest timing, costs, patrols, and explicit confirmation remain unchanged.
+
+
+## 3.78 · Compact Field
+
+- The phone Pack Field tab now combines the actual local refuge status and remembered return distance into a compact, mixed-case readout rather than two tall explanatory cards. Existing refuge and route actions, exact distances, warning conditions, stable tabs and Resume remain unchanged.

@@ -1905,3 +1905,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.77 After the Rest
 - [x] Last actual local short-rest summary, true resident breakfast outcomes and separate recorded event times, unchanged simulation.
+
+
+### 3.78 Compact Field
+- [x] Bounded mixed-case phone Field tab context leaves more action space without hiding local or route status.

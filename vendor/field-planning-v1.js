@@ -578,6 +578,17 @@ function fieldPackRefugeRows(owner,b){
   countyRoomMenu(countyRoomAt(q.site))
  }:null]]
 }
+// Put the user's current local refuge and remembered route into a single
+// compact, readable card in the phone Field tab. All actions stay below.
+function fieldPackContextMarkup(refuge,homeRoute,countyReturn){
+ const row=(name,detail,warning=false)=>'<div class="field-pack-context-row'+(warning?' caution':'')+'"><strong>'+safe(name)+'</strong><span>'+safe(detail)+'</span></div>'
+ const parts=[]
+ if(refuge)parts.push(row(refuge.name,refuge.reason||'30-minute rest available',!!refuge.reason))
+ if(homeRoute)parts.push(row(homeRoute.name,homeRoute.direct+' m direct'+(homeRoute.marked?' · Marked':'')))
+ else if(countyReturn)parts.push(row(countyReturn.name,(countyReturn.direct/1000).toFixed(2)+' km direct · '+countyReturn.district))
+ if(!parts.length)return ''
+ return '<div class="field-pack-context">'+parts.join('')+(homeRoute?'<span class="field-pack-context-note">Remembered return guide · Safety unknown.</span>':countyReturn?'<span class="field-pack-context-note">Review the return quote before travel.</span>':'')+'</div>'
+}
 function fieldPack(){
  packScrollSession();if(packFilterOwner!==g)resetPackFilter()
  const b=g.free,owner=g,h=firInside(g.p),loc=pileNear(),state=kitStatus()
@@ -586,8 +597,8 @@ function fieldPack(){
   if(group.kind==='more-tab'&&isCountySandbox())return [{title:'Field',kind:'field-tab',match:s=>/^(Penny ·|Local refuge ·|Journal$|First day plan$|Field plan$|Nearby choices ·|Supply ledger$|Pack goals ·|Mark home route ·|Clear home route$|Plan county return ·|Resupply from locker$|Garden outlook$|Water outlook$)/.test(s),note:'Routes, journal, supplies and companion.'},group]
   return [group]
  })
- const refuge=fieldCountyRefuge(b),refugeIntro=refuge?'<p class="base-context"><strong>'+safe(refuge.name)+'</strong> · Local refuge<br><small>'+safe(refuge.reason||'30-minute rest available')+'. Review the original shelter options.</small></p>':'',homeRoute=fieldReturnTarget(),countyReturn=fieldCountyReturnTarget(),fieldIntro=homeRoute?'<p class="base-context"><strong>'+safe(homeRoute.name)+'</strong> · '+homeRoute.direct+' m direct'+(homeRoute.marked?' · Marked':'')+'<br><small>Remembered return guide, not a safety guarantee.</small></p>':countyReturn?'<p class="base-context"><strong>'+safe(countyReturn.name)+'</strong> · '+safe(countyReturn.district)+' '+(countyReturn.direct/1000).toFixed(2)+' km direct<br><small>Open the county return quote to check time, needs and companion before departure.</small></p>':''
- const layout={...packLayout,groups:groups.map(group=>group.kind==='items-tab'?{...group,intro:(isCountySandbox()&&packUseFeedback?.owner===g?'<p class="base-context" role="status">'+packUseFeedback.text+'</p>':'')+packFilterMarkup()}:group.kind==='condition-tab'?{...group,intro:condition}:group.kind==='field-tab'?{...group,intro:refugeIntro+fieldIntro}:group)}
+ const refuge=fieldCountyRefuge(b),homeRoute=fieldReturnTarget(),countyReturn=fieldCountyReturnTarget(),fieldIntro=fieldPackContextMarkup(refuge,homeRoute,countyReturn)
+ const layout={...packLayout,groups:groups.map(group=>group.kind==='items-tab'?{...group,intro:(isCountySandbox()&&packUseFeedback?.owner===g?'<p class="base-context" role="status">'+packUseFeedback.text+'</p>':'')+packFilterMarkup()}:group.kind==='condition-tab'?{...group,intro:condition}:group.kind==='field-tab'?{...group,intro:fieldIntro}:group)}
  show('pack','<div class="pack-heading"><small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>Survivor pack</h2><span>'+kitLabel('Back')+'</span></div>'+fieldSummary(false),[
  ['Resume',play],...(b.cellarSession?[['Cellar ladder',cellarMenu]]:[]),['Detailed inventory',openGear],...(isCountySandbox()&&foodClockRows(b).length?[['Food clock · '+foodClockRows(b).length+' portions',()=>{panelTabs['food-clock-shell']=0;foodClockMenu()}]]:[]),[loc?'Ground · Pick up':'Ground · Drop',groundView],...(isCountySandbox()&&flashlightPackId()?[['Flashlight · '+(activeFlashlight()?'On':'Off')+' · '+Math.ceil(flashlightCharge(b.kit.items[flashlightPackId()]))+' min',()=>{toggleFlashlight(flashlightPackId());fieldPack()}]]:[]),...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>packConsume(owner,'food'):null],
  ['Drink',g.water&&g.thirst>=1?()=>packConsume(owner,'water'):null],
@@ -705,5 +716,5 @@ function supplyBoard(back=roundPlan,backLabel='Back to morning runs'){
  show('rounds','<small>Red Pine · Morning assignment</small><h2>Supply board</h2>'+cards+'<p class="base-context">'+assignment+'</p>',rows,'',layout)
 }
 
-const ABSENT_FIELD_PLANNING_BUILD="3770-1"
+const ABSENT_FIELD_PLANNING_BUILD="3780-1"
 //# sourceMappingURL=../tools/toolchain/field-planning-v1.js.map
