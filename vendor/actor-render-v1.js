@@ -589,5 +589,5 @@ function drawMudTraces(){
  for(const m of marks)if(dist(g.p,[m.x,m.z])<12&&visible(m.x,m.z,.25))mudPrintMesh(m,mudTraceAge(m))
 }
 
-const ABSENT_ACTOR_BUILD="3570-1"
+const ABSENT_ACTOR_BUILD="3580-1"
 //# sourceMappingURL=../tools/toolchain/actor-render-v1.js.map

@@ -1845,3 +1845,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.57 · Growing at Home
 
 - Known Red Pine gardens now appear in the Field plan with actual tray state, carried material when unbuilt, stored crop stage, original expiry and existing earliest versus scheduled-rain-only outlook. Quiet local players can use the original kitchen garden; remote players can review the current recorded outlook without transferring or changing anything. Future harvest is never counted toward present stock.
+
+
+## 3.58 · Garden Shoots
+
+- The existing Red Pine tray now renders cress and pea shoots as small curved stems with two-tone ridged leaves rather than cuboid foliage. A wet first stage has small sprouts, mature cress stays low versus taller pea shoots, and partial actual harvest leaves fewer visible clusters. The county-only authored geometry stays inside the tray and below the previous mature cube triangle budget; crop timing, supply counts, collision and legacy rendering are unchanged.

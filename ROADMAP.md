@@ -1825,3 +1825,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.57 Growing at Home
 - [x] Known garden stage/timing in Field plan; guarded local original kitchen and remote recorded outlook.
+
+
+### 3.58 Garden Shoots
+- [x] Bounded county cress/pea foliage, actual stages and remaining harvest; original growth and collision untouched.

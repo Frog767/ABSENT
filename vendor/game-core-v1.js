@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3570-1'
+const ABSENT_BUILD_ID='3580-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1528,7 +1528,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.57 · GROWING AT HOME<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.58 · GARDEN SHOOTS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -9215,6 +9215,27 @@ box(px,b-.085,1.245,.09,.204,.08,0xc58234)
 for(let side of [-1,1])box(px+side*.029,b+.044,1.255,.022,.069,.032,0x928e79)
 }
 }
+ 
+ 
+ 
+function dinerGardenShootArt(r,x,z,now){
+if(!r||!['cress','pea'].includes(r.crop)||!Number.isInteger(r.stage)||r.stage<0)return
+const crop=seeds[r.crop],ripe=r.portions>0&&r.due>now,wet=r.due>now&&!r.portions
+if(r.portions&&!ripe||!r.stage&&!wet)return
+const stage=Math.min(crop.stages,r.stage),pea=r.crop==='pea',count=ripe?Math.max(1,Math.min(7,Math.ceil(7*r.portions/crop.yield))):7
+const base=.93,scale=stage===0?.42:Math.min(1,.55+stage*.17),leafColor=ripe?0x91b266:pea?0x64834e:0x769450
+for(let j=0;j<count;j++){
+const px=x-.48+j*.16,pz=z+(j%2?.034:-.034),h=(pea?.17+.065*stage:.095+.035*stage)*scale+(j%3)*.009
+const bend=(j%2?1:-1)*.018*scale,top=[px+bend,pz+.012,base+h]
+beam([px,pz,base],top,.005*scale,0xa0a86d)
+for(let i=0;i<(pea?4:3);i++){
+const t=.50+i*.15,angle=j*1.73+i*2.13+(.3*(j%2)),dx=Math.cos(angle),dz=Math.sin(angle),w=(pea?.030:.041)*scale,len=(pea?.090:.078)*scale
+const a=[px+bend*t,pz+.012*t,base+h*t],tip=[a[0]+dx*len,a[1]+dz*len,a[2]+len*.21],center=[a[0]+dx*len*.52,a[1]+dz*len*.52,a[2]+len*.24]
+const L=[center[0]-dz*w,center[1]+dx*w,center[2]-w*.25],R=[center[0]+dz*w,center[1]-dx*w,center[2]-w*.25]
+tri(a,L,center,leafColor,.86);tri(L,tip,center,leafColor,.96);tri(a,center,R,leafColor,1);tri(center,tip,R,leafColor,.91)
+}
+}
+}
 function dinerProps(){
 const b=g.free
 if(b.pantryCot){for(const x of [-10.84,-10.62])for(const z of [-7.47,-6.49])box(x,z,.67,.04,.04,.77,0x5c6360);for(const y of [.71,1.38])for(const x of [-10.84,-10.62])box(x,-6.98,y,.04,1.02,.04,0x7b8076);box(-10.73,-6.98,.75,.12,.88,.57,0x6f8391,MAT.wornConcrete)}
@@ -9279,6 +9300,7 @@ box(x,z,.15,1.27,.42,.54,0x564539)
 if(typeof ABSENTGardenTray==='object'){const pts=ABSENTGardenTray.v.map(([u,v,h])=>[x+u,z+v,.69+h]);for(const [i,j,k,c] of ABSENTGardenTray.f)tri(pts[i],pts[j],pts[k],c,.9)}else box(x,z,.69,1.38,.52,.22,0x78847d)
 box(x,z,.91,1.3,.46,.02,fieldDusk(b.minutes)<.55?lightColor(r.due?0x34281e:0x775338,ABSENTLightSamples.greenhouse,.18):r.due?0x34281e:0x775338,MAT.soil)
 if(r.crop==='lettuce'){for(let j=0;j<3;j++)importedProp('lettuce'+Math.min(4,r.stage+1),x-.42+j*.42,z,.93,.39,j*.75,0,fieldDusk(b.minutes)<.55?ABSENTLightSamples.greenhouse:null)}
+else if(isCountySandbox())dinerGardenShootArt(r,x,z,b.minutes)
 else if(r.stage)for(let j=0;j<7;j++){
 const px=x-.51+j*.17,h=.07+.07*r.stage+(j%3)*.021
 box(px,z,.93,.035,.032,h,0x9ba45b)
