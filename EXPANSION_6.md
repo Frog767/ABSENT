@@ -901,3 +901,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 575 | Authored weathered board, hinge and hardware detail for the actual installed Red Pine door including broken remnants, preserved collision and wear | `src/game-core.js` | Native bounded open/closed/broken geometry, existing actual behavior and mobile physical construction/repair/offline | Original native shelter visual polish, 3.49 |
 
 | 576 | Local field and county outing review show actual health, dressings, held tool wear and carried load with guarded known dressing ledger | `src/field-planning.js`, `src/route-runtime.js` | Native exact kit, live stale guard, original time/ownership and actual mobile read-only route | Original native survival planning, 3.50 |
+
+| 577 | Local fitted Red Pine door status stays visible after construction, actual state/wear/occupancy and guarded in-reach original menu | `src/field-planning.js` | Native explicit original close/open, stale/danger/remote and actual mobile construction/operation/offline | Original native mobile shelter usability, 3.51 |

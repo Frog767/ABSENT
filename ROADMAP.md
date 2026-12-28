@@ -1797,3 +1797,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.50 Before the Road
 - [x] Compact exact personal kit/condition in existing field and outing review, live known dressing filter.
+
+
+### 3.51 Shut Behind You
+- [x] Live local fitted entrance status and guarded actual door-menu shortcut after construction.
