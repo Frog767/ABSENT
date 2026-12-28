@@ -970,3 +970,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 610 | Optional finite service recess sorting with known leftover supplies, actual load preview and one-time direct search parity | `src/game-core.js` | Native exact time and finite ownership, stale/remote/unsafe/legacy guards, actual mobile selective salvage and offline | Original native survival inventory, 3.84 |
+
+
+| 611 | Explicit ordinary-loot basket for existing searched town, county fixture and Fir cupboard flows | `src/game-core.js` | Native exact mixed-weight totals, cancel, stale/remote/unsafe and legacy guards; actual mobile quantity choice and offline | Original native phone inventory usability, 3.85 |

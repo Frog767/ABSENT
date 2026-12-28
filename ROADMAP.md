@@ -1933,3 +1933,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.84 Leave the Spare
 - [x] Optional finite maintenance salvage sorting, capacity preview and persistent actual leftover supplies; legacy direct search preserved.
+
+
+### 3.85 Pack a Choice
+- [x] Explicit multi-resource ordinary-loot quantity basket, projected load, persistent finite remainder and original guarded physical transfer.

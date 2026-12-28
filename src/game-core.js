@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='3840-1'
+const ABSENT_BUILD_ID='3850-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1527,7 +1527,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.84 · LEAVE THE SPARE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.85 · PACK A CHOICE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -7074,6 +7074,37 @@ function lootLoadPreview(stock){
  const q=lootLoadFacts(stock)
  return '<div class="base-context"><div class="field-report-row'+(q.load>q.capacity?' caution':'')+'"><strong>Pack load '+q.load+'/'+q.capacity+'</strong><span>'+q.space+' free</span></div>'+(q.weight?'<div class="field-report-row'+(q.excess?' caution':'')+'"><strong>All ordinary supplies +'+q.weight+'</strong><span>'+q.after+'/'+q.capacity+(q.excess?' · Heavy by '+q.excess:'')+'</span></div><small>Scrap counts two load. Equipment is separate. Take only what you want.</small>':'')+'</div>'
 }
+// A phone-friendly, explicit ordinary-supply basket. It shares the
+// original finite container, load accounting and physical quiet guard.
+// No equipment, stock, time or pack goal is changed while making a choice.
+function lootBasketQuote(stock,selected={}){
+ const f=lootLoadFacts(stock),counts=Object.fromEntries(Object.keys(goods).map(k=>[k,Number.isSafeInteger(selected[k])?Math.max(0,Math.min(f.counts[k],selected[k])):0])),total=Object.values(counts).reduce((a,b)=>a+b,0),weight=Object.entries(counts).reduce((a,[k,n])=>a+n*(k==='scrap'?2:1),0)
+ return {source:f.counts,counts,total,weight,load:f.load,capacity:f.capacity,after:f.load+weight,excess:Math.max(0,f.load+weight-f.capacity)}
+}
+const lootBasketLayout={shell:'field-report-shell',tabs:true,groups:[
+ {title:'Food & water',kind:'field-next-tab',match:s=>/^(Add|Remove) (tinned meal|clean water)/.test(s)},
+ {title:'Materials & care',kind:'field-more-tab',match:s=>/^(Add|Remove) (scrap metal|fuse|dressing)/.test(s)},
+ {dock:true,match:()=>true}
+]}
+function lootBasketMenu(stock,title,at,back,changed,origin,selected={}){
+ const owner=g,b=g.free,ready=()=>g===owner&&g.free===b&&isCountySandbox()&&at()&&shelterQuiet(),q=lootBasketQuote(stock,selected)
+ const sourceCurrent=()=>ready()&&JSON.stringify(lootLoadFacts(stock))===JSON.stringify(origin),returnAction=()=>back()
+ if(!sourceCurrent()||!Object.values(q.source).some(Boolean))return back()
+ const same=()=>sourceCurrent()&&mode==='pack'&&actions.includes(returnAction)
+ const again=values=>same()?lootBasketMenu(stock,title,at,back,changed,origin,values):back()
+ const cards='<div class="field-report-body"><section class="field-report-card"><div class="field-report-grid three">'+fieldReportMetric('Current',q.load+'/'+q.capacity)+fieldReportMetric('Chosen',q.total+' units')+fieldReportMetric('Projected',q.after+'/'+q.capacity,'',q.excess>0)+'</div><p class="field-report-hint'+(q.excess?' caution':'')+'">'+(q.excess?'Heavy by '+q.excess+'. You can still choose to carry it.':'Within normal pack capacity.')+' Scrap counts two load. No supplies move until confirmed.</p>'+Object.keys(goods).filter(k=>q.source[k]).map(k=>'<div class="field-report-row"><strong>'+safe(goods[k])+'</strong><span>'+q.counts[k]+' of '+q.source[k]+' selected</span></div>').join('')+'</section></div>'
+ const rows=[]
+ for(const [key,name] of Object.entries(goods))if(q.source[key]){
+  rows.push(['Add '+name.toLowerCase()+' · '+q.counts[key]+'/'+q.source[key],q.counts[key]<q.source[key]?()=>again({...q.counts,[key]:q.counts[key]+1}):null])
+  if(q.counts[key])rows.push(['Remove '+name.toLowerCase()+' · '+q.counts[key],()=>again({...q.counts,[key]:q.counts[key]-1})])
+ }
+ rows.push(['Back to container',returnAction],['Clear selection',q.total?()=>again({}):null],['Take selected · '+q.total,q.total?()=>{
+  if(!same()||JSON.stringify(lootBasketQuote(stock,q.counts))!==JSON.stringify(q))return back()
+  for(const [k,n] of Object.entries(q.counts))if(n){stock[k]-=n;g[k]=(g[k]||0)+n}
+  changed();fieldLog('Recovered '+q.total+' selected loose supplies from '+safe(title)+'.');save();back()
+ }:null])
+ show('pack',fieldReportHead('Scavenged supplies · '+title,'Pack a choice','Select the actual quantities you want')+cards,rows,'',lootBasketLayout)
+}
 function quickLoot(stock,title,at,back,changed=()=>{}){
  const owner=g,f=lootSnapshot(stock),quote=isCountySandbox()?lootLoadFacts(stock):null,ready=()=>g===owner&&at()&&shelterQuiet()
  if(!f.total||!ready())return back()
@@ -7082,7 +7113,7 @@ function quickLoot(stock,title,at,back,changed=()=>{}){
   if(!ready()||Object.keys(goods).some(k=>(stock[k]||0)!==f.counts[k])||quote&&JSON.stringify(lootLoadFacts(stock))!==JSON.stringify(quote))return back()
   for(const [k,n] of Object.entries(f.counts))if(n){stock[k]-=n;g[k]=(g[k]||0)+n}
   changed();fieldLog('Recovered '+f.total+' loose supplies from '+safe(title)+'.');save();back()
- }]])
+ }],...(quote?[['Choose amounts instead',()=>{if(!ready()||JSON.stringify(lootLoadFacts(stock))!==JSON.stringify(quote))return back();const food=f.counts.food||f.counts.water;panelTabs['field-report-shell']=food?0:1;lootBasketMenu(stock,title,at,back,changed,quote)}]]:[])])
 }
 // One small fictional salvage opportunity per already searched Fir Street
 // cupboard. Loose stock stays separate; the cabinet and collision remain.

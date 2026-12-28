@@ -1,0 +1,20 @@
+const fs=require('fs'),base=fs.readFileSync('test.cjs','utf8'),prefix=base.slice(0,base.indexOf('run(`'))
+const test=String.raw`{
+ const row=label=>{const r=[...ui.innerHTML.matchAll(/data-i="([0-9]+)"[^>]*>([^<]+)/g)].find(r=>r[2].startsWith(label));return r&&actions[r[1]]},tap=label=>{const a=row(label);if(!a)throw Error('Missing '+label);a()}
+ create(true,true);start(true,true);g.p=[-8,-6.1];g.foes=[];g.grace=90;let b=g.free,stock=b.stock[0]={food:3,water:2,scrap:2,parts:1,kits:1},m=b.minutes,pack=Object.fromEntries(Object.keys(goods).map(k=>[k,g[k]])),l=loadUnits(),saveStock=JSON.stringify(stock)
+ rummage(0);tap('Take all supplies');tap('Choose amounts instead');tap('Add tinned meal');tap('Add clean water');tap('Add scrap metal');tap('Add scrap metal');tap('Remove scrap metal');tap('Add fuse')
+ const q=lootBasketQuote(stock,{food:1,water:1,scrap:1,parts:1});if(q.total!==4||q.weight!==5||q.after!==l+5||JSON.stringify(stock)!==saveStock||b.minutes!==m||loadUnits()!==l)throw Error('Draft selection moved supplies')
+ const old=row('Take selected');tap('Clear selection');if(row('Take selected'))throw Error('Clear not empty')
+ old();if(JSON.stringify(stock)!==saveStock||loadUnits()!==l)throw Error('Cleared draft stale commit moved stock');rummage(0);tap('Take all supplies');tap('Choose amounts instead');tap('Add tinned meal');const cancelled=row('Take selected');tap('Back to container');cancelled();if(JSON.stringify(stock)!==saveStock||loadUnits()!==l)throw Error('Cancel changed stock')
+ rummage(0);tap('Take all supplies');tap('Choose amounts instead');tap('Add tinned meal');tap('Add clean water');tap('Add scrap metal');tap('Add fuse')
+ const commit=row('Take selected');g.cool=1;commit();if(JSON.stringify(stock)!==saveStock)throw Error('Unsafe commit')
+ g.cool=0;rummage(0);tap('Take all supplies');tap('Choose amounts instead');tap('Add scrap metal');const remote=row('Take selected');g.p=[20,-4];remote();if(JSON.stringify(stock)!==saveStock)throw Error('Remote commit')
+ g.p=[-8,-6.1];g.foes=[];rummage(0);tap('Take all supplies');tap('Choose amounts instead');tap('Add scrap metal');const stale=row('Take selected');stock.parts--;stale();if(stock.scrap!==2||g.scrap!==pack.scrap)throw Error('Stale changed stock')
+ stock.parts++;rummage(0);tap('Take all supplies');tap('Choose amounts instead');tap('Add tinned meal');tap('Add clean water');tap('Add scrap metal');tap('Add fuse');tap('Take selected')
+ if(stock.food!==2||stock.water!==1||stock.scrap!==1||stock.parts!==0||stock.kits!==1||loadUnits()!==l+5||b.minutes!==m||g.food!==pack.food+1||g.water!==pack.water+1||g.scrap!==pack.scrap+1||g.parts!==pack.parts+1)throw Error('Mixed exact commit failed')
+ old();if(stock.food!==2||g.food!==pack.food+1)throw Error('Stale second commit duplicated')
+ save();menu();tap('Continue sandbox');stock=g.free.stock[0];if(stock.food!==2||stock.scrap!==1||g.food!==pack.food+1)throw Error('Finite remainder not persisted')
+ create(true);start(true);g.p=[-8,-6.1];g.foes=[];g.free.stock[0]={food:1};rummage(0);tap('Take all supplies');if(row('Choose amounts instead'))throw Error('Legacy altered')
+ console.log('Pack a Choice: mixed exact weights and counts, uncommitted selection, cancel, stale/remote/unsafe and save/legacy passed.')
+}`
+new Function('require','console',prefix+'\nrun('+JSON.stringify(test)+')')(require,console)

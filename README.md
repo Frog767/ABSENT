@@ -1980,3 +1980,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.84 · Leave the Spare
 
 - At the actual maintenance recess, choose the original direct search or **Inspect and sort** for the same 15-minute search. The latter leaves the discovered finite salvage at the cover so you can take the scrap or fuse separately, see the actual load first, and return for the remainder. The recorded supply ledger and checked map landmark track only what's really left. Older checked covers remain empty; no duplicate material, remote collection or safety bypass.
+
+
+## 3.85 · Pack a Choice
+
+- In searched town containers, county fixtures and Fir Street supplies with **Take all supplies**, open **Choose amounts instead** to sort a custom ordinary-supply basket. Choose exact quantities across food, water, materials and dressings, review projected pack load and confirm once. Remaining supplies stay at their actual source; cancelling spends nothing. The original one-at-a-time and all-supplies actions still work, and changing stock, pack load, position or safety invalidates an old choice.
