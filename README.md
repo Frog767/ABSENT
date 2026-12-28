@@ -1,4 +1,4 @@
-# ABSENT 2.96 · Choose Your World
+# ABSENT 2.97 · A First Water Project
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1542,3 +1542,9 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 2.96 · Choose Your World
 
 - The title screen explains the differences between the main full County sandbox, classic town Survival, practice drills and the original voiced Story without renaming their established actions. Each available County/Survival Continue shows its own saved day and time, and Story is explicitly a separate checkpoint. Visual and accessible descriptions preserve the existing mode selection and separate saves.
+
+## 2.97 · A First Water Project
+
+- The county Field plan now shows actual carried metal/fuse progress toward the Red Pine rain filter, with a direct marked garage walk when safe and provisioned, or direct access to the existing filter upgrade when the necessary materials are carried at the diner. It does not reveal unsearched stock, move the survivor automatically or spend anything before the existing upgrade is accepted. Once fitted, it reports the real collection schedule.
+
+- Verified on the real headless mobile WebGL client: an unmodified new County save took actual pantry supplies, armed the chair leg, sent June on an ordinary food route, physically walked to the garage and back with scrap/fuse and three finite drawer tools, fitted the filter, planted cress, collected four bottles across two rain events, reached Day 3 at 02:00 with full health, two locker meals, two locker bottles and two ripe portions, then resumed offline with the same supplies and crop deadline. Reproduce with `test-a-first-water-project-browser.cjs`; this is a browser playtest, not a physical iPhone performance measurement.
