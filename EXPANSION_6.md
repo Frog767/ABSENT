@@ -921,3 +921,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 585 | Actual garden crop outlook compared to next resident breakfast, conditional timing and original ripe-only policy preserved | `src/field-planning.js` | Native exact clock boundary, expiry and no phantom meals; actual mobile original sharing/rain/next breakfast/offline | Original native community survival planning, 3.59 |
 
 | 586 | Current county district visible amber crate default compass and optional collision-aware contact-clear local approach, original finite search unchanged | `src/route-runtime.js`, `src/game-core.js` | Native all district routes/record invariance and actual mobile physical walk/search/offline | Original native navigation usability, 3.60 |
+
+| 587 | One finite loose-fittings scrap per searched empty Fir cupboard, explicit physical work and actual tool wear, storage unaffected | `src/game-core.js` | Native independent ownership, exact clock/wear, stale/remote/unsafe protections and actual mobile finite action/offline | Original native survival material recovery, 3.61 |

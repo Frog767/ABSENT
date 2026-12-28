@@ -439,5 +439,5 @@ function dutyConversation(){
  }:null]),['Back',communityMenu]])
 }
 
-const ABSENT_SHELTER_BUILD="3600-1"
+const ABSENT_SHELTER_BUILD="3610-1"
 //# sourceMappingURL=../tools/toolchain/shelter-runtime-v1.js.map

@@ -1860,3 +1860,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.60 · Find the Crate
 
 - At a non-town county district, the existing amber crate has a default compass bearing when no higher-priority waypoint is active. The county map can mark a reachable local approach using the original collision-aware route grid, preferring the free side when a nearby contact could mask the crate interaction (or falling back to the compass). It never exposes supplies before a search or promises safety. The actual crate must still be reached and searched, and old waypoints, district changes and offline saves retain their original guards.
+
+
+## 3.61 · Finite Fittings
+
+- Each already searched, empty Fir Street kitchen cupboard has one optional fictional loose-fittings salvage opportunity, using a real carried usable crowbar or hammer, one tool condition and twenty game minutes for one scrap. Actual safe physical reach and an explicit quote are required; an installed cooking station is protected and the existing storage and collision remain intact. The opportunity persists as used and never refreshes.

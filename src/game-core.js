@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='3600-1'
+const ABSENT_BUILD_ID='3610-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1527,7 +1527,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.60 · FIND THE CRATE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.61 · FINITE FITTINGS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -6955,14 +6955,37 @@ function quickLoot(stock,title,at,back,changed=()=>{}){
   changed();fieldLog('Recovered '+f.total+' loose supplies from '+safe(title)+'.');save();back()
  }]])
 }
+// One small fictional salvage opportunity per already searched Fir Street
+// cupboard. Loose stock stays separate; the cabinet and collision remain.
+const firFittingsMinutes=20
+function firFittingsQuote(h,i,stock,b=g.free){
+ if(!isCountySandbox()||g.free!==b||i!==1||!h||b.cellarSession)return null
+ const s=firState(h)
+ if(!s?.visited||s.stock?.[i]!==stock||s.fittingsSalvaged||s.stove||lootSnapshot(stock).total)return null
+ const types=['workHammer','bar','hammer'],id=kitIds('pack').filter(id=>types.includes(b.kit.items[id]?.type)&&b.kit.items[id].left>0).sort((a,c)=>types.indexOf(b.kit.items[a].type)-types.indexOf(b.kit.items[c].type)||a.localeCompare(c))[0],item=id&&b.kit.items[id]
+ const load=loadUnits(),capacity=kitCapacity(),local=sameFirSearch(8+h.id*5+i)&&shelterQuiet()
+ return {id:id||null,tool:item?patterns[item.type][0]:null,left:item?.left||0,load,capacity,local,afford:canAffordRest(firFittingsMinutes)}
+}
+function firFittingsMenu(h,i,stock){
+ const owner=g,b=g.free,opened=b.minutes,q=firFittingsQuote(h,i,stock,b),back=()=>firSearch({h,i}),again=()=>firFittingsMenu(h,i,stock)
+ if(!q||!q.local)return play()
+ const reason=!q.afford?'Eat or drink first':!q.id?'Need a usable carried tool':''
+ show('loot','<small>'+h.name+' · Finite cupboard salvage</small><h2>Recover loose fittings?</h2><p>One remaining salvage opportunity at this cupboard. Use '+firFittingsMinutes+' actual game minutes and one condition of a carried crowbar or hammer for one scrap. The cabinet remains usable; no ordinary stock is created or removed.</p><div class="base-summary"><div><small>Tool</small><strong>'+safe(q.tool||'None')+'</strong></div><div><small>Condition</small><strong>'+(q.id?q.left+' → '+(q.left-1):'—')+'</strong></div><div><small>Pack load</small><strong>'+q.load+' → '+(q.load+2)+'/'+q.capacity+'</strong></div></div><p>'+timePreview(firFittingsMinutes)+'</p>',[['Back to cupboard',back],[reason||'Recover one scrap · '+firFittingsMinutes+' min',reason?null:()=>{
+  if(g!==owner||g.free!==b||b.minutes!==opened||JSON.stringify(firFittingsQuote(h,i,stock,b))!==JSON.stringify(q))return again()
+  const s=firState(h),tool=b.kit.items[q.id];if(!q.local||!q.afford||!tool||tool.left<1)return again()
+  s.fittingsSalvaged=true;tool.left--;recalcKit();advanceField(firFittingsMinutes);g.scrap++;fieldLog(h.name+' · Recovered one scrap from loose cupboard fittings.');save();back()
+ }]])
+}
 function firSearch({h,i}){
  const s=firState(h),stock=(s.stock??={})[i]??={...firLoot[h.id][i]}
  const actions=Object.keys(stock).filter(k=>stock[k]).map(k=>['Take '+goods[k].toLowerCase()+' · '+stock[k],()=>firTransfer(h,i,stock,g,k,()=>firSearch({h,i}))])
  if(!s.visited){s.visited=true;fieldLog(h.name+' · '+h.story)}
+ const fittings=firFittingsQuote(h,i,stock)
  save()
  show('loot','<small>'+h.name+' · Load '+loadUnits()+'/'+kitCapacity()+'</small><h2>'+firFurniture[i][4]+'</h2><p>'+(actions.length||kitIds('f'+h.id+i).length?h.story:'Picked clean.')+'</p>'+lootLoadPreview(stock),[...actions,['Leave',play],
  ...findRows('f'+h.id+i,()=>firSearch({h,i})),
  ['Store supplies',()=>firStorage(h,i,stock)],
+ ...(isCountySandbox()&&i===1&&s.fittingsSalvaged?[['Cupboard fittings · Salvaged',null]]:fittings?[[fittings.local?'Review loose fittings · 1 scrap':'Clear nearby danger to recover fittings',fittings.local?()=>firFittingsMenu(h,i,stock):null]]:[]),
  ...(isCountySandbox()&&i===4&&(claimed(h)||s.worktable)?[['Work table · '+(s.worktable?'Ready':'Not fitted'),()=>houseWorkbenchMenu(h)]]:[]),
  ...(isCountySandbox()&&i===3&&(claimed(h)||s.bedding)?[['Prepared bed · '+(s.bedding?'Ready':'Not fitted'),()=>houseBeddingMenu(h)]]:[]),
  ...(isCountySandbox()&&i===1&&(claimed(h)||s.stove)?[['Cooking station · '+(s.stove?houseStoveLeft(h)+' min':'Not fitted'),()=>houseStoveMenu(h)]]:[]),

@@ -1837,3 +1837,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.60 Find the Crate
 - [x] County road arrival distinct from visible local crate, guarded approach, physical search only.
+
+
+### 3.61 Finite Fittings
+- [x] One-time cupboard salvage, actual work/condition/loading quote, physical guard and saved use.
