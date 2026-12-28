@@ -428,6 +428,7 @@ function redPineDoorNoise(radius){
 }
 
 function redPineDoorWrite(closed,wear){
+ entranceSoundMemory=null
  const d=g.free.security.door
  d.wear=Math.max(0,Math.min(redPineDoorMax,wear));d.closed=!!closed&&d.wear<redPineDoorMax
 }
@@ -457,7 +458,8 @@ function redPineDoorMenu(){
  }
  if(inside&&nearby()===0)rows.push(['Diner',diner])
  const status=state.broken?'Broken · entrance open':(state.closed?'Shut':'Open')+' · '+(redPineDoorMax-state.wear)+'/'+redPineDoorMax+' impacts remaining'
- show('house','<small>Red Pine · Entrance</small><h2>Diner door</h2><p>'+status+'</p><p>Opening or closing makes a little noise. A closed door breaks line of sight and blocks bodies, but infected who observed a survivor can damage it. Work from inside when the threshold is clear and the area quiet.</p>'+(block?.self?'<p>You are in the doorway or swing arc. Step clear first.</p>':'')+(block?.other?'<p>Another physical obstruction occupies the doorway or swing arc. The door cannot move until it is clear.</p>':''),rows)
+ const heard=inside&&state.closed?'<section class="base-context"><h3>Listen at the entrance</h3><p>'+(entranceSoundCue()||'No recent exterior sound recorded at this doorway.')+' Quiet does not establish safety. Step away and listen again if needed.</p></section>':''
+ show('house','<small>Red Pine · Entrance</small><h2>Diner door</h2><p>'+status+'</p><p>Opening or closing makes a little noise. A closed door breaks line of sight and blocks bodies, but infected who observed a survivor can damage it. Work from inside when the threshold is clear and the area quiet.</p>'+heard+(block?.self?'<p>You are in the doorway or swing arc. Step clear first.</p>':'')+(block?.other?'<p>Another physical obstruction occupies the doorway or swing arc. The door cannot move until it is clear.</p>':''),rows)
 }
 
 function redPineDoorBreach(f,dt){
@@ -1208,5 +1210,5 @@ function communityMenu(){
  show('rounds','<small>Red Pine · Community</small><h2>People at Red Pine</h2>'+summary,rows,'',layout)
 }
 
-const ABSENT_SHELTER_BUILD="4290-1"
+const ABSENT_SHELTER_BUILD="4300-1"
 //# sourceMappingURL=../tools/toolchain/shelter-runtime-v1.js.map

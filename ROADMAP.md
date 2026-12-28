@@ -2113,3 +2113,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.29 Pocket Field Plan
 - [x] Optional compact real field summary and original Next/More actions, full plan always reachable unchanged.
+
+
+### 4.30 Listen at the Door
+- [x] Real short-lived audible exterior event in the fitted shut entrance review; no hidden position or safety guarantee.

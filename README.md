@@ -2205,3 +2205,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.29 · Pocket Field Plan
 
 - The Pack's Field tab now offers a compact view of the existing real field plan: the current priority, personal condition and carried provisions, local danger, and the recorded shared breakfast/watch/garden summary. Its original Next actions and More actions stay available with exactly the same guarded callbacks. Switch to the full plan for the detailed cards at any time; no advice is executed automatically, and nothing changes in the world when switching views.
+
+
+## 4.30 · Listen at the Door
+
+- Inside the fitted shut Red Pine entrance, the door review can report a recent actual audible exterior footstep or movement. It uses the original sound attenuation and short-lived local event rather than nearby hidden actors. It works with sound muted, expires, resets on door changes or reload, does not identify or count infected, and never guarantees safety. The existing open/close actions and sound/AI rules remain unchanged.

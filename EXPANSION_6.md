@@ -1105,3 +1105,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 655 | Optional compact actual Field plan summary, original guarded actions and full plan toggle | `src/field-planning.js` | Native same current facts/action/no mutation and full return; mobile compact and original priority action | Original native phone UX polish, 4.29 |
+
+
+| 656 | Recent actual audible exterior entrance event, no tracking or guaranteed safety | `src/audio-runtime.js` | Native real stride/event, attenuation, muted, expiry, original state/legacy; actual phone door review | Original native accessibility and survival feedback, 4.30 |

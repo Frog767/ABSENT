@@ -100,7 +100,27 @@ function infectedLungeProfile(p,minutes=g?.free?.minutes){
  return {surface:wet>.5?'Wet natural ground':'Dry natural ground',cutoff:mix(1050,760+690*wet),tail:mix(170,190+160*wet),duration:mix(.155,.165+.022*wet),gain:.26*countyMovementSurfaceFactor(p,minutes)}
 }
 
+// Accessibility equivalent of a recent real exterior sound at the
+// fitted Red Pine entrance. No position, count or unseen actor identity
+// is retained; a silent actor cannot create a cue. Muting audio does not
+// remove this optional door-menu reading, and it never feeds the AI.
+function recordEntranceSound(kind,f){
+ if(mode!=='play'||!isCountySandbox()||!['tread','snarl','lunge'].includes(kind)||!f?.hp||!g.foes?.includes(f)||!redPineDoorNear()||!redPineDoorState()?.closed)return
+ const [x,z]=redPineDoorPoint
+ if(g.p[1]>=z-.52||f.p[1]<=z+.54||dist(f.p,[x,z])>5.2||dist(g.p,f.p)>6)return
+ const level=soundField(f.p).level,peak=kind==='tread'?(f.alert?.195:.107):kind==='snarl'?.42:infectedLungeProfile(f.p)?.gain
+ // Match the existing source and spatial attenuation; extremely
+ // attenuated sounds do not create captions. No source location is kept.
+ if(!Number.isFinite(peak)||peak*level<.025)return
+ entranceSoundMemory={owner:g,door:g.free.security.door,at:clock,minute:g.free.minutes,kind:kind==='tread'?'steps':'movement'}
+}
+function entranceSoundCue(){
+ const q=entranceSoundMemory
+ if(!q||!isCountySandbox()||q.owner!==g||q.door!==g.free.security?.door||!redPineDoorNear()||!redPineDoorState()?.closed||g.p[1]>=redPineDoorPoint[1]-.52||clock<q.at||clock-q.at>6||g.free.minutes<q.minute||g.free.minutes-q.minute>4)return ''
+ return q.kind==='steps'?'Recent exterior footsteps were audible near the entrance.':'Recent exterior movement was audible near the entrance.'
+}
 function fx(kind,f){
+ recordEntranceSound(kind,f)
  if(!sound||!ac||!textureNoise||!mixGain('effects'))return
  const rustle=kind==='rustle',foot=kind==='tread',shutter=kind==='shutter',lunge=kind==='lunge'
  if((foot||lunge)&&(!f?.p||dist(g.p,f.p)>13))return

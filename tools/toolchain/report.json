@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 744993,
-  "emittedBytes": 690890,
+  "canonicalBytes": 745081,
+  "emittedBytes": 690928,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
@@ -90,17 +90,17 @@
       "column": 0
     }
   ],
-  "audioBytes": 12192,
+  "audioBytes": 13708,
   "identicalAudioDeclarations": true,
   "audioMappings": [
     {
       "name": "fx",
-      "line": 103,
+      "line": 122,
       "column": 0
     },
     {
       "name": "audio",
-      "line": 137,
+      "line": 157,
       "column": 0
     },
     {
@@ -187,7 +187,7 @@
       "column": 0
     }
   ],
-  "shelterBytes": 100424,
+  "shelterBytes": 100723,
   "identicalShelterDeclarations": true,
   "shelterMappings": [
     {
@@ -212,12 +212,12 @@
     },
     {
       "name": "redPineDoorMenu",
-      "line": 435,
+      "line": 436,
       "column": 0
     },
     {
       "name": "securityMenu",
-      "line": 479,
+      "line": 481,
       "column": 0
     },
     {
@@ -227,22 +227,22 @@
     },
     {
       "name": "diner",
-      "line": 773,
+      "line": 775,
       "column": 0
     },
     {
       "name": "gardenWaterMenu",
-      "line": 665,
+      "line": 667,
       "column": 0
     },
     {
       "name": "residentMorning",
-      "line": 1028,
+      "line": 1030,
       "column": 0
     },
     {
       "name": "communityMenu",
-      "line": 1162,
+      "line": 1164,
       "column": 0
     }
   ],
@@ -286,11 +286,11 @@
     }
   ],
   "indexBytes": 64182,
-  "topLevelStatements": 1381,
+  "topLevelStatements": 1382,
   "verifiedMappings": [
     {
       "name": "start",
-      "line": 1601,
+      "line": 1602,
       "column": 0
     },
     {
@@ -300,22 +300,22 @@
     },
     {
       "name": "play",
-      "line": 2038,
+      "line": 2039,
       "column": 0
     },
     {
       "name": "frame",
-      "line": 3189,
+      "line": 3190,
       "column": 0
     },
     {
       "name": "clear",
-      "line": 2148,
+      "line": 2149,
       "column": 0
     },
     {
       "name": "fieldNotes",
-      "line": 5234,
+      "line": 5235,
       "column": 0
     }
   ],
