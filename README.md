@@ -1,4 +1,4 @@
-# ABSENT 2.75 · A Moment of Calm
+# ABSENT 2.76 · The Road Together
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1446,3 +1446,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.75 · A Moment of Calm
 
 - Sit quietly for ten actual game minutes beside an adequately fed and watered bonded Penny. The existing field-tension simulation eases slightly; the real time forecast includes weather, needs and the dog’s needs. Physical presence, nearby danger, needs and a saved cooldown guard the interaction. No automatic ration, wound treatment or health buff.
+
+## 2.76 · The Road Together
+
+- Abstract county travel now requires a physically nearby following dog with a clear line of sight before she joins on foot or in the sedan. Both real route confirmations explicitly tell you whether Penny joins or stays behind; leaving requires its own labelled departure, and a changed companion state invalidates stale quotes. Existing movement, fuel, wear, resource and waiting-position rules stay intact.

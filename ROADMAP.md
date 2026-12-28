@@ -1527,3 +1527,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.75 A Moment of Calm
 - [x] Optional actual quiet companionship with nearby nourished dog; finite time, exact forecast, tension cooldown and danger guards.
+
+### 2.76 The Road Together
+- [x] Physical companion departure line-of-sight guard and explicit actual walking/sedan quote with stale companion-state rejection.

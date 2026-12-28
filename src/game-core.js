@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='2750-1'
+const ABSENT_BUILD_ID='2760-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1408,7 +1408,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.75 · A MOMENT OF CALM<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.76 · THE ROAD TOGETHER<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1719,7 +1719,18 @@ function advanceCountyDog(dt){
 }
 // Long-distance travel is an explicit abstract transition. Only a dog
 // actually beside the survivor and invited to follow travels with them.
-function countyDogTravelReady(){return !!(isCountySandbox()&&g.dog&&g.free.penny?.joined&&g.free.penny.follow&&dist(g.dog,g.p)<4.5)}
+function countyDogTravelReady(){return !!(isCountySandbox()&&!g.free.cellarSession&&g.dog&&g.free.penny?.joined&&g.free.penny.follow&&dist(g.dog,g.p)<4.5&&sight(g.p,g.dog))}
+function countyDogJourneyStatus(){
+ if(!isCountySandbox()||!g.free.penny?.joined)return 'none'
+ if(!g.free.penny.follow)return 'waiting'
+ if(countyDogTravelReady())return 'together'
+ return 'separated'
+}
+function countyDogJourneyLine(status=countyDogJourneyStatus()){
+ return status==='together'?'Penny is following beside you and will join the trip.':status==='waiting'?'Penny is waiting at her saved location. This trip leaves her there.':status==='separated'?'Penny is not close with a clear physical approach. Departing leaves her at her last location.':''
+}
+function countyDogJourneySeparated(status){return status==='waiting'||status==='separated'}
+
 function countyDogArrive(x,z,comes){
  if(!g.dog)return
  if(!comes){if(g.free.penny?.joined&&g.free.penny.follow){g.free.penny.follow=false;fieldLog('Penny remained at her last location.')}countyDogGuide=null;return}
@@ -5176,12 +5187,12 @@ function countyWalkPlan(i,pace='normal',b=g.free){
  const def=countyWalkPaces[pace]||countyWalkPaces.normal,p=districts[i].slice(0,2),distance=dist(g.p,p),minutes=Math.ceil(distance/def.speed)
  const staminaCost=pace==='hurry'&&minutes>0?Math.min(35,Math.ceil(8+minutes*.55)):0
  const reason=underPressure()?'Break sight and get clear of pursuit':pace==='hurry'&&((g.stam||0)-staminaCost<10||(b.fatigue||0)>=85)?'Too exhausted to hurry':''
- return {i,pace:countyWalkPaces[pace]?pace:'normal',name:def.name,minutes,effort:def.effort,staminaCost,distance,reason}
+ return {i,pace:countyWalkPaces[pace]?pace:'normal',name:def.name,minutes,effort:def.effort,staminaCost,distance,reason,dogStatus:countyDogJourneyStatus()}
 }
 function countyWalkCommit(plan,room,owner,started,origin){
  if(g!==owner||!isCountySandbox()||g.free.cellarSession||g.free.minutes!==started||dist(g.p,origin)>.01)return travel(plan.i,room)
  const live=countyWalkPlan(plan.i,plan.pace)
- if(live.reason||live.minutes!==plan.minutes||live.effort!==plan.effort||live.staminaCost!==plan.staminaCost)return countyWalkMenu(plan.i,room,plan.pace)
+ if(live.reason||live.minutes!==plan.minutes||live.effort!==plan.effort||live.staminaCost!==plan.staminaCost||live.dogStatus!==plan.dogStatus)return countyWalkMenu(plan.i,room,plan.pace)
  const [x,z,n]=districts[plan.i],dogComes=countyDogTravelReady()
  rememberPatrol();resetMotion();g.free.hold=null;advanceField(live.minutes,live.effort,false,true)
  if(live.staminaCost)g.stam=Math.max(0,g.stam-live.staminaCost)
@@ -5210,8 +5221,8 @@ function countyWalkPrep(i,room,pace){
 function countyWalkMenu(i,room=false,pace='normal'){
  if(!isCountySandbox()||g.free.cellarSession||underPressure())return travel(i,room)
  const owner=g,started=g.free.minutes,origin=g.p.slice(),q=countyWalkPlan(i,pace),n=districts[i][2]
- const body='Travel now · '+q.minutes+' min · '+q.name+'<br>'+timePreview(q.minutes,false,true,q.effort)+(q.staminaCost?'<br>Additional stamina cost '+q.staminaCost:'')+(q.reason?'<br>'+q.reason:'')+(countyHazardStatus(i)?'<br>Recorded local hazard'+countyHazardSummary(i)+'. Applies when walking in the actual district, not a new travel cost.':'')+'<br><br>Mark the route instead to walk it yourself.'
- talk('County routes',n,body,[[room?'Mark building entrance':'Mark on compass',()=>{if(room)return markCountyRoom(i);delete g.free.bearing;clearCountyBearing();clearSupplyBearing();g.pin=i;play()}],['Travel now',!q.reason?()=>countyWalkCommit(q,room,owner,started,origin):null],['Choose walking pace · '+q.name,()=>countyWalkPaceMenu(i,room,pace)],['Prepare carried provisions',()=>countyWalkPrep(i,room,pace)],['Cancel',county]])
+ const body='Travel now · '+q.minutes+' min · '+q.name+'<br>'+timePreview(q.minutes,false,true,q.effort)+(q.staminaCost?'<br>Additional stamina cost '+q.staminaCost:'')+(q.reason?'<br>'+q.reason:'')+(q.dogStatus!=='none'?'<br><strong>'+countyDogJourneyLine(q.dogStatus)+'</strong>':'')+(countyHazardStatus(i)?'<br>Recorded local hazard'+countyHazardSummary(i)+'. Applies when walking in the actual district, not a new travel cost.':'')+'<br><br>Mark the route instead to walk it yourself.'
+ talk('County routes',n,body,[[room?'Mark building entrance':'Mark on compass',()=>{if(room)return markCountyRoom(i);delete g.free.bearing;clearCountyBearing();clearSupplyBearing();g.pin=i;play()}],[countyDogJourneySeparated(q.dogStatus)?'Travel without Penny':'Travel now',!q.reason?()=>countyWalkCommit(q,room,owner,started,origin):null],['Choose walking pace · '+q.name,()=>countyWalkPaceMenu(i,room,pace)],['Prepare carried provisions',()=>countyWalkPrep(i,room,pace)],['Cancel',county]])
 }
 function travel(i,room=false){
  if(g.free?.cellarSession)return cellarMenu()
@@ -7828,7 +7839,7 @@ function vehicleQuote(i){
  if(!isCountySandbox()||!Number.isInteger(i)||i<0||i>=districts.length||i===vehicleSite())return null
  const m=g.free.vehicle,a=vehiclePosition(),b=vehicleParking(i),distance=Math.ceil(Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]))
  const load=sedanCargoWeight(),fuel=Math.ceil(distance*(1+Math.max(0,Math.min(sedanCargoCap,load))*.008)),wear=Math.max(4,Math.ceil(distance/1000)*8+Math.floor(load/8)),minutes=Math.ceil(distance/420)+4
- return {i,from:vehicleSite(),distance,fuel,wear,minutes,load,ready:!!m?.roadReady&&vehicleNear()&&shelterQuiet()&&vehicleFuel(m)>=fuel&&vehicleWear(m)>=wear}
+ return {i,from:vehicleSite(),distance,fuel,wear,minutes,load,dogStatus:countyDogJourneyStatus(),ready:!!m?.roadReady&&vehicleNear()&&shelterQuiet()&&vehicleFuel(m)>=fuel&&vehicleWear(m)>=wear}
 }
 // The trunk has one persistent owner and one independent finite capacity.
 // Ordinary resources and individually tracked equipment share the load budget.
@@ -7904,11 +7915,11 @@ function vehicleRoadMenu(){
 function vehicleRoadConfirm(i){
  const q=vehicleQuote(i);if(!q||!vehicleNear())return vehicleMenu()
  const m=g.free.vehicle,round=vehicleReturnQuote(q,m)
- show('gear','<small>County road · Travel simulation</small><h2>'+districts[i][2]+'</h2><p>'+q.distance+' m by road · '+q.minutes+' min · Cargo '+q.load+'/'+sedanCargoCap+'<br>Nominal fuel range '+vehicleFuel(m)+' → '+Math.max(0,vehicleFuel(m)-q.fuel)+' m<br>Condition '+vehicleWear(m)+' → '+Math.max(0,vehicleWear(m)-q.wear)+'%</p><p>'+timePreview(q.minutes,false,false,.65,true)+'</p><p><strong>Same-route return estimate</strong> · '+round.fuel+' range and '+round.wear+' condition total, with current cargo unchanged. '+(round.possible?'Current resources cover an out-and-back drive.':'A return would need more fuel or service.')+'</p><p>Cargo adds fuel use and engine wear. Engine noise can draw nearby infected when you arrive. '+(q.ready?'':'Too little fuel, condition, or safety to depart.')+'</p>',[['Back',vehicleRoadMenu],['Drive to '+districts[i][2],q.ready?()=>vehicleDrive(q):null]])
+ show('gear','<small>County road · Travel simulation</small><h2>'+districts[i][2]+'</h2><p>'+q.distance+' m by road · '+q.minutes+' min · Cargo '+q.load+'/'+sedanCargoCap+'<br>Nominal fuel range '+vehicleFuel(m)+' → '+Math.max(0,vehicleFuel(m)-q.fuel)+' m<br>Condition '+vehicleWear(m)+' → '+Math.max(0,vehicleWear(m)-q.wear)+'%</p><p>'+timePreview(q.minutes,false,false,.65,true)+'</p><p><strong>Same-route return estimate</strong> · '+round.fuel+' range and '+round.wear+' condition total, with current cargo unchanged. '+(round.possible?'Current resources cover an out-and-back drive.':'A return would need more fuel or service.')+'</p><p>Cargo adds fuel use and engine wear. Engine noise can draw nearby infected when you arrive. '+(q.ready?'':'Too little fuel, condition, or safety to depart.')+'</p>'+(q.dogStatus!=='none'?'<p><strong>'+countyDogJourneyLine(q.dogStatus)+'</strong></p>':''),[['Back',vehicleRoadMenu],['Drive to '+districts[i][2]+(countyDogJourneySeparated(q.dogStatus)?' without Penny':''),q.ready?()=>vehicleDrive(q):null]])
 }
 function vehicleDrive(quoted){
  const q=vehicleQuote(quoted.i),m=g.free.vehicle,dogComes=countyDogTravelReady()
- if(!q?.ready||quoted.from!==q.from||quoted.distance!==q.distance||quoted.wear!==q.wear||quoted.fuel!==q.fuel||quoted.load!==q.load)return vehicleRoadMenu()
+ if(!q?.ready||quoted.from!==q.from||quoted.distance!==q.distance||quoted.wear!==q.wear||quoted.fuel!==q.fuel||quoted.load!==q.load||quoted.dogStatus!==q.dogStatus)return vehicleRoadMenu()
  rememberPatrol();resetMotion();g.free.hold=null
  m.fuel=vehicleFuel(m)-q.fuel;m.condition=vehicleWear(m)-q.wear
  vehicleTransit=true;try{advanceField(q.minutes,.65,false,false)}finally{vehicleTransit=false}

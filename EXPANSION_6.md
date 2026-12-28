@@ -739,3 +739,7 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 496 | Actual third-person hero silhouette easing includes the small physically visible companion, keeps attack priority and does not alter camera/position, visibility or physical access | `src/game-core.js` | Native overlap geometry and actual mobile visual companion interaction | Original native implementation, 2.74 |
 
 | 497 | Actual optional quiet companionship beside adequately cared-for dog reduces fictional field tension after finite world time with exact forecast, physical presence, danger, needs and saved cooldown guards | `src/game-core.js` | Native and actual mobile finite-time recovery | Original native implementation, 2.75 |
+
+| 498 | Actual county dog transfer on foot or sedan requires a nearby following companion and clear physical line of sight, so closed barriers and cellar separation cannot teleport her across the trip | `src/game-core.js` | Native actual road travel and physical barrier guard | Original native implementation, 2.76 |
+
+| 499 | Actual walking and sedan departure forecasts explicitly report companion outcome, distinctly label departing without her and revalidate stale companion state before the trip commits | `src/game-core.js` | Native and actual mobile route confirmation and state changes | Original native implementation, 2.76 |
