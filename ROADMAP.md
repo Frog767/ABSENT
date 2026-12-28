@@ -1961,3 +1961,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.91 Room for Rain
 - [x] Optional post-foundation catchment quote, real material and load accounting, actual next-rain timing boundary and original guarded water work.
+
+
+### 3.92 Replant at Dawn
+- [x] Correct resident gardening ownership after final ripe portions are eaten; actual post-meal tray and existing one-job rules verified.

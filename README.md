@@ -2015,3 +2015,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.91 · Room for Rain
 
 - An installed but unexpanded Red Pine collector has an optional **Review catchment upgrade** in the Field and water outlook menus. See the actual three-scrap/one-fuse budget, pack/locker/recorded sources, added load, remaining filter capacity and whether the original 45-minute job would finish before the scheduled rain. Rain during the job uses the old rate; a clogged filter does not become clean. The review opens the existing physical water station or known ledger and cannot remotely collect or build anything.
+
+
+## 3.92 · Replant at Dawn
+
+- Fixed a real resident-gardening bug revealed in the Day 7 survival playtest. When the last ripe garden portions were eaten at breakfast, the tray was replaced, but Len's gardening job still referenced the old, detached tray. A fully fed, assigned gardener now sees the actual post-breakfast tray and can plant dry cress as already intended. He uses only one original job that morning; no automatic watering, extra food, extra work, or retroactive breakfast occurs. Rest, maintenance, watch, reserve and missed-meal rules remain intact.

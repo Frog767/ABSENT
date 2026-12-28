@@ -991,3 +991,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 617 | Optional installed collector expansion material/load/clock review via original local work and recorded ledger | `src/field-planning.js`, `src/survival-clock.js` | Native exact next-rain boundary, remaining capacity, source/stale/local/legacy guards; actual mobile original catchment fitting | Original native sustainable base planning, 3.91 |
+
+
+| 618 | Real Day 7 detached garden tray bug fixed: resident resolves actual post-breakfast tray, not replaced object | `src/game-core.js` | Native exact last crop, multiple residents, missed meal/watch/rest, no duplicate job, save; actual mobile garden breakfast replants dry cress | Original native resident survival fix, 3.92 |
