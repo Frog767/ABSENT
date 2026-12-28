@@ -1,4 +1,4 @@
-# ABSENT 2.84 · A Restful Shelter
+# ABSENT 2.85 · County Homeward
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1486,3 +1486,7 @@ Two alternating-order local CPU replay measurements on four actual props (9,360 
 - Red Pine’s Rest tab now shows actual current fatigue, hunger, thirst and fictional field tension without opening the pack, and the date/duration of a real stored sleep when available. The direct Last sleep summary button opens the existing recorded wake outcomes and returns to the Rest tab. No new rest effects, time advancement or invented old-save record.
 
 Ordinary supply-run confirmation cards also use all three columns on phone and put the explicit Send June action first, following the fresh mobile preview screenshot review.
+
+## 2.85 · County Homeward
+
+- Away from Four Corners, the Field pack now shows the actual remembered home district and straight-line distance, with a direct Plan county return action opening the existing real walking quote. Check pace, time, weather, food/water and whether a companion joins before making an explicit departure. It never moves you, creates a shelter or spends provisions by itself.

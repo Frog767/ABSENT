@@ -1554,3 +1554,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.84 A Restful Shelter
 - [x] Live personal condition and actual last recorded sleep shortcut from county diner Rest tab; original simulation unchanged.
+
+### 2.85 County Homeward
+- [x] Actual remote home district distance and one direct county return planning action in Field pack, existing physical world and guarded route quote unchanged.

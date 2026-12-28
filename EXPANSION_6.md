@@ -765,3 +765,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 507 | Actual ordinary county June supply-run preview uses the authoritative route/amount/time calculation, explicit finite-cost confirmation, cancellation and stale/unsafe physical access guards; legacy and morning routines unchanged | `src/game-core.js` | Native exact plan and actual unmodified fresh mobile cancel/commit/return | Original native implementation, 2.83 |
 
 | 508 | Actual county diner Rest tab shows current personal fatigue/hunger/thirst/tension and direct actual stored last-sleep outcome with preserved return navigation; no fabricated old-save records or changes to rest simulation | `src/game-core.js` | Native actual record and unmodified fresh mobile sleep/summary/offline | Original native implementation, 2.84 |
+
+| 509 | Actual remote Field pack home district and direct distance plus direct existing county return quote; preserves explicit travel, pace/needs/companion guard and no automatic movement | `src/game-core.js` | Native read-only route and actual mobile remote travel/back | Original native implementation, 2.85 |
