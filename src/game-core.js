@@ -1,9 +1,9 @@
 'use strict'
-const ABSENT_BUILD_ID='3050-1'
+const ABSENT_BUILD_ID='3060-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
-if((pageBuild&&pageBuild!==ABSENT_BUILD_ID)||typeof ABSENT_SHADER_BUILD!=='string'||ABSENT_SHADER_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_ACTOR_BUILD!=='string'||ABSENT_ACTOR_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_MOTION_MATH_VERSION!=='string'||ABSENT_MOTION_MATH_VERSION!=='motion-v1'||typeof ABSENTMotionMath!=='object'||typeof ABSENT_NEAREST_PILE_VERSION!=='string'||ABSENT_NEAREST_PILE_VERSION!=='nearest-v1'||typeof ABSENTNearestPile!=='object'||typeof ABSENT_SURVIVAL_BUILD!=='string'||ABSENT_SURVIVAL_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_INFECTED_BUILD!=='string'||ABSENT_INFECTED_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_AUDIO_BUILD!=='string'||ABSENT_AUDIO_BUILD!==ABSENT_BUILD_ID){
+if((pageBuild&&pageBuild!==ABSENT_BUILD_ID)||typeof ABSENT_SHADER_BUILD!=='string'||ABSENT_SHADER_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_ACTOR_BUILD!=='string'||ABSENT_ACTOR_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_MOTION_MATH_VERSION!=='string'||ABSENT_MOTION_MATH_VERSION!=='motion-v1'||typeof ABSENTMotionMath!=='object'||typeof ABSENT_NEAREST_PILE_VERSION!=='string'||ABSENT_NEAREST_PILE_VERSION!=='nearest-v1'||typeof ABSENTNearestPile!=='object'||typeof ABSENT_SURVIVAL_BUILD!=='string'||ABSENT_SURVIVAL_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_INFECTED_BUILD!=='string'||ABSENT_INFECTED_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_AUDIO_BUILD!=='string'||ABSENT_AUDIO_BUILD!==ABSENT_BUILD_ID||typeof ABSENT_FIELD_PLANNING_BUILD!=='string'||ABSENT_FIELD_PLANNING_BUILD!==ABSENT_BUILD_ID){
  const mount=document.getElementById('ui')
  mount.innerHTML='<section class="panel"><small>ABSENT · Game update</small><h2>Update still downloading</h2><p>These files belong to different releases. Your saved game has not changed. Refresh once the download is ready.</p><button id="buildReload">Refresh game</button></section>'
  const reload=document.getElementById('buildReload');if(reload)reload.onclick=()=>location.reload()
@@ -1438,7 +1438,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.05 · THE ROAD AFTER DAWN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.06 · FIELD FOUNDATIONS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -5015,79 +5015,9 @@ function notebookMenu(q=''){
 // tutorial rewards, forced waypoints, time advancement or assumed stock.
 // A return guide is a declared walking destination, never a teleport or
 // promise that the shelter is safe. Prefer the actually claimed town house.
-function fieldReturnTarget(){
- if(!isCountySandbox()||g.free.cellarSession||dist(g.p,[0,0])>38)return null
- const h=firHomes.find(claimed)
- if(h?firInside(g.p)===h:nearby()===0)return null
- const target=localWalkTarget(h?'house-'+h.id:'point-0')
- if(!target)return null
- const direct=dist(g.p,normalizedTownTarget(...target.p))
- if(direct<.8)return null
- return {...target,name:h?h.name+' approach':'Red Pine Diner',direct:Math.round(direct),marked:g.free.localWalk===target.id}
-}
-function firstDayFacts(){
- const b=g.free,dinerHere=nearby()===0&&!b.cellarSession,house=firInside(g.p),room=countyRoomInterior(),site=here().site,quiet=shelterQuiet(),covered=weatherSheltered()
- const place=dinerHere?'Red Pine Diner':b.cellarSession?'Underground shelter':house?house.name:room?room.name:site>0?districts[site][2]:'Blackwater County'
- const pantry=dinerHere?b.stock[0]:null,pantryOpened=!!pantry,pantryStock=pantryOpened?{food:Math.max(0,Number(pantry.food)||0),water:Math.max(0,Number(pantry.water)||0)}:null
- const readyFood=foodClockRows(b).filter(r=>!r.raw&&r.left>0).length
- const main=readyWeapon(),starter=b.kit.items.dinerChairLeg
- const equipment={held:main?patterns[main.type][0]:null,starterKnown:dinerHere&&pantryOpened&&starter?.place==='t0',starterCarried:starter?.place==='pack'&&starter.left>0&&!main,usable:Object.keys(b.kit.items).filter(id=>slotEligible(b.kit.items[id],'Main'))}
- const needs={food:g.food,water:g.water,readyFood,hunger:Math.floor(g.hunger),thirst:Math.floor(g.thirst),fatigue:Math.floor(b.fatigue||0),bleeding:openBleeding(b),health:g.hp}
- const night=b.minutes%1440>=1080||b.minutes%1440<360
- let priority='Check supplies',advice='Look for actual containers nearby. Keep a meal and clean water for the road.',nextLocal=null
- const ripe=!!(b.bed?.portions&&b.bed.due>b.minutes),table=dinerHere&&b.helped?tableForecast(b):null
- if(!quiet){priority='Make distance';advice='Nearby danger makes work and rest unsafe. Resume and move to a quieter position before using supplies.'}
- else if(needs.bleeding||g.hp<3||fever()){priority='Check your condition';advice='Open First aid to see your actual wounds and available treatment.'}
- else if(needs.thirst>=65||needs.hunger>=65){priority='Eat or drink';advice='Use the carried provisions in your pack if available. The need bars tell you when to replenish.'}
- else if(!covered&&(night||needs.fatigue>=70)){priority='Find shelter';advice='Use Map and the known shelter register. A recorded refuge is not proof it is safe now.'}
- else if(dinerHere&&!pantryOpened){priority='Check the diner pantry';advice='Open the local diner and inspect its finite pantry. Nothing is granted for reading this plan.'}
- else if(dinerHere&&pantryStock&&(pantryStock.food||pantryStock.water)&&(!g.food||g.water<2)){priority='Take local provisions';advice='The opened pantry has recorded supplies. Take what you need before leaving.'}
- else if(dinerHere&&((!g.water&&b.store.water>0)||(!g.food&&!readyFood&&b.store.food>0))){priority='Check the shared locker';advice='The actual shared locker has a provision missing from your pack. Review the stock and community reserve before choosing a transfer.';nextLocal='locker'}
- else if(!g.water||(!g.food&&!readyFood)){priority='Find provisions';advice='The pack lacks a ready meal or clean bottle. Search real nearby containers or consult the supply ledger.'}
- else if(house&&!claimed(house)){priority='Inspect the house';advice='Look at the openings, then use Pack → House to inspect this location. Claiming is optional.'}
- else if(covered&&needs.fatigue>=70){priority='Rest when safe';advice='Use the shelter’s actual rest or alarm action. Time advances and patrols can change.'}
- else if(dinerHere&&!b.filter&&g.scrap>=2&&g.parts>=1){priority='Fit the rain filter';advice='You carry the actual materials. Open the existing diner upgrade to choose whether to use two scrap and one fuse.'}
- else if(dinerHere&&ripe&&b.bed.due-b.minutes<=120){priority='Harvest before spoilage';advice='Ripe portions will expire soon. Review the kitchen garden to eat, share or preserve them.';nextLocal='garden'}
- else if(dinerHere&&b.filter&&filterLeft(b)<rainCatchRate(b)){priority='Clean the rain filter';advice='The current filter cannot clean the whole next rain. At the water station, cleaning uses thirty game minutes and no new materials.';nextLocal='water'}
- else if(dinerHere&&ripe){priority='Harvest or preserve the garden';advice='The tray has actual ripe portions with an expiry. Review the kitchen garden before they spoil.';nextLocal='garden'}
- else if(dinerHere&&table&&(table.shortFood||table.shortWater)){priority='Review community supplies';advice='The next scheduled breakfast is currently short. Review the supply board and existing supplies; no future return or rain is assumed.';nextLocal='supply'}
- else if(dinerHere){priority='Choose a short outing';advice=equipment.starterKnown?'Your opened pantry has an optional chair leg. Take it or leave it. Check the map, avoid infected and keep a way back.':equipment.starterCarried?'The chair leg is in your pack, not your hands. Use the ready-tool option if you want it equipped. Avoid infected and keep a way back.':'Visit the map, check what you carry and leave a route back to the diner. Avoid infected rather than fighting every one.'}
- else if(covered){priority='Check the shelter';advice='Use the local physical interaction to inspect storage and rest options. Keep enough supplies for the return route.'}
- const waterProject=(dinerHere||b.stock?.[0]||b.helped||b.filter)?{installed:!!b.filter,scrap:Math.max(0,Math.floor(g.scrap||0)),fuse:Math.max(0,Math.floor(g.parts||0)),ready:g.scrap>=2&&g.parts>=1,garageMarked:b.localWalk==='point-2'}:null
- return {place,dinerHere,house:house?.id??null,quiet,covered,pantryOpened,pantryStock,equipment,needs,night,priority,advice,nextLocal,waterProject,returnTarget:fieldReturnTarget()}
-}
-function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
- if(!isCountySandbox())return back()
- const b=g.free,f=firstDayFacts(),n=f.needs,owner=g,w=f.waterProject,rain=w?.installed?countyWaterOutlook(b):null
- const waterCard=w?'<section class="field-report-card"><h3>Red Pine water project</h3>'+(w.installed?'<p class="field-report-hint">Rain filter fitted. The barrel collects at 18:00 while capacity remains. Next rain: '+rain.clean+' clean bottle'+(rain.clean===1?'':'s')+' if conditions are unchanged; '+rain.remaining+' filter portion'+(rain.remaining===1?'':'s')+' left.</p>':'<div class="field-report-grid three">'+fieldReportMetric('Pack scrap',w.scrap+'/2')+fieldReportMetric('Pack fuse',w.fuse+'/1')+fieldReportMetric('Filter',w.ready?'Ready':'Unbuilt')+'</div><p class="field-report-hint">'+(w.ready?'Bring these actual materials to the diner upgrade. Nothing is spent before you choose to fit it.':'The garage is one known town building to inspect for useful salvage. Unsearched stock and route safety are not guaranteed.')+'</p>')+'</section>':''
- const detail=(f.dinerHere?'<div class="field-report-row"><strong>Pantry</strong><span>'+(f.pantryOpened?f.pantryStock.food+' meal'+(f.pantryStock.food===1?'':'s')+' · '+f.pantryStock.water+' bottle'+(f.pantryStock.water===1?'':'s')+' recorded':'Not checked')+'</span></div>':'')+'<div class="field-report-row"><strong>Held tool</strong><span>'+safe(f.equipment.held||'None equipped')+'</span></div>'+(f.equipment.starterKnown?'<div class="field-report-row"><strong>Pantry find</strong><span>Chair leg · Optional</span></div>':f.equipment.starterCarried?'<div class="field-report-row"><strong>Carried tool</strong><span>Chair leg · Not equipped</span></div>':'')
- const report='<div class="field-report-body"><section class="field-report-card"><h3>Suggested next step</h3><p class="field-report-hint"><strong>'+safe(f.priority)+'</strong></p><p class="field-report-hint">'+safe(f.advice)+'</p></section><section class="field-report-card"><h3>What you have</h3><div class="field-report-grid three">'+fieldReportMetric('Sealed meals',n.food)+fieldReportMetric('Clean bottles',n.water)+fieldReportMetric('Fresh food',n.readyFood)+'</div><div class="field-report-row"><strong>Hunger '+n.hunger+'% · Thirst '+n.thirst+'%</strong><span>Fatigue '+n.fatigue+'%</span></div>'+detail+'</section>'+waterCard+'<section class="field-report-card"><h3>Where you are</h3><div class="field-report-row"><strong>'+safe(f.place)+'</strong><span>'+(f.covered?'Under cover':'Exposed outdoors')+'</span></div><div class="field-report-row'+(!f.quiet?' caution':'')+'"><strong>'+(f.quiet?'Quiet for now':'Nearby danger')+'</strong><span>'+(f.night?'Night / low light':'Daylight')+'</span></div>'+(f.returnTarget?'<div class="field-report-row"><strong>Return guide'+(f.returnTarget.marked?' · Marked':'')+'</strong><span>'+safe(f.returnTarget.name)+' · '+f.returnTarget.direct+' m direct</span></div><p class="field-report-hint">A marked walk is not proof of safety.</p>':'')+'<p class="field-report-hint">Start small: inspect containers, carry provisions, rest when safe. This plan reads current conditions only; it does not advance time or control the game.</p></section></div>'
- const rows=[[backLabel,back],['Open map',map],['Resume',play]]
- // A concrete optional action from the current actual carried gear. Never
- // replace an equipped usable tool or silently change the selected loadout.
- const again=()=>firstDayPlan(back,backLabel),ready=()=>g===owner&&g.free===b&&firstDayFacts().quiet&&!readyWeapon()
- if(f.quiet&&f.dinerHere&&f.nextLocal){
-  const key=f.nextLocal,options={locker:['Open shared locker',locker],garden:['Open kitchen garden',kitchen],water:['Open water station',waterStation],supply:['Open supply board',()=>supplyBoard(diner,'Back to diner')]},choice=options[key]
-  if(choice)rows.splice(1,0,[choice[0],()=>{if(g!==owner||g?.free!==b)return;const current=firstDayFacts();if(!current.quiet||!current.dinerHere||current.nextLocal!==key)return again();choice[1]()}])
- }
- const projectAccess=()=>g===owner&&g.free===b&&firstDayFacts().quiet&&firstDayFacts().dinerHere&&!b.filter
- if(f.quiet&&f.dinerHere&&w&&!w.installed){
-  if(w.ready)rows.splice(1,0,['Open filter upgrade',()=>{if(!projectAccess()||!firstDayFacts().waterProject?.ready)return again();panelTabs['base-shell']=2;diner()}])
-  else if(!w.garageMarked&&n.water>0&&(n.food>0||n.readyFood>0))rows.splice(1,0,['Mark garage walk',()=>{const fresh=firstDayFacts(),target=localWalkTarget('point-2');if(!projectAccess()||!target||fresh.waterProject?.ready||fresh.waterProject?.garageMarked||!fresh.needs.water||(!fresh.needs.food&&!fresh.needs.readyFood))return again();selectLocalWalk(target.id,...target.p,target.label)}])
- }
- if(f.returnTarget&&!f.returnTarget.marked){
-  const target=f.returnTarget
-  rows.splice(1,0,['Mark return walk',()=>{if(g!==owner||g.free!==b)return again();const fresh=fieldReturnTarget();if(!fresh||fresh.id!==target.id)return again();selectLocalWalk(fresh.id,...fresh.p,fresh.label)}])
- }
- if(f.quiet&&!f.equipment.held&&f.equipment.usable.length===1){
-  const id=f.equipment.usable[0],o=b.kit.items[id]
-  rows.splice(1,0,['Ready '+safe(patterns[o.type][0]),()=>{if(!ready()||b.kit.items[id]!==o||!slotEligible(o,'Main'))return again();fitItem(id,'Main');again()}])
- }else if(f.quiet&&!f.equipment.held&&f.equipment.usable.length>1)rows.splice(1,0,['Choose held tool',()=>{if(!ready())return again();slotPicker('Main',again,'Back to field plan',ready)}])
- if(f.quiet&&f.dinerHere)rows.splice(1,0,['Open local diner',()=>{if(g!==owner||g.free!==b||!firstDayFacts().quiet||!firstDayFacts().dinerHere)return firstDayPlan(back,backLabel);diner()}])
- else if(f.quiet&&f.house!=null)rows.splice(1,0,['Open local house',()=>{const fresh=firstDayFacts(),h=firInside(g.p);if(g!==owner||g.free!==b||!fresh.quiet||fresh.house!==f.house||!h)return firstDayPlan(back,backLabel);houseMenu(h)}])
- else if(f.quiet&&f.needs.health<3)rows.splice(1,0,['First aid',firstAid])
- show('pack',fieldReportHead('Blackwater · Day '+dayNumber(),'Field plan',clockLabel(b.minutes)+' · '+f.place)+report,rows,'',fieldReportLayout)
-}
+
+
+
 function fieldNotes(){
  const leads=trails.filter(available)
  const buttons=[['Back',pack]]
@@ -5214,64 +5144,22 @@ const supplyLedgerLayout={shell:'supply-ledger-shell',tabs:true,groups:[
  {dock:true,match:()=>true}
 ]}
 const supplyLedgerFilters=[['all','All known'],['food','Meals'],['water','Clean water'],['kits','Dressings'],['scrap','Scrap'],['parts','Fuses'],['items','Individual items']]
-function openSupplyLedger(back=county){panelTabs['supply-ledger-shell']=1;supplyLedgerMenu('all',back)}
-function supplyLocationMenu(id,filter,back){
- const row=supplyLedgerRows().find(r=>r.id===id),again=()=>supplyLedgerMenu(filter,back)
- if(!row)return again()
- const content=row.items.map(o=>'<p>'+safe(o.name)+(o.spoiled?' · Spoiled':'')+'</p>').join('')
- show('county','<small>Known storage · Current record</small><h2>'+safe(row.label)+'</h2><p>'+inventory(row.amounts)+'</p>'+(content||'')+'<p>Recorded supplies only. No remote collection, and a waypoint is not proof of safe access. '+(row.p?'Mark the actual storage or its building entrance.':'This underground bundle has no surface waypoint.')+'</p>',[['Back to ledger',again],['Mark supply location',row.p?()=>markSupplyLocation(row):null]])
-}
+
+
 // Optional carried-resource goals are a read-only planning aid, not a
 // reservation or transfer. They never change any stock or weight.
-function packGoalValue(key,b=g.free){
- const n=b?.packGoals?.[key]
- return Object.hasOwn(goods,key)&&Number.isInteger(n)&&n>=0&&n<=20?n:0
-}
-function packGoalFacts(b=g.free){
- return Object.keys(goods).map(key=>{const target=packGoalValue(key,b),raw=Number(g[key]),carried=Number.isFinite(raw)?Math.max(0,Math.floor(raw)):0
- return {key,target,carried,missing:Math.max(0,target-carried)}})
-}
-function packGoalStatus(){
- const active=packGoalFacts().filter(q=>q.target)
- return active.length?active.filter(q=>!q.missing).length+'/'+active.length+' met':'Off'
-}
-function packGoalSetMenu(key,back){
- if(!isCountySandbox()||!Object.hasOwn(goods,key))return packGoalsMenu(back)
- const owner=g,b=g.free,active=packGoalValue(key,b),q=packGoalFacts(b).find(q=>q.key===key)
- show('pack','<small>Pack goals · Planning only</small><h2>Set '+goods[key].toLowerCase()+' target</h2><p>Currently carried '+q.carried+' · Target '+(active||'Off')+'. Choose a minimum carried amount, not an automatic collection.</p>',[
-  ['Back to pack goals',()=>packGoalsMenu(back)],...[0,1,2,3,5,8,10,15,20].map(n=>[n===0?'Turn off':n+' carried'+(n===active?' · Selected':''),n===active?null:()=>{
-   if(g!==owner||g.free!==b)return packGoalsMenu(back)
-   const goals=b.packGoals??={};if(n)goals[key]=n;else delete goals[key];save();packGoalsMenu(back)
-  }])])
-}
+
+
+
+
 const packGoalsLayout={shell:'pack-goals-shell',tabs:true,groups:[
  {title:'Targets',kind:'pack-goals-targets',match:s=>s.startsWith('Set ')},
  {title:'Find supplies',kind:'pack-goals-find',match:s=>s.startsWith('Find ')||s==='Resupply pack'},
  {dock:true,match:()=>true}
 ]}
-function packGoalsMenu(back=fieldPack){
- if(!isCountySandbox())return back()
- const facts=packGoalFacts(),active=facts.filter(q=>q.target),missing=active.reduce((n,q)=>n+q.missing,0),known=supplyLedgerRows(),rows=[['Back',back],...(restockAccess(g.free)?[['Resupply pack',restockMenu]]:[])]
- for(const q of facts){
-  rows.push(['Set '+goods[q.key].toLowerCase()+' · '+q.carried+'/'+(q.target||'Off')+(q.target?' · '+(q.missing?q.missing+' short':'Met'):''),()=>packGoalSetMenu(q.key,back)])
-  if(q.target&&q.missing){const stock=known.reduce((n,row)=>n+row.amounts[q.key],0)
-   rows.push(['Find '+goods[q.key].toLowerCase()+' · '+q.missing+' needed / '+stock+' known',()=>{panelTabs['supply-ledger-shell']=1;supplyLedgerMenu(q.key,()=>packGoalsMenu(back))}])
-  }
- }
- show('pack','<small>Survival pack · Planning</small><h2>Pack goals</h2><div class="base-summary"><div><small>Targets met</small><strong>'+active.filter(q=>!q.missing).length+'/'+active.length+'</strong></div><div><small>Units short</small><strong>'+missing+'</strong></div></div><p>Optional minimums for actual carried tins, bottles, dressings, scrap and fuses. Fresh individual food is separate. Nothing is reserved, collected or discarded automatically.</p>',rows,'',packGoalsLayout)
-}
-function supplyLedgerMenu(filter='all',back=county){
- if(!isCountySandbox())return back()
- if(!supplyLedgerFilters.some(q=>q[0]===filter))filter='all'
- const all=supplyLedgerRows(),matches=all.filter(q=>supplyLedgerMatch(q,filter)),total=matches.reduce((n,q)=>n+supplyLedgerCount(q,filter),0)
- const rows=[['Back',back],['Pack goals',()=>packGoalsMenu(()=>supplyLedgerMenu(filter,back))],...supplyLedgerFilters.map(([id,label])=>['Filter · '+label+(id===filter?' · Selected':''),id===filter?null:()=>{panelTabs['supply-ledger-shell']=1;supplyLedgerMenu(id,back)}])]
- for(const row of matches.slice(0,36))rows.push(['Locate · '+safe(row.label)+'<small>'+safe(filter==='all'?inventory(row.amounts)+(row.items.length?' · '+row.items.length+' items':''):(filter==='items'?row.items.length+' individual items':row.amounts[filter]+' '+goods[filter].toLowerCase()))+(row.p?' · '+Math.round(dist(g.p,row.p))+' m':'')+'</small>',()=>supplyLocationMenu(row.id,filter,back)])
- if(matches.length>36)rows.push(['Show remaining '+(matches.length-36)+' locations',()=>supplyLedgerMore(matches,filter,back)])
- show('county','<small>County · Actual storage records</small><h2>Supply ledger</h2><div class="base-summary"><div><small>Locations</small><strong>'+matches.length+'</strong></div><div><small>Recorded units</small><strong>'+total+'</strong></div></div><p>'+supplyLedgerFilters.find(q=>q[0]===filter)[1]+' · Player pack and unsearched supplies excluded. Current recorded stock, not a safety forecast.</p>'+(Object.hasOwn(goods,filter)&&packGoalValue(filter)?'<p>Pack goal · '+packGoalFacts().find(q=>q.key===filter).missing+' still needed.</p>':''),rows,'',supplyLedgerLayout)
-}
-function supplyLedgerMore(matches,filter,back){
- show('county','<small>County · Additional records</small><h2>More supply locations</h2><p>Only actual saved stock.</p>',[['Back to ledger',()=>supplyLedgerMenu(filter,back)],...matches.slice(36).map(row=>['Locate · '+safe(row.label),()=>supplyLocationMenu(row.id,filter,back)])])
-}
+
+
+
 function underPressure(){
  return g.cool||g.evade||g.foes.some(f=>f.hp&&dist(f.p,g.p)<12&&(f.wind||f.charge||f.visiblePlayer||f.alert&&sight(f.p,g.p)))
 }
@@ -7925,53 +7813,11 @@ function packConsume(owner,key){
 // by the existing first-day plan. Never starts walking or claims shelter.
 // A remote survivor can open the existing Four Corners route quote
 // directly from Field. This is not a local walking mark or automatic trip.
-function fieldCountyReturnTarget(){
- if(!isCountySandbox()||g.free.cellarSession||dist(g.p,[0,0])<=38)return null
- const h=firHomes.find(claimed),p=districts[0].slice(0,2)
- return {name:h?h.name:'Red Pine Diner',district:districts[0][2],direct:dist(g.p,p)}
-}
-function fieldCountyReturnRows(owner=g){
- const target=fieldCountyReturnTarget()
- return target?[['Plan county return · '+(target.direct/1000).toFixed(2)+' km',()=>{
-  if(g!==owner||!fieldCountyReturnTarget())return fieldPack()
-  travel(0)
- }]]:[]
-}
-function fieldResupplyRows(owner=g){
- const b=g.free
- if(!restockAccess(b)||!packGoalFacts(b).some(q=>q.target&&q.missing))return []
- return [['Resupply from locker',()=>{if(g!==owner||!restockAccess(b))return fieldPack();restockMenu(fieldPack,'Back to pack')}]]
-}
-function fieldHomeRouteRows(owner=g){
- const target=fieldReturnTarget()
- if(!target)return []
- if(target.marked)return [['Clear home route',()=>{
-  if(g===owner&&g.free.localWalk===target.id){clearLocalWalk();save()}fieldPack()
- }]]
- return [['Mark home route · '+target.direct+' m',()=>{
-  if(g!==owner)return fieldPack()
-  const now=fieldReturnTarget();if(!now||now.id!==target.id)return fieldPack()
-  selectLocalWalk(now.id,...now.p,now.label)
- }]]
-}
-function fieldPack(){
- packScrollSession();if(packFilterOwner!==g)resetPackFilter()
- const b=g.free,owner=g,h=firInside(g.p),loc=pileNear(),state=kitStatus()
- const condition='<div class="field-condition"><h3>Survivor status</h3>'+(isCountySandbox()?'<p>'+staminaReviewText()+'</p><p>'+tensionHint()+'<br><small>Quiet shelter and rest help recovery. Fictional field condition.</small></p><p>Field grime '+Math.round(fieldGrime())+'%'+(fieldGrime()>=25?' · Visible clothing dirt':'')+'</p>':'')+'<p>Main · '+kitLabel('Main')+'<br>Off hand · '+kitLabel('Off hand')+(state?'<br>'+state:'')+(g.free.fatigue>=70?'<br>Fatigued · slower stamina recovery':'')+(conditionName()?'<br>'+conditionName()+' · Slower movement · Maximum stamina '+needLimits().cap+' / 100. '+(isCountySandbox()&&(openBleeding()||strainLevel(b.bloodLoss)>=20)?'Treat bleeding and allow recovery time; address other needs as well.':/cold/i.test(conditionName())?'Rest in shelter and warm up to recover.':'Eat and drink to recover.'):'')+'</p><p>'+(heavy()?'Heavy load slows you and costs stamina. ':'')+runStatus(b)+(footingText()?'<br>'+footingText():'')+(rawBottles().length?'<br>Untreated water · '+rawBottles().length:'')+(b.rations?.enabled?'<br>'+rationStatus(b):'')+(b.len||b.lenLeft?'<br>'+residentStatus(b):'')+(b.bed?.crop?'<br>'+bedState():'')+'</p></div>'
- const groups=packLayout.groups.flatMap(group=>{
-  if(group.kind==='more-tab'&&isCountySandbox())return [{title:'Field',kind:'field-tab',match:s=>/^(Penny ·|Journal$|First day plan$|Field plan$|Supply ledger$|Pack goals ·|Mark home route ·|Clear home route$|Plan county return ·|Resupply from locker$|Garden outlook$|Water outlook$)/.test(s),note:'Routes, journal, supplies and companion.'},group]
-  return [group]
- })
- const homeRoute=fieldReturnTarget(),countyReturn=fieldCountyReturnTarget(),fieldIntro=homeRoute?'<p class="base-context"><strong>'+safe(homeRoute.name)+'</strong> · '+homeRoute.direct+' m direct'+(homeRoute.marked?' · Marked':'')+'<br><small>Remembered return guide, not a safety guarantee.</small></p>':countyReturn?'<p class="base-context"><strong>'+safe(countyReturn.name)+'</strong> · '+safe(countyReturn.district)+' '+(countyReturn.direct/1000).toFixed(2)+' km direct<br><small>Open the county return quote to check time, needs and companion before departure.</small></p>':''
- const layout={...packLayout,groups:groups.map(group=>group.kind==='items-tab'?{...group,intro:(isCountySandbox()&&packUseFeedback?.owner===g?'<p class="base-context" role="status">'+packUseFeedback.text+'</p>':'')+packFilterMarkup()}:group.kind==='condition-tab'?{...group,intro:condition}:group.kind==='field-tab'?{...group,intro:fieldIntro}:group)}
- show('pack','<div class="pack-heading"><small>Day '+dayNumber()+' · '+time()+' / '+g.name+'</small><h2>Survivor pack</h2><span>'+kitLabel('Back')+'</span></div>'+fieldSummary(false),[
- ['Resume',play],...(b.cellarSession?[['Cellar ladder',cellarMenu]]:[]),['Detailed inventory',openGear],...(isCountySandbox()&&foodClockRows(b).length?[['Food clock · '+foodClockRows(b).length+' portions',()=>{panelTabs['food-clock-shell']=0;foodClockMenu()}]]:[]),[loc?'Ground · Pick up':'Ground · Drop',groundView],...(isCountySandbox()&&flashlightPackId()?[['Flashlight · '+(activeFlashlight()?'On':'Off')+' · '+Math.ceil(flashlightCharge(b.kit.items[flashlightPackId()]))+' min',()=>{toggleFlashlight(flashlightPackId());fieldPack()}]]:[]),...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>packConsume(owner,'food'):null],
- ['Drink',g.water&&g.thirst>=1?()=>packConsume(owner,'water'):null],
- ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],...(isCountySandbox()?[['Pack review',packReviewMenu],['Personal care',fieldCareMenu]]:[]),
- ['Call out',()=>{play();call()}],...(isCountySandbox()&&b.penny?.joined?[['Penny · '+countyDogStatus(),countyPennyMenu]]:[]),['Journal',fieldNotes],...(isCountySandbox()?[...fieldHomeRouteRows(owner),...fieldCountyReturnRows(owner),...fieldResupplyRows(owner)]:[]),...(isCountySandbox()?[[dayNumber()<=2?'First day plan':'Field plan',()=>firstDayPlan(fieldPack,'Back to pack')]]:[]),...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(fieldPack)],['Pack goals · '+packGoalStatus(),()=>packGoalsMenu(fieldPack)],...(b.bed?[['Garden outlook',()=>gardenOutlookMenu(fieldPack,'Back to pack')]]:[]),...(b.filter?[['Water outlook',()=>waterOutlookMenu(fieldPack,'Back to pack')]]:[])]:[]),
- ['Field nutrition and weather',nutritionMenu],['Field skills',fieldSkillsMenu],['Controls & settings',settings],...(updateReady?[['Save & update game',saveAndRefresh]]:[]),['Save and exit',()=>{save();menu()}],...packItemRows(),...packSlotRows()],'',layout)
- attachPackFilter();restorePackScroll()
-}
+
+
+
+
+
 function transfer(from,to,key,back){
  if(from[key]>0){from[key]--;to[key]=(to[key]||0)+1;save()}
  back()
@@ -9101,87 +8947,17 @@ function freshShelfMenu(){
 // Manual withdrawals stay immediate unless they would worsen a real
 // breakfast shortage or a specifically selected work reserve. The
 // survivor can deliberately override this information, without a trust tax.
-function manualLockerQuote(b,key,n){
- if(!Object.hasOwn(goods,key)||!Number.isInteger(n)||n<1)return null
- const stock=Math.max(0,Math.floor(Number(b.store?.[key])||0));if(n>stock)return null
- const f=tableForecast(b),breakfast=key==='food'?Math.max(0,f.need-f.fresh):key==='water'?f.need:0
- const work=['water','scrap'].includes(key)&&Number.isInteger(b.workReserves?.[key])?optionalWorkReserve(b,key):0
- const required=breakfast+work,after=stock-n
- return {key,n,stock,after,breakfast,work,required,shortBefore:Math.max(0,required-stock),shortAfter:Math.max(0,required-after),at:breakfast?f.at:null}
-}
-function manualLockerTake(b,key,n,back=locker,cancel=back,logMove=false){
- if(!restockAccess(b))return cancel()
- const owner=g,q=manualLockerQuote(b,key,n)
- if(!q)return cancel()
- const warning=q.shortAfter>q.shortBefore,label=goods[key].toLowerCase()
- const commit=()=>{
-  if(g!==owner||g.free!==b||!restockAccess(b)||JSON.stringify(manualLockerQuote(b,key,n))!==JSON.stringify(q))return cancel()
-  b.store[key]-=n;g[key]=(g[key]||0)+n
-  if(warning)fieldLog('Took '+n+' '+label+' from the shared locker after reviewing the projected reserve shortage.')
-  else if(logMove)fieldLog('Took '+n+' '+label+' from the shared locker.')
-  save();back()
- }
- if(!warning)return commit()
- const breakfast=q.breakfast?'Next breakfast · '+q.breakfast+' needed from this stock at D'+(1+Math.floor(q.at/1440))+' · '+clockLabel(q.at%1440)+'. ':''
- const work=q.work?'Your chosen optional work reserve · '+q.work+'.':''
- show('locker','<small>Red Pine · Shared provisions</small><h2>Take protected stock?</h2><p>'+breakfast+work+'</p><div class="base-summary"><div><small>Locker now</small><strong>'+q.stock+'</strong></div><div><small>After taking</small><strong>'+q.after+'</strong></div><div><small>Required</small><strong>'+q.required+'</strong></div><div><small>Shortfall</small><strong>'+q.shortBefore+' → '+q.shortAfter+'</strong></div></div><p>This would worsen the currently projected community shortage. New supplies may change it. You can still take the provision if you need it; nothing moves until you choose.</p>',[['Back without taking',cancel],['Take anyway · '+n+' '+label,commit]])
-}
-function lockerStacks(){
- const b=g.free,at=()=>g.free===b&&nearby()===0&&shelterQuiet(),rows=[['Back to shared locker',locker]]
- for(const [key,label] of Object.entries(goods)){
-  if(g[key]>0)rows.push(['Store '+label.toLowerCase()+' · '+g[key]+' in pack',at()?()=>lockerQuantity(key,'store'):null])
-  if(b.store[key]>0)rows.push(['Take '+label.toLowerCase()+' · '+b.store[key]+' in locker',at()?()=>lockerQuantity(key,'take'):null])
- }
- show('locker','<small>Red Pine · Shared provisions</small><h2>Move a stack</h2><p>Select a direction and quantity. The original one-unit buttons remain available in the locker. No time passes until you resume the game, and no materials are created.</p><p>Pack · '+inventory(g)+'<br>Locker · '+inventory(b.store)+'</p>',rows)
-}
-function lockerQuantity(key,direction,amount=1){
- const b=g.free,store=direction==='store'
- if(!Object.hasOwn(goods,key)||(!store&&direction!=='take'))return lockerStacks()
- const from=store?g:b.store,to=store?b.store:g,available=Math.max(0,from[key]||0)
- const n=Math.min(available,Math.max(1,Math.floor(Number.isFinite(amount)?amount:1))),label=goods[key].toLowerCase()
- const at=()=>g.free===b&&nearby()===0&&shelterQuiet(),change=q=>lockerQuantity(key,direction,q)
- const verb=store?'Store':'Take',unit=key==='scrap'?2:1,after=loadUnits()+(store?-1:1)*n*unit
- show('locker','<small>Red Pine · '+(store?'Pack to locker':'Locker to pack')+'</small><h2>'+verb+' '+label+'</h2><div class="resource-stack"><strong>'+n+'</strong><span>of '+available+' available</span></div><p>Pack load after transfer · '+Math.max(0,after)+' / '+kitCapacity()+(after>kitCapacity()?' · Heavy pack':'')+'</p><p>Selection alone changes nothing. The move button transfers exactly the displayed amount.</p>',[
- ['Back to stack list',lockerStacks],['One less',n>1?()=>change(n-1):null],['One more',n<available?()=>change(n+1):null],['Five more',n<available?()=>change(n+5):null],['Select all '+available,available>0&&n!==available?()=>change(available):null],
- [verb+' '+n+' '+label,at()&&n>0?()=>{if(!at()||from[key]<n)return lockerQuantity(key,direction,n);if(!store&&isCountySandbox())return manualLockerTake(b,key,n,lockerStacks,()=>lockerQuantity(key,direction,n),true);from[key]-=n;to[key]=(to[key]||0)+n;fieldLog((store?'Stored':'Took')+' '+n+' '+label+' '+(store?'in':'from')+' the shared locker.');save();lockerStacks()}:null]])
-}
-const restockPriority=['water','food','kits','parts','scrap']
-function restockAccess(b){return isCountySandbox()&&g.free===b&&nearby()===0&&shelterQuiet()}
 
-function restockQuote(b=g.free){
- const {forecast,reserves}=restockReserves(b)
- const facts=packGoalFacts(b),load=loadUnits(),capacity=kitCapacity(),rows=[];let remaining=Math.max(0,capacity-load)
- for(const key of restockPriority){
-  const q=facts.find(r=>r.key===key),stock=Math.max(0,Math.floor(Number(b.store?.[key])||0)),reserve=reserves[key],unit=key==='scrap'?2:1
-  const take=Math.min(q.missing,Math.max(0,stock-reserve),Math.floor(remaining/unit));remaining-=take*unit
-  rows.push({...q,stock,reserve,unit,take})
- }
- return {load,capacity,after:load+rows.reduce((n,r)=>n+r.take*r.unit,0),total:rows.reduce((n,r)=>n+r.take,0),at:forecast.at,rows}
-}
-function restockCommit(b,quote,back=locker,backLabel='Back to shared locker'){
- if(!restockAccess(b)||!quote.total||JSON.stringify(restockQuote(b))!==JSON.stringify(quote))return restockMenu(back,backLabel)
- for(const row of quote.rows)if(row.take){b.store[row.key]-=row.take;g[row.key]+=row.take}
- fieldLog('Resupplied '+quote.total+' actual units from the shared locker, preserving the quoted table and work reserves.');save();restockMenu(back,backLabel)
-}
-function restockMenu(back=locker,backLabel='Back to shared locker'){
- if(!isCountySandbox())return back()
- const b=g.free,q=restockQuote(b),rows=q.rows.filter(r=>r.target),active=q.rows.some(r=>r.target)
- const cards='<div class="base-summary"><div><small>Pack now</small><strong>'+q.load+'/'+q.capacity+'</strong></div><div><small>After restock</small><strong>'+q.after+'/'+q.capacity+'</strong></div><div><small>Units moved</small><strong>'+q.total+'</strong></div></div>'
- const plan=rows.map(r=>'<p><strong>'+safe(goods[r.key])+' · '+r.carried+' → '+(r.carried+r.take)+' / '+r.target+'</strong><br>Take '+r.take+' · Locker '+r.stock+' → '+(r.stock-r.take)+(r.reserve?' · Protected '+r.reserve:'')+'</p>').join('')
- show('locker','<small>Red Pine · Pack goals</small><h2>Resupply pack</h2>'+cards+(plan||'<p>No pack goals are set. Choose carried minimums first.</p>')+'<details class="base-context"><summary>'+(restockAccess(b)?'At the shared locker':'Return to the actual shared locker')+'</summary><p>One optional batch fills missing actual pack goals up to normal capacity, in order water, meals, dressings, fuses, scrap. It protects predicted next breakfast tins and bottles, plus the current optional water and scrap work reserves. It uses existing food forecasts only, not future rain or arrivals beyond the recorded roster. Already carried extras are never removed. If stock, goals, weight or reserve changes, the quote must be reviewed again.</p></details>',[[backLabel,back],['Set pack goals',()=>packGoalsMenu(()=>restockMenu(back,backLabel))],['Take '+q.total+' planned supplies',active&&q.total&&restockAccess(b)?()=>restockCommit(b,q,back,backLabel):null]])
-}
-function locker(){
- const b=g.free,s=b.store,buttons=[]
- for(const [k,n] of Object.entries(goods)){
-  if(!s[k]&&!g[k])continue
-  buttons.push(['Take '+n.toLowerCase()+' · '+(s[k]||0),s[k]?()=>isCountySandbox()?manualLockerTake(b,k,1,locker):transfer(s,g,k,locker):null])
-  buttons.push(['Store '+n.toLowerCase()+' · '+(g[k]||0),g[k]?()=>transfer(g,s,k,locker):null])
- }
- const counts=bag=>Object.entries(goods).map(([key,name])=>'<span><small>'+safe(name)+'</small><b>'+Number(bag[key]||0)+'</b></span>').join('')
- const scroll=mode==='locker'?ui.querySelector?.('.tab-body')?.scrollTop:0
- show('locker','<small>Red Pine Diner</small><h2>Shared locker</h2><div class="locker-overview"><div><h3>Shared locker</h3>'+counts(s)+'</div><div><h3>Your pack</h3>'+counts(g)+'</div></div>',[['Back to diner',diner],...(isCountySandbox()?[['Resupply pack',restockMenu]]:[]),...buttons,['Fresh shelf · '+freshMealDescription(),freshShelfMenu],...(isCountySandbox()?[['Cold cabinet · '+(g.free.coldReserve?kitLoad(coldShelf)+'/8':'Not fitted'),coldStorageMenu]]:[]),['Move a stack',lockerStacks]],'',storageLayout)
- if(scroll){const body=ui.querySelector?.('.tab-body');if(body)body.scrollTop=scroll}
-}
+
+
+
+const restockPriority=['water','food','kits','parts','scrap']
+
+
+
+
+
+
 // The same saved trip drives the home roster, the county actor and delivery.
 // Use the item to recognise runs already in progress in older saves.
 const runs={food:1,kits:4,water:8}
@@ -9320,23 +9096,7 @@ function rationPlan(){
 }
 const supplyOrders={balanced:['Balanced',0],food:['Food reserve',4],water:['Water reserve',4],kits:['Medical reserve',2]}
 function supplyOrder(b){return Object.hasOwn(supplyOrders,b.order)?supplyOrders[b.order]:supplyOrders.balanced}
-function supplyBoard(back=roundPlan,backLabel='Back to morning runs'){
- const b=g.free,s=b.store,order=supplyOrder(b)
- const rows=[[backLabel,back]]
- if(isCountySandbox())rows.push(['Find known dressings',()=>{panelTabs['supply-ledger-shell']=1;supplyLedgerMenu('kits',()=>supplyBoard(back,backLabel))}],['Find known meals',()=>{panelTabs['supply-ledger-shell']=1;supplyLedgerMenu('food',()=>supplyBoard(back,backLabel))}],['Find known clean water',()=>{panelTabs['supply-ledger-shell']=1;supplyLedgerMenu('water',()=>supplyBoard(back,backLabel))}],['Garden outlook',()=>gardenOutlookMenu(()=>supplyBoard(back,backLabel),'Back to supply board')],...(b.filter?[['Water outlook',()=>waterOutlookMenu(()=>supplyBoard(back,backLabel),'Back to supply board')]]:[]))
- for(const [id,[name,goal]] of Object.entries(supplyOrders))rows.push([name+(goal?' · '+goal+' target':'')+(order===supplyOrders[id]?' · Selected':''),order===supplyOrders[id]?null:()=>{
-  b.order=id;fieldLog('June’s morning priority: '+name+'.');save();supplyBoard(back,backLabel)
- }])
- const assignment=order[0]+' · '+(b.roundsOn?'Active at 08:00':'Paused — give June the key'),rules='Set a target for the shared locker. If it is met, June checks other shortages as usual. Urgent dressings still come first when you are hurt. She takes one spare ration for the road, leaves the last one untouched and makes at most one trip per day. Changing the order never redirects an existing trip.'
- if(!isCountySandbox())return show('rounds','<small>Red Pine · Morning assignment</small><h2>Supply board</h2><p>'+assignment+'</p><p>'+rules+'</p><p>Meals '+s.food+' · Water '+s.water+' · Dressings '+s.kits+'</p>',rows)
- const medical=countyMedicalRouteLeft(b),food=countyFoodRouteLeft(b),when=n=>Number.isFinite(n)?'D'+(1+Math.floor(n/1440))+' · '+clockLabel(n%1440):'Not scheduled'
- const routes='<p class="base-context">Ordinary medical route reserve · '+medical+' / '+countyMedicalRouteCapacity+' dressings'+(!medical?' · Exhausted; no ration is spent on this route.':'')+'<br>Ordinary food route reserve · '+food+' / '+countyFoodRouteCapacity+' meals'+(!food?' · Exhausted; no ration is spent on this route.':'')+'</p><p class="tab-note">If a morning route is exhausted, June checks other genuine shortages before keeping the spare ration. Known searched cache supplies and crops remain separate. The spring route is renewable.</p>'
- const rain=b.filter?countyWaterOutlook(b):null,crop=b.bed?gardenOutlook(b):null
- const renewable=(rain?'<div class="field-report-row"><strong>Next rain</strong><span>'+when(rain.at)+' · '+rain.clean+' clean if unchanged</span></div>':'')+(crop?'<div class="field-report-row"><strong>Garden</strong><span>'+(crop.state==='ripe'?crop.portions+' ripe · expires '+when(crop.expires):crop.state==='dry'||crop.state==='wet'?'Rain-only harvest '+when(crop.rainOnly):crop.state==='empty'?'Ready to plant':'No reliable crop estimate')+'</span></div>':'')
- const layout={shell:'supply-board-shell',tabs:true,groups:[{title:'Stock & outlook',kind:'supply-stock',match:s=>/^(Find known|Garden outlook|Water outlook)/.test(s),intro:routes+(renewable?'<div class="field-condition">'+renewable+'</div>':'')},{title:'Morning priority',kind:'supply-priority',match:s=>/^(Balanced|Food reserve|Water reserve|Medical reserve)/.test(s),intro:'<p class="tab-note">'+rules+'</p>'},{dock:true,match:()=>true}]}
- const cards='<div class="base-summary"><div><small>Meals</small><strong>'+s.food+'</strong></div><div><small>Water</small><strong>'+s.water+'</strong></div><div><small>Dressings</small><strong>'+s.kits+'</strong></div></div>'
- show('rounds','<small>Red Pine · Morning assignment</small><h2>Supply board</h2>'+cards+'<p class="base-context">'+assignment+'</p>',rows,'',layout)
-}
+
 
 function roundPlan(){
  const b=g.free

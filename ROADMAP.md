@@ -1618,3 +1618,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.05 The Road After Dawn
 - [x] Ongoing County Field plan beyond Day 2, actual guarded shared locker, garden, filter and community shortage priorities with no automatic costs.
+
+### 3.06 Field Foundations
+- [x] Dedicated declaration-only field-planning bundle, exact moved and retained AST, source-map anchors, versioned atomic offline/startup mixed-release guards, no gameplay changes.

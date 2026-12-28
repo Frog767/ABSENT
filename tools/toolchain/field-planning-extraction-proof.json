@@ -1,0 +1,149 @@
+{
+  "previousCommit": "d0ca6fa8bb214447d5239256206cf4df71e7eef1",
+  "previousCoreSha256": "6d12a318ccde56c38c6048a8b34f59314fd0686bd146318ac424a21470ec0dcb",
+  "retainedOriginalCoreAst": true,
+  "extractedExactAst": true,
+  "explicitChanges": [
+    "release build identifier",
+    "menu release title",
+    "field planning build guard"
+  ],
+  "moved": [
+    {
+      "name": "fieldReturnTarget",
+      "bytes": 480,
+      "sha256": "263e0a80e9d8479af8c7e7b7e2469e936559695384d8aef95c5a503603bd711e"
+    },
+    {
+      "name": "firstDayFacts",
+      "bytes": 5407,
+      "sha256": "a801c50ebb01d8d7a691d8a70d34bcd32ff1533354d34e1152a58470aac1baec"
+    },
+    {
+      "name": "firstDayPlan",
+      "bytes": 6158,
+      "sha256": "f5e9595c591a8ebd63421b91a2a232fc109f5dfd7063e9fdf5eb62621323b531"
+    },
+    {
+      "name": "openSupplyLedger",
+      "bytes": 103,
+      "sha256": "e5c0ebb8d3f87db49560f9d45281268cb3070bbfa6fccfb018aa34835c891a4d"
+    },
+    {
+      "name": "supplyLocationMenu",
+      "bytes": 699,
+      "sha256": "cce41396cc8530d509f668e702b3f776b97571efff7795812bbe31a81373f1b3"
+    },
+    {
+      "name": "packGoalValue",
+      "bytes": 139,
+      "sha256": "8c2f03205940742610733ec1ed62a4668159300d6e3ffaea4e6f7ebcc158dd7d"
+    },
+    {
+      "name": "packGoalFacts",
+      "bytes": 250,
+      "sha256": "8f70ccfdd737284d08ed46d69875f32999087b96a1f3ea8d2d828b8f47d1bc9c"
+    },
+    {
+      "name": "packGoalStatus",
+      "bytes": 167,
+      "sha256": "a2a4e20a76d14502cbc19a9c2b5af821f2a1b440c053f7868e07050e19629ccc"
+    },
+    {
+      "name": "packGoalSetMenu",
+      "bytes": 771,
+      "sha256": "b1fd3d62d5262210c46bc662875ccd53a9de09564d8146e653ef2ad404e13f12"
+    },
+    {
+      "name": "packGoalsMenu",
+      "bytes": 1254,
+      "sha256": "5d62b52b04b943a494a9f358b5f0784b5650dd628c81435768066438c350cabf"
+    },
+    {
+      "name": "supplyLedgerMenu",
+      "bytes": 1670,
+      "sha256": "d00fc1aecb25bcfede9ee87a54a0445a2b9a5488b1d57e9f7f92755353bb281e"
+    },
+    {
+      "name": "supplyLedgerMore",
+      "bytes": 330,
+      "sha256": "080792c39d7653d8ef47f97a2ae22d2021c856590ed18f6d7d8d48072b4495fe"
+    },
+    {
+      "name": "fieldCountyReturnTarget",
+      "bytes": 258,
+      "sha256": "ae99b57f276a0cfd475e86a2583a9d17327bbbfd6bd952af7076d33130bbc8d1"
+    },
+    {
+      "name": "fieldCountyReturnRows",
+      "bytes": 249,
+      "sha256": "bbb8a756c10d0659903cb5bb80957797e2ee8ec87368aaa4108bc774f4d0354e"
+    },
+    {
+      "name": "fieldResupplyRows",
+      "bytes": 264,
+      "sha256": "129c5269afe452385283e2c910778cbe8f6773ae9385f9d097cf5996c3cf1393"
+    },
+    {
+      "name": "fieldHomeRouteRows",
+      "bytes": 453,
+      "sha256": "98b0ccd90839166d086fbeea68fe6a0ebee5753186626d9e6681ac335e4da417"
+    },
+    {
+      "name": "fieldPack",
+      "bytes": 4763,
+      "sha256": "9a394c68fe2dc97e40e4103a61d450cd080b8a53720e5fa96028f9495188c520"
+    },
+    {
+      "name": "manualLockerQuote",
+      "bytes": 603,
+      "sha256": "6619abb6dd2b87c9903593e7e63c885c07b5b44b1dd9f4b11037ffdc56fca3d7"
+    },
+    {
+      "name": "manualLockerTake",
+      "bytes": 1584,
+      "sha256": "4114b5653a3bdfa42a699fa464376ea9711e0d150514051f9ef29c3a8b55b252"
+    },
+    {
+      "name": "lockerStacks",
+      "bytes": 765,
+      "sha256": "8327f97b68974fecfb0c61679adbe73c6e9e712fe234863236e54c3267dd3ed2"
+    },
+    {
+      "name": "lockerQuantity",
+      "bytes": 1615,
+      "sha256": "84b5fe9c4162b0a9edea1dcad26c645a8da06f19d530b404358082ee8c168d1d"
+    },
+    {
+      "name": "restockAccess",
+      "bytes": 93,
+      "sha256": "ec1034d0524e03c26f2a1bb0e6ccd47d84f882536a68b2c7ff73651e5c35e10f"
+    },
+    {
+      "name": "restockQuote",
+      "bytes": 656,
+      "sha256": "5a773ecefcbc3278a871f29390be9a2b71f8259e3cfa5a634da37c2f0f70096a"
+    },
+    {
+      "name": "restockCommit",
+      "bytes": 458,
+      "sha256": "75fbff92c4167227fd9952d58aed78908a57b942dd22998dbf946a014933f219"
+    },
+    {
+      "name": "restockMenu",
+      "bytes": 1675,
+      "sha256": "6631239ed3eef9156c4ae0a1ff28f1ecad98035c748e920b7de03b901a323c86"
+    },
+    {
+      "name": "locker",
+      "bytes": 1190,
+      "sha256": "97bdb72d6d2188ea553a1dd71e33feebd27b578fc321bb2d1bd5a9c080ba501e"
+    },
+    {
+      "name": "supplyBoard",
+      "bytes": 3756,
+      "sha256": "dfcc7337c289f43954853a459c16355f4a980853f8ca4e70afc21242d2627516"
+    }
+  ],
+  "bytesMoved": 35810
+}

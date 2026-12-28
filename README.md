@@ -1,4 +1,4 @@
-# ABSENT 3.05 · The Road After Dawn
+# ABSENT 3.06 · Field Foundations
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1584,3 +1584,7 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 3.05 · The Road After Dawn
 
 - County players retain direct access to Field plan after Day 2. It now prioritizes real missing carried provisions in a known shared locker, imminent crop spoilage, a filter unable to handle the next rain, other ripe produce and currently projected breakfast shortages after immediate safety and personal needs. Guarded shortcuts open the existing local menus; they do not harvest, clean, transfer or assign anything automatically, and the player can ignore the suggestions.
+
+## 3.06 · Field Foundations
+
+- Moved 27 exact original declaration functions for the Field plan, marked local walks, pack goals, known supply ledger, shared locker and supply board into a dedicated field-planning source bundle. It is versioned and validated with the existing atomic offline update and startup guards; exact retained and extracted declaration ASTs, source hashes and mapping anchors are recorded. Existing actions, resource ownership and saves are unchanged, with no new third-party dependency. The main emitted runtime falls from 796,099 to 760,682 bytes; the new 36,162-byte field bundle is included in the same atomic offline install. This is modularity and established-budget headroom, not a device-speed claim.
