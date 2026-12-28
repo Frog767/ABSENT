@@ -1,4 +1,4 @@
-# ABSENT 3.29 · Shared Experience
+# ABSENT 3.30 · Pack Light
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1704,3 +1704,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.29 · Shared Experience
 
 - County survivors can now learn existing gardening, handwork or cookery practice from arrived Len, Noel or Inez at their actual local workspaces. A resident must be physically nearby, fed, hydrated and finished with the day’s duties in a quiet location. A voluntary thirty-minute lesson adds one existing practice point at most once per subject per day, with current familiarity preview and saved last lesson. Needs and world time remain real; an interruption yields no expertise, stock, free work or extra supplies.
+
+
+## 3.30 · Pack Light
+
+- County Field plan now displays actual overloaded carrying capacity and an existing larger carried backpack when one can reduce it. Before a routine outing, heavy load becomes a clear priority, with guarded direct Pack review, actual backpack comparison and safe local locker storage. Essential personal and urgent base needs remain higher priority. Nothing is automatically moved, discarded or equipped.

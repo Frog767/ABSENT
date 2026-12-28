@@ -1712,3 +1712,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.29 Shared Experience
 - [x] Guarded actual resident mentoring for original skill counters; finite daily practice, local physical availability and saved record.
+
+
+### 3.30 Pack Light
+- [x] Actual Field plan overloaded pack summary, direct weight review and guarded larger-bag/locker actions, without automatic inventory changes.
