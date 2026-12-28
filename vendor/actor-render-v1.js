@@ -424,5 +424,5 @@ function penny(x,z,angle,m){
  turnMesh(start,x,z,angle,.166)
 }
 
-const ABSENT_ACTOR_BUILD="2600-1"
+const ABSENT_ACTOR_BUILD="2610-1"
 //# sourceMappingURL=../tools/toolchain/actor-render-v1.js.map

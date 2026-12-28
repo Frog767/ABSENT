@@ -1,4 +1,4 @@
-# ABSENT 2.60 · First Hand
+# ABSENT 2.61 · Ready in Hand
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1386,3 +1386,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.60 · First Hand
 
 - Fresh county survivors can optionally recover one worn chair leg from the actual Red Pine pantry. It remains physically visible on the worktop only while there, uses the existing finite inventory/durability rules, and is never automatically picked up or equipped. The optional first-day plan now shows the actually held tool and whether the discovered find is carried but unequipped. Existing saves and legacy modes do not gain a refill. Avoiding infected remains the safer default.
+
+## 2.61 · Ready in Hand
+
+- The optional first-day plan offers a direct, explicit ready action for a single usable carried tool, or an actual equipment choice when several exist and the main hand is empty. The action rechecks ownership and local safety, returns to the plan, and consumes no time or stock. It never replaces a usable held tool. Ordinary inventory and equipment selection are unchanged.

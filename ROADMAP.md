@@ -1482,3 +1482,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.60 First Hand
 - [x] Fresh sandbox optional finite starter tool in pantry, actual visual ownership and equipment guidance without automatic pickup/equipping or old-save refill.
+
+### 2.61 Ready in Hand
+- [x] Actual optional field-plan action for carried equipment, one-tap or chooser, guarded ownership/safety and stable mobile actions.

@@ -701,3 +701,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 477 | Actual fresh county pantry has a single optional finite chair leg with physical counter ownership and existing durable gear rules, with no old-save refill | `src/game-core.js` | Native ownership, actual mobile take/equip and offline | Original native implementation, 2.60 |
 
 | 478 | Actual optional first-day plan reports the held tool and discovered/carried-but-unequipped starter tool, with guarded existing priorities and no hidden loot reveal | `src/game-core.js` | Actual fresh touch plan and inventory guidance | Original native implementation, 2.60 |
+
+| 479 | Actual first-day field plan gives one explicit ready action for a single owned usable tool, or a guarded chooser for multiple, without replacing equipped tools or changing stock/time | `src/game-core.js`, `index.html` | Actual fresh mobile tap, multiple-choice and native safety guard | Original native implementation, 2.61 |
