@@ -2075,3 +2075,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.03 · Another Way In
 
 - The local amber-crate map and Field plan now offer an explicit choice of actual reachable approach sides, with distances from the original grid path and known glass avoidance. The original preferred approach remains the default; exact chosen side is recorded through the existing crate bearing and rechecked if conditions change. This is an optional route choice, not a hidden infected tracker or safety forecast. Physical movement, finite crate access and pursuit rules remain unchanged.
+
+
+## 4.04 · Stay Awake
+
+- Inside the quiet diner behind an actual shut, intact entrance, choose a bounded awake wait of up to one hour. The world and ordinary deprivation, persistent shortage strain and fatigue advance even when under-supplied needs block sleep. The confirmation previews actual needs and near scheduled rain, returns, garden or breakfast events; no stamina refill, sleep record, new protection, or automatic provision. Each wait rechecks local safety and refreshes the original patrol ledger. The player can choose to endure scarcity rather than be forced into a risky outing just to pass time.

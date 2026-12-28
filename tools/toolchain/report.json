@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 783391,
-  "emittedBytes": 728886,
+  "canonicalBytes": 783478,
+  "emittedBytes": 728973,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
@@ -114,7 +114,7 @@
       "column": 0
     }
   ],
-  "planningBytes": 113267,
+  "planningBytes": 113482,
   "identicalPlanningDeclarations": true,
   "planningMappings": [
     {
@@ -129,22 +129,22 @@
     },
     {
       "name": "fieldPack",
-      "line": 775,
+      "line": 776,
       "column": 0
     },
     {
       "name": "supplyBoard",
-      "line": 882,
+      "line": 883,
       "column": 0
     },
     {
       "name": "manualLockerTake",
-      "line": 803,
+      "line": 804,
       "column": 0
     },
     {
       "name": "restockQuote",
-      "line": 844,
+      "line": 845,
       "column": 0
     }
   ],
@@ -187,7 +187,7 @@
       "column": 0
     }
   ],
-  "shelterBytes": 31394,
+  "shelterBytes": 35021,
   "identicalShelterDeclarations": true,
   "shelterMappings": [
     {
@@ -207,22 +207,22 @@
     },
     {
       "name": "securityNightProjection",
-      "line": 268,
+      "line": 313,
       "column": 0
     },
     {
       "name": "redPineDoorMenu",
-      "line": 340,
+      "line": 385,
       "column": 0
     },
     {
       "name": "securityMenu",
-      "line": 384,
+      "line": 429,
       "column": 0
     },
     {
       "name": "groundDutyStep",
-      "line": 210,
+      "line": 255,
       "column": 0
     }
   ],

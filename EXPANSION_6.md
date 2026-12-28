@@ -1027,3 +1027,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 629 | Optional actual local amber-crate approach side selection on original route geometry with default parity and stale/pursuit guard | `src/route-runtime.js`, `src/game-core.js`, `src/field-planning.js` | Native actual alternate path/default/geometry/stale and remote; actual mobile original map review and chosen bearing | Original native phone-first exploration usability, 4.03 |
+
+
+| 630 | Explicit bounded awake waiting inside shut quiet Red Pine with ordinary deprivation, fatigue/strain, event timing and no sleep benefits | `src/shelter-runtime.js`, `src/game-core.js`, `src/field-planning.js` | Native actual time/needs/fatigue/rain and stale/danger/remote guards; actual mobile wait and genuine dry-spell play | Original native survival time choice, 4.04 |

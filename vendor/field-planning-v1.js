@@ -547,6 +547,7 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
    }
    essentials.push(['Review shared locker',()=>{if(!current()||!localStock(firstDayFacts()))return again();locker()}])
   }
+  if(f.dinerHere&&missing(f)&&!homeWaitReason(b)&&b.filter&&b.nextRain>b.minutes&&!g.water&&!b.store.water)rows.splice(1,0,['Review awake wait',()=>{if(!current()||homeWaitReason(b))return again();homeWaitMenu()}])
   if(missing(f))essentials.push(['Review known supplies',()=>{const fresh=firstDayFacts();if(!current()||fresh.priority!==f.priority||!missing(fresh))return again();panelTabs['supply-ledger-shell']=1;supplyLedgerMenu(fresh.needs.thirst>=65&&!fresh.needs.water?'water':'food',again)}])
  }
  if(f.quiet&&f.priority==='Rest when safe'){
@@ -899,5 +900,5 @@ function supplyBoard(back=roundPlan,backLabel='Back to morning runs'){
  show('rounds','<small>Red Pine · Morning assignment</small><h2>Supply board</h2>'+cards+'<p class="base-context">'+assignment+'</p>',rows,'',layout)
 }
 
-const ABSENT_FIELD_PLANNING_BUILD="4030-1"
+const ABSENT_FIELD_PLANNING_BUILD="4040-1"
 //# sourceMappingURL=../tools/toolchain/field-planning-v1.js.map

@@ -2009,3 +2009,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.03 Another Way In
 - [x] Optional actual crate approach sides from current mapped geometry; preserve original default and all physical access/pursuit rules.
+
+
+### 4.04 Stay Awake
+- [x] Bounded actual awake time in secured quiet diner with ordinary needs/strain instead of sleep benefits; explicit event and condition preview.
