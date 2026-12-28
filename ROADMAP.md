@@ -1692,3 +1692,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.24 Critical Needs
 - [x] Direct critical needs HUD-to-Field-plan action, acute vs stable injury priority, actual known-dressings navigation and unchanged consumption guards.
+
+
+### 3.25 Out of View
+- [x] Conservative exact town-business mesh bounds and clip rejection for County direct/reflection passes; unchanged meshes and legacy.

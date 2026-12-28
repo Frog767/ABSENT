@@ -1,6 +1,6 @@
 {
-  "version": "3.24.0",
-  "cache": "3240",
+  "version": "3.25.0",
+  "cache": "3250",
   "images": [
     {
       "file": "app-180.png",
@@ -329,7 +329,7 @@
     "vendor/infected-ai-v1.js": 18790,
     "vendor/audio-runtime-v1.js": 10969,
     "vendor/field-planning-v1.js": 52229,
-    "vendor/game-core-v1.js": 778367,
+    "vendor/game-core-v1.js": 779072,
     "vendor/recovery-v1.js": 10141,
     "vendor/mobile-tools-v1.js": 112115,
     "vendor/map-ui-v1.js": 163270,

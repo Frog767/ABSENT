@@ -847,3 +847,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 548 | Actual visible alarmed County roadside visitor context with guarded quiet five-minute wait, existing needs/routines and no granted trust, stock or meeting | `src/game-core.js` | Native actual alarm, physical/stale/danger guards and clock/ownership; actual mobile contextual UI | Original native survivor AI interaction, 3.23 |
 
 | 549 | County critical hunger/thirst HUD opens actual guarded Field plan, acute bleeding/expiry/fever before stable injury and immediate known dressing ledger | `src/game-core.js`, `src/field-planning.js` | Native priority/stale/stock and actual mobile HUD consumption | Original native HUD quality of life, 3.24 |
+
+| 550 | County town business mesh clip rejection reuses existing exact projection per direct/reflection pass, physical unchanged and legacy preserved | `src/game-core.js` | Native actual bounded mesh checks and real identical GPU pixel/draw submission comparison | Original native performance optimization, 3.25 |

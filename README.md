@@ -1,4 +1,4 @@
-# ABSENT 3.24 · Critical Needs
+# ABSENT 3.25 · Out of View
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1679,3 +1679,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.24 · Critical Needs
 
 - The County critical hunger/thirst HUD shortcut goes directly to the actionable Field plan instead of the generic condition tab. Active bleeding, imminent wrap expiry and fever keep priority. Critical needs precede stable nonbleeding wounds; immediate danger still blocks quiet actions. The original explicit provision actions and stock/reserve guards do all actual consumption. When injured without dressings, the condition plan can open the real known-dressings ledger without revealing unexplored supplies.
+
+
+## 3.25 · Out of View
+
+- County rendering retains conservative exact Float32 bounds for the four original Four Corners business meshes and reuses the proven shader clip-plane check independently in direct and reflection passes. Offscreen static roofs and facades are not submitted to WebGL; all existing cutaways, geometry, collision, saves and legacy/story rendering remain unchanged. This reduces actual submitted vertices at outlying districts without making a physical-phone FPS claim.

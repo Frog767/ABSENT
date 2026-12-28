@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3240-1'
+const ABSENT_BUILD_ID='3250-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -224,14 +224,23 @@ crown(x+Math.cos(a)*r,z+Math.sin(a)*r,size*.51,size*(.35+n*.025),a)
 }
 function cone(x,z,y,r,h,k,n=8){let at=i=>[x+r*Math.cos(i*6.283185/n),z+r*Math.sin(i*6.283185/n),y];for(let i=0;i<n;i++)tri(at(i),at(i+1),[x,z,y+h],k,.72+.21*Math.sin((i+.5)*6.28/n))}
 function beam(a,b,w,k){for(let i=0;i<3;i++){let f=(p,s)=>p.map((q,j)=>q+(i==j?s*w:0));quad(f(a,-1),f(b,-1),f(b,1),f(a,1),k)}}
-function mesh(){
+ 
+ 
+function exactMeshBounds(data){
+const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity]
+for(let i=0;i<data.length;i+=6)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],data[i+k]);hi[k]=Math.max(hi[k],data[i+k])}
+if(!data.length)return null
+for(let k=0;k<3;k++){lo[k]-=.13;hi[k]+=.13}
+return {lo,hi}
+}
+function mesh(retainBounds=false){
 const data=cursor<0?new Float32Array(v):terrain.subarray(0,cursor)
  
  
-const b=ABSENTTWGL.createBufferFromTypedArray(gl,data,gl.ARRAY_BUFFER,gl.STATIC_DRAW)
+const b=ABSENTTWGL.createBufferFromTypedArray(gl,data,gl.ARRAY_BUFFER,gl.STATIC_DRAW),bounds=retainBounds?exactMeshBounds(data):null
 if(cursor<0)v=[]
 cursor=-1
-return {b,n:data.length/6}
+return bounds?{b,n:data.length/6,bounds}:{b,n:data.length/6}
 }
 const attributes={}
 function bindMesh(o){gl.bindBuffer(gl.ARRAY_BUFFER,o.b);for(let [i,name] of ['pos','col'].entries()){let a=attributes[name]??(attributes[name]=gl.getAttribLocation(prog,name));gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,i*12)}}
@@ -272,7 +281,13 @@ outside&=mask;if(!outside)return true
 }
 return false
 }
-let meadowCull=true
+let meadowCull=true,townBuildingCull=true
+function drawTownBuildings(roof,m,view){
+const cull=townBuildingCull&&isCountySandbox()
+for(let i=0;i<buildings.length;i++){
+const o=buildings[i];if(roof[i]&&(!cull||!o.bounds||meadowVisible(o.bounds,m,view)))draw(o)
+}
+}
 function drawLand(m){
 bindMesh(land)
 const view={cx,cz,co,si,ca,sa,scale,cw,ch,offset,eyeY}
@@ -823,7 +838,7 @@ importedProp('downtownWindowFrame',x-.86,z-3.22,.93,1.58,0)
 importedProp('downtownWindowFrame',x+.86,z-3.22,.93,1.58,0)
 importedProp('downtownCornice',x,z-3.25,2.86,1.55,0)
 }
-return mesh()})
+return mesh(true)})
 let g=null,mode='menu',cw,ch,scale,ca,sa,cx,cz,ratio,quality=1,sound=true,ac,wind,keys={},path=[],msg='',until=0,actions=[],clock=0,autosave=0,walking=false,blocked=false
 let manualQuality=1,adaptiveGraphics=false,frameSamples=[],lastFrameSample=0,lastFrameReview=0,lastQualityChange=0,adaptiveLow=0,adaptiveHigh=0,measuredFrame=null
 try{manualQuality=localStorage.getItem('absent-graphics-quality')==='reduced'?.65:1;adaptiveGraphics=localStorage.getItem('absent-adaptive-graphics')==='on';quality=manualQuality}catch{}
@@ -1463,7 +1478,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.24 · CRITICAL NEEDS<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.25 · OUT OF VIEW<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -3213,17 +3228,18 @@ gl.disable(gl.BLEND)
 }
 gl.uniform1f(loc('scenery'),0)
 }
+const buildingView={cx,cz,co,si,ca,sa,scale,cw,ch,offset,eyeY}
 if(reflect){
 gl.bindFramebuffer(gl.FRAMEBUFFER,target);gl.viewport(0,0,rw,rh)
 gl.bindTexture(gl.TEXTURE_2D,blank);backdrop(1)
-buildings.forEach((o,i)=>{if(roof[i])draw(o)});characters()
+drawTownBuildings(roof,1,buildingView);characters()
 gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W.width,W.height)
 }
 const aa=ensureFXAA();fxaaActive=!!aa
 if(aa){gl.bindFramebuffer(gl.FRAMEBUFFER,aa.target);gl.viewport(0,0,W.width,W.height)}
 gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,reflect?glass:blank)
 gl.uniform1f(loc('wet'),reflect?1:0)
-backdrop(0);buildings.forEach((o,i)=>{if(roof[i])draw(o)});characters(true)
+backdrop(0);drawTownBuildings(roof,0,buildingView);characters(true)
 if(aa){finishFXAA(aa);gl.bindTexture(gl.TEXTURE_2D,reflect?glass:blank)}
 
 c.clearRect(0,0,cw,ch)
