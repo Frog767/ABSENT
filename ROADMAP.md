@@ -2037,3 +2037,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.10 Tomorrow’s Watch
 - [x] Conditional actual next duty-night watch comparison and repair budget inside original Len work conversation; no assumed completed duty.
+
+
+### 4.11 Last Light
+- [x] Visible actual completed guard at dusk, safe doorway/return route and native lookout head motion; no new protection or saved state.

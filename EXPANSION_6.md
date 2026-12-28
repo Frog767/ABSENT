@@ -1048,3 +1048,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 636 | Conditional next-breakfast Len watch choice with current recorded pressure, no-guard vs completed-guard repair comparison, food/water and rota | `src/shelter-runtime.js` | Native original guard pressure/repair/table/rota read-only; actual duty dialogue and unchanged assignment | Original native community/base planning, 4.10 |
+
+
+| 637 | Actual current completed guard visible on evening lookout through original safe route and native head scan | `src/game-core.js`, `src/actor-render.js` | Native exact shift/door/route/rig/no mutation, actual mobile WebGL and prior duty | Original native resident presence, 4.11 |

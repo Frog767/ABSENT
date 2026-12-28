@@ -361,6 +361,7 @@ function poseRig(hero,foe,m,x,angle,localStride,animation){
  let hip=rotateJoint([.032*pend,.063*load-.081*drive,h],pend*.115+strafe*blend*.19,0,side*.18)
  let spine=rotateJoint(atBone(hip,0,-lean*.088,.195),-.18*pend+(.54*hit+.16*heavy)*hand+.38*releaseArm-.33*castBack+(idle?.[4]||0),lean,side)
  let look=hero&&third?Math.max(-.56,Math.min(.56,angleGap(yaw,angle))):.13*Math.sin(time*.93+x)
+ if(!hero&&!foe&&animation==='watch-lookout')look=.42*Math.sin(time*.66)
  if(foe?.visiblePlayer&&!wind&&!charge){
   const toward=Math.atan2(foe.p[0]-g.p[0],foe.p[1]-g.p[1])
   look=Math.max(-.56,Math.min(.56,angleGap(toward,angle)))

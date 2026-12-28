@@ -2110,3 +2110,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.10 · Tomorrow’s Watch
 
 - Len's existing duty conversation now compares the next breakfast and duty-night watch loss with and without one conditional completed guard. It uses the current recorded fence, body pressure, weather projection and watch condition, and shows the minimum carried scrap needed to retain one level under either case. The next shared table and rest rota are visible; changing an assignment never grants breakfast, completes work, or assumes a future repair. Garden duty remains the explicit alternative.
+
+
+## 4.11 · Last Light
+
+- Len now visibly takes an evening lookout only after actually eating, drinking and completing the current day's perimeter duty. He follows the existing clear doorway route, holds inside a latched door, looks around at the post and returns to his usual spot. This is an original visual continuation of the recorded shift, not extra detection, guard pressure or a new simulation. Morning work, other residents and legacy stories are unchanged.

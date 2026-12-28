@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='4100-1'
+const ABSENT_BUILD_ID='4110-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1550,7 +1550,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 4.10 · TOMORROW’S WATCH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 4.11 · LAST LIGHT<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -10212,25 +10212,29 @@ function lenAtHome(){
  const h=b.minutes%1440
  // Work takes place near the tray for a short period after breakfast.
  // Follow the clear centre doorway, never walk through the wall.
- const watching=guardReady(b),maint=l.maintenance&&!l.auto&&['Cleaned rain filter','Repaired reinforced fence','Cleared refuse station','Repaired diner door','Restored diner door'].includes(l.done),working=l.day===dayNumber()&&l.done&&l.done!=='Scheduled rest'&&(watching||(l.work||l.auto)&&b.bed||maint)&&h>=480&&h<570
+ const watching=guardReady(b),maint=l.maintenance&&!l.auto&&['Cleaned rain filter','Repaired reinforced fence','Cleared refuse station','Repaired diner door','Restored diner door'].includes(l.done),morning=l.day===dayNumber()&&l.done&&l.done!=='Scheduled rest'&&(watching||(l.work||l.auto)&&b.bed||maint)&&h>=480&&h<570
+ // The evening lookout is a visual continuation of an actually completed
+ // guard shift, not new work, detection, a promise or offscreen protection.
+ const evening=isCountySandbox()&&watching&&l.day===dayNumber()&&l.food&&l.water&&['Checked perimeter','Repaired perimeter'].includes(l.done)&&h>=1200&&h<1335
+ const working=morning||evening,start=evening?1200:480,end=evening?1335:570
  const wave=Math.sin(g.t*.35)
  const home=[-7.24,-8.2+wave*.37],garden=watching?[-9,-3.45]:[-5.9,-3.45]
  let p=home,angle=wave>0?0:Math.PI,walk=.2,stride=g.t*.35
  if(working){
   const doorJob=maint&&l.done.includes('diner door'),shut=redPineDoorState()?.closed
-  const u=Math.min(1,(h-480)/12,(570-h)/12)
-  const route=doorJob||shut?[home,[-8,-6.07]]:maint?(l.done==='Cleared refuse station'?[home,[-8,-5.3],[-8,-3.45],[-4.25,-3.45],[-4.25,-6.65]]:[home,[-8,-5.3],[-8,-3.45],l.done==='Cleaned rain filter'?[-10.15,-3.45]:[-9.7,-3.45]]):[home,[-8,-5.3],[-8,-3.45],garden]
+  const u=Math.min(1,(h-start)/12,(end-h)/12)
+  const route=(!evening&&doorJob)||shut?[home,[-8,-6.07]]:!evening&&maint?(l.done==='Cleared refuse station'?[home,[-8,-5.3],[-8,-3.45],[-4.25,-3.45],[-4.25,-6.65]]:[home,[-8,-5.3],[-8,-3.45],l.done==='Cleaned rain filter'?[-10.15,-3.45]:[-9.7,-3.45]]):[home,[-8,-5.3],[-8,-3.45],garden]
   const steps=route.length-1,segment=Math.min(steps-1,Math.floor(u*steps)),v=u*steps-segment
   const a=route[segment],z=route[segment+1]
   p=[a[0]+(z[0]-a[0])*v,a[1]+(z[1]-a[1])*v]
-  const dir=h<525?1:-1
+  const dir=h<(start+end)/2?1:-1
   angle=u>=1?0:Math.atan2((a[0]-z[0])*dir,(a[1]-z[1])*dir)
-  walk=u>=1?0:1;stride=(h-480)*.65
+  walk=u>=1?0:1;stride=(h-start)*.65
  }
  // Keep the decorative resident on the safe side of the wall even when
  // the player or infected have displaced nearby scenery or changed lanes.
  if(!clear(...p))p=home
- return {p,walk,angle,stride,onDuty:!!working,animation:working&&walk===0&&(!redPineDoorState()?.closed||l.done.includes('diner door'))?(maint?'maintenance':l.done.startsWith('Watered')?'water':null):null}
+ return {p,walk,angle,stride,onDuty:!!working,animation:evening&&walk===0?'watch-lookout':working&&walk===0&&(!redPineDoorState()?.closed||l.done.includes('diner door'))?(maint?'maintenance':l.done.startsWith('Watered')?'water':null):null}
 }
 function canInviteDee(b){return !!b.deeCot&&!b.dee&&(!b.deeLeft||dayNumber()>=b.deeLeft.day+2)&&!(b.deeLeft?.arrives>b.minutes)}
 function inviteDee(){
