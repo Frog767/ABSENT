@@ -573,19 +573,40 @@ function lenWatchDutyMarkup(q){
  const repair=s=>s.repair===null?'Cannot retain one level with watch repair alone':s.repair+' scrap to retain one level'
  return '<section class="base-context"><h3>Next breakfast and watch</h3><p>Current duty · '+safe(q.assignment)+'<br>Day '+q.day+' · '+clockLabel(q.at)+' breakfast · '+(q.food?'meal covered':'meal missing')+' / '+(q.water?'water covered':'water missing')+'. '+(q.rota?'Current two-shift rest rota may require rest instead of work. ':'')+'</p><div class="base-summary"><div><small>Current watch</small><strong>'+q.watch+'/3</strong></div><div><small>Without guard</small><strong>'+q.without.after+'/3</strong></div><div><small>If guard completed</small><strong>'+q.with.after+'/3</strong></div></div><p>Next duty-night, if current wear and recorded conditions were unchanged: without completed guard, '+repair(q.without)+'. With one actual completed guard, '+repair(q.with)+'.</p><p>Len needs a complete breakfast and the actual duty to reduce one point of pressure; choosing watch does not complete it now. A garden shift is forgone. No future meal, repair, spare shared scrap, weather or completed work is assumed.</p></section>'+ (q.garden?'<section class="base-context"><h3>Garden instead</h3><div class="base-summary"><div><small>Tray at breakfast</small><strong>'+safe(q.garden.state)+'</strong></div><div><small>Irrigation catch</small><strong>'+q.garden.catchNow+' → '+q.garden.catchAfter+'</strong></div><div><small>Locker after table</small><strong>'+q.garden.water+' / '+q.garden.reserve+' reserved</strong></div></div><p>If Len completes a garden shift: '+safe(q.garden.job)+'. '+(q.garden.rota?'Rest rota may prevent work. ':'')+(!q.garden.meal||!q.garden.drank?'The current shared table does not cover his full breakfast. ':'')+(q.garden.juneTend?'June’s optional crop preserving may change the tray first. ':'')+'The tray includes only recorded growth and scheduled rain, then the current table’s eligible garden portions. Drinking water and food are current locker/shelf stock only; future clean rain, trips, manual care and other work are not assumed. No planting or watering occurs here.</p></section>':'')
 }
+// One more existing original assignment in the same duty conversation.
+function lenMaintenanceDutyQuote(b=g.free){
+ if(!isCountySandbox()||g.free!==b||!b.len||b.len.arrives||b.cellarSession)return null
+ const at=nextBreakfast(),table=tableForecast(b,at),meal=table.rows.find(r=>r.name==='Len'),rota=specialistRotaDue(b.len),plan=maintenancePlan(b)
+ const rate=b.filter?rainCatchRate(b):0,left=b.filter?filterLeft(b):null,rainBefore=!!b.filter&&b.nextRain>b.minutes&&b.nextRain<=at,atLeft=left===null?null:Math.max(0,left-(rainBefore?rate:0))
+ const willClean=b.filter&&atLeft<=rate,job=willClean?'Clean rain filter':plan.label
+ return {at,kind:willClean?'filter':plan.kind,job,current:plan.label,food:!!meal?.food,water:!!meal?.water,rota,left,atLeft,rainBefore,rate,ifClean:willClean?filterCapacity:null}
+}
+function lenMaintenanceDutyMarkup(q){
+ if(!q)return ''
+ return '<section class="base-context"><h3>Maintenance instead</h3><p>Current upkeep check · '+safe(q.current)+'<br>If the recorded conditions hold at next breakfast: '+safe(q.job)+'. '+(q.rota?'Rest rota may require rest instead. ':'')+(!q.food||!q.water?'Current shared breakfast is not fully covered. ':'')+'</p>'+(q.left!==null?'<div class="base-summary"><div><small>Filter now</small><strong>'+q.left+'/'+filterCapacity+'</strong></div><div><small>At breakfast</small><strong>'+q.atLeft+'/'+filterCapacity+'</strong></div><div><small>If cleaned</small><strong>'+(q.ifClean===null?'Not due':q.ifClean+'/'+filterCapacity)+'</strong></div></div><p>'+(q.rainBefore?'Recorded rain falls before that duty. It uses the existing filter first. ':'No recorded rain falls before that duty. ')+(q.ifClean!==null?'A completed clean restores filter capacity for later rain; it does not add a bottle today. ':'Other upkeep follows the existing priority.')+'</p>':'')+'<p>Only one maintenance task after a full breakfast. No garden or guard completion. Future stock, repairs, other work and safety may change this.</p></section>'
+}
+function setLenMaintenance(b,l,enable){
+ if(g.free!==b||b.len!==l||l.arrives||!securityAccess())return false
+ delete l.auto;l.work=false;l.guard=false
+ if(enable)l.maintenance=true;else delete l.maintenance
+ fieldLog(enable?'Len agreed to one morning maintenance task after a full breakfast.':'Len returned to rest.');save();return true
+}
 function dutyConversation(){
  const b=g.free,l=b.len
  if(!l||l.arrives||!securityAccess())return communityMenu()
  const script=ABSENTLib.dutyStory(ABSENTDuty),line=script.ContinueMaximally()
- show('rounds','<small>Red Pine · Len</small><h2>Share the work</h2><p>'+escapedLine(line)+'</p>'+lenWatchDutyMarkup(lenWatchDutyQuote(b)),[
+ show('rounds','<small>Red Pine · Len</small><h2>Share the work</h2><p>'+escapedLine(line)+'</p>'+lenWatchDutyMarkup(lenWatchDutyQuote(b))+lenMaintenanceDutyMarkup(lenMaintenanceDutyQuote(b)),[
  ...script.currentChoices.map((c,i)=>[c.text,(i!==1||b.security)?()=>{
   if(g.free!==b||b.len!==l||l.arrives||!securityAccess()||(i===1&&!b.security))return communityMenu()
   script.ChooseChoiceIndex(i)
   l.work=i===0;l.guard=i===1;delete l.maintenance;delete l.auto
   fieldLog('Len assignment · '+(l.guard?'Perimeter watch':l.work?'Garden':'Rest')+'.');save()
   show('rounds','<small>Red Pine · Len</small><h2>Assignment agreed</h2><p>'+escapedLine(script.ContinueMaximally())+'</p>',[['Back to community',communityMenu]])
- }:null]),['Back',communityMenu]])
+ }:null]),...(isCountySandbox()?[[(l.maintenance&&!l.auto?'Maintenance selected':'Assign Len to maintenance'),l.maintenance&&!l.auto?null:()=>{
+  if(!setLenMaintenance(b,l,true))return communityMenu()
+  show('rounds','<small>Red Pine · Len</small><h2>Assignment agreed</h2><p>Len will handle one eligible upkeep job after a full breakfast, if the rest rota permits. No guard or garden duty is scheduled.</p>',[['Back to community',communityMenu]])
+ }]]:[]),['Back',communityMenu]])
 }
 
-const ABSENT_SHELTER_BUILD="4170-1"
+const ABSENT_SHELTER_BUILD="4180-1"
 //# sourceMappingURL=../tools/toolchain/shelter-runtime-v1.js.map

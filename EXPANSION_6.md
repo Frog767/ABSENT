@@ -1069,3 +1069,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 643 | Visible next recorded home event with simultaneous events and direct original awake quote from Rest tab | `src/game-core.js`, `src/shelter-runtime.js` | Native exact event order/stale/safe/remote and existing wait parity; actual mobile shortcut/reload | Original native mobile base navigation, 4.17 |
+
+
+| 644 | Unified original Len maintenance assignment and current upkeep/next recorded filter-wear preview | `src/game-core.js`, `src/shelter-runtime.js` | Native original rain-before-breakfast cleaning/rest/assignment parity and read-only; actual mobile duty and actual filter state | Original native community navigation, 4.18 |

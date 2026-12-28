@@ -2065,3 +2065,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.17 Next at Home
 - [x] Compact next-home-event Rest card and direct original guarded awake review; no additional automatic actions.
+
+
+### 4.18 Keep it Running
+- [x] Original manual maintenance selection in unified Len conversation; conditional existing upkeep and recorded filter timing, no extra work.

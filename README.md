@@ -2145,3 +2145,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.17 · Next at Home
 
 - The diner Rest tab now shows the next actual recorded rain, garden, resident arrival/return, breakfast or perimeter event at a glance, including simultaneous events and the true remaining time. When within the existing four-hour awake limit and the entrance is actually shut and quiet, its single Review next event button opens the original guarded consequence confirmation directly. It never advances time on selection, bypasses sleep/needs, or skips hourly patrol checks. Later and blocked events stay informational, and all existing rest controls remain.
+
+
+## 4.18 · Keep it Running
+
+- The existing Len discussion now includes the original maintenance assignment alongside garden, guard and rest. Its read-only check shows the actual current upkeep priority, current filter capacity and the known scheduled rain before next breakfast. If that rain would make cleaning due, the conditional job reflects the original priority and explains that earlier rain still uses the old filter. Selection changes only the existing single assignment; a full breakfast, actual rest rota and real current safety/stock still determine the work. No supplies, clean water or guard completion are granted by the review.
