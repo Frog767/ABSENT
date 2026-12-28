@@ -1965,3 +1965,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.92 Replant at Dawn
 - [x] Correct resident gardening ownership after final ripe portions are eaten; actual post-meal tray and existing one-job rules verified.
+
+
+### 3.93 Their Morning
+- [x] Actual saved resident breakfast/work outcomes and recorded departures in Field plan, with original read-only shift history shortcut.

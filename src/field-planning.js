@@ -269,6 +269,29 @@ function fieldRainWaitMarkup(q){
  if(!q)return ''
  return (q.beforeTable&&q.demand?'<p class="field-report-hint">If the current filter and stock are unchanged, scheduled rain before breakfast leaves '+q.projectedShort+' bottles missing at the table, and '+q.spare+' spare above breakfast and explicit work reserves. No future bottles are owned or reserved now.</p>':'')+(q.wait?'<p class="field-report-hint"><strong>Waiting is worth reviewing.</strong> Rain in '+q.remaining+' min. Estimated needs at rain: hunger '+q.hunger+'%, thirst '+q.thirst+'%. '+(q.directAlarm?'Review the existing Evening rain alarm.':'Rain is beyond one eight-hour alarm. Review an earlier alarm and reassess when you wake.')+' Actual patrols, needs and supplies still change.</p>':'')
 }
+// The next table is a forecast; the previous actual breakfast and duty
+// are separate recorded outcomes. This summary remains available on
+// outings without revealing an unrecorded resident position or new stock.
+function fieldResidentMorningFacts(b=g.free){
+ if(!isCountySandbox()||g.free!==b)return []
+ const names={len:'Len',dee:'Dee',rhea:'Rhea',noel:'Noel',inez:'Inez'},day=1+Math.floor(b.minutes/1440),notes=shiftRows(b),rows=[]
+ for(const [id,name] of Object.entries(names)){
+  const r=b[id],record=notes.filter(t=>t.name===name).at(-1)
+  // For a departed resident, show only an actual current-day departure record.
+  if(!r||r.arrives){
+   if(!r&&record?.day===day&&record.outcome.includes('Left after'))rows.push({id,name,day:record.day,food:record.food,water:record.water,outcome:record.outcome,missed:null,departed:true})
+   continue
+  }
+  if(!Number.isInteger(r.day)||r.day<1||r.day>day||typeof r.food!=='boolean'||typeof r.water!=='boolean')continue
+  const outcome=typeof r.done==='string'&&r.done?r.done:record?.day===r.day?record.outcome:!r.food||!r.water?'No completed duty after incomplete breakfast':'No completed duty recorded'
+  rows.push({id,name,day:r.day,food:r.food,water:r.water,outcome,missed:Number.isInteger(r.missed)?Math.max(0,r.missed):null,departed:false})
+ }
+ return rows
+}
+function fieldResidentMorningCard(rows){
+ if(!rows.length)return ''
+ return '<section class="field-report-card"><h3>Last recorded resident mornings</h3>'+rows.map(q=>'<div class="field-report-row'+(!q.food||!q.water||q.departed?' caution':'')+'"><strong>'+safe(q.name)+' · D'+q.day+'</strong><span>'+(q.food?'Fed':'No meal')+' / '+(q.water?'Water':'No water')+'</span></div><p class="field-report-hint">'+safe(q.outcome)+(q.missed?' · '+q.missed+' incomplete breakfast'+(q.missed===1?'':'s'):'')+'</p>').join('')+'<p class="field-report-hint">Completed records only; no current location or future work is implied.</p></section>'
+}
 function firstDayFacts(){
  const b=g.free,dinerHere=nearby()===0&&!b.cellarSession,house=firInside(g.p),room=countyRoomInterior(),site=here().site,quiet=shelterQuiet(),covered=weatherSheltered()
  const place=dinerHere?'Red Pine Diner':b.cellarSession?'Underground shelter':house?house.name:room?room.name:site>0?districts[site][2]:'Blackwater County'
@@ -371,8 +394,8 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
  const cargo=f.cargo.excess?'<div class="field-report-row caution"><strong>Load '+f.cargo.load+'/'+f.cargo.capacity+'</strong><span>Heavy by '+f.cargo.excess+'</span></div>'+(f.cargo.larger?'<p class="field-report-hint">Carried '+safe(f.cargo.larger.name)+' · '+f.cargo.larger.capacity+' capacity · '+(f.cargo.larger.excess?'Still heavy by '+f.cargo.larger.excess:'Within capacity if equipped')+'.</p>':''):''
  const detail=(f.dinerHere?'<div class="field-report-row"><strong>Pantry</strong><span>'+(f.pantryOpened?f.pantryStock.food+' meal'+(f.pantryStock.food===1?'':'s')+' · '+f.pantryStock.water+' bottle'+(f.pantryStock.water===1?'':'s')+' recorded':'Not checked')+'</span></div>':'')+'<div class="field-report-row"><strong>Held tool</strong><span>'+safe(f.equipment.held||'None equipped')+(f.equipment.condition?' · '+f.equipment.condition.left+'/'+f.equipment.condition.max:'')+'</span></div>'+(f.equipment.starterKnown?'<div class="field-report-row"><strong>Pantry find</strong><span>Chair leg · Optional</span></div>':f.equipment.starterCarried?'<div class="field-report-row"><strong>Carried tool</strong><span>Chair leg · Not equipped</span></div>':'')
  const departure=fieldDepartureFacts(b),departureRow=departure?'<div class="field-report-row'+(departure.bleeding||departure.health<3?' caution':'')+'"><strong>Health '+departure.health+'/3 · Dressings '+departure.dressings+'</strong><span>Pack '+departure.load+'/'+departure.capacity+'</span></div>'+(!departure.dressings||departure.bleeding||departure.health<3?'<p class="field-report-hint caution">'+safe(fieldDepartureHint(departure))+'</p>':''):''
- const garden=fieldGardenFacts(b),gardenCard=fieldGardenCard(garden),landmarks=fieldDistrictLandmarks(b),landmarkCard=fieldDistrictLandmarksCard(landmarks),refugeCard=fieldCountyRefugeCard(f.refuge)
- const report='<div class="field-report-body"><section class="field-report-card"><h3>Suggested next step</h3><p class="field-report-hint"><strong>'+safe(f.priority)+'</strong></p><p class="field-report-hint">'+safe(f.advice)+'</p></section><section class="field-report-card"><h3>What you have</h3><div class="field-report-grid three">'+fieldReportMetric('Sealed meals',n.food)+fieldReportMetric('Clean bottles',n.water)+fieldReportMetric('Fresh food',n.readyFood)+'</div><div class="field-report-row"><strong>Hunger '+n.hunger+'% · Thirst '+n.thirst+'%</strong><span>Fatigue '+n.fatigue+'%</span></div>'+(n.cold>=25||n.wet>=50?'<div class="field-report-row'+(n.cold>=50?' caution':'')+'"><strong>Cold strain '+n.cold+'%</strong><span>Clothing wet '+n.wet+'%</span></div>':'')+detail+departureRow+cargo+'</section>'+waterCard+safetyCard+entranceCard+arrivalsCard+tableCard+gardenCard+landmarkCard+refugeCard+'<section class="field-report-card"><h3>Where you are</h3><div class="field-report-row"><strong>'+safe(f.place)+'</strong><span>'+(f.covered?'Under cover':'Exposed outdoors')+'</span></div><div class="field-report-row'+(!f.quiet?' caution':'')+'"><strong>'+(f.quiet?'Quiet for now':f.refuge?.access?'General work blocked · refuge check separate':'Nearby danger')+'</strong><span>'+(f.night?'Night / low light':'Daylight')+'</span></div>'+(f.returnTarget?'<div class="field-report-row"><strong>Return guide'+(f.returnTarget.marked?' · Marked':'')+'</strong><span>'+safe(f.returnTarget.name)+' · '+f.returnTarget.direct+' m direct</span></div><p class="field-report-hint">A marked walk is not proof of safety.</p>':'')+'<p class="field-report-hint">Start small: inspect containers, carry provisions, rest when safe. This plan reads current conditions only; it does not advance time or control the game.</p></section></div>'
+ const mornings=fieldResidentMorningFacts(b),morningCard=fieldResidentMorningCard(mornings),garden=fieldGardenFacts(b),gardenCard=fieldGardenCard(garden),landmarks=fieldDistrictLandmarks(b),landmarkCard=fieldDistrictLandmarksCard(landmarks),refugeCard=fieldCountyRefugeCard(f.refuge)
+ const report='<div class="field-report-body"><section class="field-report-card"><h3>Suggested next step</h3><p class="field-report-hint"><strong>'+safe(f.priority)+'</strong></p><p class="field-report-hint">'+safe(f.advice)+'</p></section><section class="field-report-card"><h3>What you have</h3><div class="field-report-grid three">'+fieldReportMetric('Sealed meals',n.food)+fieldReportMetric('Clean bottles',n.water)+fieldReportMetric('Fresh food',n.readyFood)+'</div><div class="field-report-row"><strong>Hunger '+n.hunger+'% · Thirst '+n.thirst+'%</strong><span>Fatigue '+n.fatigue+'%</span></div>'+(n.cold>=25||n.wet>=50?'<div class="field-report-row'+(n.cold>=50?' caution':'')+'"><strong>Cold strain '+n.cold+'%</strong><span>Clothing wet '+n.wet+'%</span></div>':'')+detail+departureRow+cargo+'</section>'+waterCard+safetyCard+entranceCard+arrivalsCard+tableCard+morningCard+gardenCard+landmarkCard+refugeCard+'<section class="field-report-card"><h3>Where you are</h3><div class="field-report-row"><strong>'+safe(f.place)+'</strong><span>'+(f.covered?'Under cover':'Exposed outdoors')+'</span></div><div class="field-report-row'+(!f.quiet?' caution':'')+'"><strong>'+(f.quiet?'Quiet for now':f.refuge?.access?'General work blocked · refuge check separate':'Nearby danger')+'</strong><span>'+(f.night?'Night / low light':'Daylight')+'</span></div>'+(f.returnTarget?'<div class="field-report-row"><strong>Return guide'+(f.returnTarget.marked?' · Marked':'')+'</strong><span>'+safe(f.returnTarget.name)+' · '+f.returnTarget.direct+' m direct</span></div><p class="field-report-hint">A marked walk is not proof of safety.</p>':'')+'<p class="field-report-hint">Start small: inspect containers, carry provisions, rest when safe. This plan reads current conditions only; it does not advance time or control the game.</p></section></div>'
  const rows=[[backLabel,back],['Open map',map],['Resume',play]]
  // A concrete optional action from the current actual carried gear. Never
  // replace an equipped usable tool or silently change the selected loadout.
@@ -410,6 +433,10 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
   const q=f.refuge
   const row=['Review local refuge',()=>{const fresh=fieldCountyRefuge(b);if(g!==owner||g.free!==b||!fresh||JSON.stringify(fresh)!==JSON.stringify(q)||(!shelterQuiet()&&!fresh.access))return again();countyRoomMenu(countyRoomAt(q.site))}]
   if(f.priority==='Review secured refuge'||f.priority==='Rest when safe'||f.priority==='Check the shelter')essentials.push(row);else rows.splice(1,0,row)
+ }
+ if(mornings.length&&shiftRows(b).length){
+  const row=['Review resident shift notes',()=>{if(g!==owner||g.free!==b||JSON.stringify(fieldResidentMorningFacts(b))!==JSON.stringify(mornings))return again();shiftNotesMenu(again,'Back to field plan')}]
+  rows.splice(1,0,row)
  }
  if(table?.need&&f.dinerHere&&f.quiet){
   const row=['Review shared breakfast',()=>{if(!current()||!firstDayFacts().dinerHere||JSON.stringify(tableForecast(b))!==JSON.stringify(table))return again();tableForecastMenu()}]

@@ -994,3 +994,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 618 | Real Day 7 detached garden tray bug fixed: resident resolves actual post-breakfast tray, not replaced object | `src/game-core.js` | Native exact last crop, multiple residents, missed meal/watch/rest, no duplicate job, save; actual mobile garden breakfast replants dry cress | Original native resident survival fix, 3.92 |
+
+
+| 619 | Actual resident morning record separate from next forecast, local or remote read-only shift notes | `src/field-planning.js`, `src/game-core.js` | Native real breakfast and duty, missed/arriving/departed, stale/legacy/read-only; actual mobile remote record and offline | Original native community readability, 3.93 |

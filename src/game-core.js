@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='3920-1'
+const ABSENT_BUILD_ID='3930-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1550,7 +1550,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.92 · REPLANT AT DAWN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.93 · THEIR MORNING<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -10294,10 +10294,10 @@ function recordResidentShift(b,l,scrapBefore,waterBefore,name='Len'){
  const next=ABSENTShiftTools.createRecord(facts,b.worldSeed||'blackwater')
  if(next.isOk())b.shiftNotes=[...rows,next.value].slice(-28)
 }
-function shiftNotesMenu(){
+function shiftNotesMenu(back=communityMenu,backLabel='Back to community'){
  const notes=shiftRows().slice().reverse()
  const lines=notes.map(r=>'<p><strong>Day '+r.day+' · '+safe(r.name)+' · '+safe(r.assignment)+'</strong><br>'+safe(r.outcome)+' · '+(r.food?'Fed':'No meal')+' / '+(r.water?'Hydrated':'No bottle')+(r.scrapUsed?' · Scrap used '+r.scrapUsed:'')+(r.extraWaterUsed?' · Extra water '+r.extraWaterUsed:'')+'</p>').join('')
- show('rounds','<small>Red Pine · Recorded mornings</small><h2>Resident shift notes</h2><p>Only actual completed breakfasts, shortages and work are recorded. Up to 28 morning shifts; no invented earlier history.</p>'+(isCountySandbox()&&g.free.groundsReport?'<p><strong>Latest grounds update</strong><br>'+safe(g.free.groundsReport)+'</p>':'')+(lines||'<p>No resident shift has been recorded yet.</p>'),[['Back to community',communityMenu]])
+ show('rounds','<small>Red Pine · Recorded mornings</small><h2>Resident shift notes</h2><p>Only actual completed breakfasts, shortages and work are recorded. Up to 28 morning shifts; no invented earlier history.</p>'+(isCountySandbox()&&g.free.groundsReport?'<p><strong>Latest grounds update</strong><br>'+safe(g.free.groundsReport)+'</p>':'')+(lines||'<p>No resident shift has been recorded yet.</p>'),[[backLabel,back]])
 }
 function residentMorning(){
  const b=g.free,l=b.len,s=b.store,scrapBefore=s.scrap||0
