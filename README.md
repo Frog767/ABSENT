@@ -1,4 +1,4 @@
-# ABSENT 3.49 · The Diner Door
+# ABSENT 3.50 · Before the Road
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1805,3 +1805,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.49 · The Diner Door
 
 - The existing fitted Red Pine entrance now has individual weathered boards, inset iron rails, rivets, hinge hardware and a shaped handle; a broken leaf has irregular remnant boards. Original closed/open interaction, actual collision and sight, installed costs and wear are unchanged. Existing textures are reused with bounded geometry and no extra asset requests.
+
+
+## 3.50 · Before the Road
+
+- Local Field plan and County outing review now surface actual health, carried dressings, held tool wear and pack load alongside existing provisions and time. The optional filtered known dressing ledger helps an unprepared survivor choose supplies before departure. The review neither predicts combat nor changes equipment, movement, supplies or the actual travel rules.

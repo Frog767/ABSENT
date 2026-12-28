@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 749334,
-  "emittedBytes": 699466,
+  "canonicalBytes": 749335,
+  "emittedBytes": 699467,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
@@ -114,37 +114,37 @@
       "column": 0
     }
   ],
-  "planningBytes": 72073,
+  "planningBytes": 73380,
   "identicalPlanningDeclarations": true,
   "planningMappings": [
     {
       "name": "firstDayFacts",
-      "line": 127,
+      "line": 136,
       "column": 0
     },
     {
       "name": "firstDayPlan",
-      "line": 213,
+      "line": 222,
       "column": 0
     },
     {
       "name": "fieldPack",
-      "line": 431,
+      "line": 441,
       "column": 0
     },
     {
       "name": "supplyBoard",
-      "line": 538,
+      "line": 548,
       "column": 0
     },
     {
       "name": "manualLockerTake",
-      "line": 459,
+      "line": 469,
       "column": 0
     },
     {
       "name": "restockQuote",
-      "line": 500,
+      "line": 510,
       "column": 0
     }
   ],
@@ -226,7 +226,7 @@
       "column": 0
     }
   ],
-  "routeBytes": 17823,
+  "routeBytes": 18820,
   "identicalRouteDeclarations": true,
   "routeMappings": [
     {
@@ -261,7 +261,7 @@
     },
     {
       "name": "travel",
-      "line": 230,
+      "line": 231,
       "column": 0
     }
   ],

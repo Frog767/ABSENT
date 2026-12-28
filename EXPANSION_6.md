@@ -899,3 +899,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 574 | Existing Red Pine safety forecast includes actual installed wear repair budget, finite work hammer time and guarded recorded scrap review | `src/field-planning.js` | Native actual manual repair costs, stale/danger/remote, actual mobile repair and offline ownership | Original native survival planning, 3.48 |
 
 | 575 | Authored weathered board, hinge and hardware detail for the actual installed Red Pine door including broken remnants, preserved collision and wear | `src/game-core.js` | Native bounded open/closed/broken geometry, existing actual behavior and mobile physical construction/repair/offline | Original native shelter visual polish, 3.49 |
+
+| 576 | Local field and county outing review show actual health, dressings, held tool wear and carried load with guarded known dressing ledger | `src/field-planning.js`, `src/route-runtime.js` | Native exact kit, live stale guard, original time/ownership and actual mobile read-only route | Original native survival planning, 3.50 |
