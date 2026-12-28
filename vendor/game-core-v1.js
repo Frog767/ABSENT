@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='4190-1'
+const ABSENT_BUILD_ID='4200-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1516,7 +1516,7 @@ const menuLayout={shell:'menu-shell',groups:[
 ]}
 const baseLayout={shell:'base-shell',tabs:true,groups:[
 {title:'Supplies',kind:'supplies-tab',match:s=>/^(Search pantry|Shared locker|Water station|Kitchen garden|Shared table)/.test(s)},
-{title:'People',kind:'people-tab',match:s=>/^(Give June|Sit with June|Morning runs|Supply board|Cache collection|Medical support|Mechanic support|Pantry support|County radio|Community ·|Community noticeboard|Community objectives)/.test(s)},
+{title:'People',kind:'people-tab',match:s=>/^(Give June|Send June from shared stock|Sit with June|Morning runs|Supply board|Cache collection|Medical support|Mechanic support|Pantry support|County radio|Community ·|Community noticeboard|Community objectives)/.test(s)},
 {title:'Upgrades',kind:'upgrades-tab',match:s=>/^(Fit rain filter|Porch light|Workbench|Workshop power|Perimeter|Refuse station|Powered kitchen)/.test(s)},
 {title:'Rest',kind:'rest-tab',match:s=>/^(Sleep|Eat and drink before sleeping|Too dangerous to sleep|Set alarm|Last sleep summary|Stay awake and wait|Review next event)/.test(s)},
 {dock:true,match:()=>true}
@@ -1551,7 +1551,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 4.19 · ONE WATERING<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 4.20 · SHARED DISPATCH<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -8919,29 +8919,38 @@ function juneRun(item,target=null){
 startOuting(item,false,target)
 save();diner()
 }
-function juneRunQuote(item,target=null){
-if(!isCountySandbox()||!['food','water'].includes(item))return juneRun(item)
-const owner=g,b=g.free,plan=ordinaryOutingPlan(item,false,target,b),started=b.minutes
-const reason=()=>g!==owner||g.free!==b||b.minutes!==started?'Time changed · Try again':nearby()!==0?'Return to Red Pine':!shelterQuiet()?'Clear nearby danger':!plan||JSON.stringify(ordinaryOutingPlan(item,false,target,b))!==JSON.stringify(plan)?'Supply plan changed':plan.medicalRoute&&!plan.n?'Medical route exhausted · choose another objective':plan.foodRoute&&!plan.n?'Food route exhausted · choose another objective':''
-const blocked=reason()
-if(!plan)return diner()
-const label=item==='food'?'one carried meal':'one clean bottle',expected=plan.kind==='mixed-supply'?plan.n+' meal / 1 bottle':plan.n+' × '+goods[plan.item].toLowerCase(),arrivalDay=1+Math.floor(plan.back/1440),arrival=(arrivalDay!==dayNumber()?'D'+arrivalDay+' ':'')+clockLabel(plan.back)
-show('rounds','<small>Red Pine · '+(target?'Chosen objective':'Suggested objective')+'</small><h2>Send June on a supply run?</h2><div class="base-summary trip-preview"><div><small>Destination</small><strong>'+safe(routeName(plan))+'</strong></div><div><small>Expected item</small><strong>'+expected+'</strong></div><div><small>Expected home</small><strong>'+arrival+'</strong></div></div><p>Spend '+label+' from your pack now; the world clock advances only through play or a time-consuming action. '+(plan.kind==='mixed-supply'?'Two stops take 135 game minutes and return one meal plus one clean bottle, if the ordinary food reserve remains. No porch bonus or roadside handoff.':'Normal trip lasts 90 game minutes. The actual delivery is recorded only when she returns; the porch and future conditions can alter it.')+'</p>'+(plan.medicalRoute?'<p class="base-context">Ordinary medical route reserve · '+countyMedicalRouteLeft(b)+' dressings remaining. Actual searched caches have their own stock.</p>':plan.foodRoute?'<p class="base-context">Ordinary food route reserve · '+countyFoodRouteLeft(b)+' sealed meals remaining. Actual crops and searched caches have their own stock; the spring route remains renewable.</p>':''),[[blocked||'Give '+label+' · Send June',blocked?null:()=>{
-if(reason())return juneRunQuote(item,target)
-juneRun(item,target)
-}],['Choose supply objective',()=>juneRunObjectiveMenu(item,target)],['Back to diner',diner]])
+function sharedJuneRunMenu(){
+const b=g.free,owner=g,at=()=>g===owner&&g.free===b&&nearby()===0&&shelterQuiet()&&!b.trip&&b.lastRun!==dayNumber()
+if(!isCountySandbox()||!at())return diner()
+const rows=[['Back to diner',diner]]
+for(const key of ['food','water'])if(b.store[key]>0)rows.push(['Review shared '+(key==='food'?'meal':'clean bottle')+' · '+b.store[key]+' in locker',()=>{if(!at())return diner();juneRunQuote(key,null,true)}])
+show('rounds','<small>Red Pine · Shared supply dispatch</small><h2>Send June from shared stock</h2><p>Choose one actual locker ration. The next shared table and any selected work reserve will be reviewed before the trip. Your personal pack stays untouched. This is an explicit manual choice, not automatic morning permission.</p>',rows)
 }
-function juneRunObjectiveMenu(item,target=null){
-if(!isCountySandbox()||!ordinaryOutingPlan(item,false,null))return diner()
-const owner=g,b=g.free,rows=[['Back to run quote',()=>juneRunQuote(item,target)]]
+function juneRunQuote(item,target=null,shared=false){
+if(!isCountySandbox()||!['food','water'].includes(item))return shared?diner():juneRun(item)
+const owner=g,b=g.free,started=b.minutes,plan=ordinaryOutingPlan(item,shared,target,b,false,shared),allocation=shared?manualLockerQuote(b,item,1):null
+const reason=()=>g!==owner||g.free!==b||b.minutes!==started?'Time changed · Try again':nearby()!==0?'Return to Red Pine':!shelterQuiet()?'Clear nearby danger':!plan||JSON.stringify(ordinaryOutingPlan(item,shared,target,b,false,shared))!==JSON.stringify(plan)?'Supply plan changed':shared&&(!allocation||JSON.stringify(manualLockerQuote(b,item,1))!==JSON.stringify(allocation))?'Shared stock changed':plan.medicalRoute&&!plan.n?'Medical route exhausted · choose another objective':plan.foodRoute&&!plan.n?'Food route exhausted · choose another objective':''
+const blocked=reason()
+if(!plan||shared&&!allocation)return diner()
+const label=shared?(item==='food'?'one shared meal':'one shared clean bottle'):item==='food'?'one carried meal':'one clean bottle',expected=plan.kind==='mixed-supply'?plan.n+' meal / 1 bottle':plan.n+' × '+goods[plan.item].toLowerCase(),arrivalDay=1+Math.floor(plan.back/1440),arrival=(arrivalDay!==dayNumber()?'D'+arrivalDay+' ':'')+clockLabel(plan.back)
+const warning=!!allocation&&allocation.shortAfter>allocation.shortBefore,stock=allocation?'<section class="base-context"><h3>Shared ration review</h3><div class="base-summary"><div><small>Locker now</small><strong>'+allocation.stock+'</strong></div><div><small>After payment</small><strong>'+allocation.after+'</strong></div><div><small>Protected now</small><strong>'+allocation.required+'</strong></div></div><p>Current breakfast / work reserve · '+allocation.breakfast+' / '+allocation.work+'. Projected shortage '+allocation.shortBefore+' → '+allocation.shortAfter+'. '+(warning?'This spends protected stock; choose deliberately. ':'')+'A future return may change the table, but nothing has arrived yet.</p></section>':''
+show('rounds','<small>Red Pine · '+(target?'Chosen objective':'Suggested objective')+'</small><h2>Send June on a supply run?</h2><div class="base-summary trip-preview"><div><small>Destination</small><strong>'+safe(routeName(plan))+'</strong></div><div><small>Expected item</small><strong>'+expected+'</strong></div><div><small>Expected home</small><strong>'+arrival+'</strong></div></div><p>Spend '+label+(shared?' from the locker now; your pack is untouched':' from your pack now')+'; the world clock advances only through play or a time-consuming action. '+(plan.kind==='mixed-supply'?'Two stops take 135 game minutes and return one meal plus one clean bottle, if the ordinary food reserve remains. No porch bonus or roadside handoff.':'Normal trip lasts 90 game minutes. The actual delivery is recorded only when she returns; the porch and future conditions can alter it.')+'</p>'+stock+(plan.medicalRoute?'<p class="base-context">Ordinary medical route reserve · '+countyMedicalRouteLeft(b)+' dressings remaining. Actual searched caches have their own stock.</p>':plan.foodRoute?'<p class="base-context">Ordinary food route reserve · '+countyFoodRouteLeft(b)+' sealed meals remaining. Actual crops and searched caches have their own stock; the spring route remains renewable.</p>':''),[[blocked||(shared?(warning?'Use protected '+(item==='food'?'shared meal':'shared clean bottle'):'Use '+label):'Give '+label)+' · Send June',blocked?null:()=>{
+if(reason())return juneRunQuote(item,target,shared)
+if(shared){if(!startOuting(item,true,target,false,true))return juneRunQuote(item,target,true);if(warning)fieldLog('Explicit shared dispatch used protected stock after the reserve review.');save();diner()}
+else juneRun(item,target)
+}],['Choose supply objective',()=>juneRunObjectiveMenu(item,target,shared)],['Back to diner',diner]])
+}
+function juneRunObjectiveMenu(item,target=null,shared=false){
+if(!isCountySandbox()||!ordinaryOutingPlan(item,shared,null,g.free,false,shared))return diner()
+const owner=g,b=g.free,rows=[['Back to run quote',()=>juneRunQuote(item,target,shared)]]
 for(const key of ['food','water','kits','mixed']){
-const plan=ordinaryOutingPlan(item,false,key,b)
+const plan=ordinaryOutingPlan(item,shared,key,b,false,shared)
 if(!plan)continue
 const name={food:'Find meals',water:'Find clean water',kits:'Find dressings',mixed:'Find one meal and one bottle'}[key]
-rows.push([name+' · '+routeName(plan)+((plan.medicalRoute||plan.foodRoute)&&!plan.n?' · Exhausted':'')+(target===key?' · Selected':''),target===key?null:()=>{if(g===owner&&g.free===b)juneRunQuote(item,key);else diner()}])
+rows.push([name+' · '+routeName(plan)+((plan.medicalRoute||plan.foodRoute)&&!plan.n?' · Exhausted':'')+(target===key?' · Selected':''),target===key?null:()=>{if(g===owner&&g.free===b)juneRunQuote(item,key,shared);else diner()}])
 }
-if(target)rows.push(['Use suggested objective',()=>juneRunQuote(item)])
-show('rounds','<small>Red Pine · Ordinary supply run</small><h2>Choose a supply objective</h2><p>The same one carried ration pays for any ordinary route. Choose what your community actually needs, or let the original rule suggest an objective. No supplies move until you confirm.</p>',rows)
+if(target)rows.push(['Use suggested objective',()=>juneRunQuote(item,null,shared)])
+show('rounds','<small>Red Pine · Ordinary supply run</small><h2>Choose a supply objective</h2><p>The same one '+(shared?'shared':'carried')+' ration pays for any ordinary route. Choose what your community actually needs, or let the original rule suggest an objective. No supplies move until you confirm.</p>',rows)
 }
  
 
@@ -9480,7 +9489,7 @@ const people=1+Number(!!b.len&&!b.len.arrives)+Number(!!b.dee&&!b.dee.arrives)+N
 const cards='<div class="base-summary"><div><small>Residents</small><strong>'+people+'</strong></div><div><small>Meals</small><strong>'+s.food+'</strong></div><div><small>Water</small><strong>'+s.water+'</strong></div><div><small>Perimeter</small><strong>'+(Number.isFinite(perimeter)?perimeter+'/3':'—')+'</strong></div></div>'
 show('diner','<small>Day '+dayNumber()+' · '+time()+' / Red Pine</small><h2>The diner</h2>'+cards+'<details class="base-context'+(isCountySandbox()?' county-base-status':'')+'"><summary>Diner status · '+dinerStatusHeadline(b,ready)+'</summary><p>'+line+'</p><p>Locker · '+inventory(s)+(b.filter?'<br>Rain filter · '+filterStatus(b)+' · Rain at 18:00.':'')+'</p></details>',[
 ['Step away',play],['Search pantry',()=>rummage(0)],['Shared locker',locker],
-...(ready?[['Give June a meal',g.food?()=>isCountySandbox()?juneRunQuote('food'):juneRun('food'):null],['Give June water',g.water?()=>isCountySandbox()?juneRunQuote('water'):juneRun('water'):null]]:[]),
+...(ready?[['Give June a meal',g.food?()=>isCountySandbox()?juneRunQuote('food'):juneRun('food'):null],['Give June water',g.water?()=>isCountySandbox()?juneRunQuote('water'):juneRun('water'):null],...(isCountySandbox()&&(s.food>0||s.water>0)?[['Send June from shared stock',safeRest?sharedJuneRunMenu:null]]:[])]:[]),
 ...(isCountySandbox()&&fieldTension(b)>=1?[['Sit with June · '+(junePauseReason(b)||'15 min'),junePauseReason(b)?null:junePauseQuote]]:[]),
 ...(!b.filter?[['Fit rain filter · 2 scrap + 1 fuse',g.scrap>=2&&g.parts?()=>{
 g.scrap-=2;g.parts--;b.filter=true;b.filterUsed=0;fieldLog('You wired a pump to the rain barrel.');save();diner()

@@ -1,13 +1,13 @@
 {
-  "canonicalBytes": 793732,
-  "emittedBytes": 737891,
+  "canonicalBytes": 796193,
+  "emittedBytes": 740344,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
   "identicalShaderTemplates": true,
   "actorBytes": 35464,
   "identicalActorDeclarations": true,
-  "survivalBytes": 56718,
+  "survivalBytes": 57286,
   "identicalSurvivalDeclarations": true,
   "survivalMappings": [
     {
@@ -42,7 +42,7 @@
     },
     {
       "name": "morningRound",
-      "line": 694,
+      "line": 698,
       "column": 0
     },
     {
@@ -266,7 +266,7 @@
     }
   ],
   "indexBytes": 63739,
-  "topLevelStatements": 1429,
+  "topLevelStatements": 1430,
   "verifiedMappings": [
     {
       "name": "start",

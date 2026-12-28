@@ -2155,3 +2155,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.19 · One Watering
 
 - When the actual quiet diner tray is dry, the carried watering can is empty and the fitted bucket holds captured rain, one new explicit action fills one irrigation portion and immediately waters the tray after the original five-minute fill cost. It uses no clean drinking bottle. If scheduled rain or another original event waters or changes the tray during those five minutes, the transferred portion stays in the actual can. The original separate fill and watering options, ownership, time and safety checks remain.
+
+
+## 4.20 · Shared Dispatch
+
+- The original manual June supply and two-stop routes can now be deliberately paid directly from the actual shared locker without taking a ration into your personal pack first. Choose the real shared meal or bottle, select the original objective, then review the exact current breakfast/work reserve and projected shortage before confirming the one-ration payment. This is equivalent to the existing explicit take-and-give process, using the same finite route reserves, one daily trip, clock, relationship and return; automated morning runs still leave their original last-ration floor intact. No pack supplies or future returns are changed by previewing.

@@ -2073,3 +2073,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.19 One Watering
 - [x] Guarded one-tap captured irrigation from actual empty carried can, exact original fill cost and rain-overlap retention.
+
+
+### 4.20 Shared Dispatch
+- [x] Explicit direct shared ration payment for original ordinary and mixed June runs, exact protection review and unchanged automatic reserve floor.

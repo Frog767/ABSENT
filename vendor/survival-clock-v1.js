@@ -629,30 +629,34 @@ function countyFoodRouteLeft(b=g.free){
 function validMixedSupply(t){
  return !!(t?.kind==='mixed-supply'&&t.item==='food'&&t.n===1&&t.water===1&&t.foodRoute===true&&Number.isFinite(t.sent)&&t.switchAt===t.sent+65&&t.back===t.sent+135)
 }
-function ordinaryOutingPlan(item,fromLocker=false,target=null,b=g.free,exhaustedFallback=false){
- const s=b.store,source=fromLocker?s:g
- if(b.trip||b.lastRun===dayNumber()||!(source[item]>(fromLocker?1:0)))return null
- if(isCountySandbox()&&!fromLocker&&target==='mixed'&&['food','water'].includes(item)){
+function ordinaryOutingPlan(item,fromLocker=false,target=null,b=g.free,exhaustedFallback=false,manualShared=false){
+ // A confirmed direct shared dispatch is economically identical to taking
+ // one shared ration into the pack and then giving it to June. Automated
+ // morning runs retain their original last-ration floor and objectives.
+ if(manualShared&&(!isCountySandbox()||!fromLocker||!['food','water'].includes(item)))return null
+ const source=fromLocker?b.store:g,manual=!fromLocker||manualShared,s=manualShared?{...b.store,[item]:b.store[item]-1}:b.store
+ if(b.trip||b.lastRun===dayNumber()||!(source[item]>(fromLocker&&!manualShared?1:0)))return null
+ if(isCountySandbox()&&manual&&target==='mixed'&&['food','water'].includes(item)){
   const sent=b.minutes
   return {kind:'mixed-supply',item:'food',n:Math.min(1,countyFoodRouteLeft(b)),water:1,foodRoute:true,sent,switchAt:sent+65,back:sent+135,place:'the orchard and the spring'}
  }
  const both=item==='food'&&b.filter||b.helped
- const requested=(!fromLocker||exhaustedFallback)&&isCountySandbox()&&Object.hasOwn(runs,target)?target:null
- const need=requested||(g.hp<3&&!s.kits?'kits':fromLocker&&Object.hasOwn(runs,target)?target:item==='water'||(!fromLocker&&(b.filter||s.water>s.food))?'food':'water')
+ const requested=(manual||exhaustedFallback)&&isCountySandbox()&&Object.hasOwn(runs,target)?target:null
+ const need=requested||(g.hp<3&&!s.kits?'kits':!manual&&Object.hasOwn(runs,target)?target:item==='water'||(manual&&(b.filter||s.water>s.food))?'food':'water')
  const place={kits:'the field hospital',food:'the orchard',water:'the spring'}[need]
  const medicalRoute=isCountySandbox()&&need==='kits',foodRoute=isCountySandbox()&&need==='food',normal=(both?3:2)+(wellFed(b)?1:0)
  const available=medicalRoute?countyMedicalRouteLeft(b):foodRoute?countyFoodRouteLeft(b):Infinity
  return {item:need,n:Math.min(normal,available),back:b.minutes+90,place,...(medicalRoute?{medicalRoute:true}:foodRoute?{foodRoute:true}:{})}
 }
 
-function startOuting(item,fromLocker=false,target=null,exhaustedFallback=false){
- const b=g.free,source=fromLocker?b.store:g,plan=ordinaryOutingPlan(item,fromLocker,target,b,exhaustedFallback)
+function startOuting(item,fromLocker=false,target=null,exhaustedFallback=false,manualShared=false){
+ const b=g.free,source=fromLocker?b.store:g,plan=ordinaryOutingPlan(item,fromLocker,target,b,exhaustedFallback,manualShared)
  if(!plan||(plan.medicalRoute||plan.foodRoute)&&!plan.n)return false
  if(plan.medicalRoute)b.juneMedicalReserve=countyMedicalRouteLeft(b)
  if(plan.foodRoute)b.juneFoodReserve=countyFoodRouteLeft(b)
  source[item]--;b.lastRun=dayNumber();b.trip=plan
- if(!fromLocker){g.trust++;b.helped=true}
- fieldLog((fromLocker?'June took a spare '+goods[item].toLowerCase()+' from the locker. ':'You shared '+goods[item].toLowerCase()+'. ')+'June set out for '+routeName(b.trip)+'.')
+ if(!fromLocker||manualShared){g.trust++;b.helped=true}
+ fieldLog((manualShared?'You assigned one shared '+goods[item].toLowerCase()+' after reviewing the locker. ':fromLocker?'June took a spare '+goods[item].toLowerCase()+' from the locker. ':'You shared '+goods[item].toLowerCase()+'. ')+'June set out for '+routeName(b.trip)+'.')
  return true
 }
 
@@ -766,5 +770,5 @@ function recordResourceHistory(){
  b.resourceHistory=[...last,{day,food:n('food'),water:n('water'),scrap:n('scrap')}].slice(-14)
 }
 
-const ABSENT_SURVIVAL_BUILD="4190-1"
+const ABSENT_SURVIVAL_BUILD="4200-1"
 //# sourceMappingURL=../tools/toolchain/survival-clock-v1.js.map

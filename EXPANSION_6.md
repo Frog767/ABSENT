@@ -1075,3 +1075,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 645 | Original captured irrigation fill and water combined into one guarded action; preserves actual transferred portion if rain changes tray mid-fill | `src/game-core.js` | Native exact original resource/time/ownership/rain overlap, stale/danger/legacy; actual mobile action and offline save | Original native mobile survival navigation, 4.19 |
+
+
+| 646 | Optional direct shared dispatch with actual reserve-protection review and exact original manual outing equivalence; no personal transfer or automatic last ration use | `src/game-core.js`, `src/survival-clock.js` | Native exact pay/plan/return/trust/finite/auto/legacy and actual mobile explicit payment/reload | Original native community navigation, 4.20 |
