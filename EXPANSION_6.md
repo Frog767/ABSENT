@@ -1063,3 +1063,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 641 | Actual next duty conversation garden alternative, recorded stage/rain ordering, current table portions/work reserves and conditional actual job | `src/shelter-runtime.js` | Native original growth and breakfast/duty parity, no state changes; actual mobile choice and unchanged duties | Original native base planning, 4.15 |
+
+
+| 642 | Optional cautious local guide around actually visible nearby infected, original grid and safe outward departure, snapshot-only warning | `src/game-core.js`, `src/route-runtime.js` | Native ordinary/visible/occluded/blocked/inside and persisted mode; actual mobile map/guide/reload | Original native phone-first navigation, 4.16 |

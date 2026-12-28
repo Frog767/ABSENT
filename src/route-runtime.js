@@ -17,13 +17,29 @@ function localHomeApproachReason(id,end){
  const [x,z]=redPineDoorPoint
  return Math.abs(end[0]-x)<1.5&&end[1]>=z-.05&&end[1]<z+1.8?'Shut diner entrance':''
 }
+// Only actors already within the actual local rendered view and direct
+// line of sight are eligible. Never inspect hidden patrol records.
+function localWalkThreats(){
+ if(!isCountySandbox()||g.free.cellarSession)return []
+ return (g.foes||[]).filter(f=>f.hp&&dist(f.p,g.p)<=11&&visible(f.p[0],f.p[1],.25)&&sight(g.p,f.p)).map(f=>f.p.slice())
+}
+function localWalkThreatEdge(x,z,u,v,avoid){
+ // This three-metre fictional planning buffer is not a detection radius.
+ // A survivor starting within one may leave, but not move closer.
+ for(const p of avoid){
+  const a=(x-p[0])**2+(z-p[1])**2,b=(u-p[0])**2+(v-p[1])**2
+  const midpoint=((x+u)*.5-p[0])**2+((z+v)*.5-p[1])**2
+  if(a>=9?(b<9||midpoint<9):(b<a-1e-7||midpoint<a-1e-7))return true
+ }
+ return false
+}
 function localWalkPlot(){
  const target=localWalkTarget()
  if(!target||g.free.cellarSession||g.pin!=null||g.free.bearing!=null||g.free.roomBearing!=null||g.free.supplyBearing)return null
- const destination=normalizedTownTarget(...target.p),points=townRoute(...destination,true),end=points.at(-1)
+ const destination=normalizedTownTarget(...target.p),cautious=g.free.localWalkCautious===true,threats=cautious?localWalkThreats():[],points=townRoute(...destination,true,threats),end=points.at(-1)
  let metres=dist(g.p,points[0]||g.p)
  for(let i=1;i<points.length;i++)metres+=dist(points[i-1],points[i])
- const partial=!end||dist(end,destination)>.8;return {target,points,metres,direct:dist(g.p,destination),partial,blockedReason:partial?localHomeApproachReason(target.id,end):''}
+ const partial=!end||dist(end,destination)>.8;return {target,points,metres,direct:dist(g.p,destination),partial,cautious,observed:threats.length,blockedReason:partial?localHomeApproachReason(target.id,end)||(cautious&&threats.length?'Visible danger or blocked access':''):''}
 }
 
 function pennyWaitingMapPlot(){
@@ -43,19 +59,21 @@ function normalizedTownTarget(x,z){
 }
 
 function clearLocalWalk(){
- if(isCountySandbox()){delete g.free.localWalk;path=[];localWalkGuide=null}
+ if(isCountySandbox()){delete g.free.localWalk;delete g.free.localWalkCautious;path=[];localWalkGuide=null}
 }
 
 function rebuildLocalWalk(target){
- route(...target.p)
- const destination=normalizedTownTarget(...target.p),end=path.at(-1)
- localWalkGuide={owner:g,id:target.id,at:g.t,position:g.p.slice(),end:end?.slice()||g.p.slice(),
+ const destination=normalizedTownTarget(...target.p),cautious=g.free.localWalkCautious===true,threats=cautious?localWalkThreats():[]
+ if(cautious&&Math.max(Math.abs(g.p[0]),Math.abs(g.p[1]))<51.5)townRoute(...destination,false,threats)
+ else route(...target.p)
+ const end=path.at(-1)
+ localWalkGuide={owner:g,id:target.id,at:g.t,position:g.p.slice(),end:end?.slice()||g.p.slice(),cautious,observed:threats.length,
   partial:!end||dist(end,destination)>.8}
 }
 
 function localWalkPartialNotice(guide){
  if(!guide?.partial||path.length||dist(g.p,guide.end)>.72)return false
- if(!guide.approachNoted){guide.approachNoted=true;notice(localHomeApproachReason(guide.id,guide.end)&&redPineDoorNear()?'Shut diner entrance · Open it to continue':'Route stops here · Access may be blocked')}
+ if(!guide.approachNoted){guide.approachNoted=true;notice(localHomeApproachReason(guide.id,guide.end)&&redPineDoorNear()?'Shut diner entrance · Open it to continue':(guide.cautious&&guide.observed?'Cautious route stops here · Recheck surroundings':'Route stops here · Access may be blocked'))}
  return true
 }
 
@@ -66,6 +84,12 @@ function updateLocalWalk(){
  if(localWalkArrival())return
  const guide=localWalkGuide
  if(!guide||guide.owner!==g||guide.id!==target.id){rebuildLocalWalk(target);return}
+ if(guide.cautious&&g.t-(guide.recheckAt??-100)>1.5){
+  guide.recheckAt=g.t
+  const threats=localWalkThreats(),near=threats.some(p=>path.slice(0,14).some(q=>dist(p,q)<3))
+  if(near&&!guide.warned)notice('Visible danger across your guide · Recheck the map')
+  guide.warned=near
+ }
  // Consume missed dots when a real player crosses back onto the nearby route.
  // Keep the check bounded: a loop further along isn't a valid shortcut.
  let nearest=Infinity,passed=-1
@@ -88,7 +112,7 @@ function restoreLocalWalk(){
 }
 
 function selectLocalWalk(id,x,z,label){
- if(isCountySandbox()){const target=localWalkTarget(id);if(!target)return map();g.pin=null;delete g.free.bearing;clearCountyBearing();clearSupplyBearing();g.free.localWalk=id;play();notice(target.label+(localWalkGuide?.partial?' · '+(localHomeApproachReason(target.id,localWalkGuide.end)||'Nearest reachable approach'):' · Follow the dotted line'));return}
+ if(isCountySandbox()){const target=localWalkTarget(id);if(!target)return map();g.pin=null;delete g.free.bearing;clearCountyBearing();clearSupplyBearing();if(g.free.localWalk!==id)delete g.free.localWalkCautious;g.free.localWalk=id;play();notice(target.label+(localWalkGuide?.partial?' · '+(localHomeApproachReason(target.id,localWalkGuide.end)||'Nearest reachable approach'):' · Follow the dotted line'));return}
  play();route(x,z);notice(label+' · Follow the dotted line')
 }
 

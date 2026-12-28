@@ -2135,3 +2135,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 4.15 · Garden or Guard
 
 - The existing Len duty conversation now puts a conditional garden alternative beside the next watch comparison. The tray estimate advances only recorded stage cuts and scheduled rain, then deducts eligible shared garden portions using the actual current table. It identifies a possible planting, captured irrigation, spare shared water, crop preservation or waiting job and distinguishes current drinking stock from predicted irrigation catch. A full breakfast and any rest rota still govern whether Len can work; future clean rain, delivery, manual care or other duties are not assumed. No selection or material is spent by the review.
+
+
+## 4.16 · Cautious Walk
+
+- A marked Four Corners walk can now be set to an optional cautious guide from the town map. The same half-metre collision grid avoids a small planning buffer around only currently rendered, directly visible nearby infected. A player already inside a buffer can leave it; a blocked destination shows its real reachable approach. The guide can warn when visible danger has moved across its near path and ask for a map recheck. It never reveals hidden patrols, displays enemy markers, moves the survivor automatically or guarantees safety. Ordinary guides are unchanged, and only the chosen guide mode (not actor locations) is saved.

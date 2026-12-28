@@ -1,6 +1,6 @@
 {
-  "canonicalBytes": 791411,
-  "emittedBytes": 735944,
+  "canonicalBytes": 792265,
+  "emittedBytes": 736579,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
@@ -226,7 +226,7 @@
       "column": 0
     }
   ],
-  "routeBytes": 29188,
+  "routeBytes": 30816,
   "identicalRouteDeclarations": true,
   "routeMappings": [
     {
@@ -236,32 +236,32 @@
     },
     {
       "name": "updateLocalWalk",
-      "line": 62,
+      "line": 80,
       "column": 0
     },
     {
       "name": "selectLocalWalk",
-      "line": 90,
+      "line": 114,
       "column": 0
     },
     {
       "name": "countyLocalPath",
-      "line": 113,
+      "line": 137,
       "column": 0
     },
     {
       "name": "markSupplyLocation",
-      "line": 235,
+      "line": 259,
       "column": 0
     },
     {
       "name": "countyWalkPlan",
-      "line": 245,
+      "line": 269,
       "column": 0
     },
     {
       "name": "travel",
-      "line": 350,
+      "line": 374,
       "column": 0
     }
   ],
@@ -285,7 +285,7 @@
     },
     {
       "name": "frame",
-      "line": 3181,
+      "line": 3188,
       "column": 0
     },
     {
@@ -295,7 +295,7 @@
     },
     {
       "name": "fieldNotes",
-      "line": 5226,
+      "line": 5233,
       "column": 0
     }
   ],

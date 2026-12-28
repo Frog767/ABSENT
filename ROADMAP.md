@@ -2057,3 +2057,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 4.15 Garden or Guard
 - [x] Conditional original garden job alternative in the existing next watch duty conversation, recorded growth/rain/current table and reserve math without granting work.
+
+
+### 4.16 Cautious Walk
+- [x] Optional current visible threat-aware local walking guide, existing collision and save, no hidden tracking or automated movement.
