@@ -1,4 +1,4 @@
-# ABSENT 3.19 · Roadside Memories
+# ABSENT 3.20 · Leave a Way Back
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1654,3 +1654,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.19 · Roadside Memories
 
 - The existing County Survivor meetings journal now also records actual local roadside conversations with ordinary rotating visitors, including Len and Dee. The last spoken game-clock and completed-deal snapshot are saved only after physical contact; earlier confirmed deals without dates remain historical records without invented timing. Existing rare contact records remain in the same list. Review the recorded district route without exposing any current whereabouts, visitor schedules or unknown people.
+
+
+## 3.20 · Leave a Way Back
+
+- County walking quotes offer an optional read-only out-and-back budget for a selected outbound pace, a chosen 0–120 minute ordinary-effort stop, and a normal return to the Four Corners road arrival. Actual existing travel rates drive the arrival/return hunger, thirst and fatigue estimates, time and current carried provisions; severe thresholds are highlighted. No assumed loot, automatic consumption, return guarantee or gameplay changes.

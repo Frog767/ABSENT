@@ -837,3 +837,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 543 | Actual empty-tray crop comparison of stages, yields and existing earliest/rain-only harvest dates; remote read-only and guarded existing local plant action | `src/survival-clock.js`, `src/game-core.js` | Native actual rain-only growth parity and actual mobile garden navigation | Original native survival planning, 3.18 |
 
 | 544 | Actual County roadside visitor conversation records and ordinary deal snapshot merged into existing rare Survivor meetings journal, route review without live tracking | `src/game-core.js` | Native physical/no-passive record, prior rare journal, fresh mobile Cal deal and fixture-assisted Len/Dee recruitment | Original native narrative memory, 3.19 |
+
+| 545 | Conditional County walking outing budget uses chosen outward pace, optional normal-effort stop and normal return to Four Corners, actual need/time calculations and explicit limits | `src/game-core.js` | Native exact actual routes, pressure/legacy isolation and actual mobile read-only review | Original native survival planning, 3.20 |

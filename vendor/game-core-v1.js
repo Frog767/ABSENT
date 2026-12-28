@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3190-1'
+const ABSENT_BUILD_ID='3200-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1463,7 +1463,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.19 · ROADSIDE MEMORIES<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.20 · LEAVE A WAY BACK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -5286,11 +5286,30 @@ if(!valid()||!g.food||g.hunger<1)return back();g.food--;trackIntake('tin');g.hun
 if(!valid()||!g.water||g.thirst<1)return back();g.water--;g.thirst=Math.max(0,g.thirst-65);save();back()
 }:null]])
 }
+ 
+ 
+ 
+const countyOutingStops=[0,30,60,120]
+function countyOutingQuote(i,pace='normal',stop=30){
+if(!isCountySandbox()||g.free.cellarSession||!Number.isInteger(i)||i<=0||i>=districts.length||!countyOutingStops.includes(stop))return null
+const b=g.free,out=countyWalkPlan(i,pace,b),normal=countyWalkPaces.normal,back=Math.ceil(dist(districts[i],districts[0])/normal.speed),minutes=out.minutes+stop+back,effortMinutes=out.minutes*out.effort+stop+back
+const need=(value,rate,t)=>Math.min(100,Math.max(0,value+t*rate))
+const outbound={hunger:need(g.hunger,hungerRate,out.minutes*out.effort),thirst:need(g.thirst,thirstRate,out.minutes*out.effort)}
+const final={hunger:need(g.hunger,hungerRate,effortMinutes),thirst:need(g.thirst,thirstRate,effortMinutes),fatigue:fatigueAfter(b.fatigue,effortMinutes)}
+return {i,pace:out.pace,name:out.name,out:out.minutes,stop,back,minutes,end:b.minutes+minutes,outbound,final,food:g.food,water:g.water,reason:out.reason}
+}
+function countyOutingMenu(i,room,pace,stop=30){
+const q=countyOutingQuote(i,pace,stop)
+if(!q||underPressure())return travel(i,room)
+const pct=v=>Math.floor(v+1e-8)+'%',when='D'+(1+Math.floor(q.end/1440))+' · '+clockLabel(q.end),warn=q.final.thirst>=90||q.final.hunger>=94||q.final.fatigue>=85
+const body='<div class="field-report-body"><section class="field-report-card"><h3>Time budget</h3><div class="field-report-grid three">'+fieldReportMetric('Outward',q.out,' min')+fieldReportMetric('On site',q.stop,' min')+fieldReportMetric('Return',q.back,' min')+'</div><div class="field-report-row"><strong>'+safe(when)+'</strong><span>'+q.minutes+' min total</span></div><p class="field-report-hint">Outward · '+safe(q.name)+'; return · Normal walk to Four Corners road arrival. The onward local walk to your shelter is additional.</p></section><section class="field-report-card"><h3>Body needs · No use of supplies</h3><div class="field-report-row"><strong>On arrival</strong><span>Hunger '+pct(q.outbound.hunger)+' · Thirst '+pct(q.outbound.thirst)+'</span></div><div class="field-report-grid three">'+fieldReportMetric('Return hunger',pct(q.final.hunger),'',q.final.hunger>=94)+fieldReportMetric('Return thirst',pct(q.final.thirst),'',q.final.thirst>=90)+fieldReportMetric('Return fatigue',pct(q.final.fatigue),'',q.final.fatigue>=85)+'</div><p class="field-report-hint'+(warn?' caution':'')+'">'+(warn?'Severe need or fatigue projected. Prepare provisions or shorten the outing.':'No severe hunger, thirst or fatigue projected in this estimate.')+' Carried: '+q.food+' meals · '+q.water+' clean bottles.</p></section><section class="field-report-card"><p class="field-report-hint">Planning only. On-site time uses ordinary effort, not combat or sleep. No food or water is used, no loot is assumed, and no safety, weather, wound, stamina or return capability is promised. Nothing moves until you separately choose travel.</p></section></div>'
+show('pack',fieldReportHead('County routes · Leave a way back','Out and back',districts[i][2]+' → Four Corners')+body,[['Back to route',()=>countyWalkMenu(i,room,pace)],...countyOutingStops.map(n=>[(n===0?'No stop':n+' min on site')+(n===stop?' · Selected':''),n===stop?null:()=>countyOutingMenu(i,room,pace,n)]),['Prepare carried provisions',()=>countyWalkPrep(i,room,pace)]],'',fieldReportLayout)
+}
 function countyWalkMenu(i,room=false,pace='normal'){
 if(!isCountySandbox()||g.free.cellarSession||underPressure())return travel(i,room)
 const owner=g,started=g.free.minutes,origin=g.p.slice(),q=countyWalkPlan(i,pace),n=districts[i][2]
 const body='Travel now · '+q.minutes+' min · '+q.name+'<br>'+timePreview(q.minutes,false,true,q.effort)+(q.staminaCost?'<br>Additional stamina cost '+q.staminaCost:'')+(q.reason?'<br>'+q.reason:'')+(q.dogStatus!=='none'?'<br><strong>'+countyDogJourneyLine(q.dogStatus)+'</strong>':'')+(countyHazardStatus(i)?'<br>Recorded local hazard'+countyHazardSummary(i)+'. Applies when walking in the actual district, not a new travel cost.':'')+'<br><br>Mark the route instead to walk it yourself.'
-talk('County routes',n,body,[[room?'Mark building entrance':'Mark on compass',()=>{if(room)return markCountyRoom(i);delete g.free.bearing;clearCountyBearing();clearSupplyBearing();g.pin=i;play()}],[countyDogJourneySeparated(q.dogStatus)?'Travel without Penny':'Travel now',!q.reason?()=>countyWalkCommit(q,room,owner,started,origin):null],['Choose walking pace · '+q.name,()=>countyWalkPaceMenu(i,room,pace)],['Prepare carried provisions',()=>countyWalkPrep(i,room,pace)],['Cancel',county]])
+talk('County routes',n,body,[[room?'Mark building entrance':'Mark on compass',()=>{if(room)return markCountyRoom(i);delete g.free.bearing;clearCountyBearing();clearSupplyBearing();g.pin=i;play()}],[countyDogJourneySeparated(q.dogStatus)?'Travel without Penny':'Travel now',!q.reason?()=>countyWalkCommit(q,room,owner,started,origin):null],['Choose walking pace · '+q.name,()=>countyWalkPaceMenu(i,room,pace)],['Prepare carried provisions',()=>countyWalkPrep(i,room,pace)],...(i>0?[['Review out-and-back budget',()=>countyOutingMenu(i,room,pace)]]:[]),['Cancel',county]])
 }
 function travel(i,room=false){
 if(g.free?.cellarSession)return cellarMenu()

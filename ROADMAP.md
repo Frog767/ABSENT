@@ -1672,3 +1672,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.19 Roadside Memories
 - [x] Actual ordinary roadside conversations and deal snapshots in the existing Survivor meetings journal, no unseen location or date fabrication.
+
+
+### 3.20 Leave a Way Back
+- [x] Read-only conditional out-and-back County walking budget with selectable time on site and actual normal return to Four Corners.
