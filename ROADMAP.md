@@ -1865,3 +1865,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.67 Road Alarms
 - [x] Recorded next events in original short and cot refuge limits, exact explicit rest and stale event guard.
+
+
+### 3.68 District Landmarks
+- [x] Current county mapped crate and building approach in Field plan, known-only records and original guarded routes.

@@ -935,3 +935,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 592 | Secured county refuge rest distinguishes unaware occluded outside nearby patrol from actual visible/interior/opening or investigating threat | `src/game-core.js` | Native real wall, active threat/door/hatch and original time parity; actual mobile closed room rest and blocked alert | Original native survival simulation, 3.66 |
 
 | 593 | Actual recorded community/weather alarm times in original bounded county refuge short/cot rest options without extending limits | `src/game-core.js` | Native exact event, overlap/time/remote guards and actual mobile timed rest/offline | Original native survival planning, 3.67 |
+
+| 594 | Current district mapped visible crate and building entrance in phone Field plan, direct original guarded routes and known-only records | `src/field-planning.js` | Native exact current district/unknown/stale/remote guards, actual mobile route and offline | Original native navigation usability, 3.68 |

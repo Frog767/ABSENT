@@ -1895,3 +1895,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.67 · Road Alarms
 
 - A secure county refuge now offers optional precise short-rest or fitted-cot alarms for already recorded community/weather events (breakfast, night check, rain, garden timer, June return and accepted arrivals) within the original 60-minute short-rest or six-hour cot limits. Existing fixed rest choices stay available; the original needs, shelter, clock and patrol rules remain unchanged.
+
+
+## 3.68 · District Landmarks
+
+- In a current county district, the mobile Field plan now lists the already mapped local amber crate and mapped building entrance with actual distance, recorded status and existing waypoint state. Quiet players can use the original contact-clear crate guide or building review directly; an unknown building is still unknown until physically entered. No unsearched supplies or hostile locations are disclosed.

@@ -191,6 +191,20 @@ function fieldGardenCard(f){
  return '<section class="field-report-card"><h3>Renewable food · Kitchen garden</h3>'+info+fieldGardenBreakfastMarkup(f.breakfast)+fieldGardenIrrigationMarkup(f.irrigation)+note+'</section>'
 }
 
+// The current district map already names its local landmarks. Bring the
+// same known crate and building approach to the phone's field plan without
+// revealing unsearched supplies, unentered roof conditions or live threats.
+function fieldDistrictLandmarks(b=g.free){
+ if(!isCountySandbox()||g.free!==b||b.cellarSession)return null
+ const site=here().site;if(site<=0)return null
+ const c=currentCountyCrate(),room=countyRoomAt(site),entry=countyRoomEntrance(site),inside=countyRoomInterior()?.site===site
+ return {site,crate:c?{key:c.key,distance:Math.round(dist(g.p,c.p)),checked:c.checked,marked:validCountyCrateBearing(),at:atBox()}:null,building:room&&entry?{name:room.name,distance:Math.round(dist(g.p,entry)),record:countyRoomRecord(site),inside,marked:b.roomBearing===site}:null}
+}
+function fieldDistrictLandmarksCard(q){
+ if(!q)return ''
+ return '<section class="field-report-card"><h3>'+safe(districts[q.site][2])+' · Mapped landmarks</h3>'+(q.crate?'<div class="field-report-row"><strong>Amber crate'+(q.crate.checked?' · Checked':'')+'</strong><span>'+q.crate.distance+' m'+(q.crate.marked?' · Marked':'')+'</span></div>':'')+(q.building?'<div class="field-report-row"><strong>'+safe(q.building.name)+'</strong><span>'+(q.building.inside?'Inside':q.building.distance+' m to entrance')+(q.building.marked?' · Marked':'')+'</span></div><p class="field-report-hint">'+safe(q.building.record)+'</p>':'')+'<p class="field-report-hint">Current district map only. No unsearched stock, unknown shelter conditions or active threat locations are disclosed.</p></section>'
+}
+
 function firstDayFacts(){
  const b=g.free,dinerHere=nearby()===0&&!b.cellarSession,house=firInside(g.p),room=countyRoomInterior(),site=here().site,quiet=shelterQuiet(),covered=weatherSheltered()
  const place=dinerHere?'Red Pine Diner':b.cellarSession?'Underground shelter':house?house.name:room?room.name:site>0?districts[site][2]:'Blackwater County'
@@ -291,8 +305,8 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
  const cargo=f.cargo.excess?'<div class="field-report-row caution"><strong>Load '+f.cargo.load+'/'+f.cargo.capacity+'</strong><span>Heavy by '+f.cargo.excess+'</span></div>'+(f.cargo.larger?'<p class="field-report-hint">Carried '+safe(f.cargo.larger.name)+' · '+f.cargo.larger.capacity+' capacity · '+(f.cargo.larger.excess?'Still heavy by '+f.cargo.larger.excess:'Within capacity if equipped')+'.</p>':''):''
  const detail=(f.dinerHere?'<div class="field-report-row"><strong>Pantry</strong><span>'+(f.pantryOpened?f.pantryStock.food+' meal'+(f.pantryStock.food===1?'':'s')+' · '+f.pantryStock.water+' bottle'+(f.pantryStock.water===1?'':'s')+' recorded':'Not checked')+'</span></div>':'')+'<div class="field-report-row"><strong>Held tool</strong><span>'+safe(f.equipment.held||'None equipped')+(f.equipment.condition?' · '+f.equipment.condition.left+'/'+f.equipment.condition.max:'')+'</span></div>'+(f.equipment.starterKnown?'<div class="field-report-row"><strong>Pantry find</strong><span>Chair leg · Optional</span></div>':f.equipment.starterCarried?'<div class="field-report-row"><strong>Carried tool</strong><span>Chair leg · Not equipped</span></div>':'')
  const departure=fieldDepartureFacts(b),departureRow=departure?'<div class="field-report-row'+(departure.bleeding||departure.health<3?' caution':'')+'"><strong>Health '+departure.health+'/3 · Dressings '+departure.dressings+'</strong><span>Pack '+departure.load+'/'+departure.capacity+'</span></div>'+(!departure.dressings||departure.bleeding||departure.health<3?'<p class="field-report-hint caution">'+safe(fieldDepartureHint(departure))+'</p>':''):''
- const garden=fieldGardenFacts(b),gardenCard=fieldGardenCard(garden)
- const report='<div class="field-report-body"><section class="field-report-card"><h3>Suggested next step</h3><p class="field-report-hint"><strong>'+safe(f.priority)+'</strong></p><p class="field-report-hint">'+safe(f.advice)+'</p></section><section class="field-report-card"><h3>What you have</h3><div class="field-report-grid three">'+fieldReportMetric('Sealed meals',n.food)+fieldReportMetric('Clean bottles',n.water)+fieldReportMetric('Fresh food',n.readyFood)+'</div><div class="field-report-row"><strong>Hunger '+n.hunger+'% · Thirst '+n.thirst+'%</strong><span>Fatigue '+n.fatigue+'%</span></div>'+(n.cold>=25||n.wet>=50?'<div class="field-report-row'+(n.cold>=50?' caution':'')+'"><strong>Cold strain '+n.cold+'%</strong><span>Clothing wet '+n.wet+'%</span></div>':'')+detail+departureRow+cargo+'</section>'+waterCard+safetyCard+entranceCard+arrivalsCard+tableCard+gardenCard+'<section class="field-report-card"><h3>Where you are</h3><div class="field-report-row"><strong>'+safe(f.place)+'</strong><span>'+(f.covered?'Under cover':'Exposed outdoors')+'</span></div><div class="field-report-row'+(!f.quiet?' caution':'')+'"><strong>'+(f.quiet?'Quiet for now':'Nearby danger')+'</strong><span>'+(f.night?'Night / low light':'Daylight')+'</span></div>'+(f.returnTarget?'<div class="field-report-row"><strong>Return guide'+(f.returnTarget.marked?' · Marked':'')+'</strong><span>'+safe(f.returnTarget.name)+' · '+f.returnTarget.direct+' m direct</span></div><p class="field-report-hint">A marked walk is not proof of safety.</p>':'')+'<p class="field-report-hint">Start small: inspect containers, carry provisions, rest when safe. This plan reads current conditions only; it does not advance time or control the game.</p></section></div>'
+ const garden=fieldGardenFacts(b),gardenCard=fieldGardenCard(garden),landmarks=fieldDistrictLandmarks(b),landmarkCard=fieldDistrictLandmarksCard(landmarks)
+ const report='<div class="field-report-body"><section class="field-report-card"><h3>Suggested next step</h3><p class="field-report-hint"><strong>'+safe(f.priority)+'</strong></p><p class="field-report-hint">'+safe(f.advice)+'</p></section><section class="field-report-card"><h3>What you have</h3><div class="field-report-grid three">'+fieldReportMetric('Sealed meals',n.food)+fieldReportMetric('Clean bottles',n.water)+fieldReportMetric('Fresh food',n.readyFood)+'</div><div class="field-report-row"><strong>Hunger '+n.hunger+'% · Thirst '+n.thirst+'%</strong><span>Fatigue '+n.fatigue+'%</span></div>'+(n.cold>=25||n.wet>=50?'<div class="field-report-row'+(n.cold>=50?' caution':'')+'"><strong>Cold strain '+n.cold+'%</strong><span>Clothing wet '+n.wet+'%</span></div>':'')+detail+departureRow+cargo+'</section>'+waterCard+safetyCard+entranceCard+arrivalsCard+tableCard+gardenCard+landmarkCard+'<section class="field-report-card"><h3>Where you are</h3><div class="field-report-row"><strong>'+safe(f.place)+'</strong><span>'+(f.covered?'Under cover':'Exposed outdoors')+'</span></div><div class="field-report-row'+(!f.quiet?' caution':'')+'"><strong>'+(f.quiet?'Quiet for now':'Nearby danger')+'</strong><span>'+(f.night?'Night / low light':'Daylight')+'</span></div>'+(f.returnTarget?'<div class="field-report-row"><strong>Return guide'+(f.returnTarget.marked?' · Marked':'')+'</strong><span>'+safe(f.returnTarget.name)+' · '+f.returnTarget.direct+' m direct</span></div><p class="field-report-hint">A marked walk is not proof of safety.</p>':'')+'<p class="field-report-hint">Start small: inspect containers, carry provisions, rest when safe. This plan reads current conditions only; it does not advance time or control the game.</p></section></div>'
  const rows=[[backLabel,back],['Open map',map],['Resume',play]]
  // A concrete optional action from the current actual carried gear. Never
  // replace an equipped usable tool or silently change the selected loadout.
@@ -344,6 +358,11 @@ function firstDayPlan(back=fieldPack,backLabel='Back to pack'){
   if(garden.local&&f.nextLocal!=='garden')rows.splice(1,0,['Open kitchen garden',()=>{if(!same()||!gardenAccess())return again();kitchen()}])
   if(garden.local&&garden.breakfast)rows.splice(1,0,['Review garden breakfast',()=>{if(!same()||!gardenAccess())return again();gardenTableMenu(again,'Back to field plan')}])
   if(garden.local&&garden.irrigation)rows.splice(1,0,['Review garden water',()=>{if(!same()||!gardenAccess())return again();gardenWaterMenu()}])
+ }
+ if(landmarks&&f.quiet){
+  const same=()=>current()&&JSON.stringify(fieldDistrictLandmarks(b))===JSON.stringify(landmarks)
+  if(landmarks.crate&&!landmarks.crate.marked&&!landmarks.crate.at){const row=['Mark local amber crate',()=>{if(!same())return again();markCountyCrate(landmarks.site,landmarks.crate.key)}];if(f.priority==='Find provisions')essentials.push(row);else rows.splice(1,0,row)}
+  if(landmarks.building&&!landmarks.building.inside){const row=['Review mapped building',()=>{if(!same())return again();countyRoomBrief(landmarks.site)}];if(f.priority==='Find shelter')essentials.push(row);else rows.splice(1,0,row)}
  }
  if(f.quiet&&fieldHomeMaterials(b))rows.splice(1,0,['Review home materials',()=>{if(!current()||!fieldHomeMaterials(b))return again();fieldHomeMaterialsMenu(again)}])
  if(e?.door&&e.near&&f.quiet)rows.splice(1,0,['Review diner door',()=>{if(!current()||JSON.stringify(fieldEntranceProject(b))!==JSON.stringify(e)||!redPineDoorNear())return again();redPineDoorMenu()}])
@@ -653,5 +672,5 @@ function supplyBoard(back=roundPlan,backLabel='Back to morning runs'){
  show('rounds','<small>Red Pine · Morning assignment</small><h2>Supply board</h2>'+cards+'<p class="base-context">'+assignment+'</p>',rows,'',layout)
 }
 
-const ABSENT_FIELD_PLANNING_BUILD="3670-1"
+const ABSENT_FIELD_PLANNING_BUILD="3680-1"
 //# sourceMappingURL=../tools/toolchain/field-planning-v1.js.map
