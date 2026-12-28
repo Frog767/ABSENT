@@ -1015,3 +1015,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 625 | Original spatial lunge-commit foot scuff with local surface envelopes and existing mute/muffle, once at actual wind-to-charge transition | `src/audio-runtime.js`, `src/infected-ai.js` | Native exact transition/mute/timing/RNG and surface proof, actual mobile WebAudio nodes and lunge regression | Original procedural effects, 3.99 |
+
+
+| 626 | Nearby visible infected wet-ground scuffed sole geometry using actual stride contact, shared bounded transient print renderer | `src/game-core.js`, `src/infected-ai.js`, `src/actor-render.js` | Native actual stride/visibility/ground/expiry and mesh budget; actual mobile WebGL wet-contact rendering | Original native visual environment detail, 4.00 |

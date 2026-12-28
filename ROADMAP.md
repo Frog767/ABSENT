@@ -1993,3 +1993,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.99 Break of Footfall
 - [x] Distinct original audio-only spatial cue at actual infected lunge commit; no combat timing, AI hearing, legacy or save changes.
+
+
+### 4.00 Tracks in the Rain
+- [x] Nearby visible infected actual wet-ground contacts leave short-lived irregular prints within the existing full/reduced graphics budget; no hidden tracking or markers.

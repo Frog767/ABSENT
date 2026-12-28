@@ -2055,3 +2055,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.99 · Break of Footfall
 
 - Infected feet now make a short original spatial scuff when the existing wind-up actually commits into a lunge. Covered floors, paths, dry and wet natural ground and glass use distinct procedural envelopes through the same spatial attenuation, wall muffling and effects-level controls. This is an audio-only county cue: no new markers, enemy detections, changes to lunge timing or damage, calls to the gameplay random stream, or effects while muted. The legacy modes remain unchanged.
+
+
+## 4.00 · Tracks in the Rain
+
+- A nearby infected whose actual foot contact is visible on wet natural ground now leaves a short-lived irregular scuffed sole impression. It shares the existing transient mud-mesh limit and the exact same vertex budget as an ordinary boot print, fades and expires with the original trace clock, and is never saved. No hidden infected tracking, HUD markers, new AI observation, extra noise or random draw. Roads, dry ground, interiors and legacy modes retain their existing behavior.

@@ -165,7 +165,8 @@ function infectedStride(f,x,z,dt){
  const before=f.motion||0
  f.motion=before+d*2*Math.PI*(.5-.21*pace)/.64
  // Same half-cycle boundary as the feet in poseRig. Never feed the AI noise queue.
- if(Math.floor((before+f.id)/Math.PI)!==Math.floor((f.motion+f.id)/Math.PI))fx('tread',f)
+ const phase=Math.floor((f.motion+f.id)/Math.PI)
+ if(Math.floor((before+f.id)/Math.PI)!==phase){fx('tread',f);if(isCountySandbox())recordMudTrace(f.p,f.stepAngle,phase,'infected')}
  f.moving=true
 }
 
@@ -400,5 +401,5 @@ function infectedSightRange(f){
  return Math.max(1.5,range*outdoorVisibilityAt(g.free.minutes,!!lamp))
 }
 
-const ABSENT_INFECTED_BUILD="3990-1"
+const ABSENT_INFECTED_BUILD="4000-1"
 //# sourceMappingURL=../tools/toolchain/infected-ai-v1.js.map

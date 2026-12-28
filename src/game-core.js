@@ -1,5 +1,5 @@
 'use strict'
-const ABSENT_BUILD_ID='3990-1'
+const ABSENT_BUILD_ID='4000-1'
 const coreBootStarted=performance.now();let coreBootReady=null
 // Uncontrolled first loads also fail closed before touching a checkpoint.
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1550,7 +1550,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
  {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
  {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.99 · BREAK OF FOOTFALL<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 4.00 · TRACKS IN THE RAIN<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
  const id=+e.target.dataset.i
  if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -2552,14 +2552,17 @@ function pruneMudTraces(){
  if(mudTraceOwner!==g||!isCountySandbox()||g.free.cellarSession){clearMudTraces(g);return}
  mudTraces=mudTraces.filter(m=>g.t>=m.at&&g.free.minutes>=m.minute&&mudTraceAge(m)<12)
 }
-function recordMudTrace(p,angle,phase){
- if(!isCountySandbox()||!Number.isFinite(angle)||!Number.isInteger(phase))return
+function recordMudTrace(p,angle,phase,kind='player'){
+ if(!isCountySandbox()||!Number.isFinite(angle)||!Number.isInteger(phase)||!["player","infected"].includes(kind))return
+ // Only a genuinely nearby visible foot contact may leave an infected
+ // impression in this transient presentation layer. No hidden tracking.
+ if(kind==='infected'&&(dist(g.p,p)>12||!sight(g.p,p)))return
  pruneMudTraces()
  const b=g.free
  if(b.cellarSession||countyNaturalGround(p)<.8||groundMoisture(b.minutes)<.60)return
  const side=phase%2?1:-1,sa=Math.sin(angle),ca=Math.cos(angle),x=p[0]+sa*.12+ca*side*.12,z=p[1]+ca*.12-sa*side*.12
  if(countyNaturalGround([x,z])<.8)return
- mudTraces.push({x,z,angle,side,at:g.t,minute:b.minutes})
+ mudTraces.push({x,z,angle,side,kind,at:g.t,minute:b.minutes})
  if(mudTraces.length>18)mudTraces.shift()
 }
 function heroGrimeTier(){const v=fieldGrime();return v>=65?2:v>=25?1:0}

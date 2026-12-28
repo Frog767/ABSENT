@@ -1,11 +1,11 @@
 {
-  "canonicalBytes": 781086,
-  "emittedBytes": 726881,
+  "canonicalBytes": 781351,
+  "emittedBytes": 727005,
   "identicalTokenStream": true,
   "identicalParseTree": true,
   "shaderBytes": 21667,
   "identicalShaderTemplates": true,
-  "actorBytes": 34248,
+  "actorBytes": 34556,
   "identicalActorDeclarations": true,
   "survivalBytes": 55355,
   "identicalSurvivalDeclarations": true,
@@ -66,12 +66,12 @@
       "column": 0
     }
   ],
-  "infectedBytes": 18827,
+  "infectedBytes": 18918,
   "identicalInfectedDeclarations": true,
   "infectedMappings": [
     {
       "name": "infected",
-      "line": 223,
+      "line": 224,
       "column": 0
     },
     {
@@ -81,7 +81,7 @@
     },
     {
       "name": "countyScentObservation",
-      "line": 198,
+      "line": 199,
       "column": 0
     },
     {
@@ -285,7 +285,7 @@
     },
     {
       "name": "frame",
-      "line": 3178,
+      "line": 3181,
       "column": 0
     },
     {
@@ -295,7 +295,7 @@
     },
     {
       "name": "fieldNotes",
-      "line": 5222,
+      "line": 5225,
       "column": 0
     }
   ],
