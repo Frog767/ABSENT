@@ -1,4 +1,4 @@
-# ABSENT 3.51 · Shut Behind You
+# ABSENT 3.52 · Bring Enough Home
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1815,3 +1815,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.51 · Shut Behind You
 
 - Local County Field plan retains the actual status of the fitted Red Pine entrance after construction: open, shut or broken, remaining impacts and occupied threshold. When physically in reach and quiet, one optional shortcut reviews the existing actual door menu. Nothing opens, closes or repairs the entrance without the original explicit action.
+
+
+## 3.52 · Bring Enough Home
+
+- The actual next Red Pine breakfast coverage remains visible in the County Field plan when away collecting, from recorded resident schedule and existing shared food/water. Shortage shortcuts open the existing filtered known supply ledger, not the remote locker. Carried food, undiscovered stock, future rain and expected trips are not counted as present shared resources.

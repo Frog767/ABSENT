@@ -903,3 +903,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 576 | Local field and county outing review show actual health, dressings, held tool wear and carried load with guarded known dressing ledger | `src/field-planning.js`, `src/route-runtime.js` | Native exact kit, live stale guard, original time/ownership and actual mobile read-only route | Original native survival planning, 3.50 |
 
 | 577 | Local fitted Red Pine door status stays visible after construction, actual state/wear/occupancy and guarded in-reach original menu | `src/field-planning.js` | Native explicit original close/open, stale/danger/remote and actual mobile construction/operation/offline | Original native mobile shelter usability, 3.51 |
+
+| 578 | Actual recorded Red Pine breakfast coverage remains available during outings with direct known meal/water ledger filters, no remote transfer | `src/field-planning.js` | Native exact remote record and expiry/ownership/stale/danger/local guard, actual mobile and offline | Original native community survival planning, 3.52 |

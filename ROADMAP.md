@@ -1801,3 +1801,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.51 Shut Behind You
 - [x] Live local fitted entrance status and guarded actual door-menu shortcut after construction.
+
+
+### 3.52 Bring Enough Home
+- [x] Remote recorded shared breakfast coverage and guarded actual known-supply review during outings.

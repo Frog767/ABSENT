@@ -7,7 +7,7 @@ const test=String.raw`{
  firstDayPlan();if(!ui.innerHTML.includes('Next shared breakfast')||!ui.innerHTML.includes('Projected shortage · 1 meal / 1 bottle')||JSON.stringify(g)!==raw)throw Error('Preview mutated or wrong shortage')
  const stale=action('Review shared breakfast');b.store.food=1;stale();if(mode!=='pack'||!ui.innerHTML.includes('Projected shortage · 0 meal / 1 bottle'))throw Error('Stale quote opened forecast')
  b.store.food=0;firstDayPlan();const unsafe=action('Review shared breakfast');g.foes=[{p:g.p.slice(),hp:1}];unsafe();if(mode!=='pack'||ui.innerHTML.includes('Review shared breakfast'))throw Error('Unsafe forecast shortcut')
- g.foes=[];g.p=[0,0];firstDayPlan();if(ui.innerHTML.includes('Next shared breakfast')||ui.innerHTML.includes('Review shared breakfast'))throw Error('Remote shared table controls leaked')
+ g.foes=[];g.p=[0,0];firstDayPlan();if(!ui.innerHTML.includes('Remote stock record')||ui.innerHTML.includes('Review shared breakfast'))throw Error('Remote record or local-control boundary wrong')
  g.p=[-8,-7.1];firstDayPlan();const before=JSON.stringify(g);action('Review shared breakfast')();if(!ui.innerHTML.includes('Breakfast forecast')||JSON.stringify(g)!==before)throw Error('Original forecast mutated world')
  create(true);start(true);if(ui.innerHTML.includes('Next shared breakfast'))throw Error('Legacy table card leaked')
  console.log('Count Every Breakfast: actual scheduled coverage, fresh expiry/private ownership, no June permission prerequisite, danger/remote/stale guard and read-only original forecast.')
