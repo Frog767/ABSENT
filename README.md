@@ -1,4 +1,4 @@
-# ABSENT 3.35 · A Roof Is Not a Lock
+# ABSENT 3.36 · Count Every Breakfast
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1734,3 +1734,9 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.35 · A Roof Is Not a Lock
 
 - At the actual Red Pine diner, the County Field plan now distinguishes an unfitted entrance from an established watch. It shows the exact remaining carried-material and game-time requirements of the existing watch and door projects, and the fact that a fitted door starts open. An explicit protected local shortcut reviews the original perimeter menu without building or spending anything automatically. Immediate safety and survival needs retain priority.
+
+
+## 3.36 · Count Every Breakfast
+
+- The local County Field plan now shows the next scheduled shared breakfast and exactly how many expected meals and clean bottles are currently covered, including actual fresh food still edible at the scheduled time. Existing shortage priorities directly open the established breakfast forecast. Personal pack resources, future returns, crops and rain are not counted as current shared stock; no food is transferred, eaten or reserved by opening the report.
+- A real fed idle morning recorded as “Rested” now makes Len eligible to teach when he is physically nearby, safe and not on duty, even if the garden tray is not built. Other lesson conditions, the exact 30-minute cost and daily practice cap remain unchanged. Old or absent shift records do not invent a completed duty.

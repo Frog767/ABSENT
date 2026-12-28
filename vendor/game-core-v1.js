@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3350-1'
+const ABSENT_BUILD_ID='3360-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1488,7 +1488,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.35 · A ROOF IS NOT A LOCK<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.36 · COUNT EVERY BREAKFAST<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -7415,11 +7415,19 @@ function mentorRecord(skill,b=g.free){
 const q=b.mentorLessons?.[skill]
 return q&&Object.hasOwn(mentorSubjects,q.key)&&mentorSubjects[q.key].skill===skill&&Number.isInteger(q.day)&&q.day>0&&q.day<=dayNumber()&&Number.isFinite(q.at)&&q.at>=0&&q.at<=b.minutes&&Math.floor(q.at/1440)+1===q.day?q:null
 }
+ 
+ 
+ 
+function mentorDutyFinished(key,b,r,actor){
+if(actor?.onDuty)return false
+if(r.done)return true
+return key==='len'&&shiftRows(b).some(q=>q.day===dayNumber()&&q.name==='Len'&&q.food&&q.water&&q.outcome==='Rested')
+}
 function mentorLessonFacts(key,b=g.free){
 const d=mentorSubjects[key],r=b?.[key]
 if(!isCountySandbox()||g.free!==b||!d||!r)return null
 const skill=d.skill,at=residentCareAccess(key,b),actor=at?residentCareActor(key):null,day=dayNumber(),count=skillCount(skill,b),experience=skillExperience(skill),record=mentorRecord(skill,b)
-const reason=r.arrives?'Still travelling':!at?'Meet '+d.name+' at '+d.place:r.day!==day||!r.food||!r.water?'Complete daily meal and water first':!r.done||actor?.onDuty?'Still on duty':record?.day===day?'Practice already recorded today':openBleeding(b)||fever()||g.hunger>=90||g.thirst>=85||b.fatigue>=85?'Address immediate condition first':count>=20?'Practice record full':Math.floor((b.minutes+mentorMinutes)/1440)!==Math.floor(b.minutes/1440)?'Return tomorrow':!canAffordRest(mentorMinutes)?'Eat or drink first':''
+const reason=r.arrives?'Still travelling':!at?'Meet '+d.name+' at '+d.place:r.day!==day||!r.food||!r.water?'Complete daily meal and water first':!mentorDutyFinished(key,b,r,actor)?'Still on duty':record?.day===day?'Practice already recorded today':openBleeding(b)||fever()||g.hunger>=90||g.thirst>=85||b.fatigue>=85?'Address immediate condition first':count>=20?'Practice record full':Math.floor((b.minutes+mentorMinutes)/1440)!==Math.floor(b.minutes/1440)?'Return tomorrow':!canAffordRest(mentorMinutes)?'Eat or drink first':''
 return {key,skill,name:d.name,place:d.place,day,at:b.minutes,count,experience,after:Math.min(20,count+1),reason,record:record?{...record}:null}
 }
 function mentorsMenu(){
@@ -7438,7 +7446,7 @@ if(!valid())return mentorsMenu()
 advanceField(mentorMinutes)
 if(g!==owner||g.free!==b)return mentorsMenu()
 const actor=b[key]===r&&residentCareAccess(key,b)&&residentCareActor(key)
-if(!actor||actor.onDuty||r.day!==q.day||!r.food||!r.water||dayNumber()!==q.day||skillCount(q.skill,b)!==q.count||mentorRecord(q.skill,b)?.day===q.day||openBleeding(b)||fever()||g.hp<=0){fieldLog('The '+skill.toLowerCase()+' lesson was interrupted.');save();return mentorsMenu()}
+if(!actor||!mentorDutyFinished(key,b,r,actor)||r.day!==q.day||!r.food||!r.water||dayNumber()!==q.day||skillCount(q.skill,b)!==q.count||mentorRecord(q.skill,b)?.day===q.day||openBleeding(b)||fever()||g.hp<=0){fieldLog('The '+skill.toLowerCase()+' lesson was interrupted.');save();return mentorsMenu()}
 trainFieldSkill(q.skill);if(!b.mentorLessons||typeof b.mentorLessons!=='object'||Array.isArray(b.mentorLessons))b.mentorLessons={};b.mentorLessons[q.skill]={key,day:q.day,at:b.minutes};fieldLog('Practised '+skill.toLowerCase()+' with '+q.name+'.');save();mentorsMenu()
 }]])
 }

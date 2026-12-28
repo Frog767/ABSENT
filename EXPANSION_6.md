@@ -869,3 +869,7 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 559 | County Field plan accepted pending resident arrival and first breakfast timing, quiet local direct alarm review, existing needs/stock priority | `src/field-planning.js` | Native actual pending times/legacy/stale guards and actual mobile invite/arrival alarm workflow | Original native community planning, 3.34 |
 
 | 560 | County Field plan unprotected Red Pine entrance, exact remaining original watch and door material/time quote and guarded local project review | `src/field-planning.js` | Native exact requirements/priority/ownership and mobile real project review regression | Original native shelter planning, 3.35 |
+
+| 561 | County Field plan actual scheduled local shared breakfast coverage and shortages, current fresh expiry and no assumed personal stock or future returns, guarded existing forecast | `src/field-planning.js` | Native exact coverage/expiry/stale/danger guards and actual mobile breakfast preview regression | Original native shared-table usability, 3.36 |
+
+| 562 | Genuine playtest fix: fed Len's actual completed idle morning shift recorded as Rested (no work action) qualifies for original local teaching; no invented duties or stock | `src/game-core.js` | Native real breakfast/idle shift, stale/danger and missing record guards plus actual saved genuine resident lesson | Original native gameplay bug fix, 3.36 |
