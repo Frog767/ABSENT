@@ -1506,3 +1506,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.68 A Quiet Table
 - [x] Actual nearby resident social pause with June, real time/needs, fictional tension recovery, saved availability and schedule/access guards.
+
+### 2.69 Blue Collar
+- [x] Actual optional county dog bond through finite physical offers, saved follow/wait and local collision-aware movement, travel only with a nearby companion; no story changes.

@@ -1,4 +1,4 @@
-# ABSENT 2.68 · A Quiet Table
+# ABSENT 2.69 · Blue Collar
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1418,3 +1418,7 @@ The existing three specialist residents now have independent selectable work pri
 ## 2.68 · A Quiet Table
 
 - A survivor with actual field tension can choose a brief quiet moment with June when she is physically nearby at Red Pine and not away on a supply run. It spends fifteen game minutes with ordinary needs and clock advancement, modestly eases fictional tension, and records the moment plus her next availability. Nearby danger, interrupted time, scheduled work and repeat attempts are guarded; there are no free supplies, healing or forced relationships.
+
+## 2.69 · Blue Collar
+
+- The previously decorative bus-stop dog Penny is now an optional physical county encounter. A survivor can offer actual carried food and water, then invite her to follow. The companion walks with existing collision and bounded detour navigation rather than teleporting across local walls; the player can ask her to wait and return later. Only a nearby following dog joins abstract county travel. Food and water offers are finite with a real time interval; her position, bond and follow/wait state persist. She does not yet fight, suffer injury, or automatically use supplies. The original story dog remains unchanged.

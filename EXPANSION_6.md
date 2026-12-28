@@ -719,3 +719,7 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 486 | Actual high field tension mildly changes stamina recovery and is reported in the existing condition and uninterrupted time preview without changing movement or stamina capacity | `src/survival-clock.js`, `src/game-core.js` | Actual recovery rate, safe rest, displayed condition and persisted value | Original native implementation, 2.67 |
 
 | 487 | Actual optional quiet social moment beside June at Red Pine lowers fictional field tension through finite elapsed time, guards her physical presence, schedule, cooldown and danger, and saves the actual outcome without free resources or healing | `src/game-core.js` | Native actual presence, clock and actual mobile social interaction | Original native implementation, 2.68 |
+
+| 488 | Actual county bus-stop dog becomes an optional physical trust encounter, with finite carried meal/bottle offers, real elapsed time, saved bond and explicit invite | `src/game-core.js` | Native ownership and actual mobile physical interaction | Original native implementation, 2.69 |
+
+| 489 | Actual county companion follows with bounded collision-aware local walking, can wait and resume from saved position, and only joins explicit county travel when actually nearby, preserving existing story dog | `src/game-core.js` | Native route, wait and travel guard; actual mobile follow and offline | Original native implementation, 2.69 |

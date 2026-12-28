@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='2680-1'
+const ABSENT_BUILD_ID='2690-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1404,7 +1404,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.68 · A QUIET TABLE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 2.69 · BLUE COLLAR<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -1566,7 +1566,80 @@ const clips=[...(g.result!=='road'?[23]:[]),...(g.camp==='Clinic'&&help?[26]:[])
 const body=(help?g.camp==='Clinic'?'June clears a bed. A woman with a split lip curls up in a borrowed coat.':'Nora takes the woman to the fire station. Two mugs of tea wait for you in the diner.':'June moves the radio away from the window. Neither of you says the woman’s name.')+(g.crossed?' The second tape is still running. It has started recording this conversation.':' A bus ticket slips from the radio. It is stamped with tomorrow’s date.')
 scene(g.result==='both'?'The extra seat':help?'A light on the road':'The kitchen mouse',body,clips,[['End chapter two · Stay in town',()=>{g.trust+=help?1:-1;setStage(10,'June remembers the night you chose '+(help?'the road.':'the voice.'))}],['Review the connections',review]])
 }
+const countyDogStop=[18,4.98]
+let countyDogGuide=null,countyDogMoved=false,countyDogAngle=.25
+function countyDogPosition(){
+if(!isCountySandbox())return null
+return g.free.penny?.joined?(Array.isArray(g.dog)?g.dog:null):countyDogStop
+}
+function countyDogNear(){
+const p=countyDogPosition()
+return !!(p&&!g.free.cellarSession&&dist(g.p,p)<1.95&&sight(g.p,p))
+}
+function countyDogStatus(){
+const d=g.free.penny,p=countyDogPosition()
+return !d?.joined?'At the bus stop':(d.follow?'Following':'Waiting')+(p?' · '+Math.round(dist(g.p,p))+' m':'')
+}
+function countyDogAccess(b=g.free){return isCountySandbox()&&g.free===b&&countyDogNear()&&shelterQuiet()}
+const countyDogFeedGap=360,countyDogOfferMinutes=5
+function countyDogOfferReady(kind,b=g.free){
+const d=b.penny||{},last=d[kind==='food'?'lastFood':'lastWater']
+return ['food','water'].includes(kind)&&countyDogAccess(b)&&g[kind]>0&&(!Number.isFinite(last)||b.minutes-last>=countyDogFeedGap)&&canAffordRest(countyDogOfferMinutes)
+}
+function countyPennyMenu(){
+if(!isCountySandbox())return play()
+const b=g.free,d=b.penny||{},owner=g,near=countyDogAccess(b),joined=!!d.joined
+const rows=[['Leave',play]]
+for(const kind of ['food','water']){
+const key=kind==='food'?'lastFood':'lastWater',offered=Number.isFinite(d[key])
+rows.push([(kind==='food'?'Offer one tinned meal':'Offer one clean bottle')+' · 5 min'+(offered&&b.minutes-d[key]<countyDogFeedGap?' · Already offered':''),countyDogOfferReady(kind,b)?()=>{
+if(g!==owner||!countyDogOfferReady(kind,b))return countyPennyMenu()
+g[kind]--;advanceField(countyDogOfferMinutes)
+const bond=b.penny??={};bond[key]=b.minutes
+fieldLog('Penny accepted '+(kind==='food'?'a meal':'a bottle')+' beside you.');save();countyPennyMenu()
+}:null])
+}
+if(!joined)rows.push(['Invite Penny to follow',near&&Number.isFinite(d.lastFood)&&Number.isFinite(d.lastWater)?()=>{
+if(g!==owner||!countyDogAccess(b)||b.penny?.joined||!Number.isFinite(b.penny?.lastFood)||!Number.isFinite(b.penny?.lastWater))return countyPennyMenu()
+b.penny.joined=true;b.penny.follow=true;g.dog=countyDogStop.slice();countyDogGuide=null
+fieldLog('Penny chose to follow you from the bus stop.');save();play()
+}:null])
+else rows.push([d.follow?'Ask Penny to wait here':'Ask Penny to follow',near?()=>{
+if(g!==owner||!countyDogAccess(b)||b.penny!==d)return countyPennyMenu()
+d.follow=!d.follow;countyDogGuide=null;countyDogMoved=false;fieldLog(d.follow?'Penny followed you again.':'Penny waited at your chosen spot.');save();play()
+}:null])
+if(!joined&&nearby()===4)rows.push(['Search bus stop',()=>{play();if(nearby()===4)startSearch(4)}])
+show('gear','<small>Blackwater · Blue collar</small><h2>Penny</h2><p>'+countyDogStatus()+'</p><p>'+(joined?'Penny moves beside you or waits where you leave her. She does not attack infected or supply resources.':'A dog waits beside the road. Her blue collar reads PENNY. Give her time and space; food and water are optional actual supplies.')+'</p><p>Meal offered · '+(Number.isFinite(d.lastFood)?'Yes':'Not yet')+'<br>Water offered · '+(Number.isFinite(d.lastWater)?'Yes':'Not yet')+(near?'':'<br>Approach Penny in a quiet area to interact.')+'</p>',rows)
+}
+function advanceCountyDog(dt){
+countyDogMoved=false
+if(!g.free.penny?.joined||!g.free.penny.follow||g.free.cellarSession||!g.dog)return
+const a=g.dog,b=g.p,d=dist(a,b)
+if(d>32){g.free.penny.follow=false;countyDogGuide=null;fieldLog('Penny waited where you left her.');notice('Penny is waiting behind you');save();return}
+if(d<1.45){countyDogGuide=null;return}
+let target=b
+if(!sight(a,b)){
+if(!countyDogGuide||countyDogGuide.owner!==g||g.t-countyDogGuide.at>.8||g.t-countyDogGuide.at>.25&&(dist(countyDogGuide.goal,b)>1.6||dist(a,countyDogGuide.target)<.3))countyDogGuide={owner:g,at:g.t,goal:b.slice(),target:detour(a,b)}
+target=countyDogGuide.target
+}else countyDogGuide=null
+const n=dist(a,target)
+if(n<.08)return
+const old=a.slice(),pace=Math.min(n,dt*4.9)
+step(a,(target[0]-a[0])*pace/n,(target[1]-a[1])*pace/n)
+countyDogMoved=dist(a,old)>.002
+if(countyDogMoved)countyDogAngle=Math.atan2(old[0]-a[0],old[1]-a[1])
+}
+ 
+ 
+function countyDogTravelReady(){return !!(isCountySandbox()&&g.dog&&g.free.penny?.joined&&g.free.penny.follow&&dist(g.dog,g.p)<4.5)}
+function countyDogArrive(x,z,comes){
+if(!g.dog)return
+if(!comes){if(g.free.penny?.joined&&g.free.penny.follow){g.free.penny.follow=false;fieldLog('Penny remained at her last location.')}countyDogGuide=null;return}
+let placed=false;for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[0,0]])if(clear(x+dx,z+dz)){g.dog=[x+dx,z+dz];placed=true;break}
+if(!placed&&g.free.penny?.joined)g.free.penny.follow=false;countyDogGuide=null
+}
 function advanceDog(dt){
+if(isCountySandbox())return advanceCountyDog(dt)
 if(!g.dog)return
 let a=g.dog,b=g.p,d=dist(a,b)
 if(d>1.45)step(a,(b[0]-a[0])*dt*4.9/d,(b[1]-a[1])*dt*4.9/d)
@@ -1796,7 +1869,7 @@ if(g.hp){if(g.free)recordWound(attacker);if(interrupted)notice(attacker?'Search 
 if(g.drill)return score(false)
 g.grace=4;resetMotion();g.stam=100
 if(!g.hard){g.hp=3;g.p=[-8,-6];spawn();g.e=[4,0];save();return talk('Story mode','Try again','Resume at the diner with your choices intact.',[['Retry',play]])}
-if(!g.legacy){if(isCountySandbox()){rememberPatrol();clearLocalWalk();delete g.free.skills;delete g.free.searchedPractice;g.free.career='none';delete g.free.bleedOpen;delete g.free.bleedWrapUntil;delete g.free.bloodLoss;delete g.free.coldStrain;delete g.free.tension;if(g.free.kit){delete g.free.kit.risk;delete g.free.kit.ease}}if(g.free){delete g.free.cellarSession;g.free.injuries=[];g.free.fatigue=0;delete g.free.wetness;delete g.free.grime;delete g.free.needStrain;delete g.free.nutrition;g.hunger=0;g.thirst=0}let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.complexion=0;g.headwear=0;g.hp=3;g.p=[8,-6];if(isCountySandbox())persistentSpawn();else spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
+if(!g.legacy){if(isCountySandbox()){rememberPatrol();clearLocalWalk();delete g.free.skills;delete g.free.searchedPractice;g.free.career='none';delete g.free.bleedOpen;delete g.free.bleedWrapUntil;delete g.free.bloodLoss;delete g.free.coldStrain;delete g.free.tension;if(g.free.penny?.joined)g.free.penny.follow=false;if(g.free.kit){delete g.free.kit.risk;delete g.free.kit.ease}}if(g.free){delete g.free.cellarSession;g.free.injuries=[];g.free.fatigue=0;delete g.free.wetness;delete g.free.grime;delete g.free.needStrain;delete g.free.nutrition;g.hunger=0;g.thirst=0}let old=g.name;g.legacy=true;g.name='Robin';g.coat=1;g.complexion=0;g.headwear=0;g.hp=3;g.p=[8,-6];if(isCountySandbox())persistentSpawn();else spawn();g.e=[0,1];g.events.push(old+' died. Robin recovered the pack.');save();return talk('Survival · Succession','Robin takes over',old+' didn’t make it. Robin, the clinic volunteer, recovers the pack. The diner is still standing.',[['Continue as Robin',play]])}
 g.dead=true;save();talk('Survival · Final loss','The line goes quiet',g.free?'You survived into day '+dayNumber()+'. The diner falls silent.':'There is nobody left to carry the message.',[['Return to title',menu]])}
  
  
@@ -2863,7 +2936,8 @@ let roof=sites.map(([x,z],i)=>{
 let hide=!home&&(follow?Math.max(Math.abs(x-cx),Math.abs(z-cz))<3.63||Math.max(Math.abs(x-cx-si*offset*ca),Math.abs(z-cz-co*offset*ca))<3.6:(Math.abs(x-cx)<4.7&&Math.abs(z-cz)<4.7||Math.abs((x-cx)-(z-cz))<6.3&&x+z-cx-cz>0&&x+z-cx-cz<8.7))
 return !hide})
 let count=0,heroCount=0;if(!home){person(g.p,paint[g.coat]??paint[0],walking&&mode=='play',false,gaitAngle,true);heroCount=v.length/6;actors();groundModels();wildlifeModels();forageModels();homeHeatModels();cellarFruitModels();if(g.camp)box(-8,-9.94,1.42,.65,.44,.4,g.camp=='Clinic'?0xe55949:0x77a49b);if(g.power)box(-8,-10,2.1,3,.1,.18,0xffc16e)
-if(g.dog){let d=g.dog;penny(...d,Math.atan2(d[0]-g.p[0],d[1]-g.p[1]),dist(g.p,d)>1.45)}
+if(isCountySandbox()){const d=countyDogPosition();if(d&&!g.free.cellarSession&&dist(g.p,d)<35&&visible(...d,1))penny(...d,g.free.penny?.joined?countyDogAngle:.25,countyDogMoved&&mode==='play')}
+else if(g.dog){let d=g.dog;penny(...d,Math.atan2(d[0]-g.p[0],d[1]-g.p[1]),dist(g.p,d)>1.45)}
 else penny(18,4.98,.25,false)
 if(g.result&&g.result!=='line')for(let j=0;j<6;j++)box(15+j*2.4,3.27,.16,.51,.23,.12,0xffdf85)
 if(!roof[0]&&g.camp){
@@ -5006,11 +5080,11 @@ function countyWalkCommit(plan,room,owner,started,origin){
 if(g!==owner||!isCountySandbox()||g.free.cellarSession||g.free.minutes!==started||dist(g.p,origin)>.01)return travel(plan.i,room)
 const live=countyWalkPlan(plan.i,plan.pace)
 if(live.reason||live.minutes!==plan.minutes||live.effort!==plan.effort||live.staminaCost!==plan.staminaCost)return countyWalkMenu(plan.i,room,plan.pace)
-const [x,z,n]=districts[plan.i]
+const [x,z,n]=districts[plan.i],dogComes=countyDogTravelReady()
 rememberPatrol();resetMotion();g.free.hold=null;advanceField(live.minutes,live.effort,false,true)
 if(live.staminaCost)g.stam=Math.max(0,g.stam-live.staminaCost)
 g.p=[x,z];cx=x;cz=z;stream();g.pin=null;delete g.free.bearing;clearCountyBearing();clearLocalWalk();g.grace=7;g.foes=null;g.noise=0
-if(g.dog)g.dog=[x+1,z];yaw=gaitAngle=facing=Math.PI
+countyDogArrive(x,z,dogComes);yaw=gaitAngle=facing=Math.PI
 if(live.pace!=='normal')fieldLog('Reached '+n+' after '+live.minutes+' min · '+live.name.toLowerCase()+'.')
 play();if(room)markCountyRoom(plan.i);else notice(n+' · Find the amber crate')
 }
@@ -7341,6 +7415,7 @@ if(serviceCoverNear())return 'Cover'
 if(forageNear())return 'Forage'
 if(atBox())return 'Crate'
 if(juneClose()||canTalk())return 'Talk'
+if(isCountySandbox()&&!g.free.penny?.joined&&countyDogNear())return 'Penny'
 const i=nearby()
 return i===0?'Diner':i>0?'Search':pileNear()?'Bundle':dist(g.p,[0,0])>38?'County':'Pack'
 }
@@ -7370,6 +7445,7 @@ if(forageNear())return forageMenu()
 if(atBox())return startSearch(-1)
 if(juneClose())return talkJune()
 if(canTalk())return trade()
+if(isCountySandbox()&&!g.free.penny?.joined&&countyDogNear())return countyPennyMenu()
 const i=nearby()
 if(i===0)return diner()
 if(i>0)return startSearch(i)
@@ -7617,7 +7693,7 @@ show('pack','<div class="pack-heading"><small>Day '+dayNumber()+' · '+time()+' 
 ['Resume',play],...(b.cellarSession?[['Cellar ladder',cellarMenu]]:[]),['Detailed inventory',openGear],...(isCountySandbox()&&foodClockRows(b).length?[['Food clock · '+foodClockRows(b).length+' portions',()=>{panelTabs['food-clock-shell']=0;foodClockMenu()}]]:[]),[loc?'Ground · Pick up':'Ground · Drop',groundView],...(isCountySandbox()&&flashlightPackId()?[['Flashlight · '+(activeFlashlight()?'On':'Off')+' · '+Math.ceil(flashlightCharge(b.kit.items[flashlightPackId()]))+' min',()=>{toggleFlashlight(flashlightPackId());fieldPack()}]]:[]),...quickRows(),...(h?[[claimed(h)?'Safehouse':'House',()=>houseMenu(h)]]:[]),['Eat',g.food&&g.hunger>=1?()=>packConsume(owner,'food'):null],
 ['Drink',g.water&&g.thirst>=1?()=>packConsume(owner,'water'):null],
 ['First aid'+(g.hp<3?' · '+(3-g.hp):''),firstAid],...(isCountySandbox()?[['Pack review',packReviewMenu],['Personal care',fieldCareMenu]]:[]),
-['Call out',()=>{play();call()}],['Journal',fieldNotes],...(isCountySandbox()&&dayNumber()<=2?[['First day plan',()=>firstDayPlan(fieldPack,'Back to pack')]]:[]),...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(fieldPack)],['Pack goals · '+packGoalStatus(),()=>packGoalsMenu(fieldPack)]]:[]),
+['Call out',()=>{play();call()}],...(isCountySandbox()&&b.penny?.joined?[['Penny · '+countyDogStatus(),countyPennyMenu]]:[]),['Journal',fieldNotes],...(isCountySandbox()&&dayNumber()<=2?[['First day plan',()=>firstDayPlan(fieldPack,'Back to pack')]]:[]),...(isCountySandbox()?[['Supply ledger',()=>openSupplyLedger(fieldPack)],['Pack goals · '+packGoalStatus(),()=>packGoalsMenu(fieldPack)]]:[]),
 ['Field nutrition and weather',nutritionMenu],['Field skills',fieldSkillsMenu],['Controls & settings',settings],...(updateReady?[['Save & update game',saveAndRefresh]]:[]),['Save and exit',()=>{save();menu()}],...packItemRows(),...packSlotRows()],'',layout)
 attachPackFilter();restorePackScroll()
 }
@@ -7729,7 +7805,7 @@ const m=g.free.vehicle,round=vehicleReturnQuote(q,m)
 show('gear','<small>County road · Travel simulation</small><h2>'+districts[i][2]+'</h2><p>'+q.distance+' m by road · '+q.minutes+' min · Cargo '+q.load+'/'+sedanCargoCap+'<br>Nominal fuel range '+vehicleFuel(m)+' → '+Math.max(0,vehicleFuel(m)-q.fuel)+' m<br>Condition '+vehicleWear(m)+' → '+Math.max(0,vehicleWear(m)-q.wear)+'%</p><p>'+timePreview(q.minutes,false,false,.65,true)+'</p><p><strong>Same-route return estimate</strong> · '+round.fuel+' range and '+round.wear+' condition total, with current cargo unchanged. '+(round.possible?'Current resources cover an out-and-back drive.':'A return would need more fuel or service.')+'</p><p>Cargo adds fuel use and engine wear. Engine noise can draw nearby infected when you arrive. '+(q.ready?'':'Too little fuel, condition, or safety to depart.')+'</p>',[['Back',vehicleRoadMenu],['Drive to '+districts[i][2],q.ready?()=>vehicleDrive(q):null]])
 }
 function vehicleDrive(quoted){
-const q=vehicleQuote(quoted.i),m=g.free.vehicle
+const q=vehicleQuote(quoted.i),m=g.free.vehicle,dogComes=countyDogTravelReady()
 if(!q?.ready||quoted.from!==q.from||quoted.distance!==q.distance||quoted.wear!==q.wear||quoted.fuel!==q.fuel||quoted.load!==q.load)return vehicleRoadMenu()
 rememberPatrol();resetMotion();g.free.hold=null
 m.fuel=vehicleFuel(m)-q.fuel;m.condition=vehicleWear(m)-q.wear
@@ -7738,7 +7814,7 @@ m.site=q.i
 const a=vehiclePosition(),p=[a[0]-1.65,a[1]]
 g.p=p;cx=p[0];cz=p[1];stream();if(!clear(...p))g.p=freeSpot(a[0]-2,a[1],[])
 g.pin=null;delete g.free.bearing;clearCountyBearing();clearLocalWalk();g.grace=2;g.foes=null;g.noise=5;g.lure=g.p.slice()
-if(g.dog)g.dog=[g.p[0]+1,g.p[1]]
+countyDogArrive(g.p[0],g.p[1],dogComes)
 yaw=gaitAngle=facing=Math.PI
 recordVehicleTrip(m,q,g.free.minutes)
 fieldLog('Drove to '+districts[q.i][2]+'; the sedan is parked there.');play();notice('Parked · '+districts[q.i][2])
