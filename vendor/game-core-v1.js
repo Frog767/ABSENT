@@ -1,6 +1,6 @@
 // ABSENT local core. Authored in src/game-core.js; use tools/toolchain/build-core.mjs.
 'use strict'
-const ABSENT_BUILD_ID='3220-1'
+const ABSENT_BUILD_ID='3230-1'
 const coreBootStarted=performance.now();let coreBootReady=null
  
 const pageBuild=document.querySelector?.('meta[name="absent-build"]')?.content
@@ -1463,7 +1463,7 @@ function gearLayout(groupCount,searching=false){return {shell:'gear-shell',group
 {title:'Inventory items',kind:'gear-items',always:searching,match:(s,i)=>i>=5+groupCount},
 {title:'Tools',kind:'secondary',match:()=>true}
 ]}}
-function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.22 · BEFORE NIGHTFALL<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
+function show(m,html,buttons=[],after='',layout=null){capturePackScroll();releaseBodyDrag(false);closeMobileTools();closeMapUI();closeNotebookUI();if(packSorter){packSorter.destroy();packSorter=null}paintAfter=0;scouting=null;dropCameraTouches();release();pad.hidden=true;silence();mode=m;keys={};path=[];actions=buttons.map(b=>b[1]);ui.className=m;if(panelOwner!==g){panelOwner=g;for(const k of Object.keys(panelTabs))delete panelTabs[k]}ui.innerHTML='<section class="'+(m=='menu'?'brand':'panel')+(layout?' '+layout.shell:'')+(layout?.tabs?' tabbed-shell" data-panel-key="'+layout.shell:'')+'">'+(layout?.tabs?'<div class="panel-intro">'+html+'</div>':html)+'<div class="choices'+(layout?' grouped':'')+(layout?.tabs?' tabbed-choices':'')+'">'+choiceMarkup(buttons,layout)+'</div>'+after+(m=='menu'?'<div class="tag">BLACKWATER COUNTY &nbsp; / &nbsp; 3.23 · GIVE SPACE<span id="offline">'+offlineStatus+'</span></div>':'')+'</section>'}
 ui.onpointerdown=e=>{
 const id=+e.target.dataset.i
 if(mode!=='play'||e.button!==0||![1,2,5,6,7,8,9,10].includes(id))return
@@ -5001,7 +5001,7 @@ function atBox(){
 const d=dist(g.p,crate())
 if(d>=2.35)return false
 const june=juneClose()
-return (!june||d<dist(g.p,june))&&(!canTalk()||d<dist(g.p,traveler()))
+return (!june||d<dist(g.p,june))&&(!canTalk()&&!roadsideWaitContact()||d<dist(g.p,traveler()))
 }
  
  
@@ -7651,6 +7651,7 @@ if(serviceCoverNear())return 'Cover'
 if(forageNear())return 'Forage'
 if(atBox())return 'Crate'
 if(juneClose()||canTalk())return 'Talk'
+if(roadsideWaitContact())return 'Give space'
 if(countyDogFieldReady())return 'Penny'
 const i=nearby()
 return i===0?'Diner':i>0?'Search':pileNear()?'Bundle':dist(g.p,[0,0])>38?'County':'Pack'
@@ -7681,6 +7682,7 @@ if(forageNear())return forageMenu()
 if(atBox())return startSearch(-1)
 if(juneClose())return talkJune()
 if(canTalk())return trade()
+if(roadsideWaitContact())return roadsideWaitMenu()
 if(countyDogFieldReady())return countyPennyMenu()
 const i=nearby()
 if(i===0)return diner()
@@ -10293,6 +10295,27 @@ return o.site===0?[-4.35,Math.sin(t*.55)*3]:[o.x+2,o.z-1+Math.sin(t)*1.5]
 function canTalk(){
 let p=traveler()
 return !!p&&!onGuard(here().site)&&dist(g.p,p)<2.05&&sight(g.p,p)&&nearby()<0
+}
+ 
+ 
+const roadsideWaitMinutes=5
+function roadsideWaitContact(){
+if(!isCountySandbox()||g.free.cellarSession)return null
+const b=g.free,site=here().site,w=b.watch
+if(!w||w.site!==site||!onGuard(site)||!visitors[site]||nearby()>=0)return null
+const p=traveler();if(!p||dist(g.p,p)>2.4||!sight(g.p,p))return null
+const nearbyVisitorThreat=(g.foes||[]).some(f=>f.hp&&dist(f.p,p)<5.6&&sight(p,f.p))
+const reason=!shelterQuiet()||nearbyVisitorThreat?'Nearby danger · Step away':!canAffordRest(roadsideWaitMinutes)?'Eat or drink first':''
+return {site,name:visitors[site][0],reason,at:b.minutes,calm:w.calm}
+}
+function roadsideWaitMenu(){
+const q=roadsideWaitContact(),owner=g,b=g.free
+if(!q)return play()
+const name=safe(q.name),again=()=>roadsideWaitMenu(),ready=()=>g===owner&&g.free===b&&JSON.stringify(roadsideWaitContact())===JSON.stringify(q)&&!q.reason
+show('story','<small>'+safe(districts[q.site][2])+' · Passing survivor</small><h2>Give '+name+' space</h2><p>'+name+' is visibly unsettled by nearby danger. They will not trade while alarmed. '+(q.reason?'Keep your distance and wait until the area is quiet.':'The immediate area appears quiet. You can wait nearby without demanding a conversation.')+'</p><p>Five game minutes pass with ordinary needs. Their routine may change during the wait. No trust, resources, meeting record or invitation is granted; approach them again if they are ready.</p>',[['Step away',play],[q.reason||'Wait quietly · 5 min',q.reason?null:()=>{
+if(!ready())return again()
+advanceField(roadsideWaitMinutes);fieldLog('Waited quietly near '+q.name+' after the immediate danger eased.');save();play();notice('Time passed · Approach again if the visitor is ready')
+}]])
 }
  
  

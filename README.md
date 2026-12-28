@@ -1,4 +1,4 @@
-# ABSENT 3.22 · Before Nightfall
+# ABSENT 3.23 · Give Space
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1669,3 +1669,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.22 · Before Nightfall
 
 - County Field plan reviews the established Red Pine watch, reinforced fence and actual diner entrance ahead of the existing 22:00 pressure check. Recorded grounds, completed duties and conditional wear use the real night projection. An exhausted watch or broken entrance becomes a local priority after immediate personal needs; remote review cannot repair or assign anything. Existing local watch actions require a quiet diner, and the return options only open or mark the real route.
+
+
+## 3.23 · Give Space
+
+- A physically nearby, visible, alarmed County roadside visitor offers a restrained contextual Give space interaction rather than an unexplained unavailable conversation. Five actual game minutes of patient waiting are possible only when nearby and the observed local threat has eased; danger and stale actions are rejected. Needs, visiting routines and the existing conversation rules remain authoritative. Nothing creates trust, resources or a meeting record until the player actually speaks or trades.

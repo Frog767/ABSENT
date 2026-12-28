@@ -843,3 +843,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 546 | Original subtle pitched County roof surface wear on packing shed, forester cabin and boathouse; bounded 42 triangles, no textures, gameplay or changed collision | `src/game-core.js` | Native deterministic plane and roof/collision regression, actual County WebGL comparison | Original native visual polish, 3.21 |
 
 | 547 | Red Pine Field plan actual next watch condition, fence, doorway and recorded pressure; critical local safety priority, remote read-only and guarded actual navigation | `src/field-planning.js` | Native exact night projection and physical/stale guards, actual mobile safety review and local repair | Original native settlement planning, 3.22 |
+
+| 548 | Actual visible alarmed County roadside visitor context with guarded quiet five-minute wait, existing needs/routines and no granted trust, stock or meeting | `src/game-core.js` | Native actual alarm, physical/stale/danger guards and clock/ownership; actual mobile contextual UI | Original native survivor AI interaction, 3.23 |

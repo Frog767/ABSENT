@@ -1684,3 +1684,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.22 Before Nightfall
 - [x] Local and remote conditional Red Pine safety review from Field plan; actual existing watch/door conditions, critical local priority and guarded repair navigation.
+
+
+### 3.23 Give Space
+- [x] Actual local ordinary roadside visitor alarm feedback and optional quiet, guarded five-minute wait; no free meeting or trust.
