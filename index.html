@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="absent-build" content="3800-1"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ABSENT · Blackwater County</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="absent-build" content="3810-1"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ABSENT · Blackwater County</title>
 <meta name="description" content="ABSENT, an original phone-first survival game in Blackwater County."><meta name="theme-color" content="#09171b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -404,6 +404,12 @@ body.readable .panel p,body.readable .panel small{color:#f2eee2}
 #ui .bar.low-profile #strike{grid-area:2/2;background:#773d34cb}
 #ui .bar.low-profile #shove{grid-area:2/3}
 #ui .bar.low-profile .primary{grid-area:3/1/4/4;min-width:0;background:#d5b380de;color:#152527;font-size:13px;white-space:normal;overflow-wrap:anywhere}
+#nearbyQuick[hidden]{display:none!important}
+#ui .bar.has-nearby-choices .primary{grid-column:1;min-width:0;overflow-wrap:anywhere}
+#ui .bar.has-nearby-choices #nearbyQuick{grid-column:2;min-width:44px;min-height:44px;background:#243a36d9;color:#f0e3cb;font:12px/1.1 Atkinson,Arial,sans-serif}
+#ui .bar.low-profile.has-nearby-choices .primary{grid-area:3/1/4/3}
+#ui .bar.low-profile.has-nearby-choices #nearbyQuick{grid-area:3/3/4/4}
+
 #ui .bar button[data-active=true]{box-shadow:inset 0 0 0 1px #bece9c,0 2px 7px #0004;border-color:#a5c793;background:#314b3cdb}
 @media(max-height:450px){#ui .bar.low-profile{width:174px}}
 

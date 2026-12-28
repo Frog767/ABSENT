@@ -1960,3 +1960,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.80 · When the Ledger Is Empty
 
 - The urgent Field plan now opens the relevant clean-water or meal ledger rather than an unrelated total. If that ledger has no recorded units, the local Four Corners map offers nearby unsearched public landmarks and unvisited street approaches as possible inspections. This does not expose any unseen item, promise supplies or guarantee safety; the original physical movement and search are still required.
+
+
+## 3.81 · Nearby in Reach
+
+- When two or more actual quiet nearby interactions overlap, the phone HUD shows a compact optional count button beside the unchanged primary action. It opens the existing guarded Nearby choices menu directly and disappears when there is only one action or nearby danger. No actor markers or remote actions are added; the original Pack Field route remains available.

@@ -1917,3 +1917,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.80 When the Ledger Is Empty
 - [x] Relevant urgent supply filter and mapped unsearched town inspection fallback with no hidden stock.
+
+
+### 3.81 Nearby in Reach
+- [x] Contextual optional mobile nearby-action shortcut, unchanged default and original physical safety checks.

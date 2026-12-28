@@ -578,16 +578,16 @@ function fieldLocalChoices(){
  if(visitor&&(verb!=='Talk'||june)){const site=here().site,name=visitors[site]?.[0];if(name)add('visitor:'+site,'Talk to '+name,trade)}
  return rows
 }
-function fieldLocalChoiceMenu(back=fieldPack){
- const owner=g,b=g.free,choices=fieldLocalChoices(),again=()=>fieldLocalChoiceMenu(back)
+function fieldLocalChoiceMenu(back=fieldPack,backLabel='Back to pack'){
+ const owner=g,b=g.free,choices=fieldLocalChoices(),again=()=>fieldLocalChoiceMenu(back,backLabel)
  if(choices.length<2)return back()
  const snapshot=choices.map(q=>[q.id,q.label]),position=g.p.slice(),minute=b.minutes
- const rows=[['Back to pack',back],...choices.map(q=>[safe(q.label)+(q.id==='default'?' · Current action':''),()=>{
+ const rows=[[backLabel,back],...choices.map(q=>[safe(q.label)+(q.id==='default'?' · Current action':''),()=>{
   if(g!==owner||g.free!==b)return back()
   if(dist(g.p,position)>.01||b.minutes!==minute)return again()
   const live=fieldLocalChoices();if(JSON.stringify(live.map(r=>[r.id,r.label]))!==JSON.stringify(snapshot))return again()
   live.find(r=>r.id===q.id)?.run()
- }]),['Resume',play]]
+ }]),...(backLabel==='Resume'?[]:[['Resume',play]])]
  show('pack',fieldReportHead('County · Nearby physical actions','Nearby choices','Choose the object you mean')+'<div class="field-report-body"><section class="field-report-card"><p class="field-report-hint">These actions are physically available here in a quiet area. Your field button still chooses the original default. Selecting another option uses its original interaction and safety checks; nothing moves or is collected by reviewing this list.</p></section></div>',rows,'',fieldReportLayout)
 }
 

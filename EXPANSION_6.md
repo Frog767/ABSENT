@@ -961,3 +961,5 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 605 | Home alarm parity for known sub-minute events, existing minimum and exact event clock | `src/shelter-runtime.js` | Native exact original home rest, needs, legacy and actual breakfast; actual mobile home alarm/offline | Original native survival clock usability, 3.79 |
 
 | 606 | Relevant urgent supply filter and actual unsearched map landmark fallback when known stock is empty | `src/field-planning.js`, `src/game-core.js` | Native no stock leak, stale/local guards, actual mobile selection and physical route | Original native survival navigation usability, 3.80 |
+
+| 607 | Contextual count button on mobile HUD for overlapping actual nearby actions, original primary preserved | `src/game-core.js`, `src/field-planning.js`, `index.html` | Native exact choice/stale/pressure guards and actual mobile portrait/landscape | Original native phone interaction usability, 3.81 |
