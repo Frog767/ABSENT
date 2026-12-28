@@ -252,9 +252,11 @@ function fieldSlice(minutes,effort,walkingTime,end,resting=false,exposedRoute=fa
  if(b.trip&&b.minutes>=b.trip.back){
   const t=b.trip,{item}=t
   const cache=t.kind==='county-cache',lit=!cache&&porchOn(b,t.back)
-  const limited=isCountySandbox()&&t.medicalRoute===true&&item==='kits',available=limited?countyMedicalRouteLeft(b):Infinity
+  const medicalLimited=isCountySandbox()&&t.medicalRoute===true&&item==='kits',foodLimited=isCountySandbox()&&t.foodRoute===true&&item==='food'
+  const available=medicalLimited?countyMedicalRouteLeft(b):foodLimited?countyFoodRouteLeft(b):Infinity
   const n=Math.min(t.n+(lit?1:0),available)
-  if(limited)b.juneMedicalReserve=Math.max(0,available-n)
+  if(medicalLimited)b.juneMedicalReserve=Math.max(0,available-n)
+  if(foodLimited)b.juneFoodReserve=Math.max(0,available-n)
   if(lit&&n>t.n)fieldLog('The porch light helped June bring back an extra '+goods[item].toLowerCase()+'.')
   s[item]+=n
   b.note=n?'I left '+n+' × '+goods[item].toLowerCase()+' in the locker. Check the bottom shelf.':'I came back empty. The cache was unavailable.'
@@ -397,5 +399,5 @@ function outdoorVisibilityAt(minutes,lit=false){
  return (lit?1:1-.28*dusk)*(1-.20*storm)
 }
 
-const ABSENT_SURVIVAL_BUILD="2910-1"
+const ABSENT_SURVIVAL_BUILD="2920-1"
 //# sourceMappingURL=../tools/toolchain/survival-clock-v1.js.map

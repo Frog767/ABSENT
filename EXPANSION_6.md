@@ -779,3 +779,7 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 | 514 | Actual finite new ordinary county medical route reserve caps expected and delivered dressings including porch bonus, records only actual delivered quantity, prevents exhausted-route ration waste and preserves old in-flight routes and independent cache stock | `src/game-core.js`, `src/survival-clock.js` | Native exact finite accounting and actual mobile chosen medical run, receipt and offline | Original native implementation, 2.90 |
 
 | 515 | Actual accessible county Supply board reports finite medical route reserve/exhaustion and links the existing known-stock ledger filtered to dressings without revealing unsearched supplies or changing stock | `src/game-core.js` | Native current state and actual mobile supply-board/ledger return | Original native implementation, 2.91 |
+
+| 516 | Actual finite new ordinary food-scavenging route caps expected and delivered meals including porch bonus, prevents exhausted ration waste, preserves renewable spring, actual crops, caches and pre-update trips | `src/game-core.js`, `src/survival-clock.js` | Native actual accounting and unmodified fresh mobile food delivery/offline | Original native implementation, 2.92 |
+
+| 517 | Actual current food route reserve/exhaustion and direct known-meal filter on Supply board alongside medical reserve; no unsearched stock disclosure or transfer | `src/game-core.js` | Native and actual mobile existing ledger | Original native implementation, 2.92 |

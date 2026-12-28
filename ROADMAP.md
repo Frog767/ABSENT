@@ -1576,3 +1576,6 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 2.91 Medical Route Ledger
 - [x] Direct county Supply board, current actual ordinary medical reserve/exhaustion and actual known dressing ledger shortcut.
+
+### 2.92 A Finite Pantry
+- [x] Finite ordinary meal-scavenging reserve, exact actual delivery including porch, no exhausted ration waste, separate renewable spring and physical crops/cache preserved; Supply board report and known meal shortcut.

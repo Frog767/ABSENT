@@ -1,4 +1,4 @@
-# ABSENT 2.91 · Medical Route Ledger
+# ABSENT 2.92 · A Finite Pantry
 
 A phone-first survival game set in Blackwater County. Explore on foot in isometric or third-person view. Decide who eats, where to sleep and what to risk for the people who share your shelter.
 
@@ -1522,3 +1522,7 @@ The real same-origin historical upgrade regression passed on 2.86 (2.19 build 21
 ## 2.91 · Medical Route Ledger
 
 - After June has been helped, the county diner’s People tab directly opens the existing Supply board. It reports the current finite ordinary medical route reserve and explicit exhaustion status, and can open the existing ledger filtered to actually known dressings in searched stock. No new stock is invented or remotely collected, and selecting a filter does not advance time or change the existing routine priority.
+
+## 2.92 · A Finite Pantry
+
+- New ordinary county meal-scavenging runs draw from a separate finite 36-meal route reserve, with actual capped delivery and no wasted ration if exhausted. The renewable spring route, actual crops and searched caches retain their independent rules. The existing Supply board displays real food and medical route reserves, exhaustion and known-meal/dressing ledger links. Older saves and pre-update in-flight trips keep their already promised resources, and legacy mode remains unchanged.
