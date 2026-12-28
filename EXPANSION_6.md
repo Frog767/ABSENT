@@ -976,3 +976,6 @@ Requested 27 December 2026 after the 350-resource expansion was complete. Build 
 
 
 | 612 | Direct contextual sorting access, stable paired controls and actual visible maintenance leftovers | `src/game-core.js`, `index.html` | Native exact original guard and bounded deterministic stock art; actual mobile direct sorting, portrait/landscape and finite leftovers | Original native phone inventory and environmental fidelity, 3.86 |
+
+
+| 613 | Narrow actual-player orthographic roof-edge cutaway at town blind strips | `src/game-core.js` | Native exact bounded ray/roof geometry, legacy and physical invariance; actual mobile cutaway in isometric world | Original native camera readability, 3.87 |

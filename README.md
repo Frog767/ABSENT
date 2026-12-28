@@ -1990,3 +1990,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.86 · Field Sorting
 
 - The same exact finite basket now opens directly from **Sort supplies** at mixed or multiple ordinary finds in the existing town, Fir Street and county fixture menus. Add and remove controls keep the same position as quantities change, and the explicit final confirmation spans the action area. The service recess also renders the actual recorded leftover scrap and fuse on a small cloth beside the original cover; empty and unsearched covers display no supplies.
+
+
+## 3.87 · Clear Feet
+
+- In isometric county view, the existing town building cutaway also checks whether the actual survivor's lower silhouette is projected behind a physical roof edge. This fixes a narrow blind strip at the maintenance cover and comparable building corners, while keeping distant or opposite-facing roofs intact. Third-person and legacy view logic, world geometry, collision, line-of-sight and stock are unchanged.

@@ -1941,3 +1941,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.86 Field Sorting
 - [x] One-step access to the existing choice basket, stable paired mobile controls and native visual feedback for actual maintenance leftovers.
+
+
+### 3.87 Clear Feet
+- [x] Bounded actual-player orthographic roof-edge cutaway for the original town building geometry; no camera-center teleport, collision or sight change.
