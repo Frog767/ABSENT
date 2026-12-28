@@ -1861,3 +1861,7 @@ Ten further source integrations: optional bounded FXAA, native buffer helper, pe
 
 ### 3.66 Behind Closed Walls
 - [x] Actual secured county room occlusion in rest gate, unchanged active threat and opening defenses.
+
+
+### 3.67 Road Alarms
+- [x] Recorded next events in original short and cot refuge limits, exact explicit rest and stale event guard.

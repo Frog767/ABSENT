@@ -1890,3 +1890,8 @@ For an extended genuine mobile regression, run `test-first-week-browser.cjs`. It
 ## 3.66 · Behind Closed Walls
 
 - Ordinary county refuge rest and fitted road-cot sleep respect the already secured walls: a nearby unaware infected fully outside and occluded by the building is not, by itself, a rest interruption. Active pursuit, visible danger, an interior infected, investigating patrols, bodies at openings, damaged roofs, open doors/hatches and insufficient needs still block rest. The actual time, costs, patrol refresh and risk are unchanged.
+
+
+## 3.67 · Road Alarms
+
+- A secure county refuge now offers optional precise short-rest or fitted-cot alarms for already recorded community/weather events (breakfast, night check, rain, garden timer, June return and accepted arrivals) within the original 60-minute short-rest or six-hour cot limits. Existing fixed rest choices stay available; the original needs, shelter, clock and patrol rules remain unchanged.
